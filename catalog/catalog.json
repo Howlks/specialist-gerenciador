@@ -2,7 +2,7 @@
  "name": "Specialist Agent",
  "site": "https://specialistagent.com.br",
  "version": 1,
- "updatedAt": "2026-12-15",
+ "updatedAt": "2026-12-21",
  "starThreshold": 500,
  "categories": {
   "design": "Design e UI",
@@ -244,7 +244,7 @@
     ]
    },
    "tok": 60,
-   "trending": 386,
+   "trending": 455,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -253,15 +253,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 49903,
-    "contributors": 49,
+    "stars": 50358,
+    "contributors": 50,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-18",
     "created": "2025-11-20",
     "archived": false,
     "language": "Python",
-    "size": 22604
+    "size": 22551
    },
    "security": {
     "level": "warning",
@@ -438,7 +438,7 @@
      "Includes ready-made examples like the skill creator and a web app tester"
     ]
    },
-   "trending": 1804,
+   "trending": 2340,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -447,15 +447,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 208178,
+    "stars": 210518,
     "contributors": 17,
     "funding": false,
     "license": null,
-    "push": "2026-12-04",
+    "push": "2026-12-17",
     "created": "2025-09-22",
     "archived": false,
     "language": "Python",
-    "size": 6003
+    "size": 6426
    },
    "security": {
     "level": "ok",
@@ -587,7 +587,7 @@
     ]
    },
    "tok": 0,
-   "trending": 2158,
+   "trending": 2555,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -596,15 +596,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 163854,
-    "contributors": 148,
+    "stars": 166409,
+    "contributors": 156,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-11-30",
     "archived": false,
     "language": "Python",
-    "size": 9327
+    "size": 9568
    },
    "security": {
     "level": "ok",
@@ -734,7 +734,7 @@
     ]
    },
    "tok": 99,
-   "trending": 1309,
+   "trending": 1718,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -743,15 +743,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 65432,
+    "stars": 67150,
     "contributors": 3,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-17",
     "created": "2026-03-16",
     "archived": false,
     "language": "Markdown",
-    "size": 1088
+    "size": 1093
    },
    "security": {
     "level": "ok",
@@ -895,7 +895,7 @@
     ]
    },
    "tok": 239,
-   "trending": 448,
+   "trending": 307,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -904,7 +904,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 8280,
+    "stars": 8587,
     "contributors": 24,
     "funding": false,
     "license": "MIT",
@@ -1020,7 +1020,7 @@
     ]
    },
    "tok": 194,
-   "trending": 340,
+   "trending": 522,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -1029,15 +1029,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 9408,
+    "stars": 9930,
     "contributors": 1,
     "funding": false,
     "license": null,
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2026-01-19",
     "archived": false,
     "language": "TypeScript",
-    "size": 788
+    "size": 814
    },
    "security": {
     "level": "ok",
@@ -1184,7 +1184,7 @@
      "Creates sound effects and syncs scenes to the music's beat"
     ]
    },
-   "trending": 18,
+   "trending": 17,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -1192,7 +1192,7 @@
     "linux": 1
    },
    "gh": {
-    "stars": 1149,
+    "stars": 1166,
     "contributors": 3,
     "funding": false,
     "license": "MIT",
@@ -1319,15 +1319,15 @@
     "linux": 1
    },
    "gh": {
-    "stars": 1010,
-    "contributors": 23,
+    "stars": 1025,
+    "contributors": 26,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-15",
     "archived": false,
     "language": "TypeScript",
-    "size": 103917
+    "size": 101619
    },
    "security": {
     "level": "ok",
@@ -1580,7 +1580,7 @@
      "Adds ready-made commands to scaffold projects, generate tests and run security scans"
     ]
    },
-   "trending": 206,
+   "trending": 413,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -1589,15 +1589,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 43592,
+    "stars": 44005,
     "contributors": 108,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-07-24",
     "archived": false,
     "language": "Python",
-    "size": 7072
+    "size": 6391
    },
    "security": {
     "level": "ok",
@@ -1728,7 +1728,7 @@
      "Runs a check-up to see if Claude Code is installed correctly"
     ]
    },
-   "trending": 89,
+   "trending": 144,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -1737,15 +1737,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 35014,
-    "contributors": 269,
+    "stars": 35158,
+    "contributors": 297,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-07-04",
     "archived": false,
     "language": "Python",
-    "size": 349207
+    "size": 362131
    },
    "security": {
     "level": "warning",
@@ -1913,7 +1913,7 @@
      "Uses your own AI key, from any provider"
     ]
    },
-   "trending": 33,
+   "trending": 52,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -1923,15 +1923,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 22596,
+    "stars": 22648,
     "contributors": 41,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-20",
     "created": "2025-04-11",
     "archived": false,
     "language": "TypeScript",
-    "size": 64252
+    "size": 64193
    },
    "security": {
     "level": "ok",
@@ -2054,7 +2054,7 @@
      "Exports designs as HTML, PDF, PowerPoint or Markdown"
     ]
    },
-   "trending": 571,
+   "trending": 731,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2064,19 +2064,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 112283,
-    "contributors": 456,
+    "stars": 113014,
+    "contributors": 457,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-04-28",
     "archived": false,
     "language": "TypeScript",
-    "size": 3663614
+    "size": 3666419
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -2178,7 +2178,7 @@
      "Transcribes audio and narrates stories and audiobooks in 646 languages"
     ]
    },
-   "trending": 2887,
+   "trending": 4781,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2188,15 +2188,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 128081,
+    "stars": 132862,
     "contributors": 182,
     "funding": true,
     "license": "AGPL-3.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2026-04-09",
     "archived": false,
     "language": "Python",
-    "size": 237484
+    "size": 240614
    },
    "security": {
     "level": "ok",
@@ -2324,7 +2324,7 @@
      "Lets you dictate into any text field with a keyboard shortcut"
     ]
    },
-   "trending": 486,
+   "trending": 510,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2334,15 +2334,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 62875,
-    "contributors": 127,
+    "stars": 63385,
+    "contributors": 129,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-16",
     "created": "2026-01-25",
     "archived": false,
     "language": "Python",
-    "size": 107883
+    "size": 107511
    },
    "security": {
     "level": "ok",
@@ -2458,7 +2458,7 @@
      "Speaks over 20 languages, with a version tuned for Brazilian Portuguese"
     ]
    },
-   "trending": 158,
+   "trending": 296,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2467,7 +2467,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 28782,
+    "stars": 29078,
     "contributors": 17,
     "funding": false,
     "license": "MIT",
@@ -2574,7 +2574,7 @@
      "Separates voice from music and slices and transcribes audio for training"
     ]
    },
-   "trending": 60,
+   "trending": 71,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2584,7 +2584,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 224,
+    "stars": 295,
     "contributors": 101,
     "funding": false,
     "license": "MIT",
@@ -2705,7 +2705,7 @@
      "Adjusts speaking speed and saves the audio as a WAV file"
     ]
    },
-   "trending": 102,
+   "trending": 140,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2714,7 +2714,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 10811,
+    "stars": 10951,
     "contributors": 23,
     "funding": true,
     "license": "Apache-2.0",
@@ -2827,7 +2827,7 @@
      "Speaks 30 languages and has a web interface for testing on your PC"
     ]
    },
-   "trending": 307,
+   "trending": 270,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2836,7 +2836,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 44137,
+    "stars": 44407,
     "contributors": 31,
     "funding": false,
     "license": "Apache-2.0",
@@ -2945,7 +2945,7 @@
      "Speaks over 600 languages, with laughs and sighs mixed into the speech"
     ]
    },
-   "trending": 502,
+   "trending": 218,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -2954,7 +2954,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 18438,
+    "stars": 18656,
     "contributors": 22,
     "funding": false,
     "license": "Apache-2.0",
@@ -3091,7 +3091,7 @@
      "Includes a toolbox window to record and try out voices"
     ]
    },
-   "trending": 8,
+   "trending": 10,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -3100,7 +3100,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 60277,
+    "stars": 60287,
     "contributors": 20,
     "funding": false,
     "license": "NOASSERTION",
@@ -3225,7 +3225,7 @@
      "Dubs the video with a cloned voice, adjusting speed and pitch"
     ]
    },
-   "trending": 28,
+   "trending": 17,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -3234,7 +3234,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 13551,
+    "stars": 13568,
     "contributors": 4,
     "funding": true,
     "license": "GPL-3.0",
@@ -3363,7 +3363,7 @@
      "Lets you fix the translated text and redo the dub"
     ]
    },
-   "trending": -1,
+   "trending": 1,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -3372,7 +3372,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 442,
+    "stars": 443,
     "contributors": 2,
     "funding": false,
     "license": "Apache-2.0",
@@ -3625,11 +3625,11 @@
      "Works offline, keeping your data on your PC"
     ]
    },
-   "trending": 80,
+   "trending": 64,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 16807,
+    "stars": 16871,
     "contributors": 8,
     "funding": false,
     "license": "NOASSERTION",
@@ -3755,19 +3755,19 @@
      "Has a web interface to test the settings before the final video"
     ]
    },
-   "trending": 47,
+   "trending": 64,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 7229,
+    "stars": 7293,
     "contributors": 23,
     "funding": false,
     "license": "MIT",
-    "push": "2026-11-30",
+    "push": "2026-12-17",
     "created": "2024-03-26",
     "archived": false,
     "language": "Python",
-    "size": 26272
+    "size": 26278
    },
    "security": {
     "level": "ok",
@@ -3875,11 +3875,11 @@
      "Animates a character with motion from another video, or swaps who appears in it"
     ]
    },
-   "trending": 481,
+   "trending": 503,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 19954,
+    "stars": 20457,
     "contributors": 14,
     "funding": false,
     "license": "Apache-2.0",
@@ -3997,11 +3997,11 @@
      "Fills in motion between keyframe images and regenerates just one part of a video"
     ]
    },
-   "trending": 76,
+   "trending": 106,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 10657,
+    "stars": 10763,
     "contributors": 9,
     "funding": false,
     "license": "Apache-2.0",
@@ -4131,7 +4131,7 @@
      "Recovers a generated image's full workflow by dragging in the PNG"
     ]
    },
-   "trending": 711,
+   "trending": 957,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4141,15 +4141,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 151376,
-    "contributors": 371,
+    "stars": 152333,
+    "contributors": 369,
     "funding": false,
     "license": "GPL-3.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-01-17",
     "archived": false,
     "language": "Python",
-    "size": 110960
+    "size": 112597
    },
    "security": {
     "level": "ok",
@@ -4284,7 +4284,7 @@
      "Swaps faces and uses a reference image to guide the result"
     ]
    },
-   "trending": 23,
+   "trending": 28,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4294,7 +4294,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 54112,
+    "stars": 54140,
     "contributors": 59,
     "funding": false,
     "license": "GPL-3.0",
@@ -4412,7 +4412,7 @@
      "Redoes sections, creates covers and splits songs into stems"
     ]
    },
-   "trending": 310,
+   "trending": 373,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4421,7 +4421,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 16005,
+    "stars": 16378,
     "contributors": 84,
     "funding": false,
     "license": "MIT",
@@ -4541,11 +4541,11 @@
      "Remakes a reference song in a new style with new lyrics"
     ]
    },
-   "trending": 92,
+   "trending": 82,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 14037,
+    "stars": 14119,
     "contributors": 14,
     "funding": false,
     "license": "Apache-2.0",
@@ -4663,7 +4663,7 @@
     ]
    },
    "tok": 1156,
-   "trending": 205,
+   "trending": 140,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4672,7 +4672,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 3780,
+    "stars": 3920,
     "contributors": 1,
     "funding": false,
     "license": "MIT",
@@ -4794,7 +4794,7 @@
     ]
    },
    "tok": 46,
-   "trending": 28,
+   "trending": 51,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4802,7 +4802,7 @@
     "linux": 1
    },
    "gh": {
-    "stars": 616,
+    "stars": 667,
     "contributors": 1,
     "funding": false,
     "license": null,
@@ -4915,7 +4915,7 @@
     ]
    },
    "tok": 0,
-   "trending": 6,
+   "trending": 4,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -4924,7 +4924,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 486,
+    "stars": 490,
     "contributors": 10,
     "funding": false,
     "license": "MIT",
@@ -5042,7 +5042,7 @@
     ]
    },
    "tok": 78,
-   "trending": 10,
+   "trending": 7,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5051,7 +5051,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 378,
+    "stars": 385,
     "contributors": 13,
     "funding": false,
     "license": "MIT",
@@ -5167,7 +5167,7 @@
      "Shows up on its own in long tasks once you turn it on"
     ]
    },
-   "trending": 619,
+   "trending": 703,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5176,15 +5176,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 159308,
+    "stars": 160011,
     "contributors": 60,
     "funding": false,
     "license": null,
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 39480
+    "size": 42920
    },
    "security": {
     "level": "ok",
@@ -5315,7 +5315,7 @@
     ]
    },
    "tok": 0,
-   "trending": 16,
+   "trending": 15,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5324,15 +5324,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 558,
-    "contributors": 27,
+    "stars": 573,
+    "contributors": 28,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-21",
     "created": "2026-10-02",
     "archived": false,
     "language": "TypeScript",
-    "size": 18798
+    "size": 20947
    },
    "security": {
     "level": "ok",
@@ -5456,7 +5456,7 @@
     ]
    },
    "tok": 0,
-   "trending": 14,
+   "trending": 12,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5465,15 +5465,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 518,
+    "stars": 530,
     "contributors": 11,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-17",
     "created": "2026-09-18",
     "archived": false,
     "language": "TypeScript",
-    "size": 8618
+    "size": 9805
    },
    "security": {
     "level": "ok",
@@ -5601,7 +5601,7 @@
     ]
    },
    "tok": 0,
-   "trending": 117,
+   "trending": 61,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5610,7 +5610,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 1708,
+    "stars": 1769,
     "contributors": 1,
     "funding": false,
     "license": "Apache-2.0",
@@ -5724,7 +5724,7 @@
     ]
    },
    "tok": 0,
-   "trending": 10,
+   "trending": 13,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -5733,7 +5733,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 2030,
+    "stars": 2043,
     "contributors": 8,
     "funding": true,
     "license": "MIT",
@@ -5858,19 +5858,19 @@
     ]
    },
    "tok": 0,
-   "trending": 72,
+   "trending": 66,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 5397,
+    "stars": 5463,
     "contributors": 10,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-07-06",
     "archived": false,
     "language": "Rust",
-    "size": 30076
+    "size": 29658
    },
    "security": {
     "level": "ok",
@@ -6029,7 +6029,7 @@
      "Explains tricky code and accepts plugins with new commands and agents"
     ]
    },
-   "trending": 619,
+   "trending": 703,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -6038,15 +6038,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 159308,
+    "stars": 160011,
     "contributors": 60,
     "funding": false,
     "license": null,
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 39480
+    "size": 42920
    },
    "security": {
     "level": "ok",
@@ -6195,7 +6195,7 @@
     ]
    },
    "tok": 724,
-   "trending": 2505,
+   "trending": 3765,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -6204,15 +6204,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 337987,
+    "stars": 341752,
     "contributors": 44,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-12",
+    "push": "2026-12-18",
     "created": "2025-10-09",
     "archived": false,
     "language": "Shell",
-    "size": 8647
+    "size": 8675
    },
    "security": {
     "level": "ok",
@@ -6373,7 +6373,7 @@
     ]
    },
    "tok": 2187,
-   "trending": 581,
+   "trending": 754,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -6382,15 +6382,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 122953,
-    "contributors": 456,
+    "stars": 123707,
+    "contributors": 484,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-08-31",
     "archived": false,
     "language": "TypeScript",
-    "size": 1112001
+    "size": 1237470
    },
    "security": {
     "level": "warning",
@@ -6572,7 +6572,7 @@
      "Records the project's principles, which guide every step"
     ]
    },
-   "trending": 768,
+   "trending": 881,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -6581,15 +6581,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 155587,
-    "contributors": 388,
+    "stars": 156468,
+    "contributors": 391,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-08-21",
     "archived": false,
     "language": "Python",
-    "size": 24864
+    "size": 25334
    },
    "security": {
     "level": "ok",
@@ -6743,7 +6743,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 44,
-   "trending": 255,
+   "trending": 349,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -6752,15 +6752,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 66432,
+    "stars": 66781,
     "contributors": 149,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-03-26",
     "archived": false,
     "language": "TypeScript",
-    "size": 53874
+    "size": 54660
    },
    "security": {
     "level": "ok",
@@ -7069,7 +7069,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 536,
-   "trending": 704,
+   "trending": 357,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7078,15 +7078,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 63678,
-    "contributors": 190,
+    "stars": 64035,
+    "contributors": 192,
     "funding": false,
     "license": "BSD-3-Clause",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-09-11",
     "archived": false,
     "language": "TypeScript",
-    "size": 15864
+    "size": 16474
    },
    "security": {
     "level": "ok",
@@ -7354,7 +7354,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 310,
-   "trending": 214,
+   "trending": 261,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7363,15 +7363,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 41046,
-    "contributors": 74,
+    "stars": 41307,
+    "contributors": 75,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-03-21",
     "archived": false,
     "language": "TypeScript",
-    "size": 2160
+    "size": 2202
    },
    "security": {
     "level": "ok",
@@ -7486,7 +7486,7 @@
     ]
    },
    "tok": 67,
-   "trending": 24,
+   "trending": 36,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7495,15 +7495,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 29392,
-    "contributors": 143,
+    "stars": 29428,
+    "contributors": 144,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-08",
+    "push": "2026-12-17",
     "created": "2026-01-02",
     "archived": false,
     "language": "JavaScript",
-    "size": 3896
+    "size": 4039
    },
    "security": {
     "level": "ok",
@@ -7619,7 +7619,7 @@
      "Builds multiple status lines in an interactive terminal editor"
     ]
    },
-   "trending": 25,
+   "trending": 40,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7628,15 +7628,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 13786,
+    "stars": 13826,
     "contributors": 124,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-07",
+    "push": "2026-12-21",
     "created": "2025-08-08",
     "archived": false,
     "language": "TypeScript",
-    "size": 15268
+    "size": 16019
    },
    "security": {
     "level": "ok",
@@ -7740,7 +7740,7 @@
      "Tracks Claude Code's 5-hour usage window"
     ]
    },
-   "trending": 89,
+   "trending": 108,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7749,15 +7749,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 19896,
+    "stars": 20004,
     "contributors": 84,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-05-29",
     "archived": false,
     "language": "Rust",
-    "size": 27426
+    "size": 27600
    },
    "security": {
     "level": "ok",
@@ -7893,7 +7893,7 @@
      "Tells you the next step when you ask for bmad status"
     ]
    },
-   "trending": 280,
+   "trending": 421,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -7902,15 +7902,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 56711,
+    "stars": 57132,
     "contributors": 167,
     "funding": true,
     "license": "NOASSERTION",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-04-13",
     "archived": false,
     "language": "Python",
-    "size": 63465
+    "size": 64773
    },
    "security": {
     "level": "ok",
@@ -8023,7 +8023,7 @@
     ]
    },
    "tok": 4475,
-   "trending": 73,
+   "trending": 50,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8032,15 +8032,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 41360,
-    "contributors": 194,
+    "stars": 41410,
+    "contributors": 202,
     "funding": true,
-    "license": "MIT",
-    "push": "2026-12-15",
+    "license": "NOASSERTION",
+    "push": "2026-12-21",
     "created": "2026-01-09",
     "archived": false,
     "language": "TypeScript",
-    "size": 181313
+    "size": 203646
    },
    "security": {
     "level": "ok",
@@ -8052,7 +8052,7 @@
      },
      {
       "id": "licenca",
-      "ok": true
+      "ok": null
      },
      {
       "id": "manutencao",
@@ -8148,7 +8148,7 @@
      "Shows requests, tokens and estimated cost in a web panel"
     ]
    },
-   "trending": 44,
+   "trending": 68,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8157,7 +8157,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 38597,
+    "stars": 38665,
     "contributors": 82,
     "funding": false,
     "license": "MIT",
@@ -8263,7 +8263,7 @@
      "Rates task complexity and researches using the project's context"
     ]
    },
-   "trending": 7,
+   "trending": 19,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8272,15 +8272,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 28623,
+    "stars": 28642,
     "contributors": 57,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-02",
+    "push": "2026-12-15",
     "created": "2025-03-04",
     "archived": false,
     "language": "JavaScript",
-    "size": 29084
+    "size": 29096
    },
    "security": {
     "level": "ok",
@@ -8388,7 +8388,7 @@
      "Runs deep web research and saves the session to pick up later"
     ]
    },
-   "trending": 13,
+   "trending": 16,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8397,15 +8397,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 24008,
+    "stars": 24024,
     "contributors": 49,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-03",
+    "push": "2026-12-18",
     "created": "2025-06-22",
     "archived": false,
     "language": "Python",
-    "size": 4575
+    "size": 4650
    },
    "security": {
     "level": "ok",
@@ -8522,7 +8522,7 @@
      "Lets you review changes, commit and switch Git branches"
     ]
    },
-   "trending": 56,
+   "trending": 73,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8531,15 +8531,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 15013,
+    "stars": 15086,
     "contributors": 134,
     "funding": false,
     "license": "AGPL-3.0",
-    "push": "2026-12-10",
+    "push": "2026-12-21",
     "created": "2025-06-25",
     "archived": false,
     "language": "TypeScript",
-    "size": 23081
+    "size": 23058
    },
    "security": {
     "level": "ok",
@@ -8667,11 +8667,11 @@
      "Shows changes before you apply them and pushes the branch to GitHub"
     ]
    },
-   "trending": 23,
+   "trending": 30,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 8977,
+    "stars": 9007,
     "contributors": 21,
     "funding": false,
     "license": "AGPL-3.0",
@@ -8794,19 +8794,19 @@
      "Opens a web dashboard so you can follow agents from your phone"
     ]
    },
-   "trending": 20,
+   "trending": -2,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 5507,
-    "contributors": 154,
+    "stars": 5505,
+    "contributors": 164,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-01-09",
     "archived": false,
     "language": "Rust",
-    "size": 131117
+    "size": 143693
    },
    "security": {
     "level": "ok",
@@ -8919,7 +8919,7 @@
     ]
    },
    "tok": 0,
-   "trending": 222,
+   "trending": 173,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -8928,15 +8928,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 27279,
+    "stars": 27452,
     "contributors": 53,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-21",
     "created": "2025-07-30",
     "archived": false,
     "language": "Shell",
-    "size": 913
+    "size": 968
    },
    "security": {
     "level": "ok",
@@ -9053,7 +9053,7 @@
      "Finds brand logos and component ideas for inspiration"
     ]
    },
-   "trending": 114,
+   "trending": 126,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9062,7 +9062,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 7040,
+    "stars": 7166,
     "contributors": 8,
     "funding": false,
     "license": "ISC",
@@ -9221,7 +9221,7 @@
      "Has a read-only mode that changes nothing in the database"
     ]
    },
-   "trending": 12,
+   "trending": 14,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9230,15 +9230,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 3057,
-    "contributors": 50,
+    "stars": 3071,
+    "contributors": 54,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2024-12-20",
     "archived": false,
     "language": "TypeScript",
-    "size": 6393
+    "size": 6623
    },
    "security": {
     "level": "ok",
@@ -9278,27 +9278,27 @@
      }
     ],
     "findings": [],
-    "commit": "01f87c067e9de84505cf1f2863c7d1668537b704",
-    "files": 129,
-    "filesSha256": "4b26428cb0fe6780954fb6a089f048c72f7ffd0b116a75f0c61562a83a2b34d9",
+    "commit": "097ff4db16baf24e9137c0d1ce5d4072d7981e48",
+    "files": 130,
+    "filesSha256": "66e29aa535eea6aa80902085cacb06517de285b3e85f1f34cee5275f47bcb982",
     "reading": {
      "large": 2,
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 29,
-     "read": 129,
+     "read": 130,
      "coverage": "partial",
      "source": "outside"
     },
     "changes": {
-     "from": "33e00c9091d9bb9228b8769f13f3742f874ecd43",
+     "from": "01f87c067e9de84505cf1f2863c7d1668537b704",
      "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 0,
+     "added": 1,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -9353,7 +9353,7 @@
     ]
    },
    "tok": 335,
-   "trending": 573,
+   "trending": 508,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9362,15 +9362,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 84365,
+    "stars": 84873,
     "contributors": 119,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-06-02",
     "archived": false,
     "language": "TypeScript",
-    "size": 763814
+    "size": 763945
    },
    "security": {
     "level": "ok",
@@ -9496,7 +9496,7 @@
      "Updates and removes skills in Claude Code and other agents"
     ]
    },
-   "trending": 753,
+   "trending": 823,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9505,15 +9505,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 43726,
-    "contributors": 240,
+    "stars": 44549,
+    "contributors": 258,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-01-14",
     "archived": false,
     "language": "TypeScript",
-    "size": 3705
+    "size": 4411
    },
    "security": {
     "level": "ok",
@@ -9632,7 +9632,7 @@
      "Asks and shows options before writing, leaving the decision to you"
     ]
    },
-   "trending": 499,
+   "trending": 692,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9641,7 +9641,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 43252,
+    "stars": 43944,
     "contributors": 1,
     "funding": true,
     "license": "MIT",
@@ -9762,7 +9762,7 @@
     "risk": "Changes the files of installed games. Never use it on online games: anti-cheat systems can ban your account for good. Back up the game first and respect each game's terms."
    },
    "tok": 2131,
-   "trending": 65,
+   "trending": 85,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9771,11 +9771,11 @@
    },
    "deps": [],
    "gh": {
-    "stars": 10191,
-    "contributors": 186,
+    "stars": 10276,
+    "contributors": 187,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-09-30",
     "archived": false,
     "language": "Python",
@@ -9887,7 +9887,7 @@
      "Includes genre templates like platformer, RPG and tower defense"
     ]
    },
-   "trending": 1184,
+   "trending": 1701,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -9896,15 +9896,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 15350,
+    "stars": 17051,
     "contributors": 12,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-15",
+    "push": "2026-12-20",
     "created": "2026-06-24",
     "archived": false,
     "language": "Python",
-    "size": 17445
+    "size": 21862
    },
    "security": {
     "level": "warning",
@@ -10024,7 +10024,7 @@
      "Lets you design the office with floors, walls, furniture and pets"
     ]
    },
-   "trending": 36,
+   "trending": 65,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10033,7 +10033,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 10669,
+    "stars": 10734,
     "contributors": 21,
     "funding": true,
     "license": "MIT",
@@ -10143,7 +10143,7 @@
      "Lists all open sessions in a dashboard, with a jump to each terminal"
     ]
    },
-   "trending": 19,
+   "trending": 40,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10153,15 +10153,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 6916,
-    "contributors": 141,
+    "stars": 6956,
+    "contributors": 144,
     "funding": false,
     "license": "AGPL-3.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-03-18",
     "archived": false,
     "language": "JavaScript",
-    "size": 629084
+    "size": 629681
    },
    "security": {
     "level": "risk",
@@ -10299,7 +10299,7 @@
      "Shows context usage and Git status in real time"
     ]
    },
-   "trending": 2,
+   "trending": 5,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10308,7 +10308,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 637,
+    "stars": 642,
     "contributors": 18,
     "funding": false,
     "license": "MIT",
@@ -10425,7 +10425,7 @@
      "Shows each session's task, tokens and cost when you click it"
     ]
    },
-   "trending": 7,
+   "trending": 15,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10435,7 +10435,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 459,
+    "stars": 474,
     "contributors": 3,
     "funding": false,
     "license": "MIT",
@@ -10573,7 +10573,7 @@
      "Runs on local Ollama models, without relying on an external API"
     ]
    },
-   "trending": 14,
+   "trending": 34,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10582,7 +10582,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 10926,
+    "stars": 10960,
     "contributors": 48,
     "funding": false,
     "license": "MIT",
@@ -10734,7 +10734,7 @@
      "Provides a local API so other apps can use the models"
     ]
    },
-   "trending": 438,
+   "trending": 770,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10744,15 +10744,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 190191,
-    "contributors": 639,
+    "stars": 190961,
+    "contributors": 644,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-06-26",
     "archived": false,
     "language": "Go",
-    "size": 103165
+    "size": 105807
    },
    "security": {
     "level": "ok",
@@ -10886,7 +10886,7 @@
      "Supports accounts for several people, with separate permissions"
     ]
    },
-   "trending": 431,
+   "trending": 571,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -10895,15 +10895,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 161095,
-    "contributors": 897,
+    "stars": 161666,
+    "contributors": 899,
     "funding": true,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-10-06",
     "archived": false,
     "language": "Svelte",
-    "size": 996307
+    "size": 1096710
    },
    "security": {
     "level": "ok",
@@ -10939,7 +10939,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -10953,12 +10953,13 @@
     "files": 563,
     "filesSha256": "54a8f548ef45ff39116abc55efcf0200638e01789ec2270893398f18bec6dce1",
     "reading": {
-     "large": 2,
+     "large": 0,
      "overLimit": 0,
-     "binaries": 2,
-     "otherSource": 893,
-     "read": 563,
-     "coverage": "partial",
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -11035,7 +11036,7 @@
      "Builds agents that browse the web, with no coding"
     ]
    },
-   "trending": 208,
+   "trending": 224,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11045,15 +11046,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 69249,
-    "contributors": 317,
+    "stars": 69473,
+    "contributors": 329,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2023-06-04",
     "archived": false,
     "language": "JavaScript",
-    "size": 98734
+    "size": 98102
    },
    "security": {
     "level": "ok",
@@ -11191,7 +11192,7 @@
      "Starts a server with a chat screen and an OpenAI-compatible API"
     ]
    },
-   "trending": 794,
+   "trending": 874,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11201,15 +11202,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 139219,
-    "contributors": 2451,
+    "stars": 140093,
+    "contributors": 2498,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-03-10",
     "archived": false,
     "language": "C++",
-    "size": 552584
+    "size": 559252
    },
    "security": {
     "level": "ok",
@@ -11359,7 +11360,7 @@
      "Offers thousands of ready-made workflows and runs on your own PC"
     ]
    },
-   "trending": 601,
+   "trending": 670,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11368,15 +11369,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 214188,
-    "contributors": 910,
+    "stars": 214858,
+    "contributors": 918,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2019-06-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 1008668
+    "size": 1049131
    },
    "security": {
     "level": "ok",
@@ -11521,7 +11522,7 @@
      "Creates agents connected to tools and your own APIs"
     ]
    },
-   "trending": 351,
+   "trending": 384,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11530,15 +11531,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 163088,
-    "contributors": 1685,
+    "stars": 163472,
+    "contributors": 1696,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-04-12",
     "archived": false,
     "language": "Python",
-    "size": 791536
+    "size": 830198
    },
    "security": {
     "level": "ok",
@@ -11679,7 +11680,7 @@
      "Works with any model, and also with Claude Code and Codex"
     ]
    },
-   "trending": 329,
+   "trending": 457,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11689,15 +11690,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 95570,
+    "stars": 96027,
     "contributors": 616,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2024-03-13",
     "archived": false,
     "language": "TypeScript",
-    "size": 761444
+    "size": 773150
    },
    "security": {
     "level": "ok",
@@ -11853,7 +11854,7 @@
      "Downloads subtitles and entire playlists in one go"
     ]
    },
-   "trending": 1369,
+   "trending": 1667,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -11862,15 +11863,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 215617,
+    "stars": 217284,
     "contributors": 1772,
     "funding": true,
     "license": "Unlicense",
-    "push": "2026-12-14",
+    "push": "2026-12-18",
     "created": "2020-10-26",
     "archived": false,
     "language": "Python",
-    "size": 65700
+    "size": 65911
    },
    "security": {
     "level": "ok",
@@ -12005,7 +12006,7 @@
      "Offers several model sizes, from fastest to most accurate"
     ]
    },
-   "trending": 345,
+   "trending": 495,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12014,7 +12015,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 114770,
+    "stars": 115265,
     "contributors": 84,
     "funding": false,
     "license": "MIT",
@@ -12127,7 +12128,7 @@
      "Exports SRT and VTT subtitles and identifies who is speaking"
     ]
    },
-   "trending": 100,
+   "trending": 88,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12137,15 +12138,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 23494,
-    "contributors": 58,
+    "stars": 23582,
+    "contributors": 66,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2022-09-24",
     "archived": false,
     "language": "Python",
-    "size": 50807
+    "size": 50586
    },
    "security": {
     "level": "ok",
@@ -12268,7 +12269,7 @@
      "Opens a browser screen to remove backgrounds without the terminal"
     ]
    },
-   "trending": 107,
+   "trending": 122,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12277,15 +12278,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 26184,
-    "contributors": 98,
+    "stars": 26306,
+    "contributors": 106,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-21",
     "created": "2020-08-10",
     "archived": false,
     "language": "Python",
-    "size": 90036
+    "size": 90202
    },
    "security": {
     "level": "ok",
@@ -12427,7 +12428,7 @@
      "Lets you choose between models, like high fidelity or extra sharpness"
     ]
    },
-   "trending": 268,
+   "trending": 327,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12437,15 +12438,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 54359,
+    "stars": 54686,
     "contributors": 49,
     "funding": true,
     "license": "AGPL-3.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2022-07-30",
     "archived": false,
     "language": "TypeScript",
-    "size": 581009
+    "size": 589914
    },
    "security": {
     "level": "ok",
@@ -12555,7 +12556,7 @@
      "Downloads models from CivitAI and Hugging Face with previews and details"
     ]
    },
-   "trending": 13,
+   "trending": 28,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12565,7 +12566,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 9137,
+    "stars": 9165,
     "contributors": 36,
     "funding": true,
     "license": "AGPL-3.0",
@@ -12691,7 +12692,7 @@
      "Organizes images in a gallery and recalls each one's settings"
     ]
    },
-   "trending": 45,
+   "trending": 69,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12701,15 +12702,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 29354,
-    "contributors": 442,
+    "stars": 29423,
+    "contributors": 444,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2022-08-17",
     "archived": false,
     "language": "TypeScript",
-    "size": 494824
+    "size": 498260
    },
    "security": {
     "level": "ok",
@@ -12839,12 +12840,12 @@
      "Shows a preview of the video section by section as it generates"
     ]
    },
-   "trending": 20,
+   "trending": 55,
    "added": "2026-11-01",
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 17455,
+    "stars": 17510,
     "contributors": 1,
     "funding": false,
     "license": "Apache-2.0",
@@ -12957,7 +12958,7 @@
      "Redoes parts of a video and creates and edits images"
     ]
    },
-   "trending": 94,
+   "trending": 45,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -12967,11 +12968,11 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 2510,
+    "stars": 2555,
     "contributors": 6,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-11-23",
+    "push": "2026-12-21",
     "created": "2026-03-04",
     "archived": false,
     "language": "Python",
@@ -13085,7 +13086,7 @@
      "Animates cat and dog photos and adjusts poses in a browser screen"
     ]
    },
-   "trending": 52,
+   "trending": 59,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13095,7 +13096,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 19767,
+    "stars": 19826,
     "contributors": 12,
     "funding": false,
     "license": "NOASSERTION",
@@ -13221,7 +13222,7 @@
      "Adds narration, subtitles and music, and exports vertical, horizontal or square"
     ]
    },
-   "trending": 646,
+   "trending": 931,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13231,15 +13232,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 149213,
-    "contributors": 200,
+    "stars": 150144,
+    "contributors": 220,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2024-03-11",
     "archived": false,
     "language": "Python",
-    "size": 544298
+    "size": 545299
    },
    "security": {
     "level": "ok",
@@ -13361,7 +13362,7 @@
      "Dubs the video with AI voices like Edge TTS, GPT-SoVITS and F5-TTS"
     ]
    },
-   "trending": 77,
+   "trending": 115,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13371,15 +13372,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 19635,
-    "contributors": 24,
+    "stars": 19750,
+    "contributors": 27,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-11-13",
+    "push": "2026-12-17",
     "created": "2024-08-09",
     "archived": false,
     "language": "Python",
-    "size": 21457
+    "size": 21912
    },
    "security": {
     "level": "ok",
@@ -13477,7 +13478,7 @@
      "Lets you review subtitles and translation before creating the dub"
     ]
    },
-   "trending": 78,
+   "trending": 76,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13487,15 +13488,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 20091,
-    "contributors": 82,
+    "stars": 20167,
+    "contributors": 94,
     "funding": true,
     "license": "GPL-3.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2023-10-02",
     "archived": false,
     "language": "Python",
-    "size": 500294
+    "size": 500722
    },
    "security": {
     "level": "ok",
@@ -13611,7 +13612,7 @@
      "Changes the pitch and speed of audio"
     ]
    },
-   "trending": 334,
+   "trending": 278,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13621,15 +13622,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 27935,
+    "stars": 28213,
     "contributors": 8,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-14",
+    "push": "2026-12-18",
     "created": "2020-07-20",
     "archived": false,
     "language": "Python",
-    "size": 569762
+    "size": 576138
    },
    "security": {
     "level": "ok",
@@ -13745,7 +13746,7 @@
      "Opens a simple browser interface and supports plugins"
     ]
    },
-   "trending": 25,
+   "trending": 48,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13755,15 +13756,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 4169,
-    "contributors": 164,
+    "stars": 4217,
+    "contributors": 166,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-20",
     "created": "2023-08-07",
     "archived": false,
     "language": "Python",
-    "size": 53309
+    "size": 53867
    },
    "security": {
     "level": "ok",
@@ -13879,7 +13880,7 @@
      "Changes emotion mid-text, like whispering or sounding excited"
     ]
    },
-   "trending": 72,
+   "trending": 94,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -13889,7 +13890,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 34171,
+    "stars": 34265,
     "contributors": 104,
     "funding": false,
     "license": "NOASSERTION",
@@ -14000,7 +14001,7 @@
      "Has a web interface to test and fine-tune the model"
     ]
    },
-   "trending": 12,
+   "trending": 35,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14009,15 +14010,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 15757,
-    "contributors": 66,
+    "stars": 15792,
+    "contributors": 67,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-08",
+    "push": "2026-12-18",
     "created": "2024-10-08",
     "archived": false,
     "language": "Python",
-    "size": 2436
+    "size": 2437
    },
    "security": {
     "level": "ok",
@@ -14138,7 +14139,7 @@
     ]
    },
    "tok": 273,
-   "trending": 2061,
+   "trending": 2554,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14147,15 +14148,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 126644,
-    "contributors": 73,
+    "stars": 129198,
+    "contributors": 78,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-11-16",
     "archived": false,
     "language": "Rust",
-    "size": 994159
+    "size": 1008810
    },
    "security": {
     "level": "ok",
@@ -14191,7 +14192,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -14205,12 +14206,13 @@
     "files": 1500,
     "filesSha256": "355442a0e402dcae3cfe9fcbbff449d2e22c80632f6aef77828750d106d9459f",
     "reading": {
-     "large": 30,
-     "overLimit": 334,
+     "large": 0,
+     "overLimit": 0,
      "binaries": 0,
      "otherSource": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -14276,7 +14278,7 @@
     ]
    },
    "tok": 1299,
-   "trending": 966,
+   "trending": 1229,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14285,15 +14287,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 126808,
+    "stars": 128037,
     "contributors": 117,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-08",
+    "push": "2026-12-16",
     "created": "2026-04-04",
     "archived": false,
     "language": "Go",
-    "size": 25689
+    "size": 25618
    },
    "security": {
     "level": "ok",
@@ -14411,7 +14413,7 @@
      "Shows token usage and the remaining quota for each provider"
     ]
    },
-   "trending": 1195,
+   "trending": 1604,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14420,15 +14422,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 161366,
-    "contributors": 436,
+    "stars": 162970,
+    "contributors": 447,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2025-08-04",
     "archived": false,
     "language": "Rust",
-    "size": 133959
+    "size": 139141
    },
    "security": {
     "level": "ok",
@@ -14542,7 +14544,7 @@
      "Generates an interactive map and a report with the key concepts"
     ]
    },
-   "trending": 1974,
+   "trending": 2462,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14551,15 +14553,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 161073,
-    "contributors": 462,
+    "stars": 163535,
+    "contributors": 475,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-13",
+    "push": "2026-12-20",
     "created": "2026-04-03",
     "archived": false,
     "language": "Python",
-    "size": 39358
+    "size": 39704
    },
    "security": {
     "level": "ok",
@@ -14684,7 +14686,7 @@
     ]
    },
    "tok": 8301,
-   "trending": 2796,
+   "trending": 3168,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14693,15 +14695,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 323020,
-    "contributors": 557,
+    "stars": 326188,
+    "contributors": 616,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-01-18",
     "archived": false,
     "language": "JavaScript",
-    "size": 65791
+    "size": 68847
    },
    "security": {
     "level": "ok",
@@ -14805,7 +14807,7 @@
     ]
    },
    "tok": 3160,
-   "trending": 1006,
+   "trending": 1245,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14814,15 +14816,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 124810,
-    "contributors": 112,
+    "stars": 126055,
+    "contributors": 119,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-03",
+    "push": "2026-12-19",
     "created": "2026-02-15",
     "archived": false,
     "language": "JavaScript",
-    "size": 2359
+    "size": 1793
    },
    "security": {
     "level": "ok",
@@ -14926,7 +14928,7 @@
     ]
    },
    "tok": 90,
-   "trending": 20,
+   "trending": 13,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -14935,15 +14937,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 745,
+    "stars": 758,
     "contributors": 11,
     "funding": false,
     "license": "NOASSERTION",
-    "push": "2026-12-11",
+    "push": "2026-12-19",
     "created": "2026-08-06",
     "archived": false,
     "language": "C#",
-    "size": 2619
+    "size": 2752
    },
    "security": {
     "level": "ok",
@@ -15094,7 +15096,7 @@
     ]
    },
    "tok": 816,
-   "trending": 31,
+   "trending": 34,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15103,7 +15105,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 2167,
+    "stars": 2201,
     "contributors": 4,
     "funding": false,
     "license": "MIT",
@@ -15222,7 +15224,7 @@
     ]
    },
    "tok": 2390,
-   "trending": 41,
+   "trending": 23,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15231,15 +15233,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 4410,
+    "stars": 4433,
     "contributors": 33,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-12",
+    "push": "2026-12-18",
     "created": "2025-11-30",
     "archived": false,
     "language": "Python",
-    "size": 4648
+    "size": 4742
    },
    "security": {
     "level": "ok",
@@ -15366,19 +15368,19 @@
      "Lets Claude generate 3D models and playtest the game in Play mode"
     ]
    },
-   "trending": 14,
+   "trending": 6,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 956,
-    "contributors": 329,
+    "stars": 962,
+    "contributors": 333,
     "funding": false,
     "license": "CC-BY-4.0",
-    "push": "2026-12-12",
+    "push": "2026-12-19",
     "created": "2023-08-28",
     "archived": false,
     "language": "TypeScript",
-    "size": 30643
+    "size": 31741
    },
    "security": {
     "level": "ok",
@@ -15493,7 +15495,7 @@
      "Keeps your game in Git and publishes to Roblox from the command line"
     ]
    },
-   "trending": 19,
+   "trending": 28,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15503,15 +15505,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 1971,
-    "contributors": 60,
+    "stars": 1999,
+    "contributors": 61,
     "funding": false,
     "license": "MPL-2.0",
-    "push": "2026-12-09",
+    "push": "2026-12-19",
     "created": "2017-11-30",
     "archived": false,
     "language": "Rust",
-    "size": 5015
+    "size": 5262
    },
    "security": {
     "level": "ok",
@@ -15629,7 +15631,7 @@
      "Manages assets, runs tests and builds the project"
     ]
    },
-   "trending": 122,
+   "trending": 182,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15638,7 +15640,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 16688,
+    "stars": 16870,
     "contributors": 105,
     "funding": false,
     "license": "MIT",
@@ -15775,7 +15777,7 @@
      "Stores projects as text files that Claude can read and edit"
     ]
    },
-   "trending": 307,
+   "trending": 475,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15785,19 +15787,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 122150,
-    "contributors": 4048,
+    "stars": 122625,
+    "contributors": 4063,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2014-01-04",
     "archived": false,
     "language": "C++",
-    "size": 2027572
+    "size": 2029300
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -15899,7 +15901,7 @@
      "Creates scenes, adds nodes and loads sprites into the project"
     ]
    },
-   "trending": 95,
+   "trending": 148,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -15907,7 +15909,7 @@
     "linux": 1
    },
    "gh": {
-    "stars": 7078,
+    "stars": 7226,
     "contributors": 8,
     "funding": true,
     "license": "MIT",
@@ -16021,7 +16023,7 @@
      "Sets up the game's UI, materials, animations and particles"
     ]
    },
-   "trending": 108,
+   "trending": 117,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -16029,15 +16031,15 @@
     "linux": 1
    },
    "gh": {
-    "stars": 4120,
-    "contributors": 42,
+    "stars": 4237,
+    "contributors": 44,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-04-12",
     "archived": false,
     "language": "GDScript",
-    "size": 51574
+    "size": 52259
    },
    "security": {
     "level": "ok",
@@ -16147,7 +16149,7 @@
      "Lets Claude build models in it with MCP for Blender"
     ]
    },
-   "trending": 319,
+   "trending": 467,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -16157,19 +16159,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 23629,
-    "contributors": 1640,
+    "stars": 24096,
+    "contributors": 1642,
     "funding": true,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2019-10-09",
     "archived": false,
     "language": "C++",
-    "size": 1486924
+    "size": 1492021
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -16361,7 +16363,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 232,
-   "trending": 1009,
+   "trending": 1418,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -16369,15 +16371,15 @@
     "linux": 1
    },
    "gh": {
-    "stars": 39083,
-    "contributors": 53,
+    "stars": 40501,
+    "contributors": 54,
     "funding": false,
     "license": "GPL-3.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-03-07",
     "archived": false,
     "language": "Python",
-    "size": 5906
+    "size": 6484
    },
    "security": {
     "level": "ok",
@@ -16494,7 +16496,7 @@
      "Smooths and simplifies the mesh and exports the model as GLB"
     ]
    },
-   "trending": 49,
+   "trending": 89,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -16504,7 +16506,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 9028,
+    "stars": 9117,
     "contributors": 29,
     "funding": true,
     "license": "MIT",
@@ -16691,11 +16693,11 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 121,
-   "trending": 8,
+   "trending": 10,
    "added": "2026-11-01",
    "deps": [],
    "gh": {
-    "stars": 750,
+    "stars": 760,
     "contributors": 1,
     "funding": false,
     "license": "MIT",
@@ -16804,7 +16806,7 @@
     ]
    },
    "tok": 1300,
-   "trending": 33,
+   "trending": 25,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -16813,7 +16815,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 878,
+    "stars": 903,
     "contributors": 6,
     "funding": false,
     "license": "MIT",
@@ -16999,7 +17001,7 @@
     ]
    },
    "tok": 7216,
-   "trending": 55,
+   "trending": 62,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17008,7 +17010,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 41057,
+    "stars": 41119,
     "contributors": 706,
     "funding": true,
     "license": "MIT",
@@ -17130,7 +17132,7 @@
      "Compares the result with the image and fixes it until it matches"
     ]
    },
-   "trending": 280,
+   "trending": 311,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17139,15 +17141,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 23224,
+    "stars": 23535,
     "contributors": 3,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2026-07-15",
     "archived": false,
     "language": "Python",
-    "size": 45662
+    "size": 48011
    },
    "security": {
     "level": "ok",
@@ -17456,7 +17458,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 624,
-   "trending": 113,
+   "trending": 147,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17465,15 +17467,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 11351,
-    "contributors": 38,
+    "stars": 11498,
+    "contributors": 41,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-03-28",
     "archived": false,
     "language": "TypeScript",
-    "size": 4729
+    "size": 4648
    },
    "security": {
     "level": "ok",
@@ -17618,7 +17620,7 @@
      "Accepts Java or Python scripts to automate analysis"
     ]
    },
-   "trending": 491,
+   "trending": 561,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17628,15 +17630,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 103083,
-    "contributors": 515,
+    "stars": 103644,
+    "contributors": 521,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-11",
+    "push": "2026-12-21",
     "created": "2019-03-01",
     "archived": false,
     "language": "Java",
-    "size": 419811
+    "size": 407764
    },
    "security": {
     "level": "ok",
@@ -17760,7 +17762,7 @@
      "Renames unnamed functions and data so the code is readable"
     ]
    },
-   "trending": 56,
+   "trending": 98,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17768,7 +17770,7 @@
     "linux": 1
    },
    "gh": {
-    "stars": 12269,
+    "stars": 12367,
     "contributors": 10,
     "funding": false,
     "license": "Apache-2.0",
@@ -17887,7 +17889,7 @@
      "Answers questions about what's open in the IDA on your screen"
     ]
    },
-   "trending": 38,
+   "trending": 42,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -17896,15 +17898,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 1801,
+    "stars": 1843,
     "contributors": 5,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-07",
+    "push": "2026-12-21",
     "created": "2026-08-27",
     "archived": false,
     "language": "Python",
-    "size": 451
+    "size": 474
    },
    "security": {
     "level": "ok",
@@ -18027,7 +18029,7 @@
      "Compares files and shows entropy graphs to spot encrypted or compressed parts"
     ]
    },
-   "trending": 70,
+   "trending": 76,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -18037,15 +18039,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 56325,
+    "stars": 56401,
     "contributors": 200,
     "funding": true,
     "license": "GPL-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2020-11-10",
     "archived": false,
     "language": "C++",
-    "size": 55959
+    "size": 56004
    },
    "security": {
     "level": "ok",
@@ -18155,7 +18157,7 @@
      "Scans many files at once with the terminal version"
     ]
    },
-   "trending": 60,
+   "trending": 34,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -18165,15 +18167,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 12156,
+    "stars": 12190,
     "contributors": 67,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-13",
+    "push": "2026-12-21",
     "created": "2014-06-01",
     "archived": false,
     "language": "JavaScript",
-    "size": 35147
+    "size": 35830
    },
    "security": {
     "level": "ok",
@@ -18284,7 +18286,7 @@
      "Shows results inside Ghidra, IDA or in the browser"
     ]
    },
-   "trending": 17,
+   "trending": 61,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -18294,15 +18296,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 6420,
-    "contributors": 98,
+    "stars": 6481,
+    "contributors": 100,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-04",
+    "push": "2026-12-18",
     "created": "2020-06-16",
     "archived": false,
     "language": "Python",
-    "size": 33465
+    "size": 33416
    },
    "security": {
     "level": "ok",
@@ -18419,12 +18421,12 @@
      "Accepts plugins that add new features"
     ]
    },
-   "trending": 67,
+   "trending": 61,
    "added": "2026-11-01",
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 50598,
+    "stars": 50659,
     "contributors": 187,
     "funding": true,
     "license": "NOASSERTION",
@@ -18955,10 +18957,10 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 995,
-   "trending": 22,
+   "trending": 35,
    "added": "2026-11-01",
    "gh": {
-    "stars": 2992,
+    "stars": 3027,
     "contributors": 6,
     "funding": true,
     "license": "MIT",
@@ -19073,20 +19075,20 @@
      "Decompiles code with plugins like r2ghidra and supports scripts"
     ]
    },
-   "trending": 31,
+   "trending": 56,
    "added": "2026-11-01",
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 25638,
-    "contributors": 1327,
+    "stars": 25694,
+    "contributors": 1335,
     "funding": true,
     "license": "NOASSERTION",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2012-07-03",
     "archived": false,
     "language": "C",
-    "size": 223288
+    "size": 228533
    },
    "security": {
     "level": "ok",
@@ -19126,20 +19128,20 @@
      }
     ],
     "findings": [],
-    "commit": "1d1f3cf0d19e925dece48863864ab265ef627917",
+    "commit": "516dd5e2ac0d2b8fc1a4c8b051ea8e3a55b2f0bc",
     "files": 170,
     "filesSha256": "da1a9499a5813384e1092df735f0ede0e85b072c6071486f6575a9646179c098",
     "reading": {
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 2068,
+     "otherSource": 2070,
      "read": 170,
      "coverage": "partial",
      "source": "outside"
     },
     "changes": {
-     "from": "1727e9bb58860568eebe945a684471da7a9e7d70",
+     "from": "1d1f3cf0d19e925dece48863864ab265ef627917",
      "at": "2026-12-21",
      "findings": [],
      "instructions": {
@@ -19210,10 +19212,10 @@
      "Has read-only and sandbox modes to limit what Claude can do"
     ]
    },
-   "trending": 0,
+   "trending": 4,
    "added": "2026-11-01",
    "gh": {
-    "stars": 397,
+    "stars": 401,
     "contributors": 13,
     "funding": true,
     "license": "MIT",
@@ -19355,7 +19357,7 @@
      "Searches the code and shows where each function is used"
     ]
    },
-   "trending": 71,
+   "trending": 69,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -19365,7 +19367,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 52347,
+    "stars": 52416,
     "contributors": 192,
     "funding": false,
     "license": "Apache-2.0",
@@ -19658,7 +19660,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 443,
-   "trending": 4,
+   "trending": 14,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -19666,7 +19668,7 @@
     "linux": 1
    },
    "gh": {
-    "stars": 3104,
+    "stars": 3118,
     "contributors": 10,
     "funding": true,
     "license": "Apache-2.0",
@@ -19779,7 +19781,7 @@
     "risk": "Documents the private APIs of other companies' apps. Calling those APIs outside the app usually breaks the terms of use and can get your account blocked. Only use it to study apps you own or may analyze."
    },
    "tok": 609,
-   "trending": 18,
+   "trending": 60,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -19787,15 +19789,15 @@
     "linux": 1
    },
    "gh": {
-    "stars": 8896,
+    "stars": 8956,
     "contributors": 13,
     "funding": false,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-15",
     "created": "2026-02-02",
     "archived": false,
     "language": "Shell",
-    "size": 1750
+    "size": 1867
    },
    "security": {
     "level": "ok",
@@ -19913,7 +19915,7 @@
     ],
     "risk": "Decodes and rebuilds Android apps. Changing and sharing someone else's app can infringe copyright and the app's terms, and a rebuilt APK from an unknown source can carry malware. Only use it on apps you own or may modify, never to strip ads, licenses or payments."
    },
-   "trending": 91,
+   "trending": 76,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -19923,15 +19925,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 27601,
+    "stars": 27677,
     "contributors": 133,
     "funding": true,
     "license": "Apache-2.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2012-03-19",
     "archived": false,
     "language": "Java",
-    "size": 361578
+    "size": 361582
    },
    "security": {
     "level": "ok",
@@ -20051,7 +20053,7 @@
     ],
     "risk": "Injects code into running apps and needs a rooted phone or an emulator. Rooting removes device protections, and using it on someone else's app can break its terms of use. Only use it on apps you own or may analyze, on a test device, never on your everyday phone."
    },
-   "trending": 44,
+   "trending": 56,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20060,15 +20062,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 23246,
+    "stars": 23302,
     "contributors": 54,
     "funding": true,
     "license": "NOASSERTION",
-    "push": "2026-12-12",
+    "push": "2026-12-21",
     "created": "2013-04-12",
     "archived": false,
     "language": "Meson",
-    "size": 21219
+    "size": 21223
    },
    "security": {
     "level": "ok",
@@ -20185,7 +20187,7 @@
     ],
     "risk": "Tests how to bypass app protections such as certificate pinning, and needs Frida on a rooted device. Only use it on apps you own or have written permission to test, on a test device, never on your everyday phone."
    },
-   "trending": 7,
+   "trending": 8,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20194,7 +20196,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 9561,
+    "stars": 9569,
     "contributors": 72,
     "funding": false,
     "license": "GPL-3.0",
@@ -20326,7 +20328,7 @@
      "Saves the capture so you can analyze it later"
     ]
    },
-   "trending": 237,
+   "trending": 156,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20336,15 +20338,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 47654,
-    "contributors": 644,
+    "stars": 47810,
+    "contributors": 646,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-18",
     "created": "2010-02-16",
     "archived": false,
     "language": "Python",
-    "size": 69903
+    "size": 69982
    },
    "security": {
     "level": "ok",
@@ -20466,7 +20468,7 @@
     ],
     "risk": "Works with captured traffic, which can contain passwords, tokens and personal data. Only capture your own traffic or traffic you were authorized to capture, and delete the captures afterwards. The repository has no license file."
    },
-   "trending": 3,
+   "trending": 11,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20475,11 +20477,11 @@
    },
    "deps": [],
    "gh": {
-    "stars": 9759,
+    "stars": 9770,
     "contributors": 25,
     "funding": false,
     "license": null,
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2022-05-11",
     "archived": false,
     "language": "HTML",
@@ -20598,7 +20600,7 @@
     "risk": "Builds clients for any website's undocumented APIs. Scraping data or using a site's API without permission can break its terms of use, data protection law and other laws. Only use it on sites you own or may analyze, and review the generated code before running it."
    },
    "tok": 118,
-   "trending": 199,
+   "trending": 1077,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20607,15 +20609,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 5588,
-    "contributors": 13,
+    "stars": 6665,
+    "contributors": 17,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2025-12-23",
     "archived": false,
     "language": "Python",
-    "size": 50884
+    "size": 52004
    },
    "security": {
     "level": "ok",
@@ -20711,7 +20713,7 @@
      "Comes with its own browser, already set up for testing"
     ]
    },
-   "trending": 6,
+   "trending": 3,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20721,15 +20723,15 @@
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 39,
+    "stars": 42,
     "contributors": 15,
     "funding": false,
     "license": "GPL-3.0",
-    "push": "2026-11-05",
+    "push": "2026-12-17",
     "created": "2026-11-03",
     "archived": false,
     "language": "Kotlin",
-    "size": 38112
+    "size": 38133
    },
    "security": {
     "level": "ok",
@@ -20853,7 +20855,7 @@
      "Helps find security flaws in your site"
     ]
    },
-   "trending": 6,
+   "trending": 3,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -20861,15 +20863,15 @@
     "linux": 1
    },
    "gh": {
-    "stars": 39,
+    "stars": 42,
     "contributors": 15,
     "funding": false,
     "license": "GPL-3.0",
-    "push": "2026-11-05",
+    "push": "2026-12-17",
     "created": "2026-11-03",
     "archived": false,
     "language": "Kotlin",
-    "size": 38112
+    "size": 38133
    },
    "security": {
     "level": "ok",
@@ -20993,12 +20995,12 @@
      "Helps spot compressed or encrypted parts"
     ]
    },
-   "trending": 26,
+   "trending": 22,
    "added": "2026-11-01",
    "deps": [],
    "need": [],
    "gh": {
-    "stars": 14807,
+    "stars": 14829,
     "contributors": 105,
     "funding": false,
     "license": "MIT",
@@ -21209,7 +21211,7 @@
    "toolsCheckedAt": "2026-12-05",
    "toolsSource": "author",
    "toolsTok": 340,
-   "trending": 0,
+   "trending": 2,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -21218,15 +21220,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 142,
+    "stars": 144,
     "contributors": 3,
     "funding": false,
     "license": "GPL-3.0",
-    "push": "2026-12-14",
+    "push": "2026-12-21",
     "created": "2026-02-02",
     "archived": false,
     "language": "TypeScript",
-    "size": 1357
+    "size": 1401
    },
    "security": {
     "level": "ok",
@@ -21350,7 +21352,7 @@
     "risk": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    },
    "tok": 1363,
-   "trending": 23,
+   "trending": 28,
    "added": "2026-11-01",
    "os": {
     "win": 1,
@@ -21359,15 +21361,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 3882,
+    "stars": 3910,
     "contributors": 6,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-14",
+    "push": "2026-12-17",
     "created": "2026-02-01",
     "archived": false,
     "language": "Python",
-    "size": 2848
+    "size": 2882
    },
    "security": {
     "level": "ok",
@@ -21506,11 +21508,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",
@@ -21654,7 +21656,7 @@
      "Builds a markdown report with what to fix first"
     ]
    },
-   "trending": 55,
+   "trending": 102,
    "added": "2026-12-12",
    "os": {
     "win": 1,
@@ -21663,15 +21665,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 12324,
+    "stars": 12426,
     "contributors": 25,
     "funding": false,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-18",
     "archived": false,
     "language": "Python",
-    "size": 682
+    "size": 700
    },
    "security": {
     "level": "ok",
@@ -21789,11 +21791,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",
@@ -21934,7 +21936,7 @@
      "Transcribes speech to SRT with a whisper.cpp model downloaded separately"
     ]
    },
-   "trending": 37,
+   "trending": 101,
    "added": "2026-12-12",
    "os": {
     "win": 1,
@@ -21943,15 +21945,15 @@
    },
    "deps": [],
    "gh": {
-    "stars": 6440,
+    "stars": 6541,
     "contributors": 17,
     "funding": false,
     "license": "Unlicense",
-    "push": "2026-12-15",
+    "push": "2026-12-19",
     "created": "2020-04-30",
     "archived": false,
     "language": "Nim",
-    "size": 122161
+    "size": 122157
    },
    "security": {
     "level": "ok",
@@ -22086,11 +22088,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",
@@ -22248,11 +22250,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",
@@ -22409,11 +22411,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",
@@ -22570,11 +22572,11 @@
     "contributors": 3,
     "funding": true,
     "license": "MIT",
-    "push": "2026-12-15",
+    "push": "2026-12-21",
     "created": "2026-02-22",
     "archived": false,
     "language": "TypeScript",
-    "size": 220594
+    "size": 260857
    },
    "security": {
     "level": "risk",

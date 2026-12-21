@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "1d1f3cf0d19e925dece48863864ab265ef627917",
+   "version": "516dd5e2ac0d2b8fc1a4c8b051ea8e3a55b2f0bc",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "01f87c067e9de84505cf1f2863c7d1668537b704",
+   "version": "097ff4db16baf24e9137c0d1ce5d4072d7981e48",
    "archived": false,
    "stale": false
   },

@@ -1,52 +1,52 @@
 {
- "updatedAt": "2026-12-15",
+ "updatedAt": "2026-12-21",
  "repos": {
   "anthropics/claude-plugins-official": {
-   "stars": 49903,
-   "contributors": 49,
+   "stars": 50358,
+   "contributors": 50,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-18",
    "created": "2025-11-20",
    "language": "Python",
-   "size": 22604,
-   "weekGain": 386
+   "size": 22551,
+   "weekGain": 455
   },
   "anthropics/skills": {
-   "stars": 208178,
+   "stars": 210518,
    "contributors": 17,
    "funding": false,
    "license": null,
-   "push": "2026-12-04",
+   "push": "2026-12-17",
    "created": "2025-09-22",
    "language": "Python",
-   "size": 6003,
-   "weekGain": 1804
+   "size": 6426,
+   "weekGain": 2340
   },
   "nextlevelbuilder/ui-ux-pro-max-skill": {
-   "stars": 163854,
-   "contributors": 148,
+   "stars": 166409,
+   "contributors": 156,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-11-30",
    "language": "Python",
-   "size": 9327,
-   "weekGain": 2158
+   "size": 9568,
+   "weekGain": 2555
   },
   "emilkowalski/skills": {
-   "stars": 65432,
+   "stars": 67150,
    "contributors": 3,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-17",
    "created": "2026-03-16",
    "language": "Markdown",
-   "size": 1088,
-   "weekGain": 1309
+   "size": 1093,
+   "weekGain": 1718
   },
   "haydenschmitty/floorplan": {
-   "stars": 8280,
+   "stars": 8587,
    "contributors": 24,
    "funding": false,
    "license": "MIT",
@@ -54,21 +54,21 @@
    "created": "2026-10-27",
    "language": "JavaScript",
    "size": 7263,
-   "weekGain": 448
+   "weekGain": 307
   },
   "remotion-dev/skills": {
-   "stars": 9408,
+   "stars": 9930,
    "contributors": 1,
    "funding": false,
    "license": null,
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2026-01-19",
    "language": "TypeScript",
-   "size": 788,
-   "weekGain": 340
+   "size": 814,
+   "weekGain": 522
   },
   "whaleyxbt/claude-motion": {
-   "stars": 1149,
+   "stars": 1166,
    "contributors": 3,
    "funding": false,
    "license": "MIT",
@@ -76,17 +76,17 @@
    "created": "2026-09-29",
    "language": "JavaScript",
    "size": 14821,
-   "weekGain": 18
+   "weekGain": 17
   },
   "artokun/comfyui-mcp": {
-   "stars": 1010,
-   "contributors": 23,
+   "stars": 1025,
+   "contributors": 26,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-02-15",
    "language": "TypeScript",
-   "size": 103917,
+   "size": 101619,
    "weekGain": 15
   },
   "Adefebrian/AntislopUI": {
@@ -101,73 +101,73 @@
    "weekGain": 0
   },
   "wshobson/agents": {
-   "stars": 43592,
+   "stars": 44005,
    "contributors": 108,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-07-24",
    "language": "Python",
-   "size": 7072,
-   "weekGain": 206
+   "size": 6391,
+   "weekGain": 413
   },
   "davila7/claude-code-templates": {
-   "stars": 35014,
-   "contributors": 269,
+   "stars": 35158,
+   "contributors": 297,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-07-04",
    "language": "Python",
-   "size": 349207,
-   "weekGain": 89
+   "size": 362131,
+   "weekGain": 144
   },
   "dyad-sh/dyad": {
-   "stars": 22596,
+   "stars": 22648,
    "contributors": 41,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-20",
    "created": "2025-04-11",
    "language": "TypeScript",
-   "size": 64252,
-   "weekGain": 33
+   "size": 64193,
+   "weekGain": 52
   },
   "nexu-io/open-design": {
-   "stars": 112283,
-   "contributors": 456,
+   "stars": 113014,
+   "contributors": 457,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-04-28",
    "language": "TypeScript",
-   "size": 3663614,
-   "weekGain": 571
+   "size": 3666419,
+   "weekGain": 731
   },
   "debpalash/VoiceStudio": {
-   "stars": 128081,
+   "stars": 132862,
    "contributors": 182,
    "funding": true,
    "license": "AGPL-3.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2026-04-09",
    "language": "Python",
-   "size": 237484,
-   "weekGain": 2887
+   "size": 240614,
+   "weekGain": 4781
   },
   "jamiepine/voicebox": {
-   "stars": 62875,
-   "contributors": 127,
+   "stars": 63385,
+   "contributors": 129,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-16",
    "created": "2026-01-25",
    "language": "Python",
-   "size": 107883,
-   "weekGain": 486
+   "size": 107511,
+   "weekGain": 510
   },
   "resemble-ai/chatterbox": {
-   "stars": 28782,
+   "stars": 29078,
    "contributors": 17,
    "funding": false,
    "license": "MIT",
@@ -175,10 +175,10 @@
    "created": "2025-04-23",
    "language": "Python",
    "size": 1557,
-   "weekGain": 158
+   "weekGain": 296
   },
   "RVC-Boss/GPT-SoVITS": {
-   "stars": 224,
+   "stars": 295,
    "contributors": 101,
    "funding": false,
    "license": "MIT",
@@ -186,10 +186,10 @@
    "created": "2026-11-23",
    "language": "Python",
    "size": 14906,
-   "weekGain": 60
+   "weekGain": 71
   },
   "hexgrad/kokoro": {
-   "stars": 10811,
+   "stars": 10951,
    "contributors": 23,
    "funding": true,
    "license": "Apache-2.0",
@@ -197,10 +197,10 @@
    "created": "2025-01-10",
    "language": "JavaScript",
    "size": 29122,
-   "weekGain": 102
+   "weekGain": 140
   },
   "OpenBMB/VoxCPM": {
-   "stars": 44137,
+   "stars": 44407,
    "contributors": 31,
    "funding": false,
    "license": "Apache-2.0",
@@ -208,10 +208,10 @@
    "created": "2025-09-16",
    "language": "Python",
    "size": 4267,
-   "weekGain": 307
+   "weekGain": 270
   },
   "k2-fsa/OmniVoice": {
-   "stars": 18438,
+   "stars": 18656,
    "contributors": 22,
    "funding": false,
    "license": "Apache-2.0",
@@ -219,10 +219,10 @@
    "created": "2026-03-31",
    "language": "Python",
    "size": 1167,
-   "weekGain": 502
+   "weekGain": 218
   },
   "CorentinJ/Real-Time-Voice-Cloning": {
-   "stars": 60277,
+   "stars": 60287,
    "contributors": 20,
    "funding": false,
    "license": "NOASSERTION",
@@ -230,10 +230,10 @@
    "created": "2019-05-26",
    "language": "Python",
    "size": 369730,
-   "weekGain": 8
+   "weekGain": 10
   },
   "abus-aikorea/voice-pro": {
-   "stars": 13551,
+   "stars": 13568,
    "contributors": 4,
    "funding": true,
    "license": "GPL-3.0",
@@ -241,10 +241,10 @@
    "created": "2024-07-29",
    "language": "Python",
    "size": 87497,
-   "weekGain": 28
+   "weekGain": 17
   },
   "Softcatala/open-dubbing": {
-   "stars": 442,
+   "stars": 443,
    "contributors": 2,
    "funding": false,
    "license": "Apache-2.0",
@@ -252,7 +252,7 @@
    "created": "2024-09-14",
    "language": "Python",
    "size": 15211,
-   "weekGain": -1
+   "weekGain": 1
   },
   "heyncth/youtube-auto-dub": {
    "stars": 310,
@@ -266,7 +266,7 @@
    "weekGain": 0
   },
   "duixcom/Duix-Avatar": {
-   "stars": 16807,
+   "stars": 16871,
    "contributors": 8,
    "funding": false,
    "license": "NOASSERTION",
@@ -274,21 +274,21 @@
    "created": "2024-12-24",
    "language": "C",
    "size": 98909,
-   "weekGain": 80
+   "weekGain": 64
   },
   "TMElyralab/MuseTalk": {
-   "stars": 7229,
+   "stars": 7293,
    "contributors": 23,
    "funding": false,
    "license": "MIT",
-   "push": "2026-11-30",
+   "push": "2026-12-17",
    "created": "2024-03-26",
    "language": "Python",
-   "size": 26272,
-   "weekGain": 47
+   "size": 26278,
+   "weekGain": 64
   },
   "Wan-Video/Wan2.2": {
-   "stars": 19954,
+   "stars": 20457,
    "contributors": 14,
    "funding": false,
    "license": "Apache-2.0",
@@ -296,10 +296,10 @@
    "created": "2025-07-28",
    "language": "Python",
    "size": 8346,
-   "weekGain": 481
+   "weekGain": 503
   },
   "Lightricks/LTX-2": {
-   "stars": 10657,
+   "stars": 10763,
    "contributors": 9,
    "funding": false,
    "license": "Apache-2.0",
@@ -307,21 +307,21 @@
    "created": "2026-01-03",
    "language": "Python",
    "size": 2691,
-   "weekGain": 76
+   "weekGain": 106
   },
   "Comfy-Org/ComfyUI": {
-   "stars": 151376,
-   "contributors": 371,
+   "stars": 152333,
+   "contributors": 369,
    "funding": false,
    "license": "GPL-3.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-01-17",
    "language": "Python",
-   "size": 110960,
-   "weekGain": 711
+   "size": 112597,
+   "weekGain": 957
   },
   "lllyasviel/Fooocus": {
-   "stars": 54112,
+   "stars": 54140,
    "contributors": 59,
    "funding": false,
    "license": "GPL-3.0",
@@ -329,10 +329,10 @@
    "created": "2023-08-09",
    "language": "Python",
    "size": 34158,
-   "weekGain": 23
+   "weekGain": 28
   },
   "ace-step/ACE-Step-1.5": {
-   "stars": 16005,
+   "stars": 16378,
    "contributors": 84,
    "funding": false,
    "license": "MIT",
@@ -340,10 +340,10 @@
    "created": "2025-09-04",
    "language": "Python",
    "size": 14273,
-   "weekGain": 310
+   "weekGain": 373
   },
   "multimodal-art-projection/YuE": {
-   "stars": 14037,
+   "stars": 14119,
    "contributors": 14,
    "funding": false,
    "license": "Apache-2.0",
@@ -351,10 +351,10 @@
    "created": "2025-01-23",
    "language": "Python",
    "size": 33179,
-   "weekGain": 92
+   "weekGain": 82
   },
   "majidmanzarpour/threejs-game-skills": {
-   "stars": 3780,
+   "stars": 3920,
    "contributors": 1,
    "funding": false,
    "license": "MIT",
@@ -362,10 +362,10 @@
    "created": "2026-06-14",
    "language": "Python",
    "size": 572,
-   "weekGain": 205
+   "weekGain": 140
   },
   "brockmartin/roblox-game-skill": {
-   "stars": 616,
+   "stars": 667,
    "contributors": 1,
    "funding": false,
    "license": null,
@@ -373,10 +373,10 @@
    "created": "2026-03-04",
    "language": null,
    "size": 331,
-   "weekGain": 28
+   "weekGain": 51
   },
   "JohnnyVizz/claude-kit": {
-   "stars": 486,
+   "stars": 490,
    "contributors": 10,
    "funding": false,
    "license": "MIT",
@@ -384,10 +384,10 @@
    "created": "2026-10-04",
    "language": "TypeScript",
    "size": 245,
-   "weekGain": 6
+   "weekGain": 4
   },
   "hellosverre/claude-skins": {
-   "stars": 378,
+   "stars": 385,
    "contributors": 13,
    "funding": false,
    "license": "MIT",
@@ -395,43 +395,43 @@
    "created": "2026-10-02",
    "language": "TypeScript",
    "size": 8856,
-   "weekGain": 10
+   "weekGain": 7
   },
   "anthropics/claude-code": {
-   "stars": 159308,
+   "stars": 160011,
    "contributors": 60,
    "funding": false,
    "license": null,
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-02-22",
    "language": "TypeScript",
-   "size": 39480,
-   "weekGain": 619
+   "size": 42920,
+   "weekGain": 703
   },
   "data-goblin/claude-code-filetree": {
-   "stars": 558,
-   "contributors": 27,
+   "stars": 573,
+   "contributors": 28,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-21",
    "created": "2026-10-02",
    "language": "TypeScript",
-   "size": 18798,
-   "weekGain": 16
+   "size": 20947,
+   "weekGain": 15
   },
   "karanb192/cache-tax": {
-   "stars": 518,
+   "stars": 530,
    "contributors": 11,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-17",
    "created": "2026-09-18",
    "language": "TypeScript",
-   "size": 8618,
-   "weekGain": 14
+   "size": 9805,
+   "weekGain": 12
   },
   "anthropics/claude-code-playground": {
-   "stars": 1708,
+   "stars": 1769,
    "contributors": 1,
    "funding": false,
    "license": "Apache-2.0",
@@ -439,10 +439,10 @@
    "created": "2026-09-25",
    "language": "JavaScript",
    "size": 690,
-   "weekGain": 117
+   "weekGain": 61
   },
   "BayramAnnakov/claude-reflect": {
-   "stars": 2030,
+   "stars": 2043,
    "contributors": 8,
    "funding": true,
    "license": "MIT",
@@ -450,142 +450,142 @@
    "created": "2026-01-03",
    "language": "Python",
    "size": 305,
-   "weekGain": 10
+   "weekGain": 13
   },
   "zenbu-labs/terminal-browser": {
-   "stars": 5397,
+   "stars": 5463,
    "contributors": 10,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-07-06",
    "language": "Rust",
-   "size": 30076,
-   "weekGain": 72
+   "size": 29658,
+   "weekGain": 66
   },
   "obra/superpowers": {
-   "stars": 337987,
+   "stars": 341752,
    "contributors": 44,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-12",
+   "push": "2026-12-18",
    "created": "2025-10-09",
    "language": "Shell",
-   "size": 8647,
-   "weekGain": 2505
+   "size": 8675,
+   "weekGain": 3765
   },
   "thedotmack/claude-mem": {
-   "stars": 122953,
-   "contributors": 456,
+   "stars": 123707,
+   "contributors": 484,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-08-31",
    "language": "TypeScript",
-   "size": 1112001,
-   "weekGain": 581
+   "size": 1237470,
+   "weekGain": 754
   },
   "github/spec-kit": {
-   "stars": 155587,
-   "contributors": 388,
+   "stars": 156468,
+   "contributors": 391,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-08-21",
    "language": "Python",
-   "size": 24864,
-   "weekGain": 768
+   "size": 25334,
+   "weekGain": 881
   },
   "upstash/context7": {
-   "stars": 66432,
+   "stars": 66781,
    "contributors": 149,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-03-26",
    "language": "TypeScript",
-   "size": 53874,
-   "weekGain": 255
+   "size": 54660,
+   "weekGain": 349
   },
   "ChromeDevTools/chrome-devtools-mcp": {
-   "stars": 63678,
-   "contributors": 190,
+   "stars": 64035,
+   "contributors": 192,
    "funding": false,
    "license": "BSD-3-Clause",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-09-11",
    "language": "TypeScript",
-   "size": 15864,
-   "weekGain": 704
+   "size": 16474,
+   "weekGain": 357
   },
   "microsoft/playwright-mcp": {
-   "stars": 41046,
-   "contributors": 74,
+   "stars": 41307,
+   "contributors": 75,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-03-21",
    "language": "TypeScript",
-   "size": 2160,
-   "weekGain": 214
+   "size": 2202,
+   "weekGain": 261
   },
   "jarrodwatts/claude-hud": {
-   "stars": 29392,
-   "contributors": 143,
+   "stars": 29428,
+   "contributors": 144,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-08",
+   "push": "2026-12-17",
    "created": "2026-01-02",
    "language": "JavaScript",
-   "size": 3896,
-   "weekGain": 24
+   "size": 4039,
+   "weekGain": 36
   },
   "sirmalloc/ccstatusline": {
-   "stars": 13786,
+   "stars": 13826,
    "contributors": 124,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-07",
+   "push": "2026-12-21",
    "created": "2025-08-08",
    "language": "TypeScript",
-   "size": 15268,
-   "weekGain": 25
+   "size": 16019,
+   "weekGain": 40
   },
   "ccusage/ccusage": {
-   "stars": 19896,
+   "stars": 20004,
    "contributors": 84,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-05-29",
    "language": "Rust",
-   "size": 27426,
-   "weekGain": 89
+   "size": 27600,
+   "weekGain": 108
   },
   "bmad-code-org/BMAD-METHOD": {
-   "stars": 56711,
+   "stars": 57132,
    "contributors": 167,
    "funding": true,
    "license": "NOASSERTION",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-04-13",
    "language": "Python",
-   "size": 63465,
-   "weekGain": 280
+   "size": 64773,
+   "weekGain": 421
   },
   "Yeachan-Heo/oh-my-claudecode": {
-   "stars": 41360,
-   "contributors": 194,
+   "stars": 41410,
+   "contributors": 202,
    "funding": true,
-   "license": "MIT",
-   "push": "2026-12-15",
+   "license": "NOASSERTION",
+   "push": "2026-12-21",
    "created": "2026-01-09",
    "language": "TypeScript",
-   "size": 181313,
-   "weekGain": 73
+   "size": 203646,
+   "weekGain": 50
   },
   "musistudio/claude-code-router": {
-   "stars": 38597,
+   "stars": 38665,
    "contributors": 82,
    "funding": false,
    "license": "MIT",
@@ -593,43 +593,43 @@
    "created": "2025-02-25",
    "language": "TypeScript",
    "size": 49318,
-   "weekGain": 44
+   "weekGain": 68
   },
   "eyaltoledano/claude-task-master": {
-   "stars": 28623,
+   "stars": 28642,
    "contributors": 57,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-02",
+   "push": "2026-12-15",
    "created": "2025-03-04",
    "language": "JavaScript",
-   "size": 29084,
-   "weekGain": 7
+   "size": 29096,
+   "weekGain": 19
   },
   "SuperClaude-Org/SuperClaude_Framework": {
-   "stars": 24008,
+   "stars": 24024,
    "contributors": 49,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-03",
+   "push": "2026-12-18",
    "created": "2025-06-22",
    "language": "Python",
-   "size": 4575,
-   "weekGain": 13
+   "size": 4650,
+   "weekGain": 16
   },
   "siteboon/claudecodeui": {
-   "stars": 15013,
+   "stars": 15086,
    "contributors": 134,
    "funding": false,
    "license": "AGPL-3.0",
-   "push": "2026-12-10",
+   "push": "2026-12-21",
    "created": "2025-06-25",
    "language": "TypeScript",
-   "size": 23081,
-   "weekGain": 56
+   "size": 23058,
+   "weekGain": 73
   },
   "smtg-ai/claude-squad": {
-   "stars": 8977,
+   "stars": 9007,
    "contributors": 21,
    "funding": false,
    "license": "AGPL-3.0",
@@ -637,32 +637,32 @@
    "created": "2025-03-09",
    "language": "Go",
    "size": 3440,
-   "weekGain": 23
+   "weekGain": 30
   },
   "agent-of-empires/agent-of-empires": {
-   "stars": 5507,
-   "contributors": 154,
+   "stars": 5505,
+   "contributors": 164,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-01-09",
    "language": "Rust",
-   "size": 131117,
-   "weekGain": 20
+   "size": 143693,
+   "weekGain": -2
   },
   "VoltAgent/awesome-claude-code-subagents": {
-   "stars": 27279,
+   "stars": 27452,
    "contributors": 53,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-21",
    "created": "2025-07-30",
    "language": "Shell",
-   "size": 913,
-   "weekGain": 222
+   "size": 968,
+   "weekGain": 173
   },
   "21st-dev/magic-mcp": {
-   "stars": 7040,
+   "stars": 7166,
    "contributors": 8,
    "funding": false,
    "license": "ISC",
@@ -670,43 +670,43 @@
    "created": "2025-02-19",
    "language": "TypeScript",
    "size": 1588,
-   "weekGain": 114
+   "weekGain": 126
   },
   "supabase/mcp": {
-   "stars": 3057,
-   "contributors": 50,
+   "stars": 3071,
+   "contributors": 54,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2024-12-20",
    "language": "TypeScript",
-   "size": 6393,
-   "weekGain": 12
+   "size": 6623,
+   "weekGain": 14
   },
   "ruvnet/ruflo": {
-   "stars": 84365,
+   "stars": 84873,
    "contributors": 119,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-06-02",
    "language": "TypeScript",
-   "size": 763814,
-   "weekGain": 573
+   "size": 763945,
+   "weekGain": 508
   },
   "vercel-labs/skills": {
-   "stars": 43726,
-   "contributors": 240,
+   "stars": 44549,
+   "contributors": 258,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-01-14",
    "language": "TypeScript",
-   "size": 3705,
-   "weekGain": 753
+   "size": 4411,
+   "weekGain": 823
   },
   "Donchitos/Claude-Code-Game-Studios": {
-   "stars": 43252,
+   "stars": 43944,
    "contributors": 1,
    "funding": true,
    "license": "MIT",
@@ -714,32 +714,32 @@
    "created": "2026-02-12",
    "language": "Shell",
    "size": 5612,
-   "weekGain": 499
+   "weekGain": 692
   },
   "rehan-remade/universal-modder": {
-   "stars": 10191,
-   "contributors": 186,
+   "stars": 10276,
+   "contributors": 187,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-09-30",
    "language": "Python",
    "size": 41875,
-   "weekGain": 65
+   "weekGain": 85
   },
   "gamedev-skills/awesome-gamedev-agent-skills": {
-   "stars": 15350,
+   "stars": 17051,
    "contributors": 12,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-15",
+   "push": "2026-12-20",
    "created": "2026-06-24",
    "language": "Python",
-   "size": 17445,
-   "weekGain": 1184
+   "size": 21862,
+   "weekGain": 1701
   },
   "pixel-agents-hq/pixel-agents": {
-   "stars": 10669,
+   "stars": 10734,
    "contributors": 21,
    "funding": true,
    "license": "MIT",
@@ -747,21 +747,21 @@
    "created": "2026-02-08",
    "language": "TypeScript",
    "size": 7827,
-   "weekGain": 36
+   "weekGain": 65
   },
   "rullerzhou-afk/clawd-on-desk": {
-   "stars": 6916,
-   "contributors": 141,
+   "stars": 6956,
+   "contributors": 144,
    "funding": false,
    "license": "AGPL-3.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-03-18",
    "language": "JavaScript",
-   "size": 629084,
-   "weekGain": 19
+   "size": 629681,
+   "weekGain": 40
   },
   "paulrobello/claude-office": {
-   "stars": 637,
+   "stars": 642,
    "contributors": 18,
    "funding": false,
    "license": "MIT",
@@ -769,10 +769,10 @@
    "created": "2026-01-22",
    "language": "TypeScript",
    "size": 4822,
-   "weekGain": 2
+   "weekGain": 5
   },
   "W17ant/Claude-Office": {
-   "stars": 459,
+   "stars": 474,
    "contributors": 3,
    "funding": false,
    "license": "MIT",
@@ -780,10 +780,10 @@
    "created": "2026-03-17",
    "language": "TypeScript",
    "size": 146488,
-   "weekGain": 7
+   "weekGain": 15
   },
   "a16z-infra/ai-town": {
-   "stars": 10926,
+   "stars": 10960,
    "contributors": 48,
    "funding": false,
    "license": "MIT",
@@ -791,98 +791,98 @@
    "created": "2023-07-16",
    "language": "TypeScript",
    "size": 18967,
-   "weekGain": 14
+   "weekGain": 34
   },
   "ollama/ollama": {
-   "stars": 190191,
-   "contributors": 639,
+   "stars": 190961,
+   "contributors": 644,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-06-26",
    "language": "Go",
-   "size": 103165,
-   "weekGain": 438
+   "size": 105807,
+   "weekGain": 770
   },
   "open-webui/open-webui": {
-   "stars": 161095,
-   "contributors": 897,
+   "stars": 161666,
+   "contributors": 899,
    "funding": true,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-10-06",
    "language": "Svelte",
-   "size": 996307,
-   "weekGain": 431
+   "size": 1096710,
+   "weekGain": 571
   },
   "Mintplex-Labs/anything-llm": {
-   "stars": 69249,
-   "contributors": 317,
+   "stars": 69473,
+   "contributors": 329,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2023-06-04",
    "language": "JavaScript",
-   "size": 98734,
-   "weekGain": 208
+   "size": 98102,
+   "weekGain": 224
   },
   "ggml-org/llama.cpp": {
-   "stars": 139219,
-   "contributors": 2451,
+   "stars": 140093,
+   "contributors": 2498,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-03-10",
    "language": "C++",
-   "size": 552584,
-   "weekGain": 794
+   "size": 559252,
+   "weekGain": 874
   },
   "n8n-io/n8n": {
-   "stars": 214188,
-   "contributors": 910,
+   "stars": 214858,
+   "contributors": 918,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2019-06-22",
    "language": "TypeScript",
-   "size": 1008668,
-   "weekGain": 601
+   "size": 1049131,
+   "weekGain": 670
   },
   "langgenius/dify": {
-   "stars": 163088,
-   "contributors": 1685,
+   "stars": 163472,
+   "contributors": 1696,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-04-12",
    "language": "Python",
-   "size": 791536,
-   "weekGain": 351
+   "size": 830198,
+   "weekGain": 384
   },
   "OpenHands/OpenHands": {
-   "stars": 95570,
+   "stars": 96027,
    "contributors": 616,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2024-03-13",
    "language": "TypeScript",
-   "size": 761444,
-   "weekGain": 329
+   "size": 773150,
+   "weekGain": 457
   },
   "yt-dlp/yt-dlp": {
-   "stars": 215617,
+   "stars": 217284,
    "contributors": 1772,
    "funding": true,
    "license": "Unlicense",
-   "push": "2026-12-14",
+   "push": "2026-12-18",
    "created": "2020-10-26",
    "language": "Python",
-   "size": 65700,
-   "weekGain": 1369
+   "size": 65911,
+   "weekGain": 1667
   },
   "openai/whisper": {
-   "stars": 114770,
+   "stars": 115265,
    "contributors": 84,
    "funding": false,
    "license": "MIT",
@@ -890,43 +890,43 @@
    "created": "2022-09-16",
    "language": "Python",
    "size": 12797,
-   "weekGain": 345
+   "weekGain": 495
   },
   "chidiwilliams/buzz": {
-   "stars": 23494,
-   "contributors": 58,
+   "stars": 23582,
+   "contributors": 66,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2022-09-24",
    "language": "Python",
-   "size": 50807,
-   "weekGain": 100
+   "size": 50586,
+   "weekGain": 88
   },
   "danielgatis/rembg": {
-   "stars": 26184,
-   "contributors": 98,
+   "stars": 26306,
+   "contributors": 106,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-21",
    "created": "2020-08-10",
    "language": "Python",
-   "size": 90036,
-   "weekGain": 107
+   "size": 90202,
+   "weekGain": 122
   },
   "upscayl/upscayl": {
-   "stars": 54359,
+   "stars": 54686,
    "contributors": 49,
    "funding": true,
    "license": "AGPL-3.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2022-07-30",
    "language": "TypeScript",
-   "size": 581009,
-   "weekGain": 268
+   "size": 589914,
+   "weekGain": 327
   },
   "LykosAI/StabilityMatrix": {
-   "stars": 9137,
+   "stars": 9165,
    "contributors": 36,
    "funding": true,
    "license": "AGPL-3.0",
@@ -934,21 +934,21 @@
    "created": "2023-06-13",
    "language": "C#",
    "size": 149481,
-   "weekGain": 13
+   "weekGain": 28
   },
   "invoke-ai/InvokeAI": {
-   "stars": 29354,
-   "contributors": 442,
+   "stars": 29423,
+   "contributors": 444,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2022-08-17",
    "language": "TypeScript",
-   "size": 494824,
-   "weekGain": 45
+   "size": 498260,
+   "weekGain": 69
   },
   "lllyasviel/FramePack": {
-   "stars": 17455,
+   "stars": 17510,
    "contributors": 1,
    "funding": false,
    "license": "Apache-2.0",
@@ -956,21 +956,21 @@
    "created": "2025-04-12",
    "language": "Python",
    "size": 76,
-   "weekGain": 20
+   "weekGain": 55
   },
   "Lightricks/LTX-Desktop": {
-   "stars": 2510,
+   "stars": 2555,
    "contributors": 6,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-11-23",
+   "push": "2026-12-21",
    "created": "2026-03-04",
    "language": "Python",
    "size": 201555,
-   "weekGain": 94
+   "weekGain": 45
   },
   "KlingAIResearch/LivePortrait": {
-   "stars": 19767,
+   "stars": 19826,
    "contributors": 12,
    "funding": false,
    "license": "NOASSERTION",
@@ -978,65 +978,65 @@
    "created": "2024-07-03",
    "language": "Python",
    "size": 39665,
-   "weekGain": 52
+   "weekGain": 59
   },
   "harry0703/MoneyPrinterTurbo": {
-   "stars": 149213,
-   "contributors": 200,
+   "stars": 150144,
+   "contributors": 220,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2024-03-11",
    "language": "Python",
-   "size": 544298,
-   "weekGain": 646
+   "size": 545299,
+   "weekGain": 931
   },
   "Huanshere/VideoLingo": {
-   "stars": 19635,
-   "contributors": 24,
+   "stars": 19750,
+   "contributors": 27,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-11-13",
+   "push": "2026-12-17",
    "created": "2024-08-09",
    "language": "Python",
-   "size": 21457,
-   "weekGain": 77
+   "size": 21912,
+   "weekGain": 115
   },
   "jianchang512/pyvideotrans": {
-   "stars": 20091,
-   "contributors": 82,
+   "stars": 20167,
+   "contributors": 94,
    "funding": true,
    "license": "GPL-3.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2023-10-02",
    "language": "Python",
-   "size": 500294,
-   "weekGain": 78
+   "size": 500722,
+   "weekGain": 76
   },
   "Anjok07/ultimatevocalremovergui": {
-   "stars": 27935,
+   "stars": 28213,
    "contributors": 8,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-14",
+   "push": "2026-12-18",
    "created": "2020-07-20",
    "language": "Python",
-   "size": 569762,
-   "weekGain": 334
+   "size": 576138,
+   "weekGain": 278
   },
   "IAHispano/Applio": {
-   "stars": 4169,
-   "contributors": 164,
+   "stars": 4217,
+   "contributors": 166,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-20",
    "created": "2023-08-07",
    "language": "Python",
-   "size": 53309,
-   "weekGain": 25
+   "size": 53867,
+   "weekGain": 48
   },
   "fishaudio/fish-speech": {
-   "stars": 34171,
+   "stars": 34265,
    "contributors": 104,
    "funding": false,
    "license": "NOASSERTION",
@@ -1044,98 +1044,98 @@
    "created": "2023-10-10",
    "language": "Python",
    "size": 33236,
-   "weekGain": 72
+   "weekGain": 94
   },
   "SWivid/F5-TTS": {
-   "stars": 15757,
-   "contributors": 66,
+   "stars": 15792,
+   "contributors": 67,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-08",
+   "push": "2026-12-18",
    "created": "2024-10-08",
    "language": "Python",
-   "size": 2436,
-   "weekGain": 12
+   "size": 2437,
+   "weekGain": 35
   },
   "pbakaus/impeccable": {
-   "stars": 126644,
-   "contributors": 73,
+   "stars": 129198,
+   "contributors": 78,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-11-16",
    "language": "Rust",
-   "size": 994159,
-   "weekGain": 2061
+   "size": 1008810,
+   "weekGain": 2554
   },
   "JuliusBrussee/caveman": {
-   "stars": 126808,
+   "stars": 128037,
    "contributors": 117,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-08",
+   "push": "2026-12-16",
    "created": "2026-04-04",
    "language": "Go",
-   "size": 25689,
-   "weekGain": 966
+   "size": 25618,
+   "weekGain": 1229
   },
   "farion1231/cc-switch": {
-   "stars": 161366,
-   "contributors": 436,
+   "stars": 162970,
+   "contributors": 447,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2025-08-04",
    "language": "Rust",
-   "size": 133959,
-   "weekGain": 1195
+   "size": 139141,
+   "weekGain": 1604
   },
   "Graphify-Labs/graphify": {
-   "stars": 161073,
-   "contributors": 462,
+   "stars": 163535,
+   "contributors": 475,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-13",
+   "push": "2026-12-20",
    "created": "2026-04-03",
    "language": "Python",
-   "size": 39358,
-   "weekGain": 1974
+   "size": 39704,
+   "weekGain": 2462
   },
   "affaan-m/ECC": {
-   "stars": 323020,
-   "contributors": 557,
+   "stars": 326188,
+   "contributors": 616,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-01-18",
    "language": "JavaScript",
-   "size": 65791,
-   "weekGain": 2796
+   "size": 68847,
+   "weekGain": 3168
   },
   "addyosmani/agent-skills": {
-   "stars": 124810,
-   "contributors": 112,
+   "stars": 126055,
+   "contributors": 119,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-03",
+   "push": "2026-12-19",
    "created": "2026-02-15",
    "language": "JavaScript",
-   "size": 2359,
-   "weekGain": 1006
+   "size": 1793,
+   "weekGain": 1245
   },
   "Unity-Technologies/unity-agent-plugin": {
-   "stars": 745,
+   "stars": 758,
    "contributors": 11,
    "funding": false,
    "license": "NOASSERTION",
-   "push": "2026-12-11",
+   "push": "2026-12-19",
    "created": "2026-08-06",
    "language": "C#",
-   "size": 2619,
-   "weekGain": 20
+   "size": 2752,
+   "weekGain": 13
   },
   "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
-   "stars": 2167,
+   "stars": 2201,
    "contributors": 4,
    "funding": false,
    "license": "MIT",
@@ -1143,43 +1143,43 @@
    "created": "2026-06-08",
    "language": "Shell",
    "size": 75,
-   "weekGain": 31
+   "weekGain": 34
   },
   "expo/skills": {
-   "stars": 4410,
+   "stars": 4433,
    "contributors": 33,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-12",
+   "push": "2026-12-18",
    "created": "2025-11-30",
    "language": "Python",
-   "size": 4648,
-   "weekGain": 41
+   "size": 4742,
+   "weekGain": 23
   },
   "Roblox/creator-docs": {
-   "stars": 956,
-   "contributors": 329,
+   "stars": 962,
+   "contributors": 333,
    "funding": false,
    "license": "CC-BY-4.0",
-   "push": "2026-12-12",
+   "push": "2026-12-19",
    "created": "2023-08-28",
    "language": "TypeScript",
-   "size": 30643,
-   "weekGain": 14
+   "size": 31741,
+   "weekGain": 6
   },
   "rojo-rbx/rojo": {
-   "stars": 1971,
-   "contributors": 60,
+   "stars": 1999,
+   "contributors": 61,
    "funding": false,
    "license": "MPL-2.0",
-   "push": "2026-12-09",
+   "push": "2026-12-19",
    "created": "2017-11-30",
    "language": "Rust",
-   "size": 5015,
-   "weekGain": 19
+   "size": 5262,
+   "weekGain": 28
   },
   "CoplayDev/unity-mcp": {
-   "stars": 16688,
+   "stars": 16870,
    "contributors": 105,
    "funding": false,
    "license": "MIT",
@@ -1187,21 +1187,21 @@
    "created": "2025-03-18",
    "language": "C#",
    "size": 46137,
-   "weekGain": 122
+   "weekGain": 182
   },
   "godotengine/godot": {
-   "stars": 122150,
-   "contributors": 4048,
+   "stars": 122625,
+   "contributors": 4063,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2014-01-04",
    "language": "C++",
-   "size": 2027572,
-   "weekGain": 307
+   "size": 2029300,
+   "weekGain": 475
   },
   "Coding-Solo/godot-mcp": {
-   "stars": 7078,
+   "stars": 7226,
    "contributors": 8,
    "funding": true,
    "license": "MIT",
@@ -1209,43 +1209,43 @@
    "created": "2025-02-26",
    "language": "JavaScript",
    "size": 109,
-   "weekGain": 95
+   "weekGain": 148
   },
   "hi-godot/godot-ai": {
-   "stars": 4120,
-   "contributors": 42,
+   "stars": 4237,
+   "contributors": 44,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-04-12",
    "language": "GDScript",
-   "size": 51574,
-   "weekGain": 108
+   "size": 52259,
+   "weekGain": 117
   },
   "blender/blender": {
-   "stars": 23629,
-   "contributors": 1640,
+   "stars": 24096,
+   "contributors": 1642,
    "funding": true,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2019-10-09",
    "language": "C++",
-   "size": 1486924,
-   "weekGain": 319
+   "size": 1492021,
+   "weekGain": 467
   },
   "ahujasid/mcp-for-blender": {
-   "stars": 39083,
-   "contributors": 53,
+   "stars": 40501,
+   "contributors": 54,
    "funding": false,
    "license": "GPL-3.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-03-07",
    "language": "Python",
-   "size": 5906,
-   "weekGain": 1009
+   "size": 6484,
+   "weekGain": 1418
   },
   "lightningpixel/modly": {
-   "stars": 9028,
+   "stars": 9117,
    "contributors": 29,
    "funding": true,
    "license": "MIT",
@@ -1253,10 +1253,10 @@
    "created": "2026-03-17",
    "language": "TypeScript",
    "size": 26509,
-   "weekGain": 49
+   "weekGain": 89
   },
   "kanaworksai-hue/audio-studio-mcp": {
-   "stars": 750,
+   "stars": 760,
    "contributors": 1,
    "funding": false,
    "license": "MIT",
@@ -1264,10 +1264,10 @@
    "created": "2026-10-18",
    "language": "Python",
    "size": 27564,
-   "weekGain": 8
+   "weekGain": 10
   },
   "with-pebbly/aseprite-ai-artist": {
-   "stars": 878,
+   "stars": 903,
    "contributors": 6,
    "funding": false,
    "license": "MIT",
@@ -1275,10 +1275,10 @@
    "created": "2026-09-08",
    "language": "TypeScript",
    "size": 67265,
-   "weekGain": 33
+   "weekGain": 25
   },
   "phaserjs/phaser": {
-   "stars": 41057,
+   "stars": 41119,
    "contributors": 706,
    "funding": true,
    "license": "MIT",
@@ -1286,43 +1286,43 @@
    "created": "2013-04-12",
    "language": "JavaScript",
    "size": 487577,
-   "weekGain": 55
+   "weekGain": 62
   },
   "img2threejs/img2threejs": {
-   "stars": 23224,
+   "stars": 23535,
    "contributors": 3,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2026-07-15",
    "language": "Python",
-   "size": 45662,
-   "weekGain": 280
+   "size": 48011,
+   "weekGain": 311
   },
   "mobile-next/mobile-mcp": {
-   "stars": 11351,
-   "contributors": 38,
+   "stars": 11498,
+   "contributors": 41,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-03-28",
    "language": "TypeScript",
-   "size": 4729,
-   "weekGain": 113
+   "size": 4648,
+   "weekGain": 147
   },
   "NationalSecurityAgency/ghidra": {
-   "stars": 103083,
-   "contributors": 515,
+   "stars": 103644,
+   "contributors": 521,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-11",
+   "push": "2026-12-21",
    "created": "2019-03-01",
    "language": "Java",
-   "size": 419811,
-   "weekGain": 491
+   "size": 407764,
+   "weekGain": 561
   },
   "LaurieWired/GhidraMCP": {
-   "stars": 12269,
+   "stars": 12367,
    "contributors": 10,
    "funding": false,
    "license": "Apache-2.0",
@@ -1330,54 +1330,54 @@
    "created": "2025-03-23",
    "language": "Java",
    "size": 414,
-   "weekGain": 56
+   "weekGain": 98
   },
   "HexRaysSA/ida-mcp": {
-   "stars": 1801,
+   "stars": 1843,
    "contributors": 5,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-07",
+   "push": "2026-12-21",
    "created": "2026-08-27",
    "language": "Python",
-   "size": 451,
-   "weekGain": 38
+   "size": 474,
+   "weekGain": 42
   },
   "WerWolv/ImHex": {
-   "stars": 56325,
+   "stars": 56401,
    "contributors": 200,
    "funding": true,
    "license": "GPL-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2020-11-10",
    "language": "C++",
-   "size": 55959,
-   "weekGain": 70
+   "size": 56004,
+   "weekGain": 76
   },
   "horsicq/Detect-It-Easy": {
-   "stars": 12156,
+   "stars": 12190,
    "contributors": 67,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-13",
+   "push": "2026-12-21",
    "created": "2014-06-01",
    "language": "JavaScript",
-   "size": 35147,
-   "weekGain": 60
+   "size": 35830,
+   "weekGain": 34
   },
   "mandiant/capa": {
-   "stars": 6420,
-   "contributors": 98,
+   "stars": 6481,
+   "contributors": 100,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-04",
+   "push": "2026-12-18",
    "created": "2020-06-16",
    "language": "Python",
-   "size": 33465,
-   "weekGain": 17
+   "size": 33416,
+   "weekGain": 61
   },
   "x64dbg/x64dbg": {
-   "stars": 50598,
+   "stars": 50659,
    "contributors": 187,
    "funding": true,
    "license": "NOASSERTION",
@@ -1385,10 +1385,10 @@
    "created": "2015-04-11",
    "language": "C++",
    "size": 65966,
-   "weekGain": 67
+   "weekGain": 61
   },
   "duty1g/x64dbg-mcp-server": {
-   "stars": 2992,
+   "stars": 3027,
    "contributors": 6,
    "funding": true,
    "license": "MIT",
@@ -1396,21 +1396,21 @@
    "created": "2026-08-22",
    "language": "Zig",
    "size": 1788,
-   "weekGain": 22
+   "weekGain": 35
   },
   "radareorg/radare2": {
-   "stars": 25638,
-   "contributors": 1327,
+   "stars": 25694,
+   "contributors": 1335,
    "funding": true,
    "license": "NOASSERTION",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2012-07-03",
    "language": "C",
-   "size": 223288,
-   "weekGain": 31
+   "size": 228533,
+   "weekGain": 56
   },
   "radareorg/radare2-mcp": {
-   "stars": 397,
+   "stars": 401,
    "contributors": 13,
    "funding": true,
    "license": "MIT",
@@ -1418,10 +1418,10 @@
    "created": "2025-03-22",
    "language": "C",
    "size": 646,
-   "weekGain": 0
+   "weekGain": 4
   },
   "skylot/jadx": {
-   "stars": 52347,
+   "stars": 52416,
    "contributors": 192,
    "funding": false,
    "license": "Apache-2.0",
@@ -1429,10 +1429,10 @@
    "created": "2013-03-18",
    "language": "Java",
    "size": 27618,
-   "weekGain": 71
+   "weekGain": 69
   },
   "zinja-coder/jadx-ai-mcp": {
-   "stars": 3104,
+   "stars": 3118,
    "contributors": 10,
    "funding": true,
    "license": "Apache-2.0",
@@ -1440,43 +1440,43 @@
    "created": "2025-04-07",
    "language": "Java",
    "size": 29057,
-   "weekGain": 4
+   "weekGain": 14
   },
   "SimoneAvogadro/android-reverse-engineering-skill": {
-   "stars": 8896,
+   "stars": 8956,
    "contributors": 13,
    "funding": false,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-15",
    "created": "2026-02-02",
    "language": "Shell",
-   "size": 1750,
-   "weekGain": 18
+   "size": 1867,
+   "weekGain": 60
   },
   "iBotPeaches/Apktool": {
-   "stars": 27601,
+   "stars": 27677,
    "contributors": 133,
    "funding": true,
    "license": "Apache-2.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2012-03-19",
    "language": "Java",
-   "size": 361578,
-   "weekGain": 91
+   "size": 361582,
+   "weekGain": 76
   },
   "frida/frida": {
-   "stars": 23246,
+   "stars": 23302,
    "contributors": 54,
    "funding": true,
    "license": "NOASSERTION",
-   "push": "2026-12-12",
+   "push": "2026-12-21",
    "created": "2013-04-12",
    "language": "Meson",
-   "size": 21219,
-   "weekGain": 44
+   "size": 21223,
+   "weekGain": 56
   },
   "sensepost/objection": {
-   "stars": 9561,
+   "stars": 9569,
    "contributors": 72,
    "funding": false,
    "license": "GPL-3.0",
@@ -1484,54 +1484,54 @@
    "created": "2017-06-29",
    "language": "Python",
    "size": 11065,
-   "weekGain": 7
+   "weekGain": 8
   },
   "mitmproxy/mitmproxy": {
-   "stars": 47654,
-   "contributors": 644,
+   "stars": 47810,
+   "contributors": 646,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-18",
    "created": "2010-02-16",
    "language": "Python",
-   "size": 69903,
-   "weekGain": 237
+   "size": 69982,
+   "weekGain": 156
   },
   "alufers/mitmproxy2swagger": {
-   "stars": 9759,
+   "stars": 9770,
    "contributors": 25,
    "funding": false,
    "license": null,
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2022-05-11",
    "language": "HTML",
    "size": 8984,
-   "weekGain": 3
+   "weekGain": 11
   },
   "kalil0321/reverse-api-engineer": {
-   "stars": 5588,
-   "contributors": 13,
+   "stars": 6665,
+   "contributors": 17,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2025-12-23",
    "language": "Python",
-   "size": 50884,
-   "weekGain": 199
+   "size": 52004,
+   "weekGain": 1077
   },
   "PortSwigger/mcp-server": {
-   "stars": 39,
+   "stars": 42,
    "contributors": 15,
    "funding": false,
    "license": "GPL-3.0",
-   "push": "2026-11-05",
+   "push": "2026-12-17",
    "created": "2026-11-03",
    "language": "Kotlin",
-   "size": 38112,
-   "weekGain": 6
+   "size": 38133,
+   "weekGain": 3
   },
   "ReFirmLabs/binwalk": {
-   "stars": 14807,
+   "stars": 14829,
    "contributors": 105,
    "funding": false,
    "license": "MIT",
@@ -1539,62 +1539,62 @@
    "created": "2013-11-15",
    "language": "Rust",
    "size": 53121,
-   "weekGain": 26
+   "weekGain": 22
   },
   "REMnux/remnux-mcp-server": {
-   "stars": 142,
+   "stars": 144,
    "contributors": 3,
    "funding": false,
    "license": "GPL-3.0",
-   "push": "2026-12-14",
+   "push": "2026-12-21",
    "created": "2026-02-02",
    "language": "TypeScript",
-   "size": 1357,
-   "weekGain": 0
+   "size": 1401,
+   "weekGain": 2
   },
   "ljagiello/ctf-skills": {
-   "stars": 3882,
+   "stars": 3910,
    "contributors": 6,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-14",
+   "push": "2026-12-17",
    "created": "2026-02-01",
    "language": "Python",
-   "size": 2848,
-   "weekGain": 23
+   "size": 2882,
+   "weekGain": 28
   },
   "Howlks/specialist-gerenciador": {
    "stars": 1,
    "contributors": 3,
    "funding": true,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-02-22",
    "language": "TypeScript",
-   "size": 220594,
+   "size": 260857,
    "weekGain": 0
   },
   "zubair-trabzada/geo-seo-claude": {
-   "stars": 12324,
+   "stars": 12426,
    "contributors": 25,
    "funding": false,
    "license": "MIT",
-   "push": "2026-12-15",
+   "push": "2026-12-21",
    "created": "2026-02-18",
    "language": "Python",
-   "size": 682,
-   "weekGain": 55
+   "size": 700,
+   "weekGain": 102
   },
   "WyattBlue/auto-editor": {
-   "stars": 6440,
+   "stars": 6541,
    "contributors": 17,
    "funding": false,
    "license": "Unlicense",
-   "push": "2026-12-15",
+   "push": "2026-12-19",
    "created": "2020-04-30",
    "language": "Nim",
-   "size": 122161,
-   "weekGain": 37
+   "size": 122157,
+   "weekGain": 101
   }
  }
 }
