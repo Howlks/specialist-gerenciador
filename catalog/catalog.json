@@ -1019,7 +1019,7 @@
      "Renders the final MP4, with captions, audio and map animations"
     ]
    },
-   "tok": 341,
+   "tok": 194,
    "trending": 340,
    "added": "2026-11-01",
    "os": {
@@ -1041,7 +1041,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -1082,48 +1082,48 @@
       "level": "info"
      }
     ],
-    "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
-    "files": 184,
-    "filesSha256": "99963685b738662373029bba505bf4291abdbd22e346bdc5f6233c3e57ab6929",
+    "commit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
+    "files": 186,
+    "filesSha256": "597ff5d1487257b23f136197602b93f8053a20cef368ba48b36375581923a159",
     "reading": {
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 8,
-     "read": 184,
+     "read": 186,
      "coverage": "partial",
      "source": "outside"
     },
     "changes": {
-     "from": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-     "at": "2026-12-15",
+     "from": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [
        "skills/remotion-best-practices/SKILL.md",
        "skills/remotion-best-practices/remotion-captions/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-captions/display-captions.md",
        "skills/remotion-best-practices/remotion-create/REFERENCE.md",
        "skills/remotion-best-practices/remotion-docs/REFERENCE.md",
        "skills/remotion-best-practices/remotion-elements/REFERENCE.md",
        "skills/remotion-best-practices/remotion-interactivity/REFERENCE.md",
        "skills/remotion-best-practices/remotion-license/REFERENCE.md",
        "skills/remotion-best-practices/remotion-maps/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/cesium/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/cesium/references/3d-data-sources.md",
        "skills/remotion-best-practices/remotion-markup/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-markup/color-correction.md",
+       "skills/remotion-best-practices/remotion-markup/audio.md",
+       "skills/remotion-best-practices/remotion-markup/embedding-videos.md",
+       "skills/remotion-best-practices/remotion-markup/gifs.md",
        "skills/remotion-best-practices/remotion-markup/light-leaks.md",
        "skills/remotion-best-practices/remotion-markup/remotion-maps/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-multimedia/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-render/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-render/opentimeline.md",
-       "skills/remotion-best-practices/remotion-saas/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-studio/REFERENCE.md",
-       "skills/remotion-best-practices/remotion-upgrade/REFERENCE.md",
-       "skills/remotion-captions/SKILL.md",
-       "skills/remotion-create/SKILL.md"
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/references/3d-data-sources.md",
+       "skills/remotion-best-practices/remotion-markup/timing-props.md"
       ],
-      "lines": 244
+      "lines": 572
      },
-     "added": 0,
+     "added": 2,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -5188,7 +5188,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-20",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -5239,9 +5239,9 @@
       "file": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+    "commit": "1f121d9cf2ba4c044b5376c8e062e8bc9fa6ac74",
     "files": 1500,
-    "filesSha256": "05fdb48374f081d9a84e09c31175405876ae2d1e46a1bd34ca9bc88ad2c2da2a",
+    "filesSha256": "2f0a376e482cab856cac5402be6735d5305a046a9f6edff020b6305d3b95990d",
     "reading": {
      "large": 1,
      "overLimit": 1393,
@@ -5252,8 +5252,8 @@
      "source": "outside"
     },
     "changes": {
-     "from": "a24ca3c792688417179a09293b08acc3720a322f",
-     "at": "2026-12-20",
+     "from": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
@@ -6050,7 +6050,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-20",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -6105,9 +6105,9 @@
       "file": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+    "commit": "1f121d9cf2ba4c044b5376c8e062e8bc9fa6ac74",
     "files": 1500,
-    "filesSha256": "05fdb48374f081d9a84e09c31175405876ae2d1e46a1bd34ca9bc88ad2c2da2a",
+    "filesSha256": "2f0a376e482cab856cac5402be6735d5305a046a9f6edff020b6305d3b95990d",
     "reading": {
      "large": 1,
      "overLimit": 1393,
@@ -6118,8 +6118,8 @@
      "source": "outside"
     },
     "changes": {
-     "from": "a24ca3c792688417179a09293b08acc3720a322f",
-     "at": "2026-12-20",
+     "from": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
@@ -7090,7 +7090,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-18",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -7126,30 +7126,28 @@
      }
     ],
     "findings": [],
-    "commit": "a14ac44b81cbfbdd98be13913bcfa86859a15a2c",
-    "files": 212,
-    "filesSha256": "97fe9221904dc23798816f1cff5622be3f6d549f6748b42fc33b4f1f29476d63",
+    "commit": "db3c3b2d1782632410a174621f7a3b146d3ce263",
+    "files": 213,
+    "filesSha256": "ec274ac5358340a890fce91539d7bb2b445bc4e13169ebb2b991ba9e2bb0366e",
     "reading": {
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 0,
-     "read": 212,
+     "read": 213,
      "coverage": "full",
      "source": "outside"
     },
     "changes": {
-     "from": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db",
-     "at": "2026-12-18",
+     "from": "a14ac44b81cbfbdd98be13913bcfa86859a15a2c",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
-      "files": [
-       "skills/chrome-devtools-cli/references/performance-and-memory.md"
-      ],
-      "lines": 2
+      "files": [],
+      "lines": 0
      },
      "added": 2,
-     "removed": 1,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -7377,7 +7375,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-18",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -7413,9 +7411,9 @@
      }
     ],
     "findings": [],
-    "commit": "8725bb0ab6791d126c60561ba9c78b2782fe7779",
+    "commit": "d999f6290b793329fb243f2c3f2a7313439a4264",
     "files": 12,
-    "filesSha256": "021295786dd05d943facd211993c68063141f92b72391852a8e4d0ebe7103563",
+    "filesSha256": "35c1118fc6ef5774b65b9cf0c55eba2cd2329a6a46dcabf7581aaf10239a87e4",
     "reading": {
      "large": 0,
      "overLimit": 0,
@@ -7426,8 +7424,8 @@
      "source": "outside"
     },
     "changes": {
-     "from": "5b6f4fc2ab044b3029b0910bb187e1b2f34241d7",
-     "at": "2026-12-18",
+     "from": "8725bb0ab6791d126c60561ba9c78b2782fe7779",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
@@ -8024,7 +8022,7 @@
      "Resumes the session on its own when your usage limit resets"
     ]
    },
-   "tok": 4487,
+   "tok": 4475,
    "trending": 73,
    "added": "2026-11-01",
    "os": {
@@ -9244,7 +9242,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-19",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -9280,7 +9278,7 @@
      }
     ],
     "findings": [],
-    "commit": "33e00c9091d9bb9228b8769f13f3742f874ecd43",
+    "commit": "01f87c067e9de84505cf1f2863c7d1668537b704",
     "files": 129,
     "filesSha256": "4b26428cb0fe6780954fb6a089f048c72f7ffd0b116a75f0c61562a83a2b34d9",
     "reading": {
@@ -9293,14 +9291,14 @@
      "source": "outside"
     },
     "changes": {
-     "from": "5dbac220a82bc3c625db19a8da40fbf84d3178ac",
-     "at": "2026-12-19",
+     "from": "33e00c9091d9bb9228b8769f13f3742f874ecd43",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 2,
+     "added": 0,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -9426,11 +9424,6 @@
       "id": "binario",
       "level": "info",
       "file": "phone-host/bundle/assets/dd2783fb27e1272a8bedb85e25854a6a3ba441f2b96f73c0b2167a8fe337420c.wasm"
-     },
-     {
-      "id": "pacote-recente",
-      "level": "info",
-      "package": "npm:claude-flow@3.88.0"
      }
     ],
     "commit": "c509778f9c44eae601d848232682de4aa850a4b1",
@@ -14614,7 +14607,7 @@
      {
       "id": "pacote-recente",
       "level": "info",
-      "package": "pypi:graphifyy@0.9.131"
+      "package": "pypi:graphifyy@0.9.132"
      }
     ],
     "commit": "27692ddcecec0e183315329e8f418a7c1ff62244",
@@ -17647,7 +17640,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-18",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -17689,7 +17682,7 @@
       "file": "Ghidra/RuntimeScripts/support/gradle/gradle-wrapper.jar"
      }
     ],
-    "commit": "795a611813042edadcb77ecf783d031cae70b24d",
+    "commit": "d5f0e68a7a38f6f969edbc6ed18218255dfd021c",
     "files": 229,
     "filesSha256": "a8c7f1c5f8d669d14eb848a3a73fd9bcb7187bbd6d6cec2a81217660dd0cbfe4",
     "reading": {
@@ -17702,8 +17695,8 @@
      "source": "outside"
     },
     "changes": {
-     "from": "7a0d155e310e6f949308e794b1a773f7b43a10cc",
-     "at": "2026-12-18",
+     "from": "795a611813042edadcb77ecf783d031cae70b24d",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
@@ -19097,7 +19090,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-20",
+    "checkedAt": "2026-12-21",
     "checks": [
      {
       "id": "origem",
@@ -19133,27 +19126,27 @@
      }
     ],
     "findings": [],
-    "commit": "1727e9bb58860568eebe945a684471da7a9e7d70",
+    "commit": "1d1f3cf0d19e925dece48863864ab265ef627917",
     "files": 170,
     "filesSha256": "da1a9499a5813384e1092df735f0ede0e85b072c6071486f6575a9646179c098",
     "reading": {
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 2066,
+     "otherSource": 2068,
      "read": 170,
      "coverage": "partial",
      "source": "outside"
     },
     "changes": {
-     "from": "6c2413a6ca53a67502d2af7e4d7653c61df39b43",
-     "at": "2026-12-20",
+     "from": "1727e9bb58860568eebe945a684471da7a9e7d70",
+     "at": "2026-12-21",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 11,
+     "added": 4,
      "removed": 0,
      "scripts": [],
      "access": {

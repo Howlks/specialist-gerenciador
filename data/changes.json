@@ -235,14 +235,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "a14ac44b81cbfbdd98be13913bcfa86859a15a2c",
+   "version": "db3c3b2d1782632410a174621f7a3b146d3ce263",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+   "version": "1f121d9cf2ba4c044b5376c8e062e8bc9fa6ac74",
    "archived": false,
    "stale": false
   },
@@ -466,7 +466,7 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "795a611813042edadcb77ecf783d031cae70b24d",
+   "version": "d5f0e68a7a38f6f969edbc6ed18218255dfd021c",
    "archived": false,
    "stale": false
   },
@@ -732,7 +732,7 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "8725bb0ab6791d126c60561ba9c78b2782fe7779",
+   "version": "d999f6290b793329fb243f2c3f2a7313439a4264",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "1727e9bb58860568eebe945a684471da7a9e7d70",
+   "version": "1d1f3cf0d19e925dece48863864ab265ef627917",
    "archived": false,
    "stale": false
   },
@@ -788,7 +788,7 @@
   "remotion-skills": {
    "name": "Remotion",
    "seal": "ok",
-   "version": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+   "version": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "33e00c9091d9bb9228b8769f13f3742f874ecd43",
+   "version": "01f87c067e9de84505cf1f2863c7d1668537b704",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "2e0468c387578a14e6f5facb759beb661cccb7cb",
+   "version": "1f121d9cf2ba4c044b5376c8e062e8bc9fa6ac74",
    "archived": false,
    "stale": false
   },
