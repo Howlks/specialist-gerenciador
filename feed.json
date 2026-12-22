@@ -7,6 +7,16 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "change:2026-12-22:updated:gamedev-skills:seal,version",
+   "url": "https://specialistagent.com.br/items/gamedev-skills",
+   "title": "Selo mudou: Gamedev Agent Skills · Seal changed: Gamedev Agent Skills",
+   "content_text": "Selo mudou: Gamedev Agent Skills. De Revise antes para Analisado\n\nSeal changed: Gamedev Agent Skills. From Review first to Analyzed",
+   "date_published": "2026-12-22T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "release:3.59.13",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.13",
    "title": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13 · Manager release: Specialist Agent 3.59.3 to 3.59.13",

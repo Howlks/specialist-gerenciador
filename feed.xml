@@ -6,8 +6,16 @@
   <atom:link href="https://specialistagent.com.br/feed.xml" rel="self" type="application/rss+xml"/>
   <description>O que entrou, saiu, mudou de selo, de versão ou de nome, ou parou no catálogo. What was added, removed, changed seal, version or name, or stopped in the catalog.</description>
   <language>pt-BR</language>
-  <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
-  <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+  <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+   <title>Gamedev Agent Skills: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/gamedev-skills</link>
+   <guid isPermaLink="false">2026-12-22:updated:gamedev-skills:seal=ok:version=b673603e9cbb12c02bf8efe8f21881bbfeeae2e5</guid>
+   <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>Gamedev Agent Skills mudou: selo de Revise antes para Analisado; versão analisada de 88cd631 para b673603. Gamedev Agent Skills changed: seal from Review first to Analyzed; analyzed version from 88cd631 to b673603.</description>
+  </item>
   <item>
    <title>Auto-Editor: entrou no catálogo · added to the catalog</title>
    <link>https://specialistagent.com.br/items/auto-editor</link>
