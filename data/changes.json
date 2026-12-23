@@ -39,13 +39,13 @@
   "android-re": {
    "name": "Android Reverse Engineering",
    "seal": "ok",
-   "version": "83b71755a54cb5d236242c64cb8efb54ce0a6924",
+   "version": "b26078b80b953061739e1edecca1fc3a1d7f00dc",
    "archived": false,
    "stale": false
   },
   "anthropic-skills": {
    "name": "Skills oficiais da Anthropic",
-   "seal": "ok",
+   "seal": "warning",
    "version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
    "archived": false,
    "stale": false
@@ -60,14 +60,14 @@
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": "a7ad033dacfda11c19ffbc3a276e325f1de6d9d5",
+   "version": "b99ec21d5b768c68e02a503aeafbdcdbcee0edb2",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "92ba0738aa6fa8ac98fce485047479611cb550ca",
+   "version": "e6a42cb28d33de4c119f855ca7703d1f53efcebc",
    "archived": false,
    "stale": false
   },
@@ -81,7 +81,7 @@
   "applio": {
    "name": "Applio",
    "seal": "ok",
-   "version": "8463492a80132634fb624a880988a5846b18461d",
+   "version": "a8e5ad43c4c47f6251b696740bb4c1e64410a65d",
    "archived": false,
    "stale": false
   },
@@ -102,7 +102,7 @@
   "auto-editor": {
    "name": "Auto-Editor",
    "seal": "ok",
-   "version": "8cb4832b580cae865472263d73396f3545e1b9ac",
+   "version": "988078a1d0f1cb37eac89f05feb22c43755c1a68",
    "archived": false,
    "stale": false
   },
@@ -130,7 +130,7 @@
   "blender-mcp": {
    "name": "MCP for Blender",
    "seal": "ok",
-   "version": "72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1",
+   "version": "4cae3ff6fd797c89a04a954a27f837d7dbcebc78",
    "archived": false,
    "stale": false
   },
@@ -144,7 +144,7 @@
   "brand-in-ai-answers": {
    "name": "Marca nas respostas das IAs",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
@@ -165,21 +165,21 @@
   "buzz": {
    "name": "Buzz",
    "seal": "ok",
-   "version": "82faa5467157c7ceca2b17303101967f52c53203",
+   "version": "88a7f4b172e57ae1024ef6844ed732daaa38cdb7",
    "archived": false,
    "stale": false
   },
   "cache-tax": {
    "name": "Cache Tax",
    "seal": "ok",
-   "version": "11d950fc43363b983657ec1cf33ecd4fb11c277a",
+   "version": "e63b324e26421b86f2483c50c05e2645c672ea72",
    "archived": false,
    "stale": false
   },
   "capa": {
    "name": "capa",
    "seal": "ok",
-   "version": "e4b7d3f049a017af1f36ae1a876bf96b79d7365a",
+   "version": "a7fe30eb2838053978e21f429871d3b0f8428b6f",
    "archived": false,
    "stale": false
   },
@@ -193,14 +193,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "4da6f08a5d3f9cbdd4fd63936f5cc6898a72007d",
+   "version": "b19e77be57ea66fde41bfd6b03aac584118f56b1",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "2216e28dca9a528864182c138c47919a780d161e",
+   "version": "744d10fc89807f522da9a49f6f4c7a61f5f96afd",
    "archived": false,
    "stale": false
   },
@@ -221,7 +221,7 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "61271ec678b31137d112d03581962e820a2017fb",
+   "version": "7c35dbcba051ef1e7e7794a2c244e3d9b5ad130d",
    "archived": false,
    "stale": false
   },
@@ -235,14 +235,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "3e49c2add4d74797aa373729c5d0ef73d3c0f669",
+   "version": "20ad16ddcc12d8f49cade3a229a7b5d017f1e4ad",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "efbf289785ba5cb8c5fbfd199d41d5cab0948f4a",
+   "version": "c0b4966359f4063b7c3fbf190e8fa3aa31c10c60",
    "archived": false,
    "stale": false
   },
@@ -291,35 +291,35 @@
   "clawd-on-desk": {
    "name": "Clawd on Desk",
    "seal": "warning",
-   "version": "15011cebd253ec50e59a2605236cf1107d1bc343",
+   "version": "bb0f7767121baea962322d232a3181195fe49d43",
    "archived": false,
    "stale": false
   },
   "cloudcli": {
    "name": "CloudCLI",
    "seal": "ok",
-   "version": "5223ff3b33912658a9a379082f6acdcdef07b33e",
+   "version": "27d859ffbf0406376d19a2dc65346e88d22d115e",
    "archived": false,
    "stale": false
   },
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "d165b10a4d38dd71a2e3202429fe8ce187b2cfb5",
+   "version": "4cd0211e433881c7b939b136c1286b103988e991",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": "d9864cc71c2ac43cd29ff96bb2fb98638bf16944",
+   "version": "648e4d50d5dd0de0f5c587267d44aa386a609c6d",
    "archived": false,
    "stale": false
   },
   "context7": {
    "name": "Context7",
    "seal": "ok",
-   "version": "9ff8295b8bb4a2be626396ad502943d98c291dad",
+   "version": "c2b859dde4cb3b207dd6bfda261bddc07e279226",
    "archived": false,
    "stale": false
   },
@@ -333,21 +333,21 @@
   "customer-replies": {
    "name": "Respostas para clientes",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "6ce1ac825b6bea61e1f100b1f0ec20772b07f116",
+   "version": "f0aa39287d165430eb1468099096cda711e6f392",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "ed959f8ea50f714b14a7b9cf8af9e608d9eda59e",
+   "version": "0c286b85525a200998b46ee0b6562528d89b2105",
    "archived": false,
    "stale": false
   },
@@ -361,21 +361,21 @@
   "dyad": {
    "name": "Dyad",
    "seal": "ok",
-   "version": "439683c91ac2a0817f92ec8dbf8474443e088fe6",
+   "version": "272f14c4403d25b384286166b49fb746eb43be17",
    "archived": false,
    "stale": false
   },
   "ecc": {
    "name": "ECC",
    "seal": "ok",
-   "version": "c4c62511b968f32cba284b51437eff9eb7d5935f",
+   "version": "bf100d562a6643406a67a0ec3c63a6b68058112f",
    "archived": false,
    "stale": false
   },
   "emil": {
    "name": "Skills do Emil Kowalski",
    "seal": "ok",
-   "version": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+   "version": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
    "archived": false,
    "stale": false
   },
@@ -396,7 +396,7 @@
   "filetree": {
    "name": "File Tree",
    "seal": "ok",
-   "version": "6e2026b7ddaef03373bd32aa7c903f8c35a89641",
+   "version": "edfb9c84e49e43871c8c5830a1477b105a96f9ea",
    "archived": false,
    "stale": false
   },
@@ -431,7 +431,7 @@
   "frida": {
    "name": "Frida",
    "seal": "ok",
-   "version": "863cdb3bddf221fffbfe1634629279931639bafb",
+   "version": "ca8bd8f32cbea6fbf02d4444c5de94d8b9a46b4c",
    "archived": false,
    "stale": false
   },
@@ -452,7 +452,7 @@
   "gamedev-skills": {
    "name": "Gamedev Agent Skills",
    "seal": "ok",
-   "version": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
+   "version": "70affc740b0922045f13f673e582c9605b3e7069",
    "archived": false,
    "stale": false
   },
@@ -466,7 +466,7 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "f1a091f8f06510be8fd8c8173d24d64bdb7e7463",
+   "version": "5cf2bde4c2de5dcbd386e259a25d49e812e56846",
    "archived": false,
    "stale": false
   },
@@ -487,7 +487,7 @@
   "godot-ai": {
    "name": "Godot AI",
    "seal": "ok",
-   "version": "fb07eef368af39306a73024bda2480cc5056aa55",
+   "version": "b8a5b71d98d51f67529991bee5515f5e0c28b3f5",
    "archived": false,
    "stale": false
   },
@@ -515,14 +515,14 @@
   "ida-mcp": {
    "name": "Hex-Rays IDA MCP",
    "seal": "ok",
-   "version": "a0af4f052f455ec6c0d10ae0c7687b7cf48bee05",
+   "version": "646f9198c91d7f169944cf19b017470834e2e922",
    "archived": false,
    "stale": false
   },
   "img2threejs": {
    "name": "img2threejs",
    "seal": "ok",
-   "version": "fe2b55080d5413cfd7adfa46168e8afca69e493a",
+   "version": "6717911d843785cbd9c7f5dadc2f1730c4fc4830",
    "archived": false,
    "stale": false
   },
@@ -536,14 +536,14 @@
   "impeccable": {
    "name": "Impeccable",
    "seal": "ok",
-   "version": "41a6f566f600a2519f80bb26ae4c17b4ce04693e",
+   "version": "6126c32d258c62f4a7605d947fd6b51968de3560",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "dbbe710119499b06a7505912894940b6254eebbd",
+   "version": "090ce1434d296d5cc492314c893dfc290146e475",
    "archived": false,
    "stale": false
   },
@@ -578,7 +578,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "92b390e87419ba7f30c0eba88e1167f1298e31ed",
+   "version": "3be4d10d9b05bdd1ba0141400b40c03b48be4889",
    "archived": false,
    "stale": false
   },
@@ -606,14 +606,14 @@
   "marketplace-listing": {
    "name": "Anúncio para Shopee e Mercado Livre",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
   "mitmproxy": {
    "name": "mitmproxy",
    "seal": "ok",
-   "version": "7195382a4d24a8bfe79464c4e15d6b9d4538eeec",
+   "version": "b2d225a7327a50f5794cbfc63b6d982656b35913",
    "archived": false,
    "stale": false
   },
@@ -641,7 +641,7 @@
   "moneyprinterturbo": {
    "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": "9cd4b27d170ef039b462db7f1d0fd62b705eb193",
+   "version": "696ec5c55191dfc13e6e07dc3c2921a66eb50a16",
    "archived": false,
    "stale": false
   },
@@ -669,14 +669,14 @@
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": "d39d880cf1b3223993fb83033cff4f31885e9bb9",
+   "version": "6bb82b6315d402cf27d3835b26fb54b72eb91b4b",
    "archived": false,
    "stale": false
   },
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": "a1ae209c28689111e35f71886a04f4ebf61d3188",
+   "version": "aca65b747eff6f23a1cff9a3f8007560c2f1e0ad",
    "archived": false,
    "stale": false
   },
@@ -711,7 +711,7 @@
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "729b3b25fa3c1b6e5dbbb5856f624e04f2c995ea",
+   "version": "78f3404781b73d8eb269353d390e8bd822907cb9",
    "archived": false,
    "stale": false
   },
@@ -739,21 +739,21 @@
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "d61a5ca9da5c4b05364fe09922fcd98004d2b857",
+   "version": "3d13498c77c0a2ae342dcd282331b772ef718ac4",
    "archived": false,
    "stale": false
   },
   "quote-builder": {
    "name": "Orçamento detalhado",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "7cb65449a3786919df30daada1819fa2aee0b68e",
+   "version": "51fb2d7f802bff3241c13639ce2cbd5730de269a",
    "archived": false,
    "stale": false
   },
@@ -774,7 +774,7 @@
   "rembg": {
    "name": "rembg",
    "seal": "ok",
-   "version": "525eb5431c6a893f951e9b22c2642ca5dd579e47",
+   "version": "5f6a98c372937bdaf8097b1a2dcf8de3c6f3fbd4",
    "archived": false,
    "stale": false
   },
@@ -809,14 +809,14 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "09adc49c00d9de4b6f04a8fd1a7a327f57435b70",
+   "version": "e5efd264111baeacde11e80c8dff669768361fd7",
    "archived": false,
    "stale": false
   },
   "rojo": {
    "name": "Rojo",
    "seal": "ok",
-   "version": "1b7c43dabd1507e5276166e4daba1a59b1bca978",
+   "version": "ee8e8ec191046e968b9ff736c6b34052689cf0f4",
    "archived": false,
    "stale": false
   },
@@ -844,14 +844,14 @@
   "skills-cli": {
    "name": "skills (Vercel)",
    "seal": "ok",
-   "version": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
+   "version": "aa68c188ed117887708f51c7cc051a837e2f955f",
    "archived": false,
    "stale": false
   },
   "spec-kit": {
    "name": "Spec Kit",
    "seal": "ok",
-   "version": "88a1d6ca2c67abb2b0069bd3e77b1d869582a76d",
+   "version": "80afb3ecd3504deb83b98d6d94f466b7a7f02dc0",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "1beabb59014afd61cd0449cbb7061856577311c5",
+   "version": "f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1",
    "archived": false,
    "stale": false
   },
@@ -893,7 +893,7 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "f21b080d2e72b1b8906b8d6143d1a3c9dfc25195",
+   "version": "23dca7d56705aadad89a1b6d8cf2cee0442348e9",
    "archived": false,
    "stale": false
   },
@@ -907,14 +907,14 @@
   "ugc-video-ad": {
    "name": "Anúncio UGC feito com IA",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "8b1c52645dde6310ec1e2635b26ee59cd54a28c1",
+   "version": "0bf07719b412086693192540fadcb6a25da4cea3",
    "archived": false,
    "stale": false
   },
@@ -963,14 +963,14 @@
   "video-cuts": {
    "name": "Cortes de vídeo",
    "seal": "warning",
-   "version": "199aaa34f3837ceb6112e8da1634b30f58e6a009",
+   "version": "76f11b3dc9a5acb84478b0c6316cd6713341492d",
    "archived": false,
    "stale": false
   },
   "videolingo": {
    "name": "VideoLingo",
    "seal": "ok",
-   "version": "d2d5a046d97526ae4950294cc5663ad520b22f52",
+   "version": "d01991da496b572b69602d11c4aa5b5497613fb0",
    "archived": false,
    "stale": false
   },
@@ -984,7 +984,7 @@
   "voicebox": {
    "name": "Voicebox",
    "seal": "ok",
-   "version": "86bfe46b311c7f88c10aa835c112569a4d06e0de",
+   "version": "3448b18eb769349bf64a1e54737aa368a1446678",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "efbf289785ba5cb8c5fbfd199d41d5cab0948f4a",
+   "version": "c0b4966359f4063b7c3fbf190e8fa3aa31c10c60",
    "archived": false,
    "stale": false
   },
@@ -1067,6 +1067,18 @@
   }
  },
  "entries": [
+  {
+   "date": "2026-12-23",
+   "kind": "updated",
+   "id": "anthropic-skills",
+   "name": "Skills oficiais da Anthropic",
+   "changes": {
+    "seal": {
+     "from": "ok",
+     "to": "warning"
+    }
+   }
+  },
   {
    "date": "2026-12-22",
    "kind": "updated",
