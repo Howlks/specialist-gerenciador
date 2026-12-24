@@ -473,6 +473,7 @@ test("the catalog robots commit the generated marketplace with the catalog (data
 // The `- ` items of a job's `steps:` list, each as its block of lines.
 function steps(job) {
   const at = job.lines.findIndex((l) => /^\s*steps:\s*$/.test(l));
+  if (at < 0) return []; // A job that calls another workflow (`uses:`) has no steps.
   const block = section(job.lines, at, indentOf(job.lines[at]));
   const indent = Math.min(...block.filter((l) => /^\s*- /.test(l)).map(indentOf));
   const out = [];
@@ -853,4 +854,7 @@ test("the Discord webhook reaches only the steps that run scripts/discord.mjs (g
   const withKey = workflows.flatMap((wf) => Object.values(wf.jobs).flatMap((job) => steps(job)).filter((s) => s.includes("SA_DISCORD_WEBHOOK")));
   assert.equal(withKey.length, 3, "the showcase, the release and the newsletter");
   for (const step of withKey) assert.match(step, /run: node scripts\/discord\.mjs (?:showcase|release|newsletter) /);
+  const passed = workflows.flatMap((wf) => Object.values(wf.jobs).filter((job) => !steps(job).length && job.lines.some((l) => l.includes("SA_DISCORD_WEBHOOK"))));
+  assert.equal(passed.length, 1, "only the release hands it to another workflow");
+  assert.match(passed[0].lines.join("\n"), /uses: \.\/\.github\/workflows\/publicar-site\.yml/);
 });
