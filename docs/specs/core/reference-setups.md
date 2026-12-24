@@ -4,7 +4,7 @@
 
 ## What it does
 
-Shows how well-known people and teams set up their AI for web, video, data and other uses. Each setup is a catalog pack, built by curation from a public source: it carries the author, the link, the day the source was checked and a summary written by curation. It installs like any pack, with the usual plan and confirmation. Nothing is copied from the source, and nothing is collected from the reader. This is the owning spec of what `planned/guides-and-tips.md` left out.
+Shows how well-known people and teams set up their AI for web, video, data and other uses. Each setup is a catalog pack, built by curation from a public source: it carries the author, the link, the day the source was checked and a summary written by curation. It installs like any pack, with the usual plan and confirmation. Nothing is copied from the source, and nothing is collected from the reader. This is the owning spec of what `core/item-guide.md` left out.
 
 ## Rules
 

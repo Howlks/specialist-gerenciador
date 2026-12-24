@@ -21,7 +21,7 @@ R8. The header carries the drawer's author mark: "O autor revisou" (Reviewed by 
 
 - `apps/web/src/app/(site)/items/[id]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R3)
 - `apps/web/src/features/items/ItemPage.tsx:19` — `ItemPage`: trail, header, tabs and panel (R2)
-- `apps/web/src/features/drawer/ItemDrawer.tsx:81` — `ItemHeader`; `:302` — `ItemTabs`; `:311` — `ItemPanel` (R2, R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:82` — `ItemHeader`; `:304` — `ItemTabs`; `:313` — `ItemPanel` (R2, R5)
 - `apps/web/src/features/drawer/panel-scope.ts:16` — `DRAWER_SCOPE`; `:17` — `PAGE_SCOPE`: id prefix and heading level inside the panel (R2)
 - `apps/web/src/features/drawer/Comments.tsx:21` — `Comments`: one comments box at a time (R6)
 - `apps/web/src/features/catalog/ItemCard.tsx:85` — the card's link (R5)

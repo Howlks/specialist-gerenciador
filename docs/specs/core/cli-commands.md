@@ -25,7 +25,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `mcp` | `--compact` | MCP server over stdio |
 | `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
-| `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
+| `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write` | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
@@ -56,7 +56,7 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:13` — `COMMANDS`, every command name and alias; `:50` — `FLAGS`, the flag names; `:92` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:13` — `COMMANDS`, every command name and alias; `:50` — `FLAGS`, the flag names; `:93` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/commands/library.ts:67` — `--project` only on the router
@@ -66,7 +66,7 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 
 - `packages/cli/test/cli.test.ts:188` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:38-46` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)

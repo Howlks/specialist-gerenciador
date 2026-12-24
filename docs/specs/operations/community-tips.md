@@ -50,7 +50,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 - `packages/core/src/community-tips.ts:52` — `cleanTipText`; `:61` — `parseAbout`; `:74` — `checkTips`; `:104` — `readTips`; `:113` — `tipsFor`; `:121` — `sendTipUrl` (R2, R5 to R7, R12)
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`; `:14` — `TIPS`; `apps/web/src/features/drawer/ItemDrawer.tsx:277` — the Details tab (R15); `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R21)
 - `apps/web/src/features/legal/common.ts:107` — `tipsOn`; `apps/web/src/features/legal/privacy.ts:70` — the section; `apps/web/src/features/legal/app.ts:10` — `tips.json` (R20)
-- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:146` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:148` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
 - `apps/manager/src/agent/tips.ts:41` — `loadTips`; `:48` — `refreshTips`; `:20` — `bundledTipsText`; `apps/manager/src/agent/controller.ts:81` — `loadTips`; `:315` — `refreshTips`, in the round; `apps/manager/src/agent/env.ts:70` — `tipsCache`; `apps/manager/src/agent/rpc.ts:158` — boot; `apps/manager/src/interface/src/state/events.ts:56` — the `tips` event; `apps/manager/src/interface/src/state/store.ts:194` — `tips` (R17)
 - `docs/CURATION.md` — how to approve a tip
 
@@ -67,7 +67,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 
 - `SA_AUTOMACAO` is not set yet: the Action only runs through "Run workflow", so an approved tip only reaches the site after someone runs it by hand (and then "Publish site").
 - No test runs the Action itself: the labels, the `back-to-review` comment and the push are only seen in a real run.
-- Later phase: tips about a controller profile (`perfil:<id>` in the form, the ids of `perfisPadrao`) and the sixth part, "Dicas da comunidade", of `profile <id> --explain` in the terminal (`planned/guides-and-tips.md` R14, R15). Today a `perfil:` or `profile:` tip stays out (R5).
+- Later phase: tips about a controller profile (`perfil:<id>` in the form, the ids of `perfisPadrao`) and the sixth part, "Dicas da comunidade", of `profile <id> --explain` in the terminal (`core/item-guide.md` R19, R20). Today a `perfil:` or `profile:` tip stays out (R5).
 - `searchIssues` only brings the last 100 label and title events per issue (`scripts/community.mjs:82`), so an old approval is lost and the tip stays out until approved again (it fails closed, as the showcase).
 - An item leaves the catalog and its tip stays in `data/tips.json` until the next run; the build cuts it (R11), and the window shows only tips the agent kept.
 - The window shows the date in the window language; a tip is never translated, so a Portuguese tip shows as is in the English window.

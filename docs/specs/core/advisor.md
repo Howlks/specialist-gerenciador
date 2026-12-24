@@ -1,0 +1,34 @@
+# Advisor in the conversation
+
+> Status: ready · Area: core
+
+## What it does
+
+For a task the user describes, the connector's `recommend` tool says what to turn on from the library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. It only suggests: the AI explains and asks, and the user runs the command or confirms in the manager. The context ceiling, the project signal and the question in the terminal are still in `planned/advisor.md`.
+
+## Rules
+
+R1. `recommend` takes `task`. It reads the inventory of the client's AI and the loaded catalog; it makes no network request, does not write to disk and does not call the manager. Without a task, or with an unknown client (`core/mcp-connector.md` R12), it returns `error`.
+R2. It returns `profile` (id and name, or `null`), `tokensNow` (what loads in every conversation now), `turnOn`, `stash`, `install` and `notice`. The profile is the one `find_skills` suggests (at least 2 points, in `specialist-context`).
+R3. `turnOn` and `stash` are the plan of that profile for the client's AI, without changing it, or `null` with nothing in them. Each has `items` (`id`, `name`, `kind`, `reason`, `tokens`), heaviest first and at most 10; `more`, how many are left out; `tokens`, the sum of the listed ones; `command`, the exact `specialist-agent library return` or `store` line with `--ai`; and `undo`, the line that takes it back. Without a profile, both are `null`.
+R4. `stash` never has a pinned item, a plugin with hooks (`core/controller-profiles.md` R9), an item the task itself finds, or a connector whose tools load only by name (stashing it saves next to nothing).
+R5. An id with a character outside letters, digits and `_:@.#/+-` never goes into a command: it only counts in `more`.
+R6. `install` has at most 5 catalog items with `id`, `name`, `kind`, `insideAi`, `reason`, `tokens` (the build's estimate, or `null`), `security` and `securityLabel`. A word of the task in the name or in a category (in either language) is worth 2 points, in the description 1. An item needs 2 points and, when it does not fit the profile, two different words. Never in the list: an item already installed, blocked, with the `risk` level or of advanced use, one with no install for this system and AI, and a plugin, mod, skill or connector that does not work in this AI. A program that runs next to the AI can be in it, with `insideAi: false`.
+R7. The order is: more points; what goes into the AI first; an item in a pack of the profile's theme; more stars; the id. The reason cites the words of the task that matched and the pack.
+R8. `notice` tells the AI that nothing changed, to ask first, and what comes after a yes: the user runs `command`, or the AI explains the item with `get_item` and uses `open_in_app`. `reason` and `notice` are in English, like the other tips (`core/mcp-connector.md` R11).
+
+## Files
+
+- `packages/core/src/node/recommend.ts` — `recommend`, `taskMatch` and the limits (R1 to R7)
+- `packages/cli/src/mcp/recommend-tool.ts` — the `recommend` tool and its `notice` (R1, R8)
+
+## Tests
+
+- `packages/core/test/recommend.test.ts` — the match, what never comes in, the order, the limits, ids outside the pattern (R3 to R7)
+- `packages/cli/test/controller.test.ts` — "recommend (advisor)": a fake home that stays the same, the commands and their undo, the real catalog, no signal, unknown client (R1 to R4, R6, R8)
+
+## Known failures
+
+- The match is by words: a task with no word of the item in Portuguese or English finds nothing, and the AI falls back to `search_catalog`.
+- The router written in each AI does not cite `recommend`; the AI finds it in the tool list (`core/controller-router-and-suggestion.md`).
+- Most catalog items have no token estimate yet (`operations/catalog-security.md` R28): `tokens` is `null`.
