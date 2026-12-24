@@ -256,6 +256,11 @@ export function createContextController(options: ContextControllerOptions = {}) 
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
     unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
     applyProfile: (...a: Parameters<typeof ctl.applyProfile>) => withManagerLines(ctl.applyProfile(...a)),
+    /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
+    explainProfile: (...a: Parameters<typeof ctl.explainProfile>) => {
+      const x = ctl.explainProfile(...a)
+      return { ...x, change: withManagerLines(x.change) }
+    },
     restore: (...a: Parameters<typeof ctl.restore>) => {
       const r = ctl.restore(...a)
       return r && withManagerLines(r)
