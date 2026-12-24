@@ -33,7 +33,7 @@ R16. What stays in Portuguese whatever the language of the HTML: the item share 
 - `apps/web/src/app/globals.css:24` — body hidden for up to 1.5 s and exception for `prefers-reduced-motion` (line 55)
 - `apps/web/src/lib/i18n/LanguageProvider.tsx:20` — build-time language; `:31`, `<html lang>` and the body shown once the language is detected; `:36`, switch and saving
 - `apps/web/src/app/(site)/layout.tsx:47` — `<html lang="en">` of the generated HTML
-- `apps/web/src/lib/seo.ts:47-59` — `sloganOf`, `pageTitle` and `english`, the English texts of the metadata (R4, R10)
+- `apps/web/src/lib/seo.ts:50-62` — `sloganOf`, `pageTitle` and `english`, the English texts of the metadata (R4, R10)
 - `apps/web/src/features/layout/LanguageSelector.tsx:11` — PT and EN buttons, click on the active language and toast
 - `apps/web/src/features/layout/PageTitle.tsx:22` — tab title
 - `apps/web/src/app/global-not-found.tsx` — fixed bilingual 404 page

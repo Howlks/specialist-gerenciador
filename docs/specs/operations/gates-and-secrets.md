@@ -34,7 +34,7 @@ R13. Installers: `SA_SITE`, `SA_PACKAGE`, `SA_NO_START`, `SA_NO_OPEN`. `SA_NODE_
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
 **Configuration that hides a feature** (`data/config.json`)
-R15. An empty field hides the feature: support (`funding.githubSponsors`, `funding.pix.key` and `funding.others`, all three empty), `affiliates`, `community.giscus` (hidden if one of the four fields is missing), the account on the site (`account.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
+R15. An empty field hides the feature: support (`funding.githubSponsors`, `funding.pix.key` and `funding.others`, all three empty), the `affiliateId` of a program in `data/affiliates.json` (the affiliate link; the product may stay as a plain link, `site/recommended.md` R3), `community.giscus` (hidden if one of the four fields is missing), the account on the site (`account.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
 R16. `pro.enabled: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**

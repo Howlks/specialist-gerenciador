@@ -17,7 +17,7 @@ export function transparencyPage(ctx: LegalContext): GeneratedPage {
 ${who ? `<p>${who} ${names ? "Donations and affiliate commissions are received by this person, as an individual." : "Affiliate commissions are received by this person, as an individual."}</p>\n` : ""}<h2>Where the money comes from</h2>
 <ul>
 <li><b>Donations.</b> ${names ? `Through ${names}, on the <a href="/support?lang=en">support page</a>.` : `Donations are not open yet. When they open, the ways to support show on the <a href="/support?lang=en">support page</a>.`} Donations are voluntary gifts with nothing in return: they don't buy any product, support or priority, and donors don't get a better spot in the catalog.</li>
-<li><b>Affiliate links.</b> When an app doesn't run on your computer, the website may suggest a graphics card rented by the hour or the part you're missing. These links are marked as affiliate links. Your price doesn't change.</li>
+<li><b>Affiliate links.</b> The website recommends a few services and parts, on the <a href="/recommended?lang=en">Recommended page</a> and on the projects and packs that need them. Some of these links may be affiliate links: if you buy, the company pays the project a commission. Your price doesn't change.</li>
 ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video lessons and PDFs. You have 7 days to cancel a purchase and get your money back.</li>\n" : ""}</ul>
 <h2>No ads</h2>
 <ul>
@@ -32,7 +32,10 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 </ul>
 <h2>Affiliate rules</h2>
 <ul>
-<li>Every affiliate link is marked as such, next to the link, on the website and in the desktop app.</li>
+<li>Every affiliate link is marked as such, next to the link, on the website and in the desktop app. A recommendation with no mark is a plain link, and the project earns nothing from it.</li>
+<li>Recommended products are in alphabetical order. A commission never changes the order, and we also recommend products that pay nothing.</li>
+<li>Each product says who it is for and what to know before paying, and the free projects in the catalog that solve the same need come first.</li>
+<li>The website doesn't record who clicks. After the click, the company's website knows you came from here, under its own privacy policy.</li>
 <li>Affiliate links only appear on the website and in the app, never in issues, discussions or comments.</li>
 <li>An affiliate program is dropped if the product becomes unsafe or misleading.</li>
 </ul>
@@ -44,7 +47,7 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 ${who ? `<p>${who} ${names ? "As doações e as comissões de afiliado são recebidas por essa pessoa, como pessoa física." : "As comissões de afiliado são recebidas por essa pessoa, como pessoa física."}</p>\n` : ""}<h2>De onde vem o dinheiro</h2>
 <ul>
 <li><b>Doações.</b> ${names ? `Por ${names}, na <a href="/support">página de apoio</a>.` : `As doações ainda não estão abertas. Quando abrirem, as formas de apoiar aparecem na <a href="/support">página de apoio</a>.`} As doações são presentes voluntários, sem contrapartida: não compram produto, suporte nem prioridade, e quem doa não ganha posição na vitrine.</li>
-<li><b>Links de afiliado.</b> Quando um programa não roda no seu computador, o site pode sugerir uma placa de vídeo alugada por hora ou a peça que falta. Esses links aparecem marcados como link de afiliado. O preço para você não muda.</li>
+<li><b>Links de afiliado.</b> O site recomenda alguns serviços e peças, na página <a href="/recommended?lang=pt">Recomendados</a> e nos projetos e packs que precisam deles. Alguns desses links podem ser de afiliado: se você comprar, a empresa paga uma comissão ao projeto. O preço para você não muda.</li>
 ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com aulas em vídeo e PDFs. Você tem 7 dias para desistir da compra e receber o dinheiro de volta.</li>\n" : ""}</ul>
 <h2>Sem anúncios</h2>
 <ul>
@@ -59,7 +62,10 @@ ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com a
 </ul>
 <h2>Regras dos links de afiliado</h2>
 <ul>
-<li>Todo link de afiliado aparece marcado como tal, junto do link, no site e no app para o computador.</li>
+<li>Todo link de afiliado aparece marcado como tal, junto do link, no site e no app para o computador. Recomendação sem marca é link comum, e o projeto não ganha nada com ela.</li>
+<li>Os produtos recomendados ficam em ordem alfabética. Comissão nunca muda a ordem, e também recomendamos produtos que não pagam nada.</li>
+<li>Cada produto diz para quem serve e o que saber antes de pagar, e os projetos gratuitos do catálogo que resolvem a mesma necessidade vêm primeiro.</li>
+<li>O site não registra quem clica. Depois do clique, o site da empresa sabe que você veio daqui, conforme a política de privacidade dela.</li>
 <li>Link de afiliado só aparece no site e no app, nunca em issue, discussão ou comentário.</li>
 <li>O programa sai do ar se o produto ficar inseguro ou enganoso.</li>
 </ul>

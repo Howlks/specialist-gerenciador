@@ -20,7 +20,8 @@ interface Giscus {
 export interface PublicConfig {
   brand: { name: string; slogan: string; sloganEn: string; url: string }
   funding: { githubSponsors: string; pix: { key: string; name: string; city: string }; others: Link[] }
-  affiliates: { notice: string; noticeEn: string; cloud: Link; amazonTag: string; partsStore: Link }
+  /** Only the notice: the programs and the products are in data/affiliates.json (site/recommended.md). */
+  affiliates: { notice: string; noticeEn: string }
   /** discord: the server invite, only https://discord.gg/<code> or https://discord.com/invite/<code>; empty hides it. */
   community: { repository: string; giscus: Giscus; discord: string }
   analytics: { name: string; token: string }
@@ -90,7 +91,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
       pix: { key: txt(pix.key), name: txt(pix.name), city: txt(pix.city) },
       others: (Array.isArray(funding.others) ? funding.others : []).map(link).filter((o) => o.url),
     },
-    affiliates: { notice: txt(aff.notice), noticeEn: txt(obj(c.en).affiliateNotice), cloud: link(aff.cloud), amazonTag: txt(aff.amazonTag), partsStore: link(aff.partsStore) },
+    affiliates: { notice: txt(aff.notice), noticeEn: txt(obj(c.en).affiliateNotice) },
     community: { repository: normalizeRepo(obj(c.community).repository), giscus: giscus(obj(c.community).giscus, obj(obj(repo).discussions).giscusCategory), discord: discordInvite(obj(c.community).discord) },
     analytics: { name: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { version: /^\d+\.\d+\.\d+$/.test(txt(app.version)) ? txt(app.version) : '', agent: agentPackage(app.agent), port: port(app.port), marketplaceOpen: app.marketplaceOpen === true },

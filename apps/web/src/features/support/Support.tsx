@@ -2,12 +2,16 @@
 // "Apoie" page: how the project sustains itself. Donations by Pix (QR generated in the browser) and GitHub Sponsors, from
 // data/config.json; what is not turned on yet shows as "em breve", with no broken link. Affiliate links always
 // marked, no ads. Pro and courses only as "em breve".
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
+import { RECOMMENDED_ROUTE } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
+import { AFFILIATE_REL, useAffiliateNotice } from '../recommended/ProductLink'
+import { amazonOn, inLanguage, PRODUCTS, type Recommendation } from '../recommended/products'
 import { Pix } from './SupportDialog'
 import { SUPPORTERS, supporterFormUrl, type Supporter } from './supporters'
 import s from './Support.module.css'
@@ -67,13 +71,11 @@ function monthLabel(since: string, lang: string): string {
   return new Intl.DateTimeFormat(lang === 'en' ? 'en' : 'pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))
 }
 
-function Affiliates() {
+/** Every product with an affiliate link, by name, and the way to all the recommended ones (site/recommended.md R8). */
+function Affiliates({ products }: { products: readonly Recommendation[] }) {
   const T = useT()
-  const { affiliates: a } = useConfig()
-  const list: { name: string; url: string }[] = []
-  if (a.cloud.url) list.push({ name: T.t('supportPage.affiliateCloud') + (a.cloud.name ? ` (${a.cloud.name})` : ''), url: a.cloud.url })
-  if (!T.en && a.amazonTag) list.push({ name: T.t('supportPage.affiliateAmazon'), url: `https://www.amazon.com.br/?tag=${encodeURIComponent(a.amazonTag)}` })
-  if (!T.en && a.partsStore.url) list.push({ name: T.t('supportPage.affiliateStore') + (a.partsStore.name ? ` (${a.partsStore.name})` : ''), url: a.partsStore.url })
+  const notice = useAffiliateNotice()
+  const list = inLanguage(products, T.en).filter((p) => p.affiliate)
   return (
     <section className={s.section} aria-labelledby="support-affiliates">
       <h2 id="support-affiliates">{T.t('supportPage.affiliatesH')}</h2>
@@ -81,8 +83,8 @@ function Affiliates() {
       {list.length ? (
         <ul className={s.affiliates}>
           {list.map((l) => (
-            <li key={l.url}>
-              <a href={l.url} target="_blank" rel="sponsored noopener">
+            <li key={l.id}>
+              <a href={l.url} target="_blank" rel={AFFILIATE_REL}>
                 {l.name}
                 <Icon name="ext" />
               </a>
@@ -93,13 +95,19 @@ function Affiliates() {
       ) : (
         <p className={s.soonNote}>{T.t('supportPage.affiliatesNone')}</p>
       )}
-      <p className={s.notice}>{(T.en && a.noticeEn) || a.notice || T.t('affiliate.default')}</p>
-      {a.amazonTag && <p className={s.notice}>{T.t('foot.amazon')}</p>}
+      {list.length > 0 && <p className={s.notice}>{notice}</p>}
+      {amazonOn(products) && <p className={s.notice}>{T.t('foot.amazon')}</p>}
+      <p className="note">
+        <Link className="link" href={RECOMMENDED_ROUTE}>
+          {T.t('supportPage.affiliatesAll')}
+        </Link>
+      </p>
     </section>
   )
 }
 
-export function Support() {
+/** `products` defaults to the recommended ones; the tests pass their own. */
+export function Support({ products = PRODUCTS }: { products?: readonly Recommendation[] }) {
   const T = useT()
   const { funding, community } = useConfig()
   const repo = `https://github.com/${community.repository}`
@@ -137,7 +145,7 @@ export function Support() {
         )}
       </section>
       <Supporters />
-      <Affiliates />
+      <Affiliates products={products} />
       <section className={s.section} aria-labelledby="support-ads">
         <h2 id="support-ads">{T.t('supportPage.noAdsH')}</h2>
         <p className="note">{T.t('supportPage.noAdsSub')}</p>

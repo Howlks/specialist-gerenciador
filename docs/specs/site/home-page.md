@@ -88,7 +88,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 - `apps/web/test/home.test.tsx:268` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:282` — without npm (R18)
 - `apps/web/test/home.test.tsx:90` — "Peça direto" only with npm; `:94` — after the one-click table on "Como funciona", the six requests and step 3 (R19); `:106` — the banner there and not on the home page (R22)
 - `apps/web/test/home.test.tsx:291` — question links (R23)
-- `apps/web/test/components.test.tsx:232` — hero and steps without the agent; `:238` — with the agent; `:244` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/components.test.tsx:228` — hero and steps without the agent; `:234` — with the agent; `:240` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
 - `apps/web/test/home.test.tsx:303` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:343` — the heading, the buttons and the stars of the closing band (R25)
 - `apps/web/test/logo-cube.test.tsx` — the cube stops and the still logo shows when reduce motion is turned on, turns again when it is off, starts late when reduce motion was on at first, and the still logo comes back for good when the WebGL context is lost (R25)
 - `apps/web/test/home.test.tsx:352` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)

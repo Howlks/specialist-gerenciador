@@ -26,16 +26,7 @@
   "enabled": false
  },
  "affiliates": {
-  "notice": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
-  "cloud": {
-   "name": "RunPod",
-   "url": ""
-  },
-  "amazonTag": "",
-  "partsStore": {
-   "name": "",
-   "url": ""
-  }
+  "notice": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você."
  },
  "community": {
   "repository": "",

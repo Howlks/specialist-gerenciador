@@ -55,7 +55,7 @@ const nodeBuild = await build({
     // Filling in Sponsors only to receive donations does not turn Pro on.
     __SA_SPONSORS__: JSON.stringify(proOwner(config)),
     // Affiliates, support and courses for the first use without internet (the agent downloads the new feed later).
-    __SA_FEED__: JSON.stringify(buildAppFeed({ config })),
+    __SA_FEED__: JSON.stringify(buildAppFeed({ config, programs: JSON.parse(readFileSync(join(ROOT, 'data', 'affiliates.json'), 'utf8')) })),
   },
 })
 

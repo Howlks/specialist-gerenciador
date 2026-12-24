@@ -29,7 +29,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 - `apps/web/src/features/drive/DriveButtons.tsx:98` — `OpenFromDrive`, the Picker button and the code it finds (R5, R6)
 - `apps/web/src/features/drive/DriveButtons.tsx:18` — `packFileText`, the file text (R4)
 - `apps/web/src/lib/codes.ts:24` — `findCode`, the first code with a catalog id in a text (R5)
-- `apps/web/src/lib/config.ts:138` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
+- `apps/web/src/lib/config.ts:139` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
 - `apps/web/src/lib/data.server.ts:10` — the key read from the build environment (R1)
 - `apps/web/src/features/account/AccountProvider.tsx:46` — the access created only with the feature on, one per account, forgotten on sign-out, on a sign-out in another tab and on an account change (R1, R3)
 - `apps/web/src/lib/csp.ts:8` — `ALLOWED_FRAMES` (R8)

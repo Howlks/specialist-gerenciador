@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { affiliateProblems } from "../packages/core/src/affiliates.ts";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { checkTips } from "../packages/core/src/community-tips.ts";
@@ -226,6 +227,9 @@ export function checkSupportConfig(funding) {
 /** The ids of the catalog's packs, which a course may cite in `packs` (site/pack-page.md R5). */
 const packIdsOf = (catalog) => (Array.isArray(catalog?.packs) ? catalog.packs.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
 
+/** The ids data/affiliates.json may cite (site/recommended.md R2). */
+const citable = (catalog) => ({ items: new Set(catalog.items.map((m) => m.id)), packs: new Set(catalog.packs.map((p) => p.id)), categories: new Set(Object.keys(catalog.categories)) });
+
 const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
 
 /**
@@ -268,7 +272,7 @@ export function gonePage(site, catalog) {
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalog, stats, config, courses = { version: 1, courses: [] }, profiles, creatorCourses, covers, newsletters = [], now = new Date() }) {
+export function generateData({ catalog, stats, config, courses = { version: 1, courses: [] }, profiles, creatorCourses, affiliates, covers, newsletters = [], now = new Date() }) {
   const errors = [...validateCatalog({ catalog, stats, covers, today: now }),...validateCourses(courses, packIdsOf(catalog)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, courses)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalog, stats, config, covers });
@@ -280,6 +284,9 @@ export function generateData({ catalog, stats, config, courses = { version: 1, c
   // The creators' courses go only with a channel of the public catalog's videos (site/creator-courses.md R2).
   const courseErrors = creatorCourses === undefined ? [] : creatorCourseProblems(creatorCourses, catalogChannels(publicCatalog.items)).map((e) => `creator-courses: ${e}`);
   if (courseErrors.length) throw problems(courseErrors);
+  // The recommended products and their affiliate programs, against the public catalog (site/recommended.md R2).
+  const affiliateErrors = affiliates === undefined ? [] : affiliateProblems(affiliates, citable(publicCatalog)).map((e) => `affiliates: ${e}`);
+  if (affiliateErrors.length) throw problems(affiliateErrors);
   // The published newsletters, as the blocks the site shows (weekly-newsletter R9 to R11).
   const newsletter = newsletterIssues(newsletters, gonePage(publicCatalog.site, publicCatalog));
   if (newsletter.problems.length) throw problems(newsletter.problems.map((p) => `data/newsletter/${p}`));
@@ -288,7 +295,7 @@ export function generateData({ catalog, stats, config, courses = { version: 1, c
   return {
     catalog: publicCatalog,
     newsletter: { issues: newsletter.issues },
-    app: { ...buildAppFeed({ config, now }), catalog: { sha256 } },
+    app: { ...buildAppFeed({ config, programs: affiliates, now }), catalog: { sha256 } },
     courses: buildPublicCourses(courses),
     marketplace: marketplaceText(publicCatalog),
   };
@@ -341,7 +348,7 @@ function readNewsletterFiles(folder) {
 }
 
 /**
- * The inputs of the data build in root/data (data/courses.json, data/profiles.json and data/creator-courses.json are optional), the cover files of
+ * The inputs of the data build in root/data (data/courses.json, data/profiles.json, data/creator-courses.json and data/affiliates.json are optional), the cover files of
  * root/apps/web/public/covers and the newsletter files of root/data/newsletter. Throws naming the file it cannot read.
  */
 export function readInputs(root = ROOT) {
@@ -352,6 +359,7 @@ export function readInputs(root = ROOT) {
     courses: readJson("data/courses.json", root, { optional: true }),
     profiles: readJson("data/profiles.json", root, { optional: true }),
     creatorCourses: readJson("data/creator-courses.json", root, { optional: true }),
+    affiliates: readJson("data/affiliates.json", root, { optional: true }),
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
     newsletters: readNewsletterFiles(join(root, "data", "newsletter")),
   };
