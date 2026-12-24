@@ -142,10 +142,11 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (38)
+### core (41)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
+- [Backup in a Git repository](core/git-backup.md)
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
 - [Catalog: validate, normalize, load and download](core/catalog-validate-download.md)
@@ -163,6 +164,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Create a skill](core/create-skill.md)
+- [Cross-project overlap](core/cross-project-overlap.md)
 - [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
@@ -175,6 +177,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Prerequisites](core/prerequisites.md)
 - [Private catalog next to the public one](core/private-catalog.md) — partial
 - [Reference setups](core/reference-setups.md)
+- [Rules and instruction files](core/rules-and-instructions.md)
 - [Security report](core/security-report.md)
 - [Setup codes](core/setup-codes.md)
 - [Shared profiles](core/shared-profiles.md)
@@ -218,19 +221,17 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (14)
+### planned (12)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
-- [Configuration backup in a Git repository](planned/git-backup.md): The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`).
-- [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent overlap` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
+- [Install a rule from the catalog](planned/rules-install.md): `specialist-agent rules install` puts a catalog rule in place, showing the whole text before writing.
 - [Profile requests from the terminal and the connector](planned/profile-requests.md): The terminal and the MCP connector ask the open window to apply a profile or go back, and the user confirms there, in the same modal as the "Perfis" screen (`manager/profiles-screen.md` R15 and R17).
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole of it.
 - [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
-- [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
 - [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature, the SBOM as a file of its own in the Release and a signature of the catalog itself.

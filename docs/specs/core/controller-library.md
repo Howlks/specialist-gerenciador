@@ -39,7 +39,6 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Known failures
 
-- `library router --dry-run` creates the router anyway: the command does not pass `flags.dryRun` to `ensureRouter` (`packages/cli/src/commands/library.ts:75`), though the library accepts `simulate` there.
 - In the library: on Windows there is no folder `fsync`. In a power failure right after a move to another disk, the rename of the copy may not have persisted, with the source already deleted; the whole copy stays hidden (`.<name>.<pid>.<n>.sa-movendo`) until the next move to the same target.
 - In the library: a stored server's configuration (env, headers, tokens) stays in plain text in `library/<ai>/mcp/*.json`, and so does a removed server's copy in `removed/<ai>/mcp/*.json`; mode 600 restricts nothing on Windows.
 - In the library: between the check that a file did not change and the rename there is a moment without protection. Suspected: an open Claude Code session can rewrite `~/.claude.json` afterwards, on top of the change.

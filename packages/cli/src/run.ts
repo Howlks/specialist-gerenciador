@@ -23,6 +23,9 @@ import { cmdReport } from './commands/report.ts'
 import { cmdGeo } from './commands/geo.ts'
 import { cmdSkill } from './commands/skill.ts'
 import { cmdAnalyze } from './commands/analyze.ts'
+import { cmdRules } from './commands/rules.ts'
+import { cmdOverlap } from './commands/overlap.ts'
+import { cmdBackup } from './commands/backup.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -114,6 +117,12 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdSkill(rest, flags)
     case 'analyze':
       return cmdAnalyze(rest, flags)
+    case 'rules':
+      return cmdRules(rest, flags)
+    case 'overlap':
+      return cmdOverlap(rest, flags)
+    case 'backup':
+      return cmdBackup(rest, flags)
     default:
       return 1
   }

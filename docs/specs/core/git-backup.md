@@ -1,0 +1,59 @@
+# Backup in a Git repository
+
+> Status: ready · Area: core
+
+## What it does
+
+`specialist-agent backup` sends the context controller's library and profiles to a Git repository of the user's own, brings them back on another computer and shows the history of the sends. Keys, tokens, `.env` files and paths with personal data never go. It carries the same content as the Drive backup (`manager/drive-backup-and-export.md`) and uses the installed `git` with the user's own login.
+
+## Rules
+
+**Shape**
+R1. `backup <push|pull|history> [url]`. `push` and `pull` accept `--dry-run` and `--yes`; `history` accepts `--all`. No action, an unknown one, an extra word or a flag of another action: usage error, exit 1.
+R2. `git` is found in the PATH only, never in the current folder, and runs without a shell and without asking for a password in the terminal. The program keeps no user, password or token, and the only network request is git's own to the remote. Without `git`, or without `user.name` and `user.email` for `push`, it exits with 1 saying what is missing. The user's hooks and commit signing apply.
+R3. The address comes from the argument the first time and is kept in `~/.specialist-agent/git-backup.json` (`version`, `remote`, `branch` and `seen`, the last commit this computer sent or brought). Accepted: `https://host/path`, `ssh://[user@]host/path`, `git@host:path` and a folder with its full path. Refused: `http://`, credentials, a query or a known key format in the address, `ssh://` with a password, a leading `-`, `ext::` and any other form. An address different from the kept one is an error. The branch is the one the remote uses; an unreadable file is an error and is not rewritten.
+R4. The working copy is `~/.specialist-agent/git-backup/`. It is only a cache: each command puts it back to what the remote has, and clones it again if it is missing. Until the user confirms, only it changes.
+
+**What goes**
+R5. The repository holds `manifest.json` (`version: 1`, `stored`, `keyOrders`), `profiles.json`, `library/<ai>/<kind>/<name>` and a `.gitattributes` with `* -text`. Active profiles, measurements, the account, the catalog and what the controller created do not go.
+R6. The content is the one `buildBackup` makes for Drive (`manager/drive-backup-and-export.md` R4 to R9): an item in the AI's own file, outside the home folder, with a secret file, a known key format or a link is left out with its reason; a connector goes without its `env` and `headers` values; the home folder becomes `~`. The limit is 20 MB in all.
+R7. Before anything leaves, every file is checked once more, binary and UTF-16 ones too, for a known key format and for a generated-looking value given to a name that says secret (`API_KEY=…`, `"clientSecret": "…"`). A match leaves the whole item, or `profiles.json`, out. An example value (`your-key`) or a variable reference does not count.
+R8. In a connector, a value that only its name tells is secret is also masked: `--token` and its value in separate arguments, a header argument, a nested field such as `oauth.clientSecret`. The Drive backup gets this too.
+R9. `.git` and `node_modules` inside an item do not go and do not take it out.
+
+**Send**
+R10. `push` refuses a public repository: it asks the https address for its references without any login, and an answer means anyone can read it. For the ssh addresses of GitHub, GitLab, Bitbucket and Codeberg it asks the https form. When it cannot tell, the plan says so.
+R11. It refuses, changing nothing: an unreadable library, a remote with commits and no `manifest.json` of ours, and a remote whose last commit is not the `seen` one. In this last case the user runs `backup pull` first, so a send never drops what another computer sent.
+R12. The plan shows what goes in, what goes out, what changes, what is left out and why, the connector fields that go empty, and every file with its size. With nothing new it says so and exits with 0.
+R13. Then it asks `[s/N]`. `--yes` skips the question; `--dry-run` and a no change nothing and exit with 0; with no terminal and no `--yes` it exits with 1.
+R14. Confirmed, the repository becomes equal to the send, in one commit with the user's git identity: `backup: <n> items, <m> profiles`, and one line per item (`+`, `-` or `~`) in the body. The push is never forced. If it fails, git's message is shown, the exit is 1, the working copy goes back to the remote's state and the next `push` tries again.
+
+**Bring**
+R15. `pull` reads the repository as something a stranger wrote and uses the import of the Drive restore: an item with a path outside the library or the home folder is refused and the others go on. Links are never followed.
+R16. The plan lists each item: comes in, already here, its AI is not here, or refused; what `profiles.json` does; and, for each connector that comes in, the command it runs and the fields to fill in.
+R17. Nothing local is replaced or deleted. The items go to the library, out of the context, and come back with `library return`; the router and the connector are created in the AIs that got items. A refused or failed item makes the exit 1. After a complete pull the commit becomes the `seen` one, also when there was nothing new.
+
+**History**
+R18. `history` makes no network request: the last 20 sends, or all with `--all`, with date, short hash, subject and item lines. Without a backup it says so and exits with 0.
+R19. Only `backup push` runs `git push`; no other command calls this code.
+
+## Files
+
+- `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the manager's window can call; the address, the public check and the last gate for secrets
+- `packages/core/src/node/drive-backup.ts` — the content and the restore, shared with Drive; `packages/core/src/backup/secrets.ts` — the detectors and the connector cleaning
+- `packages/cli/src/commands/backup.ts` — the plan, the question and the messages; `packages/cli/src/help-tools.ts` — its help
+
+## Tests
+
+- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside
+- `packages/core/test/backup-secrets.test.ts` — the connector cleaning (R8)
+- `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history
+
+## Known failures
+
+- A secret with no known format, no telling name or in a sentence gets through. The plan lists each file before the question, and the repository must be private.
+- A secret inside a remote connector's address path (`https://host/s/<secret>`) is not recognized.
+- An item with a large `node_modules` or `.git` counts them toward the 20 MB, although they do not go.
+- Codex connectors and plugin switches stay in the AI's own file, so they are listed as left out.
+- The executable bit of a script is not kept on Windows.
+- Outside this spec: the backup screen in the manager, merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).

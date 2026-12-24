@@ -2,6 +2,7 @@
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
 import { aiNames, aiValues } from './context-controller.ts'
+import { newToolsHelp, newToolsRows } from './help-tools.ts'
 import { say as tx } from './lang.ts'
 import { MANIFEST_EXAMPLE } from './manifest-example.ts'
 import { c, say, BRAND, CLI } from './ui.ts'
@@ -34,6 +35,7 @@ function general(version: string) {
   row('context', tx('O que cada IA carrega em toda conversa e quanto custa', 'What each AI loads in every conversation and its cost'))
   row(tx('library <ação>', 'library <action>'), tx('Guarda e devolve skills, agentes e conectores', 'Store and return skills, agents and connectors'))
   row(tx('profile [nome]', 'profile [name]'), tx('Liga só o que a tarefa usa (video, web, data, games...)', 'Turn on only what the task uses (video, web, data, games...)'))
+  newToolsRows(row)
   row('project', tx('Confere o specialist.json do projeto e instala o que falta', "Check the project's specialist.json and install what is missing"))
   row('report', tx('Relatório de segurança do que está instalado nas IAs', 'Security report of what the AIs have installed'))
   row(tx('analyze <alvo>', 'analyze <target>'), tx('Analisa uma pasta ou um repositório do GitHub de fora do catálogo', 'Analyze a folder or a GitHub repository from outside the catalog'))
@@ -403,6 +405,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say(tx('  No CI, sem ler o computador:', '  In CI, without reading the computer:') + ` ${CLI} project --check --json`)
   },
+  ...newToolsHelp(row),
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)
     say(tx('  Mostra a versão instalada.', '  Shows the installed version.'))

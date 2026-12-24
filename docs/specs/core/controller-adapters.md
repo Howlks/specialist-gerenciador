@@ -44,4 +44,4 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 - Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
 - Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
-- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, Cursor and Codex hooks, `.claude/rules`, `@` imports of `CLAUDE.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
+- What the library does not read (Cursor commands, Codex prompts, Cursor and Codex hooks; the manager adds `.cursorrules`, `.claude/rules` and the `@` imports of `CLAUDE.md`, `rules-and-instructions.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).

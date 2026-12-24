@@ -29,7 +29,7 @@ R17. Every text exists in Portuguese and English.
 
 ## Files
 
-- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:38` — `toTilde`; `:59` — `fromTilde`; `:64` — `expandConnector`; `:94` — `cleanConnector`; `:126` — `cleanStrings` (R4 to R7, R14)
+- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:54` — `toTilde`; `:75` — `fromTilde`; `:80` — `expandConnector`; `:111` — `cleanConnector`; `:163` — `cleanStrings` (R4 to R7, R14)
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
 - `packages/core/src/node/drive-backup.ts:84` — `buildBackup`; `:203` — `parseBackup`; `:259` — `restoreBackup` (R2 to R9, R13 to R15)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)
@@ -49,7 +49,7 @@ R17. Every text exists in Portuguese and English.
 ## Known failures
 
 - The security report export to Google Docs (HTML converted) and Sheets (CSV converted), with the `drive.file` scope asked only on that click, is not built yet (owner request 6d).
-- The terminal has no backup command; the Git backup is `planned/git-backup.md`.
+- The terminal does not talk to Drive: its backup goes to a Git repository (`core/git-backup.md`).
 - The detector only finds known formats: a secret in another format inside a skill's text, or in a connector's command, arguments or address, gets through (R4, R6). The card and the privacy page say so ("nos formatos conhecidos").
 - The resumable upload above 5 MB (R10) is tested only against a fake Drive, not against Google's.
 - A job added while a restore runs waits only because the import runs without a pause (R14a); the job queue itself does not know about the restore.
