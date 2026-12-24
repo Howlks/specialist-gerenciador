@@ -283,6 +283,20 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
   }
 }
 
+export interface PlanWeight {
+  /** Always-on tokens the items add to every conversation, by the catalog's estimate (`tok`). */
+  tokens: number
+  /** Active items without an estimate: the total does not count them. */
+  unknown: number
+}
+
+/** The weight in the conversation of what the plan installs (R28): items not skipped, only the ones with an estimate. */
+export function planWeight(items: readonly Pick<PlannedItem, 'm' | 'status'>[]): PlanWeight {
+  const active = items.filter((it) => it.status !== 'skip')
+  const known = active.flatMap((it) => (typeof it.m.tok === 'number' ? [it.m.tok] : []))
+  return { tokens: known.reduce((sum, n) => sum + n, 0), unknown: active.length - known.length }
+}
+
 export interface PlanOptions {
   os: OS
   /** Language of the warnings, and of the step texts when `tx`, `prereqTx` and `localize` are not given (default `pt`). */
