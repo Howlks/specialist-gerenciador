@@ -36,8 +36,8 @@ R22. `bestPacks` gives the packs a search finds, best first (points, then summed
 
 - `packages/core/src/filters.ts:82` — `FACETS` and fixed values
 - `packages/core/src/filters.ts:201` — `itemAttributes`; `:272` — `packAttributes`
-- `packages/core/src/filters.ts:346` — `matchScore` and `createScorer` (`:385`)
-- `packages/core/src/filters.ts:371` — `synonymScore`, a word's synonym value (R21); `:478` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:347` — `matchScore` and `createScorer` (`:386`)
+- `packages/core/src/filters.ts:372` — `synonymScore`, a word's synonym value (R21); `:479` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:135` — `searchSynonyms`, what each search word points to (R21)
 - `packages/core/src/filters.ts:527` and `:537` — `statusOf` and `failedRules`; `:593` — `filterEntries`
 - `packages/core/src/filters.ts:657` — `toParams`; `:674` — `fromParams`

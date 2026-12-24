@@ -32,7 +32,7 @@ R15. An account error becomes a 6 s toast when the person asked for it (signing 
 R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy; the Google Picker frame (`docs.google.com`) too, for `site/drive-share.md` R8.
 R17. If the merge changes the local setup and a change came from another device, the `account.received` toast shows.
 R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-account`). Signed out in another tab, this tab shows "Entrar com Google" again and forgets the Drive share's `drive.file` token, without revoking it (`site/drive-share.md` R3).
-R19. When the page opens, the Google script starts loading right away. With no response in 15 s, it becomes the `network` error.
+R19. The Google script sets a cookie (`NID`), so it loads only in the click on "Entrar com Google", or when the page opens for someone whose account this browser still remembers (`sa-account`). Everyone else makes no request to Google, and the privacy policy says so (`legal-pages.md`). With no response in 15 s, it becomes the `network` error.
 R20. A new sign-in uses `prompt: ''` and the last e-mail as `login_hint`: if the user already authorized, the popup opens and closes on its own.
 R21. The account page shows the photo, name, e-mail and the time of the last sync, or "Ainda não sincronizado" ("Not synced yet") before the first one ([account-page.md](account-page.md) R6). The header shows only the photo, as a link to the page.
 R22. The privacy policy gets the account section if `googleClientIdWeb` or `googleClientIdDesktop` is filled in.

@@ -16,7 +16,7 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 
 | Tool | Parameters | Returns |
 | --- | --- | --- |
-| `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total` (every match, not only the page), `items[]` (id, name, kind, summary, stars, official, security, securityLabel, worksIn, advancedUse), `tip` |
+| `search_catalog` | `query`* (the user's own words, in Portuguese or English), `kind`, `limit` (clamped between 1 and 30, default 6) | `total` (every match, not only the page), `packs[]` (at most 3: id, `target`, name, goal, items, advancedUse), `items[]` (id, name, kind, summary, stars, official, security, securityLabel, worksIn, advancedUse), `notInCatalog` (only with words nothing answers), `tip`; nothing found: empty lists and `message` |
 | `get_item` | `id`* | card, securityLabelNote, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, `guide` (`item-guide.md` R16), level, runsOnThisPC, license, lastChange, securityCheck, packs, tools (an MCP connector's listed tools or `null`, `core/connector-tools.md` R5) |
 | `list_packs` | `theme` | `themes`, `packs[]` with items and advanced-use warnings |
 | `check_pc` | none | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
@@ -36,13 +36,14 @@ R11. Language: the terminal's rule (`cli-commands.md` R22, `langOf`). The choice
 R12. The target AI comes only from `clientInfo.name` in `initialize`: containing `claude-code` means Claude Code; containing `cursor` means Cursor; containing `codex` means Codex. Without `initialize`, or with another name, the client is unknown and no AI is read or changed: `find_skills` returns `items: []` and `notice` with the list of supported clients (in compact mode the empty list is pruned and only `notice` comes out); `load_skill`, `activate_profile` and `recommend` return `error` with the list. The AI applies to the whole process: a new `initialize` changes the AI of the following calls.
 R13. A message without `id` never gets a response, not even an error. `notifications/initialized` and `notifications/cancelled` are accepted silently.
 R14. The server does not validate the `inputSchema`: `minItems`, `maxItems`, `minimum`, `maximum` and `required` only inform the AI. The only limits the code applies are the ones in the table.
-R15. `search_catalog` also searches the item's English texts (name, summary and what it does).
+R15. `search_catalog` reads both languages of every text, whatever the connector's language (R22).
 R16. The hardware is detected once per process, on the first call of `get_item`, `check_pc` or `install_plan`, and kept.
 R17. The warnings of `install_plan` join the advanced-use packs asked for by name and the advanced-use packs that contain items of the plan.
 R18. The controller tools are served by the `specialist-context` library's controller with the manager's router and connector (`controller-adapters.md` R2). Their names, parameters and reply keys are the library's own: `load_skill` returns the library's reply as it is, and `kind` uses the library's words (`skill`, `agent`, `command`, `plugin`, `mcp`), while the ids keep their segments (`claude:agent:<name>`).
 R19. No compatibility with 3.2.0 (`docs/specs/planned/english-names.md` R28): the 3.2.0 tools `achar_skills`, `carregar_skill` and `ativar_perfil` are unknown tools (R3), and `tools/list` shows only the English ones. A router that 3.2.0 wrote still names them, so an AI that follows it gets `Unknown tool` (`controller-router-and-suggestion.md` R9).
 R20. Every card carries `securityLabel`, the label the core computes next to the seal (`securityLabel`, `planned/security-phase-2.md` R13): `blocked`, `risk`, `not-analyzed`, `pinned` or `analyzed`, and `null` without an analysis. `get_item` adds `securityLabelNote`, what the label means in the connector's language (`SECURITY_LABEL_NOTES`), without the words safe, secure, seguro or segura (R15 of the same spec); the compact answer keeps both.
 R21. The connector never offers a blocked item (`isBlockedItem`, `core/install-plan.md` R27). `install_plan` returns it skipped with no steps, lists it in `blocked`, also when an asked item pulls it in as a dependency (`mustShowUser` and each id with curation's note in the connector's language; `null` with none) and leaves it out of `howToInstall`. `open_in_app` sends only the other ids and returns `blocked`; with only blocked ids it sends nothing and returns an `error`.
+R22. `search_catalog` takes a whole request ("I want to make videos with AI"), not only keywords. `searchRequest` in core drops the words that only ask (want, need, help), weighs each other word by how rare it is in the catalog, and scores packs and items by the share of the request they answer: name first, then summary, tags and the rest; a synonym counts less than the word, and a typo only when nothing else matches. Packs come first and pull their own items up; results far below the best one are left out, and blocked items come last. A word no entry answers goes to `notInCatalog`, and a request with no result says so in `message`, telling the AI not to present other items as a match.
 
 ## Files
 
@@ -51,7 +52,8 @@ R21. The connector never offers a blocked item (`isBlockedItem`, `core/install-p
 - `packages/cli/src/mcp/context-tools.ts:10` — `CONTEXT_TOOLS`, list of the controller tools; `:38` — `contextTools`; `:59` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
-- `packages/cli/src/mcp/tools.ts:297` — the blocked items of `install_plan`; `:324` — those of `open_in_app` (R21)
+- `packages/cli/src/mcp/tools.ts:321` — the blocked items of `install_plan`; `:348` — those of `open_in_app` (R21)
+- `packages/core/src/request-search.ts` — `searchRequest` (R22)
 
 ## Tests
 
@@ -60,6 +62,7 @@ R21. The connector never offers a blocked item (`isBlockedItem`, `core/install-p
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
 - `-32700` and `-32600` have no test.
 - `packages/cli/test/cli.test.ts` — R21: `install_plan` skips and names a blocked item, also as a dependency, `open_in_app` sends only the rest and refuses only blocked ids
+- `tests/test-connector-requests.mjs` — R22 through the real tool and the built catalog: the four scenarios of the home page in both languages, a table of 26 other requests, relevance, unknown requests, a partial answer and `kind`
 
 ## Known failures
 

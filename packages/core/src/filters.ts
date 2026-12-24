@@ -311,7 +311,8 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
 
 // ---------- typo-tolerant search ----------
 
-const wordsOf = (...texts: unknown[]): string[] =>
+/** The words of the texts: without accents, in lowercase, once each. */
+export const wordsOf = (...texts: unknown[]): string[] =>
   uniq(
     texts
       .flat(2)

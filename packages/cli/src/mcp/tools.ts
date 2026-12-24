@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, localizeCatalog, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
+import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, indexCatalog, isAdvanced, isAdvancedItem, localizeCatalog, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { toolDesc } from '@specialist-agent/core/connector-tools'
 import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import { planTexts } from '@specialist-agent/core/guide'
@@ -13,6 +13,7 @@ import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
+import { searchRequest } from '@specialist-agent/core/request-search'
 import { resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
@@ -46,14 +47,6 @@ export const SECURITY_LABEL_NOTES: Record<SecurityLabel, Record<Lang, string>> =
 }
 /** What the agent tells the user about the blocked items of a plan or a request (security-phase-2 R13). */
 const BLOCKED_MESSAGE = 'Curation blocked these items: they do not install. Tell the user and do not offer to install them.'
-
-/** Also searches the item's English texts. */
-function matchesEnglish(m: CatalogItem, words: string[]): boolean {
-  const en = (m as Localizable).en
-  if (!en) return false
-  const hay = [en.name, en.sub, en.what].join(' ').toLowerCase()
-  return words.every((w) => hay.includes(w.toLowerCase()))
-}
 
 function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
   const security = m.security as Seg | undefined
@@ -93,9 +86,9 @@ const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
 export const TOOLS = [
   {
     name: 'search_catalog',
-    short: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
-    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs a pinned version (the analyzed commit or an exact package version), analyzed may install a newer version, not-analyzed means the code was not read, blocked means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
+    short: 'Find packs and projects (plugins, skills, MCP, apps) in the Specialist Agent catalog for a request, in English or Portuguese.',
+    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for AI coding agents and local AI (plugins, mods, skills, MCP connectors, desktop apps), and its ready-made packs. Use it when the user wants a new capability (video, voice, games, design, reverse engineering...): pass what they want to make, in their own words, in English or Portuguese. Returns the best packs (install one with "pack:<id>") and the best projects, most relevant first, with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs a pinned version (the analyzed commit or an exact package version), analyzed may install a newer version, not-analyzed means the code was not read, blocked means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What the user wants to make, or words, e.g. "an app with a database for my orders", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
     name: 'get_item',
@@ -130,6 +123,12 @@ export const TOOLS = [
   ...CONTEXT_TOOLS,
   RECOMMEND_TOOL,
 ]
+
+/** What search_catalog returns by default: few and good. */
+const SEARCH_ITEMS = 6
+const SEARCH_PACKS = 3
+/** An honest answer when nothing fits: the AI must not make a project up. */
+const NOTHING_FOUND = 'Nothing in the catalog fits this request. Tell the user so; do not make up a project. You can try other words, or list_packs to see everything there is.'
 
 type Schema = Record<string, unknown>
 // Without the parameter descriptions: the short schema of compact mode.
@@ -246,12 +245,18 @@ export function createTools({
   const context: Tools = contextTools(getCtl, ai)
   return {
     ...context,
-    ...recommendTool(getCtl, ai, { catalog, os }),
-    search_catalog({ query, kind, limit = 10 }) {
-      const words = String(query || '').split(/\s+/).filter(Boolean)
-      const matches = catalog.items.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
-      const list = matches.sort(byStars).slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
-      return { total: matches.length, items: list.map((m) => itemCard(m, lang, catalog.packs)), tip: 'Use get_item for details or install_plan to see the commands.' }
+    search_catalog({ query, kind, limit = SEARCH_ITEMS }) {
+      const { packs, items, unmatched } = searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined })
+      if (!packs.length && !items.length) return { total: 0, packs: [], items: [], message: NOTHING_FOUND }
+      const list = items.slice(0, Math.min(30, Math.max(1, Number(limit) || SEARCH_ITEMS)))
+      return {
+        total: items.length,
+        packs: packs.slice(0, SEARCH_PACKS).map((p) => ({ id: p.id, target: `pack:${p.id}`, name: pick(p, 'name', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId) })),
+        items: list.map((m) => itemCard(m, lang, catalog.packs)),
+        // Said out loud, so the AI does not present a partial answer as a full one.
+        notInCatalog: unmatched.length ? unmatched : null,
+        tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details. notInCatalog: words of the request that no project mentions; say so if they matter.',
+      }
     },
     get_item({ id }) {
       const m = index.byId[String(id || '').toLowerCase()]
