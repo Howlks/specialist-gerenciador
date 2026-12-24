@@ -72,8 +72,8 @@ export async function library(ctl: ContextController, rest: string[], flags: Fla
   if (action === 'list') return list(ctl, ais)
   if (action === 'router') {
     for (const ai of ais) {
-      const created = ctl.ensureRouter(ai, { project: !!flags.project })
-      say(created.length ? `  ${AI_NAME[ai]}: ${created.map(tilde).join(', ')}` : c.dim(tx(`  ${AI_NAME[ai]}: o roteador já estava lá.`, `  ${AI_NAME[ai]}: the router was already there.`)))
+      const created = ctl.ensureRouter(ai, { project: !!flags.project, simulate: !!flags.dryRun })
+      say(created.length ? `  ${AI_NAME[ai]}: ${created.map(tilde).join(', ')}${flags.dryRun ? c.dim(tx('  (simulação: nada mudou)', '  (dry run: nothing changed)')) : ''}` : c.dim(tx(`  ${AI_NAME[ai]}: o roteador já estava lá.`, `  ${AI_NAME[ai]}: the router was already there.`)))
     }
     return 0
   }

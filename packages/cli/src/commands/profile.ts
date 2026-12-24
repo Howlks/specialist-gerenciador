@@ -95,6 +95,7 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     if (!others.length) throw new UsageError(tx(`Diga o que ${action === 'pin' ? 'fixar' : 'soltar'}: ${CLI} profile ${action} <id ou nome>`, `Say what to ${action}: ${CLI} profile ${action} <id or name>`))
     const pinned = action === 'pin' ? ctl.pin(others) : ctl.unpin(others)
     say(tx(`  Fixos: ${pinned.length ? pinned.join(', ') : 'nenhum'}`, `  Pinned: ${pinned.length ? pinned.join(', ') : 'none'}`))
+    if (action === 'pin') for (const x of ctl.unmatchedPins(others)) say(c.yellow(`  ! ${tx(`"${x}" não combina com nenhum item instalado. Confira o nome em`, `"${x}" matches no installed item. Check the name in`)}: ${CLI} context`))
     return 0
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
