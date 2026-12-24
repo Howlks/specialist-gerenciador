@@ -14,7 +14,7 @@ R2. The browser checks each pack again: title, a link that starts with `https://
 R3. Items outside the catalog are removed. A pack left with no item disappears.
 R4. The avatar only shows if it comes from `https://avatars.githubusercontent.com/`.
 R5. The title is cut at 80 characters.
-R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
+R6. The card opens the pack on the shared pack page, `/pack?c=<code>&n=<title>` ([shared-pack.md](shared-pack.md)), with the preview, the install and the links to pass it on. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
 R8. The showcase is on `/packs` and on `/community`, with all of its packs, only when it has at least one: an empty showcase is not shown anywhere. The home page has no community section ([home-page.md](home-page.md) R20). The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
 R9. With no pack, `/community` shows the invitation to send the first pack ("Mostre o seu setup", [community-hub.md](community-hub.md) R4) and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style; `/packs` shows nothing of the community.

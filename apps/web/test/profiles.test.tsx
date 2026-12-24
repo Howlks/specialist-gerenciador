@@ -1,7 +1,8 @@
-// The profile showcase page and the SAP- paste (docs/specs/planned/profile-showcase.md R10, R12 to R14, R16 to R19).
+// The profile showcase page and the SAP- paste (docs/specs/site/profile-showcase.md R10, R12 to R21).
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { encodeProfile, encodeSetup, type SharedProfile } from '@specialist-agent/core/codes'
+import { decodeProfile, encodeProfile, encodeSetup, type SharedProfile } from '@specialist-agent/core/codes'
+import { TAKEN_PROFILE_IDS, type SharedCommunityProfile } from '@specialist-agent/core/profile-showcase'
 import { buildPublicConfig } from '@/lib/config'
 import { changeState, readState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
@@ -16,12 +17,15 @@ import { ImportCode } from '@/features/packs/ImportCode'
 import { Packs } from '@/features/packs/Packs'
 import { CURATED_PROFILES, profileView } from '@/features/profiles/data'
 import { costText } from '@/features/profiles/ProfilePreview'
+import { ReceivedPack } from '@/features/packs/ReceivedPack'
 import { Profiles } from '@/features/profiles/Profiles'
+import { profileIdOf, wordsOf } from '@/features/profiles/profile-maker'
 import { metadata } from '@/app/(site)/profiles/page'
 import { EN, PT, Providers } from './support'
 
+const router = vi.hoisted(() => ({ push: vi.fn() }))
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: router.push, replace: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/profiles',
 }))
 
@@ -38,6 +42,7 @@ afterEach(() => {
   expect(fetchSpy).not.toHaveBeenCalled()
   vi.unstubAllGlobals()
   fetchSpy.mockClear()
+  router.push.mockReset()
   Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
   history.replaceState(null, '', '/')
 })
@@ -80,30 +85,32 @@ describe('route, title and links (R10)', () => {
 })
 
 describe('chips and ?task= (R10)', () => {
-  it('"Todas" lists the five curated profiles; each chip filters and goes to the URL', async () => {
+  const total = CURATED_PROFILES.length
+  const inTask = (task: string) => CURATED_PROFILES.filter((p) => p.task === task).length
+  it('"Todas" lists every curated profile; each chip filters and goes to the URL', async () => {
     render(<Providers><Profiles /></Providers>)
-    expect(cards()).toHaveLength(5)
+    expect(cards()).toHaveLength(total)
     expect(chip('Todas').getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(chip('Jogos'))
-    expect(cards()).toHaveLength(1)
+    expect(cards()).toHaveLength(inTask('games'))
     expect(within(cards()[0]!).getByRole('heading', { name: 'Jogos' })).toBeTruthy()
     await waitFor(() => expect(location.search).toBe('?task=games'))
     fireEvent.click(chip('Todas'))
     await waitFor(() => expect(location.search).toBe(''))
-    expect(cards()).toHaveLength(5)
+    expect(cards()).toHaveLength(total)
   })
   it('?task= picks the chip on open, keeping the other parameters; an unknown value counts as "Todas"', async () => {
     history.replaceState(null, '', '/profiles?x=1&task=video')
     const { unmount } = render(<Providers><Profiles /></Providers>)
     await waitFor(() => expect(chip('Vídeo').getAttribute('aria-pressed')).toBe('true'))
-    expect(cards()).toHaveLength(1)
+    expect(cards()).toHaveLength(inTask('video'))
     expect(location.search).toBe('?x=1&task=video')
     unmount()
     history.replaceState(null, '', '/profiles?task=jogos')
     render(<Providers><Profiles /></Providers>)
     await waitFor(() => expect(location.search).toBe(''))
     expect(chip('Todas').getAttribute('aria-pressed')).toBe('true')
-    expect(cards()).toHaveLength(5)
+    expect(cards()).toHaveLength(total)
   })
   it('a task with no profile says so', () => {
     render(<Providers><Profiles profiles={CURATED_PROFILES.filter((p) => p.task !== 'data')} /></Providers>)
@@ -185,15 +192,72 @@ describe('texts (R16)', () => {
   })
 })
 
+describe('the community profiles (R11, R15, R21)', () => {
+  const shared = (worked: { yes: number; no: number }): SharedCommunityProfile => ({ number: 7, author: { login: 'ana', avatar: '' }, url: 'https://github.com/o/r/issues/7', createdAt: '2026-12-20', task: 'video', code: encodeProfile(profile), worked, profile })
+  it('with none, the page invites the first person and shows no made-up card', () => {
+    render(<Providers><Profiles profiles={[]} community={[]} /></Providers>)
+    expect(cards()).toHaveLength(0)
+    expect(screen.getByText(PT.t('pf.firstH'))).toBeTruthy()
+  })
+  it('the card names the author, links to the submission and opens to share; the result needs 3 votes', () => {
+    const { unmount } = render(<Providers><Profiles profiles={[]} community={[shared({ yes: 1, no: 1 })]} /></Providers>)
+    const card = within(cards()[0]!)
+    expect(card.getByRole('heading', { name: 'Meu vídeo' })).toBeTruthy()
+    expect(cards()[0]!.textContent).toContain('ana')
+    expect(card.queryByText('Curado')).toBeNull()
+    expect(card.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(expect.arrayContaining(['https://github.com/o/r/issues/7', `/pack?c=${encodeProfile(profile)}`]))
+    expect(cards()[0]!.textContent).not.toMatch(/\d+ de \d+/)
+    unmount()
+    render(<Providers><Profiles profiles={[]} community={[shared({ yes: 4, no: 1 })]} /></Providers>)
+    expect(cards()[0]!.textContent).toMatch(/4 de 5/)
+  })
+})
+
+describe('"Fazer o meu perfil" (R20)', () => {
+  it('without a setup it sends the person to the catalog', () => {
+    render(<Providers><Profiles /></Providers>)
+    const make = within(screen.getByRole('region', { name: PT.t('pf.mk.h') }))
+    expect(make.getByRole('link', { name: PT.t('pf.mk.pick') }).getAttribute('href')).toBe('/explore')
+  })
+  it('from the setup to a code that imports, a program left out, and the submission form filled in', () => {
+    act(() => changeState((e) => ({ ...e, setup: ['remotion-skills', 'comfyui-mcp', 'ollama'] })))
+    render(<Providers><Profiles /></Providers>)
+    const region = screen.getByRole('region', { name: PT.t('pf.mk.h') })
+    const make = within(region)
+    expect(region.textContent).toContain(PT.t('pf.mk.need'))
+    fireEvent.change(make.getByLabelText(PT.t('pf.mk.name')), { target: { value: 'Meu Vídeo' } })
+    fireEvent.change(make.getByLabelText(PT.t('pf.mk.note')), { target: { value: 'Vídeos com legendas.' } })
+    fireEvent.change(make.getByLabelText(PT.t('pf.mk.words')), { target: { value: 'video, legenda' } })
+    const stash = within(make.getByRole('group', { name: /ComfyUI/ })).getByText(PT.t('pf.mk.stash'))
+    fireEvent.click(stash)
+    const send = new URL(make.getByRole('link', { name: new RegExp(PT.t('pf.mk.send')) }).getAttribute('href')!)
+    expect(send.searchParams.get('template')).toBe('profile.yml')
+    const made = decodeProfile(send.searchParams.get('code'))
+    expect(made).toMatchObject({ id: 'meu-video', name: 'Meu Vídeo', keywords: ['video', 'legenda'], enabled: ['remotion-skills'], stashed: ['comfyui-mcp'] })
+    expect(readState().setup).toEqual(['remotion-skills', 'comfyui-mcp', 'ollama'])
+  })
+  it('the id never takes a reserved word and the words fit the code', () => {
+    for (const id of TAKEN_PROFILE_IDS) expect(TAKEN_PROFILE_IDS.has(profileIdOf(id))).toBe(false)
+    expect(profileIdOf('Ação & Vídeo!')).toBe('acao-video')
+    expect(profileIdOf('日本')).toBe('my-profile')
+    expect(wordsOf(`A, a; b  ${'x'.repeat(30)}`)).toEqual(['a', 'b'])
+  })
+})
+
 describe('the paste field reads SAP- (R17)', () => {
   const paste = (value: string) => {
     fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value } })
     fireEvent.click(screen.getByRole('button', { name: 'Carregar' }))
   }
+  const see = (value: string) => {
+    fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
+  }
   it('a profile code shows the preview and the command and adds nothing to the setup', () => {
-    render(<Providers><ImportCode /></Providers>)
+    history.replaceState(null, '', '/pack')
+    render(<Providers><ReceivedPack /></Providers>)
     // The prefix in any case; the body is base64url, so only the prefix may change case.
-    paste('sap-' + encodeProfile(profile).slice(4))
+    see('sap-' + encodeProfile(profile).slice(4))
     const received = screen.getByRole('region', { name: 'Meu vídeo' })
     const r = within(received)
     expect(r.getByText('Perfil recebido')).toBeTruthy()
@@ -210,9 +274,8 @@ describe('the paste field reads SAP- (R17)', () => {
   })
   it('a newer version says to import it in the terminal; a broken code, an id outside the catalog or a program shows import.bad', () => {
     render(<Providers><ImportCode /></Providers>)
-    const region = () => screen.queryByRole('region', { name: 'Meu vídeo' })
     const b64 = (body: unknown) => 'SAP-' + Buffer.from(JSON.stringify(body)).toString('base64url')
-    // Each failing code takes the profile received before off the screen, so the warning is not read as about it.
+
     const failing: [string, string][] = [
       [b64({ ...profile, version: 2 }), 'pf.update'],
       ['SAP-!!!', 'import.bad'],
@@ -222,19 +285,20 @@ describe('the paste field reads SAP- (R17)', () => {
       [encodeProfile({ ...profile, enabled: ['remotion-skills', 'comfyui'] }), 'import.bad'],
     ]
     for (const [code, key] of failing) {
-      paste(encodeProfile(profile))
-      expect(region()).toBeTruthy()
       paste(code)
       expect(toast(), code).toBe(PT.t(key as 'import.bad'))
-      expect(region(), code).toBeNull()
+      expect(router.push, code).not.toHaveBeenCalled()
     }
     expect(PT.t('pf.update')).toMatch(/versão mais nova do que a deste site/)
     expect(readState().setup).toEqual([])
   })
-  it('SA- still adds to the setup', () => {
+  it('SA- and SAP- both open the shared pack page', () => {
     render(<Providers><ImportCode /></Providers>)
     paste(encodeSetup(['ollama']))
-    expect(readState().setup).toEqual(['ollama'])
+    expect(router.push).toHaveBeenLastCalledWith(`/pack?c=${encodeSetup(['ollama'])}`)
+    paste(encodeProfile(profile))
+    expect(router.push).toHaveBeenLastCalledWith(`/pack?c=${encodeProfile(profile)}`)
+    expect(readState().setup).toEqual([])
   })
 })
 

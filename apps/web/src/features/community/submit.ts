@@ -13,6 +13,24 @@ export function submitPackUrl(repo: string, codigo: string, names: readonly stri
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 
+const newIssue = (repo: string, fields: Record<string, string>) => `https://github.com/${normalizeRepo(repo)}/issues/new?${new URLSearchParams(fields)}`
+
+/** The options of the form's task field (.github/ISSUE_TEMPLATE/profile.yml), as GitHub prefills them. */
+const TASK_OPTION: Readonly<Record<string, string>> = { web: 'web', video: 'video · vídeo', games: 'games · jogos', data: 'data · dados', writing: 'writing · escrita', other: 'other · outra' }
+
+/** The "Send a profile" form with the code, the task and what it is for filled in (site/profile-showcase.md R20). */
+export const submitProfileUrl = (repo: string, p: { code: string; name: string; note: string; task: string }): string =>
+  newIssue(repo, { template: 'profile.yml', title: `Profile · Perfil: ${p.name}`, code: p.code, task: TASK_OPTION[p.task] ?? TASK_OPTION.other!, purpose: p.note })
+
+/** The "Suggest a project" form (site/community-hub.md R17). */
+export const suggestProjectUrl = (repo: string): string => newIssue(repo, { template: 'suggest-project.yml' })
+
+/** The bug form (site/community-hub.md R17). */
+export const bugUrl = (repo: string): string => newIssue(repo, { template: 'bug.yml' })
+
+/** The "Suggest a video" form, for who makes videos about catalog items (site/community-hub.md R17). */
+export const suggestVideoUrl = (repo: string): string => newIssue(repo, { template: 'creator-video.yml' })
+
 /** The site's address (`brand.url`), without the final slash; the public site when it is empty. */
 export const siteBase = (site: string): string => (site || 'https://specialistagent.com.br').replace(/\/+$/, '')
 
@@ -32,12 +50,12 @@ export function claimFormUrl(repo: string): string {
 }
 
 /**
- * A new issue asking to fix or remove a creator page (site/creator-page.md R5), with the page's path in the text.
+ * The report form asking to fix or remove a creator page (site/creator-page.md R5), with the page's address filled in.
+ * The repository has no blank issue, so a link without a form would end in the list of forms.
  */
-export function creatorFixUrl(repo: string, name: string, path: string): string {
-  const q = new URLSearchParams({ title: `Creator page · Página do criador: ${name}`, body: `${path}\n\n` })
-  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
-}
+export const creatorFixUrl = (repo: string, site: string, name: string, path: string): string =>
+  newIssue(repo, { template: 'report.yml', title: `Creator page · Página do criador: ${name}`, pagina: `${siteBase(site)}${path}` })
+
 /**
  * The "Show a creator course" form (site/creator-courses.md R6), with the creator's name in the title and the channel
  * filled in.

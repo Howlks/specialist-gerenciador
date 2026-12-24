@@ -15,6 +15,7 @@ catalog/repo.json
 catalog/community.json
 catalog/newsletter.json
 catalog/tips.json
+catalog/numbers.json
 # Claude Code: only the shared commands are versioned.
 .claude/*
 !.claude/commands/

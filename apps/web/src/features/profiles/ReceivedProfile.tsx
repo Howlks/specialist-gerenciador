@@ -1,5 +1,5 @@
 'use client'
-// A `SAP-` code pasted in the code field (docs/specs/planned/profile-showcase.md R17): the profile's name and note, the
+// A `SAP-` code open on the shared pack page (docs/specs/site/profile-showcase.md R17): the profile's name and note, the
 // preview, the cost and the command. Nothing goes into My setup: a profile is imported in the terminal, which asks.
 import { useEffect, useMemo, useRef } from 'react'
 import { encodeProfile, type SharedProfile } from '@specialist-agent/core/codes'
@@ -20,9 +20,9 @@ export function ReceivedProfile({ profile, onClose }: { profile: SharedProfile; 
   return (
     <section className={s.received} aria-labelledby="received-profile">
       <span className="lbl">{T.t('pf.pasted')}</span>
-      <h3 id="received-profile" ref={heading} tabIndex={-1}>
+      <h2 id="received-profile" ref={heading} tabIndex={-1}>
         {profile.name}
-      </h3>
+      </h2>
       <p className={s.note}>{profile.note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />

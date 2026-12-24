@@ -18,6 +18,7 @@ export function shareLinks(url: string, text: string): { id: string; label: stri
     { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${both}` },
     { id: 'linkedin', label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
     { id: 'x', label: 'X', href: `https://x.com/intent/tweet?text=${t}&url=${u}` },
+    { id: 'reddit', label: 'Reddit', href: `https://www.reddit.com/submit?url=${u}&title=${t}` },
     { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     { id: 'threads', label: 'Threads', href: `https://www.threads.net/intent/post?text=${both}` },
     { id: 'bluesky', label: 'Bluesky', href: `https://bsky.app/intent/compose?text=${both}` },

@@ -8,7 +8,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkTips, cleanTipText, parseAbout } from "../packages/core/src/community-tips.ts";
-import { needsReview, repository, searchIssues } from "./community.mjs";
+import { bodySection, needsReview, repository, searchIssues } from "./community.mjs";
+
+export { bodySection };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -16,18 +18,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ABOUT_HEADING = "About · Sobre";
 export const TIP_HEADING = "The tip · A dica";
 
-/** The text under "### <heading>" in an issue body, up to the next "### " heading; empty when the heading is missing. */
-export function bodySection(body, heading) {
-  const lines = String(body || "").replace(/\r\n?/g, "\n").split("\n");
-  const start = lines.findIndex((l) => l.trim() === `### ${heading}`);
-  if (start < 0) return "";
-  const out = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^###\s/.test(line)) break;
-    out.push(line);
-  }
-  return out.join("\n").trim();
-}
 
 const labelsOf = (i) => (Array.isArray(i?.rotulos) ? i.rotulos : []).map((l) => String(l).toLowerCase());
 

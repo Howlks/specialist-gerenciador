@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { itemById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { creatorRoute, itemRoute, packRoute } from '@/lib/seo'
+import { creatorRoute, CREATORS_ROUTE, itemRoute, packRoute } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { WithShare } from '../share/ShareMenu'
 import { CourseList } from './CourseList'
@@ -37,6 +37,8 @@ export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { s
       <WithShare path={creatorRoute(slug)} name={creator.name}>
         <nav className={s.trail} aria-label={T.t('ip.trail')}>
           <Link href="/community">{T.t('nav.community')}</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={CREATORS_ROUTE}>{T.t('cr.title')}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{creator.name}</span>
         </nav>
@@ -120,7 +122,7 @@ export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { s
 
       <p className={s.note}>
         {T.t('cp.note')}{' '}
-        <a className="link" href={creatorFixUrl(config.community.repository, creator.name, creatorRoute(slug))} {...OUT}>
+        <a className="link" href={creatorFixUrl(config.community.repository, config.brand.url, creator.name, creatorRoute(slug))} {...OUT}>
           {T.t('cp.fix')}
           <span className="sr"> {T.t('hub.newTab')}</span>
         </a>

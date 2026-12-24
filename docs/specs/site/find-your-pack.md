@@ -21,7 +21,7 @@ R8. Extra items: outside the chosen pack, with 500 stars or more (`starThreshold
 R9. An item that does not run on the PC loses 3 points. An item with the `risk` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
 R10. Only an item with more than 2 points goes in, from highest to lowest; on a tie, the one with more stars. At most 4 items with a pack, 6 without a pack.
 R11. With no pack and no item, the screen says it found nothing.
-R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal. A pack of theme `design`, `media` or `games` also gets the link "Ver perfis de <tarefa>" to `/profiles?task=web`, `video` or `games` ([../planned/profile-showcase.md](../planned/profile-showcase.md) R19).
+R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal. A pack of theme `design`, `media` or `games` also gets the link "Ver perfis de <tarefa>" to `/profiles?task=web`, `video` or `games` ([profile-showcase.md](profile-showcase.md) R19).
 R13. "Adicionar os {n} ao setup" ("Add all {n} to setup") puts the suggested items in the setup. It is the main button only when there is no pack. The pack is added from its own card.
 R14. Four ready-made ideas fill the field and search right away.
 R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5; `captions`, `avatar`, `music`, `games`, `local`, `auto` and `docs` 2; `voice`, `img`, `anim` and `mods` 1.5; the others 1. Several words of the same category add up.

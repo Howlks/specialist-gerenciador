@@ -25,6 +25,8 @@ R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, r
 R8. npm uses no secret: publishing is through OIDC.
 R8a. `SA_YOUTUBE_API_KEY` (set on 2026-12-05): a YouTube Data API v3 key restricted to that API, read only in the search step of "Suggest videos", which has no GitHub token (both checkouts use `persist-credentials: false`), and sent only in the `x-goog-api-key` header. Without it the script prints that the suggestions are off and exits with 0 (`operations/video-suggestions.md` R1).
 
+R8b. `SA_DISCORD_WEBHOOK` (optional, not set): the address of the Discord webhook (`operations/discord-notifications.md`), read only in the last step of "Community showcase", of the `lancar` job of "Release" and of "Publish site". Without it, the step says Discord is off and ends with 0.
+
 **Runtime environment variables**
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--update`.
 R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (`https:` only, like the catalog; any other scheme is ignored): repository and page of Pro.
@@ -61,7 +63,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)
 - `.github/workflows/robot-watch.yml` — the ungated `watch` job (R4b)
-- `.github/workflows/publicar-site.yml:58` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
+- `.github/workflows/publicar-site.yml:61` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:24-42`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on

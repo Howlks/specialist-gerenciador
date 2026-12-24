@@ -42,9 +42,9 @@ Up to about 60 lines. Past that, the feature is two features.
 The `planned/` specs, by stage. Each stage delivers a bit of each front (program, security, learning and community), and the next one only starts once the previous one is live. Within a stage, the list order applies. Several specs repeat the same open decision: answer it once and fix all of them before building.
 
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
-1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (first slice done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](planned/discord-notifications.md).
+1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
-3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](operations/community-tips.md) (first slice done), [system tips](planned/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
+3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](planned/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](planned/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
 
@@ -88,6 +88,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Packs](site/packs.md)
 - [Preview and creator videos](site/preview-and-videos.md)
 - [Recommended products and affiliate programs](site/recommended.md)
+- [Profile showcase](site/profile-showcase.md)
 - [Report a problem](site/report-problem.md)
 - [Routes and static export](site/routes-and-static-export.md)
 - [Scripts and .zip in the browser](site/scripts-and-zip.md)
@@ -174,20 +175,21 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (28)
+### operations (29)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
 - [Catalog entry date](operations/catalog-added-date.md)
 - [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
-- [Community showcase](operations/community-showcase.md) — partial
+- [Community showcase](operations/community-showcase.md)
 - [Community submission by repository URL](operations/submit-by-url.md)
 - [Community tips](operations/community-tips.md)
 - [Curation and discovery](operations/curation-and-discovery.md)
 - [Customer service and quote packs](operations/service-and-quote-packs.md)
 - [Data pipeline](operations/data-pipeline.md)
 - [Delivery commands](operations/delivery-commands.md)
+- [Discord notifications](operations/discord-notifications.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [GitHub surfaces](operations/github-surfaces.md)
 - [Health report](operations/health-report.md)
@@ -195,7 +197,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Install test](operations/install-test.md)
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
-- [Numbers dashboard](operations/numbers-dashboard.md) — partial
+- [Numbers dashboard](operations/numbers-dashboard.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Spec index](operations/spec-index.md)
 - [Stats update](operations/stats-update.md)
@@ -213,13 +215,11 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Cache cost warning](planned/cache-cost-warning.md): Switching profiles or enabling and disabling an item changes the start of the prompt of an open Claude Code session.
 - [Configuration backup in a Git repository](planned/git-backup.md): The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`).
 - [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent overlap` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing.
-- [Discord notifications](planned/discord-notifications.md): When a community pack is approved, a version is released or a newsletter is published, a message goes to a Discord channel through a webhook.
 - [Ecosystem report](planned/ecosystem-report.md): Every quarter, a public report sums up what the catalog's security read found: how many items were read, how many have a finding and of which kind.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Manage Cursor and Codex](planned/manage-cursor-and-codex.md) — partial: It completes what `manager/manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, from the window and from the terminal, and sees the weight of each one in tokens.
 - [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent at their own Git repository, with items and packs in the same format as the catalog.
-- [Profile showcase](planned/profile-showcase.md) — partial: For those who do not know what to install: a `/profiles` page with profiles per task (web, video, games, data and writing), some curated in the repository and others submitted by the community.
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole of it.
 - [Profiles and context screen](planned/profiles-screen.md): A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window.
 - [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both.

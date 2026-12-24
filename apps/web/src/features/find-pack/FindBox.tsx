@@ -36,7 +36,7 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
         <>
           <span className="lbl">{T.t('assist.packH')}</span>
           <PackCard pack={pack} />
-          {/* A design, media or games pack also points to the profiles of its task (planned/profile-showcase.md R19). */}
+          {/* A design, media or games pack also points to the profiles of its task (site/profile-showcase.md R19). */}
           {task && (
             <Link className="link" href={`/profiles?task=${task}`} onClick={onClose}>
               {T.t('pf.see', { x: T.t(`pf.task.${task}`).toLowerCase() })}

@@ -23,6 +23,9 @@ on:
         description: "Release tag to publish · Tag da versão para publicar"
         type: string
         required: false
+    secrets:
+      SA_DISCORD_WEBHOOK:
+        required: false
 
 permissions:
   contents: write
@@ -64,9 +67,17 @@ jobs:
       # the step fails only when it cannot write its own files. Public repositories: it needs no token.
       - name: Build the skill .zip files · Gerar os .zip de skill
         run: node scripts/zip-skills.mjs
+      # The newsletters the site already had, to tell Discord only the new one after publishing
+      # (docs/specs/operations/discord-notifications.md R4). With no site published yet the file stays empty: nothing is told.
+      - name: Keep the published newsletter feed · Guardar o feed de newsletters publicado
+        run: (git fetch --depth=1 origin gh-pages && git show FETCH_HEAD:newsletter.xml) > "$RUNNER_TEMP/newsletter-before.xml" || true
       - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: apps/web/out
           branch: gh-pages
           clean: true
           commit-message: "Publish the site"
+      - name: Tell Discord about a new newsletter · Avisar o Discord de uma newsletter nova
+        run: node scripts/discord.mjs newsletter "$RUNNER_TEMP/newsletter-before.xml" apps/web/out/newsletter.xml
+        env:
+          SA_DISCORD_WEBHOOK: ${{ secrets.SA_DISCORD_WEBHOOK }}

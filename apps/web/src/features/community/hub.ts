@@ -10,7 +10,9 @@ export const DISCUSSION_LINKS = DISCUSSION_CATEGORIES.map((c) => ({ category: c.
 
 export const discussionsUrl = (repo: string, slug?: string) => `https://github.com/${repo}/discussions${slug ? `/categories/${slug}` : ''}`
 
-export type ContributorRole = 'code' | 'pack'
+/** What the person has in the project: merged code, or an approved pack, profile or tip. */
+export const CONTRIBUTOR_ROLES = ['code', 'pack', 'profile', 'tip'] as const
+export type ContributorRole = (typeof CONTRIBUTOR_ROLES)[number]
 export interface Contributor {
   login: string
   avatar: string
@@ -26,7 +28,7 @@ export function readContributors(raw: unknown): Contributor[] | null {
     const c = (x && typeof x === 'object' ? x : {}) as Partial<Record<keyof Contributor, unknown>>
     const login = typeof c.login === 'string' ? c.login : ''
     if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(login) || seen.has(login.toLowerCase())) continue
-    const roles = (Array.isArray(c.roles) ? c.roles : []).filter((r, i, a): r is ContributorRole => (r === 'code' || r === 'pack') && a.indexOf(r) === i)
+    const roles = (Array.isArray(c.roles) ? c.roles : []).filter((r, i, a): r is ContributorRole => CONTRIBUTOR_ROLES.includes(r as ContributorRole) && a.indexOf(r) === i)
     if (!roles.length) continue
     const avatar = typeof c.avatar === 'string' && /^https:\/\/avatars\.githubusercontent\.com\//.test(c.avatar) ? c.avatar : ''
     seen.add(login.toLowerCase())

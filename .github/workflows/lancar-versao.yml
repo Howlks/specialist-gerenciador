@@ -206,6 +206,12 @@ jobs:
             release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz
             release/SHA256SUMS.txt
           make_latest: true
+      # Without the secret the script stops; it never fails the release (docs/specs/operations/discord-notifications.md).
+      - name: Tell Discord · Avisar o Discord
+        run: node scripts/discord.mjs release "$TAG"
+        env:
+          TAG: ${{ needs.versao.outputs.tag }}
+          SA_DISCORD_WEBHOOK: ${{ secrets.SA_DISCORD_WEBHOOK }}
 
   npm:
     name: Publish to npm · Publicar no npm
@@ -256,3 +262,5 @@ jobs:
     uses: ./.github/workflows/publicar-site.yml
     with:
       tag: ${{ needs.versao.outputs.tag }}
+    secrets:
+      SA_DISCORD_WEBHOOK: ${{ secrets.SA_DISCORD_WEBHOOK }}

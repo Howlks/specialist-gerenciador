@@ -1,4 +1,7 @@
 /* "Compartilhar": a small button at the right of the trail; the menu drops under it, aligned to its right edge. */
+.networks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.networks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--raise);font:600 var(--fs-sm)/1 var(--body);color:var(--ink);text-decoration:none}
+.networks a:hover{border-color:var(--copper)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-width:0}
 .share{position:relative;flex:none}
 .button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--raise);font:600 var(--fs-sm)/1 var(--body);color:var(--ink);cursor:pointer;list-style:none;user-select:none}

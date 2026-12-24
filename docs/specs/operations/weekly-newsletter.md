@@ -33,7 +33,7 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
 - `apps/web/src/lib/i18n/texts/security.ts:4` — the words of the seals on the site (R3)
 - `.github/workflows/newsletter.yml` — the Action (R8, R13); `.github/workflows/robot-watch.yml` — its name in the list of the watch
-- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:59` — `BOT_ISSUES`, its title
+- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:62` — `BOT_ISSUES`, its title
 - `data/newsletter/` — one file per week, written by the Action
 
 ## Tests
@@ -69,4 +69,4 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - A draft never published still ends its week: the next one starts after it, so its changes are in no issue (R14).
 - A Friday run that fails, or that GitHub drops, leaves the week with no draft: "Run workflow" writes it until Monday 00:00 UTC, and the next week's file from then on.
 - `fetch-depth: 0` brings every branch and tag, `gh-pages` included (115 MiB on 2026-12-10), and grows with every site publish.
-- Outside this spec: sending by email; Discord notification (`planned/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).
+- Outside this spec: sending by email; Discord notification (`operations/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).

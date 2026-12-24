@@ -22,11 +22,12 @@ afterEach(() => {
 describe('the links (R1, R2)', () => {
   it('each network has its share page, in this order, with the address and the text encoded', () => {
     const links = shareLinks('https://site.example/items/a b', 'A & B')
-    expect(links.map((l) => l.label)).toEqual(['WhatsApp', 'LinkedIn', 'X', 'Facebook', 'Threads', 'Bluesky'])
+    expect(links.map((l) => l.label)).toEqual(['WhatsApp', 'LinkedIn', 'X', 'Reddit', 'Facebook', 'Threads', 'Bluesky'])
     expect(links.map((l) => l.href)).toEqual([
       'https://wa.me/?text=A%20%26%20B%20https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
       'https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
       'https://x.com/intent/tweet?text=A%20%26%20B&url=https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
+      'https://www.reddit.com/submit?url=https%3A%2F%2Fsite.example%2Fitems%2Fa%20b&title=A%20%26%20B',
       'https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
       'https://www.threads.net/intent/post?text=A%20%26%20B%20https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
       'https://bsky.app/intent/compose?text=A%20%26%20B%20https%3A%2F%2Fsite.example%2Fitems%2Fa%20b',
@@ -46,7 +47,7 @@ describe('the menu (R1 to R5)', () => {
     const menu = details().querySelector('div')!
     const links = within(menu).getAllByRole('link')
     expect(links.map((a) => [a.textContent, a.getAttribute('target'), a.getAttribute('rel')])).toEqual(
-      ['WhatsApp', 'LinkedIn', 'X', 'Facebook', 'Threads', 'Bluesky'].map((n) => [n, '_blank', 'noopener noreferrer']),
+      ['WhatsApp', 'LinkedIn', 'X', 'Reddit', 'Facebook', 'Threads', 'Bluesky'].map((n) => [n, '_blank', 'noopener noreferrer']),
     )
     expect(links[0].getAttribute('href')).toBe(`https://wa.me/?text=${encodeURIComponent('Superpowers no SA https://site.example/items/superpowers')}`)
     expect(screen.getByRole('navigation', { name: 'Você está em' }).parentElement).toBe(details().parentElement)

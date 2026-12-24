@@ -141,7 +141,7 @@ export function Packs() {
         <Official />
       </Section>
       <ImportCode />
-      {/* The profiles by task, linked from here and from /community, not from the header (planned/profile-showcase.md R10). */}
+      {/* The profiles by task, linked from here and from /community, not from the header (site/profile-showcase.md R10). */}
       <p className="note">
         <Link className="link" href="/profiles">
           {T.t('pf.packsLink')}

@@ -8,9 +8,10 @@
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
 //   catalog/repo.json     the product repository on GitHub with its stars, forks, contributors and releases (null or empty without internet),
 //                         and its Discussions categories (null without GITHUB_TOKEN)
-//   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
+//   catalog/community.json  the approved community packs and profiles the site shows, with generatedAt (published as /community.json)
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
 //   catalog/tips.json     the approved community tips of data/tips.json, with generatedAt (published as /tips.json)
+//   catalog/numbers.json  the weekly public numbers of data/numbers.json (published as /numbers.json)
 //   .claude-plugin/marketplace.json  the Claude Code marketplace: the house plugin and the offerable catalog plugins
 //                         (site/install-with-ai.md R9), from the public catalog and with no network
 import { createHash } from "node:crypto";
@@ -22,6 +23,7 @@ import { validateCatalog as validateCoreCatalog } from "../packages/core/src/cat
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { checkTips } from "../packages/core/src/community-tips.ts";
 import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
+import { readCommunityProfiles } from "../packages/core/src/profile-showcase.ts";
 import { catalogChannels, creatorCourseProblems } from "../packages/core/src/creator-courses.ts";
 import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
 import { newsletterIssues } from "../packages/core/src/newsletter.ts";
@@ -112,9 +114,10 @@ const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
 
 /**
  * The people of the community page (docs/specs/site/community-hub.md R8): the code authors from the contributors API, in
- * its order, without bot accounts, then the authors of the approved community packs who are not there yet.
+ * its order, without bot accounts, then the authors of the approved packs, profiles and tips who are not there yet.
+ * Only what was really approved gives a mark: nothing is counted or guessed.
  */
-export function mergeContributors(code, packs = []) {
+export function mergeContributors(code, packs = [], profiles = [], tips = []) {
   const out = new Map();
   const add = (login, avatar, role) => {
     if (typeof login !== "string" || !GITHUB_LOGIN.test(login)) return;
@@ -132,6 +135,8 @@ export function mergeContributors(code, packs = []) {
     add(c.login, c.avatar_url, "code");
   }
   for (const p of packs) add(p?.author?.login, p?.author?.avatar, "pack");
+  for (const p of profiles) add(p?.author?.login, p?.author?.avatar, "profile");
+  for (const t of tips) add(t?.author, "", "tip");
   return [...out.values()].slice(0, 100);
 }
 
@@ -159,15 +164,15 @@ export function publicTips(raw, config, itemIds, now = new Date()) {
 
 /**
  * The contributors list from the public GitHub API without a token, plus the authors of the packs the showcase shows
- * (itemIds: the ids of the catalog items). Any error: null.
+ * (itemIds: the ids of the catalog items) and of the approved `profiles` and `tips` the site shows. Any error: null.
  */
-export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}, itemIds = new Set()) {
+export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}, itemIds = new Set(), { profiles = [], tips = [] } = {}) {
   try {
     const r = await f(`https://api.github.com/repos/${repo}/contributors?per_page=100`, { signal: AbortSignal.timeout(ms), headers: { accept: "application/vnd.github+json" } });
     if (!r.ok) return null;
     const list = await r.json();
     if (!Array.isArray(list)) return null;
-    return mergeContributors(list, shownPacks(community?.packs, itemIds));
+    return mergeContributors(list, shownPacks(community?.packs, itemIds), profiles, tips);
   } catch {
     return null;
   }
@@ -376,22 +381,27 @@ export async function main() {
   // A broken data/community.json stops the data step like the other inputs (the showcase would not build either).
   let community = {};
   let tips;
+  let numbers;
   const itemIds = new Set(output.catalog.items.map((m) => m.id));
   try {
     const shown = readJson("data/community.json", ROOT, { optional: true });
     if (shown !== undefined) community = shown;
     // The tips: a broken data/tips.json stops the build too (community-tips R11).
     tips = publicTips(readJson("data/tips.json", ROOT, { optional: true }) ?? null, readJson("data/config.json", ROOT), itemIds);
+    // The weekly numbers go out as they are saved (numbers-dashboard R9): only public counts, no person.
+    numbers = readJson("data/numbers.json", ROOT, { optional: true }) ?? { version: 1, weeks: [] };
   } catch (e) {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
+  // The feed carries each profile's code, not the decoded profile: a reader decodes it (profile-showcase R5).
+  const profiles = readCommunityProfiles(community, output.catalog).map(({ profile: _profile, ...entry }) => entry);
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
   const giscusId = String(readJson("data/config.json", ROOT)?.community?.giscus?.categoryId ?? "");
   const [version, repo, contributors, discussions, releases] = await Promise.all([
     npmVersion(),
     repoStats(),
-    contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds),
+    contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds, { profiles, tips: tips.tips }),
     discussionInfo(globalThis.fetch, 5000, PRODUCT_REPO, process.env.GITHUB_TOKEN || "", giscusId),
     releaseList(),
   ]);
@@ -401,13 +411,14 @@ export async function main() {
   write("catalog/npm.json", { package: "specialist-agent", version });
   write("catalog/repo.json", { ...repo, contributors, discussions, releases });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
-  write("catalog/community.json", communityFeed);
+  write("catalog/community.json", { ...communityFeed, profiles });
   write("catalog/newsletter.json", output.newsletter);
   write("catalog/tips.json", tips);
+  write("catalog/numbers.json", numbers);
   writeFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), output.marketplace);
   console.log(
     `Dados gerados em catalog/: ${output.catalog.items.length} projetos, ${output.catalog.packs.length} packs, ` +
-      `${output.courses.courses.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${version ||"ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
+      `${output.courses.courses.length} cursos, ${communityFeed.packs.length} packs e ${profiles.length} perfis da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${version ||"ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

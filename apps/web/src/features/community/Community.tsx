@@ -2,8 +2,9 @@
 // Community showcase: packs sent as GitHub issues and approved by curation.
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import { setupCode } from '@/lib/codes'
 import { Button } from '@/components/Button'
-import { useSetupActions } from '../setup/useSetup'
+import { packPath } from '../share/pack-link'
 import { SubmitButton } from './SubmitButton'
 import { COMMUNITY_PACKS, avatarSrc, type CommunityPack } from './data'
 import s from './Community.module.css'
@@ -19,7 +20,6 @@ export function CommunityGrid({ packs }: { packs: readonly CommunityPack[] }) {
 
 function CommunityCard({ pack }: { pack: CommunityPack }) {
   const T = useT()
-  const { add } = useSetupActions()
   const items = pack.items.flatMap((id) => itemById(id) ?? [])
   return (
     <article className={s.pack}>
@@ -35,7 +35,8 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
         {items.map((m) => <span key={m.id}>{T.name(m)}</span>)}
       </div>
       <div className={s.actions}>
-        <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.items, pack.title)}>
+        {/* Opens the shared pack page: the seals, the items left out, the install and "make it mine" are there. */}
+        <Button size="sm" variant="pri" icon="plug" href={packPath(setupCode(pack.items), pack.title)}>
           {T.t('comm.use')}
         </Button>
         <a className="link" href={pack.url} target="_blank" rel="noopener">

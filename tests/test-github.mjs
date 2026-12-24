@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
-  BACK_TO_REVIEW, BACK_TO_REVIEW_TIP, BOT_ISSUES, LABELS, MAX_DESCRIPTION, REPLACED, backToReview, ensureLabel, github, hasLabel, isBotIssue,
+  BACK_TO_REVIEW, BACK_TO_REVIEW_PROFILE, BACK_TO_REVIEW_TIP, BOT_ISSUES, LABELS, MAX_DESCRIPTION, REPLACED, backToReview, ensureLabel, github, hasLabel, isBotIssue,
   labelNames, postWeeklyList, standingIssue, weeklyTitle,
 } from "../scripts/github.mjs";
 
@@ -212,6 +212,11 @@ test("back to review: the approval label leaves under either name, in-review com
   assert.deepEqual(tip.issues[0].labels, ["tip", "in-review"]);
   assert.deepEqual(tip.calls.find((c) => c[0] === "comment"), ["comment", 12, BACK_TO_REVIEW_TIP]);
   assert.ok(BACK_TO_REVIEW_TIP.indexOf("This tip was edited") < BACK_TO_REVIEW_TIP.indexOf("A dica foi editada"));
+  // And so does a profile (profile-showcase R4).
+  const profile = fakeRepo({ labels: ["approved"], issues: [{ number: 13, state: "open", title: "Profile · Perfil: x", labels: ["profile", "approved"] }] });
+  await backToReview(profile.gh, 13, "profile");
+  assert.deepEqual(profile.issues[0].labels, ["profile", "in-review"]);
+  assert.deepEqual(profile.calls.find((c) => c[0] === "comment"), ["comment", 13, BACK_TO_REVIEW_PROFILE]);
 });
 
 test("the REST client: label lookups by name, 404 as missing, an unknown label as no issue", async () => {
@@ -266,13 +271,15 @@ const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
-  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
+  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "creator-video.yml", "pack.yml", "profile.yml", "report.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
     "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
     "claim.yml": ["item", "prova", "regras"],
     "creator-course.yml": ["canal", "curso", "titulo", "idioma", "afiliado", "regras"],
+    "creator-video.yml": ["video", "item", "language", "owner", "rules"],
     "pack.yml": ["codigo", "itens", "objetivo", "regras"],
+    "profile.yml": ["code", "task", "purpose", "rules"],
     "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
     "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
     "supporter.yml": ["name", "link", "via", "consent"],

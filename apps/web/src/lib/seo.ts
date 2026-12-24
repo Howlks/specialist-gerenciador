@@ -8,7 +8,7 @@ import { TEXTS, type Key } from '@/lib/i18n/texts'
 import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/recommended', '/badge', '/create-skill'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/support', '/recommended', '/badge', '/create-skill'] as const
 
 /** The page that writes a SKILL.md in the browser (site/create-skill-page.md). */
 export const CREATE_SKILL_ROUTE = '/create-skill'
@@ -24,6 +24,9 @@ export const itemRoute = (id: string) => `/items/${id}`
 
 /** The address of a pack's own page (site/pack-page.md R1). */
 export const packRoute = (id: string) => `/packs/${id}`
+
+/** Everyone who takes part: the creators of the catalog videos and the contributors (site/creator-page.md R7). */
+export const CREATORS_ROUTE = '/creators'
 
 /** The address of a creator's own page (site/creator-page.md R1). */
 export const creatorRoute = (slug: string) => `/creators/${slug}`
@@ -51,6 +54,11 @@ export const NEWS_FEED = '/feed.json'
 
 /** The default share image; a page with an image of its own passes it to routeMetadata (site/pack-page.md R11). */
 export const DEFAULT_IMAGE = '/og.png'
+
+/** The pages people pass on, each with a share image of its own drawn at build time: /og/pages/<page>.png (site/share.md R10). */
+export const PAGE_IMAGES = ['pack', 'setup', 'community', 'profiles', 'creators'] as const
+export type ImagePage = (typeof PAGE_IMAGES)[number]
+const pageImage = (route: string) => (PAGE_IMAGES.some((p) => route === `/${p}`) ? `/og/pages${route}.png` : DEFAULT_IMAGE)
 
 /** The slogan in English, the Portuguese one when the config has no English slogan (site/language.md R10). */
 export const sloganOf = (brand: PublicConfig['brand']) => brand.sloganEn || brand.slogan
@@ -80,6 +88,8 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/explore': 'Search skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor and Codex. Each item shows its source, license and security scan result.',
   '/packs': 'Ready-made packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, one per goal, installed in one go after you confirm the plan.',
   '/community': 'Contributors, discussions, creator videos and community packs around Specialist Agent, the open source package manager for AI coding agents.',
+  '/creators': 'The people around Specialist Agent: creators with videos about the projects in the catalog, and contributors of code, packs, profiles and tips.',
+  '/pack': 'Someone shared an AI setup with you. See every item with its security scan result, then install it, copy it or start your own from it.',
   '/setup': 'Your setup: the skills, plugins and MCP servers you picked, checked against your PC, with the plan Specialist Agent runs to install them.',
   '/how-it-works': 'How Specialist Agent installs packs for Claude Code, Cursor and Codex: pick, check your PC, confirm the plan, then update, turn off or remove.',
   '/support': 'Specialist Agent is free, open source and has no ads. How to support it with a donation, and where the money goes.',
@@ -187,11 +197,11 @@ export function packsJsonLd(brand: PublicConfig['brand'], packs: readonly Pack[]
 /**
  * Canonical, alternates and Open Graph of a route. With a title, the page is `<title> · <brand>`; without one (the home
  * page), the brand and its category. The description is the page's own, otherwise the one ROUTE_DESCRIPTIONS has for
- * the route, otherwise the English slogan (the home page); the image is `/og.png`
- * unless the page has its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
+ * the route, otherwise the English slogan (the home page); the image is the one drawn for the route (PAGE_IMAGES),
+ * otherwise `/og.png`, unless the page passes its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
  * R4). Without `brand.url`, no canonical, alternates or `og:url` (R7).
  */
-export function routeMetadata(brand: PublicConfig['brand'], route: string, title?: string, ownDescription?: string, image: string = DEFAULT_IMAGE): Metadata {
+export function routeMetadata(brand: PublicConfig['brand'], route: string, title?: string, ownDescription?: string, image: string = pageImage(route)): Metadata {
   const url = !!brand.url
   // A route without a description of its own takes the one written for it, never the slogan of every page (R2).
   const description = ownDescription || ROUTE_DESCRIPTIONS[route]

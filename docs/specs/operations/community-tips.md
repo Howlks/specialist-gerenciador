@@ -42,7 +42,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 ## Files
 
 - `.github/ISSUE_TEMPLATE/tip.yml` (new) — form (R1); `.github/workflows/tips.yml` (new) — Action, `:70` — rebase before the push (R9, R10)
-- `scripts/github.mjs:30` — the `tip` label; `:86` — `BACK_TO_REVIEW_TIP`; `:223` — `backToReview` (R9)
+- `scripts/github.mjs:30` — the `tip` label; `:89` — `BACK_TO_REVIEW_TIP`; `:232` — `backToReview` (R9)
 - `.github/workflows/publicar-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
 - `scripts/tips.mjs:20` — `bodySection`; `:38` — `buildTips` (R5 to R8); `scripts/community.mjs:121` — `searchIssues`; `:48` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
 - `scripts/data.mjs:152` — `publicTips`; `:384` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`

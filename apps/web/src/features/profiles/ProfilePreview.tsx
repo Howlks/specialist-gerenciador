@@ -1,6 +1,6 @@
 'use client'
 // What a profile enables, stashes and installs, with each item's seal and the advanced-use mark, and its context
-// weight (docs/specs/planned/profile-showcase.md R13, R14). It only reads the catalog: nothing installs from here.
+// weight (docs/specs/site/profile-showcase.md R13, R14). It only reads the catalog: nothing installs from here.
 import type { PreviewItem } from '@specialist-agent/core/profile-showcase'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Translator } from '@/lib/i18n/translate'

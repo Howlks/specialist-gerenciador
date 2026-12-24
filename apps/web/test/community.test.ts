@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { searchIssues, issueCode, issueFromGraphQL, buildCommunity, needsReview, repository } from '../../../scripts/community.mjs'
+import { decodeProfile, encodeProfile, type SharedProfile } from '@specialist-agent/core/codes'
+import { searchIssues, issueCode, issueFromGraphQL, issueTask, buildCommunity, needsReview, repository } from '../../../scripts/community.mjs'
 
 const code = (ids: string) => 'SA-' + Buffer.from(ids).toString('base64url')
 const issue = (n: number, extra: object = {}) => ({
@@ -12,6 +13,55 @@ const issue = (n: number, extra: object = {}) => ({
   ...extra,
 })
 const exists = (id: string) => ['ollama', 'open-webui'].includes(id)
+
+describe('community profiles (scripts/community.mjs; profile-showcase R4 to R9)', () => {
+  const profile = (changes: Partial<SharedProfile> = {}): SharedProfile => ({ version: 1, id: 'meu', name: 'Meu perfil', note: 'Para vídeo.', keywords: [], categories: [], enabled: ['ollama'], stashed: [], ...changes })
+  const body = (sap: string, task = 'video · vídeo') => `### Profile code · Código do perfil\n\n${sap}\n\n### Task · Tarefa\n\n${task}\n\n### What it is for · Para que serve\n\nVídeo`
+  const sent = (n: number, extra: object = {}) => issue(n, { rotulos: ['profile', 'approved'], body: body(encodeProfile(profile())), worked: { yes: 4, no: 1 }, ...extra })
+  const build = (...issues: object[]) => buildCommunity(issues, exists)
+
+  it('an approved profile becomes an entry with the task, the normalized code and the votes, and is not a pack', () => {
+    const raw = 'SAP-' + Buffer.from(JSON.stringify({ ...profile(), extra: 'dropped' })).toString('base64url')
+    const v = build(sent(3, { body: body(raw), rotulos: ['pack', 'profile', 'approved'] }), issue(1))
+    expect(v.packs.map((p: { number: number }) => p.number)).toEqual([1])
+    expect(v.profiles).toEqual([{ number: 3, author: { login: 'ana-dev', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/3', createdAt: '2026-10-30', task: 'video', code: encodeProfile(profile()), worked: { yes: 4, no: 1 } }])
+    expect(decodeProfile(v.profiles[0].code)).toEqual(profile())
+  })
+  it('left out: a bad code, a newer version, an unknown item, an item that cannot be enabled, an edit after the approval and an outside link', () => {
+    const newer = 'SAP-' + Buffer.from(JSON.stringify({ ...profile(), version: 2 })).toString('base64url')
+    const aprovacao = { em: '2026-11-02T10:00:00Z', por: 'curadora' }
+    const bad = [
+      sent(1, { body: body('SAP-abc') }),
+      sent(2, { body: body(newer) }),
+      sent(3, { body: body(encodeProfile(profile({ stashed: ['gone'] }))) }),
+      sent(4, { aprovacao, edicoes: [{ em: '2026-11-03T09:00:00Z', por: 'ana-dev' }] }),
+      sent(5, { html_url: 'https://evil.example/5' }),
+    ]
+    expect(build(...bad)).toEqual({ version: 1, packs: [], profiles: [] })
+    expect(buildCommunity([sent(6)], exists, () => false).profiles).toEqual([])
+  })
+  it('the task: one of the five, up to the " · "; anything else is "other"', () => {
+    expect(['web', 'games · jogos', 'Data · dados', 'other · outra', 'cooking', ''].map((t) => issueTask(body('x', t)))).toEqual(['web', 'games', 'data', 'other', 'other', 'other'])
+    expect(issueTask('no heading')).toBe('other')
+  })
+  it('keeps the 100 newest; a missing or odd vote counts as 0', () => {
+    const many = build(...Array.from({ length: 101 }, (_, i) => sent(i + 1, { worked: { yes: 'x', no: -2 } }))).profiles
+    expect(many).toHaveLength(100)
+    expect(many[0]).toMatchObject({ number: 101, worked: { yes: 0, no: 0 } })
+  })
+  it('the votes are the 👍 and 👎 reactions of the GraphQL answer; the default labels take packs and profiles', async () => {
+    expect(issueFromGraphQL({ yes: { totalCount: 5 }, no: { totalCount: 2 } }).worked).toEqual({ yes: 5, no: 2 })
+    expect(issueFromGraphQL({}).worked).toEqual({ yes: 0, no: 0 })
+    const node = (number: number, label: string) => ({ number, labels: { nodes: [{ name: label }, { name: 'approved' }] } })
+    let query = ''
+    const f = (async (_url: string, init: { body: string }) => {
+      query = JSON.parse(init.body).query
+      return Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: false }, nodes: [node(1, 'pack'), node(2, 'profile'), node(3, 'tip')] } } } })
+    }) as unknown as typeof fetch
+    expect((await searchIssues('o/r', { token: 'tk', f })).map((i: { number: number }) => i.number)).toEqual([2, 1])
+    expect(query).toContain('reactions(content: THUMBS_UP) { totalCount }')
+  })
+})
 
 describe('community showcase (scripts/community.mjs)', () => {
   it('reads the code from the form and keeps only what is needed, checked against the catalog', () => {

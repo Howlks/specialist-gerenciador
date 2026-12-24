@@ -1,8 +1,8 @@
-// The profile showcase (planned/profile-showcase.md): the check of the curated profiles (R2), the browser check (R11),
+// The profile showcase (site/profile-showcase.md): the check of the curated profiles (R2), the browser check (R11),
 // the preview and the cost through the library (R13, R14), the command (R12) and the theme link (R19). A small fake
 // catalog, so each rule has its own case.
 import { describe, expect, it } from 'vitest'
-import { decodeProfile } from '../src/codes.ts'
+import { decodeProfile, encodeProfile } from '../src/codes.ts'
 import {
   PROFILE_TASKS,
   TAKEN_PROFILE_IDS,
@@ -10,6 +10,7 @@ import {
   profileImportCommand,
   profilePreview,
   profileTaskOfTheme,
+  readCommunityProfiles,
   readCuratedProfiles,
   refusedProfileItems,
 } from '../src/profile-showcase.ts'
@@ -42,6 +43,34 @@ const profile = (changes: Record<string, unknown> = {}) => ({
 })
 const file = (...profiles: unknown[]) => ({ version: 1, profiles })
 const problems = (changes: Record<string, unknown>) => curatedProfileProblems(file(profile(changes)), catalog)
+
+describe('community profiles: the check of the site and of the data build (R5, R11)', () => {
+  const code = (enabled: string[], stashed: string[] = []) => encodeProfile({ version: 1, id: 'meu', name: 'Meu', note: 'Uma nota.', keywords: [], categories: [], enabled, stashed })
+  const entry = (changes: Record<string, unknown> = {}) => ({
+    number: 7,
+    author: { login: 'ana', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' },
+    url: 'https://github.com/o/r/issues/7',
+    createdAt: '2026-12-20',
+    task: 'web',
+    code: code(['web-skill'], ['stashed-skill']),
+    worked: { yes: 4, no: 1 },
+    ...changes,
+  })
+  const readAll = (...profiles: unknown[]) => readCommunityProfiles({ version: 1, profiles }, catalog)
+
+  it('a good entry comes with its profile read', () => {
+    const [p] = readAll(entry())
+    expect(p).toMatchObject({ number: 7, task: 'web', worked: { yes: 4, no: 1 }, author: { login: 'ana' } })
+    expect(p!.profile).toMatchObject({ name: 'Meu', enabled: ['web-skill'], stashed: ['stashed-skill'] })
+  })
+  it('left out: a link outside GitHub, a bad code, an unknown item, a program and an item at risk', () => {
+    expect(readAll(entry({ url: 'https://evil.example/7' }), entry({ code: 'SAP-x' }), entry({ code: code(['gone']) }), entry({ code: code(['tool-app']) }), entry({ code: code(['web-skill'], ['risky']) }), null, 'x')).toEqual([])
+    for (const bad of [null, [], {}, { profiles: 'no' }]) expect(readCommunityProfiles(bad, catalog)).toEqual([])
+  })
+  it('an odd task becomes other; an odd login, avatar, date or vote becomes empty or 0', () => {
+    expect(readAll(entry({ task: 'cooking', author: { login: '../x', avatar: 'https://evil.example/a.png' }, createdAt: 'today', worked: { yes: -1, no: '3' } }))[0]).toMatchObject({ task: 'other', author: { login: '', avatar: '' }, createdAt: '', worked: { yes: 0, no: 0 } })
+  })
+})
 
 describe('curated profiles: the build check (R1, R2)', () => {
   it('a valid file has no problem; the tasks are the five of the showcase', () => {

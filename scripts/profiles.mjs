@@ -1,4 +1,4 @@
-// The curated profiles of the showcase (docs/specs/planned/profile-showcase.md R1, R2): data/profiles.json, checked
+// The curated profiles of the showcase (docs/specs/site/profile-showcase.md R1, R2): data/profiles.json, checked
 // against the public catalog by the data build. The rule is the core's, the same the site runs again in the browser.
 import { curatedProfileProblems } from "../packages/core/src/profile-showcase.ts";
 

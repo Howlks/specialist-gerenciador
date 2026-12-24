@@ -1,4 +1,4 @@
-// The curated profiles of /profiles (planned/profile-showcase.md R1, R2): the real data/profiles.json passes the build
+// The curated profiles of /profiles (site/profile-showcase.md R1, R2): the real data/profiles.json passes the build
 // check against the real public catalog, and the data build stops on a broken profile. The rule itself has one case
 // per error in packages/core/test/profile-showcase.test.ts; here are the ones the spec names, on the real catalog.
 import { readFileSync } from 'node:fs'

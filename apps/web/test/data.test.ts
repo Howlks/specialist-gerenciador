@@ -570,7 +570,7 @@ describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipelin
   it('main writes catalog/newsletter.json, and the site refuses to build without it', () => {
     const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
     expect(source).toContain('write("catalog/newsletter.json", output.newsletter);')
-    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json", "tips.json"]')
+    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json", "tips.json", "numbers.json"]')
     expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/newsletter.json')
   })
 })
@@ -588,10 +588,26 @@ describe('community feed (routes-and-static-export R3, community-showcase R22)',
     expect(res.headers.get('content-type')).toContain('application/json')
     const served = JSON.parse(await res.text())
     expect(served).toEqual(read('catalog/community.json'))
-    expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'packs'])
+    expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'packs', 'profiles'])
     expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
     const itemIds = new Set<string>(read('catalog/catalog.json').items.map((m: { id: string }) => m.id))
     expect(served.packs).toEqual(shownPacks(read('data/community.json').packs, itemIds).map(toFeedPack))
+    const { readCommunityProfiles } = await import('@specialist-agent/core/profile-showcase')
+    expect(served.profiles).toEqual(readCommunityProfiles(read('data/community.json'), read('catalog/catalog.json')).map(({ profile: _profile, ...entry }) => entry))
+  })
+})
+
+describe('public numbers (routes-and-static-export R3, numbers-dashboard R9)', () => {
+  it('/numbers.json serves the weekly file as the Action saved it, with public counts only', async () => {
+    const { GET } = await import('@/app/numbers.json/route')
+    const res = GET()
+    expect(res.headers.get('content-type')).toContain('application/json')
+    const served = JSON.parse(await res.text())
+    expect(served).toEqual(read('data/numbers.json'))
+    expect(served.version).toBe(1)
+    const allowed = ['week', 'at', 'npm', 'releases', 'releasesThisWeek', 'stars', 'forks', 'openIssues', 'packsSubmitted', 'packsApproved', 'items', 'packs']
+    for (const week of served.weeks) expect(Object.keys(week).filter((k) => !allowed.includes(k))).toEqual([])
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/numbers.json')
   })
 })
 

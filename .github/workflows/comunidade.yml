@@ -1,7 +1,7 @@
 name: Community showcase · Vitrine da comunidade
 
-# Builds the showcase from the packs sent as issues (label "pack") that you approved (label "approved"; "aprovado", its
-# name before the rename, still counts: docs/specs/operations/github-surfaces.md).
+# Builds the showcase from the packs (label "pack") and the profiles (label "profile") sent as issues that you approved
+# (label "approved"; "aprovado", its name before the rename, still counts: docs/specs/operations/github-surfaces.md).
 # Runs when an issue changes label, is edited or closed, every day and when you ask. Free.
 # A pack edited after the last approval, by someone who did not approve it, stays out of the showcase: scripts/community.mjs checks
 # the edit history on every run. The step below only warns the user and switches the label to in-review.
@@ -25,8 +25,8 @@ concurrency:
 jobs:
   vitrine:
     name: Update the showcase · Atualizar a vitrine
-    # Removing the pack label also runs it (the issue no longer has the label), so the pack leaves the showcase right away.
-    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack'))
+    # Removing the pack or profile label also runs it (the issue no longer has the label), so it leaves the showcase right away.
+    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || contains(github.event.issue.labels.*.name, 'profile') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'profile'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,7 +36,7 @@ jobs:
           node-version: 24
       # Renames aprovado to approved when only the old one exists, so the label keeps its issues (github-surfaces R2).
       - name: Ensure the labels · Garantir os rótulos
-        run: node scripts/github.mjs labels pack approved in-review
+        run: node scripts/github.mjs labels pack profile approved in-review
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The issue data comes in through an environment variable, never pasted into the script.
@@ -47,11 +47,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUEM: ${{ github.event.sender.login }}
           ISSUE: ${{ github.event.issue.number }}
+          KIND: ${{ contains(github.event.issue.labels.*.name, 'profile') && 'profile' || 'pack' }}
         run: |
           PERM="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$QUEM/permission" --jq .permission 2>/dev/null || echo none)"
           case "$PERM" in admin|maintain|write) echo "Edited by the team."; exit 0 ;; esac
-          node scripts/github.mjs back-to-review "$ISSUE"
-      - name: Read the approved packs · Ler os packs aprovados
+          node scripts/github.mjs back-to-review "$ISSUE" "$KIND"
+      - name: Read the approved packs and profiles · Ler os packs e perfis aprovados
         run: node scripts/community.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,3 +75,9 @@ jobs:
             echo "The push failed (attempt $tentativa)."
           done
           exit 1
+      # FETCH_HEAD is the branch as it was before this run's push (or the checkout, when nothing was pushed): only what this
+      # run added is told, once. Without the secret the script stops; it never fails the run (discord-notifications.md).
+      - name: Tell Discord what is new · Avisar o Discord do que é novo
+        run: node scripts/discord.mjs showcase FETCH_HEAD
+        env:
+          SA_DISCORD_WEBHOOK: ${{ secrets.SA_DISCORD_WEBHOOK }}

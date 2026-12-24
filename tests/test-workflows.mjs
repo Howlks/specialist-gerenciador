@@ -328,6 +328,9 @@ test("the showcase: triggers, permissions, limit and concurrency (community-show
   assert.deepEqual(wf.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
   assert.match(wf.jobs.vitrine.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
   assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
+  // The profiles go through the same robot (profile-showcase R4).
+  assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'profile'/);
+  assert.match(wf.jobs.vitrine.if, /contains\(github\.event\.issue\.labels\.\*\.name, 'profile'\)/);
 });
 
 test("the tips: triggers, gate, permissions, limit, concurrency and the data file it saves (community-tips R9, R10)", () => {
@@ -565,7 +568,7 @@ test("the label sync: gated on push, free on Run workflow, every label through t
   assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).sync, true);
   // Every robot that writes a label goes through the script, with the labels it uses.
   const uses = (file) => workflows.find((w) => w.file === file).text.match(/node scripts\/github\.mjs [^\n]+/g) ?? [];
-  assert.deepEqual(uses("comunidade.yml"), ["node scripts/github.mjs labels pack approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE"']);
+  assert.deepEqual(uses("comunidade.yml"), ["node scripts/github.mjs labels pack profile approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE" "$KIND"']);
   assert.deepEqual(uses("tips.yml"), ["node scripts/github.mjs labels tip approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE" tip']);
   assert.match(byFile["tips.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
   assert.deepEqual(uses("descobrir-projetos.yml"), ["node scripts/github.mjs weekly-list candidates candidatos.md"]);
@@ -845,4 +848,9 @@ test("a robot that saves catalog data runs npm test first, on what it is about t
     assert.ok(tested > at(/^node scripts\/build\.mjs$/), `${file}: npm test after the catalog build`);
     assert.ok(tested >= 0 && tested < at(/\bgit commit\b/), `${file}: npm test before the commit`);
   }
+});
+test("the Discord webhook reaches only the steps that run scripts/discord.mjs (gates-and-secrets R8b; discord-notifications R1 to R4)", () => {
+  const withKey = workflows.flatMap((wf) => Object.values(wf.jobs).flatMap((job) => steps(job)).filter((s) => s.includes("SA_DISCORD_WEBHOOK")));
+  assert.equal(withKey.length, 3, "the showcase, the release and the newsletter");
+  for (const step of withKey) assert.match(step, /run: node scripts\/discord\.mjs (?:showcase|release|newsletter) /);
 });

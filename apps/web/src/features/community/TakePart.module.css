@@ -1,0 +1,11 @@
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px}
+.level{min-width:0}
+.level h3{font:700 15px/1.3 var(--body);margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.level ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.step{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 8px;margin:0 -8px;border-radius:10px;color:var(--ink);text-decoration:none}
+.step:hover{background:var(--panel)}
+.step:hover b{color:var(--copper)}
+.step:focus-visible{outline:2px solid var(--copper);outline-offset:-2px}
+.step svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--copper)}
+.step b{display:block;font-size:15px;line-height:1.35}
+.step small{display:block;font-size:13.5px;line-height:1.45;color:var(--muted)}

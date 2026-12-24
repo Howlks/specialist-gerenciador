@@ -19,5 +19,8 @@
 .meter .slow{background:var(--slow)}
 .meter .no{background:var(--no)}
 .meterLegend{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}
+.shareBox{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.shareName{display:flex;flex-direction:column;gap:4px;font:600 13px/1.4 var(--body);max-width:420px}
+.shareName input{min-height:40px;font:14px var(--body);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;background:var(--raise);color:var(--ink);min-width:0}
 .share{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .share input{font:13px var(--mono);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:var(--raise);color:var(--ink);min-width:0;flex:1 1 220px}

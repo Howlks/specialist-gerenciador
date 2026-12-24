@@ -23,7 +23,7 @@ const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `news
 // export.test.ts checks there is one for each creator.
 const CREATORS_DIR = join(OUT, "creators");
 const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter((n) => n.endsWith(".html")).map((n) => `creators/${n.slice(0, -5)}`) : [];
-const foldered = [...itemPages, ...packPages, ...newsletterPages, ...creatorPages];
+const foldered = [...itemPages, ...packPages, ...newsletterPages, "creators", ...creatorPages];
 for (const page of foldered) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {
@@ -55,7 +55,7 @@ for (const [parent, name] of nextFolders(OUT)) {
   }
 }
 
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "numbers.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
@@ -67,7 +67,8 @@ const pngSize = (file) => {
   const png = readFileSync(file);
   return png.subarray(1, 4).toString() === 'PNG' ? png.readUInt32BE(16) + 'x' + png.readUInt32BE(20) : '';
 };
-const badImages = CATALOG.items.map((m) => `og/items/${m.id}.png`).filter((f) => pngSize(join(OUT, f)) !== '1200x630');
+// Plus one per page people pass on (R10, PAGE_IMAGES in src/lib/seo.ts).
+const badImages = [...CATALOG.items.map((m) => `og/items/${m.id}.png`), ...["pack", "setup", "community", "profiles", "creators"].map((p) => `og/pages/${p}.png`)].filter((f) => pngSize(join(OUT, f)) !== '1200x630');
 if (badImages.length) {
   console.error('Export com imagem de compartilhar faltando ou errada: ' + badImages.join(', '));
   process.exit(1);
