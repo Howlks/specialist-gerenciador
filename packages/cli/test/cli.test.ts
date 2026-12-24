@@ -310,6 +310,55 @@ describe('terminal', () => {
     eq(plain.tools, null, 'an item without a list has no tools')
   })
 
+  it('MCP connector: get_item explains the item in plain words, in the connector language (item-guide R16 to R18)', async () => {
+    const catalog = structuredClone(loadCliCatalog().catalog)
+    const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false }
+    const en = createTools({ ...base, lang: 'en' })
+    const pt = createTools({ ...base, lang: 'pt' })
+    const pw: any = await en.get_item({ id: 'playwright-mcp' })
+    expect(pw.guide.whatItIs).toMatch(/^A connector/)
+    expect(pw.guide.onThisComputer.changes[0]).toEqual({ text: expect.stringMatching(/playwright connector in Claude Code/), detail: expect.stringMatching(/^cmd \/c npx @playwright\/mcp/) })
+    expect(((await pt.get_item({ id: 'playwright-mcp' })) as any).guide.whatItIs).toMatch(/^Um conector/)
+    // An item without an analysis says so, in compact mode too: null would be dropped there.
+    const item = catalog.items.find((m) => m.id === 'playwright-mcp')!
+    delete (item as { security?: unknown }).security
+    const none: any = prune(await en.get_item({ id: 'playwright-mcp' }))
+    expect(none.guide.analysis).toMatchObject({ analyzed: false, summary: expect.stringMatching(/has not gone through/) })
+    expect(none.guide.neverChecked).toBeUndefined()
+    Object.assign(item, { security: { level: 'ok', checkedAt: '2026-12-01', checks: [{ id: 'comandos', ok: true }, { id: 'conteudo', ok: null }], findings: [] } })
+    const unread: any = prune(await en.get_item({ id: 'playwright-mcp' }))
+    expect(unread.guide.analysis.summary).toMatch(/The code was not read/)
+    expect(unread.guide.neverChecked).toHaveLength(4)
+    expect(unread.securityCheck).toBeUndefined()
+    const withDeps = catalog.items.find((m) => m.deps.length)!
+    expect(((await en.get_item({ id: withDeps.id })) as any).guide.comesWith).toEqual(expect.arrayContaining(withDeps.deps))
+  }, 30000)
+
+  it('MCP connector: install_plan carries the guide of each item, and an English answer has no Portuguese step (item-guide R17)', async () => {
+    const { catalog } = loadCliCatalog()
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false })
+    const plan: any = await tools.install_plan({ ids: ['pack:jogos-roblox', 'kokoro', 'dyad'] })
+    for (const it of plan.items) {
+      if (it.status === 'skip') expect(it.guide.changes, it.id).toEqual([])
+      else expect(it.guide.changes.length, it.id).toBeGreaterThan(0)
+      expect(typeof it.guide.analysis.analyzed, it.id).toBe('boolean')
+      expect(it.steps.join(' '), it.id).not.toMatch(/página|cria a pasta|Abri a|Baixe|registra/)
+    }
+    const kinds = new Set(plan.items.filter((it: any) => it.status !== 'skip').map((it: any) => catalog.items.find((m) => m.id === it.id)!.kind))
+    expect(new Set(Object.keys(plan.howItWorks))).toEqual(kinds)
+    expect(plan.neverChecked).toHaveLength(4)
+  }, 30000)
+
+  it('MCP connector: the tools tell the AI to explain before asking, never promising safety (item-guide R18)', () => {
+    for (const name of ['get_item', 'install_plan', 'open_in_app', 'recommend']) {
+      const t = TOOLS.find((x) => x.name === name)!
+      for (const text of [t.description, t.short]) {
+        expect(text, name).toMatch(/explain|guide|ask the user/i)
+        expect(text, name).not.toMatch(/\b(safe|secure|guarantee|seguro)\b/i)
+      }
+    }
+  })
+
   it('MCP connector: language, search total, checks of the computer and the reasons of open_in_app', async () => {
     const world = () => ({ locale: 'en-US', timeZone: 'UTC' })
     eq(mcpLang({ LC_ALL: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_ALL wins over LANG')

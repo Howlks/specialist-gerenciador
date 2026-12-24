@@ -11,6 +11,7 @@ import { MANAGER_SERVER_ARGS, createContextController, managerRouterRule, manage
 import { snapshot, createFakeHome, write } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
 import { AIS, AI_NAME } from 'specialist-context'
+import { profile } from '../src/commands/profile.ts'
 import { CLIENT_SUBSTRINGS, MCP_CLIENTS, aiOfClient, readAi } from '../src/context-controller.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { printHelp } from '../src/help.ts'
@@ -23,6 +24,9 @@ const { catalog } = loadCliCatalog()
 
 // The terminal sets it in run(); the tests that call the controller directly set it here.
 useManagerLanguage()
+
+// The language of the terminal follows the system (src/lang.ts): fixed here, so the tests read the same everywhere.
+process.env.SA_LANG = 'pt'
 
 /** Runs the real terminal with the fake folder as the home folder and the fake project as the current folder. */
 function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
@@ -226,16 +230,82 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     expect(profile.enabled).toContain('claude:skill:remotion-video')
     expect(profile.stored).toBeGreaterThan(0)
     expect(profile.savings).toBeDefined()
-    expect(profile.command).toBe('specialist-agent profile video')
+    expect(profile.command).toBe('specialist-agent profile video --ai claude')
     expect(profile.confirmed).toBeUndefined()
     // "confirmed: true" does not exist: the AI does not confirm for them.
     const tried = await call('activate_profile', { name: 'video', confirmed: true })
-    expect(tried.command).toBe('specialist-agent profile video')
+    expect(tried.command).toBe('specialist-agent profile video --ai claude')
     expect(photo()).toEqual(beforeProfile)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(false)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
     expect(ctl.library.read().profiles).toEqual({})
     expect((await call('activate_profile', { name: 'nao-existe' })).error).toMatch(/Perfil desconhecido/)
+  })
+})
+
+describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
+  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude') => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
+    ctl.pin(['caveman'])
+    ctl.store(['remotion-video', 'vid@mkt'], { ai: 'claude' })
+    const asked: string[][] = []
+    const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => client, request: async (ids) => (asked.push(ids), true) })
+    return { fakeHome, ctl, tools, asked }
+  }
+
+  it('suggests what to turn on, stash and install, with the reason, the weight and the commands, and changes nothing', async () => {
+    const { fakeHome, ctl, tools, asked } = setup()
+    const before = snapshot(fakeHome.root)
+    const r: any = await tools.recommend!({ task: 'edit a video with captions' })
+    expect(r.profile.id).toBe('video')
+    expect(r.turnOn.items.map((i: any) => i.id)).toEqual(expect.arrayContaining(['claude:skill:remotion-video', 'claude:plugin:vid@mkt']))
+    const stashed = r.stash.items.map((i: any) => i.name)
+    expect(stashed).toContain('frontend-ui')
+    // Pinned, a plugin with hooks and what the task needs are never offered to stash.
+    for (const name of ['caveman', 'hooky@mkt', 'remotion-video', 'vid@mkt']) expect(stashed).not.toContain(name)
+    for (const list of [r.turnOn, r.stash]) {
+      expect(list.command).toMatch(/^specialist-agent library (return|store) .+ --ai claude$/)
+      for (const i of list.items) {
+        expect(list.command).toContain(i.id)
+        expect(list.undo).toContain(i.id)
+        expect(i.reason).toMatch(/profile/)
+        expect(typeof i.tokens).toBe('number')
+      }
+    }
+    expect(r.tokensNow).toBeGreaterThan(0)
+    expect(r.notice).toMatch(/Nothing was changed.*ask/i)
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    expect(asked).toEqual([])
+    // The two commands do what they say, and the undo takes it back.
+    const ids = r.stash.items.map((i: any) => i.id)
+    ctl.store(ids, { ai: 'claude' })
+    expect(ctl.items('claude').filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
+    ctl.unstore(ids, { ai: 'claude' })
+    expect(ctl.items('claude').filter((i) => ids.includes(i.id)).every((i) => !i.inLibrary)).toBe(true)
+  })
+
+  it('installs come from the catalog: matching the task, for this AI, never blocked, at risk, advanced or already installed', async () => {
+    const { tools } = setup()
+    const r: any = await tools.recommend!({ task: 'edit a video with captions' })
+    expect(r.install.length).toBeGreaterThan(0)
+    expect(r.install.length).toBeLessThanOrEqual(5)
+    for (const i of r.install) {
+      const m = catalog.items.find((x) => x.id === i.id)!
+      expect(m.advanced ?? false, i.id).toBeFalsy()
+      expect(i.security, i.id).not.toBe('risk')
+      expect(i.securityLabel, i.id).not.toBe('blocked')
+      expect(i.reason).toMatch(/^Matches the task \(.*(video|captions|edit)/i)
+    }
+    const codex: any = await setup('codex').tools.recommend!({ task: 'edit a video with captions' })
+    for (const i of codex.install ?? []) expect(['plugin', 'mod'], i.id).not.toContain(i.kind)
+  })
+
+  it('no signal suggests nothing; no task and an unknown client are errors', async () => {
+    const { tools } = setup()
+    expect(await tools.recommend!({ task: 'xyzzy' })).toMatchObject({ profile: null, turnOn: null, stash: null, install: [], notice: expect.stringMatching(/Nothing to change/) })
+    expect(await tools.recommend!({ task: ' ' })).toMatchObject({ error: expect.stringMatching(/task/) })
+    expect(await setup(null).tools.recommend!({ task: 'video' })).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
   })
 })
 
@@ -372,6 +442,59 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
+  })
+
+  it('profile <id> --explain prints the five parts in order and changes nothing (item-guide R19 to R21)', () => {
+    const fakeHome = createFakeHome()
+    expect(run(fakeHome, 'library', 'store', 'remotion-video', '--ai', 'claude').code).toBe(0)
+    const photo = () => snapshot(fakeHome.root)
+    const before = photo()
+    const r = run(fakeHome, 'profile', 'video', '--explain')
+    expect(r.code, r.err).toBe(0)
+    const at = ['O que é', 'Como funciona', 'O que muda', 'Arquivos e pastas que mudam', 'Segurança do que ele liga'].map((p) => r.out.indexOf(p))
+    expect(at.every((n) => n >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(r.out).toMatch(/Liga \(1\): remotion-video/)
+    expect(r.out).toContain('profile --restore')
+    expect(r.out).toMatch(/~[\\/]\.specialist-agent[\\/]library/)
+    expect(r.out).toMatch(/sem alertas \d+ · atenção \d+ · risco \d+ · sem análise \d+/)
+    expect(r.out).not.toMatch(/\bsegur[oa]\b|\bsafe\b|\bsecure\b/i)
+    // It only reads: also without --dry-run, the fake home stays the same.
+    expect(photo()).toEqual(before)
+    for (const bad of [['video', '--explain', '--restore'], ['--explain'], ['pin', 'caveman', '--explain'], ['video', 'web', '--explain'], ['xyz', '--explain']]) expect(run(fakeHome, 'profile', ...bad).code, bad.join(' ')).toBe(1)
+    expect(photo()).toEqual(before)
+  })
+
+  it('profile --explain without a catalog: every item is "sem análise" and the other parts come out the same (item-guide R21)', async () => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
+    ctl.store(['remotion-video'], { ai: 'claude' })
+    const lines: string[] = []
+    const log = vi.spyOn(console, 'log').mockImplementation((x: unknown = '') => void lines.push(String(x)))
+    try {
+      expect(await profile(ctl, ['video'], { explain: true, ai: 'claude' })).toBe(0)
+    } finally {
+      log.mockRestore()
+    }
+    const out = lines.join('\n')
+    for (const p of ['O que é', 'Como funciona', 'O que muda', 'Arquivos e pastas que mudam']) expect(out).toContain(p)
+    expect(out).toContain('sem alertas 0 · atenção 0 · risco 0 · sem análise 1')
+    expect(out).toContain('O catálogo não carregou')
+  })
+
+  it('profile --explain speaks English with SA_LANG=en (item-guide R20)', () => {
+    const fakeHome = createFakeHome()
+    process.env.SA_LANG = 'en'
+    try {
+      const r = run(fakeHome, 'profile', 'video', '--explain')
+      expect(r.code, r.err).toBe(0)
+      for (const p of ['What it is', 'How it works', 'What changes', 'Files and folders that change', 'Security of what it turns on']) expect(r.out).toContain(p)
+      expect(r.out).toMatch(/no alerts \d+ · warning \d+ · risk \d+ · not analyzed \d+/)
+      expect(r.out).not.toMatch(/\bsafe\b|\bsecure\b|Como funciona|sem análise/i)
+      expect(run(fakeHome, 'profile', '--explain').err).toContain('Say which profile to explain')
+    } finally {
+      process.env.SA_LANG = 'pt'
+    }
   })
 
   it('library without --ai checks the targets: nonexistent or ambiguous exits with 1 and nothing changes (R13)', () => {

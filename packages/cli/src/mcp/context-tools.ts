@@ -32,7 +32,7 @@ export const CONTEXT_TOOLS = [
 type Args = Record<string, unknown>
 
 /** The MCP client did not identify itself as one of the supported ones: nothing is read or changed in any AI. */
-const UNKNOWN_CLIENT = `Unknown MCP client. Clients served: ${MCP_CLIENTS}.`
+export const UNKNOWN_CLIENT = `Unknown MCP client. Clients served: ${MCP_CLIENTS}.`
 
 export function contextTools(ctl: () => ContextController, ai: () => Ai | null) {
   return {
@@ -68,7 +68,7 @@ export function contextTools(ctl: () => ContextController, ai: () => Ai | null) 
           stored: r.store.length,
           savings: r.savings,
           restart: r.restartNeeded ? 'MCP servers, plugins and subagents change in a new session.' : null,
-          command: `specialist-agent profile ${r.profile}`,
+          command: `specialist-agent profile ${r.profile} --ai ${who}`,
           notice: 'Nothing was changed. Ask the user to run "command" in a terminal to apply the profile.',
         }
       } catch (e) {

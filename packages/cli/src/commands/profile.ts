@@ -6,8 +6,10 @@ import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
+import { say as tr } from '../lang.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
+import { showExplanation } from './profile-explain.ts'
 import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
 
 export type ProfileAction = 'pin' | 'unpin' | 'export' | 'import'
@@ -20,6 +22,8 @@ export function checkProfileFlags(action: ProfileAction | undefined, flags: Flag
   if (flags.format !== undefined && action !== 'export') throw new UsageError(`A opção --format só serve para ${CLI} profile export.`)
   if (flags.update && action !== 'import') throw new UsageError(`A opção --update só serve para ${CLI} profile import.`)
   if (flags.restore && (action === 'export' || action === 'import')) throw new UsageError(`--restore não serve para profile ${action}.`)
+  if (flags.explain && flags.restore) throw new UsageError(tr('--explain e --restore não vão juntos: --explain só mostra um perfil.', '--explain and --restore do not go together: --explain only shows a profile.'))
+  if (flags.explain && action) throw new UsageError(tr(`--explain não serve para profile ${action}. Use: ${CLI} profile <nome> --explain`, `--explain does not work with profile ${action}. Use: ${CLI} profile <name> --explain`))
 }
 
 function list(ctl: ContextController): number {
@@ -32,6 +36,7 @@ function list(ctl: ContextController): number {
   say()
   say(c.dim(`  Sempre ligados (fixos): ${pinned.length ? pinned.join(', ') : 'nenhum'}. Plugins com hooks também ficam.`))
   say(c.dim(`  Ligar:     ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`))
+  say(c.dim(tr(`  Explicar:  ${CLI} profile video --explain   (o que muda, os arquivos e a segurança)`, `  Explain:   ${CLI} profile video --explain   (what changes, the files and the security)`)))
   say(c.dim(`  Voltar:    ${CLI} profile --restore`))
   say(c.dim(`  Fixar:     ${CLI} profile pin <id ou nome>   (soltar: profile unpin)`))
   say(c.dim(`  Mudar ou criar perfis: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`))
@@ -54,6 +59,14 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   checkProfileFlags(action, flags)
   if (action === 'export') return exportProfile(ctl, share.catalog === undefined ? cliCatalogOrNull() : share.catalog, others, flags)
   if (action === 'import') return importProfile(ctl, share.catalog === undefined ? cliCatalogOrNull() : share.catalog, others, flags, share.deps)
+  if (flags.explain) {
+    // It only reads, with or without --dry-run: the change is the library's simulation.
+    if (!name) throw new UsageError(tr(`Diga qual perfil explicar: ${CLI} profile <nome> --explain`, `Say which profile to explain: ${CLI} profile <name> --explain`))
+    if (others.length) throw new UsageError(tr(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
+    for (const ai of askedAis(ctl, flags)) showExplanation(ctl.explainProfile(name, ai))
+    say()
+    return 0
+  }
   if (flags.restore) {
     if (name) throw new UsageError('--restore não recebe nome de perfil.')
     let nothing = true

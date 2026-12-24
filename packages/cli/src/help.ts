@@ -2,6 +2,7 @@
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
 import { aiNames, aiValues } from './context-controller.ts'
+import { say as tr } from './lang.ts'
 import { c, say, BRAND, CLI } from './ui.ts'
 
 const row = (cmd: string, desc: string, alias = '') => say(`    ${cmd.padEnd(24)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
@@ -190,6 +191,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--compact', 'descrições e respostas curtas: gasta menos tokens')
     say()
     say('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile).')
+    say(tr('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, stash or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
   },
   context() {
     say(`  ${c.bold(`${CLI} context [--ai <ia>] [--measure] [--all]`)}`)
@@ -223,7 +225,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} library return --all`)
   },
   profile() {
-    say(`  ${c.bold(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--restore] [--format sap|sa] [--update]`)}`)
+    say(`  ${c.bold(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--explain] [--restore] [--format sap|sa] [--update]`)}`)
     say('  Um perfil liga só o que uma tarefa usa e guarda o resto na biblioteca. Os padrões vêm dos temas do')
     say('  catálogo (video, web, data, games, dev, terminal, local, reverse); os seus ficam em ~/.specialist-agent/profiles.json.')
     say('  Plugins com hooks e os itens fixos ficam sempre ligados. Sem --ai, vale para o Claude Code.')
@@ -231,6 +233,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold('Exemplos'))
     say(`    ${CLI} profile                     lista os perfis`)
     say(`    ${CLI} profile video --dry-run     mostra o que liga e o que guarda`)
+    say(`    ${CLI} profile video --explain     ${tr('explica o perfil, os arquivos que mudam e a segurança do que liga', 'explains the profile, the files that change and the security of what it turns on')}`)
     say(`    ${CLI} profile web --ai all`)
     say(`    ${CLI} profile pin caveman         fica ligado em todos os perfis`)
     say(`    ${CLI} profile unpin caveman       volta a seguir o perfil`)
