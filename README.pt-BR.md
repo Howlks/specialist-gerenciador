@@ -57,6 +57,7 @@ Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: comp
 - **Conferência do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa de vídeo e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, idioma, tamanho, internet, conta ou chave, e o que já está instalado. Cada valor mostra quantos sobram, a busca tolera erros de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
+- **Equipes**: um catálogo privado de vocês ao lado do público e uma política de itens permitidos, proibidos e obrigatórios, conferida no CI. Veja [docs/TEAMS.pt-BR.md](docs/TEAMS.pt-BR.md).
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
 - **Dicas da comunidade**: uma dica curta sobre um item, enviada como issue e aprovada pela curadoria, aparece no item, no site e no gerenciador.
 - **Análise de segurança**: 8 verificações automáticas por projeto, mostradas no site e no gerenciador.
