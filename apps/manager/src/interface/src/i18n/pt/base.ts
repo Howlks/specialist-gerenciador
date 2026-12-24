@@ -33,7 +33,7 @@ export const base = {
   'segc.comunidade': '3 ou mais contribuidores',
   'segc.oficial': 'Feito pela empresa dona do produto',
   'segc.comandos': 'Comandos de instalação sem nada perigoso',
-  'segc.conteudo': 'Código varrido sem envio de dados nem comandos destrutivos',
+  'segc.conteudo': 'Código do repositório analisado',
   'sega.script-internet': 'Baixa e roda um script de instalação da internet.',
   'sega.sudo': 'Pede a senha de administrador.',
   'sega.apaga-arquivos': 'Tem um comando que apaga pastas inteiras.',

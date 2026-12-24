@@ -34,7 +34,7 @@ export const base = {
   'segc.comunidade': '3+ contributors',
   'segc.oficial': "Made by the product's own company",
   'segc.comandos': 'Install commands have nothing dangerous',
-  'segc.conteudo': 'Code scanned: no data sending, no destructive commands',
+  'segc.conteudo': 'Repository code analyzed',
   'sega.script-internet': 'Downloads and runs an install script from the internet.',
   'sega.sudo': 'Asks for the admin password.',
   'sega.apaga-arquivos': 'Has a command that deletes whole folders.',

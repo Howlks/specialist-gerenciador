@@ -2,6 +2,7 @@
 // Security tab of the drawer: the seal, the curation note, the warnings, the 8 checks and the links to the item's report and
 // to the security page. The tab names it: no heading here.
 import type { CSSProperties } from 'react'
+import { readingText } from '@specialist-agent/core/security-reading'
 import type { Item } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink, reportLink } from '@/lib/pages'
@@ -24,6 +25,7 @@ export function SecuritySection({ item }: { item: Item }) {
   const checks = orderedChecks(item)
   // The label next to the summary (security-phase-2 R13). Risk has none: the seal already says it.
   const label = labelOf(item)
+  const reading = readingText(item.security?.reading, T.lang)
   return (
     <div className={s.section}>
       <div className={s.box} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
@@ -48,6 +50,26 @@ export function SecuritySection({ item }: { item: Item }) {
         <Notice kind="house">
           <b>{T.t('security.revH')}.</b> {note}
         </Notice>
+      )}
+      {/* What was read and what stayed out (R5): the seal is worth what the reading covered. */}
+      {reading && (
+        <div className={s.group}>
+          <H className={s.sub}>{reading.title}</H>
+          <div className={s.reading}>
+            <p>{reading.coverage}</p>
+            {reading.leftOut.length > 0 && (
+              <>
+                <p>{reading.leftOutTitle}</p>
+                <ul>
+                  {reading.leftOut.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {reading.source && <p>{reading.source}</p>}
+          </div>
+        </div>
       )}
       {strong.length > 0 && (
         <div className={s.group}>

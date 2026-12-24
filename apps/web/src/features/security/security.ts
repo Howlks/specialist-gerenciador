@@ -2,6 +2,7 @@
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
 import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import { pinnedCommit } from '@specialist-agent/core/pinning'
+import { readingTip } from '@specialist-agent/core/security-reading'
 import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
@@ -43,12 +44,13 @@ export function summaryKey(m: Item | undefined): `security.sum.${SecurityLevel}`
   return r && r.level !== m?.security?.level ? `security.sum.rev.${k}` : `security.sum.${k}`
 }
 
-/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
+/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria. Leitura parcial." */
 export function securityTip(m: Item, T: Translator): string {
   const k = summaryKey(m)
   if (!k) return ''
   const d = securityDate(m, T)
-  return T.t(k) + (d ? ' ' + T.t('security.when', { d }) : '') + (review(m) ? ' ' + T.t('security.reviewed') : '')
+  const reading = readingTip(m.security?.reading, T.lang)
+  return T.t(k) + (d ? ' ' + T.t('security.when', { d }) : '') + (review(m) ? ' ' + T.t('security.reviewed') : '') + (reading ? ' ' + reading : '')
 }
 
 /** Curation blocked the item (security-phase-2 R13, the core rule): it does not go into the setup, the scripts or a one-click link. */

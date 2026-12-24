@@ -33,7 +33,7 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block in the header (R2)
 - `apps/web/src/features/community/Community.tsx:13` — `CommunityGrid`, the showcase's cards (R6)
 - `apps/web/src/features/profiles/data.ts:20` — `profileOfTheme`; `apps/web/src/features/profiles/ProfileCard.tsx:110` — `ProfileCard`, the card the "Modo" tab shows (R13)
-- `apps/web/src/features/security/security.ts:101` — `notRead`; `:104` — `findingCounts`; `:119` — `labelOf` (R3)
+- `apps/web/src/features/security/security.ts:103` — `notRead`; `:106` — `findingCounts`; `:121` — `labelOf` (R3)
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:107` — `help` in the public config (R7)

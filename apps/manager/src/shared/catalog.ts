@@ -25,6 +25,8 @@ export interface Security {
   commit?: string
   /** The last release move (catalog-security R27), read with readReleaseChanges from @specialist-agent/core/release-changes. */
   changes?: unknown
+  /** What the analysis read and left out, read with readingText from @specialist-agent/core/security-reading. */
+  reading?: unknown
 }
 
 export interface ItemEnglish {

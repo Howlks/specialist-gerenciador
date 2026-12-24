@@ -80,3 +80,23 @@ describe('the date line', () => {
     expect(screen.getByText('analyzed on November 3, 2026')).toBeTruthy()
   })
 })
+
+describe('what was read (R12)', () => {
+  const reading = { read: 12, large: 3, overLimit: 0, binaries: 1, otherSource: 0, coverage: 'partial', source: 'outside' }
+
+  test('the block, in pt and en, and the content check speaks of code', async () => {
+    await show('pt', withSecurity((s) => ({ ...s, reading })))
+    expect(screen.getByText('O que foi lido')).toBeTruthy()
+    expect(screen.getByText(/Leitura parcial: 12 arquivos\. Ficou de fora: 3 arquivos com mais de 300 KB; 1 programa já compilado\./)).toBeTruthy()
+    expect(screen.getByText('Código do repositório analisado')).toBeTruthy()
+    cleanup()
+    await show('en', withSecurity((s) => ({ ...s, reading })))
+    expect(screen.getByText(/Partial reading: 12 files\. Left out: 3 files over 300 KB; 1 compiled program\./)).toBeTruthy()
+    expect(screen.getByText('Repository code analyzed')).toBeTruthy()
+  })
+
+  test('without security.reading there is no block', async () => {
+    await show('pt', withSecurity((s) => ({ ...s, reading: undefined })))
+    expect(screen.queryByText('O que foi lido')).toBeNull()
+  })
+})

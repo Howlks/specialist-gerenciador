@@ -180,7 +180,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (29)
+### operations (30)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -203,6 +203,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md)
+- [Security scan of every item](operations/full-catalog-scan.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Spec index](operations/spec-index.md)
 - [Stats update](operations/stats-update.md)
@@ -212,7 +213,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (18)
+### planned (17)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
@@ -228,7 +229,6 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
 - [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
 - [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
-- [Security scan of every item](planned/full-catalog-scan.md): The daily code read starts covering every catalog item, not only `plugin`, `mod`, `skill` and `mcp`.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md): The project package leaves the Release signed by the release run itself and with the SBOM inside it.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
