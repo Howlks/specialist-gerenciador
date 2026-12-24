@@ -30,6 +30,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
 | `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
+| `analyze <folder\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
@@ -58,7 +59,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:51` — `FLAGS`, the flag names; `:95` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:52` — `FLAGS`, the flag names; `:97` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
@@ -75,6 +76,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)
 - `packages/cli/test/geo-ask.test.ts` — `geo` reads its own arguments and never echoes them, also through `main.ts` (R1, `cli-geo-ask.md`)
 - `packages/cli/test/skill.test.ts` — `skill` and its flags; an unknown action, two folders, a folder with `--ai`, `--project` without `--ai` and a flag of another command exit with 1 (R1, `create-skill.md`)
+- `packages/cli/test/analyze.test.ts` — `analyze`: targets, question, `--offline` and output
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
 - `packages/cli/test/lang.test.ts` — the order of the language rule, `--lang` and the accepted answers (R22, R23)
 - `packages/cli/test/english.test.ts` — with `SA_LANG=en`: the help of every command, the main errors, every item, pack and plan, the library, the profiles, `remove`, `project`, `report` and the connector show no Portuguese; no accented text in `src/` outside a pair (R22)

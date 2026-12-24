@@ -107,6 +107,62 @@ function readOne(root: string, rel: string): string | 'big' | null {
   }
 }
 
+/** Every path a source has, as the catalog's rules see it, and what the walk already left out. */
+export interface Tree {
+  tree: string[]
+  links: number
+  parcial: boolean
+}
+
+/** The files the install scripts of the package.json files run, when they are in the tree. */
+export function citedIn(tree: readonly string[], textOf: (p: string) => string | 'big' | null): Set<string> {
+  const cited = new Set<string>()
+  const paths = new Set(tree)
+  for (const p of tree) {
+    if (!isPackageJson(p)) continue
+    const t = textOf(p)
+    if (t && t !== 'big') for (const c of citedFiles(p, t)) if (paths.has(c)) cited.add(c)
+  }
+  return cited
+}
+
+/** The relevant files and the cited ones, in the catalog's reading order. */
+export const wantedFiles = (tree: readonly string[], cited: ReadonlySet<string>): string[] =>
+  tree
+    .filter((p) => isRelevant(p) || cited.has(p))
+    .map((caminho) => ({ caminho }))
+    .sort(readOrder(cited))
+    .map((a) => a.caminho)
+
+/** Reads the wanted files up to 1,500, counts what stays out and runs the catalog's rules (R2 to R4). */
+export function readTree({ tree, links, parcial }: Tree, wanted: readonly string[], cited: ReadonlySet<string>, textOf: (p: string) => string | 'big' | null, repo = ''): AnaliseLocal {
+  const leitura: Leitura = {
+    lidos: [],
+    maisLidos: 0,
+    grandes: 0,
+    limite: 0,
+    binarios: tree.filter(isBinary).length,
+    fonte: tree.filter(isOtherSource).length,
+    ignorados: tree.filter((p) => CODE.test(p) && IGNORE.test(p)).length,
+    links,
+    parcial,
+  }
+  const read: ReadFile[] = []
+  for (const caminho of wanted) {
+    if (read.length >= MAX_FILES) {
+      leitura.limite++
+      continue
+    }
+    const t = textOf(caminho)
+    if (t === 'big') leitura.grandes++
+    else if (t !== null) read.push({ caminho, texto: t })
+  }
+  const { findings: achados, pacotes } = scanReadFiles(read, repo, { cited, paths: tree })
+  leitura.lidos = read.slice(0, LISTED).map((a) => a.caminho)
+  leitura.maisLidos = Math.max(0, read.length - LISTED)
+  return { leitura, achados, pacotes, pacotesNaoConferidos: pacotes, nivel: overallLevel(achados) }
+}
+
 /**
  * Reads a folder on this computer as the catalog reads a repository (R2 to R4) and checks no package (R8, `rede: false`):
  * the package.json files first, for the files their install scripts run, then the relevant files in the catalog's order,
@@ -119,41 +175,13 @@ export function analisarPasta(pasta: string, { skill = false }: { rede: false; s
   // The rules see the path as the catalog would; what is shown is the path in the folder.
   const tree = walked.files.map((p) => prefix + p)
   const real = (p: string) => p.slice(prefix.length)
-  const leitura: Leitura = {
-    lidos: [],
-    maisLidos: 0,
-    grandes: 0,
-    limite: 0,
-    binarios: tree.filter(isBinary).length,
-    fonte: tree.filter(isOtherSource).length,
-    ignorados: tree.filter((p) => CODE.test(p) && IGNORE.test(p)).length,
-    links: walked.links,
-    parcial: walked.parcial,
-  }
   const texts = new Map<string, string | 'big' | null>()
-  const cited = new Set<string>()
-  const paths = new Set(tree)
-  for (const p of tree) {
-    if (!isPackageJson(p)) continue
+  const textOf = (p: string) => (texts.has(p) ? texts.get(p)! : readOne(root, real(p)))
+  const cited = citedIn(tree, (p) => {
     const t = readOne(root, real(p))
     texts.set(p, t)
-    if (t && t !== 'big') for (const c of citedFiles(p, t)) if (paths.has(c)) cited.add(c)
-  }
-  const wanted = tree.filter((p) => isRelevant(p) || cited.has(p)).map((caminho) => ({ caminho }))
-  wanted.sort(readOrder(cited))
-  const read: ReadFile[] = []
-  for (const { caminho } of wanted) {
-    if (read.length >= MAX_FILES) {
-      leitura.limite++
-      continue
-    }
-    const t = texts.has(caminho) ? texts.get(caminho)! : readOne(root, real(caminho))
-    if (t === 'big') leitura.grandes++
-    else if (t !== null) read.push({ caminho, texto: t })
-  }
-  const { findings: achados, pacotes } = scanReadFiles(read, '', { cited, paths: tree })
-  leitura.lidos = read.slice(0, LISTED).map((a) => real(a.caminho))
-  leitura.maisLidos = Math.max(0, read.length - LISTED)
-  const shown = achados.map((a) => (a.file?.startsWith(prefix) ? { ...a, file: real(a.file) } : a))
-  return { leitura, achados: shown, pacotes, pacotesNaoConferidos: pacotes, nivel: overallLevel(achados) }
+    return t
+  })
+  const r = readTree({ tree, links: walked.links, parcial: walked.parcial }, wantedFiles(tree, cited), cited, textOf)
+  return { ...r, leitura: { ...r.leitura, lidos: r.leitura.lidos.map(real) }, achados: r.achados.map((a) => (a.file?.startsWith(prefix) ? { ...a, file: real(a.file) } : a)) }
 }
