@@ -50,6 +50,18 @@ describe('installer scripts', () => {
     expect(mkt.length).toBe(new Set(mkt).size)
     expect(mkt.some((l) => l.includes('LASTEXITCODE'))).toBe(false)
   })
+  it('an agent item copies each agent and never writes over another one (core/agents-in-catalog R2)', () => {
+    const m = ITEMS.find((x) => x.i.t === 'agentfile')!
+    const file = m.i.agents![0]!.file
+    const name = file.split('/').pop()
+    const win = winLines(m, ctxPT).join('\n')
+    const mac = macLines(m, ctxPT).join('\n')
+    expect(win).toContain(`"${m.i.dir}/${file}"`)
+    expect(win).toContain(`.claude\\agents\\${name}`)
+    expect(win).toContain('Get-FileHash')
+    expect(mac).toContain(`! cmp -s "${m.i.dir}/${file}" "$HOME/.claude/agents/${name}"`)
+    expect(mac).toContain(`cp "${m.i.dir}/${file}" "$HOME/.claude/agents/${name}"`)
+  })
   it('an MCP connector with npx on Windows gets cmd /c, like the CLI', () => {
     expect(winMcp('claude mcp add --scope user playwright -- npx @playwright/mcp@latest')).toBe('claude mcp add --scope user playwright -- cmd /c npx @playwright/mcp@latest')
     expect(winMcp('claude mcp add --scope user blender -- uvx mcp-for-blender')).toBe('claude mcp add --scope user blender -- uvx mcp-for-blender')

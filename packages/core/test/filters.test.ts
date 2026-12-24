@@ -58,8 +58,10 @@ describe('attributes of each item', () => {
     // Program without models and without Claude: cannot know whether it needs internet or an account.
     expect(one('godot').attrs.network).toEqual([UNKNOWN])
     expect(one('godot').attrs.access).toEqual([UNKNOWN])
-    // No ChatGPT without a remote server in the data.
-    expect(ITEMS.filter((e) => e.attrs.target.includes('chatgpt')).map((e) => e.id)).toEqual(['supabase-mcp'])
+    // No ChatGPT without a remote server or an explicit target in the data.
+    const remote = CATALOG.items.filter((m) => /--transport http /.test((m.i.c || []).join('\n')) || (m as { targets?: string[] }).targets?.includes('chatgpt')).map((m) => m.id)
+    expect(ITEMS.filter((e) => e.attrs.target.includes('chatgpt')).map((e) => e.id)).toEqual(remote)
+    expect(remote).toEqual(expect.arrayContaining(['supabase-mcp', 'codex-cli', 'microsoft-learn']))
   })
 
   it('pack: adds up what it has, intersects where it runs, takes the worst security level', () => {

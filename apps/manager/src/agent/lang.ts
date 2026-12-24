@@ -33,6 +33,8 @@ const PT = {
   checkoutReleased: (c: string) => `Passando para a versão analisada (${c})`,
   checkoutLatest: 'Passando para a versão mais nova do GitHub',
   deps: 'Atualizando as dependências',
+  copyAgents: 'Atualizando os agentes',
+  agentKept: (path: string) => `O agente ${path} foi editado por você e ficou no lugar.`,
   trash: 'Mover a pasta para a lixeira',
   keptInOwnTrash: (where: string) =>
     `A lixeira do sistema não recebeu esta pasta (grande demais, disco sem lixeira ou lixeira fora de alcance). Ela ficou guardada em ${where}. Para liberar o espaço, apague de lá; para recuperar, mova de volta.`,
@@ -85,6 +87,8 @@ const EN: Texts = {
   checkoutReleased: (c) => `Switching to the analyzed version (${c})`,
   checkoutLatest: 'Switching to the newest version from GitHub',
   deps: 'Updating dependencies',
+  copyAgents: 'Updating the agents',
+  agentKept: (path) => `The agent ${path} was edited by you and stayed in place.`,
   trash: 'Move the folder to the trash',
   keptInOwnTrash: (where) =>
     `The system trash did not take this folder (too big, a drive without a trash, or a trash out of reach). It was kept in ${where}. To free the space, delete it from there; to restore it, move it back.`,
@@ -120,6 +124,8 @@ const OS_EN: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
 export const STEP_TX_EN: PlanTexts = {
   blocked: 'blocked by curation',
   noOs: (os) => 'no version for ' + OS_EN[os],
+  agents: (list) =>
+    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
   noCmd: (os) => 'no install command for ' + OS_EN[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `I opened the ${name} page. `,

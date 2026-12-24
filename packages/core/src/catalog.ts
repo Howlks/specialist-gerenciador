@@ -6,7 +6,7 @@ import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, McpServerConfig, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
-export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
+export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir', 'agentfile']
 export const ENV_ORDER = ['chat', 'ccweb', 'ccpc', 'app'] as const
 const CLAUDE_ENVS = ['chat', 'ccweb', 'ccpc']
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -41,6 +41,26 @@ const httpsOrigin = (site: unknown): string | null => {
   }
 }
 
+const AGENT_PATH_RE = /^[A-Za-z0-9._/-]+\.md$/
+export const MAX_AGENT_FILES = 20
+
+/** The `agents` list of an `agentfile` item (core/agents-in-catalog.md R1). '' when it is fine. */
+export function agentFilesProblem(list: unknown): string {
+  if (!Array.isArray(list) || !list.length || list.length > MAX_AGENT_FILES) return `"i.agents" precisa ter de 1 a ${MAX_AGENT_FILES} agentes`
+  const seen = new Set<string>()
+  for (const a of list) {
+    if (!isObj(a) || Object.keys(a).some((k) => !['file', 'name', 'tools', 'model'].includes(k))) return 'cada agente é { file, name, tools?, model? }'
+    if (typeof a.file !== 'string' || !AGENT_PATH_RE.test(a.file) || a.file.split('/').some((s) => s === '' || s === '.' || s === '..')) return `caminho de agente inválido ("${String(a.file)}")`
+    if (typeof a.name !== 'string' || !a.name.trim()) return `falta o nome do agente ${a.file}`
+    if (a.tools !== undefined && !(isStrArr(a.tools) && a.tools.length)) return `"tools" inválido em ${a.file}`
+    if (a.model !== undefined && (typeof a.model !== 'string' || !a.model.trim())) return `"model" inválido em ${a.file}`
+    const base = a.file.split('/').pop()!.toLowerCase()
+    if (seen.has(base)) return `dois agentes com o mesmo nome de arquivo ("${base}")`
+    seen.add(base)
+  }
+  return ''
+}
+
 function checkInstall(i: unknown): string {
   if (!isObj(i)) return 'falta o jeito de instalar ("i")'
   if (!INSTALL_TYPES.includes(i.t as InstallType)) return `jeito de instalar desconhecido ("${String(i.t)}")`
@@ -59,6 +79,8 @@ function checkInstall(i: unknown): string {
       return isUrl(i.url, ['https:']) && safeDir(i.dir) && (i.all == null || isStrArr(i.all)) ? '' : 'repositório ou pasta inválidos'
     case 'skilldir':
       return isUrl(i.url, ['https:']) && safeDir(i.dir) ? '' : 'repositório ou pasta inválidos'
+    case 'agentfile':
+      return isUrl(i.url, ['https:']) && safeDir(i.dir) ? agentFilesProblem(i.agents) : 'repositório ou pasta inválidos'
     default:
       return ''
   }

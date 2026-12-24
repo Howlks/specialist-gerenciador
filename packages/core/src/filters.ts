@@ -92,7 +92,7 @@ const CATEGORY_USES: Record<string, readonly string[]> = {
   dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
 }
 
-const KIND_ORDER = ['plugin', 'mod', 'skill', 'mcp', 'app', 'cli', 'lib']
+const KIND_ORDER = ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'cli', 'lib']
 
 /** The attributes of an item or pack that the filters use. Lists: an item can have several values. */
 export interface Attributes {
@@ -173,7 +173,7 @@ const commandsOf = (m: CatalogItem) => (m.i?.c || []).join(' && ')
 
 /** What the install downloads is the repository itself (clone, plugin marketplace or skills installer). */
 export function downloadsRepository(m: CatalogItem): boolean {
-  if (m.i?.t === 'repo' || m.i?.t === 'skilldir') return true
+  if (m.i?.t === 'repo' || m.i?.t === 'skilldir' || m.i?.t === 'agentfile') return true
   return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@[\w.-]+)? add|git clone/.test(commandsOf(m))
 }
 

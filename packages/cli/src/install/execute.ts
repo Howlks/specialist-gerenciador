@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
+import { installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { OS, Step } from '@specialist-agent/core/types'
@@ -105,6 +106,15 @@ function runStep(s: Step, indent: string, cloned: Set<string> = new Set(), regis
 
 function runOne(s: Step, indent: string, register: Register): Done {
   if (s.type === 'mcp') return registerServer(s, indent, register)
+  if (s.type === 'agents') {
+    say(c.dim(wrap(s.label, indent.length)))
+    try {
+      return installAgents(s).length ? 'rodou' : 'pulou'
+    } catch (err) {
+      say(c.red(wrap(err instanceof Error ? err.message : String(err), indent.length)))
+      return 'falhou'
+    }
+  }
   if (s.type === 'mkdir') {
     // A folder that already existed is not a leftover of this error: it may hold the previous installation.
     const alreadyExisted = existsSync(s.path)
@@ -213,7 +223,7 @@ export function executePlan(plan: Plan, { register = controllerRegister }: { reg
       if (left.length) {
         withLeftovers = true
         say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
-        for (const s of left) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
+        for (const s of left) say(c.dim(`      ${s.type === 'mkdir' || s.type === 'agents' ? '' : '$ '}${stepText(s)}`))
       }
     } else if (it.status === 'manual') {
       summary.manual.push(it)

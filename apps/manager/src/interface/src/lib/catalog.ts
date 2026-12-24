@@ -9,7 +9,7 @@ type TextField = 'name' | 'sub' | 'what' | 'run' | 'note' | 'risk' | 'network'
 type PackField = 'name' | 'goal' | 'pitch' | 'risk'
 type LabelGroup = Exclude<keyof CatalogLabels, 'prerequisiteInfo'>
 
-const KIND_COLOR: Record<string, string> = { plugin: '#2a5ec0', mod: '#c7570f', skill: '#2b7a4b', mcp: '#7344bd', app: '#86670e', cli: '#0e8281', lib: '#6d747c' }
+const KIND_COLOR: Record<string, string> = { plugin: '#2a5ec0', mod: '#c7570f', skill: '#2b7a4b', agent: '#b0386f', mcp: '#7344bd', app: '#86670e', cli: '#0e8281', lib: '#6d747c' }
 export const kindColor = (k: string) => KIND_COLOR[k] || '#878d94'
 
 /** Advanced use (item or pack): the risk warning appears before installing. */

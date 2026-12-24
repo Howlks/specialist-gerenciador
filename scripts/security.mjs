@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, agentFilesOf, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs";
 import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
 
@@ -54,7 +54,8 @@ async function head(repo) {
 // Shallow clone, without downloading large files, and reads only the files that matter (scanReadFiles).
 // The commit is the clone's own HEAD (40 hex), the one whose files were read; `git ls-remote` only decides whether to
 // read again. `base` replaces https://github.com (the tests use a local file:// repository).
-export async function scanRepo(repo, { base = "https://github.com", maxFiles = MAX_FILES } = {}) {
+export async function scanRepo(repo, { base = "https://github.com", maxFiles = MAX_FILES, agentFiles = [] } = {}) {
+  const agents = new Set(agentFiles);
   const dir = mkdtempSync(join(tmpdir(), "sa-seg-"));
   try {
     const c = await run("git", ["clone", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "--no-checkout", `${base}/${repo}`, "r"], { cwd: dir });
@@ -88,19 +89,19 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     }
     const files = [];
     for (const a of tree) {
-      if (!isRelevant(a.caminho) && !cited.has(a.caminho)) continue;
+      if (!isRelevant(a.caminho) && !cited.has(a.caminho) && !agents.has(a.caminho)) continue;
       if (!(a.size <= MAX_BLOB)) reading.large++;
       else files.push(a);
     }
     // Past 1,500, package.json, configuration and the cited files first, then instructions, shell scripts and the rest (R24).
-    files.sort(readOrder(cited));
+    files.sort(readOrder(new Set([...cited, ...agents])));
     reading.overLimit = Math.max(0, files.length - maxFiles);
     const readItems = [];
     for (const a of files.slice(0, maxFiles)) {
       const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
       if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
     }
-    const { findings, pacotes } = scanReadFiles(readItems, repo, { cited, paths: tree.map((a) => a.caminho) });
+    const { findings, pacotes } = scanReadFiles(readItems, repo, { cited, agentFiles: agents, paths: tree.map((a) => a.caminho) });
     const hashes = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
@@ -278,11 +279,12 @@ async function main() {
       }
       const commit = await head(repo);
       // A record from before the full commit (12 hex) never matches, so it is read again.
-      if (shouldSkip(before, commit, { rules: RULES_VERSION, force })) {
+      const agentFiles = agentFilesOf(catalog.items, repo);
+      if (shouldSkip(before, commit, { rules: RULES_VERSION, force, agentFiles })) {
         unchanged++;
         continue;
       }
-      const r = await scanRepo(repo);
+      const r = await scanRepo(repo, { agentFiles });
       // Unable to download, the previous result stays: a network error must not erase an alert.
       if (r.erro && before && !before.erro) {
         console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.checkedAt || before.skippedAt})`);
@@ -291,6 +293,7 @@ async function main() {
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
       const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
       data.repos[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
+      if (agentFiles.length) data.repos[repo].agentFiles = agentFiles;
       doneItems++;
       const n = r.findings ? r.findings.filter((a) => a.level !== "info").length : 0;
       console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.files} arquivos · ${n} achado(s)`}`);

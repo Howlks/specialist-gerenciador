@@ -43,9 +43,9 @@ R16. The step always writes `apps/web/out/skills/index.json`, `{ version: 1, ski
 ## Files
 
 - `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:55` — `isOfferable` (R8); `:136` — `cursorLink`, `:140` — `vscodeLink` (R13); `:153` — `webPath` (R4); `:180` — `webPlan` (R5); `:227` — `buildMarketplace` (R9)
-- `packages/core/src/catalog.ts:77` — `pluginProblem`, `:88` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
-- `packages/core/src/catalog.ts:111` — `mcpProblem`, `:131` — `readMcpField`, `:138` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
-- `packages/core/src/catalog.ts:173` — `skillsProblems` (R14); `scripts/validate.mjs:304`
+- `packages/core/src/catalog.ts:99` — `pluginProblem`, `:110` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
+- `packages/core/src/catalog.ts:133` — `mcpProblem`, `:153` — `readMcpField`, `:160` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
+- `packages/core/src/catalog.ts:195` — `skillsProblems` (R14); `scripts/validate.mjs:304`
 - `packages/core/src/web-install.ts:116` — `readSkillIndex` (R16)
 - `scripts/zip-skills.mjs:167` — `zipSkills` (R15); `scripts/security-rules.mjs:509` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
@@ -54,7 +54,7 @@ R16. The step always writes `apps/web/out/skills/index.json`, `{ version: 1, ski
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
 - `apps/web/src/features/app/InstallWithAI.tsx:128` — `InstallWithAI`; `:32` — `Commands` (R6); `:60` — `LinkPath` (R13); `:84` — `ZipPath` (R6); `:173` — `Paths` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the box that wraps (R6)
-- `data/catalog.json` — `mcp` in `comfyui-mcp`, `playwright-mcp`, `supabase-mcp`, `godot-mcp`, `blender-mcp` and `mobile-mcp` (R12); `skills` in `emil`, `phaser`, `antislop`, `ui-ux-pro-max`, `threejs-game` (R14)
+- `data/catalog.json` — the `mcp` of the connectors (R12) and the `skills` of the skill items (R14)
 - `apps/web/src/lib/i18n/texts/install-with-ai.ts` — the texts, in Portuguese and English
 - `apps/web/src/features/drawer/ItemDrawer.tsx:251` — the box in the "Instalar" tab, the one-click links as the manager row
 - `apps/web/src/features/packs/PackPage.tsx:78` — the box on the pack page; `apps/web/src/features/packs/PackCard.tsx:62` — `PackOneClick`, the pack's one-click links

@@ -2,14 +2,15 @@
 import type { ItemClaim } from '@specialist-agent/core/claim'
 import type { ConnectorTool, ToolsSource } from '@specialist-agent/core/connector-tools'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
-import type { PackSource } from '@specialist-agent/core/types'
+import type { AgentFile, PackSource } from '@specialist-agent/core/types'
 
 
 export type Environment = 'chat' | 'ccweb' | 'ccpc' | 'app'
 export type OperatingSystem = 'win' | 'mac' | 'linux'
 
 export interface Installation {
-  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir'
+  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+  agents?: AgentFile[]
   c?: string[]
   url?: string
   dir?: string

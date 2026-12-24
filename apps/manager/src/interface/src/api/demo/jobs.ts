@@ -14,6 +14,7 @@ function stepsFor(m: CatalogItem, os: OS, lang: Lang): JobStep[] {
   if (i.t === 'pip') return [{ k: 'exec', file: 'uv', args: ['venv', '--python', '3.11'] }, { k: 'shell', cmd: 'uv pip install --torch-backend=auto ' + i.pkgs }]
   if (i.t === 'repo') return [{ k: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url || '', i.dir || ''] }, ...(i.all || []).map((c): JobStep => ({ k: 'shell', cmd: c }))]
   if (i.t === 'skilldir') return [{ k: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url || '', '~/.claude/skills/' + i.dir] }]
+  if (i.t === 'agentfile') return [{ k: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url || '', i.dir || ''] }, { k: 'fn', label: (i.agents || []).map((a) => a.name).join(', ') + ' → ~/.claude/agents' }]
   if (i.t === 'open') return [{ k: 'open', url: (os === 'win' ? i.win || i.mac : i.mac || i.win) || '' }, { k: 'note', text: msg }]
   return [{ k: 'note', text: msg }]
 }

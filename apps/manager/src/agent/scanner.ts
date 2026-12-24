@@ -1,6 +1,7 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { agentsEnabled } from '@specialist-agent/core/node/agent-files'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { MEASUREMENTS_FILE } from 'specialist-context'
@@ -142,6 +143,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const git = readGitInfo(path)
       const itemId = one(index(cat).dir.get(d.toLowerCase())) || (git?.url ? one(index(cat).repo.get(repoFromUrl(git.url) || '')) : null)
       const m = itemId ? byId[itemId] : null
+      // The clone of an agent item: its agents turn on and off (core/agents-in-catalog.md R4).
+      const agents = m?.i?.t === 'agentfile' ? agentsEnabled(ctx.home, m.id) : null
       return {
         key: 'folder:' + d,
         source: 'folder',
@@ -149,13 +152,13 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         name: m ? m.name : d,
         itemId,
         kind: m?.kind || 'app',
-        enabled: null,
+        enabled: agents,
         commit: git?.commit || null,
         path,
         remote: git?.url || null,
         venv: existsSync(join(path, '.venv')),
         // Only updates and removes a folder linked to a catalog item: with the base in the home folder, the others are not the app's.
-        can: { toggle: false, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
+        can: { toggle: agents !== null, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
       }
     })
   }

@@ -15,7 +15,7 @@ import { HooksPanel } from './HooksPanel'
 import u from '../../styles/utils.module.css'
 import s from './Installed.module.css'
 
-const TYPES = ['all', 'plugin', 'mod', 'skill', 'mcp', 'app']
+const TYPES = ['all', 'plugin', 'mod', 'skill', 'agent', 'mcp', 'app']
 const TABS: readonly InstalledTab[] = ['switchable', 'other', 'hooks']
 const PANEL = 'inst-panel'
 type StatusFilter = Filters['installed']['status']
