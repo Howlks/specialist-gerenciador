@@ -114,6 +114,29 @@ describe('Google account', () => {
     expect(container.textContent).toBe('')
   })
 
+  it('contacts Google only after the click, or for someone who already signed in on this browser (R19)', async () => {
+    const google = (window as unknown as { google?: unknown }).google
+    delete (window as unknown as { google?: unknown }).google
+    const scripts = () => [...document.querySelectorAll<HTMLScriptElement>('script[src*="accounts.google.com"]')]
+    const page = <Providers config={config}><AccountButton /><AccountPage /></Providers>
+    const first = render(page)
+    await act(async () => undefined)
+    expect(scripts()).toEqual([])
+    fireEvent.click(signInButton())
+    expect(scripts()).toHaveLength(1)
+    // The library answers, and the same click signs in.
+    ;(window as unknown as { google?: unknown }).google = google
+    await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: ana@exemplo.com/ })).toBeTruthy())
+    first.unmount()
+    for (const s of scripts()) s.remove()
+    delete (window as unknown as { google?: unknown }).google
+    render(page)
+    await act(async () => undefined)
+    expect(scripts()).toHaveLength(1)
+    for (const s of scripts()) s.remove()
+    ;(window as unknown as { google?: unknown }).google = google
+  })
+
   it('signs in, merges the setup with Drive, shows the PC and signs out', async () => {
     act(() => changeState((e) => ({ ...e, setup: ['superpowers'] })))
     render(

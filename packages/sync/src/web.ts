@@ -1,8 +1,8 @@
 // Sign in with Google on the site, through Google Identity Services (token model, no server).
 // The token lasts about 1 hour. After that, a click on "Sincronizar" asks for another: if the user already authorized,
 // the Google window opens and closes by itself.
-// Important: call `prepare()` early (when the page opens) and `signIn()` directly in the click, with no await before,
-// otherwise the browser blocks the Google window.
+// Important: call `signIn()` directly in the click, with no await before, otherwise the browser blocks the Google window.
+// `prepare()` contacts Google, which sets a cookie: call it early only for someone who already signed in on this browser.
 import { SCOPES, AccountError, BlockedError, URLS, fetchUser, revoke, hasDriveScope, type User } from './google.ts'
 
 export interface WebSession {
@@ -45,7 +45,7 @@ export interface WebLoginOptions {
 }
 
 export interface WebLogin {
-  /** Starts loading the Google library. Call when the page opens. */
+  /** Starts loading the Google library. `signIn()` does it when nobody did before. */
   prepare(): Promise<void>
   /** Stored session with a valid token, or null. */
   session(): WebSession | null
