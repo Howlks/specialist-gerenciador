@@ -117,6 +117,8 @@ export interface CatalogItem {
   skills?: string[]
   /** The ids of other items that do the same thing: with two of them on, a system tip offers to turn one off (manager/system-tips.md R18). */
   equivalents?: string[]
+  /** Came from the user's private catalog; only `mergePrivateCatalog` writes it (core/private-catalog.md). */
+  private?: boolean
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   advanced?: number | boolean
   risk?: string
@@ -153,6 +155,8 @@ export interface Pack {
   added?: string
   advanced?: number | boolean
   risk?: string
+  /** Came from the user's private catalog; only `mergePrivateCatalog` writes it (core/private-catalog.md). */
+  private?: boolean
   /** Reference setup (core/reference-setups.md R1): the public source curation built the pack from. */
   source?: PackSource
   /** Curation's summary of the source, with the English one in `en.summary`. */

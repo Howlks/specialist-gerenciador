@@ -226,6 +226,7 @@ export const screens = {
   'w.none': (l) => `Not sure they run on your PC: ${l}. See the My PC screen.`,
   'w.new': (l, n) => `New projects with fewer than ${n} stars: ${l}. Check the code first.`,
   'w.risk': (l) => `The security analysis found risk in: ${l}. Read the item's alerts before installing.`,
+  'w.private': (l) => `Private items, not checked by Specialist Agent: ${l}. Check the code before installing.`,
   'w.torch': (cuda) => `Programs with PyTorch will use the build for ${cuda ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`,
   'plan.to': 'Install in',
   'plan.toNote': (ai) => `Showing what is missing in ${ai}: installs from this window go there.`,
