@@ -415,10 +415,14 @@ export function createLocalServer(o: ServerOptions) {
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     baseHeaders(res)
-    const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
-    const route = url.pathname
     const reply = (status: number, body: unknown) => json(res, status, body)
+    // The Host goes first: nothing of a request made to another name is read, not even its path.
     if (!hosts().has(String(req.headers.host || '').toLowerCase())) return reply(421, { error: 'host' })
+    // Only a path of this address: "//name/x" would be read as another host's, and "//" alone is not a URL at all.
+    const target = req.url || '/'
+    if (!target.startsWith('/') || target.startsWith('//')) return reply(400, { error: 'path' })
+    const url = new URL(target, `http://127.0.0.1:${port}`)
+    const route = url.pathname
     if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.version, pid: process.pid })
     if (route === ROUTES.enter) {
       if (!redeemEntryCode(url.searchParams.get('c'))) {

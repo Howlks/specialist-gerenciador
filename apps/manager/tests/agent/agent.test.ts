@@ -108,6 +108,15 @@ describe('agent server', () => {
     expect((await ask(port, '/', { headers: { host: `attacker.test:${port}` } })).status).toBe(421)
   })
 
+  // Any page can make the browser send these: "//" is not a URL (it was a 500 with an error in the log each time) and
+  // "//name/health" was read as the path of another host.
+  test('a target that is not a path of this address gets 400, never 500, and the Host is checked first', async () => {
+    for (const route of ['//', '//evil.example/health', '///', '*', 'http://evil.example/health']) {
+      expect((await ask(port, route)).status, route).toBe(400)
+      expect((await ask(port, route, { headers: { host: 'evil.example' } })).status, route).toBe(421)
+    }
+  })
+
   test('enter: single-use code (never the secret code in the URL), HttpOnly SameSite=Strict cookie and goes back only to this address', async () => {
     const requestCode = async () => JSON.parse((await ask(port, '/api/entry', { method: 'POST', headers: { ...json, authorization: `Bearer ${token}` }, body: '{}' })).body).code as string
     const code = await requestCode()
