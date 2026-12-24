@@ -68,7 +68,8 @@ describe('what to turn on and stash', () => {
     expect(r.stash!.items.map((i) => i.name)).toEqual(['big', 'full', 'small'])
     expect(r.stash).toMatchObject({ tokens: 75, more: 0, command: 'specialist-agent library store claude:skill:big claude:skill:full claude:skill:small --ai claude' })
     expect(r.stash!.undo).toMatch(/^specialist-agent library return claude:skill:big /)
-    expect(r.tokensNow).toBe(50)
+    // The five that are on: 10 + 10 + 10 + 10 + 20.
+    expect(r.tokensNow).toBe(60)
   })
 
   it('an id with a space or a shell character never goes into a command: it is only counted', () => {

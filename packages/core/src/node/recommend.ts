@@ -8,6 +8,7 @@ import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from
 import { itemSteps } from '../plan.ts'
 import type { Catalog, CatalogItem, OS } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
+import { projectDependencies, projectSignal } from './project-signal.ts'
 
 /** What the advisor reads from the controller. */
 export type AdvisorController = Pick<ContextController, 'find' | 'items' | 'profiles' | 'profilePlan'>
@@ -55,6 +56,8 @@ export interface AdvisedInstall {
 
 export interface Recommendation {
   profile: { id: string; name: string } | null
+  /** Without a task: the dependencies of the open project that point to the profile, and the profiles in a tie. */
+  project?: { dependencies: string[]; tie: { id: string; name: string }[] }
   /** What loads in every conversation now, in tokens. */
   tokensNow: number
   turnOn: AdvisedChange | null
@@ -66,6 +69,8 @@ export interface RecommendOptions {
   ai: Ai
   os: OS
   catalog: Catalog | null
+  /** The open project's folder: with an empty task, its package.json picks the profile. */
+  project?: string | null
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -147,11 +152,12 @@ function change(items: readonly ContextItem[], reason: string, ai: Ai, action: '
 /** A connector whose tools the AI only lists by name: stashing it saves next to nothing. */
 const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens === 'number' && i.tokens < i.fullTokens
 
-/** What to turn on, stash and install for the task. Without a profile that fits, nothing is turned on or stashed. */
+/** What to turn on, stash and install for the task, or without one what to turn on and stash for the open project. Without a profile that fits, nothing is turned on or stashed. */
 export function recommend(ctl: AdvisorController, task: string, options: RecommendOptions): Recommendation {
   const { ai, catalog } = options
   const items = ctl.items(ai)
-  const found = ctl.find(task, { ai, limit: items.length + 1, all: true })
+  const signal = task.trim() ? null : projectSignal(projectDependencies(options.project ?? null), ctl.profiles())
+  const found = signal ? { items: [], profile: signal.profile } : ctl.find(task, { ai, limit: items.length + 1, all: true })
   const profile = found.profile ? ctl.profiles().find((p) => p.id === found.profile!.id) ?? null : null
   const installed = new Set(items.flatMap((i) => (i.catalogId ? [i.catalogId.toLowerCase()] : [])))
   let turnOn: AdvisedChange | null = null
@@ -162,10 +168,11 @@ export function recommend(ctl: AdvisorController, task: string, options: Recomme
     // What the task itself finds stays on, even outside the profile.
     const useful = new Set(found.items.map((i) => i.id))
     const partOfUseful = (i: ContextItem) => useful.has(i.id) || !!i.parts?.some((p) => useful.has(p.id))
-    stash = change(plan.store.filter((i) => !partOfUseful(i) && !namesOnly(i)), `Is on in every conversation and matches neither the task nor the "${profile.name}" profile.`, ai, 'store')
+    stash = change(plan.store.filter((i) => !partOfUseful(i) && !namesOnly(i)), `Is on in every conversation and ${signal ? 'does not match' : 'matches neither the task nor'} the "${profile.name}" profile${signal ? ' of this project' : ''}.`, ai, 'store')
   }
   return {
     profile: profile && { id: profile.id, name: profile.name },
+    ...(signal ? { project: { dependencies: signal.dependencies, tie: signal.tie.map(({ id, name }) => ({ id, name })) } } : {}),
     tokensNow: items.reduce((n, i) => n + (i.enabled ? i.tokens : 0), 0),
     turnOn,
     stash,

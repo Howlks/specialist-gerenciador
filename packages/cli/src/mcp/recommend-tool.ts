@@ -8,19 +8,20 @@ import { UNKNOWN_CLIENT } from './context-tools.ts'
 export const RECOMMEND_TOOL = {
   name: 'recommend',
   description:
-    "For a task the user describes, suggest what to turn on from their library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. Use it when a task starts, or when the user asks what they need for it. It reads only and changes nothing: tell the user the suggestion in plain words, ask first, and only after a yes give them the command to run (turnOn, stash) or go on with get_item and open_in_app (install).",
+    "For a task the user describes, suggest what to turn on from their library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. Use it when a task starts, or when the user asks what they need for it. Without a task, the dependencies in the package.json of the open project pick the profile. It reads only and changes nothing: tell the user the suggestion in plain words, ask first, and only after a yes give them the command to run (turnOn, stash) or go on with get_item and open_in_app (install).",
   short: 'For a task: what to turn on, stash or install, with reason and weight. Changes nothing; ask the user first.',
-  inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in the user\'s words, e.g. "edit a video with captions"' } }, required: ['task'] },
+  inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in the user\'s words, e.g. "edit a video with captions". Leave it out to go by the open project.' } } },
 }
 
 export function recommendTool(ctl: () => ContextController, ai: () => Ai | null, { catalog, os }: { catalog: Catalog; os: OS }) {
   return {
     recommend({ task }: Record<string, unknown>) {
       const text = String(task || '').trim()
-      if (!text) return { error: 'Missing "task".' }
       const who = ai()
       if (!who) return { error: UNKNOWN_CLIENT }
-      const r = recommend(ctl(), text, { ai: who, os, catalog })
+      const r = recommend(ctl(), text, { ai: who, os, catalog, project: ctl().environment.project })
+      if (!text && r.project?.tie.length) return { ...r, notice: 'The project fits more than one profile (see "tie"). Ask the user what they will do now and call recommend again with that task.' }
+      if (!text && !r.profile) return { ...r, notice: 'The open project gives no signal. Ask the user what they want to do and call recommend again with that task.' }
       const nothing = !r.turnOn && !r.stash && !r.install.length
       return {
         ...r,

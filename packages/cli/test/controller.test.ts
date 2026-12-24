@@ -301,10 +301,26 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
     for (const i of codex.install ?? []) expect(['plugin', 'mod'], i.id).not.toContain(i.kind)
   })
 
-  it('no signal suggests nothing; no task and an unknown client are errors', async () => {
+  it('without a task, the package.json of the open project picks the profile; a tie or no signal asks the user (advisor R9)', async () => {
+    const { fakeHome, tools } = setup()
+    const pkg = join(fakeHome.project, 'package.json')
+    write(pkg, { dependencies: { remotion: '4', zod: '3' }, devDependencies: { '@remotion/cli': '4' } })
+    const before = snapshot(fakeHome.root)
+    const video: any = await tools.recommend!({})
+    expect(video).toMatchObject({ profile: { id: 'video' }, project: { dependencies: ['remotion', '@remotion/cli'], tie: [] }, install: [] })
+    expect(video.turnOn.items.map((i: any) => i.id)).toContain('claude:skill:remotion-video')
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    write(pkg, { dependencies: { remotion: '4', '@remotion/cli': '4', react: '19', 'react-dom': '19' } })
+    const tie: any = await tools.recommend!({ task: ' ' })
+    expect(tie).toMatchObject({ profile: null, turnOn: null, stash: null, notice: expect.stringMatching(/more than one profile/) })
+    expect(tie.project.tie.map((p: any) => p.id).sort()).toEqual(['video', 'web'])
+    write(pkg, '{ broken')
+    expect(await tools.recommend!({})).toMatchObject({ profile: null, turnOn: null, stash: null, install: [], notice: expect.stringMatching(/no signal/) })
+  })
+
+  it('no signal suggests nothing; an unknown client is an error', async () => {
     const { tools } = setup()
     expect(await tools.recommend!({ task: 'xyzzy' })).toMatchObject({ profile: null, turnOn: null, stash: null, install: [], notice: expect.stringMatching(/Nothing to change/) })
-    expect(await tools.recommend!({ task: ' ' })).toMatchObject({ error: expect.stringMatching(/task/) })
     expect(await setup(null).tools.recommend!({ task: 'video' })).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
   })
 })

@@ -31,7 +31,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:358` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:374` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:60` — a store written by 3.2.0 is not read (R5)
 - `packages/core/test/hooks-and-permissions.test.ts` — a project item id with the `project` segment (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
