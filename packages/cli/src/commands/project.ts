@@ -2,8 +2,13 @@
 // extra and at another commit, installs the missing items after a yes (or opens their plan in the manager), and offers
 // to stash the extra items and to apply the manifest's profile. --check reads only the file, for CI; --write builds the
 // file from what Claude Code has. The manifest's format, checks and comparison are specialist-context's.
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { loadPolicy, type LoadedPolicy } from '@specialist-agent/core/node/policy'
+import { auditPolicy } from '@specialist-agent/core/policy'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { resolveDeps } from '@specialist-agent/core/resolve'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
@@ -26,13 +31,15 @@ import {
 import { UsageError, flagName, type Flags } from '../args.ts'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths } from '../agent/paths.ts'
-import { catalogNote, getCatalog } from '../context.ts'
+import { USER_DIR, catalogNote, getCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { printPlan } from '../install/print.ts'
+import { cliPolicy, printRefused, stopBeforeManager } from '../policy.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { confirmAndRun, installPlan, planAdvanced } from './install.ts'
 import { showChange } from './library.ts'
 import { say as tx } from '../lang.ts'
+import { auditForDisplay, printAudit } from './policy.ts'
 
 /** The manifest is compared with Claude Code: almost every catalog command installs into it. */
 const AI = 'claude' as const
@@ -48,6 +55,8 @@ export interface ProjectOptions {
   /** The controller for the catalog (the home folder's by default). */
   controller?: (catalog: Catalog) => ContextController
   os?: OS
+  /** The policies of `--check`, valid or not (tests; the project's and the machine's by default). */
+  policy?: LoadedPolicy
 }
 
 /** The file's text, or null when there is none. A file that cannot be read stops with its path. */
@@ -66,15 +75,31 @@ function header(file: string, extra = ''): void {
 
 const printProblems = (problems: readonly ProjectProblem[]) => problems.forEach((p) => fail(wrap('✗ ' + p.message, 4)))
 
-/** --check: only the file and the catalog, without reading the machine. Exit 1 with any problem. */
-function check(file: string, catalog: Catalog): number {
-  const r = checkProjectManifest(readManifest(file), asContextCatalog(catalog))
+/** --check: only the file, the catalog and the policies, without reading the machine. Exit 1 with any problem. */
+function check(file: string, catalog: Catalog, policy: LoadedPolicy, json: boolean): number {
+  const source = readManifest(file)
+  const r = checkProjectManifest(source, asContextCatalog(catalog))
+  // The check keeps the manifest back on a commit problem: the policy still judges the items it lists.
+  const manifest = r.manifest ?? parseProjectManifest(source, asContextCatalog(catalog)).manifest
+  const { byId } = indexCatalog(catalog)
+  const listed = resolveDeps(manifest?.items.map((e) => e.id) ?? [], byId)
+  const audit = policy.files.length ? auditPolicy(policy.files, policy.sources, byId, { kind: 'manifest', present: listed.ids, why: listed.why }) : null
+  const failed = r.problems.length > 0 || audit?.ok === false
+  if (json) {
+    process.stdout.write(JSON.stringify({ version: 1, ok: !failed, items: manifest?.items.length ?? 0, problems: r.problems, warnings: r.warnings, policy: audit && auditForDisplay(audit) }, null, 2) + '\n')
+    return failed ? 1 : 0
+  }
   header(file)
   printProblems(r.problems)
   for (const w of r.warnings) say(c.yellow(wrap('! ' + w.message, 4)))
+  if (audit) printAudit(audit, byId)
   say()
   if (r.problems.length) {
     fail(tx(`  ${r.problems.length === 1 ? '1 problema' : `${r.problems.length} problemas`} no ${PROJECT_MANIFEST_FILE}.`, `  ${r.problems.length === 1 ? '1 problem' : `${r.problems.length} problems`} in ${PROJECT_MANIFEST_FILE}.`))
+    return 1
+  }
+  if (failed) {
+    fail('  ' + tx(`O ${PROJECT_MANIFEST_FILE} não segue a política.`, `The ${PROJECT_MANIFEST_FILE} does not follow the policy.`))
     return 1
   }
   const n = r.manifest?.items.length ?? 0
@@ -87,9 +112,15 @@ const plainText = (s: string) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s).r
 const sameText = (previous: string, text: string) => plainText(previous) === text
 
 /** --write: the file from the Claude Code items linked to the catalog, keeping `profile` and `budget`. */
-async function write(file: string, ctl: ContextController, flags: Flags): Promise<number> {
+async function write(file: string, ctl: ContextController, catalog: Catalog, flags: Flags): Promise<number> {
   const previous = readManifest(file)
-  const { entries, leftOut } = ctl.projectEntries()
+  const found = ctl.projectEntries()
+  // specialist.json is shared with the repository: a private id only stays when the person had already written it there.
+  const { byId } = indexCatalog(catalog)
+  const written = new Set(previous === null ? [] : (parseProjectManifest(previous, asContextCatalog(catalog)).manifest?.items ?? []).map((e) => e.id))
+  const own = found.entries.filter((e) => isPrivate(byId[e.id]) && !written.has(e.id)).map((e) => e.id)
+  const entries = found.entries.filter((e) => !own.includes(e.id))
+  const { leftOut } = found
   let text: string
   try {
     text = projectManifestText(entries, previous)
@@ -102,6 +133,10 @@ async function write(file: string, ctl: ContextController, flags: Flags): Promis
   header(file, previous === null ? c.dim(tx('  (novo)', '  (new)')) : '')
   say()
   for (const line of text.trimEnd().split(/\r?\n/)) say('    ' + line)
+  if (own.length) {
+    say()
+    say(c.yellow(wrap(tx(`Ficaram de fora porque são do catálogo privado: ${own.join(', ')}. Para incluir, escreva o id no arquivo.`, `Left out because they are from the private catalog: ${own.join(', ')}. To include one, write its id in the file.`), 2)))
+  }
   if (leftOut.length) {
     say()
     say(c.yellow(wrap(tx(`Ficaram de fora porque não consegui ler o commit instalado (${leftOut.length}): ${leftOut.join(', ')}`, `Left out because the installed commit could not be read (${leftOut.length}): ${leftOut.join(', ')}`), 2)))
@@ -195,7 +230,7 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
   return r.errors.length ? 1 : 0
 }
 
-async function compare(file: string, ctl: () => ContextController, catalog: Catalog, flags: Flags, os: OS, note: string): Promise<number> {
+async function compare(file: string, folder: string, ctl: () => ContextController, catalog: Catalog, flags: Flags, os: OS, note: string): Promise<number> {
   const text = readManifest(file)
   const r = checkProjectManifest(text, asContextCatalog(catalog))
   // A commit other than the analyzed one is not a problem here: the plan shows it and installs the analyzed one (R21).
@@ -217,14 +252,22 @@ async function compare(file: string, ctl: () => ContextController, catalog: Cata
   let code = 0
   if (diff.missing.length) {
     const ids = diff.missing.map((e) => e.id)
+    const index = indexCatalog(catalog)
+    const policy = cliPolicy(folder)
+    const wanted = resolveDeps(ids, index.byId).ids
+    const own = wanted.some((id) => isPrivate(index.byId[id]))
     // With the manager running, the window shows the plan and the person confirms there (R19).
-    if (!flags.yes && !flags.dryRun && (await askAgent(agentPaths(os), ids))) {
+    if (!own && stopBeforeManager(ids, index, policy)) return 1
+    if (!own && !flags.yes && !flags.dryRun && (await askAgent(agentPaths(os), ids))) {
       say()
       say(c.green(tx('  ✓ Abri o plano do que falta no gerenciador: confirme na janela.', '  ✓ Opened the plan of what is missing in the manager: confirm it in the window.')) + c.dim(tx(' O terminal não instalou nada.', ' The terminal installed nothing.')))
       return 0
     }
-    const index = indexCatalog(catalog)
-    const plan = installPlan(ids, catalog, index, flags, { ai: AI, os })
+    const plan = installPlan(ids, catalog, index, flags, { ai: AI, os, policy })
+    if (plan.refused.length) {
+      printRefused(plan.refused, index.byId)
+      return 1
+    }
     printPlan(plan, { catalogNote: note ? tx('Catálogo com ', 'Catalog with ') + note : undefined })
     showCommitNotes(diff.missing, catalog)
     const advanced = planAdvanced(plan, catalog, index)
@@ -251,19 +294,21 @@ export async function project(flags: Flags, o: ProjectOptions = {}): Promise<num
     if (other) throw new UsageError(tx(`A opção ${flagName(other)} não serve com --check: ele só confere o arquivo.`, `The ${flagName(other)} option does not work with --check: it only checks the file.`))
   }
   if (flags.write && flags.advanced) throw new UsageError(tx('A opção --advanced não serve com --write.', 'The --advanced option does not work with --write.'))
-  const file = join(o.folder ?? process.cwd(), PROJECT_MANIFEST_FILE)
+  if (flags.json && !flags.check) throw new UsageError(tx('A opção --json só serve com --check.', '--json only works with --check.'))
+  const folder = o.folder ?? process.cwd()
+  const file = join(folder, PROJECT_MANIFEST_FILE)
   let catalog: Catalog
   let note = ''
   if (o.catalog) catalog = o.catalog
   else {
-    const res = await getCatalog(flags)
+    const res = await getCatalog(flags, flags.json ? (line) => console.error(line) : say)
     catalog = res.catalog
     note = catalogNote(res)
   }
   const ctl = () => (o.controller ?? openController)(catalog)
-  if (flags.check) return check(file, catalog)
-  if (flags.write) return write(file, ctl(), flags)
-  return compare(file, ctl, catalog, flags, o.os ?? currentOS(process.platform), note)
+  if (flags.check) return check(file, catalog, o.policy ?? loadPolicy({ home: homedir(), root: USER_DIR, project: folder }), !!flags.json)
+  if (flags.write) return write(file, ctl(), catalog, flags)
+  return compare(file, folder, ctl, catalog, flags, o.os ?? currentOS(process.platform), note)
 }
 
 export const cmdProject = (flags: Flags) => project(flags)

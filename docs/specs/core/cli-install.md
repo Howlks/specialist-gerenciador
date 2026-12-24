@@ -14,7 +14,7 @@ R3. `--update` downloads the catalog first (see `catalog-validate-download.md`).
 R4. `--os win|mac|linux` only works with `--dry-run`. Without it, it is a usage error.
 R5. When simulating another system, the prerequisites show as missing and the hardware is not detected.
 R6. The hardware is detected only when some item depends on a GPU or uses `{TORCH}`.
-R7. The plan is always printed before any question.
+R7. The plan is always printed before any question. With an item the policy refuses, there is no plan: the refused items come out and it exits with 1, also with `--dry-run` (`team-policy.md` R9).
 R8. Advanced use: the warning comes before the question. `--yes` alone is rejected with exit 1; it needs `--yes --advanced`.
 R9. `--dry-run`: prints the plan and exits with 0, without installing.
 R10. Without `--yes`, it asks `[s/N]` (`[y/N]` in English). Any answer other than yes cancels with exit 0.

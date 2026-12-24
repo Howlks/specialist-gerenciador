@@ -4,7 +4,7 @@
 
 ## What it does
 
-The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`manager/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`), `geo` (`cli-geo-ask.md`) and `skill` (`create-skill.md`) are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`manager/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`), `geo` (`cli-geo-ask.md`), `skill` (`create-skill.md`), `private` (`private-catalog.md`) and `policy` (`team-policy.md`) are in the specs of those commands, in this folder.
 
 ## Rules
 
@@ -26,11 +26,13 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
 | `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
-| `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write` | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
+| `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write`, `--json` (only `--check`) | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
 | `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
 | `analyze <folder\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
+| `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
+| `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
@@ -39,7 +41,7 @@ R4. `--ai` accepts the ids of the library's `AIS` (today `claude`, or `claude-co
 R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
 R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
 R7. Without `--all`, `catalog` hides a project with fewer than `starThreshold` stars (except the `mod` ones).
-R8. `pc`, `context`, `project` and `report` do not accept a positional argument.
+R8. `pc`, `context`, `project`, `policy` and `report` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
 R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after the question or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.

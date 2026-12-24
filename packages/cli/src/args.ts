@@ -8,7 +8,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'analyze' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'analyze' | 'help' | 'version'
 
 /** Every name the parser accepts: each command and the aliases the help shows. */
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -31,6 +31,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   geo: 'geo',
   skill: 'skill',
   analyze: 'analyze',
+  policy: 'policy',
+  private: 'private',
   help: 'help',
   version: 'version',
 }
@@ -46,7 +48,7 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'lang' | 'offline'
+  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'lang' | 'offline'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -84,6 +86,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   noFail: ['no-fail'],
   from: ['from'],
   explain: ['explain'],
+  connector: ['connector'],
   lang: ['lang'],
   offline: ['offline'],
 }
@@ -110,12 +113,14 @@ const ALLOWED: Record<Command, Flag[]> = {
   context: ['ai', 'measure', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
   profile: ['ai', 'dryRun', 'restore', 'update', 'format', 'explain'],
-  project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write'],
+  project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write', 'json'],
   report: ['ai', 'file', 'overwrite', 'json', 'noFail', 'update'],
   // geo reads its own arguments (commands/geo.ts): run.ts sends it there before this parser, so nothing typed is shown back.
   geo: [],
   skill: ['yes', 'dryRun', 'ai', 'project', 'from'],
   analyze: ['yes', 'offline'],
+  policy: ['json', 'update'],
+  private: ['yes', 'connector'],
   help: [],
   version: [],
 }

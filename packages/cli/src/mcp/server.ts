@@ -60,7 +60,9 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
 }
 
 export async function runMcp(version: string, { compacto: compact = false }: { compacto?: boolean } = {}): Promise<number> {
-  const { catalog } = loadCliCatalog()
+  // What the connector shows goes to the AI's provider: the private items only with the person's yes (`private add --connector`).
+  const loaded = loadCliCatalog()
+  const catalog = loaded.privateCatalog?.config.connector ? loaded.catalog : loaded.publicCatalog
   let ai: Ai | null = null
   const tools = createTools({ catalog, ai: () => ai })
   const options: McpOptions = { compact, client: (name) => (ai = aiOfClient(name)) }

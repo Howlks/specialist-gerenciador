@@ -72,5 +72,5 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 - Outside this spec: reading the package published on npm and PyPI that a connector runs (the connector analysis only checks the command and the package in the registry and in OSV). It is the "Varredura do que se instala" spec of `operations/full-catalog-scan.md`.
 - Outside this spec: an `analisar` MCP tool. The AI reads third-party text and must not trigger a disk read on its own.
 - Outside this spec: showing the "analisado" seal in the Installed list, keeping the result between sessions and `analyze --installed` in the terminal. No owner spec yet.
-- Outside this spec: linking the result to a private catalog item (`planned/private-catalog.md`, "Outside this spec"); the `~/.specialist-agent/privado` folder can already be analyzed as a folder.
+- Outside this spec: linking the result to a private catalog item (`core/private-catalog.md`, "Outside this spec").
 - Outside this spec: a monorepo folder by address (`/tree/<ref>/<pasta>`), another host and `.zip`, as in `submit-by-url.md`.

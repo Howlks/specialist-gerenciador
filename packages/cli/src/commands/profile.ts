@@ -4,7 +4,7 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
 import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
-import { getCatalog } from '../context.ts'
+import { getCatalog, loadCliCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
@@ -107,7 +107,9 @@ export async function cmdProfile(rest: string[], flags: Flags): Promise<number> 
   if (action !== 'export' && action !== 'import') return profile(openController(), rest, flags)
   let catalog: Catalog | null
   try {
-    catalog = action === 'import' && flags.update ? (await getCatalog(flags)).catalog : cliCatalogOrNull()
+    // An exported code is made to be shared: it only knows the public items (core/private-catalog.md).
+    if (action === 'export') catalog = loadCliCatalog().publicCatalog
+    else catalog = flags.update ? (await getCatalog(flags)).catalog : cliCatalogOrNull()
   } catch {
     catalog = null
   }

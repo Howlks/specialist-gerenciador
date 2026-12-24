@@ -1,0 +1,54 @@
+# Team policy: allowed, forbidden and required items, with an audit
+
+> Status: partial · Area: core
+
+## What it does
+
+A policy file, in the project's repository or on the machine, says which catalog items and owners are allowed, forbidden or required. The terminal and the MCP connector refuse what it forbids and say why. `project --check` applies it in CI, and `policy` compares it with the computer; both give an audit in JSON. It is a team rule, not a barrier: whoever edits the file changes the policy. The manager side (R14) is not built. User guide: `docs/TEAMS.md`.
+
+## Rules
+
+**The file**
+R1. Two files apply together. The project's is `specialist-policy.json`, in the working folder or the nearest folder above, up to the one with `.git`; the home folder and above are never looked at. The machine's is `~/.specialist-agent/policy.json`. They are read on every use. No file means no policy.
+R2. Format: `{ "version": 1, "allowed": { "items": [], "owners": [] }, "forbidden": { "items": [], "owners": [] }, "required": [] }`. Only `version` is required. Without `allowed`, nothing is restricted; with it empty, nothing is allowed. `items` and `required` are catalog ids; `owners` are GitHub owners, in any case.
+R3. A file is invalid, with every problem listed at once, when it is not a JSON object, `version` is not 1, a key is unknown at any level (there is no field to skip a warning), a list is not of texts or passes 2,000, a value is invalid or repeated, or an id is both required and forbidden.
+R4. A file that exists and is invalid, unreadable or over 256 KB is never ignored: `requirePolicy` throws `PolicyError` and nothing installs. `policy` and `project --check` show its problems and exit with 1.
+R5. The policy only tightens: an allowed or required item keeps every warning, the confirmation and the curation's block.
+
+**Evaluation**
+R6. Each file decides on its own, the project's first, and one refusal is enough: `forbidden-item`, `forbidden-owner` or `not-allowed`. Forbidden beats allowed.
+R7. An item answers for every owner it comes from: the one of `repo`, of its clone address and of the plugin marketplaces its commands add (`itemOwners`). One forbidden owner refuses it; the allowed list needs all of them, or the item's id. A private catalog item is allowed only by its id, since its owner is the private file's own word.
+R8. `buildPlan` takes `policy`. With any refused item, dependencies and packs included, the plan has `refused` (`id`, `reason`, `owner`, `scope`, `file`, `via`) and empty `items`: the whole request installs nothing, whoever runs the plan.
+
+**Where it applies**
+R9. `install`, `project` and `profile import` print the refused items, the reason and the file, install nothing and exit with 1, also with `--yes` and `--dry-run`. `open`, `link` and the window step of `project` stop before asking the manager.
+R10. Connector: `install_plan` answers `refused` and empty `items`; `open_in_app` answers `sent: false` and `refused`, and sends nothing. With an invalid policy both answer `error` and `problems`.
+
+**Check and audit**
+R11. `project --check` applies the policies to `specialist.json`, without reading the computer: it exits with 1 when a listed item or one of its dependencies is refused, a required one is not listed or a file is invalid. `--json` prints `{ version, ok, items, problems, warnings, policy }`.
+R12. `policy` compares with the computer and lists **Falta** (required and not in Claude Code), **Desligado** (required, off or in the library), **Proibido instalado** (a catalog item refused in any AI present) and what is required and refused at once. It exits with 1 when any list has an item, and suggests the `install` command. Items with no link to the catalog are only counted. It never installs, enables, disables or removes. `--json` prints the audit.
+R13. The audit has each file with its sha256, `ok`, the lists and the warnings (an id the catalog does not have; a required program, whose use cannot be checked). It has no date and shows the home folder as `~`, so equal inputs give equal files.
+
+**Manager (not built)**
+R14. The agent calls `requirePolicy` without a project (it does not know the folder) and passes it to `buildPlan`; `update`, `rollback` and enabling a refused item answer 403. The window lists the refused items and disables "Instalar". Until then the manager installs with no policy: only the requests that start in the terminal or the connector are checked.
+
+## Files
+
+- `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:156` — `refusedItems`; `:243` — `auditPolicy` (R2, R3, R6 to R8, R13)
+- `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:61` — `loadPolicy`; `:72` — `PolicyError`; `:86` — `requirePolicy` (R1, R4)
+- `packages/core/src/plan.ts:300` — `buildPlan` (R8)
+- `packages/cli/src/policy.ts:13` — `cliPolicy`; `:23` — `printRefused`; `:43` — `stopBeforeManager` (R9)
+- `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
+- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:265` — `createTools` (R10)
+
+## Tests
+
+- `packages/core/test/policy.test.ts` — R1 to R8 and the audit lists
+- `packages/cli/test/policy.test.ts` — R4 and R9 to R13, with a fake home and a fake `executePlan`; the computer stays the same
+
+## Known failures
+
+- Decided on 2026-12-24, the conservative option in each: the owner check covers where the item really comes from (R7); a private item needs its id (R7); an id outside the catalog is a warning, so a new item does not stop every install, but a required one counts as missing.
+- The context controller does not read a policy: `profile` and `library return` can enable a forbidden item that is already installed, and can stash a required one. `policy` shows both; `profile pin <ids>` keeps the required one on.
+- A command can install from an owner that `itemOwners` does not see (an npm package, for example): forbid the item by its id.
+- Outside this spec: the log of who installed what and when, planned after `manager/log.md`: a separate file, written only on the computer, off by default, exported by hand.

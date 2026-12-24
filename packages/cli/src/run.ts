@@ -1,6 +1,7 @@
 // Dispatches the typed command to the right module and handles usage errors.
 import { CatalogError, indexCatalog } from '@specialist-agent/core/catalog'
 import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { PolicyError } from '@specialist-agent/core/node/policy'
 import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, lookUp, parseArgs, type Command, type Flags } from './args.ts'
 import { cmdOpen } from './commands/open.ts'
@@ -13,6 +14,8 @@ import { cmdInstall } from './commands/install.ts'
 import { cmdLink } from './commands/link.ts'
 import { cmdRollback } from './commands/rollback.ts'
 import { cmdPC } from './commands/pc.ts'
+import { cmdPolicy } from './commands/policy.ts'
+import { cmdPrivate } from './commands/private.ts'
 import { cmdProfile } from './commands/profile.ts'
 import { cmdProject } from './commands/project.ts'
 import { cmdRemove } from './commands/remove.ts'
@@ -25,6 +28,7 @@ import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
 import { langOf, say as tx, takeLang } from './lang.ts'
 import { runMcp } from './mcp/server.ts'
+import { printPolicyError } from './policy.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, say } from './ui.ts'
 
 function catalogOrNull(): Catalog | null {
@@ -83,6 +87,10 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
     case 'pc':
       if (rest.length) throw new UsageError(tx(`O comando pc não recebe "${rest[0]}". Use as opções --gpu, --vram e --ram.`, `The pc command does not take "${rest[0]}". Use the --gpu, --vram and --ram options.`))
       return cmdPC(flags)
+    case 'policy':
+      return cmdPolicy(rest, flags)
+    case 'private':
+      return cmdPrivate(rest, flags)
     case 'pro':
       return runPro(rest[0], rest.slice(1), flags)
     case 'mcp':
@@ -154,6 +162,10 @@ export async function run(typed: readonly string[]): Promise<number> {
     if (err instanceof CatalogError) {
       fail(tx(`  Problema no catálogo: ${err.message}.`, `  Problem in the catalog: ${err.message}.`))
       err.details.slice(0, 5).forEach((d) => say(c.dim('    - ' + d)))
+      return 1
+    }
+    if (err instanceof PolicyError) {
+      printPolicyError(err)
       return 1
     }
     if (err instanceof Error && 'userInput' in err) {
