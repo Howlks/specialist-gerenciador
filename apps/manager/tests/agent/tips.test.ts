@@ -135,7 +135,7 @@ describe('community tips in the agent fetch round (R17, R19)', () => {
     }
     for (const r of roots) walk(join(__dirname, '..', '..', r))
     const names = users.map((p) => p.slice(p.lastIndexOf('/') + 1)).sort()
-    // The core module, the agent's loader, the controller that keeps it for the window, and env.ts with the cache path.
-    expect(names).toEqual(['community-tips.ts', 'controller.ts', 'env.ts', 'tips.ts'])
+    // The core module, the social links that share its line checks, the agent's loader, the controller that keeps it for the window, and env.ts with the cache path.
+    expect(names).toEqual(['community-tips.ts', 'controller.ts', 'env.ts', 'social-links.ts', 'tips.ts'])
   })
 })
