@@ -310,8 +310,8 @@ describe('community', () => {
     const u = new URL(submitPackUrl('fulano/repo', 'SA-abc', ['Ollama', 'Open WebUI']))
     expect(u.pathname).toBe('/fulano/repo/issues/new')
     expect(u.searchParams.get('template')).toBe('pack.yml')
-    expect(u.searchParams.get('codigo')).toBe('SA-abc')
-    expect(u.searchParams.get('itens')).toBe('Ollama, Open WebUI')
+    expect(u.searchParams.get('code')).toBe('SA-abc')
+    expect(u.searchParams.get('items')).toBe('Ollama, Open WebUI')
   })
   it('in the browser, only packs with catalog items and GitHub links', () => {
     const list = readCommunity({

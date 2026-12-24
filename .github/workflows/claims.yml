@@ -3,7 +3,7 @@ name: Author claim · Pedido de autoria
 # Checks an author claim (issue with the "claim" label): the issue author owns the repository, or the repository's default
 # branch has .github/specialist-agent-claim with the issue address. Comments the result. When curation adds "approved" ("aprovado" before the rename),
 # it checks again and writes claim { login, since } on the item in data/catalog.json. See docs/specs/operations/author-claim.md.
-# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   issues:
@@ -27,7 +27,7 @@ jobs:
   check:
     name: Check the claim · Conferir o pedido de autoria
     # A label other than claim or the approval label (approved, or aprovado before the rename) does not run it again.
-    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado'))
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMATION == 'on' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,9 +48,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
-          APROVADO: ${{ github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && (github.event.label.name == 'approved' || github.event.label.name == 'aprovado')) }}
+          APPROVED: ${{ github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && (github.event.label.name == 'approved' || github.event.label.name == 'aprovado')) }}
         run: |
-          if [ "$APROVADO" = "true" ]; then
+          if [ "$APPROVED" = "true" ]; then
             node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md" --record
           else
             node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md"
@@ -71,12 +71,12 @@ jobs:
           git add data/catalog.json
           git commit -m "chore(catalog): record the author claim #$ISSUE"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
-          for tentativa in 1 2; do
+          for attempt in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "The push failed (attempt $tentativa)."
+            echo "The push failed (attempt $attempt)."
           done
           exit 1
       # One robot comment per issue, found by its hidden mark and updated on every run.

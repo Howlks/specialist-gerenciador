@@ -68,7 +68,7 @@ test("data/added.json has a valid day for every item and pack of data/catalog.js
 });
 
 test("both robots record the days before the catalog build and save the file (R8)", () => {
-  for (const name of ["atualizar-catalogo.yml", "seguranca.yml"]) {
+  for (const name of ["update-catalog.yml", "catalog-security.yml"]) {
     const yml = readFileSync(join(".github", "workflows", name), "utf8");
     const at = yml.indexOf("run: node scripts/added.mjs");
     assert.ok(at > 0, name);

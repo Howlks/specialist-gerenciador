@@ -66,7 +66,7 @@ describe('Claude Code marketplace', () => {
     const mcp = read('plugins/specialist-agent/.mcp.json')
     expect(mcp).toEqual({ mcpServers: { 'specialist-agent': { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs'] } } })
     const l = await launcher()
-    // Pinned to the CLI version: scripts/version.mjs --aplicar writes both.
+    // Pinned to the CLI version: scripts/version.mjs --apply writes both.
     expect(l.CLI_VERSION).toBe(CLI.version)
     const args = l.connectorArgs()
     expect(args.slice(0, 3)).toEqual(['-y', PINNED, 'mcp'])

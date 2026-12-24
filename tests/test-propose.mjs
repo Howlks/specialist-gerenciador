@@ -272,14 +272,14 @@ test("Action: issue event without the field gives no comment; Run workflow needs
 });
 
 test("Action file: triggers, permissions, label and gate, limit, concurrency, the body only in env (R15, R16)", () => {
-  const wf = text(".github/workflows/propor-projeto.yml");
+  const wf = text(".github/workflows/propose-project.yml");
   assert.match(wf, /issues:\n\s+types: \[opened, edited, labeled\]/);
   assert.match(wf, /workflow_dispatch:\n\s+inputs:\n\s+issue:/);
   assert.match(wf, /\npermissions:\n  contents: read\n  issues: write\n\n/);
   assert.match(wf, /timeout-minutes: 10/);
-  assert.match(wf, /group: propor-projeto-\$\{\{ github\.event\.issue\.number \|\| inputs\.issue \}\}\n\s+cancel-in-progress: true/);
+  assert.match(wf, /group: propose-project-\$\{\{ github\.event\.issue\.number \|\| inputs\.issue \}\}\n\s+cancel-in-progress: true/);
   const cond = /\n\s+if: (.+)\n/.exec(wf)[1];
-  assert.match(cond, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && /);
+  assert.match(cond, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMATION == 'on' && /);
   assert.match(cond, /contains\(github\.event\.issue\.labels\.\*\.name, 'curation'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'curadoria'\)/);
   assert.match(cond, /\(github\.event\.action != 'labeled' \|\| github\.event\.label\.name == 'curation' \|\| github\.event\.label\.name == 'curadoria'\)\)$/, "another label added does not read again");
   assert.doesNotMatch(wf, /github\.event\.issue\.title/, "the title is not read");

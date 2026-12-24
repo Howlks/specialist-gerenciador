@@ -2,7 +2,7 @@ name: Discover projects · Descobrir projetos
 
 # Every Thursday, looks for popular projects that are not in the catalog yet
 # and opens an issue for the curation to decide. Nothing gets in on its own.
-# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   schedule:
@@ -14,9 +14,9 @@ permissions:
   issues: write
 
 jobs:
-  descobrir:
+  discover:
     name: Discover projects · Descobrir projetos
-    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,7 +26,7 @@ jobs:
           node-version: 24
       # Fails (exit 1) when every search fails, so an API limit or a token problem does not look like "no candidate".
       - name: Search for candidates · Procurar candidatos
-        run: node scripts/discover.mjs > candidatos.md
+        run: node scripts/discover.mjs > candidates.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The new list repeats the candidates with no decision, so the open lists of earlier weeks are closed. They are found
@@ -36,8 +36,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -s candidatos.md ]; then
+          if [ ! -s candidates.md ]; then
             echo "No new candidate."
             exit 0
           fi
-          node scripts/github.mjs weekly-list candidates candidatos.md
+          node scripts/github.mjs weekly-list candidates candidates.md

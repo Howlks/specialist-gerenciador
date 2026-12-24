@@ -104,7 +104,7 @@ describe('the /create-skill page', () => {
     expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
     expect(url.searchParams.get('template')).toBe('suggest-project.yml')
     expect(url.searchParams.get('title')).toBe('Project · Projeto: pdf-tools')
-    expect(url.searchParams.get('motivo')).toBe(DESCRIPTION)
+    expect(url.searchParams.get('reason')).toBe(DESCRIPTION)
     expect(document.body.textContent).toContain('specialist-agent skill publish pdf-tools')
     expect(document.body.textContent).toContain('Nada é enviado daqui.')
     // Where each AI reads skills, and the folder named after the skill.

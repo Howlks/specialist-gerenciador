@@ -63,8 +63,8 @@ flowchart TB
 
     subgraph scripts["scripts/"]
         dados["data.mjs<br/>(validate, public-catalog,<br/>feed-app, courses)"]
-        robos["atualizar, seguranca,<br/>descobrir, comunidade,<br/>video-suggestions"]
-        lancar["versao, ligar-agente,<br/>publicar-site, manutencao,<br/>conferir-agente"]
+        robos["update, security,<br/>discover, community,<br/>video-suggestions"]
+        lancar["version, link-agent-release,<br/>publish-site, maintenance,<br/>check-agent"]
     end
 
     subgraph packages["packages/"]
@@ -250,7 +250,7 @@ sequenceDiagram
 
 ## Publish a version
 
-From the push until the installed agent switches version. The `SA_AUTOMACAO` and `SA_NPM` gates are repository variables; "Run workflow" ignores the first one.
+From the push until the installed agent switches version. The `SA_AUTOMATION` and `SA_NPM` gates are repository variables; "Run workflow" ignores the first one.
 
 ```mermaid
 sequenceDiagram
@@ -265,27 +265,27 @@ sequenceDiagram
     participant AG as Installed agent
 
     D->>AV: push to main or v3 that changes apps, packages or package-lock<br/>(or Run workflow)
-    AV->>AV: versao job: scripts/version.mjs reads the commits since the last tag
+    AV->>AV: version job: scripts/version.mjs reads the commits since the last tag
     alt only docs, ci, chore, test, style or build
         AV-->>D: releases nothing
     end
-    par testar job
+    par test job
         AV->>AV: npm ci, typecheck and npm test
-    and instalacao job
+    and install-test job
         AV->>TI: npm pack package installed by install.sh and install.ps1<br/>(Ubuntu, Mac, Windows; always the own Node, with and without a system Node present)
         TI-->>AV: agent installed, running and removed successfully
     end
-    AV->>AV: lancar job: versao --aplicar writes the version to 3 package.json files
+    AV->>AV: release job: version.mjs --apply writes the version to 3 package.json files
     AV->>AV: npm pack -w specialist-agent (prepack runs package.mjs)<br/>and generates SHA256SUMS.txt
     AV->>AV: link-agent-release.mjs writes app.version and app.agent (url and sha256) to data/config.json
     AV->>AV: chore(release) commit, vX.Y.Z tag and push to the branch
     AV->>RE: creates the Release with the .tgz and SHA256SUMS.txt
-    par npm job (only with SA_NPM=ligado)
+    par npm job (only with SA_NPM=on)
         AV->>RE: downloads the .tgz and SHA256SUMS.txt
         AV->>AV: sha256sum -c
         AV->>NPM: npm publish of the same file (OIDC and provenance)<br/>skips if the version already exists
     and site job
-        AV->>PS: calls publicar-site.yml on the new tag
+        AV->>PS: calls publish-site.yml on the new tag
         PS->>PS: npm ci and npm run build<br/>(data.mjs generates catalog/app.json from the config, Next exports, maintenance.mjs)
         PS->>GP: deploy of apps/web/out with clean
         GP-->>PS: /app.json now carries the new version, the sha256 and the Release URL
@@ -307,6 +307,6 @@ sequenceDiagram
 ```
 
 - The agent running from outside `~/.specialist-agent/agent` (through `npx` or from the code) stays in manual mode: it looks for a version, but does not download or install it.
-- "Update catalog" (Monday) and "Community showcase" write to `data/` and `catalog/`, and "Publish site" runs after them (`workflow_run` event, also under `SA_AUTOMACAO`); `/app.json` and `/catalog.json` come out of the same build.
+- "Update catalog" (Monday) and "Community showcase" write to `data/` and `catalog/`, and "Publish site" runs after them (`workflow_run` event, also under `SA_AUTOMATION`); `/app.json` and `/catalog.json` come out of the same build.
 - The site installer (`install.sh` and `install.ps1`) reads the same `/app.json` and checks the same sha256.
 - The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLISHING.md](PUBLISHING.md#owner-transition)).

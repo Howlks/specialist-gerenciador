@@ -16,11 +16,11 @@ test("weight of each commit", () => {
 });
 
 test("next version", () => {
-  assert.deepEqual(nextVersion({ atual: "3.0.0", tags: ["2.5.0"], commits: [] }), { lancar: true, versao: "3.0.0" });
-  assert.deepEqual(nextVersion({ atual: "3.0.0", tags: ["3.0.0"], commits: ["docs: x", "ci: y"] }), { lancar: false, versao: "3.0.0" });
-  assert.deepEqual(nextVersion({ atual: "3.0.0", tags: ["3.0.0"], commits: ["fix: a", "feat: b"] }), { lancar: true, versao: "3.1.0" });
-  assert.deepEqual(nextVersion({ atual: "3.1.0", tags: ["3.1.0"], commits: ["fix: a"] }), { lancar: true, versao: "3.1.1" });
-  assert.deepEqual(nextVersion({ atual: "3.1.1", tags: ["3.1.1"], commits: ["docs: a"], tipo: "minor" }), { lancar: true, versao: "3.2.0" });
+  assert.deepEqual(nextVersion({ current: "3.0.0", tags: ["2.5.0"], commits: [] }), { release: true, version: "3.0.0" });
+  assert.deepEqual(nextVersion({ current: "3.0.0", tags: ["3.0.0"], commits: ["docs: x", "ci: y"] }), { release: false, version: "3.0.0" });
+  assert.deepEqual(nextVersion({ current: "3.0.0", tags: ["3.0.0"], commits: ["fix: a", "feat: b"] }), { release: true, version: "3.1.0" });
+  assert.deepEqual(nextVersion({ current: "3.1.0", tags: ["3.1.0"], commits: ["fix: a"] }), { release: true, version: "3.1.1" });
+  assert.deepEqual(nextVersion({ current: "3.1.1", tags: ["3.1.1"], commits: ["docs: a"], weight: "minor" }), { release: true, version: "3.2.0" });
   assert.equal(bump("3.9.9", "major"), "4.0.0");
   assert.throws(() => bump("3.0", "patch"));
 });
@@ -43,12 +43,12 @@ test("the release pins the plugin launcher to the new CLI version", () => {
 });
 
 test("the release commit stages every file the version script writes", () => {
-  const workflow = readFileSync(new URL("../.github/workflows/lancar-versao.yml", import.meta.url), "utf8");
+  const workflow = readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
   const lines = workflow.split(/\r?\n/).map((l) => l.trim());
-  const apply = lines.findIndex((l) => l.startsWith("node scripts/version.mjs --aplicar"));
-  assert.ok(apply >= 0, "the release runs version.mjs --aplicar");
+  const apply = lines.findIndex((l) => l.startsWith("node scripts/version.mjs --apply"));
+  assert.ok(apply >= 0, "the release runs version.mjs --apply");
   const add = lines.slice(apply).find((l) => l.startsWith("git add "));
-  assert.ok(add, "the release runs git add after --aplicar");
+  assert.ok(add, "the release runs git add after --apply");
   const staged = add.split(/\s+/).slice(2);
   for (const file of [...FILES, CONNECTOR]) assert.ok(staged.includes(file), `${file} is not in the release git add`);
 });

@@ -12,7 +12,7 @@ body:
 
         A curadoria confere se o canal é seu e se a página de venda funciona, e então põe o curso em `data/creator-courses.json`. O curso aparece na sua página em `/creators/<nome>` e em "Cursos dos criadores" na página da comunidade, com o botão para a sua própria página de venda. Até três cursos por canal. Nada é cobrado. Se você oferece programa de afiliados, diga abaixo: o link passa a levar o aviso de afiliado.
   - type: input
-    id: canal
+    id: channel
     attributes:
       label: "Your channel · Seu canal"
       description: "The site fills this in when you click Show my course here on your creator page. · O site preenche ao clicar em Mostrar o meu curso aqui na sua página de criador."
@@ -20,7 +20,7 @@ body:
     validations:
       required: true
   - type: input
-    id: curso
+    id: course
     attributes:
       label: "Course sales page · Página de venda do curso"
       description: "An https address: Hotmart, Kiwify, Udemy, your own site or similar. · Um endereço https: Hotmart, Kiwify, Udemy, o seu site ou parecido."
@@ -28,14 +28,14 @@ body:
     validations:
       required: true
   - type: input
-    id: titulo
+    id: course-title
     attributes:
       label: "Course title · Título do curso"
       description: "Up to 120 characters. Add the English title too if the course has one. · Até 120 caracteres. Ponha também o título em inglês, se o curso tiver."
     validations:
       required: true
   - type: dropdown
-    id: idioma
+    id: language
     attributes:
       label: "Language of the lessons · Idioma das aulas"
       options:
@@ -44,12 +44,12 @@ body:
     validations:
       required: true
   - type: textarea
-    id: afiliado
+    id: affiliate
     attributes:
       label: "Affiliate program (optional) · Programa de afiliados (opcional)"
       description: "If the course has one, how to join it. · Se o curso tiver, como entrar nele."
   - type: checkboxes
-    id: regras
+    id: rules
     attributes:
       label: "Before sending · Antes de enviar"
       options:

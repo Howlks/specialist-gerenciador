@@ -98,7 +98,7 @@ test("a fix comes with a test: only a fix, and only code under src or scripts, a
   for (const title of ["feat(core): a new plan", "refactor(core): the plan", "chore: fix the docs", "fixture: new data", "docs: fix a typo"]) assert.deepEqual(untestedFix(pull({ title }), code), [], title);
   const fix = pull({ title: "fix(web): the button color" });
   assert.deepEqual(untestedFix(fix, [file("apps/web/src/features/x/X.module.css"), file("apps/web/src/assets/logo.png")]), [], "a style or an image has no test to fail");
-  assert.deepEqual(untestedFix(fix, [file("docs/USAGE.md"), file(".github/workflows/validar.yml"), file("data/config.json"), file("package.json")]), []);
+  assert.deepEqual(untestedFix(fix, [file("docs/USAGE.md"), file(".github/workflows/validate.yml"), file("data/config.json"), file("package.json")]), []);
   assert.deepEqual(untestedFix(fix, [file("apps/web/vite.config.ts"), file("packages/cli/test/temp-folder.ts")]), [], "code outside src and scripts");
   assert.deepEqual(untestedFix(fix, [file("apps/web/src/data/words.json"), file("scripts/names.json"), file("apps/web/src/index.html")]), [], "data and markup under src or scripts");
   // A deleted file is neither code nor a test: a fix that only removes asks for nothing.

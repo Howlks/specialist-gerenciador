@@ -8,8 +8,8 @@ export function normalizeRepo(value: unknown): string {
   return m ? m[1] : DEFAULT_REPO
 }
 
-export function submitPackUrl(repo: string, codigo: string, names: readonly string[]): string {
-  const q = new URLSearchParams({ template: 'pack.yml', title: 'Pack: ', codigo, itens: names.join(', ') })
+export function submitPackUrl(repo: string, code: string, names: readonly string[]): string {
+  const q = new URLSearchParams({ template: 'pack.yml', title: 'Pack: ', code, items: names.join(', ') })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 
@@ -43,7 +43,7 @@ export function creatorFixUrl(repo: string, name: string, path: string): string 
  * filled in.
  */
 export function creatorCourseUrl(repo: string, name: string, channel: string): string {
-  const q = new URLSearchParams({ template: 'creator-course.yml', title: `Creator course · Curso do criador: ${name}`, canal: channel })
+  const q = new URLSearchParams({ template: 'creator-course.yml', title: `Creator course · Curso do criador: ${name}`, channel })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 

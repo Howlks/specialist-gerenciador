@@ -424,7 +424,7 @@ describe('skill publish (R17)', () => {
     expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
     expect(url.searchParams.get('template')).toBe('suggest-project.yml')
     expect(url.searchParams.get('title')).toBe(`Project · Projeto: ${NAME}`)
-    expect(url.searchParams.get('motivo')).toBe(DESCRIPTION)
+    expect(url.searchParams.get('reason')).toBe(DESCRIPTION)
     expect(out).toContain('Nada foi enviado')
     expect(fetch).not.toHaveBeenCalled()
     expect(readdirSync(dir).sort()).toEqual(['LICENSE', 'SKILL.md'])

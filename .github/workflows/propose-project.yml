@@ -4,7 +4,7 @@ name: Project reading · Leitura do projeto
 # without running anything from it, and comments a draft card: components, security scan and GitHub facts. One comment
 # per issue, edited on every reading. It writes nothing to the repository: only curation puts an item in the catalog.
 # See docs/specs/operations/submit-by-url.md.
-# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 # "labeled" too: if the form's label is not in the "opened" event yet, adding it starts the reading; when both come, the
 # second run cancels the first and the comment is still one.
@@ -23,13 +23,13 @@ permissions:
   issues: write
 
 concurrency:
-  group: propor-projeto-${{ github.event.issue.number || inputs.issue }}
+  group: propose-project-${{ github.event.issue.number || inputs.issue }}
   cancel-in-progress: true
 
 jobs:
   read:
     name: Read the project · Ler o projeto
-    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && (contains(github.event.issue.labels.*.name, 'curation') || contains(github.event.issue.labels.*.name, 'curadoria')) && (github.event.action != 'labeled' || github.event.label.name == 'curation' || github.event.label.name == 'curadoria'))
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMATION == 'on' && (contains(github.event.issue.labels.*.name, 'curation') || contains(github.event.issue.labels.*.name, 'curadoria')) && (github.event.action != 'labeled' || github.event.label.name == 'curation' || github.event.label.name == 'curadoria'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

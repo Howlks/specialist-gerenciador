@@ -9,15 +9,15 @@ import { createHash, webcrypto } from "node:crypto";
 import vm from "node:vm";
 import { NOTICE_FILE, applyMaintenance, filterSitemap, gateSnippet, isPreviewHash, livePages, noticePage, run, shouldApply, withGate } from "../scripts/maintenance.mjs";
 
-test("it acts only with enabled as the boolean true and MANUTENCAO=1", () => {
-  assert.equal(shouldApply({ enabled: true }, { MANUTENCAO: "1" }), true);
+test("it acts only with enabled as the boolean true and SA_MAINTENANCE=1", () => {
+  assert.equal(shouldApply({ enabled: true }, { SA_MAINTENANCE: "1" }), true);
   // The tests of "Release" and "Validate" run the build in an Action without the variable: the real site is tested.
   assert.equal(shouldApply({ enabled: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }), false);
   assert.equal(shouldApply({ enabled: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Validate · Validar" }), false);
   assert.equal(shouldApply({ enabled: true }, {}), false);
-  assert.equal(shouldApply({ enabled: false }, { MANUTENCAO: "1" }), false);
-  for (const enabled of ["false", "true", 1, "sim"]) assert.equal(shouldApply({ enabled }, { MANUTENCAO: "1" }), false, JSON.stringify(enabled));
-  assert.equal(shouldApply({}, { MANUTENCAO: "1" }), false);
+  assert.equal(shouldApply({ enabled: false }, { SA_MAINTENANCE: "1" }), false);
+  for (const enabled of ["false", "true", 1, "sim"]) assert.equal(shouldApply({ enabled }, { SA_MAINTENANCE: "1" }), false, JSON.stringify(enabled));
+  assert.equal(shouldApply({}, { SA_MAINTENANCE: "1" }), false);
 });
 
 test("the notice is in Portuguese and English, with the brand and the e-mail of the config, escaped", () => {
@@ -88,11 +88,11 @@ function fakeRepository({ enabled = true, config = { brand: { name: "Specialist 
   return { root, read, files, done: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-test("with MANUTENCAO=1: pages become the notice, the legal pages and the public files stay, the navigation data of the notice pages goes", () => {
+test("with SA_MAINTENANCE=1: pages become the notice, the legal pages and the public files stay, the navigation data of the notice pages goes", () => {
   const repo = fakeRepository();
   try {
     const logs = [];
-    assert.equal(run({ root: repo.root, env: { MANUTENCAO: "1" }, log: (l) => logs.push(l), warn: (l) => logs.push(l) }), 0);
+    assert.equal(run({ root: repo.root, env: { SA_MAINTENANCE: "1" }, log: (l) => logs.push(l), warn: (l) => logs.push(l) }), 0);
     for (const p of ["index.html", "404.html", "_not-found.html", "explore.html", "explore/index.html"]) {
       assert.match(repo.read(p), /Under maintenance/, p);
       assert.match(repo.read(p), /mailto:hello@x.example/, p);
@@ -109,8 +109,8 @@ test("with MANUTENCAO=1: pages become the notice, the legal pages and the public
   }
 });
 
-test("without MANUTENCAO=1, or with enabled not the boolean true, nothing changes", () => {
-  for (const [enabled, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }], ["false", { MANUTENCAO: "1" }], [false, { MANUTENCAO: "1" }]]) {
+test("without SA_MAINTENANCE=1, or with enabled not the boolean true, nothing changes", () => {
+  for (const [enabled, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }], ["false", { SA_MAINTENANCE: "1" }], [false, { SA_MAINTENANCE: "1" }]]) {
     const repo = fakeRepository({ enabled });
     try {
       const warnings = [];
@@ -126,10 +126,10 @@ test("without MANUTENCAO=1, or with enabled not the boolean true, nothing change
 test("without data/config.json the notice goes out with no contact line; without the export it fails", () => {
   const repo = fakeRepository({ config: null });
   try {
-    assert.equal(run({ root: repo.root, env: { MANUTENCAO: "1" }, log: () => {}, warn: () => {} }), 0);
+    assert.equal(run({ root: repo.root, env: { SA_MAINTENANCE: "1" }, log: () => {}, warn: () => {} }), 0);
     assert.doesNotMatch(repo.read("index.html"), /mailto:/);
     rmSync(join(repo.root, "apps/web/out"), { recursive: true, force: true });
-    assert.equal(run({ root: repo.root, env: { MANUTENCAO: "1" }, log: () => {}, warn: () => {} }), 1);
+    assert.equal(run({ root: repo.root, env: { SA_MAINTENANCE: "1" }, log: () => {}, warn: () => {} }), 1);
   } finally {
     repo.done();
   }
@@ -227,7 +227,7 @@ test("with previewHash: pages keep their content behind the gate, navigation dat
     writeFileSync(join(out, "sitemap.xml"), "<urlset>\n<url><loc>https://example.org/terms</loc></url>\n<url><loc>https://example.org/explore</loc></url>\n</urlset>");
     writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ enabled: true, previewHash: HASH }));
     const logs = [];
-    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: () => {} }), 0);
+    assert.equal(run({ root, env: { SA_MAINTENANCE: "1" }, log: (m) => logs.push(m), warn: () => {} }), 0);
     const explore = readFileSync(join(out, "explore.html"), "utf8");
     assert.ok(explore.includes('<style id="sa-gate">') && explore.includes("<body>explore</body>"));
     assert.ok(existsSync(join(out, "explore.txt")));
@@ -250,7 +250,7 @@ test("a previewHash that is not 64 lowercase hex warns and falls back to the not
     writeFileSync(join(out, "index.html"), "<html><head></head><body>home</body></html>");
     writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ enabled: true, previewHash: "ABC" }));
     const warns = [];
-    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: (m) => warns.push(m) }), 0);
+    assert.equal(run({ root, env: { SA_MAINTENANCE: "1" }, log: () => {}, warn: (m) => warns.push(m) }), 0);
     assert.ok(readFileSync(join(out, "index.html"), "utf8").includes("Em manutenção"));
     assert.equal(existsSync(join(out, NOTICE_FILE)), false);
     assert.match(warns.join("\n"), /previewHash/);
@@ -272,14 +272,14 @@ test("run reads data/maintenance.json, the repository's file: its preview hash i
     mkdirSync(join(root, "data"), { recursive: true });
     const page = "<html><head></head><body>home</body></html>";
     writeFileSync(join(out, "index.html"), page);
-    // No data/maintenance.json: maintenance stays off, even with MANUTENCAO=1.
-    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: () => {} }), 0);
+    // No data/maintenance.json: maintenance stays off, even with SA_MAINTENANCE=1.
+    assert.equal(run({ root, env: { SA_MAINTENANCE: "1" }, log: () => {}, warn: () => {} }), 0);
     assert.equal(readFileSync(join(out, "index.html"), "utf8"), page);
     // The repository's file, turned on: the gate carries its preview hash (or the test's when it has none).
     const hash = isPreviewHash(real.previewHash) ? real.previewHash : HASH;
     writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ...real, enabled: true, previewHash: hash }));
     const logs = [];
-    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: (m) => logs.push(m) }), 0);
+    assert.equal(run({ root, env: { SA_MAINTENANCE: "1" }, log: (m) => logs.push(m), warn: (m) => logs.push(m) }), 0);
     assert.ok(readFileSync(join(out, "index.html"), "utf8").includes(`var H="${hash}"`));
     assert.match(logs.join("\n"), /behind the gate/);
   } finally {

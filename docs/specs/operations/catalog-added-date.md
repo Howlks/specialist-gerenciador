@@ -15,7 +15,7 @@ R4. `nextAdded(stored, catalog, date)` is pure and exported; `addedDay(added, ki
 R5. The file is rewritten only when its text changes, so a run with nothing new leaves no diff. Invalid JSON in it stops the script with exit code 1, and nothing is written.
 R6. `buildPublicCatalog` writes `added` on each item and pack from `data/added.json`; an id the file does not have yet takes the build day, and an `added` written by hand in `data/catalog.json` is dropped.
 R7. `node scripts/added.mjs --seed` builds the file from the git history of `data/catalog.json` (the first commit day of each id), following the file across renames: each commit is read under the name the file had then. It ran once, on a full clone: every id of the catalog of 2026-12-12 dates from 2026-11-01, the day the repository restarted.
-R8. It runs in "Update catalog" and in the `varrer` job of "Catalog security", before the catalog build, and both add `data/added.json` to their commit.
+R8. It runs in "Update catalog" and in the `scan` job of "Catalog security", before the catalog build, and both add `data/added.json` to their commit.
 R9. The item's security tab (drawer and page) and the pack page show "No catálogo desde <day>." ("In the catalog since <day>."), with the long date of the page language; without `added`, nothing shows.
 
 ## Files
@@ -24,7 +24,7 @@ R9. The item's security tab (drawer and page) and the pack page show "No catálo
 - `data/added.json` — the days
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R6)
 - `packages/core/src/types.ts` and `apps/web/src/lib/catalog/types.ts` — `added` on items and packs
-- `.github/workflows/atualizar-catalogo.yml` and `.github/workflows/seguranca.yml` — where it runs (R8)
+- `.github/workflows/update-catalog.yml` and `.github/workflows/catalog-security.yml` — where it runs (R8)
 - `apps/web/src/features/drawer/Trust.tsx:41` and `apps/web/src/features/packs/PackPage.tsx:227` — the line (R9)
 - `package.json` — script `added`
 

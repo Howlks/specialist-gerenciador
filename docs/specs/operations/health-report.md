@@ -22,7 +22,7 @@ R8. One open issue "Repository health · Saúde do repositório" with the `healt
 R9. `node scripts/health.mjs --print` prints the body and writes nothing. It exits with 0 when done and with 1 when GitHub refuses (the answer and what was read: the repository, `pulls`, `branches`...) or `docs/specs/` is missing, saying which.
 
 **The robot** (`.github/workflows/health.yml`)
-R10. "Repository health · Saúde do repositório" runs every Monday and with "Run workflow"; the schedule waits for `SA_AUTOMACAO` (`operations/gates-and-secrets.md` R1). Its one job reads the code, the branches and the pull requests and writes issues (`contents: read`, `pull-requests: read`, `issues: write`), with `GITHUB_TOKEN` only, checks out without keeping the credentials, installs nothing (the script and what it imports use only Node), and runs one at a time. The robot watch lists it (`operations/method-gates.md` R23).
+R10. "Repository health · Saúde do repositório" runs every Monday and with "Run workflow"; the schedule waits for `SA_AUTOMATION` (`operations/gates-and-secrets.md` R1). Its one job reads the code, the branches and the pull requests and writes issues (`contents: read`, `pull-requests: read`, `issues: write`), with `GITHUB_TOKEN` only, checks out without keeping the credentials, installs nothing (the script and what it imports use only Node), and runs one at a time. The robot watch lists it (`operations/method-gates.md` R23).
 
 ## Files
 

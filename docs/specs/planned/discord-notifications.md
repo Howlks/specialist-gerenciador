@@ -16,14 +16,14 @@ R5. The message is built only from the project's fixed text, numbers, logins and
 R6. `allowed_mentions` goes empty: the message does not mention a person or role, even if the login carries `@`.
 R7. Each notification goes out once: running the Action again with no new data does not send another message.
 R8. A Discord failure (network, 4xx or 5xx) does not fail the Action: it becomes a warning in the log, without the address.
-R9. It only sends with `SA_AUTOMACAO=ligada`. A manual "Run workflow" also sends.
+R9. It only sends with `SA_AUTOMATION=on`. A manual "Run workflow" also sends.
 
 ## Files
 
 - `scripts/avisar.mjs` (new) — builds and sends the message; `f` swappable for the test (R1, R5 to R8)
-- `.github/workflows/comunidade.yml` — step after writing (R2)
-- `.github/workflows/lancar-versao.yml` — step at the end of the `lancar` job (R3)
-- `.github/workflows/newsletter.yml` (from `operations/weekly-newsletter.md`) or `publicar-site.yml` — newsletter step (R4)
+- `.github/workflows/community.yml` — step after writing (R2)
+- `.github/workflows/release.yml` — step at the end of the `release` job (R3)
+- `.github/workflows/newsletter.yml` (from `operations/weekly-newsletter.md`) or `publish-site.yml` — newsletter step (R4)
 - `scripts/community.mjs:56` — `buildCommunity`, where the new pack comes from (R2, R7)
 - `docs/specs/operations/gates-and-secrets.md` — the new secret goes into the list of R6 to R8
 
@@ -35,6 +35,6 @@ R9. It only sends with `SA_AUTOMACAO=ligada`. A manual "Run workflow" also sends
 ## Known failures
 
 - Today nothing notifies the community: an approved pack and a new version only show on the site and on GitHub.
-- "Community showcase" runs every day and on every issue (`.github/workflows/comunidade.yml:10`): without the R7 tracking, an approved pack would be announced on every run.
+- "Community showcase" runs every day and on every issue (`.github/workflows/community.yml:10`): without the R7 tracking, an approved pack would be announced on every run.
 - Anyone with write access to the repository can read the secret by changing the workflow (`operations/gates-and-secrets.md`, "Known failures").
 - Outside this spec: bot commands; weekly summary; email notification.

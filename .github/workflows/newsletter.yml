@@ -10,7 +10,7 @@ name: Weekly newsletter · Newsletter semanal
 # opened with GITHUB_TOKEN would not run "Validate"); the rebase before the push covers the other robots
 # (docs/specs/operations/weekly-newsletter.md R8). When a draft is saved, a second job, which can only open issues and
 # installs nothing, tells the curator with the link to the file and the steps to publish it (R13).
-# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   schedule:
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   draft:
     name: Write the draft · Escrever o rascunho
-    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # For the notice: the file saved and the commit that saved it, empty when nothing was saved.
@@ -63,7 +63,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(newsletter): write the draft of the week"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
-          for tentativa in 1 2; do
+          for attempt in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               # Only a push that carried this run's commit: the rebase drops it when the same draft is already on the
               # branch (a run of an older commit, "Re-run all jobs"). Then the draft of that commit, and the commit.
@@ -74,7 +74,7 @@ jobs:
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "The push failed (attempt $tentativa)."
+            echo "The push failed (attempt $attempt)."
           done
           exit 1
 
@@ -102,8 +102,8 @@ jobs:
         env:
           FILE: ${{ needs.draft.outputs.file }}
           COMMIT: ${{ needs.draft.outputs.commit }}
-        run: node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/aviso.md"
+        run: node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/notice.md"
       - name: Open the issue · Abrir a issue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/aviso.md"
+        run: node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/notice.md"

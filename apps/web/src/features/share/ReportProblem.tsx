@@ -11,7 +11,7 @@ import s from './ReportProblem.module.css'
 
 /** The new issue with the report form, its title and its page field filled in (R1, R2). */
 export function reportUrl(repo: string, site: string, path: string, name: string): string {
-  const q = new URLSearchParams({ template: 'report.yml', title: `Report · Problema: ${name}`, pagina: shareUrl(site || 'https://specialistagent.com.br', path) })
+  const q = new URLSearchParams({ template: 'report.yml', title: `Report · Problema: ${name}`, page: shareUrl(site || 'https://specialistagent.com.br', path) })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 
