@@ -179,6 +179,7 @@ function Overview({ item }: { item: Item }) {
         </ul>
       )}
       <AdvancedNotice item={item} />
+      <ItemGuide item={item} />
       <ConnectorTools item={item} />
       <dl className={s.fit}>
         <div>
@@ -211,7 +212,6 @@ function Overview({ item }: { item: Item }) {
         </div>
         <InPacks item={item} />
       </dl>
-      <ItemGuide item={item} />
       <RelatedToItem item={item} v={v} />
       <Preview preview={item.preview} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
     </>
