@@ -21,7 +21,7 @@ R8. On the community page, after the creators and only when there is one, "Curso
 
 - `data/creator-courses.json` — the curated list (R1)
 - `packages/core/src/creator-courses.ts:75` — `creatorCourseProblems`; `:102` — `readCreatorCourses`; `:127` — `catalogChannels` (R1 to R3)
-- `scripts/data.mjs:285` — `creatorCourseProblems`, the build check (R2)
+- `scripts/data.mjs:290` — `creatorCourseProblems`, the build check (R2)
 - `apps/web/src/features/community/creator-courses.ts:10` — `CREATOR_COURSES`; `:16` — `coursesOfChannel` (R3)
 - `apps/web/src/features/community/CourseList.tsx:32` — `CourseList`: one course with its button and notice, and "por <name>" (R4, R8)
 - `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage`: the courses section and the request (R4, R6)

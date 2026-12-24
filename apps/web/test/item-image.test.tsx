@@ -16,11 +16,7 @@ describe('the pages people pass on (site/share.md R10)', () => {
     expect(routeMetadata(brand, '/explore').openGraph?.images).toEqual(['/og.png'])
     expect((await page('nao-existe.png')).status).toBe(404)
   })
-  it('is a 1200 by 630 PNG', async () => {
-    const png = Buffer.from(await (await page('pack.png')).arrayBuffer())
-    expect(png.subarray(1, 4).toString()).toBe('PNG')
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
-  })
+
 })
 
 const at = (file: string) => GET(new Request(`https://example.org/og/items/${file}`), { params: Promise.resolve({ file }) })

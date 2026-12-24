@@ -1,7 +1,7 @@
 'use client'
 // The shared pack page (docs/specs/site/shared-pack.md): opens a setup code (?c=SA-...) as a pack, with each item's
 // seal, and only adds it to the setup when the user accepts. The code stays only in the URL: no request, no storage.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { encodeProfile } from '@specialist-agent/core/codes'
@@ -11,7 +11,6 @@ import { useConfig } from '@/lib/config-context'
 import { copy } from '@/lib/external-scripts'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { useMounted } from '@/lib/useMounted'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { SectionHeader } from '@/components/Section'
@@ -43,6 +42,17 @@ export function codeInUrl(search: string): string {
 
 /** The code came from a computer of the person's own account (`from=pc`, account-page.md R8): nobody sent it (R11). */
 export const fromOwnPc = (search: string): boolean => new URLSearchParams(search).get('from') === 'pc'
+
+const subscribeUrl = (f: () => void) => {
+  window.addEventListener('popstate', f)
+  return () => window.removeEventListener('popstate', f)
+}
+
+/**
+ * The page's query; null in the generated HTML. A link inside the site renders this page before the router writes the
+ * new URL, so the query is subscribed to, not only read: React reads it again once the page is in place.
+ */
+const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search, () => null)
 
 /** An item at the seal Risco, or one curation blocked: neither goes in through someone else's code. */
 const isRisk = (m: Item) => securityLevel(m) === 'risk' || isBlocked(m)
@@ -224,10 +234,10 @@ function Preview({ ids, missing }: ReadCode) {
 
 export function ReceivedPack() {
   const T = useT()
-  const mounted = useMounted()
+  const search = useSearch()
   // A code pasted here replaces the URL's; before mounting there is no URL to read (the HTML has no code).
   const [pasted, setPasted] = useState<string | null>(null)
-  const code = pasted ?? (mounted ? codeInUrl(location.search) : null)
+  const code = pasted ?? (search === null ? null : codeInUrl(search))
   const open = (c: string) => {
     const u = new URL(location.href)
     u.searchParams.delete('setup')
@@ -243,8 +253,8 @@ export function ReceivedPack() {
   const received = code && isProfileCode(code) ? readProfileCode(code) : null
   const profile = received && 'profile' in received ? received.profile : undefined
   const read = code && !received ? readCode(code) : null
-  const own = pasted === null && mounted && fromOwnPc(location.search) && !!read?.ids.length
-  const name = pasted === null && mounted ? nameInUrl(location.search) : ''
+  const own = pasted === null && search !== null && fromOwnPc(search) && !!read?.ids.length
+  const name = pasted === null && search !== null ? nameInUrl(search) : ''
   const sub = own ? 'rp.pcSub' : profile ? 'pf.sharedSub' : read?.ids.length ? 'rp.sub' : 'rp.emptySub'
   return (
     <div className="screen">

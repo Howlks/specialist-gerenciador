@@ -33,6 +33,7 @@ export const community = {
   "cr.h": ["Criadores e quem contribui", "Creators and contributors"],
   "cr.sub": ["Quem mostra os projetos em vídeo e quem faz o Specialist Agent crescer.", "The people who show the projects on video and the people who help Specialist Agent grow."],
   "cr.langAria": ["Idioma do canal", "Channel language"],
+  "cr.all": ["Todos", "All"],
   "cr.pt": ["Em português", "In Portuguese"],
   "cr.en": ["Em inglês", "In English"],
   "cr.open": ["Ver a página dos criadores", "See the creators page"],

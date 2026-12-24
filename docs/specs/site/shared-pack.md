@@ -26,8 +26,8 @@ R14. "Passar adiante" gives the link, the code and the visible links of the netw
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx:7` — route and metadata (R1, R9)
-- `apps/web/src/features/packs/ReceivedPack.tsx:225` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
-- `apps/web/src/features/packs/ReceivedPack.tsx:136` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
+- `apps/web/src/features/packs/ReceivedPack.tsx:235` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
+- `apps/web/src/features/packs/ReceivedPack.tsx:146` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
 - `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)

@@ -1,4 +1,5 @@
 // The shared pack page (docs/specs/site/shared-pack.md): /pack?c=<code> shows the pack and only adds it on the click.
+import { useInsertionEffect } from 'react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
@@ -107,6 +108,18 @@ describe('shared pack: reading the code (R1, R2)', () => {
     expect(screen.queryByText(/Alguém te mandou/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Pôr no meu setup' })).toBeTruthy()
     expect(readState().setup).toEqual([])
+  })
+
+  it('a link inside the site: the router writes the URL only after the first render, and the pack still opens', () => {
+    history.replaceState(null, '', '/packs')
+    const target = `/pack?c=${encodeURIComponent(setupCode(['ollama']))}&n=Setup%20da%20Ana`
+    function Router() {
+      useInsertionEffect(() => history.replaceState(null, '', target), [])
+      return <ReceivedPack />
+    }
+    render(<Providers><Router /></Providers>)
+    expect(screen.getByText('Este código traz 1 item.')).toBeTruthy()
+    expect(screen.getByText(PT.t('rp.named', { x: 'Setup da Ana' }))).toBeTruthy()
   })
 
   it('from=pc with an invalid code keeps the shared header and the paste field; pasting drops from', () => {

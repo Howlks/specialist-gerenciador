@@ -37,7 +37,7 @@ export function CreatorsIndex({ people: given }: { people?: readonly Person[] } 
         <Chips label={T.t('cr.langAria')}>
           {LANGS.map((l) => (
             <Chip key={l} active={lang === l} onClick={() => setLang(l)} count={inLang(l).length}>
-              {T.t(l === 'pt' ? 'cr.pt' : l === 'en' ? 'cr.en' : 'pf.all')}
+              {T.t(l === 'pt' ? 'cr.pt' : l === 'en' ? 'cr.en' : 'cr.all')}
             </Chip>
           ))}
         </Chips>
