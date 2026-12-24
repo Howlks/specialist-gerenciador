@@ -40,6 +40,10 @@ export const newsletterRoute = (week: string) => `${NEWSLETTER_ROUTE}/${week}`
 /** The RSS feed of the published newsletters, a file and not a page (site/newsletter.md R10). */
 export const NEWSLETTER_FEED = '/newsletter.xml'
 
+/** The ecosystem reports (operations/ecosystem-report.md R7). Out of SITE_ROUTES: in the sitemap only with a published one. */
+export const REPORT_ROUTE = '/report'
+export const reportRoute = (quarter: string) => `${REPORT_ROUTE}/${quarter}`
+
 /** The comparison page (site/compare-items.md R4). Out of SITE_ROUTES and noindex: its items come from the query, read in the browser. */
 export const COMPARE_ROUTE = '/compare'
 

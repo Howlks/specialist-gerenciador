@@ -4,7 +4,7 @@ import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
 import { installCommand } from '@/features/app/links'
-import { CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, REPORT_ROUTE, reportRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -20,8 +20,11 @@ interface Group {
   locs: string[]
 }
 
-/** Each address carries the other languages as alternates. `weeks` is the published newsletters, as in `2026-W50`. */
-export function sitemapXml(url: string, data: string, weeks: readonly string[] = []): string {
+/**
+ * Each address carries the other languages as alternates. `weeks` is the published newsletters, as in `2026-W50`, and
+ * `quarters` the published ecosystem reports, as in `2026-Q4`.
+ */
+export function sitemapXml(url: string, data: string, weeks: readonly string[] = [], quarters: readonly string[] = []): string {
   const u = clean(url)
   if (!u) return ''
   // The same alternates as each page's HTML (routeMetadata).
@@ -43,6 +46,8 @@ export function sitemapXml(url: string, data: string, weeks: readonly string[] =
     ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug), [creatorRoute(c.slug)])),
     // The newsletter list and one page per issue, only once there is an issue (newsletter.md R8).
     ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r, [r])),
+    // The ecosystem reports, only once one is published (ecosystem-report.md R7).
+    ...(quarters.length ? [REPORT_ROUTE, ...quarters.map(reportRoute)] : []).map((r) => group(r, [r])),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>

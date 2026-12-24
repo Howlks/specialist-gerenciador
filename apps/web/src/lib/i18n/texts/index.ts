@@ -19,6 +19,7 @@ import { security } from './security'
 import { setup } from './setup'
 import { oneClick } from './one-click'
 import { newsletter } from './newsletter'
+import { ecosystem } from './ecosystem'
 import { share } from './share'
 import { news } from './news'
 import { compare } from './compare'
@@ -46,6 +47,7 @@ export const TEXTS = {
   ...drive,
   ...oneClick,
   ...newsletter,
+  ...ecosystem,
   ...news,
   ...share,
   ...compare,

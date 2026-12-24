@@ -27,10 +27,12 @@ interface Props {
   initialNow: number
   /** There is a published newsletter: the footer links to the list (site/newsletter.md R9). */
   newsletter?: boolean
+  /** There is a published ecosystem report: the footer links to the list (operations/ecosystem-report.md R7). */
+  report?: boolean
   children: ReactNode
 }
 
-export function Frame({ config, initialNow, newsletter, children }: Props) {
+export function Frame({ config, initialNow, newsletter, report, children }: Props) {
   return (
     <ConfigProvider config={config}>
       <LanguageProvider initialNow={initialNow}>
@@ -46,7 +48,7 @@ export function Frame({ config, initialNow, newsletter, children }: Props) {
                   <div className="wrap">{children}</div>
                 </main>
                 <CompareBar />
-                <Footer newsletter={newsletter} />
+                <Footer newsletter={newsletter} report={report} />
                 <Ruler />
                 <BackToTop />
                 <ItemDrawer />

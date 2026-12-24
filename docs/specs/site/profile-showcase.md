@@ -46,7 +46,7 @@ R21. Each card has "Abrir e compartilhar", the link `/pack?c=<code>` of that pro
 - `apps/web/src/features/profiles/profile-maker.ts` — the rules of the maker; `ProfileMaker.tsx` — its screen (R20); `ProfileCard.tsx` — the shared card, the votes and the link (R12, R15, R21)
 - `apps/web/src/features/layout/PageTitle.tsx:23` — `title.profiles`; `apps/web/src/lib/seo.ts:11` — `SITE_ROUTES` (R10); `apps/web/src/features/community/CommunityHub.tsx:107` — `hubProfiles`; `apps/web/src/features/packs/Packs.tsx:147` — `pf.packsLink` (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:34` — `readProfileCode`, reading `SAP-`, and `apps/web/src/features/profiles/ReceivedProfile.tsx` (R17); `apps/web/src/features/find-pack/FindBox.tsx:31` — `profileTaskOfTheme`, the link (R19)
-- `apps/web/src/lib/i18n/texts/index.ts:38` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (R3)
+- `apps/web/src/lib/i18n/texts/index.ts:39` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (R3)
 
 ## Tests
 

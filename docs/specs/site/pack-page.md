@@ -37,9 +37,9 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:107` — `help` in the public config (R7)
-- `apps/web/src/lib/seo.ts:26` — `packRoute`; `:249` — `packMetadata`; `:204` — `routeMetadata`, with the image (R11)
-- `apps/web/src/features/files/public-files.ts:24` — `sitemapXml` (R12)
-- `apps/web/src/features/layout/PageTitle.tsx:39` — `titleOf`, the tab title in the page language (R11)
+- `apps/web/src/lib/seo.ts:26` — `packRoute`; `:253` — `packMetadata`; `:208` — `routeMetadata`, with the image (R11)
+- `apps/web/src/features/files/public-files.ts:27` — `sitemapXml` (R12)
+- `apps/web/src/features/layout/PageTitle.tsx:40` — `titleOf`, the tab title in the page language (R11)
 - `apps/web/scripts/post-build.mjs:17` — `packPages`: the `packs/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 

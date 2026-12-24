@@ -43,7 +43,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
-2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
+2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](manager/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
@@ -180,7 +180,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (30)
+### operations (31)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -195,6 +195,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Data pipeline](operations/data-pipeline.md)
 - [Delivery commands](operations/delivery-commands.md)
 - [Discord notifications](operations/discord-notifications.md)
+- [Ecosystem report](operations/ecosystem-report.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [GitHub surfaces](operations/github-surfaces.md)
 - [Health report](operations/health-report.md)
@@ -213,13 +214,12 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (17)
+### planned (16)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
 - [Configuration backup in a Git repository](planned/git-backup.md): The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`).
 - [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent overlap` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing.
-- [Ecosystem report](planned/ecosystem-report.md): Every quarter, a public report sums up what the catalog's security read found: how many items were read, how many have a finding and of which kind.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent at their own Git repository, with items and packs in the same format as the catalog.
@@ -230,7 +230,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
 - [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
-- [Signing, SBOM and provenance](planned/signing-and-sbom.md): The project package leaves the Release signed by the release run itself and with the SBOM inside it.
+- [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: The project package leaves the Release signed by the release run itself and with the SBOM inside it.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
 
 <!-- index:end -->

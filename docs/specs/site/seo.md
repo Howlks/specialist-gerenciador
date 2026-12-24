@@ -32,7 +32,7 @@ R21. `/llms-full.txt`: the same title, summary and two paragraphs as `llms.txt` 
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:19` — site metadata, with the home page title (R1); the site JSON-LD, `structuredData` (R4); the feed link (R18) and the `llms.txt` link (R19) in the head
-- `apps/web/src/lib/seo.ts:204` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:11`, `SITE_ROUTES`; `:78-81` — `CATEGORY` and `homeTitle` (R1); `:87` — `ROUTE_DESCRIPTIONS` (R2); `:102` — `jsonLd` (R5); `:110` — `siteJsonLd` (R4); `:167-192` — `itemJsonLd`, `packJsonLd` and `packsJsonLd` (R20)
+- `apps/web/src/lib/seo.ts:208` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:11`, `SITE_ROUTES`; `:82-103` — `CATEGORY` and `homeTitle` (R1); `:91` — `ROUTE_DESCRIPTIONS` (R2); `:106` — `jsonLd` (R5); `:114` — `siteJsonLd` (R4); `:171-199` — `itemJsonLd`, `packJsonLd` and `packsJsonLd` (R20)
 - `apps/web/src/app/(site)/items/[id]/page.tsx`, `apps/web/src/app/(site)/packs/[id]/page.tsx` and `apps/web/src/app/(site)/packs/page.tsx` — the page JSON-LD (R20)
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `brand.url` and `updatedAt`; `apps/web/src/app/llms.txt/route.ts` serves `/llms.txt` (R19) from `llmsTxt` in `public-files.ts`, and `apps/web/src/app/llms-full.txt/route.ts` serves `/llms-full.txt` (R21) from `llmsFullTxt`

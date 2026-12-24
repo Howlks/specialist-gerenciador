@@ -23,7 +23,10 @@ const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `news
 // export.test.ts checks there is one for each creator.
 const CREATORS_DIR = join(OUT, "creators");
 const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter((n) => n.endsWith(".html")).map((n) => `creators/${n.slice(0, -5)}`) : [];
-const foldered = [...itemPages, ...packPages, ...newsletterPages, "creators", ...creatorPages];
+// The ecosystem report list and one page per published quarter (operations/ecosystem-report.md R7).
+const ECOSYSTEM = JSON.parse(readFileSync(fileURLToPath(new URL("../../../data/ecosystem-reports.json", import.meta.url)), "utf8"));
+const reportPages = ["report", ...ECOSYSTEM.reports.filter((r) => r.published === true).map((r) => `report/${r.quarter}`)];
+const foldered = [...itemPages, ...packPages, ...newsletterPages, "creators", ...creatorPages, ...reportPages];
 for (const page of foldered) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {

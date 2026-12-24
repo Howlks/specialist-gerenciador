@@ -35,7 +35,7 @@ describe('English routes', () => {
     // Under the security page, the report of each item (security-and-seals.md R20).
     expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/security/[id]', '/pt/terms', '/pt/transparency'])
     expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/security/[id]', '/terms', '/transparency'])
-    expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/compare', '/create-skill', '/creators', '/creators/[slug]', '/explore', '/how-it-works', '/items/[id]', '/news', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/recommended', '/setup', '/support'])
+    expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/compare', '/create-skill', '/creators', '/creators/[slug]', '/explore', '/how-it-works', '/items/[id]', '/news', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/recommended', '/report/[[...quarter]]', '/setup', '/support'])
   })
 
   it('the sitemap has the new routes', () => {

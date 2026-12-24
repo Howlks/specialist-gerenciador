@@ -1,0 +1,308 @@
+{
+ "version": 1,
+ "reports": [
+  {
+   "quarter": "2026-Q4",
+   "published": false,
+   "summary": "",
+   "summaryEn": "",
+   "dataDate": "2026-12-24",
+   "rulesVersion": 4,
+   "items": 152,
+   "kinds": [
+    {
+     "kind": "app",
+     "items": 45,
+     "read": 40
+    },
+    {
+     "kind": "cli",
+     "items": 25,
+     "read": 25
+    },
+    {
+     "kind": "plugin",
+     "items": 22,
+     "read": 20
+    },
+    {
+     "kind": "mcp",
+     "items": 20,
+     "read": 19
+    },
+    {
+     "kind": "skill",
+     "items": 19,
+     "read": 19
+    },
+    {
+     "kind": "lib",
+     "items": 13,
+     "read": 13
+    },
+    {
+     "kind": "mod",
+     "items": 8,
+     "read": 8
+    }
+   ],
+   "coverage": {
+    "full": 55,
+    "partial": 89,
+    "none": 8
+   },
+   "levels": {
+    "ok": 131,
+    "warning": 21,
+    "risk": 0
+   },
+   "reviewed": 9,
+   "findings": [
+    {
+     "id": "ofuscado",
+     "level": "risk",
+     "items": 7
+    },
+    {
+     "id": "novo",
+     "level": "warning",
+     "items": 13
+    },
+    {
+     "id": "credenciais",
+     "level": "warning",
+     "items": 8
+    },
+    {
+     "id": "parado",
+     "level": "warning",
+     "items": 4
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "items": 3
+    },
+    {
+     "id": "comando-ao-carregar",
+     "level": "warning",
+     "items": 2
+    },
+    {
+     "id": "sem-licenca",
+     "level": "warning",
+     "items": 2
+    },
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "items": 30
+    },
+    {
+     "id": "hooks",
+     "level": "info",
+     "items": 28
+    },
+    {
+     "id": "binario",
+     "level": "info",
+     "items": 20
+    },
+    {
+     "id": "comando-ao-carregar",
+     "level": "info",
+     "items": 8
+    },
+    {
+     "id": "telemetria",
+     "level": "info",
+     "items": 8
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "info",
+     "items": 7
+    },
+    {
+     "id": "script-internet",
+     "level": "info",
+     "items": 6
+    },
+    {
+     "id": "pacote-recente",
+     "level": "info",
+     "items": 5
+    },
+    {
+     "id": "sem-licenca",
+     "level": "info",
+     "items": 4
+    },
+    {
+     "id": "nao-comercial",
+     "level": "info",
+     "items": 2
+    }
+   ],
+   "packages": {
+    "items": 26,
+    "flagged": 5
+   },
+   "changes": null,
+   "seals": {
+    "ace-step": "ok",
+    "addy-skills": "ok",
+    "agent-office": "warning",
+    "agents": "ok",
+    "ai-town": "ok",
+    "android-re": "ok",
+    "anthropic-skills": "warning",
+    "antislop": "warning",
+    "anythingllm": "ok",
+    "aoe": "ok",
+    "apktool": "ok",
+    "applio": "ok",
+    "aseprite-ai": "ok",
+    "audio-studio": "ok",
+    "auto-editor": "ok",
+    "binwalk": "ok",
+    "blast-radius": "ok",
+    "blender": "ok",
+    "blender-mcp": "ok",
+    "bmad": "ok",
+    "brand-in-ai-answers": "warning",
+    "burp-mcp": "ok",
+    "burp-suite": "ok",
+    "buzz": "ok",
+    "cache-tax": "ok",
+    "capa": "ok",
+    "caveman": "ok",
+    "cc-switch": "ok",
+    "cc-templates": "warning",
+    "ccr": "ok",
+    "ccstatusline": "ok",
+    "ccusage": "ok",
+    "chatterbox": "ok",
+    "chrome-devtools": "ok",
+    "claude-code": "ok",
+    "claude-hud": "ok",
+    "claude-mem": "warning",
+    "claude-motion": "ok",
+    "claude-office": "ok",
+    "claude-skins": "warning",
+    "claude-squad": "ok",
+    "clawd-on-desk": "warning",
+    "cloudcli": "ok",
+    "comfyui": "ok",
+    "comfyui-mcp": "ok",
+    "context7": "ok",
+    "ctf-skills": "ok",
+    "customer-replies": "warning",
+    "detect-it-easy": "ok",
+    "dify": "ok",
+    "duix-avatar": "ok",
+    "dyad": "ok",
+    "ecc": "ok",
+    "emil": "ok",
+    "expo": "ok",
+    "f5-tts": "ok",
+    "filetree": "ok",
+    "fish-speech": "ok",
+    "floorplan": "ok",
+    "fooocus": "warning",
+    "framepack": "warning",
+    "frida": "ok",
+    "frontend-design": "ok",
+    "game-studios": "ok",
+    "gamedev-skills": "ok",
+    "geo-seo-claude": "ok",
+    "ghidra": "ok",
+    "ghidra-mcp": "ok",
+    "godot": "ok",
+    "godot-ai": "ok",
+    "godot-mcp": "ok",
+    "gpt-sovits": "warning",
+    "graphify": "ok",
+    "ida-mcp": "ok",
+    "img2threejs": "ok",
+    "imhex": "ok",
+    "impeccable": "ok",
+    "invokeai": "ok",
+    "jadx": "ok",
+    "jadx-ai-mcp": "ok",
+    "kokoro": "warning",
+    "liveportrait": "ok",
+    "llama-cpp": "ok",
+    "ltx-desktop": "ok",
+    "ltx2": "ok",
+    "magic-21st": "ok",
+    "marketplace-listing": "warning",
+    "mitmproxy": "ok",
+    "mitmproxy2swagger": "ok",
+    "mobile-mcp": "ok",
+    "modly": "ok",
+    "moneyprinterturbo": "ok",
+    "musetalk": "ok",
+    "n8n": "ok",
+    "objection": "ok",
+    "ollama": "ok",
+    "omc": "ok",
+    "omnivoice": "ok",
+    "open-design": "ok",
+    "open-dubbing": "warning",
+    "open-webui": "ok",
+    "openhands": "ok",
+    "phaser": "ok",
+    "pixel-agents": "ok",
+    "playwright-mcp": "ok",
+    "pyvideotrans": "ok",
+    "quote-builder": "warning",
+    "radare2": "ok",
+    "radare2-mcp": "ok",
+    "reflect": "ok",
+    "rembg": "ok",
+    "remnux-mcp": "ok",
+    "remotion-skills": "ok",
+    "reverse-api": "ok",
+    "roblox": "warning",
+    "roblox-studio": "ok",
+    "rojo": "ok",
+    "rtvc": "ok",
+    "ruflo": "ok",
+    "savvy-progress": "warning",
+    "skills-cli": "ok",
+    "spec-kit": "ok",
+    "stability-matrix": "ok",
+    "supabase-mcp": "ok",
+    "superclaude": "ok",
+    "superpowers": "ok",
+    "task-master": "ok",
+    "terminal-browser": "ok",
+    "threejs-game": "ok",
+    "ugc-video-ad": "warning",
+    "ui-ux-pro-max": "ok",
+    "unity": "ok",
+    "unity-mcp": "ok",
+    "universal-modder": "ok",
+    "unreal": "ok",
+    "upscayl": "ok",
+    "uvr": "ok",
+    "video-cuts": "warning",
+    "videolingo": "ok",
+    "voice-pro": "ok",
+    "voicebox": "ok",
+    "voicestudio": "ok",
+    "voltagent": "ok",
+    "voxcpm": "ok",
+    "wan22": "ok",
+    "whisper": "ok",
+    "x64dbg": "ok",
+    "x64dbg-mcp": "ok",
+    "you-should-know": "ok",
+    "yt-auto-dub": "warning",
+    "yt-dlp": "ok",
+    "yue": "ok"
+   }
+  }
+ ]
+}
