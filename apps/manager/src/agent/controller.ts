@@ -263,7 +263,9 @@ export function createController(d: Deps) {
   async function onJobDone(job: Job, meta: Record<string, unknown> = {}) {
     // The history of what changed outlives the queue, which lives only in memory: no command line, no path, no output.
     d.log?.info('job', { action: job.kind, ids: job.targets, result: job.state, source: typeof meta.source === 'string' ? meta.source : 'window' })
-    if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
+    // What went into another AI is found by the scan of that AI: the registry marks only Claude Code's and the programs.
+    const elsewhere = Array.isArray(meta.elsewhere) ? meta.elsewhere : []
+    if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok' && !elsewhere.includes(id)) registry.mark(id, 'app')
     if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versions.markUsed(key)
     // The rescan also removes the stored version that ended up equal to the one in use (an update that changed nothing).
     await rescan()

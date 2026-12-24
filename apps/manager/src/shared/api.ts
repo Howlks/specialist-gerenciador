@@ -4,23 +4,31 @@ import type { GitHubCounts } from '@specialist-agent/core/github-counts'
 import type { Catalog } from './catalog.ts'
 import type {
   AccountState,
+  Ai,
   AgentRemoval,
   AgentSource,
   AppUpdateState,
   BackupList,
   BackupResult,
   BootData,
+  ChangeIds,
   Changelog,
   CommunityFeed,
   TipsFile,
   Feed,
   Hardware,
+  InstallAi,
   HooksView,
   Job,
+  OpenSessions,
   OpenTarget,
   OwnTrashInfo,
   Plan,
   PlanRequest,
+  ProfileChange,
+  ProfileDraft,
+  ProfileSaved,
+  ProfilesView,
   Progress,
   Registry,
   RestoreResult,
@@ -43,9 +51,10 @@ export interface SaCalls {
   boot(): Promise<BootData>
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
-  plan(ids: string[]): Promise<Plan>
+  /** ai: where the skills and connectors go (default Claude Code); an AI that is not on the computer is refused. */
+  plan(ids: string[], ai?: InstallAi): Promise<Plan>
   /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
-  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource): Promise<Job | null>
+  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi): Promise<Job | null>
   update(keys: string[], from?: UrlSource): Promise<Job | null>
   toggle(key: string, on: boolean, from?: UrlSource): Promise<Job | null>
   remove(key: string, from?: UrlSource): Promise<Job | null>
@@ -128,6 +137,26 @@ export interface SaCalls {
   skillCreate(answers: SkillAnswers, to: SkillTo): Promise<SkillCreateResult>
   /** "Num projeto": the agent opens its own folder dialog and keeps the folder; the window gets an id, never sends a path. Only with the window key (R6). */
   skillProject(): Promise<SkillProject | null>
+  /** The "Perfis" screen: what each AI loads and every profile; reads only (manager/profiles-screen.md R2, R6). */
+  profiles(): Promise<ProfilesView>
+  /** What applying a saved profile (its id) or the editor's draft would do; reads only. null: no such profile, or the AI is not here. */
+  profilePreview(profile: string | ProfileDraft, ai: Ai): Promise<ProfileChange | null>
+  /** What going back to the state before the profiles would do; reads only. null: no active profile in the AI. */
+  restorePreview(ai: Ai): Promise<ProfileChange | null>
+  /** Writes the profile in profiles.json; only with the window key. isNew: an id that is taken is refused. */
+  profileSave(profile: ProfileDraft, isNew: boolean): Promise<ProfileSaved>
+  /** Deletes the user's profile, or takes a changed default back to the default; only with the window key. */
+  profileDelete(id: string): Promise<ProfileSaved>
+  /** "Sempre ligado", in every profile; only with the window key. */
+  profilePin(name: string, on: boolean): Promise<ProfileSaved>
+  /** The limit of tokens per conversation of the AI (null: none); only with the window key. */
+  budgetSave(ai: Ai, tokens: number | null): Promise<ProfileSaved>
+  /** Applies the profile as a queue job, only if the plan is still the one shown; only with the window key. */
+  profileApply(id: string, ai: Ai, shown: ChangeIds): Promise<Job | null>
+  /** Goes back to the state before the profiles, as profileApply. null: no active profile in the AI. */
+  profileRestore(ai: Ai, shown: ChangeIds): Promise<Job | null>
+  /** The Claude Code sessions a change would make read everything again; reads only (manager/cache-cost-warning.md R7). */
+  sessions(): Promise<OpenSessions>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -186,6 +215,8 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   hooksAndPermissions: true, settingOff: true, settingOn: true,
   githubCounts: true,
   skillPreview: true, skillCreate: true, skillProject: true,
+  profiles: true, profilePreview: true, restorePreview: true, profileSave: true, profileDelete: true, profilePin: true, budgetSave: true, profileApply: true, profileRestore: true,
+  sessions: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

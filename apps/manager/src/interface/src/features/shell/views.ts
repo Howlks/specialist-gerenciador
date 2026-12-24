@@ -7,6 +7,7 @@ import { DiscoverBody, DiscoverTop } from '../discover/DiscoverScreen'
 import { InstalledBody, InstalledTop } from '../installed/InstalledScreen'
 import { PacksBody, PacksTop } from '../packs/PacksScreen'
 import { PcBody, PcTop } from '../pc/PcScreen'
+import { ProfilesBody, ProfilesTop } from '../profiles/ProfilesScreen'
 import { SettingsBody, SettingsTop } from '../settings/SettingsScreen'
 import { UsageBody, UsageTop } from '../usage/UsageScreen'
 import { WebBody, WebTop } from '../web/WebScreen'
@@ -16,6 +17,7 @@ export const VIEWS: Record<View, { Top: FC; Body: FC }> = {
   web: { Top: WebTop, Body: WebBody },
   discover: { Top: DiscoverTop, Body: DiscoverBody },
   packs: { Top: PacksTop, Body: PacksBody },
+  profiles: { Top: ProfilesTop, Body: ProfilesBody },
   create: { Top: CreateTop, Body: CreateBody },
   usage: { Top: UsageTop, Body: UsageBody },
   activity: { Top: ActivityTop, Body: ActivityBody },

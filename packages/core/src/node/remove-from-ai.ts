@@ -1,4 +1,4 @@
-// Removing Cursor and Codex skills and MCP servers from the terminal (planned/manage-cursor-and-codex.md R8, R9).
+// Removing Cursor and Codex skills and MCP servers from the terminal (manager/manage-cursor-and-codex.md R8, R9).
 // A skill folder goes to ~/.specialist-agent/trash/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
 // ~/.specialist-agent/removed/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
 // Claude Code items are removed from the window, which also updates registry.json.

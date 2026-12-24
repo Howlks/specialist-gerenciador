@@ -11,7 +11,7 @@ import { Drawer } from '../../components/Drawer'
 import { Tabs, type TabItem } from '../../components/Tabs'
 import type { TextKey } from '../../i18n'
 import { isAdvancedItem, securityLevel } from '../../lib/catalog'
-import { installedIds, nameOf } from '../../state/derived'
+import { installedIds, isInAi, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { Videos } from '../media/Media'
 import { CatalogFacts, CatalogInstall, CatalogOverview } from './CatalogDetails'
@@ -84,6 +84,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   const scan = useUi((s) => s.scan)
   const byId = useUi((s) => s.byId)
   const catalog = useUi((s) => s.catalog)
+  const destination = useUi((s) => s.destination)
   const [picked, setPicked] = useState<DrawerTab>('overview')
   const entries = scan.entries
   const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
@@ -91,9 +92,11 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   if (!e && !m) return null
   const name = e ? nameOf(e, entries, byId, i18n) : tx(m, 'name')
   const kind = e ? e.kind : m!.kind
-  const installed = !!m && installedIds(entries).has(m.id)
+  const installed = !!m && installedIds(entries, destination).has(m.id)
   // Opened by id on an installed item: the installed entry gives the "Gerenciar" key and its measurement (connector-tools.md R7).
-  const manageEntry = !e && m ? entries.find((x) => x.itemId === m.id) || null : null
+  // The one in the AI the window installs into comes first (manage-cursor-and-codex.md R17).
+  const same = !e && m ? entries.filter((x) => x.itemId === m.id) : []
+  const manageEntry = same.find((x) => isInAi(x, destination)) || same[0] || null
   const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
   const tab = tabs.some((x) => x.id === picked) ? picked : 'overview'
   return (

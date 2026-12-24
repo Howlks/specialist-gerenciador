@@ -76,8 +76,8 @@ describe('window in demo mode', () => {
   test('install from Descobrir: plan, confirmation and the job in the Fila', async () => {
     const { store } = await mount()
     nav(/Descobrir/)
-    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'context7' } })
-    const card = (await screen.findAllByRole('article'))[0]!
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'Task Master' } })
+    const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText(/Task ?Master/i))!
     fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
     fireEvent.click(within(plan).getByRole('button', { name: /^Instalar 1/ }))
@@ -159,9 +159,9 @@ describe('window in demo mode', () => {
     const three = row('Three.js Game Skills')
     expect(within(three).getByText(/^Cursor · ~[\\/]\.cursor[\\/]skills[\\/]threejs-game$/)).toBeTruthy()
     expect(within(row('Chrome DevTools MCP')).getByText('Cursor · Conector · npx chrome-devtools-mcp@latest')).toBeTruthy()
-    expect(within(row('CTF Skills')).getByText(/^Codex · ~[\\/]\.agents[\\/]skills[\\/]ctf-skills$/)).toBeTruthy()
-    // Read-only: no switch; usage `—` even with Claude Code history under the same names.
-    expect(within(three).queryByRole('switch')).toBeNull()
+    expect(within(row('CTF Skills')).getByText(/^Codex \+ Cursor · ~[\\/]\.agents[\\/]skills[\\/]ctf-skills$/)).toBeTruthy()
+    // The switch of each one, and usage `—` even with Claude Code history under the same names.
+    expect(within(three).getByRole('switch').getAttribute('aria-checked')).toBe('true')
     act(() =>
       store.set((s) => {
         const tt = s.usage![s.usageDays]!
@@ -173,26 +173,31 @@ describe('window in demo mode', () => {
     const chip = (name: RegExp) => screen.getByRole('button', { name })
     expect(within(screen.getByRole('group', { name: 'Filtrar por IA' })).getByRole('button', { name: /^Todas as IAs/ })).toBeTruthy()
     expect(chip(/^Todas as IAs/)).toBeTruthy()
-    expect(chip(/^Cursor\s*2$/)).toBeTruthy()
+    expect(chip(/^Cursor\s*3$/)).toBeTruthy()
     expect(chip(/^Codex\s*1$/)).toBeTruthy()
     expect(chip(/^Claude Code\s*\d+$/)).toBeTruthy()
     fireEvent.click(chip(/^Cursor/))
     expect(screen.queryByText('Superpowers')).toBeNull()
-    expect(screen.queryByText('CTF Skills')).toBeNull()
+    // CTF Skills is in the folder Codex and Cursor both read.
+    expect(screen.getByText('CTF Skills')).toBeTruthy()
     expect(screen.getByText('Three.js Game Skills')).toBeTruthy()
+    fireEvent.click(chip(/^Codex/))
+    expect(screen.queryByText('Three.js Game Skills')).toBeNull()
     fireEvent.click(chip(/^Todas as IAs/))
     expect(screen.getByText('Superpowers')).toBeTruthy()
-    // The Usage screen leaves them out of its lines.
+    // The Usage screen shows them only under "Peso por IA", each with its switch.
     nav(/Uso/)
     await screen.findByRole('heading', { level: 1, name: 'Uso' })
-    expect(screen.queryByText('Three.js Game Skills')).toBeNull()
-    expect(screen.queryByText('Chrome DevTools MCP')).toBeNull()
+    const cursor = screen.getByRole('region', { name: /^Cursor/ })
+    expect(within(cursor).getAllByRole('switch')).toHaveLength(2)
+    expect(within(cursor).getByText('Chrome DevTools MCP')).toBeTruthy()
+    expect(screen.getAllByText('Three.js Game Skills')).toHaveLength(1)
   })
 
   test('the AI chips in English, and "Na web" without Cursor and Codex (manager-across-ais R9, R11)', async () => {
     await mount(null, 'en')
     expect(within(screen.getByRole('group', { name: 'Filter by AI' })).getByRole('button', { name: /^All AIs/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^Cursor\s*2$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Cursor\s*3$/ })).toBeTruthy()
     cleanup()
     await mount()
     nav(/Na web/)
@@ -202,15 +207,40 @@ describe('window in demo mode', () => {
     expect(screen.queryByText('Chrome DevTools MCP')).toBeNull()
   })
 
-  test('an item only in Cursor stays offered in Descobrir, and enabling it from the demo queues nothing (manager-across-ais R6, R7)', async () => {
-    const { api } = await mount()
-    expect(await api.toggle('cursor:skill:threejs-game', false)).toBeNull()
-    expect(await api.remove('codex:skill:ctf-skills')).toBeNull()
+  test('an item only in Cursor stays offered in Descobrir, until Cursor is picked in the plan (manage-cursor-and-codex R15, R17)', async () => {
+    const { store } = await mount()
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'Three.js Game' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Three.js Game Skills'))!
-    expect(within(card).getByRole('button', { name: 'Instalar: Three.js Game Skills' })).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: 'Instalar: Three.js Game Skills' }))
+    const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
+    fireEvent.click(await within(plan).findByRole('button', { name: 'Cursor' }))
+    await waitFor(() => expect(store.get().destination).toBe('cursor'))
+    const open = store.get().modal
+    expect(open?.type === 'plan' && open.plan?.ai).toBe('cursor')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Instalar: Three.js Game Skills' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Claude Code/ }))
+    expect(screen.getByRole('button', { name: 'Instalar: Three.js Game Skills' })).toBeTruthy()
   })
+
+  test('installing in Codex from the window adds the Codex entry, and turning it off keeps it in the list (R1, R2, R15)', async () => {
+    const { api, store } = await mount()
+    nav(/Descobrir/)
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'Task Master' } })
+    const card = (await screen.findAllByRole('article')).find((x) => within(x).queryByText(/Task Master/))!
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
+    const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
+    fireEvent.click(await within(plan).findByRole('button', { name: 'Codex' }))
+    await waitFor(() => expect((within(plan).getByRole('button', { name: /^Instalar 1/ }) as HTMLButtonElement).disabled).toBe(false))
+    fireEvent.click(within(plan).getByRole('button', { name: /^Instalar 1/ }))
+    const entry = () => store.get().scan.entries.find((e) => e.key.startsWith('codex:mcp:'))
+    await waitFor(() => expect(entry()).toBeTruthy(), { timeout: 8000 })
+    expect(store.get().jobs[0]!.title).toMatch(/Codex$/)
+    await api.toggle(entry()!.key, false)
+    await waitFor(() => expect(entry()).toMatchObject({ enabled: false, stored: true, can: { toggle: true, remove: false } }), { timeout: 8000 })
+  }, 20000)
 
   test('changing the language changes the window texts', async () => {
     await mount()

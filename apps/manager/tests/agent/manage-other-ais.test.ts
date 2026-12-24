@@ -1,0 +1,200 @@
+// Managing the AIs other than Claude Code from the window (manage-cursor-and-codex.md): off and on through the library,
+// remove with a copy, install into the AI picked in the plan. The calls and the job steps are the real ones, over a fake
+// home; no command runs, and the real ~/.cursor, ~/.codex, ~/.claude and ~/.specialist-agent are never touched.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+import { indexCatalog, loadCatalog } from '../../src/agent/catalog'
+import { createClaude } from '../../src/agent/claude'
+import { createEnv } from '../../src/agent/env'
+import type { ExecLike } from '../../src/agent/exec'
+import type { RunStep } from '../../src/agent/jobs'
+import { createOps } from '../../src/agent/ops'
+import { createRpc, planFingerprint } from '../../src/agent/rpc'
+import { createScanner } from '../../src/agent/scanner'
+import type { Entry, Plan } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
+
+const noExec: ExecLike = {
+  has: () => false,
+  which: () => null,
+  tool: async () => ({ code: null, out: '', err: '', missing: true }),
+  shell: async () => ({ code: 0, out: '', err: '' }),
+  killAll() {},
+}
+
+function write(file: string, text: string | object) {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, typeof text === 'string' ? text : JSON.stringify(text, null, 2))
+}
+
+interface Queued {
+  kind: string
+  title: string
+  targets: string[]
+  steps: RunStep[]
+  meta: Record<string, unknown>
+}
+
+/** The agent's calls over a fake home with Claude Code and, unless left out, Cursor and Codex. */
+async function agent({ cursor = true, codex = true }: { cursor?: boolean; codex?: boolean } = {}) {
+  const home = tempFolder('sa-manage-')
+  const skill = (name: string) => `---\nname: ${name}\ndescription: What ${name} does.\n---\n\n# ${name}\n`
+  write(join(home, '.claude', 'skills', 'mine', 'SKILL.md'), skill('mine'))
+  if (cursor) {
+    write(join(home, '.cursor', 'skills', 'cursor-web', 'SKILL.md'), skill('cursor-web'))
+    write(join(home, '.cursor', 'mcp.json'), { mcpServers: { playwright: { command: 'npx', args: ['@playwright/mcp@latest'], env: { TOKEN: 'kept' } }, other: { url: 'https://mcp.example.com/mcp' } } })
+  }
+  if (codex) {
+    write(join(home, '.codex', 'config.toml'), '# my settings\nmodel = "gpt-5"\n\n[mcp_servers.blender]\ncommand = "uvx"\nargs = ["blender-mcp"]\n')
+    write(join(home, '.agents', 'skills', 'shared-data', 'SKILL.md'), skill('shared-data'))
+  }
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  const { cat } = loadCatalog(ctx)
+  const index = indexCatalog(cat)
+  const scanner = createScanner(ctx, { claude: createClaude(ctx, noExec), exec: noExec })
+  let entries: Entry[] = []
+  const rescan = async () => void (entries = (await scanner.scan(cat)).entries)
+  await rescan()
+  const queue: Queued[] = []
+  const trashed: string[] = []
+  const unmarked: unknown[] = []
+  const requests: unknown[][] = []
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async (p) => (trashed.push(p), true), registry: { unmark: (id: unknown) => void unmarked.push(id) } as never })
+  const c = {
+    index,
+    catalog: cat,
+    hw: null,
+    ops,
+    entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
+    jobs: { add: (j: Queued) => (queue.push(j), { id: String(queue.length), ...j }) },
+    handleRequest: (...r: unknown[]) => (requests.push(r), true),
+    pendingRequest: null,
+    pushState: () => undefined,
+  }
+  const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const call = (method: string, args: unknown[], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<unknown>
+  /** Runs the `fn` steps of the last job, like the queue; says whether they all ended well and what they logged. */
+  async function run(job = queue.at(-1)!) {
+    const log: string[] = []
+    let ok = true
+    for (const s of job.steps) if (s.k === 'fn') ok = !!(await s.run!((x: string) => void log.push(x), {} as never, undefined as never, undefined as never))?.ok && ok
+    await rescan()
+    return { ok, log: log.join('\n') }
+  }
+  return { home, call, run, queue, trashed, unmarked, requests, ctx, entry: (k: string) => entries.find((e) => e.key === k), text: (...p: string[]) => readFileSync(join(home, ...p), 'utf8') }
+}
+
+describe('off and on in another AI (R1 to R5)', () => {
+  test('a skill goes to the library, stays in the list to turn on, and comes back to its folder', async () => {
+    const a = await agent()
+    await a.call('toggle', ['cursor:skill:cursor-web', false])
+    expect(a.queue.at(-1)).toMatchObject({ kind: 'disable', targets: ['cursor:skill:cursor-web'] })
+    expect((await a.run()).ok).toBe(true)
+    expect(existsSync(join(a.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
+    expect(a.entry('cursor:skill:cursor-web')).toMatchObject({ enabled: false, stored: true, can: { toggle: true, remove: false, open: false } })
+    // The router skill and the manager's connector are the user's choice (the terminal), never a side effect of one switch.
+    expect(readdirSync(join(a.home, '.cursor', 'skills'))).toEqual([])
+    expect(Object.keys(JSON.parse(a.text('.cursor', 'mcp.json')).mcpServers)).toEqual(['playwright', 'other'])
+    await a.call('toggle', ['cursor:skill:cursor-web', true])
+    expect((await a.run()).ok).toBe(true)
+    expect(a.text('.cursor', 'skills', 'cursor-web', 'SKILL.md')).toContain('name: cursor-web')
+    expect(a.entry('cursor:skill:cursor-web')).toMatchObject({ enabled: true, can: { toggle: true, remove: true } })
+  })
+
+  test('a connector leaves the file with its settings kept, in Cursor and in Codex', async () => {
+    const a = await agent()
+    await a.call('toggle', ['cursor:mcp:playwright', false])
+    expect((await a.run()).ok).toBe(true)
+    expect(Object.keys(JSON.parse(a.text('.cursor', 'mcp.json')).mcpServers)).toEqual(['other'])
+    expect(a.entry('cursor:mcp:playwright')).toMatchObject({ enabled: false, stored: true })
+    await a.call('toggle', ['cursor:mcp:playwright', true])
+    expect((await a.run()).ok).toBe(true)
+    expect(JSON.parse(a.text('.cursor', 'mcp.json')).mcpServers.playwright).toEqual({ command: 'npx', args: ['@playwright/mcp@latest'], env: { TOKEN: 'kept' } })
+    await a.call('toggle', ['codex:mcp:blender', false])
+    expect((await a.run()).ok).toBe(true)
+    expect(a.entry('codex:mcp:blender')).toMatchObject({ enabled: false })
+    expect(a.text('.codex', 'config.toml')).toContain('# my settings\nmodel = "gpt-5"')
+  })
+
+  test('an item that changed since the list was read fails and says so', async () => {
+    const a = await agent()
+    await a.call('toggle', ['cursor:mcp:playwright', false])
+    write(join(a.home, '.cursor', 'mcp.json'), { mcpServers: {} })
+    const r = await a.run()
+    expect(r.ok).toBe(false)
+    expect(r.log).toMatch(/^! .*Cursor/)
+  })
+
+  test('without the window key: 403, and no pending request, which would name the Claude Code item', async () => {
+    const a = await agent()
+    await expect(a.call('toggle', ['cursor:mcp:playwright', false], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+    await expect(a.call('remove', ['cursor:mcp:playwright'], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+    expect(a.requests).toEqual([])
+    expect(a.queue).toEqual([])
+  })
+})
+
+describe('remove (R7, R8)', () => {
+  test('a connector leaves the file with a copy first; a skill goes to the trash; "já tenho" stays', async () => {
+    const a = await agent()
+    await a.call('remove', ['cursor:mcp:playwright'])
+    const r = await a.run()
+    expect(r.ok).toBe(true)
+    expect(Object.keys(JSON.parse(a.text('.cursor', 'mcp.json')).mcpServers)).toEqual(['other'])
+    // The log names the copy, and no value of the connector's environment.
+    expect(r.log).toContain('.specialist-agent')
+    expect(r.log).not.toContain('kept')
+    await a.call('remove', ['codex:skill:shared-data'])
+    await a.run()
+    expect(a.trashed).toEqual([join(a.home, '.agents', 'skills', 'shared-data')])
+    expect(a.unmarked).toEqual([])
+  })
+})
+
+describe('install into the AI picked in the plan (R13, R15)', () => {
+  const plan = (a: Awaited<ReturnType<typeof agent>>, ids: string[], ai?: string) => a.call('plan', [ids, ai]) as Promise<Plan>
+
+  test('the plan offers the AIs of this computer and says where each item goes', async () => {
+    const a = await agent({ codex: false })
+    const p = await plan(a, ['playwright-mcp'])
+    expect(p).toMatchObject({ ai: 'claude', destinations: ['claude', 'cursor'], items: [{ id: 'playwright-mcp', ai: 'claude' }] })
+    const there = await plan(a, ['playwright-mcp'], 'cursor')
+    expect(there).toMatchObject({ ai: 'cursor', items: [{ id: 'playwright-mcp', ai: 'cursor', status: 'install' }] })
+    // The whole launch line is in the step, and another AI is another fingerprint.
+    expect(there.steps.some((s) => s.k === 'fn' && /@playwright\/mcp/.test(s.label || ''))).toBe(true)
+    expect(there.fingerprint).not.toBe(p.fingerprint)
+    expect(await planFingerprint({ steps: [], items: [], ai: 'cursor' })).not.toBe(await planFingerprint({ steps: [], items: [] }))
+  })
+
+  test('an AI outside the vocabulary, or not on this computer, is a 400', async () => {
+    const a = await agent({ codex: false })
+    for (const ai of ['codex', 'nope', 7, '__proto__']) {
+      await expect(a.call('plan', [['playwright-mcp'], ai])).rejects.toThrow()
+      await expect(a.call('install', [['playwright-mcp'], false, undefined, undefined, ai])).rejects.toThrow()
+    }
+    expect(a.queue).toEqual([])
+  })
+
+  test('the connector goes into the file of the AI, and the job says which item went elsewhere', async () => {
+    const a = await agent()
+    const p = await plan(a, ['task-master'], 'cursor')
+    await a.call('install', [['task-master'], false, p.fingerprint, undefined, 'cursor'])
+    const job = a.queue.at(-1)!
+    expect(job.title).toMatch(/Cursor$/)
+    expect(job.meta).toMatchObject({ ai: 'cursor', elsewhere: ['task-master'] })
+    expect((await a.run()).ok).toBe(true)
+    const servers = JSON.parse(a.text('.cursor', 'mcp.json')).mcpServers
+    expect(Object.keys(servers)).toHaveLength(3)
+    // What was there stays the same.
+    expect(servers.playwright.env).toEqual({ TOKEN: 'kept' })
+  })
+
+  test('without the window key, an install for another AI is refused and stores no request', async () => {
+    const a = await agent()
+    await expect(a.call('install', [['task-master'], false, undefined, undefined, 'cursor'], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+    expect(a.requests).toEqual([])
+    await expect(a.call('install', [['task-master']], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+    expect(a.requests).toHaveLength(1)
+  })
+})

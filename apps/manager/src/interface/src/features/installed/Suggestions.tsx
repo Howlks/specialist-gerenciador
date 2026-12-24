@@ -16,8 +16,9 @@ export function Suggestions() {
   const catalog = useUi((st) => st.catalog)
   const byId = useUi((st) => st.byId)
   const entries = useUi((st) => st.scan.entries)
+  const destination = useUi((st) => st.destination)
   const judge = useJudge()
-  const list = useMemo(() => suggestions(catalog, byId, installedIds(entries), (m) => judge(m).k !== 'no'), [catalog, byId, entries, judge])
+  const list = useMemo(() => suggestions(catalog, byId, installedIds(entries, destination), (m) => judge(m).k !== 'no'), [catalog, byId, entries, destination, judge])
   if (!list.length) return null
   return (
     <>

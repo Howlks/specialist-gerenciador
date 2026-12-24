@@ -1,4 +1,4 @@
-// The install recipe for Cursor and Codex (planned/manage-cursor-and-codex.md R10 to R14), with a small made-up catalog
+// The install recipe for Cursor and Codex (manager/manage-cursor-and-codex.md R10 to R14), with a small made-up catalog
 // in the shapes the real one has.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

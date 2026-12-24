@@ -67,7 +67,7 @@ export type Register = (ai: 'cursor' | 'codex', name: string, config: { command:
 
 const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
 
-/** The `mcp` step: writes only that key; an existing key stays as it is (`planned/manage-cursor-and-codex.md` R13). */
+/** The `mcp` step: writes only that key; an existing key stays as it is (`manager/manage-cursor-and-codex.md` R13). */
 function registerServer(s: Extract<Step, { type: 'mcp' }>, indent: string, register: Register): Done {
   say(c.dim(`${indent}${stepText(s)}`))
   try {

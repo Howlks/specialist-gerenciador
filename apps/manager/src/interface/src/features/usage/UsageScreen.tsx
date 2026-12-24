@@ -8,6 +8,7 @@ import { idleEligible, isOtherAi, nameOf, usageOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import { AgentList } from './AgentList'
+import { AiWeight } from './AiWeight'
 import { ContextShare } from './ContextShare'
 import { IdleList } from './IdleList'
 import { Sparkline, UsageBars } from './UsageBars'
@@ -52,9 +53,12 @@ export function UsageBody() {
   const error = useUi((s) => s.usageError)
   if (!tt && error)
     return (
-      <Empty title={t('u.error')}>
-        <p>{t('u.errorSub')}</p>
-      </Empty>
+      <>
+        <Empty title={t('u.error')}>
+          <p>{t('u.errorSub')}</p>
+        </Empty>
+        <AiWeight />
+      </>
     )
   if (!tt)
     return (
@@ -64,9 +68,12 @@ export function UsageBody() {
     )
   if (!tt.files)
     return (
-      <Empty title={t('u.none')}>
-        <p>{t('u.noneSub')}</p>
-      </Empty>
+      <>
+        <Empty title={t('u.none')}>
+          <p>{t('u.noneSub')}</p>
+        </Empty>
+        <AiWeight />
+      </>
     )
   const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('kinds', k))
   // Cursor and Codex have no usage history here (manager-across-ais.md R10): they stay out of the lines.
@@ -95,6 +102,7 @@ export function UsageBody() {
         </Empty>
       )}
       <IdleList idle={idle} kindLabel={kindLabel} />
+      <AiWeight />
       {agents.length > 0 && (
         <>
           <SectionHeader title={t('u.agentsTitle')} sub={t('u.agentsSub')} />

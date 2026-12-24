@@ -6,7 +6,7 @@ import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
-import { sourceLine, statusOf, usageOf, webSkills } from '../../state/derived'
+import { AI_LABEL, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { VersionActions, hasVersionActions } from '../versions/Versions'
 import { ConnectorTools } from './ConnectorTools'
@@ -52,7 +52,7 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
 
 /** Whether the installed part has anything for "Instalar": an action, a version action or "Na web". */
 export function hasEntryInstallPart(e: Entry, scan: Pick<ScanState, 'previous' | 'statuses'>) {
-  return e.can.toggle || e.can.update || e.can.remove || !!e.path || webSkills(e) > 0 || hasVersionActions(scan, e.key)
+  return e.can.toggle || e.can.update || e.can.remove || (!!e.path && e.can.open) || webSkills(e) > 0 || hasVersionActions(scan, e.key)
 }
 
 /** "Instalar": enable or disable, update, folder and remove (R3, R4), the version actions (R5) and "Na web" (R9). */
@@ -63,7 +63,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
   const sent = useUi((st) => st.web.find((w) => w.key === e.key))
   const web = webSummary(e, sent)
   const st = statusOf(scan, e)
-  const actions = e.can.toggle || e.can.update || e.can.remove || !!e.path
+  const actions = e.can.toggle || e.can.update || e.can.remove || (!!e.path && e.can.open)
   return (
     <>
       {actions && (
@@ -74,7 +74,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
               {t('a.update')}
             </Button>
           )}
-          {e.path && (
+          {e.path && e.can.open && (
             <Button icon="folder" onClick={() => a.open({ path: e.path || '' })}>
               {t('a.folder')}
             </Button>
@@ -121,7 +121,7 @@ export function EntryFacts({ entry: e }: { entry: Entry }) {
     [t('d.uses30'), u ? String(u.uses) : '—'],
     [t('d.lastUse'), u?.last ? relDay(u.last) : u ? t('u.never') : '—'],
   ]
-  if (tok != null) facts.push([t('d.tokens'), '~' + fmtNum(tok)])
+  if (tok != null) facts.push([t('d.tokens'), tokensText(e, tok, fmtNum) + (e.tokensEstimated ? ` (${t('d.estimate')})` : '')])
   if (e.installedAt) facts.push([t('d.installed'), rel(e.installedAt)])
   if (e.updatedAt) facts.push([t('d.updated'), rel(e.updatedAt)])
   const inv = e.inventory ? INV.map(([k, f]) => [k, e.inventory![f]] as const).filter(([, l]) => l.length) : []
@@ -131,6 +131,8 @@ export function EntryFacts({ entry: e }: { entry: Entry }) {
       <div>
         <h3>{t('d.where')}</h3>
         <PathText>{e.path || sourceLine(e, t)}</PathText>
+        {!!e.alsoIn?.length && <p className={s.small}>{t('d.alsoIn', e.alsoIn.map((ai) => AI_LABEL[ai]).join(', '))}</p>}
+        {e.stored && <p className={s.small}>{t('d.stored')}</p>}
       </div>
       {inv.length > 0 && (
         <div>

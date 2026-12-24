@@ -7,11 +7,12 @@ import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
-import { isOtherAi } from '../../state/derived'
+import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
+import { demoProfiles } from './profiles'
 import { demoSecurityReport } from './security-report'
 import { demoSkill } from './skill'
 import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './versions'
@@ -106,16 +107,23 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw),
-    install: async (ids) => {
-      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw)
-      const n = p.items.length
-      const title = en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`
+    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai),
+    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude') => {
+      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai)
+      const n = p.items.filter((i) => i.status !== 'skip').length
+      const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
+      const title = (en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`) + where
       return jobs.run('install', title, p.steps, ids, done(() => {
         for (const i of p.items) {
-          // The install goes to Claude Code: an item that is only in Cursor or Codex still gets its entry (manager-across-ais.md R6).
-          if (i.status === 'skip' || entries.some((e) => e.itemId === i.id && !isOtherAi(e))) continue
+          // An item that is only in another AI still gets its entry in the one it was installed in (manage-cursor-and-codex.md R17).
+          if (i.status === 'skip' || entries.some((e) => e.itemId === i.id && isInAi(e, ai))) continue
           const m = byId[i.id]!
+          if (i.ai && i.ai !== 'claude') {
+            const e: Entry = { key: `${ai}:${m.kind}:${i.id}`, source: m.kind === 'mcp' ? 'mcp' : 'skill', id: i.id, ai: i.ai, itemId: i.id, kind: m.kind, name: m.name, enabled: true, scope: 'user', tokens: m.tok || 60, ...(m.kind === 'mcp' ? { tokensEstimated: true } : {}), can: { toggle: true, update: false, remove: true, open: false } }
+            entries.push(e)
+            statuses[e.key] = { status: 'current', checkedAt: new Date().toISOString() }
+            continue
+          }
           const managed = MANAGED.includes(m.kind)
           const source = m.kind === 'mcp' ? 'mcp' : m.kind === 'skill' ? 'skill' : managed ? 'plugin' : 'program'
           const e: Entry = { key: 'demo:' + i.id, source, id: i.id, itemId: i.id, kind: m.kind, name: m.name, enabled: managed ? true : null, installedAt: new Date().toISOString(), inventory: { skills: [], commands: [], agents: [], mcp: [] }, can: { toggle: managed, update: true, remove: true, open: false } }
@@ -143,15 +151,22 @@ export function createDemoApi(): SaApi {
     },
     toggle: async (key, on) => {
       const e = find(key)
-      // Like the agent: without the permission (a Cursor or Codex entry), nothing goes into the queue.
+      // Like the agent: without the permission (an item turned off by hand in its AI), nothing goes into the queue.
       if (!e || !e.can.toggle) return null
       const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + e.name
-      return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => (e.enabled = !!on)))
+      return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: title } : { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => {
+        e.enabled = !!on
+        // Another AI's item goes to the library and back: stashed, it only turns on (manage-cursor-and-codex.md R1, R2).
+        if (isOtherAi(e)) {
+          e.stored = !on
+          e.can = { ...e.can, remove: !!on, open: !!on && !!e.path }
+        }
+      }))
     },
     remove: async (key) => {
       const e = find(key)
       if (!e || !e.can.remove) return null
-      return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
+      return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: (en() ? 'Remove ' : 'Remover ') + e.name } : { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
         const i = entries.indexOf(e)
         if (i >= 0) entries.splice(i, 1)
         account.refresh()
@@ -284,6 +299,7 @@ export function createDemoApi(): SaApi {
       const label = hooks.on(id)
       return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
     },
+    ...demoProfiles({ cat, byId, entries: () => entries, en, run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {

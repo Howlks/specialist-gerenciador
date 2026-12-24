@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Tag } from '../../components/Badges'
 import { Icon, type IconName } from '../../components/Icon'
 import s from './Plan.module.css'
 
@@ -7,6 +8,8 @@ export interface PlanLine {
   icon: IconName
   tone: 'ok' | 'no' | 'slow' | 'info'
   name: ReactNode
+  /** The AI it goes into. */
+  to?: string
   note?: ReactNode
 }
 
@@ -20,6 +23,7 @@ export function PlanItems({ items }: { items: PlanLine[] }) {
             <Icon name={i.icon} />
           </span>
           <b>{i.name}</b>
+          {i.to && <Tag>{i.to}</Tag>}
           {i.note && <small>{i.note}</small>}
         </div>
       ))}

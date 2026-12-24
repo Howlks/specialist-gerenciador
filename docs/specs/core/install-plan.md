@@ -8,7 +8,7 @@ Builds the list of steps of each item, the prerequisites and the warnings, for o
 
 ## Rules
 
-R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`. It takes `ai` (`claude`, `cursor` or `codex`; default `claude`, which gives the Claude Code plan of R3 to R13). With `cursor` or `codex`, the `skill`, `mcp`, `plugin` and `mod` items follow the recipe of `planned/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
+R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`. It takes `ai` (`claude`, `cursor` or `codex`; default `claude`, which gives the Claude Code plan of R3 to R13). With `cursor` or `codex`, the `skill`, `mcp`, `plugin` and `mod` items follow the recipe of `manager/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
 R2. Each item comes out with a `status` (`install`, `manual` or `skip`) and an `ai`: the destination AI for `skill`, `mcp`, `plugin` and `mod`, `null` for the rest.
 R3. `skip`: curation blocked the item (R27), the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
 R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.

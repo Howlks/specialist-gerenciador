@@ -4,6 +4,7 @@ import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { SecurityReportModal } from '../installed/SecurityReport'
 import { SettingModal } from '../installed/HooksPanel'
+import { ProfileDeleteModal, ProfileModal } from '../profiles/ProfileModal'
 import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
 import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
@@ -12,7 +13,7 @@ import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal
 export function ModalRoot() {
   const modal = useUi((s) => s.modal)
   if (!modal) return null
-  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} />
+  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} busy={modal.busy} />
   if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
@@ -21,6 +22,8 @@ export function ModalRoot() {
   if (modal.type === 'claudeUpdate') return <ClaudeUpdateModal />
   if (modal.type === 'claudeUpdateAdmin') return <ClaudeUpdateAdminModal />
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
+  if (modal.type === 'profile') return <ProfileModal request={modal.target} change={modal.change} failed={modal.failed} busy={modal.busy} />
+  if (modal.type === 'profileDelete') return <ProfileDeleteModal id={modal.id} error={modal.error} />
   if (modal.type === 'restore') return <RestoreModal />
   if (modal.type === 'settingOff') return <SettingModal entry={modal.entry} on={false} />
   if (modal.type === 'settingOn') return <SettingModal entry={modal.entry} on />

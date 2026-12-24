@@ -1,4 +1,4 @@
-// Removing Cursor and Codex skills and connectors (planned/manage-cursor-and-codex.md R8, R9), in a fake home folder:
+// Removing Cursor and Codex skills and connectors (manager/manage-cursor-and-codex.md R8, R9), in a fake home folder:
 // the real ~/.claude, ~/.cursor and ~/.codex are not touched.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

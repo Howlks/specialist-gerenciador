@@ -71,7 +71,7 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 - `agent uninstall --all-data` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agent/installation.ts:583-599`). The items are only safe on the remote.
 - Library and profiles have no history of changes: the Drive backup (`manager/drive-backup-and-export.md`) keeps only the 5 newest copies of each computer.
 - The R8 detector only finds known formats: a secret in another format, or in a `chave = valor` line, gets through. The R12 plan shows each file before confirming, and it is the only defense in that case (`packages/core/src/backup/secrets.ts`).
-- Outside this spec: confirming `push` and `pull` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`planned/profiles-screen.md` leaves it out).
-- Outside this spec: active profile and `before` in the backup. No owner spec yet (`planned/profiles-screen.md` leaves it out).
+- Outside this spec: confirming `push` and `pull` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`manager/profiles-screen.md` leaves it out).
+- Outside this spec: active profile and `before` in the backup. No owner spec yet (`manager/profiles-screen.md` leaves it out).
 - Outside this spec: `toml` and `flag` items (Codex connector and options). No owner spec yet.
 - Outside this spec: merging the backup's `profiles.json` with the local one, bringing an old commit, switching remotes and the executable bit. No planned spec owns it; a profile received from outside already gets a new id in `core/shared-profiles.md` R13.

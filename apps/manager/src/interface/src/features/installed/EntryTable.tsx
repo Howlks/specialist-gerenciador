@@ -7,7 +7,7 @@ import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { SearchField, Toolbar } from '../../components/Field'
 import { Row, Table, cell } from '../../components/Table'
-import { AI_LABEL, ENTRY_AIS, STATUS_RANK, busyKeys, counts, nameOf, statusOf, tabOf, typeOf, type InstalledTab } from '../../state/derived'
+import { AI_LABEL, ENTRY_AIS, STATUS_RANK, busyKeys, counts, isInAi, nameOf, statusOf, tabOf, typeOf, type InstalledTab } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import type { Filters } from '../../state/store'
 import { EntryRow } from './EntryRow'
@@ -75,7 +75,9 @@ export function EntryTable() {
   const n = counts(scan, entries)
   const typeCount = (ty: string) => (ty === 'all' ? entries.length : entries.filter((e) => typeOf(e) === ty).length)
   // AI chips (manager-across-ais.md R9): only with entries of more than one AI; an entry without an AI only shows in "all".
-  const aiCount = (ai: Ai) => entries.filter((e) => e.ai === ai).length
+  // A skill of a folder two AIs read counts in both.
+  const uses = (e: Entry, ai: Ai) => !!e.ai && isInAi(e, ai)
+  const aiCount = (ai: Ai) => entries.filter((e) => uses(e, ai)).length
   const ais = ENTRY_AIS.filter((ai) => aiCount(ai))
   const aiFilter = ais.length > 1 && f.ai !== 'all' && ais.includes(f.ai) ? f.ai : 'all'
 
@@ -83,7 +85,7 @@ export function EntryTable() {
   const matchQ = (e: Entry) => !q || [name(e), e.name, e.id, e.description || ''].join(' ').toLowerCase().includes(q)
   const rank = (e: Entry) => STATUS_RANK[statusOf(scan, e) || 'unknown']
   const list = entries
-    .filter((e) => aiFilter === 'all' || e.ai === aiFilter)
+    .filter((e) => aiFilter === 'all' || uses(e, aiFilter))
     .filter((e) => f.type === 'all' || typeOf(e) === f.type)
     .filter((e) => matchStatus(f.status, statusOf(scan, e), e))
     .filter(matchQ)

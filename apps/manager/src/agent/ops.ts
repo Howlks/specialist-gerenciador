@@ -8,9 +8,11 @@ import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import type { Entry, Lang, PC, Plan } from '../shared/types.ts'
+import { type Entry, type Lang, type PC, type Plan, isOtherAi } from '../shared/types.ts'
 import { localize } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -19,6 +21,7 @@ import { realPath } from './files.ts'
 import type { RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
+import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
 import type { RegistryStore } from './store.ts'
 
 // Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
@@ -53,9 +56,8 @@ export function toJobStep(s: Step, extra: Partial<RunStep> = {}, lang: Lang = 'p
     case 'agents':
       return { ...agentStep(s.label, lang, () => void installAgents(s)), ...extra }
     case 'mcp':
-      // The window plans only for Claude Code (no `ai` yet), so its plans never have this step: the window's half of
-      // planned/manage-cursor-and-codex.md (R13, R15) runs it.
-      throw new Error(`The window does not register MCP servers in ${s.ai} yet.`)
+      // Only an install plan for another AI has this step, and `installPlan` gives it its `run` (manage-cursor-and-codex.md R13).
+      throw new Error(`The ${s.name} connector step for ${s.ai} has nothing to run.`)
     default:
       return { k: 'note', text: s.text, label: s.label, ...extra }
   }
@@ -73,15 +75,43 @@ interface OpsDeps {
   /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
   trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
+  /** The context controller of the other AIs, made again for each read (tests: with a fake home). */
+  controller?: () => ContextController
 }
 
-
-export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
+export function createOps({ ctx, claude, exec, trash, registry, controller = () => aiController(ctx) }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
-  /** Plan to show before installing and the job steps. */
-  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc }: { lang: Lang; pc: PC | null }): InstallPlan {
+  /** The AIs the plan can install into now. */
+  const destinations = (): InstallAi[] => {
+    try {
+      return installDestinations(controller())
+    } catch {
+      return ['claude']
+    }
+  }
+
+  /**
+   * A step of an item that goes into another AI: the connector is registered by the context controller, with the whole
+   * launch line in the step the window shows; the closing note is information, not something left for the user to do.
+   */
+  function otherAiStep(s: Step, T: ReturnType<typeof texts>): RunStep {
+    if (s.type === 'mcp') {
+      const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].join(' ')
+      return fn(T.register(s.name, AI_LABEL[s.ai], launch), (log) => registerIn(controller(), s, log, T))
+    }
+    if (s.type === 'msg') {
+      return fn(s.text, (log) => {
+        log(s.text)
+        return { ok: true }
+      })
+    }
+    return toJobStep(s)
+  }
+
+  /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). */
+  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude' }: { lang: Lang; pc: PC | null; ai?: InstallAi }): InstallPlan {
     const T = texts(lang)
     const plan = buildPlan(ids, cat, index, {
       os: ctx.os,
@@ -95,6 +125,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       tx: lang === 'en' ? STEP_TX_EN : undefined,
       prereqTx: lang === 'en' ? PRE_TX_EN : undefined,
       localize: (m) => localize(m as CatalogItem, lang),
+      ai,
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
@@ -104,15 +135,17 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     for (const it of plan.items) {
       if (skipped(it)) continue
       steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
-      it.steps.forEach((s) => steps.push(toJobStep(s, { itemId: it.m.id }, lang)))
+      it.steps.forEach((s) => steps.push(it.ai && it.ai !== 'claude' ? { ...otherAiStep(s, T), itemId: it.m.id } : toJobStep(s, { itemId: it.m.id }, lang)))
     }
     return {
       steps,
-      items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: skipped(it) ? 'skip' : it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
+      items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: skipped(it) ? 'skip' : it.status, reason: it.reason || null, why: it.why ? it.why.id : null, ai: it.ai })),
       prereqs: plan.prereqs.map((p) => ({ id: p.id, label: p.label, found: p.found })),
       warnings: plan.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })),
       torch: plan.torch,
       base: plan.base,
+      ai,
+      destinations: destinations(),
     }
   }
 
@@ -175,14 +208,12 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     return []
   }
 
-  // Cursor and Codex are read-only for now (manager-across-ais.md R7): the steps below only touch Claude Code's files.
-  const otherAi = (e: Entry) => e.ai === 'cursor' || e.ai === 'codex'
-
   function toggleSteps(e: Entry, on: boolean, { lang }: { lang: Lang }): RunStep[] {
-    if (otherAi(e)) return []
     const T = texts(lang)
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
+    if (isOtherAi(e)) return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
     if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
     if (e.source === 'skill') {
       return [
@@ -205,25 +236,26 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
   }
 
   function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
-    if (otherAi(e)) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     const forget = fn(T.unmark, async () => {
       registry.unmark(e.itemId)
       return { ok: true }
     })
+    const toTrash = fn(T.trash, async (log, _job, _answer, signal) => {
+      const r = await trash(e.path || '', signal)
+      // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
+      if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
+      return { ok: r !== false }
+    })
+    // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
+    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
     if (e.source === 'skill' || e.source === 'folder') {
-      const move = fn(T.trash, async (log, _job, _answer, signal) => {
-        const r = await trash(e.path || '', signal)
-        // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
-        if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
-        return { ok: r !== false }
-      })
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
       const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path))))] : []
-      return [header, ...agents, move, forget]
+      return [header, ...agents, toTrash, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
     if (e.source === 'program') {
@@ -236,5 +268,5 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     return []
   }
 
-  return { installPlan, updateSteps, toggleSteps, removeSteps }
+  return { destinations, installPlan, updateSteps, toggleSteps, removeSteps }
 }

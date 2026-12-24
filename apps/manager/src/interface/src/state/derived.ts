@@ -1,4 +1,5 @@
 // Calculations made from the state: status, counts, usage and what is busy.
+import { AIS, AI_NAME } from 'specialist-context/browser'
 import type { CatalogItem } from '../../../shared/catalog'
 import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
@@ -12,15 +13,18 @@ export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.s
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
 
-/** An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for the Claude Code install. */
+/** An entry of an AI other than Claude Code (manager-across-ais.md): no usage, and not "installed" for the Claude Code install. */
 export { isOtherAi }
 
-/** The AIs of the chip row, in order, with the names their makers use. */
-export const ENTRY_AIS: readonly Ai[] = ['claude', 'cursor', 'codex']
-export const AI_LABEL: Record<Ai, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+/** Every AI the context controller reads, in its order, with the names their makers use. */
+export const ENTRY_AIS: readonly Ai[] = AIS
+export const AI_LABEL: Readonly<Record<Ai, string>> = AI_NAME
 
-/** Catalog items installed for the install the window makes, which goes to Claude Code: Cursor and Codex do not count (R6). */
-export const installedIds = (entries: Entry[]) => new Set(entries.filter((e) => !isOtherAi(e)).map((e) => e.itemId).filter((x): x is string => !!x))
+/** The entry is in the AI: its own, one of a folder that AI also reads, or one that belongs to no AI (a program, "já tenho"). */
+export const isInAi = (e: Entry, ai: Ai) => !e.ai || e.ai === ai || !!e.alsoIn?.includes(ai)
+
+/** Catalog items installed for an install that goes to `ai`: an item only another AI has does not count (manage-cursor-and-codex.md R17). */
+export const installedIds = (entries: readonly Entry[], ai: Ai) => new Set(entries.filter((e) => isInAi(e, ai)).map((e) => e.itemId).filter((x): x is string => !!x))
 
 export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
   const s = new Set(pending)
@@ -157,10 +161,23 @@ export function tildePath(path: string, home: string | null | undefined): string
   return same && (path.length === h.length || /[\\/]/.test(path[h.length]!)) ? '~' + path.slice(h.length) : path
 }
 
-/** The source line under the name. `home` puts `~` in the folder of a Cursor and Codex skill (manager-across-ais.md R9). */
+/** What each AI other than Claude Code loads in every conversation: its enabled items, the heaviest first (manage-cursor-and-codex.md R19). */
+export function weightByAi(entries: readonly Entry[]) {
+  return ENTRY_AIS.filter((ai) => ai !== 'claude').flatMap((ai) => {
+    const list = entries.filter((e) => e.ai === ai && e.enabled !== false && e.can.toggle).sort((x, y) => (y.tokens || 0) - (x.tokens || 0))
+    return list.length ? [{ ai, list, tokens: list.reduce((n, e) => n + (e.tokens || 0), 0) }] : []
+  })
+}
+
+/** Tokens for the screen: exact only for a measured connector; everything else is an estimate. */
+export const tokensText = (e: Entry, tokens: number, fmt: (n: number) => string) => (e.source === 'mcp' && e.tokensEstimated === false ? '' : '~') + fmt(tokens)
+
+/** The source line under the name. `home` puts `~` in the folder of another AI's skill (manager-across-ais.md R9). */
 export function sourceLine(e: Entry, t: Translate, home?: string | null): string {
   if (isOtherAi(e)) {
-    const ai = AI_LABEL[e.ai!]
+    // A folder more than one AI reads names them all: switching it off or removing it counts in each one.
+    const ai = [e.ai!, ...(e.alsoIn || [])].map((x) => AI_LABEL[x]).join(' + ')
+    if (e.stored) return `${ai} · ${t('src.stored')}`
     if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}`
     return `${ai} · ${tildePath(e.path || e.id, home)}`
   }
@@ -175,6 +192,7 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
 
 /** The key of the text that says what remove does. System program: the path of each system (only Windows opens the list). */
 export function removeNote(e: Entry, os: OS): string {
+  if (isOtherAi(e) && e.source === 'mcp') return 'rm.mcpOther'
   if (e.source !== 'program') return 'rm.' + e.source
   if (e.npm) return 'rm.programNpm'
   return os === 'win' ? 'rm.program' : os === 'mac' ? 'rm.programMac' : 'rm.programLinux'

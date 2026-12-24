@@ -4,7 +4,7 @@
 
 ## What it does
 
-The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`), `geo` (`cli-geo-ask.md`) and `skill` (`create-skill.md`) are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`manager/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`), `geo` (`cli-geo-ask.md`) and `skill` (`create-skill.md`) are in the specs of those commands, in this folder.
 
 ## Rules
 

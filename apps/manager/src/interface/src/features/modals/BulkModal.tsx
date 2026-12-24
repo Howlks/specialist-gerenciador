@@ -5,6 +5,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { nameOf, removeNote } from '../../state/derived'
 import { type BulkAction, entriesForRequest } from '../../state/request-actions'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { CacheWarning } from '../profiles/CacheWarning'
 import { PlanItems, type PlanLine } from '../plan/PlanItems'
 import u from '../../styles/utils.module.css'
 
@@ -44,6 +45,7 @@ export function BulkModal({ action, ids, from }: { action: BulkAction; ids: stri
           <p>{t('req.none')}</p>
         )}
         {!scanning && list.length > 0 && missing.length > 0 && <p className={u.muted}>{t('req.notHere', missing.join(', '))}</p>}
+        {(action === 'enable' || action === 'disable') && list.length > 0 && <CacheWarning ai="claude" kinds={list.map((e) => e.kind)} />}
         {action === 'disable' && list.length > 0 && <p className={u.muted}>{t('req.disableNote')}</p>}
       </ModalBody>
       <ModalFooter>

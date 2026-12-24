@@ -16,7 +16,7 @@ R5. `store` and `return` need a target or `--all`; without one, it is a usage er
 R6. `--project` works only with `library router` (a Cursor project rule, `controller-router-and-suggestion.md` R5); with any other action it is a usage error.
 R7. Exit 1 when some item gave an error.
 R8. The manager's own files use the library's file operations, with the same rules as R1: `remove` (delete and check), `copyTree`, `writeText` (temporary file, `fsync`, rename, a check of the text read before), `readConfigJson` and `move` (to another disk, with `SourceLeftError` when only the source stayed). That covers the agent's installation, update, vault and web data.
-R9. The library also writes a server registration of the person's (`register`: only that key, never in the manifest's `created`) and removes one with a copy in `~/.specialist-agent/removed` first (`removeConnector`), and `store`/`unstore` take `noRouter`. The manager wraps the first two so its own `specialist-agent` connector is refused; the rules are in `planned/manage-cursor-and-codex.md` R5, R8 and R13.
+R9. The library also writes a server registration of the person's (`register`: only that key, never in the manifest's `created`) and removes one with a copy in `~/.specialist-agent/removed` first (`removeConnector`), and `store`/`unstore` take `noRouter`. The manager wraps the first two so its own `specialist-agent` connector is refused; the rules are in `manager/manage-cursor-and-codex.md` R5, R8 and R13.
 
 ## Files
 

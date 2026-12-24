@@ -1,4 +1,5 @@
 // Data that passes between the local agent and the manager window.
+import type { InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { TipsFile } from '@specialist-agent/core/community-tips'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
@@ -8,7 +9,7 @@ import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
 
-export type { CommunityFeed, TipsFile }
+export type { CommunityFeed, InstallAi, TipsFile }
 
 export type { OS }
 export type Lang = 'pt' | 'en'
@@ -73,6 +74,12 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
+  /** Another AI's connector that was not measured yet: `tokens` is the average (manage-cursor-and-codex.md R18). */
+  tokensEstimated?: boolean
+  /** Off because it is stashed in the context controller's library: enabling brings it back (manage-cursor-and-codex.md R1). */
+  stored?: boolean
+  /** The other AIs that read the same skill folder: what happens to it happens in them too. */
+  alsoIn?: Ai[]
   /** A connector measured by `context --measure` (mcp-measurements.json): its tools and cost (connector-tools.md R7). */
   measured?: MeasuredConnector
   transport?: string
@@ -84,10 +91,10 @@ export interface Entry {
 }
 
 /**
- * An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for what the manager
- * does in Claude Code (the install, "já tenho", the site's choices, the profile and "Na web").
+ * An entry of an AI other than Claude Code (manager-across-ais.md): no usage, and not "installed" for what the manager
+ * does in Claude Code ("já tenho", the site's choices, the profile and "Na web").
  */
-export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
+export const isOtherAi = (e: { ai?: Ai | undefined }) => !!e.ai && e.ai !== 'claude'
 
 export type ItemStatus = 'current' | 'update' | 'discontinued' | 'stale' | 'unknown'
 
@@ -262,7 +269,7 @@ export interface JobStep {
   state?: StepState
 }
 
-export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback' | 'claude-update'
+export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback' | 'claude-update' | 'profile' | 'restore'
 export type JobState = 'queued' | 'running' | 'waiting' | 'done' | 'manual' | 'error' | 'canceled'
 export type JobResult = 'ok' | 'manual' | 'error'
 
@@ -287,12 +294,116 @@ export interface Job {
   results: Record<string, JobResult>
 }
 
+/** One item of an AI in the "Perfis" screen (manager/profiles-screen.md R2): never its path, instructions or a connector's command. */
+export interface ContextItemView {
+  id: string
+  name: string
+  kind: string
+  /** What it puts in every conversation while enabled. */
+  tokens: number
+  /** A connector nobody measured: the number is an average. */
+  estimated?: boolean
+  enabled: boolean
+  /** Stashed in the library. */
+  stored?: boolean
+  manageable: boolean
+  /** Why a profile cannot change it. */
+  reason?: string
+  /** "Sempre ligado", in every profile. */
+  pinned?: boolean
+  /** A plugin with hooks: every profile keeps it on. */
+  hooks?: boolean
+}
+
+export interface AiContextView {
+  ai: Ai
+  /** Tokens in every conversation now. */
+  total: number
+  /** The limit the user set, in tokens. */
+  budget: number | null
+  library: { items: number; tokens: number }
+  /** The active profile. */
+  profile: string | null
+  advice: { text: string; command?: string; savings: number }[]
+  items: ContextItemView[]
+}
+
+/** What the editor writes of a profile. */
+export interface ProfileDraft {
+  id: string
+  name: string
+  description: string
+  keywords: string[]
+  categories: string[]
+  include: string[]
+  exclude: string[]
+}
+
+export interface ProfileView extends ProfileDraft {
+  origin: 'default' | 'changed' | 'yours'
+  activeIn: Ai[]
+  /** Per AI on this computer: the items that end up enabled and the tokens saved. */
+  by: Partial<Record<Ai, { on: number; savings: number }>>
+}
+
+export interface ProfilesView {
+  ais: AiContextView[]
+  profiles: ProfileView[]
+  pinned: string[]
+  /** The profiles.json that cannot be read: nothing is saved over it. */
+  error: string | null
+}
+
+export interface ChangeItem {
+  id: string
+  name: string
+  kind: string
+  tokens: number
+}
+
+/** What applying a profile, or going back, does; read before the confirmation. */
+export interface ProfileChange {
+  enable: ChangeItem[]
+  store: ChangeItem[]
+  pinned: ChangeItem[]
+  savings: number
+  /** Tokens in every conversation afterwards. */
+  total: number
+  budget: number | null
+  /** Connectors, plugins or subagents change: they count in a new session. */
+  restart: boolean
+  /** The files and folders it touches, with `~`. */
+  files: string[]
+  /** The seals of what it enables; null without a catalog. */
+  security: { counts: Record<string, number>; flagged: { id: string; name: string; seal: 'warning' | 'risk' }[] } | null
+}
+
+/** The ids the window showed in the confirmation: the job changes only those. */
+export interface ChangeIds {
+  enable: string[]
+  store: string[]
+}
+
+export type ProfileSaved = { ok: true; view: ProfilesView } | { ok: false; code: 'unreadable' | 'exists' | 'active' | 'default' | 'failed'; detail: string }
+
+/** The Claude Code sessions whose prompt cache is still warm (manager/cache-cost-warning.md R5). */
+export interface OpenSessions {
+  /** How many. */
+  count: number
+  /** The size of the last prompt of all of them, in tokens. */
+  tokens: number
+  /** The largest ones, at most 5. */
+  sessions: { project: string | null; tokens: number; expires: string }[]
+}
+
 export interface PlanItem {
   id: string
   name: string
   status: 'install' | 'manual' | 'skip'
   reason: string | null
   why: string | null
+  /** The AI it goes into; null for what installs the same way in any AI (manage-cursor-and-codex.md R10). */
+  ai?: InstallAi | null
 }
 
 /** A plan warning, built by the core (planNotices); the window writes the text in its own language. */
@@ -310,6 +421,9 @@ export interface Plan {
   base: string
   /** Fingerprint of what the plan runs (steps and items): `install` refuses a plan that changed since it was shown. */
   fingerprint?: string
+  /** Where the skills and connectors go, and the AIs on this computer they could go to (manage-cursor-and-codex.md R15). */
+  ai?: InstallAi
+  destinations?: InstallAi[]
 }
 
 /** The computer as the core detection returns it. */

@@ -1,4 +1,4 @@
-// specialist-agent remove (planned/manage-cursor-and-codex.md R6, R9): the real terminal with a fake home folder.
+// specialist-agent remove (manager/manage-cursor-and-codex.md R6, R9): the real terminal with a fake home folder.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
