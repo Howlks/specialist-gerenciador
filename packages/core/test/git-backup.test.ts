@@ -1,0 +1,219 @@
+// The library in a Git repository (docs/specs/core/git-backup.md): fake homes and bare repositories in temporary folders.
+// The real ~/.specialist-agent, the person's git configuration and the network are not touched.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { applyPull, applyPush, carriesSecret, checkRemote, gitBackupConfig, gitBackupHistory, planPull, planPush, remotePrivacy, systemGit, type GitRunner } from '../src/node/git-backup.ts'
+import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
+import { removeTree } from './temp-folder.ts'
+
+useManagerLanguage()
+const KEY = `ghp_${'k'.repeat(36)}`
+const code = (c: string) => expect.objectContaining({ code: c })
+
+/** A computer with its own git identity, and no global configuration of the real one. */
+function computer({ identity = true } = {}) {
+  const f = createFakeHome()
+  const config = join(f.root, 'gitconfig')
+  writeFileSync(config, identity ? '[user]\n\tname = Ana\n\temail = ana@example.com\n[init]\n\tdefaultBranch = main\n' : '')
+  const git = systemGit({ ...process.env, HOME: f.home, USERPROFILE: f.home, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1' })
+  const ctl = createContextController({ home: f.home, project: null, env: f.env, catalog: null })
+  return { ...f, git, ctl }
+}
+
+function bare(f: ReturnType<typeof computer>, name = 'copia.git') {
+  const url = join(f.root, name)
+  expect(f.git(['init', '--bare', '--quiet', '-b', 'main', url]).code).toBe(0)
+  return url
+}
+
+const outside = (rel: string) => rel.includes('git-backup') || rel.endsWith('.git') || rel === 'gitconfig'
+
+describe('the address', () => {
+  it('accepts https, ssh, git@ and a full folder path; refuses credentials, http and what git would run', () => {
+    for (const ok of ['https://github.com/ana/copia.git', 'ssh://git@host:22/copia', 'git@github.com:ana/copia.git', process.platform === 'win32' ? 'C:\\copia' : '/copia']) expect(checkRemote(ok)).toBe(ok)
+    for (const bad of ['', 'http://h/x', 'https://ana@h/x', 'https://ana:s@h/x', `https://h/${KEY}`, 'https://h/x?token=a', 'ssh://git:s@h/x', 'ssh://-oProxyCommand=x/y', 'ext::sh -c x', '--upload-pack=x', 'git@-h:x', 'copia', 'file:///x', 'https://h/x\ny']) expect(() => checkRemote(bad), bad).toThrow(code('url'))
+  })
+
+  it('asks for a public repository without any login, by https also for the ssh addresses', () => {
+    const { ctl, home } = computer()
+    const asked: string[] = []
+    const answer = (r: { code: number; err: string }): GitRunner => (args, o) => {
+      asked.push(args.at(-1)!)
+      expect(args).toContain('credential.helper=')
+      expect(o!.env!.HOME).not.toBe(home)
+      return { out: '', ...r }
+    }
+    expect(remotePrivacy(ctl, 'git@github.com:ana/x.git', answer({ code: 0, err: '' }))).toBe('public')
+    expect(remotePrivacy(ctl, 'https://h/x', answer({ code: 128, err: 'fatal: could not read Username' }))).toBe('private')
+    expect(remotePrivacy(ctl, 'https://h/x', answer({ code: 128, err: 'Could not resolve host' }))).toBe('unknown')
+    expect(asked).toEqual(['https://github.com/ana/x.git', 'https://h/x', 'https://h/x'])
+    expect(remotePrivacy(ctl, 'git@server:x', answer({ code: 0, err: '' }))).toBe('unknown')
+  })
+})
+
+describe('no secret leaves', { timeout: 120000 }, () => {
+  it('finds a key in text, in UTF-16, in a binary file and in an assignment, not in an example', () => {
+    expect(carriesSecret('a.md', Buffer.from(`x ${KEY}`))).toBe(true)
+    expect(carriesSecret('a.md', Buffer.from(KEY, 'utf16le'))).toBe(true)
+    expect(carriesSecret('a.bin', Buffer.concat([Buffer.from([0, 1, 255]), Buffer.from(KEY)]))).toBe(true)
+    expect(carriesSecret('.env', Buffer.from(''))).toBe(true)
+    expect(carriesSecret('a.json', Buffer.from('{"clientSecret": "q8Zr71LmTx04bWvY"}'))).toBe(true)
+    expect(carriesSecret('a.sh', Buffer.from('export API_KEY=q8Zr71LmTx04bWvY'))).toBe(true)
+    for (const fine of ['API_KEY=your-api-key-here-123', 'API_KEY=${OPENAI_API_KEY}', 'max_tokens = 4096', 'token = getTokenFromHeader1(x)']) expect(carriesSecret('a.md', Buffer.from(fine)), fine).toBe(false)
+  })
+
+  it('no commit has a secret, in any file, message or connector field', () => {
+    const f = computer()
+    const skills = join(f.home, '.claude', 'skills')
+    write(join(skills, 'com-env', 'SKILL.md'), skill('com-env', 'Uses an API.'))
+    write(join(skills, 'com-env', '.env'), 'A=segredo-env')
+    write(join(skills, 'com-chave', 'SKILL.md'), skill('com-chave', `Token ${KEY}`))
+    write(join(skills, 'com-utf16', 'SKILL.md'), skill('com-utf16', 'Notes.'))
+    writeFileSync(join(skills, 'com-utf16', 'n.txt'), Buffer.from(KEY, 'utf16le'))
+    write(join(skills, 'com-config', 'SKILL.md'), skill('com-config', 'Config.'))
+    write(join(skills, 'com-config', 'c.json'), { password: 'q8Zr71LmTx04bWvY' })
+    const json = JSON.parse(readFileSync(join(f.home, '.claude.json'), 'utf8'))
+    json.mcpServers.gh = { command: 'npx', args: ['gh-mcp', '--token', 'segredo-arg', '--header', 'X-Api-Key: segredo-cab', '--dir', f.home], env: { T: 'segredo-var', H: '${HOST}' }, headers: { Authorization: 'segredo-header' }, oauth: { clientSecret: 'segredo-oauth' } }
+    write(join(f.home, '.claude.json'), json)
+    const ids = ['com-env', 'com-chave', 'com-utf16', 'com-config', 'remotion-video'].map((n) => `claude:skill:${n}`)
+    f.ctl.store([...ids, 'claude:mcp:gh'], { ai: 'claude', noRouter: true })
+    const url = bare(f)
+    const plan = planPush(f.ctl, { url, git: f.git })
+    expect(plan.added.map((x) => x.id)).toEqual(['claude:mcp:gh', 'claude:skill:remotion-video'])
+    expect(Object.fromEntries(plan.leftOut.map((l) => [l.id.split(':')[2], l.reason]))).toEqual({ 'com-env': 'secretFile', 'com-chave': 'secretText', 'com-utf16': 'secretText', 'com-config': 'secretText' })
+    expect(plan.stripped[0]!.fields.sort()).toEqual(['args', 'env.T', 'headers.Authorization', 'oauth'])
+    applyPush(f.ctl, plan)
+    const all = f.git(['-C', url, 'log', '-p', '--all', '--text']).out
+    expect(all).toContain('gh-mcp')
+    expect(all).toContain('${HOST}')
+    for (const s of ['segredo', KEY, 'q8Zr71LmTx04bWvY', f.home, f.home.replace(/\\/g, '\\\\')]) expect(all).not.toContain(s)
+  })
+})
+
+describe('send, bring and history', { timeout: 180000 }, () => {
+  it('goes to another computer and back, byte for byte, and never replaces what is there', () => {
+    const a = computer()
+    const crlf = skill('crlf', 'Windows lines.').replace(/\n/g, '\r\n')
+    write(join(a.home, '.claude', 'skills', 'crlf', 'SKILL.md'), crlf)
+    write(join(a.home, '.claude', 'skills', 'crlf', '.gitignore'), '*.md\n')
+    write(join(a.home, '.claude', 'skills', 'crlf', 'notes.md'), 'kept')
+    write(join(a.home, '.specialist-agent', 'profiles.json'), { version: 1, pinned: [], profiles: { meu: { name: 'Meu' } } })
+    a.ctl.store(['claude:skill:crlf', 'claude:skill:sql-helper', 'claude:mcp:postgres'], { ai: 'claude' })
+    const url = bare(a)
+
+    const before = snapshot(a.root, outside)
+    const plan = planPush(a.ctl, { url, git: a.git })
+    expect(plan).toMatchObject({ first: true, privacy: 'unknown', items: 3, profiles: 1, subject: 'backup: 3 items, 1 profile' })
+    // The plan alone sends nothing and keeps no address.
+    expect(gitBackupConfig(a.ctl)).toBeNull()
+    expect(a.git(['-C', url, 'for-each-ref']).out).toBe('')
+    applyPush(a.ctl, plan)
+    expect(snapshot(a.root, outside)).toEqual(before)
+    expect(planPush(a.ctl, { git: a.git }).same).toBe(true)
+
+    const b = computer()
+    removeTree(join(b.home, '.claude', 'skills', 'sql-helper'))
+    const pull = planPull(b.ctl, { url, git: b.git })
+    expect(Object.fromEntries(pull.result.items.map((i) => [i.id, i.status]))).toEqual({ 'claude:mcp:postgres': 'exists', 'claude:skill:crlf': 'imported', 'claude:skill:sql-helper': 'imported' })
+    expect(existsSync(join(b.home, '.specialist-agent', 'library'))).toBe(false)
+    expect(applyPull(b.ctl, pull).items.filter((i) => i.status === 'imported')).toHaveLength(2)
+    expect(readFileSync(join(b.home, '.specialist-agent', 'profiles.json'), 'utf8')).toContain('meu')
+    b.ctl.unstore(['claude:skill:crlf'], { ai: 'claude' })
+    expect(readFileSync(join(b.home, '.claude', 'skills', 'crlf', 'SKILL.md'), 'utf8')).toBe(crlf)
+    expect(existsSync(join(b.home, '.claude', 'skills', 'crlf', 'notes.md'))).toBe(true)
+
+    // b sends; a has to bring it before sending again.
+    const second = planPush(b.ctl, { git: b.git })
+    expect(second.removed.map((x) => x.id)).toEqual(['claude:mcp:postgres', 'claude:skill:crlf'])
+    applyPush(b.ctl, second)
+    expect(gitBackupHistory(b.ctl, { git: b.git })!.map((x) => x.lines)).toEqual([['- claude:mcp:postgres', '- claude:skill:crlf'], ['+ claude:mcp:postgres', '+ claude:skill:crlf', '+ claude:skill:sql-helper', '+ profiles.json']])
+    expect(gitBackupHistory(b.ctl, { git: b.git, limit: 1 })).toHaveLength(1)
+    expect(() => planPush(a.ctl, { git: a.git })).toThrow(code('behind'))
+    const back = planPull(a.ctl, { git: a.git })
+    expect(back.changes).toBe(false)
+    applyPull(a.ctl, back)
+    expect(planPush(a.ctl, { git: a.git }).added.map((x) => x.id)).toEqual(['claude:mcp:postgres', 'claude:skill:crlf'])
+  })
+
+  it('a send somebody else got ahead of is refused, never forced, and tries again later', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    a.ctl.store(['claude:skill:frontend-ui'], { ai: 'claude', noRouter: true })
+    const late = planPush(a.ctl, { git: a.git })
+    const other = join(a.root, 'other')
+    a.git(['clone', '--quiet', url, other])
+    write(join(other, 'x.txt'), 'x')
+    a.git(['-C', other, 'add', '-A'])
+    a.git(['-C', other, 'commit', '--quiet', '-m', 'other'])
+    a.git(['-C', other, 'push', '--quiet', 'origin', 'HEAD:main'])
+    const tip = a.git(['-C', url, 'rev-parse', 'main']).out
+    expect(() => applyPush(a.ctl, late)).toThrow(code('behind'))
+    expect(a.git(['-C', url, 'rev-parse', 'main']).out).toBe(tip)
+    applyPull(a.ctl, planPull(a.ctl, { git: a.git }))
+    applyPush(a.ctl, planPush(a.ctl, { git: a.git }))
+    expect(gitBackupHistory(a.ctl, { git: a.git })).toHaveLength(3)
+  })
+
+  it('refuses without changing anything: public, another project, no identity, another address, broken library', () => {
+    const a = computer()
+    a.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const before = snapshot(a.root)
+    const open: GitRunner = (args, o) => (args.includes('ls-remote') ? { code: 0, out: '', err: '' } : a.git(args, o))
+    expect(() => planPush(a.ctl, { url: 'https://github.com/ana/x', git: open })).toThrow(code('public'))
+    expect(() => planPush(a.ctl, { git: a.git })).toThrow(code('noUrl'))
+    expect(snapshot(a.root)).toEqual(before)
+
+    const none = computer({ identity: false })
+    expect(() => planPush(none.ctl, { url: bare(none), git: none.git })).toThrow(code('noIdentity'))
+    expect(() => planPush(a.ctl, { url: join(a.root, 'x'), git: systemGit({ PATH: a.root }) })).toThrow(code('noGit'))
+    expect(() => planPush(a.ctl, { url: join(a.root, 'sumiu.git'), git: a.git })).toThrow(code('git'))
+
+    const url = bare(a)
+    expect(() => planPull(a.ctl, { url, git: a.git })).toThrow(code('empty'))
+    const other = join(a.root, 'other')
+    a.git(['clone', '--quiet', url, other])
+    write(join(other, 'README.md'), 'a project')
+    a.git(['-C', other, 'add', '-A'])
+    a.git(['-C', other, 'commit', '--quiet', '-m', 'x'])
+    a.git(['-C', other, 'push', '--quiet', 'origin', 'HEAD:main'])
+    expect(() => planPush(a.ctl, { url, git: a.git })).toThrow(code('notOurs'))
+    expect(() => planPull(a.ctl, { url, git: a.git })).toThrow(code('notOurs'))
+
+    const second = bare(a, 'b.git')
+    applyPush(a.ctl, planPush(a.ctl, { url: second, git: a.git }))
+    expect(() => planPush(a.ctl, { url, git: a.git })).toThrow(code('otherUrl'))
+    writeFileSync(a.ctl.library.file, '{ broken')
+    expect(() => planPush(a.ctl, { git: a.git })).toThrow(code('library'))
+    writeFileSync(join(a.home, '.specialist-agent', 'git-backup.json'), '{')
+    expect(() => planPush(a.ctl, { url: second, git: a.git })).toThrow(code('config'))
+  })
+
+  it('a copy written by a stranger never writes outside the library', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    const other = join(a.root, 'other')
+    a.git(['clone', '--quiet', url, other])
+    const m = JSON.parse(readFileSync(join(other, 'manifest.json'), 'utf8'))
+    const base = m.stored[0]
+    m.stored = [
+      { ...base, id: 'claude:skill:fora', name: 'fora', lever: { mode: 'file', path: '~/../fora' } },
+      { ...base, id: 'claude:skill:acima', name: 'acima', storedPath: '../../acima' },
+    ]
+    write(join(other, 'manifest.json'), m)
+    a.git(['-C', other, 'commit', '--quiet', '-am', 'evil'])
+    a.git(['-C', other, 'push', '--quiet', 'origin', 'HEAD:main'])
+    const b = computer()
+    const before = snapshot(b.root, outside)
+    const plan = planPull(b.ctl, { url, git: b.git })
+    expect(plan.result.items.map((i) => i.status)).toEqual(['refused', 'refused'])
+    expect(plan.changes).toBe(false)
+    applyPull(b.ctl, plan)
+    expect(snapshot(b.root, outside)).toEqual(before)
+  })
+})
