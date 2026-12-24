@@ -36,7 +36,7 @@ describe('English routes', () => {
     // Under the security page, the report of each item (security-and-seals.md R20).
     expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/security/[id]', '/pt/terms', '/pt/transparency'])
     expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/security/[id]', '/terms', '/transparency'])
-    expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/compare', '/create-skill', '/creators', '/creators/[slug]', '/explore', '/help', '/how-it-works', '/items/[id]', '/news', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/recommended', '/report/[[...quarter]]', '/setup', '/support'])
+    expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/compare', '/create-skill', '/creators', '/creators/[slug]', '/explore', '/help', '/how-it-works', '/items/[id]', '/marketplace-calculator', '/news', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/recommended', '/report/[[...quarter]]', '/setup', '/support'])
     // Every page of the site has its Portuguese twin under /pt, and the list the links use names them all (language.md R17, R18).
     const twin = (route: string) => (route === '/' ? '/pt' : `/pt${route}`)
     expect([...pages['(site-pt)']].sort()).toEqual(pages['(site)'].map(twin).sort())

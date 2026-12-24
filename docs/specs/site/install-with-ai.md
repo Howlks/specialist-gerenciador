@@ -53,7 +53,7 @@ R17. The address row shows the whole address with the copy button and says to ad
 - `scripts/zip-skills.mjs:167` — `zipSkills` (R15); `scripts/security-rules.mjs:532` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
-- `data/config.json` and `apps/web/src/lib/config.ts:97` — `app.marketplaceOpen` (R11)
+- `data/config.json` and `apps/web/src/lib/config.ts:98` — `app.marketplaceOpen` (R11)
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
 - `apps/web/src/features/app/InstallWithAI.tsx:135` — `InstallWithAI`; `:37` — `Commands` (R6); `:65` — `LinkPath` (R13); `:89` — `ZipPath` (R6); `:180` — `Paths` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the box that wraps (R6)

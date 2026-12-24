@@ -35,7 +35,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/support/Support.tsx:59` — the `/support` page and its affiliates
 - `apps/web/src/features/support/SupportBanner.tsx` — the banner at the end of "Como funciona"
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/support`
-- `apps/web/src/lib/config.ts:141` — `hasSupport`
+- `apps/web/src/lib/config.ts:142` — `hasSupport`
 - `scripts/data.mjs:200` — `checkSupportConfig`, the Pix key check at build time; `:418` — `checkPixFields`, the name and city length (R6)
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
