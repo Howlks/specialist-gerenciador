@@ -53,7 +53,7 @@ export const TXT = {
   noOs: (os: OS) => 'sem versão para ' + OS_NAMES[os],
   noCmd: (os: OS) => 'sem comando de instalação para ' + OS_NAMES[os],
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
-  opened: (name: string) => `Abri a página do ${name}. `,
+  opened: (name: string) => `A página do ${name} abre no navegador. `,
   openHint: 'Baixe e instale por lá.',
   /** The copy of the agents, each with what its header asks for (core/agents-in-catalog.md R3). */
   agents: (list: readonly AgentFile[], folder = '~/.claude/agents') =>
@@ -66,7 +66,7 @@ export const STEP_TX_EN: PlanTexts = {
   noOs: (os) => 'no version for ' + OS_NAMES[os],
   noCmd: (os) => 'no install command for ' + OS_NAMES[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
-  opened: (name) => `I opened the ${name} page. `,
+  opened: (name) => `The ${name} page opens in your browser. `,
   openHint: 'Download and install it from there.',
   agents: (list, folder = '~/.claude/agents') =>
     `Copy to ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,

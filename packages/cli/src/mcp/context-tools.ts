@@ -3,7 +3,7 @@
 // The controller is the specialist-context library; the tools have its names, parameters and reply keys, so the
 // library's own texts (errors, notes, `howToEnable`) name them right.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import type { Ai } from 'specialist-context'
+import { DEFAULT_PROFILE_IDS, type Ai } from 'specialist-context'
 import { MCP_CLIENTS } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
 
@@ -24,7 +24,7 @@ export const CONTEXT_TOOLS = [
   {
     name: 'activate_profile',
     description:
-      "Preview a task profile (video, web, data, games, dev, terminal, local, reverse or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned \"command\" in a terminal to apply it.",
+      `Preview a task profile (${DEFAULT_PROFILE_IDS.join(', ')} or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned "command" in a terminal to apply it.`,
     short: 'Preview a task profile (video, web, data, games...). Never changes anything: returns the command for the user to run.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
   },
