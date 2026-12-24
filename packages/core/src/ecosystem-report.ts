@@ -12,6 +12,16 @@ export interface FindingCount {
   items: number
 }
 
+/** A wrong quarter, a file without its list, or a report published without its summary. */
+export class ReportError extends Error {
+  readonly code: 'quarter' | 'list' | 'summary'
+  constructor(code: ReportError['code'], message: string) {
+    super(message)
+    this.name = 'ReportError'
+    this.code = code
+  }
+}
+
 /** `2026-Q4` */
 export const QUARTER_RE = /^20\d{2}-Q[1-4]$/
 
@@ -56,7 +66,7 @@ export function countReport(
   items: readonly Item[],
   { quarter, rulesVersion, before = null, kept = null }: { quarter: string; rulesVersion: number; before?: StoredReport | null; kept?: StoredReport | null },
 ): StoredReport {
-  if (!QUARTER_RE.test(quarter)) throw new Error(`not a quarter: "${quarter}". Use the form 2026-Q4.`)
+  if (!QUARTER_RE.test(quarter)) throw new ReportError('quarter', `not a quarter: "${quarter}". Use the form 2026-Q4.`)
   const kinds = new Map<string, { kind: string; items: number; read: number }>()
   const coverage = { full: 0, partial: 0, none: 0 }
   const levels: Record<ReportLevel, number> = { ok: 0, warning: 0, risk: 0 }
@@ -125,14 +135,14 @@ export function countReport(
  */
 export function publishedReports(data: unknown): EcosystemReport[] {
   const list = (data as { reports?: unknown } | null)?.reports
-  if (!Array.isArray(list)) throw new Error('data/ecosystem-reports.json: needs a "reports" list')
+  if (!Array.isArray(list)) throw new ReportError('list', 'data/ecosystem-reports.json: needs a "reports" list')
   const seen = new Set<string>()
   const out: EcosystemReport[] = []
   for (const r of list as StoredReport[]) {
-    if (!QUARTER_RE.test(String(r?.quarter)) || seen.has(r.quarter)) throw new Error(`data/ecosystem-reports.json: wrong or repeated quarter "${r?.quarter}"`)
+    if (!QUARTER_RE.test(String(r?.quarter)) || seen.has(r.quarter)) throw new ReportError('quarter', `data/ecosystem-reports.json: wrong or repeated quarter "${r?.quarter}"`)
     seen.add(r.quarter)
     if (r.published !== true) continue
-    if (!r.summary?.trim() || !r.summaryEn?.trim()) throw new Error(`data/ecosystem-reports.json: ${r.quarter} is published without "summary" and "summaryEn"`)
+    if (!r.summary?.trim() || !r.summaryEn?.trim()) throw new ReportError('summary', `data/ecosystem-reports.json: ${r.quarter} is published without "summary" and "summaryEn"`)
     const { seals: _onlyToCompare, ...shown } = r
     out.push(shown)
   }
