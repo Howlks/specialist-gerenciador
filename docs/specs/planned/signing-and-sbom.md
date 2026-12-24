@@ -1,6 +1,6 @@
 # Signing, SBOM and provenance
 
-> Status: planned · Area: operations, core, manager and site
+> Status: partial · Area: operations, core, manager and site
 
 ## What it does
 
@@ -10,7 +10,7 @@ The project package leaves the Release signed by the release run itself and with
 
 **Release**
 R1. In the `lancar` job, after `npm pack` and `SHA256SUMS.txt`, the workflow creates the provenance attestation of the `.tgz` (`actions/attest-build-provenance`) and puts in the Release the file `specialist-agent-<versão>.tgz.sigstore.json`, next to the `.tgz` and `SHA256SUMS.txt`. Only the `lancar` job gets `id-token: write` and `attestations: write`; the action is pinned by commit (`operations/supply-chain.md` R10a). Changes `supply-chain.md` R10d and R13, and `operations/versioning-and-release.md` R11 and R16.
-R2. `packages/cli/scripts/package.mjs` writes `dist/sbom.cdx.json`, CycloneDX in JSON: the package `specialist-agent@<versão>` and, per component, `name`, `version`, `purl` and `licenses` of each `node_modules` package that went into some bundle (the three from esbuild and the window's), plus each `OFL-*.txt` font with its license. A package that only runs at build time (`esbuild`, `vite`, `vitest`) is not included. `dist/licencas/TERCEIROS.txt` comes from the same list, and no longer from a fixed `react`, `react-dom` and `scheduler`. Changes `core/packaging.md` R6 and R7.
+R2. Built: `dist/sbom.cdx.json` in the package and `TERCEIROS.txt` from the same list are now `core/packaging.md` R6.
 R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exact copy of `package/dist/sbom.cdx.json` from the `.tgz`, with its line in `SHA256SUMS.txt`. The `npm` job downloads the SBOM too, so `sha256sum -c` keeps checking every line, and publishes the same `.tgz` (changes `versioning-and-release.md` R12).
 
 **Check in the agent**
@@ -35,7 +35,6 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 ## Files
 
 - `.github/workflows/lancar-versao.yml:124-197` — attestation step, `lancar` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
-- `packages/cli/scripts/package.mjs:79` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
 - `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/manager/src/shared/types.ts:317` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
@@ -45,7 +44,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 ## Tests
 
-- **Release:** `packages/cli/test/sbom.test.ts` (new) — the SBOM lists only what went into the bundles (a fake package goes in, `esbuild` does not) and `TERCEIROS.txt` matches it (R2). The workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
+- **Release:** the workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
 - **Check in the agent:** `apps/manager/tests/agent/agent.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `current.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
 - **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `security.pacotes` without changing `security.level` (R10). `apps/web/test/texts.test.ts` and `apps/manager/tests/agent/texts.test.ts` — texts in both languages, without "seguro" (R11).
 
@@ -54,7 +53,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:66-68`); `security` does not carry the packages (`scripts/public-catalog.mjs:16`).
-- The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
+- Only R2 is built. R1, R3 and R7 change the live release workflow, which was being renamed in another branch. R4 to R6 and R12 wait for a Release that carries the signature file (R13). R8 to R11 depend on none of that and are to do.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.
 - Outside this spec: the installer downloading a separate verifier, with a pinned version and hash, so the first install also checks the signature. No owning spec yet; it applies to `site/installers.md`.

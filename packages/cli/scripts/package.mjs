@@ -9,6 +9,7 @@
 //   dist/icons/                 shortcut icons
 //   dist/catalog.json           the bundled catalog
 //   dist/tips.json              the bundled community tips (the agent downloads newer ones later)
+//   dist/sbom.cdx.json          the bill of materials (CycloneDX): each third-party package and font inside the files above
 //   dist/licencas/              the bundled licenses: OFL for the fonts, the third-party packages bundled in the window and
 //                               in the .mjs files (TERCEIROS.txt), CC BY for the catalog and the brand note
 import { build } from 'esbuild'
@@ -19,6 +20,7 @@ import { build as viteBuild } from 'vite'
 import { buildAppFeed } from '../../../scripts/feed-app.mjs'
 import { proOwner } from '../src/pro/owner.ts'
 import { bundledPackages, fontLicenses, thirdPartyText } from './licenses.mjs'
+import { sbom } from './sbom.mjs'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = join(PKG, '..', '..')
@@ -73,7 +75,8 @@ copyFileSync(join(ROOT, 'LICENSE'), join(PKG, 'LICENSE'))
 const LICENSES = join(DIST, 'licencas')
 const FONTS = join(ROOT, 'packages', 'brand', 'fonts')
 mkdirSync(LICENSES, { recursive: true })
-for (const n of fontLicenses(FONTS)) copyFileSync(join(FONTS, n), join(LICENSES, n))
+const fonts = fontLicenses(FONTS)
+for (const n of fonts) copyFileSync(join(FONTS, n), join(LICENSES, n))
 for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(ROOT, n), join(LICENSES, n))
 // Both builds strip the license comments: every third-party package they bundled goes in TERCEIROS.txt, with its version
 // and license text, taken from the modules each build reports. A bundled package without a license file stops the build.
@@ -82,5 +85,9 @@ const windowModules = [windowBuild]
   .flatMap((out) => ('output' in out ? out.output : []))
   .flatMap((item) => (item.type === 'chunk' ? item.moduleIds || Object.keys(item.modules) : []))
 const nodeModules = Object.keys(nodeBuild.metafile.inputs)
-writeFileSync(join(LICENSES, 'TERCEIROS.txt'), thirdPartyText(bundledPackages([...windowModules, ...nodeModules])))
+const packages = bundledPackages([...windowModules, ...nodeModules])
+writeFileSync(join(LICENSES, 'TERCEIROS.txt'), thirdPartyText(packages))
+// The same list as a machine-readable bill of materials.
+const own = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8'))
+writeFileSync(join(DIST, 'sbom.cdx.json'), JSON.stringify(sbom(own, packages, fonts), null, 1) + '\n')
 console.log('Pacote pronto em packages/cli/dist.')
