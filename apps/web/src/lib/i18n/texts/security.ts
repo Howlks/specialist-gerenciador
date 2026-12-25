@@ -1,9 +1,11 @@
 // Security: seals, checks and warnings (same ids as scripts/security-rules.mjs).
+import { SEAL_WORDS } from '@specialist-agent/core/seal-texts'
+
 export const security = {
   "security.h": ["Segurança", "Security"],
-  "security.b.ok": ["Analisado", "Analyzed"],
-  "security.b.warning": ["Revise antes", "Review first"],
-  "security.b.risk": ["Risco", "Risk"],
+  "security.b.ok": SEAL_WORDS.ok,
+  "security.b.warning": SEAL_WORDS.warning,
+  "security.b.risk": SEAL_WORDS.risk,
   "security.sum.ok": ["A análise automática de segurança não achou problemas.", "The automatic security analysis found no problems."],
   "security.sum.warning": ["A análise automática achou pontos para você revisar antes de instalar.", "The automatic analysis found things to review before you install."],
   "security.sum.risk": ["A análise automática achou um risco. Leia os detalhes antes de instalar.", "The automatic analysis found a risk. Read the details before you install."],
@@ -15,7 +17,7 @@ export const security = {
   "security.reviewed": ["Revisado pela curadoria.", "Reviewed by our curators."],
   // The label next to the summary (security-phase-2 R13), the same as in the manager. Risco has none: the seal says it.
   "security.label.blocked": ["Bloqueado pela curadoria", "Blocked by curation"],
-  "security.label.not-analyzed": ["Código não lido", "Code not read"],
+  "security.label.not-analyzed": SEAL_WORDS['not-analyzed'],
   "security.label.pinned": ["Instala uma versão fixa", "Installs a pinned version"],
   "security.label.analyzed": ["Pode instalar uma versão mais nova", "May install a newer version"],
   "security.labelTip.blocked": ["A curadoria bloqueou este item: ele não instala.", "Curation blocked this item: it does not install."],
@@ -112,13 +114,3 @@ export const security = {
   "security.rep.empty": ["Nenhum aviso.", "No warnings."],
   "security.rep.back": ["Ver a página do item", "See the item page"],
 } as const
-
-/**
- * The words of a seal as the cards show it (site/security-and-seals.md R3), Portuguese and then English. `seal` is what
- * `sealMarks` of the core gives, joined with "+": a level, `not-analyzed`, or a level and `not-analyzed`. The one place the
- * newsletter robot, /feed.xml and the news page take them from. Empty for a seal the site does not have.
- */
-export function sealWords(seal: string | null | undefined, lang: 0 | 1): string[] {
-  const texts: Partial<Record<string, readonly [string, string]>> = security
-  return String(seal ?? '').split('+').flatMap((mark) => (texts[`security.b.${mark}`] ?? (mark === 'not-analyzed' ? texts['security.label.not-analyzed'] : undefined))?.[lang] ?? [])
-}

@@ -1,7 +1,7 @@
 // The RSS 2.0 feed of catalog changes, /feed.xml, built at site build time from data/changes.json
 // (operations/catalog-changes-feed.md R9 to R13). The same data gives the same file: every date comes from the entries.
 import { ID_RE } from '@specialist-agent/core/catalog'
-import { sealWords } from '@/lib/i18n/texts/security'
+import { sealWords } from '@specialist-agent/core/seal-texts'
 import { itemRoute } from '@/lib/seo'
 
 export type ChangeKind = 'added' | 'removed' | 'updated' | 'stalled'

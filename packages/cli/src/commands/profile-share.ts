@@ -7,11 +7,13 @@ import { join } from 'node:path'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
+import { sealMarks } from '@specialist-agent/core/filters'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, type Plan } from '@specialist-agent/core/plan'
 import type { PolicySource } from '@specialist-agent/core/policy'
+import { sealWords } from '@specialist-agent/core/seal-texts'
 import type { Catalog, CatalogItem, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -130,8 +132,13 @@ export interface ImportDeps {
   policy?: readonly PolicySource[]
 }
 
-const SEAL_TEXT: Record<ItemSeal, string> = { get ok() { return tx('analisado', 'analyzed') }, get warning() { return tx('atenção', 'review first') }, get risk() { return tx('risco', 'risk') }, get none() { return tx('sem selo', 'no seal') } }
-const SEAL_COLOR: Record<ItemSeal, (s: string) => string> = { ok: c.green, warning: c.yellow, risk: c.red, none: c.dim }
+const SEAL_COLOR: Record<ItemSeal | 'not-analyzed', (s: string) => string> = { ok: c.green, warning: c.yellow, risk: c.red, none: c.dim, 'not-analyzed': c.yellow }
+/** The seal in the site's words (site/security-and-seals.md R3): code nobody read never says "Analisado". */
+function sealText(m: (CatalogItem & { security?: unknown }) | undefined): string {
+  const level = seal(m)
+  if (level === 'none') return SEAL_COLOR.none(tx('Sem selo', 'No seal'))
+  return sealMarks(m, level).map((mark) => SEAL_COLOR[mark](sealWords(mark, langOf() === 'en' ? 1 : 0).join(''))).join(' · ')
+}
 
 const names = (list: readonly string[], max = 12) => (list.length > max ? tx(`${list.slice(0, max).join(', ')} e mais ${list.length - max}`, `${list.slice(0, max).join(', ')} and ${list.length - max} more`) : list.join(', '))
 const itemNames = (list: readonly ContextItem[]) => names(list.map((i) => i.name))
@@ -265,8 +272,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   say('  ' + c.bold(tx('Segurança dos itens a instalar', 'Security of the items to install')))
   if (!toInstall.length) say(c.dim(tx('    Nada a instalar.', '    Nothing to install.')))
   for (const x of toInstall) {
-    const s = seal(index.byId[x])
-    say(`    ${nameOf(x)}  ${c.dim(x)} · ${SEAL_COLOR[s](SEAL_TEXT[s])}${advanced.has(x) ? c.yellow(tx(' · uso avançado', ' · advanced use')) : ''}`)
+    say(`    ${nameOf(x)}  ${c.dim(x)} · ${sealText(index.byId[x])}${advanced.has(x) ? c.yellow(tx(' · uso avançado', ' · advanced use')) : ''}`)
   }
   printAdvanced(advItems, advPacks)
 

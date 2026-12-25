@@ -2,6 +2,7 @@
 // Demo: the `update` scenario offers a version higher than the app's.
 // Security seal: says "analisado", never verified, safe or guaranteed.
 import { valueLabel } from '@specialist-agent/core/filter-texts'
+import { SEAL_WORDS } from '@specialist-agent/core/seal-texts'
 import { afterEach, describe, expect, test } from 'vitest'
 import desktopPkg from '../../package.json'
 import { createDemoApi } from '../../src/interface/src/api/demo'
@@ -22,6 +23,13 @@ describe('security seal', () => {
     }
     expect(pt['security.ok']).toBe('Analisado')
     expect(en['security.ok']).toBe('Analyzed')
+  })
+
+  test('the seals use the words of the site, the newsletter and the terminal', () => {
+    for (const [mark, words] of Object.entries(SEAL_WORDS)) {
+      const key = (mark === 'not-analyzed' ? 'security.label.not-analyzed' : `security.${mark}`) as 'security.ok'
+      expect([pt[key], en[key]], mark).toEqual(words)
+    }
   })
 
   test('the seal filter, in core, says Analisado and Analyzed', () => {

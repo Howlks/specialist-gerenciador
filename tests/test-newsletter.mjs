@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
 import { SECURITY_LEVELS } from "../packages/core/src/filters.ts";
-import { sealWords, security } from "../apps/web/src/lib/i18n/texts/security.ts";
+import { SEAL_WORDS, sealWords } from "../packages/core/src/seal-texts.ts";
 import { sealOf } from "../scripts/changes.mjs";
 import { compare, draft, main, marked, sections } from "../scripts/newsletter.mjs";
 
@@ -157,7 +157,7 @@ test("the robot, the feed and the cards have the same words for every mark a sea
     const marks = sealOf(item("n", { level, read }));
     for (const lang of [0, 1]) assert.equal(sealWords(marks, lang).length, marks.split("+").length, marks);
   }
-  assert.deepEqual(sealWords("not-analyzed", 0), [security["security.label.not-analyzed"][0]]);
+  assert.deepEqual(sealWords("not-analyzed", 0), [SEAL_WORDS["not-analyzed"][0]]);
   assert.deepEqual(sealWords("risk+not-analyzed", 1), ["Risk", "Code not read"]);
   for (const none of ["", null, undefined, "pinned", "toString"]) assert.deepEqual(sealWords(none, 0), []);
 });
