@@ -389,6 +389,8 @@ function withOwnIds(backup: LibraryBackup): LibraryBackup & { names: CopyNames }
   const all = Array.isArray(backup.manifest.stored) ? (backup.manifest.stored as unknown[]) : []
   const data = new Map(backup.files.map((f) => [f.path, f.data]))
   const { found, lost } = lostRecords(all, [...data.keys()], (path) => (data.has(path) ? Buffer.from(data.get(path)!, 'base64') : undefined))
+  // The files that got a record count too: each is one more item to compare and to import.
+  if (all.length + found.length > MAX_BACKUP_ITEMS) throw new BackupError('too-many')
   const read = backupManifestFromDisk({ version: 1, stored: [...all, ...found] })
   if (!read) throw new BackupError('invalid', 'manifest')
   const records = recordsIn(backupManifestToDisk(read.stored, {}).stored)

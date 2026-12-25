@@ -417,9 +417,19 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
     const k = KINDS.connector
     const copy = JSON.parse(build(storing(k, [{ text: 'first-one' }]).ctl).text)
     const [record] = copy.manifest.stored
-    const of = (count: number) => JSON.stringify({ ...copy, manifest: { ...copy.manifest, stored: Array.from({ length: count }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n}.json` })) } })
+    const of = (count: number) => JSON.stringify({ ...copy, files: [], manifest: { ...copy.manifest, stored: Array.from({ length: count }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n}.json` })) } })
     expect(() => parseBackup(of(3001))).toThrow(expect.objectContaining({ code: 'too-many' }))
     expect(() => parseBackup(of(3000))).not.toThrow()
+  })
+
+  it('counts the files with no record of their own in the 3,000 items', () => {
+    const stored = Array.from({ length: 100 }, (_, n) => ({ id: `claude:skill:s${n}`, ai: 'claude', kind: 'skill', name: `s${n}`, description: '', tags: [], at: '2026-12-25', storedPath: `claude/skill/s${n}`, lever: { mode: 'file', path: `~/.claude/skills/s${n}` } }))
+    const of = (extra: number) => {
+      const files = stored.flatMap((r) => ['', ...Array.from({ length: extra }, (_, k) => `-${k + 2}`)].map((end) => ({ path: `${r.storedPath}${end}/SKILL.md`, data: Buffer.from(`---\nname: ${r.name}\ndescription: t${end}\n---\n`).toString('base64') })))
+      return JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored }, files })
+    }
+    expect(() => parseBackup(of(40))).toThrow(expect.objectContaining({ code: 'too-many' }))
+    expect(parseBackup(of(5)).manifest.stored).toHaveLength(600)
   })
 
   for (const [name, k] of Object.entries(KINDS)) {

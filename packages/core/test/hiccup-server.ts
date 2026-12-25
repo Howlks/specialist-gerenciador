@@ -39,11 +39,13 @@ export interface HiccupServer {
 /** `answers`: one list for every address, or one list per path. */
 export async function hiccupServer(answers: Answer[] | Record<string, Answer[]>): Promise<HiccupServer> {
   const asked: string[] = []
-  const given: Record<string, number> = {}
+  const given = new Map<string, number>()
+  const byPath = new Map(Object.entries(Array.isArray(answers) ? {} : answers))
   const server = createServer((req, res) => {
     const key = Array.isArray(answers) ? '' : req.url!
-    const list = Array.isArray(answers) ? answers : (answers[key] ?? [status(404)])
-    const n = (given[key] = (given[key] ?? -1) + 1)
+    const list = Array.isArray(answers) ? answers : (byPath.get(key) ?? [status(404)])
+    const n = given.get(key) ?? 0
+    given.set(key, n + 1)
     list[Math.min(n, list.length - 1)]!(res)
   })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
