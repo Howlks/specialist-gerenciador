@@ -7064,7 +7064,7 @@
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
-   "note": "Instala a versão 2.5.0. Precisa do Python 3.10 ou mais novo. O instalador dos autores ainda não dá suporte ao Windows: lá, só funciona com o Modo de Desenvolvedor ligado.",
+   "note": "Instala a versão 2.5.0. Precisa do Python 3.10 ou mais novo. O instalador dos autores ainda não dá suporte ao Windows: lá, só funciona com o Modo de Desenvolvedor ligado. Para atualizar no Windows, remova a skill antes: por cima da antiga, o instalador falha e fica a versão que já estava.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=Gs8jgGxeNzw",
@@ -7079,7 +7079,7 @@
     "sub": "Turn an image into a code-only Three.js model",
     "what": "Skill that rebuilds the object or character in an image as a code-only Three.js model, ready to animate in your browser game, with no 3D files to download.",
     "run": "In Claude Code, attach the image and use /img2threejs to ask for the model.",
-    "note": "Installs version 2.5.0. Requires Python 3.10 or newer. The authors' installer does not support Windows yet: there it only works with Developer Mode on.",
+    "note": "Installs version 2.5.0. Requires Python 3.10 or newer. The authors' installer does not support Windows yet: there it only works with Developer Mode on. To update on Windows, remove the skill first: over the old one, the installer fails and the version already there stays.",
     "powers": [
      "Rebuilds the object or character in an image as a Three.js model in code",
      "Builds the model with parts and pivots ready to animate",
