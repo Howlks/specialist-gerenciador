@@ -8,6 +8,7 @@ import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it, vi } from 'vitest'
+import { nodeFolder, standIns } from '@specialist-agent/core/test/ai-stand-ins'
 import { createFakeHome, snapshot, skill, write } from '@specialist-agent/core/test/fake-home'
 import type { Account } from '@specialist-agent/manager/agent/account/account'
 import { createController } from '@specialist-agent/manager/agent/controller'
@@ -30,7 +31,7 @@ const OFFLINE = 'data:text/javascript,globalThis.fetch=async()=>{throw new TypeE
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 const flat = (s: string) => s.replace(/\s+/g, ' ')
 
-/** Where git lives, so the PATH of the test has it and nothing else of this computer (no `claude`, no `npm`). */
+/** Where git lives, so the PATH of the test has it, node and the stand-ins of the AIs, and nothing else of this computer. */
 const GIT = (process.env.PATH ?? process.env.Path ?? '').split(delimiter).find((d) => existsSync(join(d, process.platform === 'win32' ? 'git.exe' : 'git')))!
 
 function setup() {
@@ -41,7 +42,7 @@ function setup() {
   const env: Record<string, string | undefined> = {
     ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH' && !/^(GIT_|XDG_|COPILOT_HOME|GEMINI_CLI_HOME|OPENCODE_CONFIG)/.test(k))),
     APPDATA: join(f.home, 'AppData', 'Roaming'), LOCALAPPDATA: join(f.home, 'AppData', 'Local'),
-    PATH: [bin, dirname(process.execPath), GIT, ...system].join(delimiter),
+    PATH: [bin, standIns(), nodeFolder(), GIT, ...system].join(delimiter),
     NO_COLOR: '1', SA_LANG: 'pt', SA_NO_NET: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '',
     GIT_CONFIG_GLOBAL: join(f.home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
   }
@@ -206,7 +207,7 @@ import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync, appendFi
 import { join } from 'node:path'
 const dir = join(process.env.HOME, '.claude'), plugins = join(dir, 'plugins')
 const args = process.argv.slice(2), line = args.join(' ')
-appendFileSync(join(process.env.HOME, 'claude-calls.txt'), line + '\\n')
+appendFileSync(join(process.env.HOME, '..', 'claude-calls.txt'), line + '\\n')
 const read = (f, d) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d)
 const save = (f, v) => writeFileSync(f, JSON.stringify(v))
 const files = { installed: join(plugins, 'installed_plugins.json'), known: join(plugins, 'known_marketplaces.json'), settings: join(dir, 'settings.json'), main: join(process.env.HOME, '.claude.json') }
@@ -282,6 +283,7 @@ describe('remove touches only what was asked, in each AI', { timeout: 200_000 },
   // The same names are in the eight AIs, next to a skill, a connector and settings the person wrote.
   it.each(AIS)('%s: its two items leave, everything else in the home folder stays, and --undo gives them back', (ai) => {
     const s = setup()
+    command(s, 'claude', FAKE_CLAUDE)
     for (const x of AIS) {
       const { skills, servers, key } = PLACES[x]
       write(join(s.home, skills, 'target-skill', 'SKILL.md'), skill('target-skill', 'To remove.'))
@@ -326,6 +328,7 @@ describe('remove touches only what was asked, in each AI', { timeout: 200_000 },
 describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
   it('a skill, a connector and an agent leave with a copy and come back as they were', () => {
     const s = setup()
+    command(s, 'claude', FAKE_CLAUDE)
     // The app's own folder, and the copy it keeps next to a file before its first change.
     const mine = (rel: string) => rel.startsWith('.specialist-agent/') || rel.endsWith('.sa-bak')
     const before = snapshot(s.home, mine)
@@ -385,7 +388,7 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     write(join(s.cache, 'hooky', '.mcp.json'), { mcpServers: { docs: sameProgram } })
     const policy = join(s.project, 'specialist-policy.json')
     const refused = (why: string, ...args: string[]) => {
-      const own = (rel: string) => rel.startsWith('.specialist-agent/') || rel === 'claude-calls.txt'
+      const own = (rel: string) => rel.startsWith('.specialist-agent/')
       const before = snapshot(s.home, own)
       const r = s.run('remove', ...args, '--yes')
       expect([r.code, r.text]).toEqual([1, expect.stringContaining(why)])
@@ -416,7 +419,7 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
   describe('a plugin is judged by the version that comes in, and not by the one that left or is installed (team-policy.md R23)', () => {
     const godot = { mcpServers: { docs: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp'] } } }
     const forbid = { version: 1, forbidden: { items: ['godot-mcp'] } }
-    const calls = (s: ReturnType<typeof setup>) => readFileSync(join(s.home, 'claude-calls.txt'), 'utf8').split('\n').filter((l) => /^plugin (install|update) /.test(l))
+    const calls = (s: ReturnType<typeof setup>) => readFileSync(join(s.root, 'claude-calls.txt'), 'utf8').split('\n').filter((l) => /^plugin (install|update) /.test(l))
     const block = (s: ReturnType<typeof setup>) => {
       const catalog = json(CATALOG)
       catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
@@ -573,6 +576,7 @@ describe('an npm program of the catalog', { timeout: 300_000 }, () => {
 describe('what the window removes comes back from the terminal', { timeout: 300_000 }, () => {
   it('a skill, a connector, an agent and an item of another AI, the last one first', async () => {
     const s = setup()
+    command(s, 'claude', FAKE_CLAUDE)
     const mine = (rel: string) => rel.startsWith('.specialist-agent/') || rel.endsWith('.sa-bak')
     const before = snapshot(s.home, mine)
     const w = await windowOf(s)

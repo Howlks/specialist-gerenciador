@@ -202,7 +202,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Targets and dependencies](core/targets-and-dependencies.md)
 - [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
-### operations (36)
+### operations (37)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -226,6 +226,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Links, submodules and Git LFS in the daily scan](operations/scan-links.md)
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
+- [No real AI in the tests](operations/no-real-ai-in-tests.md)
 - [Numbers dashboard](operations/numbers-dashboard.md)
 - [Origin of the npm packages an item runs](operations/package-provenance.md)
 - [Real journeys](operations/real-journeys.md)
