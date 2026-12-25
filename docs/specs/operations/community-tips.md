@@ -22,7 +22,7 @@ R8. `scripts/tips.mjs` writes `data/tips.json`: `{ version: 1, tips: [{ number, 
 
 **Action**
 R9. `.github/workflows/tips.yml` ("Community tips · Dicas da comunidade", job and step names English first) follows `comunidade.yml`: issue triggers (label, edit, close, reopen; removing `tip` too), cron `43 8 * * *`, "Run workflow", the `SA_AUTOMACAO=ligada` gate for every run but "Run workflow", `contents: write` and `issues: write`, 10 minutes, the concurrency group `tips` without canceling. It ensures the labels with `node scripts/github.mjs labels tip approved in-review` (`tip` is in `LABELS`; never `gh label create`). An edit of an approved tip by someone without write access goes through `node scripts/github.mjs back-to-review <n> tip`: the approval label leaves under either name, `in-review` comes in and the comment (`BACK_TO_REVIEW_TIP`) is English first. The conditions read the approval under both names. Issue data only through environment variables.
-R10. If `data/tips.json` changed, it commits `chore(community): update the tips` as `github-actions[bot]`, rebases on the branch (`git pull --rebase`) and pushes, trying once more if the push fails (`gates-and-secrets.md` R25). "Publish site" runs after a successful "Community tips" (`site-publishing-and-maintenance.md` R1), and the robot watch follows it (`method-gates.md` R23).
+R10. If `data/tips.json` changed, it commits `chore(community): update the tips` as `github-actions[bot]`, rebases on the branch (`git pull --rebase`) and pushes, trying once more if the push fails (`gates-and-secrets.md` R25). "Publish site" runs after a successful "Community tips" (`site-publishing-and-maintenance.md` R1, R4a), and the robot watch follows it (`method-gates.md` R23).
 
 **Public data**
 R11. `scripts/data.mjs` reads `data/tips.json` (missing means no tips) and writes `catalog/tips.json` (`publicTips`): `{ version: 1, generatedAt, enabled, repository, tips }`. `enabled` is `community.tips === true`; with anything else, `tips` comes out `[]`. `repository` comes from `repository(config)` (`community-showcase.md` R17). A tip for an item that left the catalog is cut with no error; a file without `version: 1` and a `tips` list stops the build (`data-pipeline.md` R2).
@@ -43,7 +43,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 
 - `.github/ISSUE_TEMPLATE/tip.yml` (new) — form (R1); `.github/workflows/tips.yml` (new) — Action, `:70` — rebase before the push (R9, R10)
 - `scripts/github.mjs:30` — the `tip` label; `:94` — `BACK_TO_REVIEW_TIP`; `:241` — `backToReview` (R9)
-- `.github/workflows/publicar-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
+- `.github/workflows/publicar-site.yml:16` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
 - `scripts/tips.mjs:13` — `bodySection`; `:28` — `buildTips` (R5 to R8); `scripts/community.mjs:173` — `searchIssues`; `:78` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
 - `scripts/data.mjs:146` — `publicTips`; `:390` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`
 - `apps/web/scripts/prepare.mjs:18`, `apps/web/scripts/post-build.mjs:66`, `packages/cli/scripts/package.mjs:65`, `scripts/check.mjs:27` and `.gitignore:17` — the generated file (R13); `apps/web/src/app/tips.json/route.ts` (new)

@@ -38,7 +38,7 @@ R19. A `previewHash` that is not 64 lowercase hex prints a warning and the mode 
 - `scripts/maintenance.mjs:161` — config reading and run
 - `data/maintenance.json` — configuration
 - `package.json:12` — `build` calls the script at the end
-- `.github/workflows/publicar-site.yml:47` — build step with `MANUTENCAO=1`
+- `.github/workflows/publicar-site.yml:107` — build step with `MANUTENCAO=1`
 - `.github/workflows/lancar-versao.yml:337` — calls "Publish site"
 
 ## Tests

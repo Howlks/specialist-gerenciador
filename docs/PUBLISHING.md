@@ -19,7 +19,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
 | **Release** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; set since 2026-12-04). |
-| **Publish site** | push that changes the site or the data, and after the three below | `SA_AUTOMACAO=ligada` (when called by Release, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
+| **Publish site** | push that changes the site or the data, and after the robots that save data | `SA_AUTOMACAO=ligada` (when called by Release, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
 | **Update catalog** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Catalog review · Revisar no catálogo") |
 | **Community showcase** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Community tips** | a tip issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
@@ -54,9 +54,9 @@ One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PIC
 | Every push and pull request | **Validate** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Update catalog** | Stars, dates and licenses; then publishes the site. |
 | Every day | **Security check** | Looks for changes in each project and analyzes again the ones that changed; then publishes the site. |
-| A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site. |
-| A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site. |
-| A link issue changes, and every day | **Social links** | Builds `data/social.json` with the approved videos and posts, hides the ones whose page is gone; then publishes the site. |
+| A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site, if something changed. |
+| A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site, if something changed. |
+| A link issue changes, and every day | **Social links** | Builds `data/social.json` with the approved videos and posts, hides the ones whose page is gone; then publishes the site: after an issue, if something changed; every day, always. |
 | Every Monday | **Numbers dashboard** | Adds one line to `data/numbers.json` with the week's public numbers: npm and Release downloads, stars, forks, open issues, packs submitted and approved, catalog size. Nothing is published yet. |
 | Every Friday | **Weekly newsletter** | Writes the draft of the week to `data/newsletter/<week>.md` with `published: false`: the seals and findings that changed, the items and packs in and out, the biggest star gains. Then it opens the issue "Newsletter draft · Rascunho da newsletter" with the link to the file and the steps to publish, and closes the one of the week before. A person reviews it, completes it and publishes it in a pull request. Nothing is published yet. |
 | First day of each quarter | **Ecosystem report** | Counts the quarter that just ended from its last commit and writes the numbers and their summary to `data/ecosystem-reports.json`, with `published: false`. A person reads it and publishes it in a pull request. Nothing is published yet. |

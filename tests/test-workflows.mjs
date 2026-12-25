@@ -338,7 +338,7 @@ test("the site is published after the showcase and the catalog only on success, 
   const site = byFile["publicar-site.yml"];
   const wr = children(children(site.on).workflow_run.lines);
   const names = list(wr.workflows.value);
-  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name, byFile["tips.yml"].name, byFile["social-links.yml"].name].sort());
+  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name, byFile["tips.yml"].name, byFile["social-links.yml"].name, byFile["claims.yml"].name].sort());
   for (const n of names) assert.ok(workflows.some((w) => w.name === n), `"${n}" is not the name of a workflow`);
   assert.deepEqual(list(wr.types.value), ["completed"]);
   const job = site.jobs.publicar;
@@ -347,6 +347,42 @@ test("the site is published after the showcase and the catalog only on success, 
   // The showcase push itself does not publish: its data file is under data/**, but the push is made with GITHUB_TOKEN,
   // which starts no workflow, so the workflow_run above is the only path (community-showcase R18).
   assert.ok(site.triggers.includes("workflow_run"));
+});
+
+test("after an issue the site is published only with something new, and nothing takes the place of a publish that waits (site-publishing-and-maintenance R4a to R4c)", () => {
+  const site = byFile["publicar-site.yml"];
+  const { changed, publicar } = site.jobs;
+  // Whether each job runs, for one event and what the look answered ("" when it was skipped or failed).
+  const fn = (f) => (assert.equal(f, "cancelled"), false);
+  const ctx = (values) => (path) => (path in values ? values[path] : assert.fail(`unexpected ${path}`));
+  const looks = (event, from, conclusion) => evaluate(changed.if, ctx({ "github.event_name": event, "github.event.workflow_run.event": from, "github.event.workflow_run.conclusion": conclusion }), fn);
+  const publishes = (event, conclusion, answer, gate = "ligada") => evaluate(publicar.if, ctx({ "github.event_name": event, "vars.SA_AUTOMACAO": gate, "github.event.workflow_run.conclusion": conclusion, "needs.changed.outputs.publish": answer }), fn);
+  assert.equal(looks("workflow_run", "issues", "success"), true);
+  // The daily runs also refresh the stars and the contributors, and Run workflow is a person asking: they always publish.
+  for (const from of ["schedule", "workflow_dispatch"]) assert.equal(looks("workflow_run", from, "success"), false, from);
+  // The event of a call from "Release" is the caller's.
+  for (const event of ["push", "workflow_dispatch"]) assert.equal(looks(event, "", ""), false, event);
+  assert.equal(looks("workflow_run", "issues", "failure"), false);
+  assert.equal(publishes("workflow_run", "success", "no"), false, "nothing new");
+  assert.equal(publishes("workflow_run", "success", "yes"), true, "something new");
+  for (const event of ["push", "workflow_dispatch"]) assert.equal(publishes(event, "", ""), true, event);
+  assert.equal(publishes("workflow_run", "success", ""), true, "a look that was skipped or failed");
+  assert.equal(publishes("workflow_run", "failure", ""), false);
+  assert.equal(publishes("workflow_run", "success", "yes", ""), false, "without the gate");
+  // The job that looks only reads, and waits in no queue; the one that publishes keeps every run that waits, a release's included.
+  assert.deepEqual(changed.permissions, { contents: "read" });
+  assert.equal(changed.concurrency, null);
+  assert.deepEqual(changed.runs, ['node scripts/site-changed.mjs >> "$GITHUB_OUTPUT"']);
+  assert.deepEqual(publicar.needs, ["changed"]);
+  assert.deepEqual(publicar.concurrency, { group: "pages", "cancel-in-progress": "false", queue: "max" });
+  assert.deepEqual(site.permissions, { contents: "write", discussions: "read" });
+  // After a robot, both read the branch as it is, not the commit of the event; a release keeps its tag, then takes the newest data.
+  assert.match(changed.lines.join("\n"), /ref: \$\{\{ github\.event\.repository\.default_branch \}\}\n\s+persist-credentials: false/);
+  assert.match(publicar.lines.join("\n"), /ref: \$\{\{ inputs\.tag \|\| \(github\.event_name == 'workflow_run' && github\.event\.repository\.default_branch\) \|\| '' \}\}/);
+  assert.match(publicar.lines.join("\n"), /if: inputs\.tag\n\s+env:\n\s+BRANCH: \$\{\{ github\.event\.repository\.default_branch \}\}\n\s+run: node scripts\/site-changed\.mjs newest "\$BRANCH"/);
+  // The commit noted is the one that is built, and the message is the one the script reads.
+  const at = ['site-changed.mjs newest "$BRANCH"', "git rev-parse HEAD", "run: npm ci", "run: npm run build", 'commit-message: "Publish the site ${{ steps.commit.outputs.sha }}"'].map((x) => site.text.indexOf(x));
+  assert.ok(at[0] > 0 && at.every((x, i) => !i || x > at[i - 1]), String(at));
 });
 
 test("the showcase: triggers, permissions, limit and concurrency (community-showcase R12, R16)", () => {
@@ -427,13 +463,14 @@ test("a workflow that pushes has a concurrency group that does not cancel (gates
 });
 
 test("a run that an issue or another workflow starts only to skip takes no place in a queue (gates-and-secrets R26)", () => {
-  // GitHub keeps one waiting run for each group, and a workflow's group is taken before the job's condition is read: with it
+  // GitHub keeps one waiting run for each group (unless it says queue: max), and a workflow's group is taken before the job's condition is read: with it
   // there, any issue opened by anyone dropped the publish, the approval or the claim that was waiting.
   const started = workflows.filter((w) => ["issues", "workflow_run"].some((t) => w.triggers.includes(t)));
   assert.ok(started.length >= 7, `only ${started.length} workflows found`);
   for (const wf of started) {
     assert.equal(wf.concurrency, null, `${wf.file}: the concurrency group goes on the job`);
-    for (const [name, job] of Object.entries(wf.jobs)) if (job.if) assert.ok(job.concurrency?.group, `${wf.file} > ${name} has no concurrency group`);
+    // A job that only reads has nothing to put in a queue.
+    for (const [name, job] of Object.entries(wf.jobs)) if (job.if && writes(wf, job)) assert.ok(job.concurrency?.group, `${wf.file} > ${name} has no concurrency group`);
   }
 });
 

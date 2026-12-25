@@ -36,7 +36,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step of the `
 - `scripts/link-agent-release.mjs:15` — arguments; `:17` — `PACKAGE_REPO`
 - `.github/workflows/lancar-versao.yml` — Action; `:36` permissions; `:64` `pacote` job; `:121` install test of the artifact; `:132` `assinar` job; `:230-241` rerun after the push (R9a); `:262` release step; `:279` `npm` job; `:308` its signature check
 - `tests/test-release-rerun.mjs` — runs the step that saves the version against a throwaway repository
-- `.github/workflows/publicar-site.yml:33` — site gate
+- `.github/workflows/publicar-site.yml:63` — site gate
 - `package.json:12` — `build` with `maintenance.mjs`
 - `docs/PUBLISHING.md` — step by step and the owner transition
 

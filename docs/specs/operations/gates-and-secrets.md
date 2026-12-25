@@ -40,7 +40,7 @@ R15. An empty field hides the feature: support (`funding.githubSponsors`, `fundi
 R16. `pro.enabled: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**
-R17. "Publish site" after "Update catalog", "Community showcase", "Community tips" or "Social links" (`workflow_run` event, which names them by their display names, "Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade", "Community tips · Dicas da comunidade" and "Social links · Links das redes") only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those by hand does not publish the site without the gate. When called by "Release", it inherits the caller's event.
+R17. "Publish site" after another workflow (`workflow_run` event, which names each by its display name; the list is in `site-publishing-and-maintenance.md` R1) only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those by hand does not publish the site without the gate. When called by "Release", it inherits the caller's event.
 R18. "Run workflow" of "Release" with the `npm` field filled in skips the `versao` and `lancar` jobs and runs only `npm`, which still requires `SA_NPM`.
 R19. "Code security" (CodeQL and Scorecard) does not use `SA_AUTOMACAO`: the gate is the repository being public. It runs on push and pull request on `v3`, on the schedule and through "Run workflow"; Scorecard does not run on pull requests and publishes the score externally (`publish_results: true`).
 R20. `courses.supabaseUrl` and `courses.supabaseAnonKey` live in `data/config.json`. The build stops if the key is the `service_role` one (`sb_secret_...` or the `service_role` role). The site does not take these fields to the browser.
@@ -53,17 +53,17 @@ R24. In "Release", the `lancar` job (version commit, tag and Release) runs in th
 
 **Workflow hygiene**
 R25. A bot that pushes to the branch ("Update catalog", "Community showcase", "Author claim · Pedido de autoria", "Numbers dashboard · Painel de números", "Weekly newsletter · Newsletter semanal", "Ecosystem report · Relatório do ecossistema", the `varrer` job of "Catalog security") rebases on it (`git pull --rebase origin <branch>`) before the push and, if the push fails, aborts a stuck rebase, rebases again and tries once more; a second failure fails the step. "Update catalog" ran `npm test` before the rebase, so when the rebase brings in commits it builds the catalog again and runs `scripts/validate.mjs` before the push, adding a new commit if the catalog changed (it never amends, since the rebase may have dropped its own commit). "Release" rebases before its push too, but does not retry: after the pull it checks again that the branch still holds the tested package and stops otherwise (`operations/versioning-and-release.md` R9).
-R26. Every workflow declares its `permissions`. A workflow that pushes (`git push` or the Pages deploy) has a `concurrency` group that does not cancel the run in progress. GitHub keeps one waiting run for each group, and takes a workflow's group before it reads the job's condition. So a workflow that an issue or another workflow starts has the group on the job: a run that skips takes no place, and cannot drop the publish, the approval or the claim that waits.
+R26. Every workflow declares its `permissions`. A workflow that pushes (`git push` or the Pages deploy) has a `concurrency` group that does not cancel the run in progress. GitHub keeps one waiting run for each group ("Publish site" keeps them all, `site-publishing-and-maintenance.md` R4), and takes a workflow's group before it reads the job's condition. So a workflow that an issue or another workflow starts has the group on the job: a run that skips takes no place, and cannot drop the publish, the approval or the claim that waits.
 R27. A `run` line never carries a secret, `github.token` or event data (`${{ github.event.* }}`, and `${{ github.head_ref }}`, which the pull request author chooses): they reach the script through `env`. Every `uses:` outside the repository is pinned by a 40-character commit with the version in a comment (`operations/supply-chain.md` R10a).
 
 ## Files
 
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/tips.yml:70`, `.github/workflows/atualizar-catalogo.yml:63`, `.github/workflows/seguranca.yml:81`, `.github/workflows/numbers.yml:49` and `.github/workflows/newsletter.yml:66` (R25)
 - `.github/workflows/lancar-versao.yml:46,289` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
-- `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
+- `.github/workflows/publicar-site.yml:63` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)
 - `.github/workflows/robot-watch.yml` — the ungated `watch` job (R4b)
-- `.github/workflows/publicar-site.yml:63` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
+- `.github/workflows/publicar-site.yml:109` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:24-42`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on

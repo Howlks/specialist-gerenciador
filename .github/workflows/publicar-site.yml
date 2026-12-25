@@ -1,8 +1,9 @@
 name: Publish site · Publicar o site
 
 # Builds the site (apps/web) and publishes it to GitHub Pages (branch gh-pages), which serves specialistagent.com.br.
-# Runs when the site or the data change, after the weekly bot, the showcase, the tips and the links, on every released version
-# and when you ask. Free in a public repository.
+# Runs when the site or the data change, after the weekly bot, the showcase, the tips, the links and the author claims, on every
+# released version and when you ask. Free in a public repository. After a run that an issue started, it publishes only what is
+# not online yet (docs/specs/operations/site-publishing-and-maintenance.md R4a).
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 # When called by "Release", it follows that workflow's gate (the event is the same as the caller's).
@@ -13,12 +14,12 @@ on:
     branches: [main, v3]
     paths: ["apps/web/**", "packages/**", "data/**", "catalog/**", "scripts/**"]
   workflow_run:
-    workflows: ["Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade", "Community tips · Dicas da comunidade", "Social links · Links das redes"]
+    workflows: ["Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade", "Community tips · Dicas da comunidade", "Social links · Links das redes", "Author claim · Pedido de autoria"]
     types: [completed]
   workflow_dispatch:
   workflow_call:
     inputs:
-      # Only "Release" passes it: the tag its own job created. Empty (push, Run workflow, workflow_run): the run's commit.
+      # Only "Release" passes it: the tag its own job created. Empty: the run's commit, or the branch as it is after a robot.
       tag:
         description: "Release tag to publish · Tag da versão para publicar"
         type: string
@@ -32,23 +33,61 @@ permissions:
   discussions: read
 
 jobs:
+  # An issue anyone opens, edits or closes runs a robot that most times saves nothing. No concurrency group, on purpose: this
+  # job only reads, and with nothing to publish the run takes no place in the queue of the job below.
+  changed:
+    name: Look for something new · Procurar novidade
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'issues' && github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.look.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Compare with the site online · Comparar com o site no ar
+        id: look
+        run: node scripts/site-changed.mjs >> "$GITHUB_OUTPUT"
+
   publicar:
     name: Publish site · Publicar o site
-    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
-    # On the job, not on the workflow: a run that skips the job must not take the one waiting place (gates-and-secrets.md R26).
+    needs: changed
+    # Only a sure "no" stops it: a look that was skipped or that failed publishes.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && needs.changed.outputs.publish != 'no' }}
+    # On the job, not on the workflow: a run that skips the job must not take a waiting place (gates-and-secrets.md R26).
+    # queue: max keeps every publish that waits, in order. With the default, a new one cancels the one that waits, and that
+    # one can be the release's.
     concurrency:
       group: pages
       cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || '' }}
+          # After a robot, the branch as it is when this job starts: the last publish of the queue always has the last data.
+          ref: ${{ inputs.tag || (github.event_name == 'workflow_run' && github.event.repository.default_branch) || '' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
+      # Data a robot saved after the release's tag may be online already: publishing the tag alone would take it off.
+      - name: Take the newest data · Pegar os dados mais novos
+        if: inputs.tag
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: node scripts/site-changed.mjs newest "$BRANCH"
+      - name: Note the commit · Anotar o commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: npm ci
       # A release that stopped between its push and its Release names a package that does not exist yet: the site then keeps
       # the package it already has (docs/specs/operations/site-publishing-and-maintenance.md R3a).
@@ -85,7 +124,8 @@ jobs:
           folder: apps/web/out
           branch: gh-pages
           clean: true
-          commit-message: "Publish the site"
+          # scripts/site-changed.mjs reads this message to know what is online.
+          commit-message: "Publish the site ${{ steps.commit.outputs.sha }}"
       - name: Tell Discord about a new newsletter · Avisar o Discord de uma newsletter nova
         run: node scripts/discord.mjs newsletter "$RUNNER_TEMP/newsletter-before.xml" apps/web/out/newsletter.xml
         env:
