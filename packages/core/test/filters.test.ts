@@ -65,12 +65,12 @@ describe('attributes of each item', () => {
     expect(remote).toEqual(expect.arrayContaining(['supabase-mcp', 'codex-cli', 'microsoft-learn']))
   })
 
-  it('every AI of the list is a filter value: a connector counts for all, a skill where there is an install recipe, a plugin for none', () => {
+  it('every AI of the list is a filter value: a connector counts for all, a skill where there is an install recipe, a plugin only where the catalog says so', () => {
     const withKind = (kind: string) => ITEMS.filter((e) => e.attrs.kind.includes(kind))
     for (const id of OTHER_AIS) {
       expect(FIXED_VALUES.target).toContain(id)
       for (const e of withKind('mcp')) expect(e.attrs.target, e.id).toContain(id)
-      for (const e of [...withKind('plugin'), ...withKind('mod')]) expect(e.attrs.target, e.id).not.toContain(id)
+      for (const e of [...withKind('plugin'), ...withKind('mod')]) expect(e.attrs.target.includes(id), e.id).toBe(((CATALOG.items.find((m) => m.id === e.id) as { targets?: string[] }).targets ?? []).includes(id))
     }
     expect(withKind('skill').filter((e) => e.attrs.target.includes('codex')).length).toBeGreaterThan(5)
   })

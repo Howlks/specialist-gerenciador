@@ -36,7 +36,7 @@ R24. The "Prefere scripts?" ("Prefer scripts?") box comes expanded when the user
 R25. With `incl` on, the installed items go back to the list and the README has no skipped items.
 R26. After the download, the `dl.done` toast names the README file.
 R27. A `repo` or `skilldir` item with an analyzed commit (`pinnedCommit`: `security.commit` in 40 hex and the install address equal to `https://github.com/<repo>`, as in `core/install-plan.md` R25) is cloned at that commit: `git clone --depth 1`, then `git fetch --quiet --depth 1 origin <commit>` and `git checkout --quiet --detach <commit>`, each only after the one before worked, and a failure counts as an error. A folder that already exists is left as it is, so the script never takes it to an unanalyzed HEAD; the manager updates it to the released commit (`manager/install-update-toggle-remove.md` R6). This closes `planned/security-phase-2.md` R18. Without an analyzed commit, the item is cloned and updated from the HEAD of its repository (R21). Homebrew, Claude Code and, on Windows without winget, uv are installed with their official remote scripts, without a pinned version.
-R28. The lines an item shows on its page and in the drawer (`shownLines`) are what the script runs for it, for a person to read: with no bookkeeping of the script (step, end, lists, failure marks), and what the script would print comes as a `#` comment. The downloaded script stays whole.
+R28. The lines an item shows on its page and in the drawer (`shownLines`) are what the script runs for it, for a person to read: with no bookkeeping of the script (step, end, lists, failure marks, the check around the copy of an agent file), and what the script would print comes as a `#` comment. The downloaded script stays whole.
 
 ## Files
 

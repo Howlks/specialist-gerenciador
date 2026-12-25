@@ -69,10 +69,15 @@ export const fileNames = (T: Translator): FileNames =>
 const BOOKKEEPING = /^(?:passo|fim) "|^\$(?:manuais|pulados) \+= |^(?:MANUAIS|PULADOS)=/i
 const FAILED = / ; if \(\$LASTEXITCODE -ne 0\) \{ \$erro = \$true \}|; if \(\$LASTEXITCODE -ne 0\) \{ \$erro = \$true \}| \|\| ERRO=1/g
 
+/** The copy of an agent file, inside the check that leaves another agent of the same name alone (core/agents-in-catalog.md R2). */
+const GUARDED_COPY = /^if .*; else (cp .+?)(?: \|\| ERRO=1)?; fi$|^if .*\} else \{ (Copy-Item .+) \}$/
+
 /** The lines of an item as a person reads them: the commands, and what the script would say as a comment (site/scripts-and-zip.md R28). */
 export function shownLines(lines: readonly string[]): string[] {
   return lines.flatMap((line) => {
     if (BOOKKEEPING.test(line)) return []
+    const copy = GUARDED_COPY.exec(line)
+    if (copy) return [copy[1] ?? copy[2]!]
     const said = /^(?:Write-Host|echo) "([^"]*)"/.exec(line) ?? /^(?:\$links \+= |LINKS\+=\()"([^"]*)"/.exec(line)
     return [said ? `# ${said[1]}` : line.replace(FAILED, '')]
   })

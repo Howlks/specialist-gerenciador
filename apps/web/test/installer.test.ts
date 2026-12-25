@@ -34,7 +34,7 @@ describe('installer scripts', () => {
     for (const m of ITEMS) {
       for (const lines of [shownLines(winLines(m, ctxPT)), shownLines(macLines(m, ctxPT))]) {
         const text = lines.join('\n')
-        expect(text, m.id).not.toMatch(/$erro\b|ERRO=1|MANUAIS|PULADOS|$pulados|$manuais|^(?:Write-Host|echo) "|$links \+=|LINKS\+=/m)
+        expect(text, m.id).not.toMatch(/\$erro\b|ERRO=1|MANUAIS|PULADOS|\$pulados|\$manuais|^(?:Write-Host|echo) "|\$links \+=|LINKS\+=/m)
       }
     }
     expect(shownLines(['echo "Abra o app"', 'claude mcp add x || ERRO=1'])).toEqual(['# Abra o app', 'claude mcp add x'])
