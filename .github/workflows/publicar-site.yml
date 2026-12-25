@@ -50,6 +50,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # A release that stopped between its push and its Release names a package that does not exist yet: the site then keeps
+      # the package it already has (docs/specs/operations/site-publishing-and-maintenance.md R3a).
+      - name: Check the agent package answers · Conferir que o pacote do agente responde
+        run: |
+          (git fetch --depth=1 origin gh-pages && git show FETCH_HEAD:app.json) > "$RUNNER_TEMP/app-before.json" || true
+          node scripts/live-package.mjs "$RUNNER_TEMP/app-before.json"
       # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/maintenance.json
       # has "enabled": true). It holds when "Release" calls this workflow too; the tests never set it.
       # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps

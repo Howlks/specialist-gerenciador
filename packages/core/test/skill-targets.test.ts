@@ -164,7 +164,7 @@ describe('R14: skill validate', () => {
   it('a good skill passes, by folder and by file; without a license it warns sem-licenca and still passes', () => {
     const dir = skillFolder(buildSkill(GOOD))
     // Read as `skills/<name>/` of a repository, as the catalog does: every .md is an instruction file, the license too.
-    const read = { lidos: ['LICENSE.md', 'SKILL.md'], maisLidos: 0, grandes: 0, limite: 0, binarios: 0, fonte: 0, ignorados: 0, links: 0, parcial: false }
+    const read = { lidos: ['LICENSE.md', 'SKILL.md'], maisLidos: 0, grandes: 0, limite: 0, binarios: 0, fonte: 0, ignorados: 0, links: 0, parcial: false, agentes: [] }
     expect(validateSkill(dir)).toEqual({
       file: join(dir, 'SKILL.md'),
       format: { errors: [], warnings: [] },
