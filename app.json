@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T13:53:42.158Z",
+ "generatedAt": "2026-12-25T14:11:22.515Z",
  "app": {
   "version": "3.66.0",
   "agent": {
@@ -22,7 +22,7 @@
  },
  "courses": false,
  "catalog": {
-  "sha256": "f1953dc0ea6858974d2498fd84448b5efebb671a8bf637b20c0689ff72cba01b"
+  "sha256": "cedea334f5042d0412dc83ee4e73d88f93ccc5c6b5afc7fdc8b606d923e8f2f7"
  },
  "github": {
   "repo": "Howlks/specialist-gerenciador",
