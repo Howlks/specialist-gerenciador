@@ -68,7 +68,7 @@ R21. The team policy applies (`team-policy.md` R18).
 ## Known failures
 
 - `rules install` was tested on fake home folders, not in a session of each AI. An AI that reads the rules of another gets the rule twice with `--ai all --project` (Cursor also reads `AGENTS.md`): the plan warns.
-- VS Code: the user's file is documented for the Copilot CLI only; whether the editor reads it was not checked.
+- VS Code: the editor reads the user's file in sessions of the Copilot harness, by its documentation; the deprecated "Local" ones do not, and the plan says so. Checked in the Copilot CLI (`operations/real-apps-check.md`), not in the editor.
 - `GEMINI_CLI_HOME`, `COPILOT_HOME`, `OPENCODE_CONFIG_DIR` and `XDG_CONFIG_HOME` are followed; other ways to move those folders are not.
 - Claude Code's `claudeMdExcludes`, managed instruction files and the approval it asks for before following an import outside the project are not read: those files count as loaded.
 - Gemini CLI: the `@` imports of `GEMINI.md` are not in its cost, and a file that cannot be read under another `context.fileName` is not listed.

@@ -86,7 +86,8 @@ const codexFiles = (dir: string): Place => ({ files: [join(dir, 'AGENTS.override
  * One row per AI, each from its official documentation (2026-12-25): Claude Code https://code.claude.com/docs/en/memory,
  * Cursor https://cursor.com/docs/rules, Codex https://learn.chatgpt.com/docs/agent-configuration/agents-md, Antigravity
  * https://antigravity.google/docs/rules, VS Code https://code.visualstudio.com/docs/agent-customization/custom-instructions (project) and
- * https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions (user),
+ * https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference (user: the Copilot harness, which is also
+ * Copilot CLI's, reads it; the older Local one does not),
  * Gemini CLI https://geminicli.com/docs/cli/gemini-md/, Windsurf https://docs.devin.ai/desktop/devin-local/customizations, OpenCode
  * https://opencode.ai/docs/instructions/. A row counts once the library has the AI (`AIS`).
  */

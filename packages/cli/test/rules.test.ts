@@ -99,6 +99,21 @@ describe('rules', { timeout: 120000 }, () => {
     expect(after).toEqual(before)
   })
 
+  it('reaches the other AIs with --ai all, and says which sessions of VS Code read the file', () => {
+    const f = createFakeHome()
+    for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/opencode/opencode.json']) write(join(f.home, file), '{}\n')
+    write(join(f.project, 'style.md'), 'Short answers.\n')
+    const files = ['.gemini/config/rules/style.md', '.gemini/GEMINI.md', '.copilot/copilot-instructions.md', '.config/opencode/AGENTS.md']
+    const done = run(f, ['rules', 'install', 'style.md', '--ai', 'all', '--yes'])
+    expect(done.code, done.all).toBe(0)
+    for (const name of ['Antigravity', 'Gemini CLI', 'VS Code', 'OpenCode']) expect(done.out).toContain(name)
+    expect(done.out).toMatch(/older\s+VS\s+Code\s+sessions/)
+    for (const file of files) expect(readFileSync(join(f.home, file), 'utf8')).toContain('Short answers.')
+    expect(run(f, ['rules', 'install', 'style.md', '--ai', 'vscode', '--project', '--yes']).out).not.toMatch(/older\s+VS\s+Code/)
+    expect(run(f, ['rules', 'remove', 'style', '--ai', 'all', '--yes']).code).toBe(0)
+    for (const file of files) expect(existsSync(join(f.home, file))).toBe(false)
+  })
+
   it('does not install a rule that is stored in the library', () => {
     const f = createFakeHome()
     write(join(f.project, 'style.md'), 'Short answers.\n')
