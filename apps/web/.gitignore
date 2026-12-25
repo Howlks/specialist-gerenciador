@@ -6,3 +6,5 @@ next-env.d.ts
 public/*.svg
 public/apple-touch-icon.png
 public/fonts/
+# made from public/covers by scripts/cover-sizes.mjs
+public/cover-sizes/

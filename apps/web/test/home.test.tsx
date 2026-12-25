@@ -75,6 +75,8 @@ describe('home: packs (R14)', () => {
     const how = within(section).getByText('Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.')
     expect(within(section).getByLabelText('O que você quer fazer com IA?').getAttribute('aria-describedby')).toBe(how.id)
     expect(HOME_PACKS).toBe(4)
+    // One height: no example and no videos box, which only the first pack has (site/packs.md R8).
+    expect(section.querySelector('details, a[href^="/examples/"]')).toBeNull()
     expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
     expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
   })
@@ -274,6 +276,8 @@ describe('home: three steps', () => {
     ])
     expect(container.querySelector('#instalar')!.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/install\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/install\.sh \| sh/)
     const connect = container.querySelector('#connect')!
+    // Someone with only ChatGPT cannot run the command: the step leads to what works there.
+    expect(within(connect as HTMLElement).getByRole('link', { name: 'Veja o que funciona no ChatGPT' }).getAttribute('href')).toBe('/explore?ai=chatgpt')
     expect([CONNECT_COMMAND, winMcp(CONNECT_COMMAND)]).toContain(connect.querySelector('p:not(.note)')!.textContent)
     expect(winMcp(CONNECT_COMMAND)).toContain('-- cmd /c npx -y specialist-agent mcp')
     expect(within(connect as HTMLElement).getByRole('button', { name: 'Copiar o comando que liga o especialista' })).toBeTruthy()
@@ -352,12 +356,17 @@ describe('home: fonts (R27)', () => {
   it('until Unbounded arrives the headings use Arial sized like it, so nothing moves when it does', () => {
     const brand = join(__dirname, '..', '..', '..', 'packages', 'brand')
     const tokens = readFileSync(join(brand, 'tokens.css'), 'utf8')
-    expect(tokens).toMatch(/--display:"Unbounded","Unbounded Fallback",/)
+    expect(tokens).toMatch(/--display:"Unbounded","Unbounded Fallback","Unbounded Fallback Roboto",/)
+    expect(tokens).toMatch(/--body:"Figtree","Figtree Fallback","Figtree Fallback Roboto",/)
     const fonts = readFileSync(join(brand, 'fonts', 'fonts.css'), 'utf8')
     const faces = [...fonts.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!).filter((f) => f.includes("'Unbounded Fallback'"))
     expect(faces.map((f) => f.match(/font-weight:\s*(\d+)/)![1]).sort()).toEqual(['500', '700'])
-    for (const f of faces) {
-      expect(f).toMatch(/src:\s*local\('Arial/)
+    const others = [...fonts.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!).filter((f) => /'(Figtree Fallback|\w+ Fallback Roboto)'/.test(f))
+    expect(others).toHaveLength(6)
+    // Any character our files do not have keeps the system font (site/site-speed.md R2).
+    for (const f of others) expect(f).toMatch(/unicode-range:\s*U\+0000-00FF/)
+    for (const f of [...faces, ...others]) {
+      expect(f).toMatch(/src:\s*local\('(Arial|Roboto)/)
       expect(f).not.toMatch(/url\(/)
       for (const d of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) expect(f).toMatch(new RegExp(`${d}:\\s*[\\d.]+%`))
     }

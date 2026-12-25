@@ -27,7 +27,7 @@ function HomePacks() {
       <FindBox />
       <div className={s.shelf}>
         {PACKS.slice(0, HOME_PACKS).map((p) => (
-          <PackCard key={p.id} pack={p} />
+          <PackCard key={p.id} pack={p} brief />
         ))}
       </div>
     </Section>

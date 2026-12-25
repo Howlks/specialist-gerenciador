@@ -216,7 +216,9 @@ const LAYER_TEXT: Record<GuideLayer, Pair> = {
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/
 const dateText = (date: string, lang: Lang) => {
   const d = DATE_RE.exec(date)
-  return d && lang === 'pt' ? `${d[3]}/${d[2]}/${d[1]}` : d ? d[0] : date
+  if (!d) return date
+  if (lang === 'pt') return `${d[3]}/${d[2]}/${d[1]}`
+  return new Date(`${d[0]}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
 
 /** The analysis in sentences. How much was read, what stayed out and what is never checked come from `security-reading.ts`. */

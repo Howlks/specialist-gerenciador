@@ -47,6 +47,8 @@ export const home = {
   "steps.2sub": ["Veja o que roda bem, o que roda no limite e o que não roda na sua máquina.", "See what runs well, what runs at the limit and what doesn't run on your machine."],
   "steps.3T": ["Peça para a sua IA ou clique em instalar", "Ask your AI or click install"],
   "steps.3sub": ["Ligue o conector uma vez. Depois, peça na conversa ou instale um pack pelo site.", "Turn on the connector once. Then ask in the chat or install a pack from the site."],
+  "steps.3chat": ["Usa só o ChatGPT no navegador? Este comando não serve lá.", "Only use ChatGPT in the browser? This command does not work there."],
+  "steps.3chatLink": ["Veja o que funciona no ChatGPT", "See what works in ChatGPT"],
   "steps.3noNpm": ["Escolha um pack e clique em Instalar: o gerenciador mostra o plano antes de rodar.", "Pick a pack and click Install: the manager shows the plan before it runs."],
   "steps.packs": ["Ou escolha um pack e clique em Instalar", "Or pick a pack and click Install"],
   "cta.h": ["Pronto para o seu primeiro pack?", "Ready for your first pack?"],

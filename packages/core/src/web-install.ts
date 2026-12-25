@@ -1,13 +1,14 @@
 // Install from the site, without the manager (site/install-with-ai.md): the AIs the site offers, the path each one
 // accepts for an item, the offer rule, the generated Claude Code marketplace and the skill `.zip` index. Pure code, the same in the browser and
 // in Node: no `node:*` and no `core/node/*` imports.
-import { catalogServer, readMcpAdd, recipeAis } from './ai-recipe.ts'
+import { AI_KINDS, catalogServer, readMcpAdd, recipeAis } from './ai-recipe.ts'
 import { INSTALL_AIS, shortAiName, aiLabel, type InstallAi } from './ais.ts'
 import { HOUSE_PLUGIN, ID_RE, isAdvancedItem, readMcpField } from './catalog.ts'
+import { itemAttributes } from './filters.ts'
 import { PRODUCT_REPO } from './github-repo.ts'
 import { COMMIT_RE } from './pinning.ts'
 import { ruleCommand } from './plan.ts'
-import type { McpServerConfig, PluginRef } from './types.ts'
+import type { CatalogItem, McpServerConfig, Pack, PluginRef } from './types.ts'
 
 /** The AIs the site asks for, in the order of the list. `claude` is Claude Code, the same id as the controller's. */
 export type WebAI = 'gerenciador' | InstallAi | 'claude-web' | 'vscode' | 'chatgpt'
@@ -208,6 +209,23 @@ export function webPlan<T extends WebInstallItem>(ai: WebAI, items: readonly T[]
     else paths.push({ item, path })
   }
   return { add: paths.some((p) => p.path.kind === 'marketplace') ? MARKETPLACE_ADD : null, paths, none }
+}
+
+/** The catalog's name (`TARGETS`) of an AI of the list, when it is another one. */
+const TARGET_OF: Partial<Record<WebAI, string>> = { claude: 'claude-code', 'claude-web': 'claude-app' }
+
+/**
+ * What to say about the items with no path (R4). `works`: the catalog says they work with this AI, so the author's guide
+ * is the way. For the others, `claudeOnly` when every one has a path in Claude Code, else `today`. A program, a risk, an
+ * advanced-use or a blocked item always stays with the manager.
+ */
+export function noPathReasons<T extends WebInstallItem>(ai: WebAI, none: readonly T[], packs: readonly WebInstallPack[] = []): { works: T[]; claudeOnly: boolean; today: boolean } {
+  const open = (m: T) => AI_KINDS.includes(m.kind) && effectiveLevel(m) !== 'risk' && m.security?.reviewed?.blocked !== true && !isAdvancedItem(m, packs)
+  const worksWith = (m: T) => itemAttributes(m as unknown as CatalogItem, { packs: packs as Pack[] }).target.includes(TARGET_OF[ai] ?? ai)
+  const works = none.filter((m) => open(m) && worksWith(m))
+  const rest = none.filter((m) => !works.includes(m))
+  const claudeOnly = rest.length > 0 && ai !== 'claude' && rest.every((m) => AI_KINDS.includes(m.kind) && m.security?.reviewed?.blocked !== true && !worksWith(m) && webPath('claude', m, { packs }).kind !== 'none')
+  return { works, claudeOnly, today: rest.length > 0 && !claudeOnly }
 }
 
 /** The top of `.claude-plugin/marketplace.json` and the house plugin (core/plugin-and-marketplace.md R1, R11). */

@@ -192,7 +192,7 @@ Para forçar uma versão, abra **Actions > Release > Run workflow** e escolha o 
 
 ## Apoio e afiliados dentro do gerenciador
 
-O agente lê o `/app.json` do site (gerado pelo build a partir de `data/config.json`) quando liga e uma vez por dia. De lá vêm:
+O agente lê o `/app.json` do site (gerado pelo build a partir de `data/config.json`) quando liga e a cada 6 horas. De lá vêm:
 
 - **Afiliado de nuvem:** aparece em "Meu PC" e nos detalhes de um programa que não roda no computador, sempre com o aviso de link de afiliado.
 - **Apoio:** o link "Apoiar" na barra lateral vai para a página de [apoio](https://specialistagent.com.br/support) do site, com Pix e GitHub Sponsors.

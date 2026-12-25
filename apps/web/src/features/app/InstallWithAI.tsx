@@ -11,8 +11,8 @@ import type { Translator } from '@/lib/i18n/translate'
 import { copy } from '@/lib/external-scripts'
 import { Button, buttonClasses } from '@/components/Button'
 import { useToast } from '@/components/Toast'
-import { AI_KINDS, launchWords } from '@specialist-agent/core/ai-recipe'
-import { aiChoices, effectiveAI, webAiName, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
+import { launchWords } from '@specialist-agent/core/ai-recipe'
+import { aiChoices, effectiveAI, noPathReasons, webAiName, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
 import { SecuritySeal } from '../security/SecuritySeal'
 import { isBlocked } from '../security/security'
 import { hasAgent } from './links'
@@ -182,6 +182,8 @@ function Paths({ ai, items, marketplaceOpen, zips }: { ai: Exclude<WebAI, 'geren
   const open = items.filter((m) => !isBlocked(m))
   const plan = webPlan(ai, open, { marketplaceOpen, packs: PACKS, zips })
   const none = [...plan.none, ...items.filter(isBlocked)]
+  const why = noPathReasons(ai, none, PACKS)
+  const rest = none.filter((m) => !why.works.includes(m))
   const named = items.length > 1
   return (
     <>
@@ -215,16 +217,31 @@ function Paths({ ai, items, marketplaceOpen, zips }: { ai: Exclude<WebAI, 'geren
       {none.length > 0 && (
         <div className={s.none} data-path="none">
           <b>{T.t('iwa.none')}</b>
-          {named && (
+          {why.works.length > 0 && (
+            <>
+              <p className="note">{T.tn('iwa.works', why.works.length, { x: webAiName(ai) })}</p>
+              <ul className={s.noneList}>
+                {why.works.map((m) => (
+                  <li key={m.id} data-item={m.id}>
+                    <a href={`https://github.com/${m.repo}`} target="_blank" rel="noopener noreferrer">
+                      {T.name(m)}
+                      <span className="sr"> {T.t('hub.newTab')}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {named && rest.length > 0 && (
             <ul className={s.noneList}>
-              {none.map((m) => (
+              {rest.map((m) => (
                 <li key={m.id} data-item={m.id}>
                   {T.name(m)}
                 </li>
               ))}
             </ul>
           )}
-          <p className="note">{T.t(ai !== 'claude' && none.every((m) => AI_KINDS.includes(m.kind) && !isBlocked(m)) ? 'iwa.claudeOnly' : 'iwa.today')}</p>
+          {(why.claudeOnly || why.today) && <p className="note">{T.t(why.claudeOnly ? 'iwa.claudeOnly' : 'iwa.today')}</p>}
         </div>
       )}
     </>

@@ -5,7 +5,7 @@ name: Weekly newsletter · Newsletter semanal
 # and packs that came in or left and the biggest star gains since the commit the draft of the week before names (with no
 # such commit, since the last one made at least 7 days ago). The draft names its own commit in its header. It says
 # `published: false`: a person reviews it, completes it and publishes it in a pull request, which runs "Validate". A file
-# already published is never rewritten. Nothing comes from anyone's computer and the script uses no network: it reads the
+# a person changed or published is never rewritten. Nothing comes from anyone's computer and the script uses no network: it reads the
 # repository and its history. The bot pushes the draft straight to the branch, like the other data robots (a pull request
 # opened with GITHUB_TOKEN would not run "Validate"); the rebase before the push covers the other robots
 # (docs/specs/operations/weekly-newsletter.md R8). When a draft is saved, a second job, which can only open issues and

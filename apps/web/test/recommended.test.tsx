@@ -99,6 +99,16 @@ describe('/recommended', () => {
     expect(screen.queryByRole('region', { name: 'Parts to run AI on your PC' })).toBeNull()
     checkPaid(container, 'Affiliate link: test notice.')
   })
+  it('offers the form to suggest a product, in both languages, and says that it adds no affiliate link (R11)', () => {
+    const go = 'https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-product.yml'
+    for (const [lang, name, promise] of [['pt', /Sugerir um produto no GitHub/, 'nunca acrescenta um link de afiliado'], ['en', /Suggest a product on GitHub/, 'never adds an affiliate link']] as const) {
+      act(() => changeState((e) => ({ ...e, lang })))
+      const { container, unmount } = render(<Providers config={config}><Recommended /></Providers>)
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(go)
+      expect(container.textContent).toContain(promise)
+      unmount()
+    }
+  })
   it('is in the sitemap routes, has its title and the footer link', () => {
     expect(SITE_ROUTES).toContain(RECOMMENDED_ROUTE)
     expect(titleOf(RECOMMENDED_ROUTE, EN, 'SA')).toBe('Recommended · SA')

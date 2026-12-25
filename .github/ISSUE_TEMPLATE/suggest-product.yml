@@ -1,0 +1,74 @@
+name: Suggest a product · Sugerir um produto
+description: "A paid service or part that helps when the free projects are not enough, for the Recommended page. · Um serviço ou peça que ajuda quando o gratuito não basta, para a página Recomendados."
+title: "Product · Produto: "
+labels: [product]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A person reads each proposal and decides. Sending this form adds nothing to the site, and it never adds an affiliate link: only the person who keeps the project turns an affiliate program on, and the page says so next to the button. A commission is not a reason to recommend a product. The rules are in [docs/AFFILIATES.md](https://github.com/Howlks/specialist-gerenciador/blob/main/docs/AFFILIATES.md) (in English).
+
+        ---
+
+        Uma pessoa lê cada proposta e decide. Enviar este formulário não põe nada no site e nunca acrescenta um link de afiliado: só quem mantém o projeto liga um programa de afiliados, e a página avisa junto do botão. Comissão não é motivo para recomendar um produto. As regras estão em [docs/AFFILIATES.md](https://github.com/Howlks/specialist-gerenciador/blob/main/docs/AFFILIATES.md) (em inglês).
+  - type: input
+    id: product
+    attributes:
+      label: "Product · Produto"
+      placeholder: "Runpod"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: "Official page · Página oficial"
+      description: "The product's own https address, with no affiliate code, shortener or coupon. · O endereço https do próprio produto, sem código de afiliado, encurtador nem cupom."
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: dropdown
+    id: need
+    attributes:
+      label: "What it solves · O que resolve"
+      options:
+        - "Cloud GPU · Placa de vídeo na nuvem"
+        - "Hosting and servers · Hospedagem e servidor"
+        - "Domains · Domínio"
+        - "Automation · Automação"
+        - "Voice and dubbing · Voz e dublagem"
+        - "Web data for agents · Dados da web para agentes"
+        - "Parts to run AI on your PC · Peças para rodar IA no seu PC"
+        - "Something else · Outra coisa"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Who it helps and why the free projects are not enough · Para quem serve e por que o gratuito não basta"
+    validations:
+      required: true
+  - type: textarea
+    id: drawback
+    attributes:
+      label: "What to know before paying · O que saber antes de pagar"
+      description: "The page shows the drawback of each product: a limit, a cost that grows, a country it does not serve. · A página mostra o ponto fraco de cada produto: um limite, um custo que cresce, um país que não atende."
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: "Your relation to the product · Sua relação com o produto"
+      options:
+        - "I use it or know it · Eu uso ou conheço"
+        - "I work for it, sell it or earn from it · Trabalho para ele, vendo ou ganho com ele"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: "Before sending · Antes de enviar"
+      options:
+        - label: "I understand that a proposal adds no product and no affiliate link by itself. · Entendi que uma proposta não põe produto nem link de afiliado sozinha."
+          required: true
+        - label: "I did not paste a key, password, token or personal data. · Não colei chave, senha, token nem dado pessoal."
+          required: true

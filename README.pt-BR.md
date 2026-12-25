@@ -145,6 +145,7 @@ As Actions que publicam, lançam versão ou gravam no repositório ficam desliga
 | Toda segunda-feira | **Painel de números** acrescenta os números públicos da semana (downloads, estrelas, issues, packs) em `data/numbers.json`. |
 | Toda quinta-feira | **Descobrir projetos** abre uma issue com projetos populares para a curadoria revisar. Nada entra sozinho. |
 | Toda sexta-feira | **Newsletter semanal** escreve o rascunho do boletim da semana em `data/newsletter/`. Uma pessoa revisa e publica. |
+| Primeiro dia de cada trimestre | **Relatório do ecossistema** conta o trimestre que terminou em `data/ecosystem-reports.json`. Uma pessoa revisa e publica. |
 | Quando uma issue de pack muda | **Vitrine da comunidade** monta a lista com os packs aprovados. |
 | Quando uma issue de dica muda | **Dicas da comunidade** monta a lista com as dicas aprovadas. |
 | Quando um autor reivindica um item | **Author claim · Pedido de autoria** confere a prova e comenta; a curadoria aprova. |
@@ -153,7 +154,7 @@ Como publicar e o que configurar uma vez só: [docs/PUBLISHING.md](docs/PUBLISHI
 
 ## Como o projeto se mantém
 
-O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
+O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e, quando houver, com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
 
 O Specialist Agent é um projeto pessoal mantido por Herbert Vicente Cotta Julio, pessoa física. Howlks é o nome da organização dele no GitHub, não uma empresa: as doações são presentes para essa pessoa e não compram nada em troca. O código é fornecido como está, sob a [licença MIT](LICENSE), e os projetos do catálogo pertencem aos seus autores (veja os [termos](https://specialistagent.com.br/terms)).
 

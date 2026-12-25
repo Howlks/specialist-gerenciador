@@ -126,7 +126,7 @@ Open http://localhost:4321. To stop, press Ctrl+C.
 | `npm run build` | builds the data and the exported site in `apps/web/out` |
 | `npm run serve` | serves `apps/web/out` as on GitHub Pages |
 | `npm run app` | opens the manager straight from the code, without installing |
-| `npm run cli -- catalog voz` | uses the terminal straight from the code |
+| `npm run cli -- catalog voice` | uses the terminal straight from the code |
 | `npm test` | validates the catalog and runs all the tests |
 | `npm run typecheck` | checks the types of all packages |
 | `npm run update-stats` | fetches stars and dates from GitHub (needs `GITHUB_TOKEN`) |
@@ -145,6 +145,7 @@ The Actions that publish, release a version or write to the repository stay off 
 | Every Monday | **Numbers dashboard** adds the week's public numbers (downloads, stars, issues, packs) to `data/numbers.json`. |
 | Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | Every Friday | **Weekly newsletter** writes the draft of the week's newsletter to `data/newsletter/`. A person reviews and publishes it. |
+| First day of each quarter | **Ecosystem report** counts the quarter that ended into `data/ecosystem-reports.json`. A person reviews and publishes it. |
 | When a pack issue changes | **Community showcase** builds the list with the approved packs. |
 | When a tip issue changes | **Community tips** builds the list with the approved tips. |
 | When an author claims an item | **Author claim · Pedido de autoria** checks the proof and comments; curation approves. |
@@ -153,7 +154,7 @@ How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
 ## How the project sustains itself
 
-Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
+Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and, when there are any, by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
 
 Specialist Agent is a personal project kept by Herbert Vicente Cotta Julio, a private individual. Howlks is the name of its GitHub organization, not a company: donations are gifts to that person and buy nothing in return. The code is provided as is, under the [MIT license](LICENSE), and the catalog projects belong to their authors (see the [terms](https://specialistagent.com.br/terms)).
 

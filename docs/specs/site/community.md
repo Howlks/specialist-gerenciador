@@ -29,7 +29,7 @@ R17. The card shows "por" and the login only when the login is filled in, and th
 R18. The avatar gets `s=44` in the URL (`?s=44`, or `&s=44` if the URL already has `?`) and `referrerPolicy="no-referrer"`.
 R19. The card lists the names of the pack items in the page language.
 R20. After adding, the toast says how many items went in, with the pack title. If none went in, the toast is `toast.already`.
-R21. The new issue that "Enviar meu pack" opens already comes with the title "Pack: " (with a trailing space).
+R21. The new issue that "Enviar meu pack" opens already comes with the title "Pack: " and the first three names (and how many more), so a title left as it came still gives a card: the robot drops a pack with no title.
 R22. The list of names includes the setup dependencies and uses the catalog name (`name`), without translation.
 R23. An approved pack shows on the site only after the next build: approving it (label `approved`, `aprovado` before the rename) runs "Community showcase", which commits `data/community.json`, and "Publish site" then rebuilds the site. Both run on their own only with the repository variable `SA_AUTOMACAO=ligada` (`operations/community-showcase.md` R12 and R18).
 
@@ -44,7 +44,8 @@ R23. An approved pack shows on the site only after the next build: approving it 
 
 ## Tests
 
-- `apps/web/test/logic.test.ts` — default repository, issue link, check in the browser
+- `apps/web/test/logic.test.ts` — default repository, issue link and its title, check in the browser
+- `tests/test-community-forms.mjs` — each form link fills in the form, and the robot accepts what the form gives (R10, R21)
 - `apps/web/test/community.test.ts` — script that generates the showcase
 - `apps/web/test/community-hub.test.tsx` — no showcase and the invitation with the button on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11)
 - `apps/web/test/home.test.tsx` — the home page without the showcase and its "Enviar meu pack" button (R8)

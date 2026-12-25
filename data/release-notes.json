@@ -20,6 +20,22 @@
         "Removing a Claude Code connector in the window now keeps a copy of its configuration in the app's trash, and the task says how to bring it back."
       ]
     },
+    "3.67.0": {
+      "pt": [
+        "O site abre bem mais rápido, principalmente no celular com internet lenta, e as páginas não pulam mais enquanto carregam.",
+        "Cada item do catálogo tem um botão de instalar no topo da página.",
+        "A primeira newsletter saiu, com o que mudou no catálogo e o que ainda tem limite.",
+        "Quem usa só o ChatGPT vê primeiro o que funciona dentro do chat.",
+        "A busca do catálogo não troca mais uma palavra que existe por outra parecida."
+      ],
+      "en": [
+        "The site opens much faster, above all on a phone with a slow connection, and the pages no longer jump while they load.",
+        "Each catalog item has an install button at the top of its page.",
+        "The first newsletter is out, with what changed in the catalog and what still has limits.",
+        "People who use only ChatGPT see first what works inside the chat.",
+        "The catalog search no longer swaps a word that exists for a similar one."
+      ]
+    },
     "3.66.1": {
       "pt": [
         "A análise de segurança agora segue os atalhos (links) dentro dos repositórios. Quando ela não consegue ler alguma instrução de um item, ele aparece como \"Revise antes\", com o motivo, e não como analisado.",
