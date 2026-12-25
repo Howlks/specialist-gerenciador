@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { publicConfig } from '@/lib/data.server'
 import type { Language } from '@/lib/i18n/detect'
 import type { Key } from '@/lib/i18n/texts'
-import { COMPARE_ROUTE, CREATE_SKILL_ROUTE, CREATORS_ROUTE, HELP_ROUTE, NEWS_ROUTE, pageTitle, RECOMMENDED_ROUTE, routeMetadata } from '@/lib/seo'
+import { CALCULATOR_ROUTE, COMPARE_ROUTE, CREATE_SKILL_ROUTE, CREATORS_ROUTE, HELP_ROUTE, NEWS_ROUTE, pageTitle, RECOMMENDED_ROUTE, routeMetadata } from '@/lib/seo'
 
 interface Page {
   title: Key
@@ -24,6 +24,7 @@ const PAGES = {
   [COMPARE_ROUTE]: { title: 'cmp.title', noindex: true },
   [CREATORS_ROUTE]: { title: 'cr.title' },
   [CREATE_SKILL_ROUTE]: { title: 'cs.title' },
+  [CALCULATOR_ROUTE]: { title: 'calc.title' },
   '/explore': { title: 'nav.explore' },
   [HELP_ROUTE]: { title: 'help.title' },
   '/how-it-works': { title: 'nav.how' },

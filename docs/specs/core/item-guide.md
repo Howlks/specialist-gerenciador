@@ -42,7 +42,7 @@ R21. Without a catalog, every item counts as "sem análise", the output says the
 - `packages/core/src/guide-texts.ts` — `KIND_GUIDE`, `guideText`, `guideTitles` (R1, R2, R5, R13); `packages/core/src/security-reading.ts` — what was read and `neverChecked` (R8, R9)
 - `apps/web/src/features/drawer/ItemGuide.tsx` — the site block (R10)
 - `apps/manager/src/interface/src/features/drawer/ItemGuide.tsx` — the manager block (R11)
-- `packages/cli/src/mcp/guide.ts` — `guideOfItem`, `guideOfPlan` (R14 to R18); `packages/cli/src/mcp/tools.ts` — `get_item` and `install_plan` return them, and the descriptions
+- `packages/core/src/mcp-guide.ts` — `guideOfItem`, `guideOfPlan` (R14 to R18), shared with the hosted connector (`core/hosted-connector.md` R3); `packages/cli/src/mcp/tools.ts` — `get_item` and `install_plan` return them, and the descriptions
 - `packages/cli/src/commands/profile-explain.ts` and `packages/cli/src/commands/profile.ts` — `--explain` (R19 to R21)
 
 ## Tests

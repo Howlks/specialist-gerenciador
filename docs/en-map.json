@@ -89,7 +89,7 @@
     "docs/specs/planejado/boletim-semanal.md": "docs/specs/operations/weekly-newsletter.md",
     "docs/specs/planejado/capa-do-pack.md": "docs/specs/site/pack-cover.md",
     "docs/specs/planejado/catalogo-privado.md": "docs/specs/core/private-catalog.md",
-    "docs/specs/planejado/conector-hospedado.md": "docs/specs/planned/hosted-connector.md",
+    "docs/specs/planejado/conector-hospedado.md": "docs/specs/core/hosted-connector.md",
     "docs/specs/planejado/conector-isolado.md": "docs/specs/planned/sandboxed-connector.md",
     "docs/specs/planejado/conselheiro.md": "docs/specs/planned/advisor.md",
     "docs/specs/planejado/criar-skill.md": "docs/specs/core/create-skill.md",

@@ -42,7 +42,8 @@ export const TIPS_PER_TARGET = 5
 /** The file every screen falls back to: off and empty. */
 export const EMPTY_TIPS: TipsFile = { version: 1, generatedAt: '', enabled: false, repository: '', tips: [] }
 
-const REPO = /^[\w.-]+\/[\w.-]+$/
+/** "owner/repo", as the forms' addresses need it. */
+export const REPO = /^[\w.-]+\/[\w.-]+$/
 const ISSUE_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/
 
 /**

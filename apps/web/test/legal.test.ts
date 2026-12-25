@@ -86,6 +86,17 @@ describe('legal pages', () => {
     const off = { community: { ...cfg.community, tips: false } }
     for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang, off)).body).not.toMatch(/Dicas da comunidade|Community tips/)
   })
+  it('links to videos and posts: the section only with community.social on, with the removal route (social-links R11)', () => {
+    const [pt, en] = [privacyPage(ctx('pt')).body, privacyPage(ctx('en')).body]
+    expect(pt).toMatch(/<h2 id="links">\d+\. Links para vídeos e posts<\/h2>/)
+    expect(pt).toContain('Pedir remoção')
+    expect(pt).toContain('as sugestões de links')
+    expect(en).toMatch(/<h2 id="links">\d+\. Links to videos and posts<\/h2>/)
+    expect(en).toContain('Request removal')
+    for (const body of [pt, en]) expect(consecutive(numbers(body))).toBe(true)
+    const off = { community: { ...cfg.community, social: false } }
+    for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang, off)).body).not.toMatch(/Links para vídeos|Links to videos|link suggestions|sugestões de links/)
+  })
   it('courses section only with a student area; numbering always in order', () => {
     expect(privacyPage(ctx('pt')).body).not.toContain('Cursos</h2>')
     const student = privacyPage(ctx('pt', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body
@@ -94,13 +105,13 @@ describe('legal pages', () => {
     // giscus and the tips are on in data/config.json, so Comments and then Community tips come right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
     expect(student).toContain('<h2>10. Dicas da comunidade</h2>')
-    expect(consecutive(numbers(student)) && numbers(student).length === 15).toBe(true)
+    expect(consecutive(numbers(student)) && numbers(student).length === 16).toBe(true)
     expect(privacyPage(ctx('en', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
     const noSupport = privacyPage(ctx('pt', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).body
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
-    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 14).toBe(true)
+    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 15).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
     const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).body

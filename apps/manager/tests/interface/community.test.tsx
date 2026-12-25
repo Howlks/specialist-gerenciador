@@ -3,6 +3,7 @@
 // Community and GitHub links in the sidebar, and no outside request from the window.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { sealMarks } from '@specialist-agent/core/filters'
 import { App } from '../../src/interface/src/App'
 import communitySource from '../../src/interface/src/features/discover/Community.tsx?raw'
 import sideFootSource from '../../src/interface/src/features/shell/SideFoot.tsx?raw'
@@ -59,7 +60,7 @@ describe('Da comunidade (R5 to R7)', () => {
     const design = card('Design de interface caprichado')
     expect(within(design).getByText('por @ana-dev')).toBeTruthy()
     const byId = store.get().byId
-    const ok = demoCommunity().packs[0]!.items.filter((id) => securityLevel(byId[id]) === 'ok').length
+    const ok = demoCommunity().packs[0]!.items.filter((id) => sealMarks(byId[id], securityLevel(byId[id])).includes('ok')).length
     expect(ok).toBeGreaterThan(0)
     expect(within(design).getAllByText('Analisado')).toHaveLength(ok)
     expect(within(design).getByRole('link', { name: /Ver no GitHub/ }).getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador/issues/31')

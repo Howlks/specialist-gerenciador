@@ -15,7 +15,7 @@ import { ROUTES } from '@/features/layout/Header'
 import { titleOf } from '@/features/layout/PageTitle'
 import { ImportCode } from '@/features/packs/ImportCode'
 import { Packs } from '@/features/packs/Packs'
-import { CURATED_PROFILES, profileView } from '@/features/profiles/data'
+import { CURATED_PROFILES, previewSeal, profileView } from '@/features/profiles/data'
 import { costText } from '@/features/profiles/ProfilePreview'
 import { ReceivedPack } from '@/features/packs/ReceivedPack'
 import { Profiles } from '@/features/profiles/Profiles'
@@ -151,6 +151,12 @@ describe('the card (R12 to R14)', () => {
     // The code alone does nothing in a terminal: its toast only says it was copied.
     await waitFor(() => expect(toast()).toBe(PT.t('pf.codeCopied')))
     expect(readState().setup).toEqual([])
+  })
+  it('the preview says "Código não lido", never "Analisado", for an item nobody read', () => {
+    const view = profileView({ enabled: ['impeccable', 'context7'], stashed: [] })
+    expect(view.enabled.map(previewSeal)).toEqual(['not-analyzed', 'ok'])
+    expect(view.seals).toMatchObject({ 'not-analyzed': 1 })
+    expect(Object.values(view.seals).reduce((a, b) => a + b, 0)).toBe(view.enabled.length + view.dependencies.length + view.stashed.length + view.programs.length)
   })
   it('without the clipboard, the field is selected for the user to copy', async () => {
     render(<Providers><Profiles profiles={[web]} /></Providers>)
