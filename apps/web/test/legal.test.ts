@@ -22,6 +22,16 @@ const NO_ACCOUNT = { account: { googleClientIdWeb: '', googleClientIdDesktop: ''
 const NO_SUPPORT = { funding: { githubSponsors: '', pix: { key: '' }, others: [] } }
 
 describe('legal pages', () => {
+  it('says what the program does: 8 checks with changes looked for daily, its own Node.js, and the settings of each AI it reads', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const all = [privacyPage(ctx(lang)), termsPage(ctx(lang)), securityPage(ctx(lang))].map((p) => p.body).join('\n')
+      expect(all).not.toMatch(/robô passa cada projeto|bot runs every project|quando o computador não tem|computer doesn't have it|computer has no Node/)
+      expect(all).toContain(lang === 'pt' ? 'cópia própria do Node.js' : 'its own copy of Node.js')
+      for (const folder of ['~/.claude.json', '~/.cursor', '~/.codex', '~/.agents/skills']) expect(all).toContain(folder)
+      const screen = ['nums.checks', 'faq.sealA', 'how.trustD', 'trust.1T', 'trust.1D'].map((k) => (TEXTS as unknown as Record<string, string[]>)[k]![lang === 'pt' ? 0 : 1]!)
+      for (const text of screen) expect(text).not.toMatch(/8 verificações todo dia|automáticas todo dia|que rodam todo dia|segurança, todo dia|8 checks every day|automatic checks every day|which run every day|checks, every day/)
+    }
+  })
   it('privacy shows the responsible party and covers the desktop app', () => {
     for (const lang of ['pt', 'en'] as const) {
       for (const pg of [privacyPage(ctx(lang)).body, termsPage(ctx(lang)).body]) {

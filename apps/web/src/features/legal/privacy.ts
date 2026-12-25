@@ -199,7 +199,7 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
   const items = [
     pt ? `GitHub (GitHub, Inc., Estados Unidos): ${githubList}.` : `GitHub (GitHub, Inc., United States): ${githubList}.`,
     pt ? "npm (do GitHub, Estados Unidos): entrega o conector que as IAs usam." : "npm (owned by GitHub, United States): delivers the connector the AIs use.",
-    pt ? "Node.js (nodejs.org): o instalador baixa o Node.js de lá quando o computador não tem." : "Node.js (nodejs.org): the installer downloads Node.js from there when the computer doesn't have it.",
+    pt ? "Node.js (nodejs.org): o instalador baixa de lá uma cópia própria do Node.js." : "Node.js (nodejs.org): the installer downloads its own copy of Node.js from there.",
     pt ? "Sigstore (sigstore.dev): o agente busca de lá as chaves públicas para conferir a assinatura de uma versão nova." : "Sigstore (sigstore.dev): the agent fetches the public keys from there to check the signature of a new version.",
     f.account && (pt ? "Google (Google LLC, Estados Unidos): a entrada com o Google, só depois do seu clique, e o arquivo no seu Drive." : "Google (Google LLC, United States): signing in with Google, only after you click, and the file in your Drive."),
     f.comments && (pt ? "giscus (giscus.app): o quadro de comentários, só depois do clique." : "giscus (giscus.app): the comment box, only after you click."),
