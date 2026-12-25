@@ -44,4 +44,4 @@ R9. After the last try, the text says, in Portuguese or English, that the server
 
 ## Known failures
 
-- The install scripts of the site (`apps/web/public/install.sh`, `install.ps1`) download with curl, wget or PowerShell and ask once.
+None. The install scripts of the site follow the same rules with code of their own (`site/installers.md` R19 to R22).

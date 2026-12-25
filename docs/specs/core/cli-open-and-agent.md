@@ -50,7 +50,7 @@ R28. Stopping the agent (`agent stop`, `agent uninstall`, the `agent stop` of th
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:44` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:204` — `windowsHeader`, the start of both scripts; `:213` — `windowsSetupScript`; `:259` — `windowsRemoveScript`
 - `apps/manager/src/agent/system.ts:91` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:27` — `cmdAgent`
-- `apps/web/public/install.sh:164` — extracts, sets up and opens (`install.ps1` does the same)
+- `apps/web/public/install.sh:272` — extracts, sets up and opens (`install.ps1` does the same)
 
 ## Tests
 
