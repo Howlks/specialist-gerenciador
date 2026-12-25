@@ -7,13 +7,14 @@ import { AgentFileError, installAgents, setAgents } from '@specialist-agent/core
 import { samePlace } from '@specialist-agent/core/node/connector-configs'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { ruleInLibrary } from '@specialist-agent/core/node/instructions'
-import { knownMarketplaces, pluginInMarketplace, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
+import { forgetMarketplace, knownMarketplaces, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
+import { type PluginOffer, readPluginOffer } from '@specialist-agent/core/node/plugin-offer'
 import { copyGone, type Removed } from '@specialist-agent/core/node/removals'
 import { applyRule, planRuleReturn } from '@specialist-agent/core/node/rules-install'
 import { removeTree } from '@specialist-agent/manager/agent/own-trash'
 import { move, readJson } from 'specialist-context'
 import { problemText } from './commands/rules-install.ts'
-import { say as tx } from './lang.ts'
+import { langOf, say as tx } from './lang.ts'
 import type { Engine } from './manager-engine.ts'
 
 /** The command that puts a global npm program back, in the version that left. */
@@ -25,24 +26,30 @@ const ruleEnv = (r: RemovedRule, ctl: ContextController) => ({ ...ctl.environmen
 export const ruleReturn = (r: RemovedRule, ctl: ContextController) => planRuleReturn(ruleEnv(r, ctl), { name: r.name, ais: r.ais, file: r.from, copy: r.to, project: !!r.project })
 
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
+export type RemovedPlugin = Extract<Removed, { kind: 'plugin' }>
+
 /**
- * The version a removed plugin comes back in: the one its marketplace has now, on this computer or, when the marketplace left
- * too, in a temporary copy of its repository. null when nothing says it (no internet, a plugin from another repository).
+ * What a removed plugin comes back as: what its marketplace offers now, on this computer or, when the marketplace left too, in a
+ * temporary copy of its repository. null when nothing says it (no internet, a plugin the marketplace no longer has).
  */
-export async function pluginVersionNow(r: Extract<Removed, { kind: 'plugin' }>, { c, ctx }: Engine): Promise<string | null> {
+export async function pluginOfferNow(r: RemovedPlugin, { c, ctx }: Engine): Promise<PluginOffer | null> {
   const [name = '', market = ''] = r.plugin.split('@')
-  if (Object.hasOwn(knownMarketplaces(ctx), market)) return c.claude.marketplaceLatest(r.plugin)?.version ?? null
+  if (Object.hasOwn(knownMarketplaces(ctx), market)) return c.claude.readOffer(r.plugin)
   const from = r.marketplace?.source ?? ''
   const url = REPOSITORY.test(from) ? `https://github.com/${from}` : /^https:\/\//.test(from) ? from : null
-  if (!url) return existsSync(from) ? (pluginInMarketplace(from, name)?.version ?? null) : null
+  const git = async (args: string[]) => (await c.exec.tool('git', args, { timeout: 120_000 })).code === 0
+  if (!url) return existsSync(from) ? readPluginOffer(from, name, git) : null
   const temp = mkdtempSync(join(tmpdir(), 'sa-marketplace-'))
   try {
-    const copy = await c.exec.tool('git', ['clone', '--quiet', '--depth', '1', '--', url, join(temp, 'm')], { timeout: 120_000 })
-    return copy.code === 0 ? (pluginInMarketplace(join(temp, 'm'), name)?.version ?? null) : null
+    const copy = await git(['clone', '--quiet', '--depth', '1', '--', url, join(temp, 'm')])
+    return copy ? await readPluginOffer(join(temp, 'm'), name, git) : null
   } finally {
     await removeTree(temp).catch(() => undefined)
   }
 }
+
+/** The version of an offer, in words; null when nothing says it. */
+export const offerVersion = (offer: PluginOffer | null | undefined): string | null => offer?.version ?? offer?.sha?.slice(0, 7) ?? null
 
 /** Why it cannot come back, or null. */
 export function undoProblem(r: Removed, ctl: ContextController): string | null {
@@ -67,8 +74,9 @@ export function undoProblem(r: Removed, ctl: ContextController): string | null {
   return null
 }
 
-/** Brings one back. Returns the error, or null when it is back. */
-export async function bringBackRemoved(r: Removed, { c, ctx, registry }: Engine, ctl: ContextController): Promise<string | null> {
+/** Brings one back. `shown`: what a plugin's marketplace offered when the person said yes. Returns the error, or null when it is back. */
+export async function bringBackRemoved(r: Removed, engine: Engine, ctl: ContextController, shown?: PluginOffer | null): Promise<string | null> {
+  const { c, ctx, registry } = engine
   const tool = async (file: 'claude' | 'npm', args: string[]) => {
     const out = await c.exec.tool(file, args, { timeout: 300_000 })
     if (out.missing) return tx(`o comando ${file} não foi encontrado`, `the ${file} command was not found`)
@@ -95,14 +103,27 @@ export async function bringBackRemoved(r: Removed, { c, ctx, registry }: Engine,
       const error = await tool('npm', npmInstall(r))
       if (error) return error
     } else if (r.kind === 'plugin') {
-      if (r.marketplace && !Object.hasOwn(knownMarketplaces(ctx), r.marketplace.name)) {
+      const added = r.marketplace && !Object.hasOwn(knownMarketplaces(ctx), r.marketplace.name) ? r.marketplace : null
+      if (added) {
         const record = watchMarketplaces(ctx)
-        const error = await claude('marketplace', 'add', r.marketplace.source)
+        const error = await claude('marketplace', 'add', added.source)
         record()
         if (error) return error
       }
+      // What comes in is what the marketplace has now, so that is what is judged, right before it does (core/team-policy.md R23).
+      const stops = (offer: PluginOffer | null) => c.ops.offerStops({ itemId: r.catalogId ?? null, runs: r.runs ?? [] }, offer, langOf())
+      const offer = await pluginOfferNow(r, engine)
+      const [was, now] = [offerVersion(shown), offerVersion(offer)]
+      const why = was !== now ? [tx(`o marketplace mudou agora: ${was ?? 'versão desconhecida'} virou ${now ?? 'versão desconhecida'}. Rode de novo para ver o que volta`, `the marketplace changed just now: ${was ?? 'unknown version'} became ${now ?? 'unknown version'}. Run this again to see what comes back`)] : stops(offer)
+      if (why.length) {
+        // The marketplace came only for this plugin: it does not stay without it.
+        if (added && !(await claude('marketplace', 'remove', added.name))) forgetMarketplace(ctx, added.name)
+        return why.join(' ')
+      }
       const error = (await claude('install', r.plugin, '--scope', r.scope)) ?? (r.enabled ? null : await claude('disable', r.plugin))
       if (error) return error
+      const late = await c.claude.arrived(r.plugin, r.scope, stops)
+      if (late.length) return late.join(' ')
     }
   } catch (err) {
     return err instanceof AgentFileError ? tx(err.message, err.en) : err instanceof Error ? err.message : String(err)

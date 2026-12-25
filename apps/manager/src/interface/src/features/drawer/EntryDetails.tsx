@@ -3,6 +3,7 @@
 // "Detalhes".
 import type { Entry, ItemStatus, ScanState } from '../../../../shared/types'
 import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
+import { BlockedNote } from '../../components/Blocked'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
@@ -24,7 +25,7 @@ const INV = [
 
 /** "Visão geral": the status with the check time and, without a catalog item, its own description (R19). */
 export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: boolean }) {
-  const { t, tl, rel } = useI18n()
+  const { t, tl, rel, lang } = useI18n()
   const scan = useUi((st) => st.scan)
   const st = statusOf(scan, e)
   const info = scan.statuses[e.key]
@@ -35,7 +36,7 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
           <StatusPill entry={e} />
         </div>
         <span className={s.small}>
-          {st && info ? statusHint(info, tl, isRefused(scan, e)) : t('sd.unchecked')}
+          {st && info ? statusHint(info, tl, scan.noUpdate?.[e.key]?.[lang]) : t('sd.unchecked')}
           {info?.checkedAt ? ' · ' + t('check.last', rel(info.checkedAt)) : ''}
         </span>
       </div>
@@ -71,6 +72,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
   const actions = toggle || update || e.can.remove || (!!e.path && e.can.open)
   return (
     <>
+      <BlockedNote ids={policyIds(e)} />
       {refused && <PolicyNote ids={policyIds(e)} />}
       {actions && (
         <ActionsRow>

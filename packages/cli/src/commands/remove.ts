@@ -6,6 +6,7 @@ import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { connectorItems, itemsBehind } from '@specialist-agent/core/connector-items'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { knownMarketplaces, lonelyMarketplace } from '@specialist-agent/core/node/marketplaces'
+import { type PluginOffer, offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import { forgetRemoved, pickRemoved, readRemovals, recordRemoval, type Removed } from '@specialist-agent/core/node/removals'
 import { REMOVABLE, planRemoval, runRemoval, type Removal } from '@specialist-agent/core/node/remove-from-ai'
 import type { CatalogItem } from '@specialist-agent/core/types'
@@ -19,7 +20,7 @@ import { findEntries, kindOf, typedId } from '../installed.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { openEngine, printPolicyRefused, type Engine } from '../manager-engine.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { bringBackRemoved, npmInstall, pluginVersionNow, ruleReturn, undoProblem } from '../removals.ts'
+import { bringBackRemoved, npmInstall, offerVersion, pluginOfferNow, ruleReturn, undoProblem } from '../removals.ts'
 import { showTarget } from './rules-install.ts'
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, quoteArg, say, tilde, wrap } from '../ui.ts'
 
@@ -193,8 +194,17 @@ const noRecord = () => tx('O que uma versão antiga da janela removeu não tem r
 
 /** A rule's record has only its name, which is its id in the catalog and what the policy knows (core/team-policy.md R22). */
 const catalogIdOf = (r: Removed) => (r.kind === 'rule' ? r.name : r.catalogId)
-/** Every catalog item that would come back: by its name and by what it runs, read from the kept copy of a connector (core/team-policy.md R21). */
-const behindRemoved = (r: Removed, items: readonly CatalogItem[]) => itemsBehind({ catalogId: catalogIdOf(r), runs: r.kind === 'connector' ? connectorItems(readJson(r.copy, null), items) : (r.runs ?? []) })
+/** What each plugin would come back as; null when it cannot be known. */
+type Offers = ReadonlyMap<Removed, PluginOffer | null>
+/**
+ * What would come back, as the catalog knows it: by its name and by what it runs (core/team-policy.md R21). A connector is read from
+ * its kept copy, and a plugin from what its marketplace has now, which is what gets installed (R23): `null` when nobody can read it.
+ */
+function comesBack(r: Removed, items: readonly CatalogItem[], offers: Offers) {
+  const offer = offers.get(r)
+  const runs = r.kind === 'connector' ? connectorItems(readJson(r.copy, null), items) : r.kind === 'plugin' ? ((offer && offerRuns(offer, items)) ?? null) : (r.runs ?? [])
+  return { catalogId: catalogIdOf(r), runs }
+}
 /** A plugin that may not come back as it left: both versions, before the question. */
 const versions = (left: string | undefined, now: string | null) =>
   [
@@ -217,9 +227,13 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   }
   const engine = problems.length ? null : await openEngine({ changes: !flags.dryRun, home })
   if (!problems.length && !engine) return 1
+  const offers = new Map<Removed, PluginOffer | null>()
   for (const r of engine ? items : []) {
+    if (r.kind === 'plugin') offers.set(r, await pluginOfferNow(r, engine!))
     const { byId } = engine!.c.index
-    const item = behindRemoved(r, Object.values(byId)).map((id) => byId[id]).find(isBlockedItem)
+    // With nothing to read, our review goes by what the plugin ran when it left.
+    const back = comesBack(r, Object.values(byId), offers)
+    const item = itemsBehind({ ...back, runs: back.runs ?? r.runs }).map((id) => byId[id]).find(isBlockedItem)
     if (item) problems.push(tx(`${nameIn(engine, r)}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${nameIn(engine, r)}: blocked by our review. ${blockedNote(item, 'en')}`))
   }
   if (problems.length) {
@@ -231,7 +245,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   const refused = () => {
     const policy = readPolicy()
     const known = Object.values(policy.byId)
-    return stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, catalogId: catalogIdOf(r), runs: behindRemoved(r, known) })) }, policy)
+    return stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, ...comesBack(r, known, offers) })) }, policy)
   }
   if (refused()) return 1
   say()
@@ -248,7 +262,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
     say(wrap(`${nameIn(engine, r)} (${placeOf(r)}): ${how}`, 4))
     if (r.kind === 'npm') say(c.dim(`      $ npm ${npmInstall(r).map(quoteArg).join(' ')}`))
     if (r.kind !== 'plugin') continue
-    const now = await pluginVersionNow(r, engine!)
+    const now = offerVersion(offers.get(r))
     if (now && now === r.version) say(c.dim(wrap(tx(`Volta na mesma versão em que saiu: ${now}.`, `It comes back in the version that left: ${now}.`), 6)))
     else say(c.yellow(wrap(versions(r.version, now), 6)))
     if (r.marketplace && !Object.hasOwn(knownMarketplaces(engine!.ctx), r.marketplace.name)) say(c.dim(`      $ claude plugin marketplace add ${quoteArg(r.marketplace.source)}`))
@@ -265,7 +279,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   say()
   const back: Removed[] = []
   for (const r of items) {
-    const error = await bringBackRemoved(r, engine!, ctl)
+    const error = await bringBackRemoved(r, engine!, ctl, offers.get(r))
     if (error) say(c.red(wrap(`${nameIn(engine, r)}: ${error}`, 2)))
     else {
       back.push(r)

@@ -27,7 +27,7 @@ R16. Trash: a removed skill, agent file or folder always goes to the app's own t
 R17. `toggle`, `remove` and `update` of a thing without the action's permission (`can`) return `null` and nothing goes into the queue; in an `update` with several things, those without `can.update` stay out.
 R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mcp.json`, the agent reads the file. If it cannot be read, the step fails with a line in the log that cites the path, nothing is written and the connector or the plugin stays as it was. Before rewriting the first two, it keeps the copy `<arquivo>.sa-bak` (see `files-on-disk.md`, R7 and R11). If another program writes to the file between the read and the write, the change is redone on the new file (R12 there).
 R19. The title and the steps of a job name the item in the language of the window. The scan keeps the catalog's own name, in Portuguese; only what the job shows is translated.
-R20. A plugin updates only to what the window showed. The check keeps a mark of what the marketplace offers (`pluginMark`: a hash of the plugin's entry in `marketplace.json` and, when its source is a folder of the marketplace, of that folder's files). After `plugin marketplace update` and before `plugin update`, also when it runs again with an approval (R5), the step compares: another mark (or another version, in a status saved without one) stops it with the reason, nothing is installed, and the check after the job shows what the marketplace offers now. With no update shown there is nothing to compare. After the update, the log says the version and commit that came in, and warns when the marketplace changed meanwhile.
+R20. A plugin updates only to what the window showed. The check keeps a mark of what the marketplace offers (`pluginMark`: a hash of the plugin's entry in `marketplace.json` and, when its source is a folder of the marketplace, of that folder's files). After `plugin marketplace update` and before `plugin update`, also when it runs again with an approval (R5), the step compares: another mark (or another version, in a status saved without one) stops it with the reason, nothing is installed, and the check after the job shows what the marketplace offers now. With no update shown there is nothing to compare. What it offers is judged there too, and what came in after it (`../core/team-policy.md` R23). After the update, the log says the version and commit that came in, and warns when the marketplace changed meanwhile.
 
 ## Files
 
@@ -35,7 +35,7 @@ R20. A plugin updates only to what the window showed. The check keeps a mark of 
 - `apps/manager/src/agent/ops.ts:93` — update, enable, disable and remove steps
 - `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:435` — `~/.claude.json` without `claude`
 - `apps/manager/src/agent/system.ts` — `moveToOwnTrash`, own folder and `.sa-trash`; `removed.ts` — `removedEntry`, the record of a removal (R16)
-- `apps/manager/src/agent/plugin-mark.ts` — `pluginMark` (R20)
+- `packages/core/src/node/plugin-mark.ts` — `pluginMark` (R20)
 - `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type
 - `apps/manager/src/interface/src/state/derived.ts:113` — the text of the remove confirmation, by type and by system

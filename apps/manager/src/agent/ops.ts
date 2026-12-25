@@ -11,12 +11,13 @@ import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Removed } from '@specialist-agent/core/node/removals'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { connectorItems } from '@specialist-agent/core/connector-items'
+import { type PluginOffer, offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError, readJson } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import { policyStops } from '../shared/policy.ts'
+import { afterUpdate, policyStops, updateStops } from '../shared/policy.ts'
 import { type Entry, type Lang, type PC, type Plan, type StatusInfo, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
@@ -77,7 +78,7 @@ export interface InstallPlan extends Omit<Plan, 'steps'> {
 
 interface OpsDeps {
   ctx: Ctx
-  claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
+  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
   /** Where it ended up in the app's own trash; false: it did not go. */
   trash: (path: string) => Promise<string | false>
@@ -186,7 +187,9 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
   /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
-    if (isBlockedItem(m)) return []
+    // One a plugin runs under another name counts too (R14).
+    const byId = m ? { ...items(), [m.id]: m } : items()
+    if (updateStops(afterUpdate(e, status), byId, { files: [], sources: [] }).length) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     const shown = status?.status === 'update' ? status : null
@@ -194,7 +197,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
       return [
         header,
         fn(T.updating(e.name), async (log, _job, sha) => {
-          const r = await claude.updatePlugin(e.id, log, sha, e.scope, shown)
+          const r = await claude.updatePlugin(e.id, log, sha, e.scope, shown, (offer) => offerStops(e, offer, lang))
           if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
           return r
         }),
@@ -260,6 +263,14 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     return []
   }
 
+  /** Why what a marketplace offers for a plugin may not come in: with nothing readable, a policy says no, and our review goes by what is installed. */
+  function offerStops(e: Pick<Entry, 'itemId' | 'runs'>, offer: PluginOffer | null, lang: Lang): string[] {
+    const byId = items()
+    const runs = offer ? (offerRuns(offer, Object.values(byId)) ?? null) : null
+    const policy = readPolicy(ctx)
+    return updateStops({ catalogId: e.itemId, runs: runs ?? (policy.files.length ? null : e.runs) }, byId, policy).map((r) => r[lang])
+  }
+
   /** Why the policy does not let an entry move, by what is on the disk at that moment: the job may have waited (core/team-policy.md R21). */
   function stopsNow(e: Entry, configs: readonly unknown[], on: boolean, lang: Lang): string[] {
     const byId = items()
@@ -274,7 +285,15 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
     // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18), and so does an agent of the user.
     if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T, (configs) => stopsNow(e, configs, on, lang)))]
-    if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
+    if (e.source === 'plugin')
+      return [
+        header,
+        fn(label, async (log) => {
+          const why = on && e.path ? stopsNow(e, claude.inventory(e.path, e.id).configs, on, lang) : []
+          for (const x of why) log('! ' + x)
+          return why.length ? { ok: false } : claude.setPlugin(e.id, on, log)
+        }),
+      ]
     if (e.source === 'skill') {
       return [
         header,
@@ -375,5 +394,5 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     return []
   }
 
-  return { destinations, installPlan, updateSteps, toggleSteps, removeSteps }
+  return { destinations, installPlan, updateSteps, toggleSteps, removeSteps, offerStops }
 }

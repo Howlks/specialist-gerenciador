@@ -1,7 +1,8 @@
 // The team policy in the terminal (core/team-policy.md): which policies apply here, and what a refused request prints.
 import { homedir } from 'node:os'
 import { requirePolicy, type PolicyError } from '@specialist-agent/core/node/policy'
-import { heldItems, policyRefusal, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
+import { UNREAD, checkChange } from '@specialist-agent/core/change-check'
+import { policyRefusal, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
@@ -94,17 +95,17 @@ export function commandRefusal(command: readonly string[], sources: readonly Pol
 }
 
 type Touched = Pick<ContextItem, 'id' | 'name' | 'catalogId'> & RunsItems
-const idsOf = (items: readonly Touched[]) => [...new Set(items.flatMap(itemsBehind))]
 
-/** What the policies do not let happen: turning on a refused item, and taking a required one out (stash or removal). */
+/** What the policies do not let happen: turning on a refused item or one nobody can read before it is here, and taking a required one out (stash or removal). */
 export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly Touched[]; leave?: readonly Touched[] }, { sources, byId }: ContextPolicy) {
   // A connector under another name (R21): the reason names the catalog item, so it also says which one here it is.
   const as = (id: string) => (enable.some((i) => i.catalogId === id) ? undefined : enable.find((i) => i.runs?.includes(id))?.name)
-  const refused = refusedItems(idsOf(enable), byId, sources).map((r) => {
+  const check = checkChange({ enable, leave }, sources, byId)
+  const refused = check.refused.map((r) => {
     const name = as(r.id)
     return name === undefined ? r : { ...r, as: name }
   })
-  return { refused, required: heldItems(idsOf(leave), byId, sources) }
+  return { ...check, refused }
 }
 
 /**
@@ -113,12 +114,13 @@ export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly
  * where pinning the item keeps it on.
  */
 export function stopContextChange(change: Parameters<typeof contextRefusals>[0], policy: ContextPolicy, { pinHint = false } = {}): boolean {
-  const { refused, required } = contextRefusals(change, policy)
-  if (!refused.length && !required.length) return false
+  const { refused, required, unread } = contextRefusals(change, policy)
+  if (!refused.length && !required.length && !unread.length) return false
   say()
-  if (refused.length) {
+  if (refused.length || unread.length) {
     fail('  ' + tx('A política não deixa ligar:', 'The policy does not let these turn on:'))
     for (const r of refused) say(wrap('- ' + refusalLine(r, policy.byId), 4))
+    for (const i of unread) say(wrap(`- ${i.name} (${i.id}): ${tx(UNREAD.pt, UNREAD.en)}`, 4))
   }
   if (required.length) {
     fail('  ' + tx('A política exige estes itens, e eles não podem sair:', 'The policy requires these items, so they cannot leave:'))

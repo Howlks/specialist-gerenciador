@@ -41,6 +41,8 @@ export interface Ctx {
   accountDir: string
   /** Where removed folders go when the system has no accessible trash. */
   trashDir: string
+  /** The open project, whose policy also counts (team-policy.md R2). Only the terminal has one. */
+  policyFolder?: string
 }
 
 export function createEnv({ home = homedir(), os = currentOS(process.platform), env = process.env, base }: { home?: string; os?: OS; env?: Env; base?: string } = {}): Ctx {

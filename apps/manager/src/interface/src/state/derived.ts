@@ -16,8 +16,8 @@ export const policyIds = (e: Entry): string[] => [...(e.itemId ? [e.itemId] : []
 /** Whether the team policy does not let this item be used (core/team-policy.md R18). */
 export const isRefused = (scan: ScanState, e: Entry) => policyIds(e).some((id) => !!scan.policy?.refused[id])
 
-/** Whether "Atualizar" shows: the agent can update it from here, and the team policy does not refuse it. */
-export const canUpdate = (scan: ScanState, e: Entry) => e.can.update && !isRefused(scan, e)
+/** Whether "Atualizar" shows: the agent can update it from here, and neither our review nor the policy stops the version it would get (core/team-policy.md R23). */
+export const canUpdate = (scan: ScanState, e: Entry) => e.can.update && !scan.noUpdate?.[e.key]
 
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }

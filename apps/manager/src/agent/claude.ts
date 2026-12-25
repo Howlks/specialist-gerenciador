@@ -5,13 +5,13 @@ import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { forgetMarketplace, lonelyMarketplace, pluginInMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
+import { type PluginOffer, pluginOffer, readPluginOffer } from '@specialist-agent/core/node/plugin-offer'
 import { type ContextItem, MEASUREMENTS_FILE, REMOVED_FOLDER, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
 import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN, type StatusInfo } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
-import { pluginMark } from './plugin-mark.ts'
 import { cmpVersion } from './status.ts'
 
 type OnData = (text: string) => void
@@ -228,16 +228,22 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
     if (!loc) return null
-    const found = pluginInMarketplace(loc, name!)
-    return found && { loc, ...found }
+    return pluginInMarketplace(loc, name!)
   }
 
-  // Newest version of a plugin, read from the marketplace already updated on the computer.
-  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string }; mark: string } | null {
-    const found = marketplaceEntry(id)
-    if (!found) return null
-    const { sha } = (found.entry.source ?? {}) as { sha?: string }
-    return { version: found.version, source: sha ? { sha } : {}, mark: pluginMark(found.loc, found.entry) }
+  // What the marketplace already updated on the computer offers for a plugin: the newest version, and its connectors when they are here.
+  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string }; mark: string; configs?: unknown[] | null } | null {
+    const [name = '', mkt = ''] = id.split('@')
+    const loc = marketplaces()[mkt]?.installLocation
+    const offer = loc ? pluginOffer(loc, name) : null
+    return offer && { version: offer.version, source: offer.sha ? { sha: offer.sha } : {}, mark: offer.mark, ...(offer.configs === undefined ? {} : { configs: offer.configs }) }
+  }
+
+  /** The same, with a plugin of another repository downloaded and read at the commit the marketplace pins. */
+  async function readOffer(id: string): Promise<PluginOffer | null> {
+    const [name = '', mkt = ''] = id.split('@')
+    const loc = marketplaces()[mkt]?.installLocation
+    return loc ? readPluginOffer(loc, name, async (args) => (await exec.tool('git', args, { timeout: 120_000 })).code === 0) : null
   }
 
   // What comes inside a plugin: skills, commands, agents and connectors (to link usage to the right plugin).
@@ -356,10 +362,25 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { ok, missing: r.missing, out: r.out + r.err }
   }
 
+  const lastRecord = (id: string, scope?: string) =>
+    records(installedFile().plugins?.[id]).filter((x) => (x.scope || 'user') === (scope || 'user')).sort((a, b) => String(b.lastUpdated).localeCompare(String(a.lastUpdated)))[0]
+
+  /** What just came in, asked again by its own files: a plugin that may not run is turned off before a session loads it. Returns why. */
+  async function arrived(id: string, scope: string | undefined, stops: (offer: PluginOffer) => string[], onData?: OnData): Promise<string[]> {
+    const path = lastRecord(id, scope)?.installPath
+    const why = path ? stops({ version: null, sha: null, mark: '', configs: inventory(path, id).configs }) : []
+    if (!why.length) return why
+    const off = await setPlugin(id, false)
+    const said = [...why, off.ok ? LINES.pluginOff : LINES.pluginStaysOn]
+    for (const w of said) onData?.(`! ${w}\n`)
+    return said
+  }
+
   // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
   // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
   // `showed` is the update the window showed: `plugin update` takes no version, so a marketplace that offers something else by now stops it too.
-  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string, showed?: Pick<StatusInfo, 'latest' | 'mark'> | null): Promise<StepResult> {
+  // `stops`: why what the marketplace offers may not come in, asked right before it does (core/team-policy.md R23).
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string, showed?: Pick<StatusInfo, 'latest' | 'mark'> | null, stops: (offer: PluginOffer | null) => string[] = () => []): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
       const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
@@ -379,6 +400,11 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         return { ok: false, out: line }
       }
     }
+    const why = stops(await readOffer(id))
+    if (why.length) {
+      for (const w of why) onData?.(`! ${w}\n`)
+      return { ok: false, out: why.join('\n') }
+    }
     // Before 2.1.281, `plugin update` without --scope means user: a plugin installed at another scope names its own (R1).
     // A user plugin goes without the flag, so it works the same on every version.
     const at = scope && UPDATE_SCOPES.includes(scope) ? ['--scope', scope] : []
@@ -393,13 +419,15 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const ok = pluginOk(r, json)
     blameOld(ok, v, onData)
     if (ok) {
-      const came = records(installedFile().plugins?.[id]).filter((x) => (x.scope || 'user') === (scope || 'user')).sort((a, b) => String(b.lastUpdated).localeCompare(String(a.lastUpdated)))[0]
+      const came = lastRecord(id, scope)
       const commit = came?.gitCommitSha
       const what = [came?.version, commit && commit.slice(0, 7) !== came?.version ? `(${commit.slice(0, 7)})` : ''].filter(Boolean).join(' ')
       onData?.((what ? LINES.pluginCame(what) : LINES.pluginCameUnknown) + '\n')
       // `plugin update` may read the marketplace again: what came in has to be what was compared above.
       const other = offer && (marketplaceLatest(id)?.mark !== offer.mark || (offer.source.sha && commit && commit !== offer.source.sha))
       if (other) onData?.(LINES.pluginOther(label || offer.mark.slice(0, 7)) + '\n')
+      const late = await arrived(id, scope, stops, onData)
+      if (late.length) return { ok: false, out: late.join('\n') }
     }
     return { ok, missing: r.missing, out: r.out + r.err }
   }
@@ -483,5 +511,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out, ...(backup ? { backup } : {}) }
     })
 
-  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, readOffer, arrived, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }

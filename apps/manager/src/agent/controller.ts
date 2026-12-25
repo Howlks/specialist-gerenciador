@@ -12,7 +12,7 @@ import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import { policyInfo } from '../shared/policy.ts'
+import { noUpdates, policyInfo } from '../shared/policy.ts'
 import type { Entry, Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, PrivateCatalogInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, localize, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
@@ -164,6 +164,10 @@ export function createController(d: Deps) {
     return out
   }
 
+  const policyOf = (entries: readonly Entry[]) => {
+    const files = readPolicy(ctx)
+    return { policy: policyInfo(files, index.byId, entries, (file) => homeTilde(file, ctx.home)), noUpdate: noUpdates(entries, statuses, index.byId, files) }
+  }
   const stateForWindow = (): ScanState => ({
     entries: lastScan?.entries || [],
     statuses: withSkipped(statuses, versions.ignored()),
@@ -176,7 +180,7 @@ export function createController(d: Deps) {
     claudeCode: claudeCode.state(),
     privateCatalog,
     // Read on each state: the file may have changed on the disk (core/team-policy.md R1, R14).
-    policy: policyInfo(readPolicy(ctx), index.byId, lastScan?.entries || [], (file) => homeTilde(file, ctx.home)),
+    ...policyOf(lastScan?.entries || []),
   })
   const pushState = () => send('state', stateForWindow())
 

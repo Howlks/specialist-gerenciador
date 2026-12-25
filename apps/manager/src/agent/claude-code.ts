@@ -112,6 +112,8 @@ export const LINES = {
   pluginCame: (v: string) => `Versão instalada: ${v}. / Installed version: ${v}.`,
   pluginCameUnknown: '! O Claude Code não disse qual versão do plugin ficou instalada. / Claude Code did not say which version of the plugin is installed.',
   pluginOther: (expected: string) => `! O marketplace mudou durante a atualização: a versão conferida era ${expected}. Veja o que chegou antes de usar o plugin. / The marketplace changed during the update: the version checked was ${expected}. Look at what came in before using the plugin.`,
+  pluginOff: '! Desliguei o plugin: o que chegou não é permitido. / The plugin is now off: what came in is not allowed.',
+  pluginStaysOn: '! O que chegou não é permitido, e não consegui desligar o plugin: desligue pela lista. / What came in is not allowed, and the plugin could not be turned off: turn it off in the list.',
   updated: (v: string) => `O Claude Code foi atualizado para a versão ${v}. / Claude Code was updated to version ${v}.`,
   stillOld: (v: string | null) =>
     `! O Claude Code continua ${v ? `na versão ${v}` : 'sem versão legível'}, abaixo da ${CLAUDE_CODE_MIN}. O motivo e o próximo passo estão no aviso do topo da janela. / Claude Code is still ${v ? `at version ${v}` : 'without a readable version'}, below ${CLAUDE_CODE_MIN}. The reason and the next step are in the notice at the top of the window.`,

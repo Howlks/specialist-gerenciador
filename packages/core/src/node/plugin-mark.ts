@@ -1,4 +1,4 @@
-// What a marketplace offers for a plugin at a moment, as one hash (docs/specs/manager/install-update-toggle-remove.md R6):
+// What a marketplace offers for a plugin at a moment, as one hash (manager/install-update-toggle-remove.md R20):
 // the plugin's whole entry in marketplace.json and, when its source is a folder of the marketplace, that folder's files.
 // `claude plugin update` takes no version, so this is how the update knows it is still what the window showed.
 import { createHash } from 'node:crypto'

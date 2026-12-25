@@ -54,7 +54,7 @@ describe('team policy in the window', () => {
     const entry = boot.state.entries.find((e) => e.itemId === 'roblox')!
     expect(boot.state.statuses[entry.key]?.status).toBe('update')
     store.set({ drawer: { key: entry.key } })
-    expect(await screen.findByText(/mas a política deste computador não deixa atualizar/)).toBeTruthy()
+    expect(await screen.findByText(/Saiu uma versão nova, mas ela não pode ser instalada\. A política não deixa usar .*: o item é proibido/)).toBeTruthy()
     expect(screen.queryByText(/Clique em Atualizar/)).toBeNull()
   })
 
@@ -80,15 +80,29 @@ describe('team policy in the window', () => {
     const { store, boot } = await mount('pt', <ItemDrawer />)
     const entry = { ...boot.state.entries.find((e) => e.source === 'plugin' && e.can.update)!, itemId: null, runs: ['roblox'] }
     const status = { status: 'update', latest: '9.0.0' } as const
-    store.set((s) => ({ scan: { ...s.scan, statuses: { ...s.scan.statuses, [entry.key]: status }, entries: s.scan.entries.map((e) => (e.key === entry.key ? entry : e)) }, drawer: { key: entry.key } }))
+    const noUpdate = { [entry.key]: { pt: 'x', en: 'x' } }
+    store.set((s) => ({ scan: { ...s.scan, noUpdate, statuses: { ...s.scan.statuses, [entry.key]: status }, entries: s.scan.entries.map((e) => (e.key === entry.key ? entry : e)) }, drawer: { key: entry.key } }))
     fireEvent.click(await screen.findByRole('tab', { name: 'Instalar' }))
     expect(screen.getByText(/não deixa usar este item: o item é proibido/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull()
     cleanup()
     const { store: list } = await mount('pt', row(entry))
-    list.set((s) => ({ scan: { ...s.scan, statuses: { ...s.scan.statuses, [entry.key]: status } } }))
+    list.set((s) => ({ scan: { ...s.scan, noUpdate, statuses: { ...s.scan.statuses, [entry.key]: status } } }))
     expect(screen.getByText('Proibido')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull())
+  })
+
+  test('what runs an item our review blocked under another name says so, in the list and in the drawer (security-phase-2.md R13)', async () => {
+    const { store, boot } = await mount('pt', <ItemDrawer />)
+    const entry = { ...boot.state.entries.find((e) => e.source === 'plugin' && e.can.update)!, itemId: null, runs: ['godot-mcp'] }
+    const blocked = { ...boot.catalog.items.find((m) => m.id === 'godot-mcp')!, security: { reviewed: { level: 'risk', blocked: true, note: 'Motivo do bloqueio.', noteEn: 'Reason of the block.' } } } as never
+    const set = (s: Pick<ReturnType<typeof store.get>, 'byId' | 'scan'>) => ({ byId: { ...s.byId, 'godot-mcp': blocked }, scan: { ...s.scan, entries: s.scan.entries.map((e) => (e.key === entry.key ? entry : e)) } })
+    store.set((s) => ({ ...set(s), drawer: { key: entry.key } }))
+    expect(await screen.findByText(/Bloqueado pela curadoria: Motivo do bloqueio/)).toBeTruthy()
+    cleanup()
+    const { store: list } = await mount('pt', row(entry))
+    list.set(set)
+    expect((await screen.findByText('Bloqueado pela curadoria')).closest('[title]')!.getAttribute('title')).toContain('Motivo do bloqueio')
   })
 
   test('the drawer of a required item says it cannot leave', async () => {

@@ -30,7 +30,7 @@ export async function cmdRollback(rest: string[], flags: Flags): Promise<number>
     return 1
   }
   const { entry: e, prev } = found
-  if (stopContextChange({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined }] }, { sources, byId: ctl.index.byId })) return 1
+  if (stopContextChange({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined, ...(e.runs ? { runs: e.runs } : {}) }] }, { sources, byId: ctl.index.byId })) return 1
   const to = prev.version || prev.commit?.slice(0, 7) || '?'
   say()
   say(tx(`  ${c.bold(e.name)}: ${versionOf(e) ?? '?'} → ${to} (guardada em ${prev.at.slice(0, 10)})`, `  ${c.bold(e.name)}: ${versionOf(e) ?? '?'} → ${to} (kept on ${prev.at.slice(0, 10)})`))

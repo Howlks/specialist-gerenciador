@@ -1,5 +1,6 @@
 import type { Entry } from '../../../../shared/types'
 import { Kind, PrivateTag, Spinner, Tag } from '../../components/Badges'
+import { BlockedTag } from '../../components/Blocked'
 import { IconButton } from '../../components/Button'
 import { StatusPill } from '../../components/StatusPill'
 import { Switch } from '../../components/Switch'
@@ -47,6 +48,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
             </Tag>
           )}
           <PrivateTag of={item} />
+          <BlockedTag ids={policyIds(e)} />
           <PolicyTag ids={policyIds(e)} />
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (

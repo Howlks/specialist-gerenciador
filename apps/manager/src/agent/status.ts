@@ -1,5 +1,6 @@
 // Checks whether each installed thing is up to date, has an update, was discontinued or is stale.
 import { PIN_COMMITS, pinnedCommit, pinnedNpm } from '@specialist-agent/core/pinning'
+import { offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
@@ -71,9 +72,9 @@ export function cmpVersion(a: string, b: string): number {
 }
 
 /** Plugin: compares the installed version with the marketplace one; without a version, compares the commit. */
-export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string }; mark?: string } | null): StatusInfo | null {
+export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string }; mark?: string; runs?: string[] | null | undefined } | null): StatusInfo | null {
   if (!avail) return null
-  const mark = avail.mark ? { mark: avail.mark } : {}
+  const mark = { ...(avail.mark ? { mark: avail.mark } : {}), ...(avail.runs !== undefined ? { runs: avail.runs } : {}) }
   if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version, ...mark } : { status: S.OK, latest: avail.version }
   const sha = avail.source?.sha
   if (sha && entry.commit) return sha !== entry.commit ? { status: S.UPDATE, latest: sha.slice(0, 7), ...mark } : { status: S.OK }
@@ -186,7 +187,8 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
         }
       }
       for (const e of plugins) {
-        const s = pluginStatus(e, claude.marketplaceLatest(e.id))
+        const offer = claude.marketplaceLatest(e.id)
+        const s = pluginStatus(e, offer && { ...offer, runs: offerRuns(offer, cat.items) })
         const reason = old.get(marketplaceOf(e.id) || '')
         put(e, reason && s?.status !== S.UPDATE ? { status: S.UNKNOWN, reason: reason } : s)
         tick(e.name)

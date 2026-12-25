@@ -1,9 +1,11 @@
 // specialist-agent update [<item>...|--all] [--ai <ai>] [--dry-run] [--yes] [--explain]: what has a newer version, what it changes and
 // the update, by the window's own code (core/cli-update-and-list.md). With no item and no --all it only lists.
-import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
+import { UNREAD } from '@specialist-agent/core/change-check'
+import { blockedNote } from '@specialist-agent/core/filters'
 import { pinnedNpm } from '@specialist-agent/core/pinning'
 import type { RunStep } from '@specialist-agent/manager/agent/jobs'
 import { releasedCommit } from '@specialist-agent/manager/agent/status'
+import { afterUpdate } from '@specialist-agent/manager/shared/policy'
 import type { Changelog, Entry, Job, StatusInfo } from '@specialist-agent/manager/shared/types'
 import { AI_NAME } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
@@ -32,9 +34,15 @@ function leftOut(engine: Engine, e: Entry, sources: ReturnType<typeof cliPolicy>
   const { byId } = engine.c.index
   const m = byId[e.itemId || '']
   const no = (text: string, problem = false): Left => ({ text, problem })
-  if (isBlockedItem(m)) return no(tx(`bloqueado pela nossa revisão. ${blockedNote(m, 'pt')}`, `blocked by our review. ${blockedNote(m, 'en')}`).trim(), true)
-  const [refused] = contextRefusals({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined, ...(e.runs ? { runs: e.runs } : {}) }] }, { sources, byId }).refused
+  // By the version that would come in, not by the installed one (core/team-policy.md R23).
+  const { runs } = afterUpdate(e, engine.c.statusInfo(e.key))
+  const { blocked, refused: all, unread } = contextRefusals({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined, ...(runs === undefined ? {} : { runs }) }] }, { sources, byId })
+  const bad = byId[blocked[0] ?? '']
+  const as = bad && bad !== m ? tx(` (vem nele com outro nome: ${bad.name})`, ` (it is in here under another name: ${bad.en?.name ?? bad.name})`) : ''
+  if (bad) return no(tx(`bloqueado pela nossa revisão${as}. ${blockedNote(bad, 'pt')}`, `blocked by our review${as}. ${blockedNote(bad, 'en')}`).trim(), true)
+  const [refused] = all
   if (refused) return no(tx(`a política não deixa: ${refusalLine(refused, byId)}`, `the policy does not allow it: ${refusalLine(refused, byId)}`), true)
+  if (unread.length) return no(tx(`a política não deixa: ${UNREAD.pt}`, `the policy does not allow it: ${UNREAD.en}`), true)
   const s = statusOf(engine, e)
   if (e.alwaysLatest) return no(statusText({ status: 'current', reason: 'latest' }))
   if (!e.can.update) return no(tx('não atualiza por aqui: a versão dele não é acompanhada', 'does not update from here: its version is not tracked'), true)

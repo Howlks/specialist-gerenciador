@@ -7,6 +7,7 @@ import { videosToShow } from '@specialist-agent/core/media'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { type Entry, type Lang, type ScanState, canAnalyze } from '../../../../shared/types'
 import { Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
+import { BlockedNote, BlockedTag } from '../../components/Blocked'
 import { Drawer } from '../../components/Drawer'
 import { Tabs, type TabItem } from '../../components/Tabs'
 import type { TextKey } from '../../i18n'
@@ -65,6 +66,7 @@ function Panel({ tab, entry: e, item: m, name, installed, manageEntry }: { tab: 
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
+      {e && <BlockedNote ids={policyIds(e)} />}
       {(e || m) && <PolicyNote ids={e ? policyIds(e) : [m!.id]} />}
       {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
     </>
@@ -113,6 +115,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
           <PrivateTag of={m} />
+          <BlockedTag ids={e ? policyIds(e) : [m!.id]} />
           <PolicyTag ids={e ? policyIds(e) : [m!.id]} />
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}

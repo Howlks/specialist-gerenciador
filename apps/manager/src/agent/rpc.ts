@@ -21,7 +21,7 @@ import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { openSessions } from '@specialist-agent/core/node/open-sessions'
 import { type AgentPolicy, type PolicyChange, PolicyRefused, createPolicy } from './policy.ts'
-import { policyStops } from '../shared/policy.ts'
+import { afterUpdate, policyStops } from '../shared/policy.ts'
 import { type Profiles, createProfiles, readAiName, readDraft, readIds, readProfileRequest } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
@@ -313,7 +313,7 @@ export function createRpc(d: RpcDeps) {
     },
     update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
-      policy.check({ enable: stringList(keys).flatMap((k) => { const e = c.entryByKey(k); return e ? linked(e) : [] }) })
+      policy.check({ enable: stringList(keys).flatMap((k) => { const e = c.entryByKey(k); return e ? [afterUpdate(e, c.statusInfo(e.key))] : [] }) })
       const source = handled('update', itemsOf(stringList(keys)), from)
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)

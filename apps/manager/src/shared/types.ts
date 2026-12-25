@@ -118,6 +118,8 @@ export interface StatusInfo {
   commit?: string
   /** For a plugin: what its marketplace offered at the check, as one hash. The update stops when it is another one. */
   mark?: string
+  /** For a plugin: the catalog items the offered version runs, for the policy and our review. `null`: it cannot be read before it is installed. */
+  runs?: string[] | null
   reason?: string
   since?: string
   checkedAt?: string
@@ -252,6 +254,8 @@ export interface ScanState {
   privateCatalog?: PrivateCatalogInfo | null
   /** The team policy of this computer (core/team-policy.md R14); null without one, absent in an older agent. */
   policy?: PolicyInfo | null
+  /** The entries the policy or our review keeps from updating, by key, with the reason (absent in an older agent). */
+  noUpdate?: Record<string, { pt: string; en: string }>
 }
 
 /** The machine's policy over what is installed. With `problems` it is invalid: nothing installs or changes. */

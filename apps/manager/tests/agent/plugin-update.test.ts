@@ -33,7 +33,9 @@ function world(first: Entry | null, files: Record<string, string> = {}) {
   const exec: ExecLike = {
     has: () => true,
     which: () => '/fake/claude',
-    tool: async (_cmd, args = []) => {
+    tool: async (cmd, args = []) => {
+      // Reading the pinned commit of another repository: no internet here.
+      if (cmd === 'git') return { code: 1, out: '', err: '' }
       if (args[0] === '--version') return { code: 0, out: '2.1.300 (Claude Code)', err: '' }
       calls.push(args.slice(0, 2).join(' '))
       if (args[1] === 'marketplace') return on.refresh(), { code: 0, out: '', err: '' }
@@ -44,11 +46,12 @@ function world(first: Entry | null, files: Record<string, string> = {}) {
     killAll() {},
   }
   const claude = createClaude(ctx, exec)
-  const installed = (version: string, commit?: string) => put(join(ctx.pluginsDir, 'installed_plugins.json'), JSON.stringify({ plugins: { 'p@m': [{ scope: 'project', version: '0.0.1' }, { scope: 'user', version, gitCommitSha: commit }] } }))
+  const folder = (name: string) => join(loc, name)
+  const installed = (version: string, commit?: string, installPath?: string) => put(join(ctx.pluginsDir, 'installed_plugins.json'), JSON.stringify({ plugins: { 'p@m': [{ scope: 'project', version: '0.0.1' }, { scope: 'user', version, gitCommitSha: commit, installPath }] } }))
   /** What the check would show now. */
   const shown = (entry = { version: '1.0.0', commit: null as string | null }) => pluginStatus(entry, claude.marketplaceLatest('p@m'))
   const update = (s = shown(), sha?: string) => claude.updatePlugin('p@m', (t) => void log.push(t), sha, 'user', s)
-  return { offer, calls, log, on, installed, shown, update, claude }
+  return { offer, folder, calls, log, on, installed, shown, update, claude }
 }
 
 describe('a plugin update goes only to what the window showed (R20)', () => {
@@ -110,6 +113,24 @@ describe('a plugin update goes only to what the window showed (R20)', () => {
     w.on.update = () => (w.offer({ version: '1.2.0', source: './p' }), w.installed('1.2.0'))
     expect((await w.update()).ok).toBe(true)
     expect(w.log).toEqual([LINES.pluginCame('1.2.0') + '\n', LINES.pluginOther('1.1.0') + '\n'])
+  })
+
+  test('what would come in is asked right before it does, and refused it does not (core/team-policy.md R23)', async () => {
+    const w = world({ version: '1.1.0', source: './p' }, { 'p/.mcp.json': '{"mcpServers":{"docs":{"command":"npx","args":["x"]}}}' })
+    const asked: unknown[] = []
+    const r = await w.claude.updatePlugin('p@m', (t) => void w.log.push(t), undefined, 'user', w.shown(), (offer) => (asked.push(offer?.configs), ['why']))
+    expect([r.ok, w.calls, w.log]).toEqual([false, ['plugin marketplace'], ['! why\n']])
+    expect(asked).toEqual([[expect.objectContaining({ command: 'npx', args: ['x'] })]])
+  })
+
+  test('what came in is asked again: one that may not run is turned off (core/team-policy.md R23)', async () => {
+    const w = world({ version: '1.1.0', source: './p' }, { 'p/README.md': 'x' })
+    const bad = { mcpServers: { docs: { command: 'npx', args: ['bad'] } } }
+    w.on.update = () => (w.offer({ version: '1.1.0', source: './p' }, { 'p/.mcp.json': JSON.stringify(bad) }), w.installed('1.1.0', undefined, w.folder('p')))
+    const r = await w.claude.updatePlugin('p@m', (t) => void w.log.push(t), undefined, 'user', w.shown(), (offer) => (offer?.configs?.length ? ['why'] : []))
+    expect(r.ok).toBe(false)
+    expect(w.calls).toEqual(['plugin marketplace', 'plugin update', 'plugin disable'])
+    expect(w.log.slice(-2)).toEqual(['! why\n', `! ${LINES.pluginOff}\n`])
   })
 
   test('with no update shown there is nothing to compare', async () => {

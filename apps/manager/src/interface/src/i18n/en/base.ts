@@ -106,7 +106,7 @@ export const base = {
   's.unknown': 'Unknown',
   'sd.current': 'You have the latest version.',
   'sd.update': 'A new version is out. Click Update.',
-  'sd.updateRefused': 'A new version is out, but the policy of this computer does not allow the update.',
+  'sd.updateStopped': 'A new version is out, but it cannot be installed.',
   'sd.discontinued': 'The authors archived this project and it no longer gets fixes. Look for an alternative.',
   'sd.stale': 'The project has had no changes for over a year. It may keep working, but keep an eye on it.',
   'sd.unknown': "This item's version can't be checked automatically. Update it from the app itself.",

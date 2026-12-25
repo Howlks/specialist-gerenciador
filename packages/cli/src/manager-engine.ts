@@ -68,7 +68,8 @@ export async function openEngine({ changes = true, home = homedir(), at }: { cha
   const agent = changes && home === homedir() ? await agentFree() : null
   if (agent === false) return null
   setLibraryLanguage(langOf())
-  const ctx = createEnv({ home })
+  // The open project's policy counts here too: the window has no project (core/team-policy.md R2).
+  const ctx = { ...createEnv({ home }), policyFolder: process.cwd() }
   const saved = createSettings(ctx)
   if (saved.get().base) ctx.base = saved.get().base
   // The texts of the jobs come in the terminal's language, whatever the window's is.

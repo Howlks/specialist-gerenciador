@@ -135,8 +135,8 @@ function itemsOfShape(shape: ConnectorShape, items: readonly Item[]): string[] {
 
 /** What of the controller's items the policy judges: the catalog items it runs, when its name does not say them (`context-controller.ts`). */
 export interface RunsItems {
-  catalogId?: string | undefined
-  runs?: readonly string[]
+  catalogId?: string | null | undefined
+  runs?: readonly string[] | null | undefined
 }
 
 /** Every catalog item something installed is: by its name and by what it runs. */

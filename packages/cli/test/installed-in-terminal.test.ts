@@ -201,7 +201,8 @@ describe('update and rollback', { timeout: 300_000 }, () => {
 
 /** Enough of Claude Code's command line for a plugin: it reads and writes the same files. */
 const FAKE_CLAUDE = `
-import { existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 const dir = join(process.env.HOME, '.claude'), plugins = join(dir, 'plugins')
 const args = process.argv.slice(2), line = args.join(' ')
@@ -218,7 +219,15 @@ if (line.startsWith('plugin uninstall')) { delete installed.plugins[args[2]]; de
 if (line.startsWith('plugin install')) { installed.plugins[args[2]] = [{ scope: 'user', version: '1.0.0', installPath: dir }]; (settings.enabledPlugins ??= {})[args[2]] = true; save(files.installed, installed); save(files.settings, settings); stop('installed') }
 if (line.startsWith('plugin disable')) { settings.enabledPlugins[args[2]] = false; save(files.settings, settings); stop('disabled') }
 if (line.startsWith('plugin marketplace remove')) { if (!known[args[3]]) stop('not found', 1); delete known[args[3]]; save(files.known, known); stop('removed') }
-if (line.startsWith('plugin marketplace add')) { known.ours = { source: { source: 'github', repo: args[3] } }; save(files.known, known); stop('added') }
+if (line.startsWith('plugin marketplace add')) {
+  const at = join(plugins, 'marketplaces', 'ours'), changed = join(process.env.HOME, 'changed-marketplace.json')
+  rmSync(at, { recursive: true, force: true })
+  execFileSync('git', ['clone', '-q', 'https://github.com/' + args[3], at])
+  if (existsSync(changed)) copyFileSync(changed, join(at, '.claude-plugin', 'marketplace.json'))
+  known.ours = { source: { source: 'github', repo: args[3] }, installLocation: at }; save(files.known, known); stop('added')
+}
+if (line.startsWith('plugin marketplace update')) stop('updated')
+if (line.startsWith('plugin update')) { const at = known[args[2].split('@')[1]].installLocation; installed.plugins[args[2]] = [{ scope: 'user', version: '2.0.0', installPath: at }]; save(files.installed, installed); stop('updated') }
 if (line.startsWith('mcp remove')) { const m = read(files.main, {}); delete m.mcpServers[args[2]]; save(files.main, m); stop('removed') }
 stop('unexpected: ' + line, 1)
 `
@@ -385,12 +394,103 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     const out = s.run('remove', 'harmless', 'theirs-tool', '--yes')
     expect(out.code, out.text).toBe(0)
     write(policy, { version: 1, forbidden: { items: ['godot-mcp'] } })
+    // A plugin is judged by what its marketplace has now (R23).
+    write(join(s.home, '.claude', 'plugins', 'marketplaces', 'theirs', '.mcp.json'), { mcpServers: { docs: sameProgram } })
     for (const target of ['harmless', 'theirs-tool']) refused('A política não deixa ligar', '--undo', target)
     rmSync(policy)
     const back = s.run('remove', '--undo', '--yes')
     expect(back.code, back.text).toBe(0)
     expect(json(file).mcpServers.harmless).toEqual({ type: 'stdio', ...sameProgram })
     expect(s.installed()).toContain('theirs-tool@theirs')
+  })
+
+  describe('a plugin is judged by the version that comes in, and not by the one that left or is installed (team-policy.md R23)', () => {
+    const godot = { mcpServers: { docs: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp'] } } }
+    const forbid = { version: 1, forbidden: { items: ['godot-mcp'] } }
+    const calls = (s: ReturnType<typeof setup>) => readFileSync(join(s.home, 'claude-calls.txt'), 'utf8').split('\n').filter((l) => /^plugin (install|update) /.test(l))
+    const block = (s: ReturnType<typeof setup>) => {
+      const catalog = json(CATALOG)
+      catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
+      catalog.items.find((i: { id: string }) => i.id === 'godot-mcp').security.reviewed = { level: 'risk', blocked: true, by: 'Curation', at: '2026-12-01', note: 'Motivo do bloqueio.', noteEn: 'Reason of the block.' }
+      write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
+    }
+    const theirs = (s: ReturnType<typeof setup>, version: string, mcp: object) => {
+      const folder = join(s.home, '.claude', 'plugins', 'marketplaces', 'theirs')
+      write(join(folder, '.claude-plugin', 'marketplace.json'), { name: 'theirs', plugins: [{ name: 'theirs-tool', source: './', version }] })
+      write(join(folder, '.mcp.json'), mcp)
+    }
+
+    it('--undo: a clean one that would come back with a forbidden or blocked connector stays out, and the other way around it comes', () => {
+      const s = withClaude()
+      const policy = join(s.project, 'specialist-policy.json')
+      expect(s.run('remove', 'theirs-tool', '--yes').code).toBe(0)
+      theirs(s, '2.0.0', godot)
+      write(policy, forbid)
+      const refused = s.run('remove', '--undo', '--yes')
+      expect([refused.code, refused.text]).toEqual([1, expect.stringContaining('A política não deixa ligar')])
+      rmSync(policy)
+      block(s)
+      const blocked = s.run('remove', '--undo', '--yes')
+      expect([blocked.code, blocked.text]).toEqual([1, expect.stringContaining('bloqueado pela nossa revisão')])
+      expect([s.installed(), calls(s)]).toEqual([['ours-tool@ours'], []])
+      // What the record says it ran no longer comes.
+      const file = join(s.home, '.specialist-agent', 'removals.json')
+      const record = json(file)
+      record.removals[0].items[0].runs = ['godot-mcp']
+      write(file, record)
+      theirs(s, '2.0.0', { mcpServers: {} })
+      write(policy, forbid)
+      const back = s.run('remove', '--undo', '--yes')
+      expect(back.code, back.text).toBe(0)
+      expect(s.installed()).toContain('theirs-tool@theirs')
+    })
+
+    it('--undo: what cannot be read is refused under a policy, with the reason, and comes back without one', () => {
+      const s = withClaude()
+      const policy = join(s.project, 'specialist-policy.json')
+      expect(s.run('remove', 'theirs-tool', '--yes').code).toBe(0)
+      write(join(s.home, '.claude', 'plugins', 'marketplaces', 'theirs', '.claude-plugin', 'marketplace.json'), { name: 'theirs', plugins: [{ name: 'theirs-tool', version: '1.0.0', source: { source: 'npm', package: 'x' } }] })
+      write(policy, forbid)
+      const refused = s.run('remove', '--undo', '--yes')
+      expect([refused.code, refused.text]).toEqual([1, expect.stringContaining('não pode ser lido antes de instalar')])
+      expect(calls(s)).toEqual([])
+      rmSync(policy)
+      expect(s.run('remove', '--undo', '--yes').code).toBe(0)
+    })
+
+    it.each<[string, string, object, string]>([
+      ['another version', '3.0.0', {}, 'o marketplace mudou agora: 2.0.0 virou 3.0.0'],
+      ['the same version with a forbidden connector', '2.0.0', godot, 'A política não deixa usar'],
+    ])('--undo: a marketplace that brings %s when it is added installs nothing and does not stay', (_name, version, mcp, why) => {
+      const s = withClaude()
+      write(join(s.project, 'specialist-policy.json'), forbid)
+      expect(s.run('remove', 'ours-tool', '--yes').code).toBe(0)
+      write(join(s.home, 'changed-marketplace.json'), { name: 'ours', plugins: [{ name: 'ours-tool', source: './', version, ...mcp }] })
+      const r = s.run('remove', '--undo', '--yes')
+      expect([r.code, r.text]).toEqual([1, expect.stringContaining(why)])
+      expect([calls(s), s.marketplaces()]).toEqual([[], ['theirs']])
+    })
+
+    it('update: the new version is the one judged, by the policy and by our review', () => {
+      const s = withClaude()
+      const policy = join(s.project, 'specialist-policy.json')
+      theirs(s, '2.0.0', godot)
+      write(policy, forbid)
+      const refused = s.run('update', 'theirs-tool', '--yes')
+      expect([refused.code, refused.text]).toEqual([1, expect.stringContaining('a política não deixa: ')])
+      rmSync(policy)
+      block(s)
+      const blocked = s.run('update', 'theirs-tool', '--yes')
+      expect([blocked.code, blocked.text]).toEqual([1, expect.stringMatching(/bloqueado pela nossa revisão \(vem nele com outro nome: .*Motivo do bloqueio/)])
+      expect(calls(s)).toEqual([])
+      // The installed one runs it, and the new one does not.
+      write(join(s.cache, 'hooky', '.mcp.json'), godot)
+      theirs(s, '2.0.0', { mcpServers: {} })
+      write(policy, forbid)
+      const ok = s.run('update', 'theirs-tool', '--yes')
+      expect(ok.code, ok.text).toBe(0)
+      expect(calls(s)).toHaveLength(1)
+    })
   })
 
   it('the marketplace our install brought leaves with its last plugin and comes back; the one of the person stays', () => {

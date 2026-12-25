@@ -53,7 +53,7 @@ export function contextTools(ctl: () => ContextController, ai: () => Ai | null, 
   const preview = (r: ChangeResult, command: string, what: 'apply the profile' | 'go back', policy: ContextPolicy) => {
     // The terminal would refuse the command, so it is not offered (core/team-policy.md R15).
     const stopped = contextRefusals({ enable: r.enable, leave: r.store }, policy)
-    if (stopped.refused.length || stopped.required.length)
+    if (stopped.refused.length || stopped.required.length || stopped.unread.length)
       return {
         refused: stopped.refused.map((x) => ({ id: x.id, reason: x.reason, file: tilde(x.file) })),
         required: stopped.required.map((x) => ({ id: x.id, file: tilde(x.file) })),

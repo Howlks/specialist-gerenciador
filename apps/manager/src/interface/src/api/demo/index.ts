@@ -6,7 +6,7 @@ import type { Limits } from '@specialist-agent/core/sandbox'
 import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
-import { policyInfo } from '../../../../shared/policy'
+import { noUpdates, policyInfo } from '../../../../shared/policy'
 import { withRules } from '../../../../shared/rule-plan'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type InstallAi, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { type Catalog, entryName } from '../../../../shared/catalog'
@@ -81,7 +81,7 @@ export function createDemoApi(): SaApi {
   const claudeUpdated = () => (claudeCode = { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: { kind: 'updated', version: CLAUDE_CODE_MIN, at: claudeAt() } })
   const state = (): ScanState => {
     if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null, claudeCode }
-    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null, policy: policyInfo(policy, byId, entries, (f) => f) }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null, policy: policyInfo(policy, byId, entries, (f) => f), noUpdate: noUpdates(entries, statuses, byId, policy) }
     return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
   }
   let loading: Promise<void> | null = null
