@@ -13,7 +13,6 @@ beforeEach(() => {
   shown = []
   vi.stubEnv('SA_NO_NET', '1')
   vi.stubEnv('SA_LANG', 'en')
-  vi.stubEnv('PATH', tempFolder('sa-no-programs-'))
   for (const to of ['log', 'error'] as const) vi.spyOn(console, to).mockImplementation((...a) => void shown.push(a.join(' ')))
 })
 afterEach(() => {
@@ -26,6 +25,10 @@ const walk = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).flat
 describe.each(PLACES.filter((p) => p.places[1]))('$ai $kind in two places', { timeout: 60_000 }, ({ ai, kind, places }) => {
   function setup() {
     const home = tempFolder('sa-remove-same-')
+    // The app also looks for programs in the usual folders of the system: this one comes first, and the real claude never runs.
+    for (const name of ['claude', 'claude.cmd']) writeFileSync(join(home, name), name === 'claude' ? '#!/bin/sh\nexit 1\n' : '@exit /b 1\r\n', { mode: 0o755 })
+    for (const name of ['PATH', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA']) vi.stubEnv(name, home)
+    for (const name of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'COPILOT_HOME', 'GEMINI_CLI_HOME', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME']) vi.stubEnv(name, '')
     places.forEach(([file, text], n) => {
       mkdirSync(dirname(join(home, file)), { recursive: true })
       writeFileSync(join(home, file), text(MARKS[n]!))
