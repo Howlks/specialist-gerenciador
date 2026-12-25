@@ -6,7 +6,8 @@ import { findOverlap, leftover, type OverlapItem } from '../src/overlap.ts'
 import { useManagerLanguage } from '../src/node/context-controller.ts'
 import { MAX_PROJECTS, MAX_SKILL_FILES, OverlapError, analyzeOverlap, skillContent, usesByKey } from '../src/node/overlap.ts'
 import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
-import { tempFolder } from './temp-folder.ts'
+import type { Catalog } from '../src/types.ts'
+import { removeTree, tempFolder } from './temp-folder.ts'
 
 useManagerLanguage()
 
@@ -43,6 +44,15 @@ describe('the pure comparison', () => {
     expect(findOverlap([with_('one', NINE), with_('two', 'alpha bravo carbon delta island jungle kitchen lemon')])).toEqual([])
     const seven = NINE.split(' ').slice(1).join(' ')
     expect(findOverlap([with_('one', seven), with_('two', seven)])).toEqual([])
+  })
+
+  it('an item the policy requires is never the one to delete or store', () => {
+    const must = { required: true }
+    expect(findOverlap([item('x', '/a'), item('X', null, must)])[0]).toMatchObject({ suggestion: 'keep-required', required: ['X'], store: null })
+    expect(findOverlap([item('x', null, must), item('x', null, { path: '~/other/x', id: 'claude:skill:x#2', ...must })])[0]).toMatchObject({ suggestion: 'keep-required', store: null })
+    expect(findOverlap([item('x', null, must), item('x', '/a', { hash: 'i' })])[0]).toMatchObject({ type: 'versions', suggestion: 'keep-required' })
+    const [g] = findOverlap([item('one', null, { description: NINE, hash: 'a' }), item('two', null, { description: NINE, hash: 'b', ...must })])
+    expect(g).toMatchObject({ type: 'similar', names: ['one', 'two'], suggestion: 'keep-required', required: ['two'] })
   })
 
   it('leftover: the worst conversation, without what is off', () => {
@@ -84,6 +94,32 @@ describe('reading the computer', { timeout: 60000 }, () => {
     expect(by('api')).toMatchObject({ type: 'versions', kind: 'mcp', newest: null })
     expect(by('notas')).toMatchObject({ type: 'similar', names: ['anotar', 'notas'], similarity: 1 })
     for (const secret of ['nao-mostrar', 'token=abc', 'qwerty']) expect(JSON.stringify(r)).not.toContain(secret)
+    expect(snapshot(f.root)).toEqual(before)
+  })
+
+  it('follows what the machine and each project require, and reads on with a policy that is not valid', () => {
+    const f = computer()
+    const catalog = vi.fn(() => ({ items: [{ id: 'sql-helper', repo: 'ana/sql', kind: 'skill', i: { t: 'skilldir', dir: 'sql-helper' } }], packs: [] }) as unknown as Catalog)
+    const group = (r = f.read({ catalog })) => r.ais[0]!.groups.find((g) => g.names[0] === 'sql-helper')!
+    expect(group()).toMatchObject({ suggestion: 'use-global', required: [] })
+    expect(catalog).not.toHaveBeenCalled()
+
+    // Another project's file: the global copy serves it too.
+    const file = join(f.other, 'specialist-policy.json')
+    write(file, { version: 1, required: ['sql-helper'] })
+    expect(group()).toMatchObject({ suggestion: 'keep-required', required: ['sql-helper'], store: null })
+    // Required and refused at once: it may leave.
+    write(file, { version: 1, required: ['sql-helper'], forbidden: { owners: ['ana'] } })
+    expect(group().suggestion).toBe('use-global')
+    removeTree(file)
+    write(join(f.home, '.specialist-agent', 'policy.json'), { version: 1, required: ['sql-helper'] })
+    expect(group().suggestion).toBe('keep-required')
+
+    write(file, '{ broken')
+    const before = snapshot(f.root)
+    const r = f.read({ catalog })
+    expect(r.invalidPolicies).toEqual([file])
+    expect(r.ais[0]!.groups.every((g) => g.store === null)).toBe(true)
     expect(snapshot(f.root)).toEqual(before)
   })
 

@@ -5,7 +5,7 @@ import { OverlapError, analyzeOverlap, type OverlapReport } from '@specialist-ag
 import type { OverlapGroup, OverlapKind, OverlapPlace, OverlapType } from '@specialist-agent/core/overlap'
 import { formatTokens } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
-import { aiNames, readAi } from '../context-controller.ts'
+import { aiNames, cliCatalogOrNull, readAi } from '../context-controller.ts'
 import { say } from '../lang.ts'
 import { CLI, c, fail, say as print, tilde, wrap } from '../ui.ts'
 
@@ -23,8 +23,19 @@ const KIND: Record<OverlapKind, () => string> = {
 
 const where = (p: OverlapPlace) => (p.project === null ? 'global' : `${say('projeto', 'project')} ${tilde(p.project)}`)
 
+/** What the policy requires stays; only another name of the group may leave. */
+function keepRequired(g: OverlapGroup): string {
+  const names = g.required.join(', ')
+  const others = g.names.filter((n) => !g.required.includes(n)).join(', ')
+  const keep = say(`A política da equipe exige ${names}: não apague nem guarde na biblioteca.`, `The team policy requires ${names}: do not delete it or store it in the library.`)
+  if (g.type === 'versions') return `${keep} ${say('Deixe todas na mesma versão.', 'Bring them all to the same version.')}`
+  return others ? `${keep} ${say(`Veja se faz o mesmo que ${others}; só o que a política não exige pode sair.`, `Check whether it does the same as ${others}; only what the policy does not require may leave.`)}` : keep
+}
+
 function suggestion(g: OverlapGroup, ai: string): string {
   switch (g.suggestion) {
+    case 'keep-required':
+      return keepRequired(g)
     case 'use-global':
       return say('Fique com a global e apague a cópia destes projetos: ', 'Keep the global one and delete the copy in these projects: ') + g.places.filter((p) => p.project !== null).map((p) => tilde(p.project!)).join(', ')
     case 'move-to-global':
@@ -56,6 +67,10 @@ export function showOverlap(r: OverlapReport): void {
   print()
   print(`  ${c.bold(say('Sobreposição entre a pasta global e os projetos', 'Overlap between the global folder and the projects'))}`)
   print(c.dim(`  ${say(`Projetos lidos: ${r.projects.length}`, `Projects read: ${r.projects.length}`)}${r.overLimit ? say(` (${r.overLimit} ficaram de fora do limite)`, ` (${r.overLimit} left out by the limit)`) : ''}`))
+  if (r.invalidPolicies.length) {
+    print()
+    print(c.yellow(wrap(say(`A política tem problemas e não dá para saber o que ela exige: ${r.invalidPolicies.map(tilde).join(', ')}. Corrija antes de tirar algum item. Veja os problemas com: ${CLI} policy`, `The policy has problems, so what it requires is not known: ${r.invalidPolicies.map(tilde).join(', ')}. Fix it before taking any item out. See the problems with: ${CLI} policy`), 2)))
+  }
   for (const a of r.ais) {
     print()
     print(`  ${c.bold(a.name)}`)
@@ -72,7 +87,7 @@ export function cmdOverlap(rest: string[], flags: Flags): number {
   const asked = readAi(flagText(flags, 'ai'))
   const folder = flagText(flags, 'folder')
   try {
-    const r = analyzeOverlap({ home: homedir(), project: process.cwd(), ...(folder !== undefined ? { folder } : {}), ...(asked && asked !== 'all' ? { ais: [asked] } : {}) })
+    const r = analyzeOverlap({ home: homedir(), project: process.cwd(), catalog: cliCatalogOrNull, ...(folder !== undefined ? { folder } : {}), ...(asked && asked !== 'all' ? { ais: [asked] } : {}) })
     if (!r.ais.length) print(`  ${say(`Não achei ${aiNames('nem')} neste computador.`, 'No supported AI was found on this computer.')}`)
     else showOverlap(r)
     return 0

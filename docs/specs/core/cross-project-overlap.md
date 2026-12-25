@@ -32,16 +32,19 @@ R12. `copy` in the global folder and in projects: use the global one and delete 
 R13. The report never carries `env`, `headers`, or a secret in a connector's description: it goes through the library's mask.
 R14. Groups by larger leftover, then `copy`, `versions`, `similar`, then name. The end of the output says nothing was changed.
 
+**Team policy**
+R15. An item the team policy requires (`team-policy.md`) is never suggested to delete or store: its group says the policy requires it, and only a name the policy does not require may leave. The machine's file counts everywhere; a project's file, for its own items and the global ones; the open project's also with `--folder`. An item required and refused at once may leave. An invalid policy does not stop the command: it names the file, warns before anything is taken out and gives no `library store` command.
+
 ## Files
 
-- `packages/core/src/overlap.ts` — pure, runs in the browser: the comparison, the leftover and the suggestions (R7 to R10, R12, R14)
-- `packages/core/src/node/overlap.ts` — `analyzeOverlap`: projects, items, hashes and usage (R3 to R6, R11, R13); the manager's window can call it
+- `packages/core/src/overlap.ts` — pure, runs in the browser: the comparison, the leftover and the suggestions (R7 to R10, R12, R14, R15)
+- `packages/core/src/node/overlap.ts` — `analyzeOverlap`: projects, items, hashes and usage (R3 to R6, R11, R13, R15); the manager's window can call it
 - `packages/cli/src/commands/overlap.ts` — the command and its texts; `packages/cli/src/help-tools.ts` — its help
 
 ## Tests
 
-- `packages/core/test/overlap.test.ts` — the three groups and their limits, the leftover, what each suggestion says; a fake computer with copies (one with CRLF), versions, connectors with a token in the address, a link, the limits of projects and of files, and the usage; no write, no network and no secret in the report
-- `packages/cli/test/overlap.test.ts` — the real program: the text, both languages, the order and the exit codes
+- `packages/core/test/overlap.test.ts` — the three groups and their limits, the leftover, what each suggestion says; a fake computer with copies (one with CRLF), versions, connectors with a token in the address, a link, the limits of projects and of files, and the usage; what the machine and another project require, and an invalid policy (R15); no write, no network and no secret in the report
+- `packages/cli/test/overlap.test.ts` — the real program: the text, both languages, the order, the exit codes and the policy
 
 ## Known failures
 

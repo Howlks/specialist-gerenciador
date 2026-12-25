@@ -6,7 +6,11 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { AI_NAME, claudePaths, fingerprint, isProtected, maskSecrets, readJson, type Ai, type ContextItem, type OS } from 'specialist-context'
 import { findOverlap, type OverlapGroup, type OverlapItem, type OverlapKind } from '../overlap.ts'
+import { indexCatalog } from '../catalog.ts'
+import { heldItems, requiredItems } from '../policy.ts'
+import type { Catalog } from '../types.ts'
 import { createContextController, type ContextController } from './context-controller.ts'
+import { loadPolicy } from './policy.ts'
 
 export const MAX_PROJECTS = 200
 /** A skill past these is not compared: it counts as another version. */
@@ -37,6 +41,8 @@ export interface OverlapOptions {
   env?: Record<string, string | undefined>
   os?: OS
   now?: Date
+  /** The catalog a policy names its items by. Asked for only when a policy requires something. */
+  catalog?: () => Catalog | null
 }
 
 export interface AiOverlap {
@@ -51,6 +57,8 @@ export interface OverlapReport {
   projects: string[]
   /** Projects past the limit, not read. */
   overLimit: number
+  /** Policy files that are there and cannot be used: what they require is not known, and no group has a `store`. */
+  invalidPolicies: string[]
 }
 
 const real = (p: string): string => {
@@ -131,8 +139,8 @@ function fileContent(path: string): Content {
 
 const KINDS: readonly string[] = ['skill', 'agent', 'command', 'mcp']
 
-/** What an AI loads from one place (`project`, or its global folder), ready to compare. */
-function itemsOf(ctl: ContextController, ai: Ai, project: string | null): OverlapItem[] {
+/** What an AI loads from one place (`project`, or its global folder), ready to compare. `held`: the catalog ids a policy requires there. */
+function itemsOf(ctl: ContextController, ai: Ai, project: string | null, held: ReadonlySet<string>): OverlapItem[] {
   const servers = ctl.adapters[ai].allServers?.() ?? ctl.adapters[ai].servers()
   const wanted = (i: ContextItem) => KINDS.includes(i.kind) && i.scope === (project ? 'project' : 'user') && !i.inLibrary && !isProtected(i.kind, i.name)
   return ctl
@@ -157,6 +165,7 @@ function itemsOf(ctl: ContextController, ai: Ai, project: string | null): Overla
         enabled: i.enabled,
         cost: i.cost ?? i.tokens,
         manageable: i.manageable,
+        required: i.catalogId !== undefined && held.has(i.catalogId),
         ...content,
       }
     })
@@ -210,9 +219,26 @@ function usageKeys(kind: OverlapKind, name: string): string[] {
   return [...new Set([`mcp:${n}`, `mcp:${n.replace(/[^a-z0-9_-]/g, '_')}`])]
 }
 
+/**
+ * What the policies require in each place. A project's file counts for that project's items and for the global ones, which
+ * it loads too; the machine's counts everywhere. An invalid file does not stop a command that only reads: it is reported.
+ */
+function requiredBy(home: string, projects: readonly string[], catalog: () => Catalog | null) {
+  const invalid = new Set<string>()
+  const read = [null, ...projects].map((project) => {
+    const { files, sources } = loadPolicy({ home, project })
+    for (const f of files) if (!f.valid) invalid.add(f.file)
+    return { project, sources, ids: requiredItems(sources).map((r) => r.id) }
+  })
+  const asked = read.some((r) => r.ids.length) ? catalog() : null
+  const byId = asked ? indexCatalog(asked).byId : {}
+  const held = new Map(read.map((r) => [r.project, new Set(heldItems(r.ids, byId, r.sources).map((x) => x.id))]))
+  return { catalog: asked, global: new Set([...held.values()].flatMap((s) => [...s])), of: (project: string) => held.get(project) ?? new Set<string>(), invalid: [...invalid] }
+}
+
 /** Compares the global folder of each AI with the projects. Items of two AIs never meet: each AI needs its own. */
-export function analyzeOverlap({ home = homedir(), project = null, folder, ais, env = process.env, os, now = new Date() }: OverlapOptions = {}): OverlapReport {
-  const open = (at: string | null) => createContextController({ home, project: at, env, ...(os ? { os } : {}), catalog: null })
+export function analyzeOverlap({ home = homedir(), project = null, folder, ais, env = process.env, os, now = new Date(), catalog = () => null }: OverlapOptions = {}): OverlapReport {
+  const open = (at: string | null, linked: Catalog | null = null) => createContextController({ home, project: at, env, ...(os ? { os } : {}), catalog: linked })
   const machine = open(null)
   const read = ais ?? machine.present()
 
@@ -235,17 +261,21 @@ export function analyzeOverlap({ home = homedir(), project = null, folder, ais, 
   const all = [...found.values()]
   const projects = all.slice(0, MAX_PROJECTS)
 
-  const items = new Map<Ai, OverlapItem[]>(read.map((ai) => [ai, itemsOf(machine, ai, null)]))
+  // The open project's policy counts with --folder too: it is the one that would stop a `library store` typed here.
+  const policy = requiredBy(home, [...new Set([...projects.map((p) => p.path), ...(project ? [resolve(project)] : [])])], catalog)
+  const everywhere = policy.catalog ? open(null, policy.catalog) : machine
+  const items = new Map<Ai, OverlapItem[]>(read.map((ai) => [ai, itemsOf(everywhere, ai, null, policy.global)]))
   for (const p of projects) {
     if (!p.servers && !mayHaveItems(p.path)) continue
-    const ctl = open(p.path)
-    for (const ai of read) items.get(ai)!.push(...itemsOf(ctl, ai, p.path))
+    const ctl = open(p.path, policy.catalog)
+    for (const ai of read) items.get(ai)!.push(...itemsOf(ctl, ai, p.path, policy.of(p.path)))
   }
 
   const usage = read.includes('claude') ? usesByKey(join(home, '.specialist-agent', 'usage.json'), now) : null
   return {
     projects: projects.map((p) => p.path),
     overLimit: all.length - projects.length,
+    invalidPolicies: policy.invalid,
     ais: read.map((ai) => {
       // The same real path (a link, or a project that is the global folder itself) is one item; the global one comes first.
       const seen = new Set<string>()
@@ -254,7 +284,7 @@ export function analyzeOverlap({ home = homedir(), project = null, folder, ais, 
         return !seen.has(key) && !!seen.add(key)
       })
       const uses = ai === 'claude' && usage ? (kind: OverlapKind, name: string) => usageKeys(kind, name).reduce((n, k) => n + (usage.get(k) ?? 0), 0) : null
-      return { ai, name: AI_NAME[ai], groups: findOverlap(mine, uses) }
+      return { ai, name: AI_NAME[ai], groups: findOverlap(mine, uses).map((g) => (policy.invalid.length ? { ...g, store: null } : g)) }
     }),
   }
 }

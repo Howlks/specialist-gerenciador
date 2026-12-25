@@ -25,6 +25,8 @@ export interface OverlapItem {
   files: Readonly<Record<string, string>>
   /** When its newest file changed (ms); null for a connector. */
   mtime: number | null
+  /** The team policy requires it (core/team-policy.md): no suggestion takes it out. */
+  required?: boolean
 }
 
 /**
@@ -35,9 +37,10 @@ export type OverlapType = 'copy' | 'versions' | 'similar'
 
 /**
  * `use-global`: remove the copies in the projects; `move-to-global`: keep one in the global folder; `keep-one`: the copies
- * are all global; `pick-version`; `check-same`: see whether they do the same thing.
+ * are all global; `pick-version`; `check-same`: see whether they do the same thing; `keep-required`: the policy requires
+ * the names in `required`, so only another name may leave.
  */
-export type OverlapSuggestion = 'use-global' | 'move-to-global' | 'keep-one' | 'pick-version' | 'check-same'
+export type OverlapSuggestion = 'use-global' | 'move-to-global' | 'keep-one' | 'pick-version' | 'check-same' | 'keep-required'
 
 export interface OverlapPlace {
   id: string
@@ -71,6 +74,8 @@ export interface OverlapGroup {
   mostUsed: string | null
   /** `keep-one`: the id `library store` takes out, when another global one stays on. */
   store: string | null
+  /** The names of the group the team policy requires. */
+  required: string[]
 }
 
 export const MIN_TERMS = 8
@@ -122,7 +127,9 @@ function group(type: OverlapType, items: OverlapItem[], uses: Uses | null, simil
   let suggestion: OverlapSuggestion = type === 'versions' ? 'pick-version' : 'check-same'
   let store: string | null = null
   let mostUsed: string | null = null
-  if (type === 'copy') {
+  const required = names.filter((n) => items.some((i) => i.required && i.name.toLowerCase() === n.toLowerCase()))
+  if (required.length) suggestion = 'keep-required'
+  else if (type === 'copy') {
     if (!global.length) suggestion = 'move-to-global'
     else if (global.length < items.length) suggestion = 'use-global'
     else {
@@ -148,6 +155,7 @@ function group(type: OverlapType, items: OverlapItem[], uses: Uses | null, simil
     suggestion,
     mostUsed,
     store,
+    required,
   }
 }
 
