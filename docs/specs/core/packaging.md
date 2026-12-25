@@ -29,7 +29,7 @@ R18. The Sigstore library is CommonJS: a banner gives the three files of R4 a `r
 
 ## Files
 
-- `packages/cli/scripts/package.mjs:35` — esbuild build; `:91` — `TERCEIROS.txt`
+- `packages/cli/scripts/package.mjs:35` — esbuild build; `:93` — `TERCEIROS.txt`
 - `packages/cli/scripts/sbom.mjs` — `sbom` (R6), tested in `packages/cli/test/sbom.test.ts`
 - `packages/cli/scripts/licenses.mjs` — `bundledPackages`, `thirdPartyText` and `fontLicenses` (R7, R8)
 - `packages/cli/package.json` — `bin`, `files`, `publishConfig`, `engines`
