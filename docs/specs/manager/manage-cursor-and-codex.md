@@ -39,7 +39,6 @@ R19. With no usage history in these AIs (R10 there still applies: `—`), the "U
 
 **Confirmation and vocabulary**
 R20. Only `install`, `toggle` and `remove` change the computer, and only with the window key (`window-confirmation.md` R1 and R2); without it, 403 `confirm`, nothing in the queue and nothing on disk. A change to an entry of another AI keeps no pending request, since that request could not name the AI. In the terminal, only `install` and `remove` change things, and only after the `[s/N]` or `--yes`.
-R21. A Claude Code skill or connector stashed in the library (by a profile, or by `library store`) also stays in Installed: `enabled` false, `stored` true, the usual key (`skill:<folder>`, `mcp:<name>`), `toggle` true, `remove` and `open` false. Turning it on calls `unstore`, as in R3, and it goes back where it was. A key Claude Code's own read already has wins, so an item counts once. A stashed plugin stays in Claude Code's list, turned off. The switch of an enabled Claude Code item does not change (`install-update-toggle-remove.md`).
 R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`; only `claude`, `cursor` and `codex` are in `AIS` and in the install's `INSTALL_AIS`. That rule owns the vocabulary: the others cite it.
 
 ## Files
@@ -65,7 +64,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 ## Known failures
 
 - `registry.json` does not keep the AI, so only installs in Claude Code and programs go into it; the terminal's `install --ai` and `remove` do not touch that file.
-- A skill installed with `--ai cursor` lands in `~/.agents/skills` (R11): when Codex is on the computer it shows there too, and the library counts it as Codex's. The skills CLI has no global Cursor-only folder: `--copy` writes to the same place. R11 follows its source, not a real run: the tests do not install skills.
+- A skill installed with `--ai cursor` lands in `~/.agents/skills` (R11): when Codex is on the computer it shows there too, and the library counts it as Codex's. The skills CLI has no global Cursor-only folder: `--copy` writes to the same place. No test installs a skill for real.
 - Outside this spec: counting uses in Cursor and Codex. Cursor keeps its history in a database, and the format of a connector call and of a skill read in the Codex sessions is not confirmed. That is why R19 measures weight and not usage.
 - Outside this spec: plugin and `mod` in Cursor and Codex; an item disabled by hand; project scope; restoring the removed connector from the copy in `removed/`; installing through the `specialist-agent://` link and through `open` with another AI; removing, updating and rolling back Claude Code items from the terminal.
 - Outside this spec: `codex` as an `ai` value on the site (`site/install-with-ai.md` R4): its install command needs confirming. And the other AIs (`vscode`, `gemini-cli`, `opencode`, `windsurf`): `more-ais-and-manifest.md`.
