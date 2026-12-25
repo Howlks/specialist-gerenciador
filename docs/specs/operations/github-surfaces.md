@@ -21,9 +21,9 @@ R10. Robot issue bodies and comments are English first: the weekly candidates (t
 
 ## Files
 
-- `scripts/github.mjs:26` — `LABELS`; `:53` — `labelNames`; `:56` — `hasLabel` (R2, R3)
-- `scripts/github.mjs:65` — `BOT_ISSUES`; `:74` — `isBotIssue`; `:82` — `weeklyTitle` (R4)
-- `scripts/github.mjs:168` — `ensureLabel`; `:207` — `postWeeklyList`; `:223` — `standingIssue`; `:239` — `backToReview` (R2 to R4)
+- `scripts/github.mjs:26` — `LABELS`; `:55` — `labelNames`; `:58` — `hasLabel` (R2, R3)
+- `scripts/github.mjs:67` — `BOT_ISSUES`; `:76` — `isBotIssue`; `:84` — `weeklyTitle` (R4)
+- `scripts/github.mjs:170` — `ensureLabel`; `:209` — `postWeeklyList`; `:225` — `standingIssue`; `:241` — `backToReview` (R2 to R4)
 - `scripts/community.mjs` — the showcase query per label name and the approval of either name (R3)
 - `scripts/claims.mjs` — `runPlan`, the approval of either name (R3)
 - `scripts/version.mjs` — the release note headings (R9)

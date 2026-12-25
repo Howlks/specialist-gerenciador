@@ -27,8 +27,8 @@ R9. The screens take a WebP copy, 400, 800 or 1200 pixels wide, by `srcset`: `/c
 - `scripts/validate.mjs:263` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:46` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
 - `scripts/data.mjs:346` — `readInputs`, which reads the folder; `:267` — `generateData` (R2, R3)
-- `apps/web/src/lib/seo.ts:281` — `packCover`; `:288` — `packMetadata` (R3, R4)
-- `apps/web/src/features/packs/PackCard.tsx:82` — `PackCover`, on the card and on the pack page (R3, R5, R7)
+- `apps/web/src/lib/seo.ts:281` — `packCover`; `:297` — `packMetadata` (R3, R4)
+- `apps/web/src/features/packs/PackCard.tsx:84` — `PackCover`, on the card and on the pack page (R3, R5, R7)
 - `apps/web/src/features/packs/Packs.tsx:40` — `List`, which marks the first card of the list (R5)
 - `apps/web/src/features/packs/PackCard.module.css:3` — `.cover`, the 16 by 9 crop (R5)
 

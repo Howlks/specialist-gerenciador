@@ -35,7 +35,7 @@ R14. The account page lists, for the GitHub username the person types, the items
 - `apps/web/src/features/drawer/ItemDrawer.tsx` — `AuthorMark` in `ItemHeader` (R7)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7, R9)
 - `.github/ISSUE_TEMPLATE/claim.yml` — form
-- `apps/web/src/features/community/submit.ts:44` — `claimItemUrl`, the form with its `item` field filled, from the account page (R14)
+- `apps/web/src/features/community/submit.ts:47` — `claimItemUrl`, the form with its `item` field filled, from the account page (R14)
 - `packages/core/src/author-projects.ts:41` — `authorProjects`, the items by claim login and the unclaimed items by owner (R14)
 - `.github/workflows/claims.yml` — Action (R10 to R12)
 - `CONTRIBUTING.md` and `docs/CURATION.md` — how to claim and how to approve (R8)

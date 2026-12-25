@@ -28,7 +28,7 @@ R11. The page ends with a link to the form "Suggest a product · Sugerir um prod
 - `scripts/feed-app.mjs:25` — `buildAppFeed` (R10)
 - `apps/web/src/features/recommended/products.ts:16` — `amazonOn`; `:19` — `inLanguage`; `:29` — `relatedToItem`; `:36` — `relatedToPack` (R6, R7, R9)
 - `apps/web/src/features/recommended/ProductLink.tsx:10` — `AFFILIATE_REL`; `:19` — `ProductLink` (R4)
-- `apps/web/src/features/recommended/Recommended.tsx:34` — `Recommended`, the page (R5, R6)
+- `apps/web/src/features/recommended/Recommended.tsx:37` — `Recommended`, the page (R5, R6)
 - `.github/ISSUE_TEMPLATE/suggest-product.yml` — the form; `apps/web/src/features/community/submit.ts` — `suggestProductUrl` (R11)
 - `apps/web/src/features/recommended/Related.tsx:36` — `RelatedToItem`; `:41` — `RelatedToPack` (R7)
 - `apps/web/src/features/support/Support.tsx:66` — `Affiliates` (R8)

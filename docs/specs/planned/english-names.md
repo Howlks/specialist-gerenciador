@@ -62,7 +62,7 @@ R30. Slice 15, docs and leftovers (done), two pull requests: English is canonica
 - `apps/web/src/features/app/protocol.ts:14` — `oneClickLink` (R8)
 - `packages/core/src/storage-keys.ts:7` — `STORAGE_KEYS` (R12)
 - `packages/core/src/window-parameters.ts:4` — `WINDOW_PARAMETERS`; `:8` — `windowParameter` (R12)
-- `packages/core/src/filters.ts:179` — `FilterableItem` (R16)
+- `packages/core/src/filters.ts:181` — `FilterableItem` (R16)
 - `scripts/validate.mjs:209` — `validateFilters`, and the `powers` check (R16)
 - `scripts/maintenance.mjs:215` — `run` (R17)
 - `scripts/newsletter.mjs:265` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17); `scripts/newsletter.mjs:233` — `sinceEnglishKeys` (R18, R21 to R25a)

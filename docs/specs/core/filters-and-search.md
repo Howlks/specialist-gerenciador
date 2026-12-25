@@ -38,14 +38,14 @@ R25. With `chatgpt` chosen in the `target` group and the `relevance` order, a co
 ## Files
 
 - `packages/core/src/filters.ts:106` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:229` — `itemAttributes`; `:301` — `packAttributes`
-- `packages/core/src/filters.ts:377` — `matchScore` and `createScorer` (`:418`)
-- `packages/core/src/filters.ts:404` — `synonymScore`, a word's synonym value (R21); `:518` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:231` — `itemAttributes`; `:305` — `packAttributes`
+- `packages/core/src/filters.ts:382` — `matchScore` and `createScorer` (`:426`)
+- `packages/core/src/filters.ts:411` — `synonymScore`, a word's synonym value (R21); `:530` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:569` and `:579` — `statusOf` and `failedRules`; `:638` — `filterEntries`
-- `packages/core/src/filters.ts:709` — `toParams`; `:727` — `fromParams`
-- `packages/core/src/filters.ts:685` — `facetValues`
-- `packages/core/src/catalog.ts:575` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filters.ts:581` and `:591` — `statusOf` and `failedRules`; `:652` — `filterEntries`
+- `packages/core/src/filters.ts:723` — `toParams`; `:741` — `fromParams`
+- `packages/core/src/filters.ts:699` — `facetValues`
+- `packages/core/src/catalog.ts:586` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)

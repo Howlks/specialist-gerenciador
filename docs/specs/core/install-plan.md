@@ -44,7 +44,7 @@ R29. A dependency that only skipped items asked for leaves the plan, with its ow
 - `packages/core/src/filters.ts:77` — `isBlockedItem`; `:80` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:65` — `checkClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:279` — `planNotices`; `:301` — `planWarnings`
-- `packages/core/src/plan.ts:421` — `buildPlan`
+- `packages/core/src/plan.ts:436` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
 - `packages/core/src/catalog.ts:550` — `isNew`; `:553` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
