@@ -156,7 +156,7 @@ describe('install and remove (R16 to R19)', () => {
     }
     expect(install()[0]).toMatchObject({ ok: true })
     expect(remove()).toBe('deleteFile')
-    expect(existsSync(file)).toBe(false)
+    expect(() => read(file)).toThrow('ENOENT')
     install()
     writeFileSync(file, `${read(file)}Mine.\n`)
     expect(remove()).toBe('remove')

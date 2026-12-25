@@ -233,7 +233,7 @@ function findBlock(text: string, name: string): Found | 'damaged' | null {
   const starts = text.split(`${START}${name} `).length - 1
   const ends = text.split(`${END}${name} -->`).length - 1
   if (!starts && !ends) return null
-  const id = name.replace(/\./g, '\\.')
+  const id = name.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
   const m = new RegExp(`(?<=^\\ufeff?|\\n)${START}${id} ([0-9a-f]{16}) gap=([0-2])( new)? -->\\r?\\n([\\s\\S]*?)\\r?\\n${END}${id} -->(?=\\r?\\n|$)`).exec(text)
   if (starts !== 1 || ends !== 1 || !m) return 'damaged'
   return { from: m.index, to: m.index + m[0].length, gap: Number(m[2]), made: !!m[3], text: m[4]!, edited: print(m[4]!) !== m[1] }
