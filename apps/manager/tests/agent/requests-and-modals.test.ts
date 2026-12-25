@@ -49,7 +49,7 @@ describe('pending request in the agent', () => {
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
     let pending: PlanRequest | null = null
     const c = {
-      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
+      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } }, installedIndex: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
       catalog: { packs: [] },
       hw: null,
       get pendingRequest() {
@@ -101,7 +101,7 @@ describe('pending request in the agent', () => {
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
     const added: { kind: string; meta?: { source?: string } }[] = []
     const c = {
-      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
+      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } }, installedIndex: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
       catalog: { packs: [] },
       hw: null,
       pendingRequest: null as PlanRequest | null,
@@ -131,7 +131,7 @@ describe('pending request in the agent', () => {
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
     const added: { kind: string; meta?: { source?: string } }[] = []
     const c = {
-      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
+      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } }, installedIndex: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
       catalog: { packs: [] },
       hw: null,
       pendingRequest: null as PlanRequest | null,

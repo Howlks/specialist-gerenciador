@@ -43,7 +43,7 @@ function controller() {
   const pending: unknown[][] = []
   const index = { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', advanced: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } }
   const c = {
-    index,
+    index, installedIndex: index,
     catalog: { packs: [{ id: 'marcado', advanced: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
     web: { exportSkills: () => (effects.push('webExport'), { ok: true, files: [] }), markSent: () => (effects.push('webMarkSent'), []), forget: () => (effects.push('webForget'), []), get: () => null },
     hw: null,

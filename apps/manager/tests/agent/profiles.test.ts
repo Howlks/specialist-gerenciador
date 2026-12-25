@@ -42,7 +42,7 @@ function agent() {
   write(join(home, '.cursor', 'skills', 'csv-data', 'SKILL.md'), skill('csv-data', 'CSV files.'))
   const ctx = createEnv({ home, os: 'linux', env: {} })
   const queue: { kind: string; title: string; targets: string[]; steps: RunStep[] }[] = []
-  const c = { catalog: cat, index: { byId: {} }, hw: null, jobs: { add: (j: (typeof queue)[number]) => (queue.push(j), { id: '1', ...j }) }, entryByKey: () => null, handleRequest: () => true, pendingRequest: null, projectFolders: () => [] }
+  const c = { catalog: cat, index: { byId: {} }, installedIndex: { byId: {} }, hw: null, jobs: { add: (j: (typeof queue)[number]) => (queue.push(j), { id: '1', ...j }) }, entryByKey: () => null, handleRequest: () => true, pendingRequest: null, projectFolders: () => [] }
   const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
   const call = <T,>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
   async function run() {
