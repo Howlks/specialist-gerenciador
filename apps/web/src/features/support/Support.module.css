@@ -9,7 +9,7 @@
 .cardHead h3{font-size:16px;font-family:var(--body)}
 .card>a{align-self:flex-start}
 .soon{font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line2);border-radius:5px;padding:4px 6px;white-space:nowrap}
-.soonNote{font-size:13.5px;color:var(--faint)}
+.soonNote{font-size:13.5px;color:var(--muted)}
 .affiliates{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .affiliates li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .affiliates a{display:inline-flex;align-items:center;gap:5px;color:var(--copper);font-weight:600}
