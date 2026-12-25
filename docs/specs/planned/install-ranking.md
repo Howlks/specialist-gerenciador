@@ -70,7 +70,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 ## Known failures
 
 - The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
-- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agent/rpc.ts:226`
+- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agent/rpc.ts:229`
 - The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:52`
 - Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:13`, `apps/web/src/features/legal/transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:102,128`
 - Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).

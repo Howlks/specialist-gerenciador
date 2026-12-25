@@ -136,7 +136,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const backup = parseBackup(text)
       const policy = d.policy?.() ?? { files: [], sources: [] }
       if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
-      const { stored, refused, risk } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources, configOf: copyConfigs(backup.files) })
+      const { stored, refused, risk: risky } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources, configOf: copyConfigs(backup.files) })
       backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
@@ -145,7 +145,9 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const where = d.tempRoot ? { tempRoot: d.tempRoot } : {}
       let connectors: ReturnType<typeof shownConnector>[] = []
       const plan = inLanguage(lang, () => restoreBackup(controller(), backup, { ...where, simulate: true, check: (_, all) => void (connectors = all.map(shownConnector)) }))
-      const now = createHash('sha256').update(JSON.stringify([text, plan.items.map((i) => [i.id, i.ai, i.status]), plan.profiles, refused.map((x) => [x.id, x.ai]), connectors, risk.map((x) => [x.id, x.ai])])).digest('hex')
+      // What comes in and the security analysis found risk in, as in the plan of a Git pull (R13a).
+      const risk = [...new Set(risky.filter((x) => plan.items.some((i) => i.id === x.id && i.ai === x.ai && i.status === 'imported')).map((x) => x.item.id))]
+      const now = createHash('sha256').update(JSON.stringify([text, plan.items.map((i) => [i.id, i.ai, i.status]), plan.profiles, refused.map((x) => [x.id, x.ai]), risk, connectors])).digest('hex')
       // Another file under the same id, or something that changed here: the person sees the plan of now, and nothing is written.
       const go = mark === now
       const r = go ? inLanguage(lang, () => restoreBackup(controller(), backup, where)) : plan
@@ -163,7 +165,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
           ...r.items.map((i) => ({ id: shown(i.id) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: shown(i.error) } : {}), fields: fieldsOf(i.id, i.ai).map(shown) })),
           ...refused.map((x) => ({ id: shown(x.id) || '?', ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
         ],
-        risk: [...new Set(risk.filter((x) => r.items.some((i) => i.id === x.id && i.ai === x.ai && i.status === 'imported')).map((x) => x.item.id))],
+        risk,
         connectors: connectors.map((c) => ({ ...c, id: shown(c.id) || '?' })),
         profiles: r.profiles,
         router: r.router,

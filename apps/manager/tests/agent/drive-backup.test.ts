@@ -224,6 +224,15 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(warned.ok && [warned.risk, warned.items.find((i) => i.id === 'claude:skill:remotion-video')?.status]).toEqual([['video-skill'], 'imported'])
     const same = await (await agent(google, sourceHome().home, 'Desktop', 'pc-desktop-3', { catalog: risky })).call<RestoreResult>('backupPlan', [id])
     expect(same.ok && same.risk).toEqual([])
+    // The seal changed after the plan was shown: nothing is written, and the plan of now has the warning.
+    let level = 'ok'
+    const later = await agent(google, target.home, 'Desktop', 'pc-desktop-4', { catalog: () => ({ items: [{ ...item, security: { level } }], packs: [] }) as never })
+    const seen = await later.call<RestoreResult>('backupPlan', [id])
+    expect(seen.ok && seen.risk).toEqual([])
+    level = 'risk'
+    const again = await later.call<RestoreResult>('backupRestore', [id, seen.ok && seen.mark])
+    expect(again).toMatchObject({ ok: true, done: false, changed: true, risk: ['video-skill'] })
+    expect(await later.call<RestoreResult>('backupRestore', [id, again.ok && again.mark])).toMatchObject({ ok: true, done: true, risk: ['video-skill'] })
   })
 
   test('a connector in the copy that runs a forbidden item does not come back, whatever its name (core/team-policy.md R21)', async () => {
