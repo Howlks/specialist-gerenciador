@@ -10,7 +10,7 @@ The slices in progress are the open pull requests that are not Dependabot's: [op
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Round 4 of the manager and the team policy: every action judges what it writes (`specs/core/team-policy.md`).
+1. The catalog scan reads what an item installs, and the seals follow it (`specs/operations/scan-links.md`).
 
 ## Parked
 
@@ -26,7 +26,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-25 · Catalog: installs with a fixed version, an older app skips only the types it does not know, and every community submission gets an answer (`specs/core/catalog-format.md`, `specs/operations/github-surfaces.md`) · #416
+- 2026-12-25 · Every action judges what it writes: `remove --undo` for the window and the terminal, updates judged by the version that comes in, two items of one name kept apart, in backups too (`specs/core/team-policy.md`, `specs/core/cli-update-and-list.md`) · #418
+- 2026-12-25 · Catalog: installs with a fixed version, an older app skips only the types it does not know, and every community submission gets an answer (`specs/core/catalog-format.md`, `specs/operations/github-surfaces.md`) · #416 · 3.68.0
 - 2026-12-25 · Data-loss fix: two items with one name stay two when switched off in the window and in a backup, in Drive and in Git (`specs/manager/install-update-toggle-remove.md`, `specs/core/git-backup.md` R27) · #413 · 3.67.1
 - 2026-12-25 · Site for the launch: the first newsletter, pages that open faster under a weight budget, an Install button on each item, and a quarterly report frozen by a robot (`specs/site/site-speed.md`, `specs/site/newsletter.md`) · #412 · 3.67.0
 - 2026-12-25 · Safety of the catalog: the scan reads what a link leads to and never gives a clean seal to an instruction it could not read (`specs/operations/scan-links.md`); programs that update themselves say so before the install (`specs/core/catalog-format.md`) · #411 · 3.66.1
@@ -35,4 +36,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-25 · Security fix: `backup pull` shows everything a connector would run, and nothing in the repository runs on the way in (`specs/core/git-backup.md` R2, R16) · #401 · 3.65.1
 - 2026-12-25 · Control in the window and the terminal: windows for team policy, private catalog, rules, overlap, Git backup and analysis; install your own rule file in each AI (`specs/core/rules-and-instructions.md`); a profile that keeps only some tools of a connector (`specs/core/per-tool-profile.md`); a connector with limits on Linux (`specs/core/sandboxed-connector.md`) · #400 · 3.65.0
 - 2026-12-25 · Site and teams: every page has its `/pt` twin, readable contrast, the marketplace calculator and site starters (`specs/site/routes-and-static-export.md`); private catalog, team policy, rules, overlap and Git backup in the terminal (`specs/core/team-policy.md`, `specs/core/git-backup.md`) · #398 · 3.64.0
-- 2026-12-25 · Security and trust: what was read of each item and what no analysis checks, `analyze` for a folder or repository outside the catalog, and a signed package that the agent checks before it updates (`specs/planned/security-phase-2.md`, `specs/planned/signing-and-sbom.md`) · #397 · 3.63.0
