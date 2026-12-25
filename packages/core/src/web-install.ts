@@ -6,6 +6,7 @@ import { INSTALL_AIS, shortAiName, aiLabel, type InstallAi } from './ais.ts'
 import { HOUSE_PLUGIN, ID_RE, isAdvancedItem, readMcpField } from './catalog.ts'
 import { PRODUCT_REPO } from './github-repo.ts'
 import { COMMIT_RE } from './pinning.ts'
+import { ruleCommand } from './plan.ts'
 import type { McpServerConfig, PluginRef } from './types.ts'
 
 /** The AIs the site asks for, in the order of the list. `claude` is Claude Code, the same id as the controller's. */
@@ -173,6 +174,7 @@ export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): 
     const commands = (item.i.c ?? []).filter((c) => typeof c === 'string' && c.trim() !== '')
     if (commands.length) return { kind: 'commands', commands }
   }
+  if (item.i.t === 'rulefile') return ai === 'claude-web' || ai === 'chatgpt' ? { kind: 'none' } : { kind: 'commands', commands: [ruleCommand(item.id, ai)] }
   if (ai === 'claude-web' && item.chat === 'builtin') return { kind: 'builtin' }
   if ((ai === 'cursor' || ai === 'vscode') && isOfferable(item, ctx.packs ?? [])) {
     const config = readMcpField(item.mcp)

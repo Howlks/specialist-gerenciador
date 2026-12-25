@@ -152,9 +152,11 @@ export const clonesRepo = (i: Pick<InstallSpec, 't'> | null | undefined): boolea
 
 /**
  * The analyzed commit a `repo`, `skilldir` or `agentfile` item installs (`core/install-plan.md` R25): `security.commit` in 40 hex, when the
- * install address is the scanned repository's (`https://github.com/<repo>`, any case, with or without `.git`). Otherwise null.
+ * install address is the scanned repository's (`https://github.com/<repo>`, any case, with or without `.git`). A `rulefile`
+ * carries its own commit. Otherwise null.
  */
 export function pinnedCommit(m: Pick<CatalogItem, 'repo' | 'i'> & { security?: unknown }): string | null {
+  if (m.i?.t === 'rulefile') return typeof m.i.commit === 'string' && COMMIT_RE.test(m.i.commit) ? m.i.commit : null
   if (!clonesRepo(m.i)) return null
   const commit = (m.security as { commit?: unknown } | null | undefined)?.commit
   if (typeof commit !== 'string' || !COMMIT_RE.test(commit)) return null

@@ -1,11 +1,14 @@
 // `rules` in the terminal (docs/specs/core/rules-and-instructions.md): the real program over a fake home folder.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFakeHome, snapshot, write } from './small-home.ts'
-import { unify } from '../src/commands/rules.ts'
+import { rules, unify } from '../src/commands/rules.ts'
+import type { Catalog, CatalogItem } from '@specialist-agent/core/types'
+import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
@@ -147,5 +150,116 @@ describe('rules', { timeout: 120000 }, () => {
     expect(await unify({}, { folder: f.project, home: f.home, confirm: answer(true) })).toBe(0)
     expect(existsSync(join(f.project, 'CLAUDE.md'))).toBe(true)
     expect(asked).toBe(2)
+  })
+})
+
+describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { timeout: 120000 }, () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  const COMMIT = 'a'.repeat(40)
+  const TEXT = '---\napplyTo: "**"\n---\n# Tone\n\nShort answers.\n'
+  const security = { level: 'ok', commit: COMMIT, reading: { coverage: 'full', read: 1 } }
+  const rule = (over: object = {}) =>
+    ({ id: 'rule-tone', name: 'Tone', repo: 'owner/rules', kind: 'rule', env: ['ccpc'], cats: [], deps: [], need: [], req: {}, os: { win: 1, mac: 1, linux: 1 }, gh: { stars: 5, license: 'MIT' }, i: { t: 'rulefile', file: 'rules/tone.md', commit: COMMIT, sha256: createHash('sha256').update(TEXT).digest('hex') }, security, ...over }) as unknown as CatalogItem
+  const app = { ...rule(), id: 'some-app', name: 'Some app', kind: 'app', i: { t: 'info', msg: 'x' } } as unknown as CatalogItem
+
+  /** One run over a fake home, with a fake catalog and a fake download; what it printed and how many downloads it made. */
+  function setup(item = rule(), body = TEXT) {
+    vi.stubEnv('SA_LANG', 'en')
+    useManagerLanguage(process.env, 'en')
+    const f = createFakeHome()
+    const catalog = { version: 1, updatedAt: '2026-12-25', kinds: { rule: 'Rule', app: 'Program' }, categories: {}, environments: {}, prerequisites: {}, items: [item, app], packs: [] } as unknown as Catalog
+    const lines: string[] = []
+    for (const k of ['log', 'error'] as const) vi.spyOn(console, k).mockImplementation((s = '') => void lines.push(String(s)))
+    let downloads = 0
+    const go = (word: string, flags: Record<string, string | true> = {}, yes: boolean | null = true) => {
+      lines.length = 0
+      const ctl = createContextController({ home: f.home, project: f.project, catalog, env: {} })
+      return rules(() => ctl, ['install', word], flags, {
+        folder: f.project,
+        home: f.home,
+        confirm: yes === null ? null : async () => yes,
+        catalog: async () => ({ catalog }),
+        fetch: (async () => (downloads++, new Response(body))) as unknown as typeof fetch,
+      })
+    }
+    return { f, go, out: () => lines.join('\n').replace(/\s+/g, ' '), downloads: () => downloads, items: () => createContextController({ home: f.home, project: f.project, catalog, env: {} }).items('claude') }
+  }
+
+  it('shows the source and the whole text, and installs the same file a local one gives', async () => {
+    const t = setup()
+    const before = snapshot(t.f.root)
+    expect(await t.go('rule-tone', { dryRun: true })).toBe(0)
+    for (const x of ['Tone rule-tone', `github.com/owner/rules/blob/${COMMIT}/rules/tone.md`, 'License: MIT', 'analyzed, no warnings', '| Short answers.', 'Dry run.']) expect(t.out()).toContain(x)
+    expect(await t.go('rule-tone', {}, false)).toBe(0)
+    expect(await t.go('rule-tone', {}, null)).toBe(1)
+    expect(snapshot(t.f.root)).toEqual(before)
+    expect(await t.go('rule-tone', { yes: true })).toBe(0)
+    expect(t.out()).toContain('library store rule-tone')
+    const file = join(t.f.home, '.claude', 'rules', 'rule-tone.md')
+    const fromCatalog = readFileSync(file, 'utf8')
+    expect(t.items().find((i) => i.kind === 'rule' && i.name === 'rule-tone')).toMatchObject({ catalogId: 'rule-tone' })
+    const own = setup()
+    write(join(own.f.project, 'rule-tone.md'), TEXT)
+    expect(await own.go(join(own.f.project, 'rule-tone.md'), { yes: true })).toBe(0)
+    expect(own.downloads()).toBe(0)
+    expect(readFileSync(join(own.f.home, '.claude', 'rules', 'rule-tone.md'), 'utf8')).toBe(fromCatalog)
+  })
+
+  it('each refusal exits with 1, says why and leaves the home as it was', async () => {
+    const cases: [CatalogItem, string, string, RegExp, number][] = [
+      [rule(), TEXT, 'rule-tonn', /Could not find.*Did you mean: rule-tone\?.*--update/, 0],
+      [rule(), TEXT, 'constructor', /Could not find/, 0],
+      [rule(), TEXT, 'some-app', /type Program, not a rule.*install some-app/, 0],
+      [rule({ security: undefined }), TEXT, 'rule-tone', /has not read/, 0],
+      [rule({ security: { ...security, reviewed: { level: 'risk', blocked: true, note: 'Ruim.', noteEn: 'Sends data.' } } }), TEXT, 'rule-tone', /blocked.*Sends data\./, 0],
+      [rule(), `${TEXT}more`, 'rule-tone', /not the text curation read/, 1],
+    ]
+    for (const [item, body, word, why, downloads] of cases) {
+      const t = setup(item, body)
+      const before = snapshot(t.f.root)
+      expect(await t.go(word, { yes: true }), word).toBe(1)
+      expect(t.out()).toMatch(why)
+      expect(t.out()).toContain('Nothing changed.')
+      expect(t.downloads()).toBe(downloads)
+      expect(snapshot(t.f.root)).toEqual(before)
+    }
+  })
+
+  it('advanced use and the risk seal need --advanced next to --yes, after the warning', async () => {
+    for (const item of [rule({ advanced: 1, risk: 'Changes everything.' }), rule({ security: { ...security, level: 'risk' } })]) {
+      const t = setup(item)
+      const before = snapshot(t.f.root)
+      expect(await t.go('rule-tone', { yes: true })).toBe(1)
+      expect(t.out()).toMatch(/Changes everything\.|with risk/)
+      expect(snapshot(t.f.root)).toEqual(before)
+      expect(await t.go('rule-tone', { yes: true, advanced: true })).toBe(0)
+    }
+  })
+
+  it('the policy judges the item, with its owner, before the download', async () => {
+    const t = setup()
+    const policy = (p: object) => write(join(t.f.project, 'specialist-policy.json'), JSON.stringify({ version: 1, ...p }))
+    policy({ allowed: { owners: ['someone'] } })
+    expect(await t.go('rule-tone', { yes: true })).toBe(1)
+    expect(t.downloads()).toBe(0)
+    policy({ allowed: { owners: ['owner'] } })
+    expect(await t.go('rule-tone', { yes: true })).toBe(0)
+  })
+
+  it('--update and --advanced are only for a rule of the catalog', async () => {
+    const t = setup()
+    write(join(t.f.project, 'style.md'), 'Short.\n')
+    for (const flag of ['update', 'advanced']) await expect(t.go(join(t.f.project, 'style.md'), { [flag]: true })).rejects.toThrow(`--${flag}`)
+  })
+
+  it('shows a character that would hide text as its code', async () => {
+    const body = `Good.${String.fromCharCode(27)}[2K${String.fromCodePoint(0x202e)}bad\n`
+    const t = setup(rule({ i: { ...rule().i, sha256: createHash('sha256').update(body).digest('hex') } }), body)
+    expect(await t.go('rule-tone', { dryRun: true })).toBe(0)
+    expect(t.out()).toContain('| Good.<U+001B>[2K<U+202E>bad')
   })
 })

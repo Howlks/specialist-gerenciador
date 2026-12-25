@@ -39,7 +39,7 @@ R17. `activate_profile` also returns `filtradas` (`conector`, `ligadas`, `total`
 - [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — new `filterEntries` and `desfiltrar`, next to `setProfile` (R5, R6, R9)
 - [specialist-context adapter.ts:221](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L221) — `mcpItem` adds up only the enabled ones (R13, R14); [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) and [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) — reads `permissions.deny`; [specialist-context codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts) — reads `enabled_tools` and `disabled_tools`
 - [specialist-context toml.ts:161](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/toml.ts#L161) — `setKey` with a list (R6); [specialist-context tokens.ts:28](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/tokens.ts#L28) — `toolCost`, which the per-tool count reuses (R13)
-- `packages/cli/src/commands/context.ts:55` and `packages/cli/src/args.ts:76` — `--tools` (R15); `packages/cli/src/commands/library.ts:17` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:64` — `activate_profile` (R17)
+- `packages/cli/src/commands/context.ts:55` and `packages/cli/src/args.ts:76` — `--tools` (R15); `packages/cli/src/commands/library.ts:17` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:95` — `activate_profile` (R17)
 
 ## Tests
 

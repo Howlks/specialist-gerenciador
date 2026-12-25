@@ -5186,6 +5186,52 @@
     }
    }
   },
+  "PatrickJS/awesome-cursorrules": {
+   "checkedAt": "2026-12-25",
+   "commit": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+   "regras": 5,
+   "files": 11,
+   "filesSha256": "a718c62dc5e8334972a0c6e5d0b7a8ad9e17afacdfd1722384b16d68d150061d",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {},
+    "rules": {
+     "rules/security-devsecops-ssdls-appsec.mdc": 580
+    }
+   },
+   "history": [
+    {
+     "commit": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 5,
+     "files": 11,
+     "filesSha256": "a718c62dc5e8334972a0c6e5d0b7a8ad9e17afacdfd1722384b16d68d150061d",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "rules": {
+    "rules/security-devsecops-ssdls-appsec.mdc": {
+     "commit": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+     "sha256": "c28c33af62250e7aaac314920bd174693266d9c92ebebcdd2e285ba540c48d1c",
+     "findings": []
+    }
+   }
+  },
   "PortSwigger/mcp-server": {
    "checkedAt": "2026-12-17",
    "commit": "9ad4384b74cc61e48e8af925bdbfaae4b61f0751",
@@ -17998,9 +18044,9 @@
    }
   },
   "github/awesome-copilot": {
-   "checkedAt": "2026-12-24",
+   "checkedAt": "2026-12-25",
    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
-   "regras": 4,
+   "regras": 5,
    "files": 1500,
    "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
    "reading": {
@@ -18514,14 +18560,20 @@
     },
     "plugins": {
      "awesome-copilot": 52629
+    },
+    "rules": {
+     "instructions/exclude-prompt-data.instructions.md": 1583,
+     "instructions/qa-engineering-best-practices.instructions.md": 1858,
+     "instructions/self-explanatory-code-commenting.instructions.md": 1171,
+     "instructions/taming-copilot.instructions.md": 1202
     }
    },
    "history": [
     {
      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
      "firstRead": "2026-12-24",
-     "checkedAt": "2026-12-24",
-     "regras": 4,
+     "checkedAt": "2026-12-25",
+     "regras": 5,
      "files": 1500,
      "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
      "reading": {
@@ -18593,8 +18645,8 @@
    "released": {
     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
     "firstRead": "2026-12-24",
-    "checkedAt": "2026-12-24",
-    "regras": 4,
+    "checkedAt": "2026-12-25",
+    "regras": 5,
     "files": 1500,
     "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
     "reading": {
@@ -18661,6 +18713,28 @@
       "trecho": "- **Extended FOR Variables** — Punctuation characters can serve as FOR variable names: `%%~f#`, `%%~dp$PATH:!`, etc. This allows nested FOR loops without runnin"
      }
     ]
+   },
+   "rules": {
+    "instructions/exclude-prompt-data.instructions.md": {
+     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+     "sha256": "b198ca943be53e392c200bebbd63f58cfe2923cbb780443d03138799d5fa190a",
+     "findings": []
+    },
+    "instructions/qa-engineering-best-practices.instructions.md": {
+     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+     "sha256": "12911c88614ad0af31300553585ee3f9662e85f087d4e5872a8fdd5681685ada",
+     "findings": []
+    },
+    "instructions/self-explanatory-code-commenting.instructions.md": {
+     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+     "sha256": "cd84e46b48139aa4346c6de2bb73d587722a7e9a77e04642681fc504e789ef3e",
+     "findings": []
+    },
+    "instructions/taming-copilot.instructions.md": {
+     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+     "sha256": "a4969f90b68f4a4cda086a5586b8ac1e6e4f6380cf30ebdc852d34217447a45a",
+     "findings": []
+    }
    }
   },
   "github/copilot-cli": {

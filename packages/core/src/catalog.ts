@@ -7,7 +7,7 @@ import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, McpServerConfig, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
-export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir', 'agentfile']
+export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir', 'agentfile', 'rulefile']
 export const ENV_ORDER = ['chat', 'ccweb', 'ccpc', 'app'] as const
 const CLAUDE_ENVS = ['chat', 'ccweb', 'ccpc']
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -63,6 +63,22 @@ export function agentFilesProblem(list: unknown, lang: CoreLang = 'pt'): string 
   return ''
 }
 
+const RULE_PATH_RE = /^[A-Za-z0-9._/-]{1,200}\.(?:md|mdc)$/
+
+/** The `rulefile` install (core/rules-in-catalog.md R1): the file, its commit and its hash, and nothing else. '' when it is fine. */
+export function ruleFileProblem(i: Obj, lang: CoreLang = 'pt'): string {
+  const T = textsIn(lang)
+  if (Object.keys(i).some((k) => !['t', 'file', 'commit', 'sha256'].includes(k))) return T('uma regra é { t, file, commit, sha256 }', 'a rule is { t, file, commit, sha256 }')
+  if (typeof i.file !== 'string' || !RULE_PATH_RE.test(i.file) || i.file.split('/').some((s) => s === '' || s === '.' || s === '..')) return T(`caminho de regra inválido ("${String(i.file)}")`, `invalid rule path ("${String(i.file)}")`)
+  if (typeof i.commit !== 'string' || !COMMIT_RE.test(i.commit)) return T('"i.commit" precisa ser um commit de 40 letras hexadecimais minúsculas', '"i.commit" must be a 40 lowercase hex commit')
+  if (typeof i.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(i.sha256)) return T('"i.sha256" precisa ter 64 letras hexadecimais minúsculas', '"i.sha256" must be 64 lowercase hex')
+  return ''
+}
+
+/** The kind `rule` installs only as a `rulefile`, and a `rulefile` is always a `rule`. '' when it is fine. */
+export const ruleKindProblem = (m: Obj, lang: CoreLang = 'pt'): string =>
+  (m.kind === 'rule') === (isObj(m.i) && m.i.t === 'rulefile') ? '' : textsIn(lang)('o tipo "rule" e a instalação "rulefile" andam juntos', 'the kind "rule" and the install "rulefile" go together')
+
 function checkInstall(i: unknown, lang: CoreLang): string {
   const T = textsIn(lang)
   if (!isObj(i)) return T('falta o jeito de instalar ("i")', 'the way to install ("i") is missing')
@@ -84,6 +100,8 @@ function checkInstall(i: unknown, lang: CoreLang): string {
       return isUrl(i.url, ['https:']) && safeDir(i.dir) ? '' : T('repositório ou pasta inválidos', 'invalid repository or folder')
     case 'agentfile':
       return isUrl(i.url, ['https:']) && safeDir(i.dir) ? agentFilesProblem(i.agents, lang) : T('repositório ou pasta inválidos', 'invalid repository or folder')
+    case 'rulefile':
+      return ruleFileProblem(i, lang)
     default:
       return ''
   }
@@ -256,7 +274,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt'
     if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(T(`${where}: "env" inválido`, `${where}: invalid "env"`))
     for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(T(`${where}: "${k}" precisa ser uma lista`, `${where}: "${k}" must be a list`))
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(T(`${where}: "${k}" inválido`, `${where}: invalid "${k}"`))
-    const err = checkInstall(m.i, lang)
+    const err = checkInstall(m.i, lang) || ruleKindProblem(m, lang)
     if (err) e.push(`${where}: ${err}`)
     // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
     if (isObj(m.security) && m.security.commit !== undefined && !(typeof m.security.commit === 'string' && COMMIT_RE.test(m.security.commit))) e.push(T(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`, `${where}: "security.commit" must be a 40 lowercase hex commit`))

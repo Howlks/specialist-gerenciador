@@ -1,5 +1,6 @@
 // The terminal in English: the help of every command, the main errors and the plans, with SA_LANG=en. A Portuguese text
 // that reaches the screen fails here, and so does a new accented text in src/ without its English pair.
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -278,6 +279,31 @@ describe('the terminal in English', () => {
     inEnglish('rules remove')
     await rules(() => ctl, ['remove', 'tone'], {}, answer(true))
     inEnglish('rules remove, absent')
+
+    const body = 'Be brief.\n'
+    const commit = 'a'.repeat(40)
+    const rule = { ...catalog.items[0]!, id: 'rule-brief', name: 'Brief', kind: 'rule', gh: { stars: 1, license: 'MIT' }, i: { t: 'rulefile', file: 'brief.md', commit, sha256: createHash('sha256').update(body).digest('hex') }, security: { level: 'warning', commit, reading: { coverage: 'full', read: 1 } } }
+    const fromCatalog = (item: object, response: Response | Error = new Response(body), flags = {}) =>
+      rules(() => ctl, ['install', 'rule-brief'], flags, {
+        ...answer(true),
+        catalog: async () => ({ catalog: { ...catalog, items: [item as typeof rule & (typeof catalog.items)[number]] } }),
+        fetch: (async () => {
+          if (response instanceof Error) throw response
+          return response
+        }) as unknown as typeof fetch,
+      })
+    const refused: [object, (Response | Error)?][] = [
+      [{ ...rule, id: 'rule-brie' }], [{ ...rule, kind: 'mcp', i: { t: 'info' } }], [{ ...rule, security: undefined }], [{ ...rule, security: { ...rule.security, reviewed: { blocked: true } } }],
+      [rule, new Response('', { status: 404 })], [rule, new Response('other')], [rule, new Response('x'.repeat(70_000))], [rule, new Error('offline')],
+    ]
+    for (const [item, response] of refused) {
+      expect(await fromCatalog(item, response)).toBe(1)
+      inEnglish('rules install, a catalog rule that does not work')
+    }
+    expect(await fromCatalog({ ...rule, security: { ...rule.security, level: 'risk' } }, undefined, { yes: true })).toBe(1)
+    inEnglish('rules install, a catalog rule at risk')
+    expect(await fromCatalog(rule)).toBe(0)
+    inEnglish('rules install, a catalog rule')
 
     const nine = 'Writes long meeting notes about sales, support, hiring and money'
     put(join(h, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', nine))

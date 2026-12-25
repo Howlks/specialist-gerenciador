@@ -59,6 +59,16 @@ describe('installer scripts', () => {
     expect(mkt.length).toBe(new Set(mkt).size)
     expect(mkt.some((l) => l.includes('LASTEXITCODE'))).toBe(false)
   })
+  it('a rule prints the terminal command and downloads nothing by itself (core/rules-in-catalog)', () => {
+    const m = ITEMS.find((x) => x.i.t === 'rulefile')!
+    for (const [ctx, words] of [[ctxPT, 'terminal'], [ctxEN, 'terminal']] as const)
+      for (const lines of [winLines(m, ctx), macLines(m, ctx)]) {
+        const text = lines.join('\n')
+        expect(text).toContain(`rules install ${m.id}`)
+        expect(text).toContain(words)
+        expect(text).not.toMatch(/curl|Invoke-WebRequest|git clone/)
+      }
+  })
   it('an agent item copies each agent and never writes over another one (core/agents-in-catalog R2)', () => {
     const m = ITEMS.find((x) => x.i.t === 'agentfile')!
     const file = m.i.agents![0]!.file

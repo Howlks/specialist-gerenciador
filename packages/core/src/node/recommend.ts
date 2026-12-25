@@ -114,6 +114,8 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     if (advice.length === MAX_INSTALL) break
     if (installed.has(m.id.toLowerCase()) || isBlockedItem(m) || securityLevel(m) === 'risk' || isAdvancedItem(m, cat.packs)) continue
     // A plugin, a skill, a connector or an agent must work in this AI; a program runs next to any of them.
+    // A rule installs with a command of its own, after the person reads the whole text (core/rules-in-catalog.md R2).
+    if (m.kind === 'rule') continue
     const insideAi = AI_KINDS.includes(m.kind) || m.kind === 'agent'
     if (insideAi && !itemAttributes(m, cat).target.includes(targetOf(ai))) continue
     // Only what has an install for this system and this AI.

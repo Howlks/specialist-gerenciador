@@ -50,7 +50,7 @@ R22. `search_catalog` takes a whole request ("I want to make videos with AI"), n
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
 - `packages/cli/src/mcp/tools.ts:39` — `TOOLS`, list of tools; `:75` — `toolList`; `:127` — `askManager`, the `reason` of `open_in_app` (R8); `:177` — `createTools`
 - `packages/core/src/mcp-catalog.ts:21` — `SECURITY_LABEL_NOTES` and `:29` — `itemCard`, the label (R20); `:117` — `catalogTools`, the three tools the hosted connector shares
-- `packages/cli/src/mcp/context-tools.ts:12` — `CONTEXT_TOOLS`, list of the controller tools; `:43` — `contextTools`; `:64` — `activate_profile` (R9, R11, R18)
+- `packages/cli/src/mcp/context-tools.ts:13` — `CONTEXT_TOOLS`, list of the controller tools; `:51` — `contextTools`; `:95` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 - `packages/core/src/request-search.ts` — `searchRequest` (R22)

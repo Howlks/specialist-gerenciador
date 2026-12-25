@@ -131,6 +131,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clones the repository and runs the steps |
 | `skilldir` | `url`, `dir` | Clones a skill into `~/.claude/skills` |
 | `agentfile` | `url`, `dir`, `agents` (`file`, `name`, `tools`, `model`) | Clones the repository and copies its agent files to `~/.claude/agents`; `tools` and `model` must repeat the file's header |
+| `rulefile` | `file`, `commit`, `sha256` (only for the kind `rule`) | Nothing by itself: gives the `rules install <id>` command, which downloads the file at that commit and checks its bytes. Read the whole text at the commit before writing the three fields |
 | `open` | `win`, `mac`, `msg` | Opens the download page (manual step) |
 | `info` | `msg` | Only shows an instruction (manual step) |
 

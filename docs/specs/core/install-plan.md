@@ -11,7 +11,7 @@ Builds the list of steps of each item, the prerequisites and the warnings, for o
 R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude` and `refused`, what the `policy` option refuses: with any, `items` is empty (`team-policy.md` R8). It takes `ai` (`claude`, `cursor` or `codex`; default `claude`, which gives the Claude Code plan of R3 to R13). With `cursor` or `codex`, the `skill`, `mcp`, `plugin` and `mod` items follow the recipe of `manager/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
 R2. Each item comes out with a `status` (`install`, `manual` or `skip`) and an `ai`: the destination AI for `skill`, `mcp`, `plugin` and `mod`, `null` for the rest.
 R3. `skip`: curation blocked the item (R27), the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
-R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.
+R4. `manual`: `open`, `info`, `rulefile` (`rules-in-catalog.md` R2), or `repo` without `all`, without `pipLocal` and with a message.
 R5. `cmd`: one `shell` step per command, in the base folder.
 R6. `one`: PowerShell with `-ExecutionPolicy Bypass` on Windows; `bash -c` on Mac and Linux. On Windows the line uses `win`; on Mac and Linux, `mac`.
 R7. `one` with `brew` on Linux without Homebrew becomes a manual step with the instruction.
@@ -39,16 +39,16 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 
 ## Files
 
-- `packages/core/src/plan.ts:106` — `itemSteps`
+- `packages/core/src/plan.ts:111` — `itemSteps`
 - `packages/core/src/filters.ts:76` — `isBlockedItem`; `:79` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:224` — `planNotices`; `:246` — `planWarnings`
-- `packages/core/src/plan.ts:364` — `buildPlan`
+- `packages/core/src/plan.ts:232` — `planNotices`; `:254` — `planWarnings`
+- `packages/core/src/plan.ts:372` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
-- `packages/core/src/catalog.ts:532` — `isNew`; `:535` — `securityLevel`
+- `packages/core/src/catalog.ts:550` — `isNew`; `:553` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:116` — `aiRecipe`, the Cursor and Codex recipe (R1)
-- `packages/core/src/pinning.ts:157` — `pinnedCommit`; `:170` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
+- `packages/core/src/pinning.ts:158` — `pinnedCommit`; `:172` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
