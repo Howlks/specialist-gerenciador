@@ -4,7 +4,7 @@
   "ace-step": {
    "name": "ACE-Step 1.5",
    "seal": "ok",
-   "version": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -12,6 +12,34 @@
    "name": "Agent Skills do Addy Osmani",
    "seal": "ok",
    "version": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+   "archived": false,
+   "stale": false
+  },
+  "agency-code-agents": {
+   "name": "Agentes de código da Agency",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "agency-design-agents": {
+   "name": "Agentes de design da Agency",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "agency-product-agents": {
+   "name": "Agentes de produto da Agency",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "agent-browser": {
+   "name": "agent-browser",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -43,10 +71,24 @@
    "archived": false,
    "stale": false
   },
+  "android-skills": {
+   "name": "Skills do Android",
+   "seal": "warning",
+   "version": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+   "archived": false,
+   "stale": false
+  },
   "anthropic-skills": {
    "name": "Skills oficiais da Anthropic",
    "seal": "warning",
    "version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "archived": false,
+   "stale": false
+  },
+  "antigravity-cli": {
+   "name": "Antigravity CLI",
+   "seal": "ok",
+   "version": "d7c413c43d8e5c2f995c7e4181aa473fb46fc652",
    "archived": false,
    "stale": false
   },
@@ -60,14 +102,14 @@
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": "fe7f7d8f3aecc3ed2313a1a4f04ba2cd8d58da54",
+   "version": "f4634c2aa8dd71d0c7387972b73fdb24f6df8d78",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "94c534111fe91ccfcaddf22490f7639e261af175",
+   "version": "a289a90a7e74ebd3b2d01b01fa87c6df5f5c63c9",
    "archived": false,
    "stale": false
   },
@@ -92,6 +134,20 @@
    "archived": false,
    "stale": false
   },
+  "astro-paper": {
+   "name": "AstroPaper",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "astrowind": {
+   "name": "AstroWind",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
   "audio-studio": {
    "name": "Audio Studio MCP",
    "seal": "ok",
@@ -102,7 +158,14 @@
   "auto-editor": {
    "name": "Auto-Editor",
    "seal": "ok",
-   "version": "988078a1d0f1cb37eac89f05feb22c43755c1a68",
+   "version": "e73eda6614e1e3883a197fd5d8bdc131f439f5f7",
+   "archived": false,
+   "stale": false
+  },
+  "awesome-copilot": {
+   "name": "Awesome Copilot",
+   "seal": "warning",
+   "version": "72b50b3a8e3730d0d4f715cb8202740894414f74",
    "archived": false,
    "stale": false
   },
@@ -123,7 +186,7 @@
   "blender": {
    "name": "Blender",
    "seal": "ok",
-   "version": null,
+   "version": "5087d6fa7c838975ab2b2cad161d607fe94ca187",
    "archived": false,
    "stale": false
   },
@@ -144,7 +207,7 @@
   "brand-in-ai-answers": {
    "name": "Marca nas respostas das IAs",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
    "archived": false,
    "stale": false
   },
@@ -165,7 +228,7 @@
   "buzz": {
    "name": "Buzz",
    "seal": "ok",
-   "version": "4706c101f0a66616f32fee434eda088af5b5098b",
+   "version": "c4d3277bd98e5a9959090b849d32227483de878f",
    "archived": false,
    "stale": false
   },
@@ -179,7 +242,14 @@
   "capa": {
    "name": "capa",
    "seal": "ok",
-   "version": "a7fe30eb2838053978e21f429871d3b0f8428b6f",
+   "version": "0bbdb9010cc60d8d797cfaef4b997660a69f6a91",
+   "archived": false,
+   "stale": false
+  },
+  "career-ops": {
+   "name": "career-ops",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -193,14 +263,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "3580f33c0860df60035ef643aeb44f96ca0c805b",
+   "version": "e2bb4567a5e14e0834b04baeee7ed02727cd7069",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "f03154597224a79e3f1cc19b83858800702f60d2",
+   "version": "aa4f43b2fb211ada74327b1e205e56deb3d52c37",
    "archived": false,
    "stale": false
   },
@@ -221,7 +291,7 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "6afb42d66e4663e9cbf9ce98347670fb59e7c944",
+   "version": "685468ded22bd53da38513919be1cadc31dd676f",
    "archived": false,
    "stale": false
   },
@@ -232,17 +302,24 @@
    "archived": false,
    "stale": false
   },
+  "cherry-studio": {
+   "name": "Cherry Studio",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "264c4c889c22aea63ea6f0b068f6f547ca756e43",
+   "version": "2b6ac5072dec6da8b4812b135739c0e103f09f6f",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "ff48a07d3757af172f872b73df0d97143f0330d9",
+   "version": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
    "archived": false,
    "stale": false
   },
@@ -291,7 +368,14 @@
   "clawd-on-desk": {
    "name": "Clawd on Desk",
    "seal": "warning",
-   "version": "f9b6382c3004dd35e64af54b17125750237caca0",
+   "version": "e911c8b0c147fa92ca093ed2f65662915cd2d77a",
+   "archived": false,
+   "stale": false
+  },
+  "cline": {
+   "name": "Cline",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -302,10 +386,24 @@
    "archived": false,
    "stale": false
   },
+  "codex-cli": {
+   "name": "Codex",
+   "seal": "warning",
+   "version": "f8cc658d4616a071489aa0d2d67a04b57cb20412",
+   "archived": false,
+   "stale": false
+  },
+  "codex-in-claude": {
+   "name": "Codex no Claude Code",
+   "seal": "ok",
+   "version": "db52e28f4d9ded852ab3942cea316258ae4ef346",
+   "archived": false,
+   "stale": false
+  },
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "d54bc8caa78b93b53f1c04a6e807331fa6d2922d",
+   "version": "c4af008f71b4fc03ee2c9c168895dc0816355c55",
    "archived": false,
    "stale": false
   },
@@ -319,7 +417,14 @@
   "context7": {
    "name": "Context7",
    "seal": "ok",
-   "version": "eeccf1bb2e0707ab9bc101eee1c69b6fb85cd30e",
+   "version": "c06841ef69327d3007203e249266ce7597d96f79",
+   "archived": false,
+   "stale": false
+  },
+  "copilot-cli": {
+   "name": "GitHub Copilot CLI",
+   "seal": "warning",
+   "version": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3",
    "archived": false,
    "stale": false
   },
@@ -333,21 +438,28 @@
   "customer-replies": {
    "name": "Respostas para clientes",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
    "archived": false,
    "stale": false
   },
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "bea76f07be3e091214b79a699985ef8132e40cdb",
+   "version": "8f4094d9e924808c0043aa42e15d0de588fdb86b",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "6e1b551ab042b2a31c01ca64b8cf6dcb29084278",
+   "version": "0bb9f3ebdc199305d47dd3cc42088e3434479d58",
+   "archived": false,
+   "stale": false
+  },
+  "drawio-mcp": {
+   "name": "Next AI Draw.io",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -367,15 +479,22 @@
   },
   "ecc": {
    "name": "ECC",
-   "seal": "ok",
-   "version": "212717e508c9a0f30032cda16d192cc5c3fa976b",
+   "seal": "warning",
+   "version": "a106b7c15da53d9801be31f8c9a604d20b80e024",
    "archived": false,
    "stale": false
   },
   "emil": {
    "name": "Skills do Emil Kowalski",
    "seal": "ok",
-   "version": "ea0f5d899893ac08b4ca2e6d7742366844f86882",
+   "version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+   "archived": false,
+   "stale": false
+  },
+  "excel-mcp": {
+   "name": "Excel MCP",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -389,7 +508,14 @@
   "f5-tts": {
    "name": "F5-TTS",
    "seal": "ok",
-   "version": "aed054c8d7f5f2ad1d9e87901b45bb8b1edbe3ba",
+   "version": "51d0a029e9d36bdc5a06433a5a0f9cf64e734870",
+   "archived": false,
+   "stale": false
+  },
+  "figma-mcp": {
+   "name": "Figma MCP",
+   "seal": "ok",
+   "version": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
    "archived": false,
    "stale": false
   },
@@ -411,6 +537,13 @@
    "name": "Floorplan",
    "seal": "ok",
    "version": "94f81b463b7617e06d873ac71323ce71644c8399",
+   "archived": false,
+   "stale": false
+  },
+  "flutter-skills": {
+   "name": "Skills do Flutter",
+   "seal": "ok",
+   "version": "4525385100af3536abbe04230bcf2fea265ae56d",
    "archived": false,
    "stale": false
   },
@@ -452,7 +585,14 @@
   "gamedev-skills": {
    "name": "Gamedev Agent Skills",
    "seal": "ok",
-   "version": "70affc740b0922045f13f673e582c9605b3e7069",
+   "version": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+   "archived": false,
+   "stale": false
+  },
+  "gemini-skills": {
+   "name": "Skills da API do Gemini",
+   "seal": "ok",
+   "version": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
    "archived": false,
    "stale": false
   },
@@ -477,10 +617,17 @@
    "archived": false,
    "stale": false
   },
+  "github-mcp": {
+   "name": "GitHub MCP",
+   "seal": "ok",
+   "version": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
+   "archived": false,
+   "stale": false
+  },
   "godot": {
    "name": "Godot Engine",
    "seal": "ok",
-   "version": null,
+   "version": "1d0a6fe97e8e19781f4915dafa6f745f795ce73e",
    "archived": false,
    "stale": false
   },
@@ -498,17 +645,45 @@
    "archived": false,
    "stale": false
   },
+  "goose": {
+   "name": "goose",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
   "gpt-sovits": {
    "name": "GPT-SoVITS",
-   "seal": "warning",
-   "version": "6d51ffceafbf240145619af4c92408a6e54b7924",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
   "graphify": {
    "name": "Graphify",
    "seal": "ok",
-   "version": "08d047a1e1e3f6fb7369e866bc8e335aeb48feb3",
+   "version": "05849b4d4fca94a4cba8b70501346720246106ed",
+   "archived": false,
+   "stale": false
+  },
+  "gsap-skills": {
+   "name": "Skills do GSAP",
+   "seal": "ok",
+   "version": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+   "archived": false,
+   "stale": false
+  },
+  "humanizer": {
+   "name": "Humanizer",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "hyperframes": {
+   "name": "HyperFrames",
+   "seal": "warning",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -536,14 +711,14 @@
   "impeccable": {
    "name": "Impeccable",
    "seal": "ok",
-   "version": "476a2f7f355f3787f9239d553344305d546c070d",
+   "version": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "8ce37014d0feecfc4f4b51feee30eb0717084254",
+   "version": "a7033ed5733cecfeecab18860c2e768980059cc6",
    "archived": false,
    "stale": false
   },
@@ -578,7 +753,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+   "version": "630552ef9d2c990b88a8fd75d34595082f6970ea",
    "archived": false,
    "stale": false
   },
@@ -597,16 +772,44 @@
    "stale": false
   },
   "magic-21st": {
-   "name": "21st Magic",
+   "name": "21st MCP",
    "seal": "ok",
    "version": "4c9de1cef4d47d37a5a5a02880c93e4a8c3b0847",
+   "archived": false,
+   "stale": false
+  },
+  "marketing-skills": {
+   "name": "Marketing Skills",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
   "marketplace-listing": {
    "name": "Anúncio para Shopee e Mercado Livre",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "archived": false,
+   "stale": false
+  },
+  "markitdown": {
+   "name": "MarkItDown",
+   "seal": "ok",
+   "version": "3ad018d01cdd2227f8e0942c18b199df547503b5",
+   "archived": false,
+   "stale": false
+  },
+  "matt-pocock-skills": {
+   "name": "Skills do Matt Pocock",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "microsoft-learn": {
+   "name": "Microsoft Learn MCP",
+   "seal": "ok",
+   "version": "866ce7dc865ce2097309b0e400c8b83502674d5f",
    "archived": false,
    "stale": false
   },
@@ -627,7 +830,7 @@
   "mobile-mcp": {
    "name": "Mobile MCP",
    "seal": "ok",
-   "version": "2e10ec1450e59330a9c3ecdf3f27f261feac267d",
+   "version": "ff0f9851ececbdb4f1a31cf865be52ee15d88586",
    "archived": false,
    "stale": false
   },
@@ -659,6 +862,20 @@
    "archived": false,
    "stale": false
   },
+  "next-enterprise": {
+   "name": "Next.js Enterprise Boilerplate",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "nextjs-boilerplate": {
+   "name": "Next.js Boilerplate",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
   "objection": {
    "name": "objection",
    "seal": "ok",
@@ -666,17 +883,24 @@
    "archived": false,
    "stale": false
   },
+  "obsidian-skills": {
+   "name": "Skills do Obsidian",
+   "seal": "ok",
+   "version": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+   "archived": false,
+   "stale": false
+  },
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": "24ed293117bcd7f38404b8ad4d9db3fdc35febe2",
+   "version": "f15458bf676886a48e2d8792f8cf6735fae19794",
    "archived": false,
    "stale": false
   },
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": "aca65b747eff6f23a1cff9a3f8007560c2f1e0ad",
+   "version": "45f7231e9efa18574c1b845759e3ce0a601a06b5",
    "archived": false,
    "stale": false
   },
@@ -684,6 +908,13 @@
    "name": "OmniVoice",
    "seal": "ok",
    "version": "e3c7218c3b4ed7271d712a47f88085bda802bada",
+   "archived": false,
+   "stale": false
+  },
+  "open-code-review": {
+   "name": "Open Code Review",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -704,14 +935,28 @@
   "open-webui": {
    "name": "Open WebUI",
    "seal": "ok",
-   "version": "1a60bc562b5f002cefe136332f30d54bfefac7c5",
+   "version": "e18db2e4badac10eb50c219483694b6cccf1faea",
+   "archived": false,
+   "stale": false
+  },
+  "opencode": {
+   "name": "OpenCode",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "7c5e2277eb1801e8f9e7d1228beb0f627d385a5f",
+   "version": "65242efb1f808a27c9c5021a972763a0b391ad79",
+   "archived": false,
+   "stale": false
+  },
+  "openspec": {
+   "name": "OpenSpec",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -739,21 +984,21 @@
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "e5530b335bc45315081e3feca908d04a8ffe5509",
+   "version": "af20a766f526e000751f4f22370fddcef59c69bd",
    "archived": false,
    "stale": false
   },
   "quote-builder": {
    "name": "Orçamento detalhado",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
    "archived": false,
    "stale": false
   },
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "51fb2d7f802bff3241c13639ce2cbd5730de269a",
+   "version": "caefeef9a1344056932d8e386457819422aa9c4b",
    "archived": false,
    "stale": false
   },
@@ -774,7 +1019,7 @@
   "rembg": {
    "name": "rembg",
    "seal": "ok",
-   "version": "b189c4195590cc75fe516c9acf91da0908158c94",
+   "version": "7909db1d21ee9e4955f7607eade3f9ee7578b1b6",
    "archived": false,
    "stale": false
   },
@@ -816,7 +1061,7 @@
   "rojo": {
    "name": "Rojo",
    "seal": "ok",
-   "version": "a6eaf02e7bd9c37d52ed08c0feea82626f1884df",
+   "version": "a488a9e55bfe563163a91d4c37cad65002095310",
    "archived": false,
    "stale": false
   },
@@ -834,10 +1079,59 @@
    "archived": false,
    "stale": false
   },
+  "rule-clean-output": {
+   "name": "Arquivo sem recado da IA",
+   "seal": "ok",
+   "version": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+   "archived": false,
+   "stale": false
+  },
+  "rule-comments-why": {
+   "name": "Comentários que explicam o porquê",
+   "seal": "ok",
+   "version": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+   "archived": false,
+   "stale": false
+  },
+  "rule-focused-changes": {
+   "name": "Só a mudança pedida",
+   "seal": "ok",
+   "version": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+   "archived": false,
+   "stale": false
+  },
+  "rule-secure-code": {
+   "name": "Cuidados de segurança no código",
+   "seal": "ok",
+   "version": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+   "archived": false,
+   "stale": false
+  },
+  "rule-test-practices": {
+   "name": "Testes bem escritos",
+   "seal": "ok",
+   "version": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+   "archived": false,
+   "stale": false
+  },
   "savvy-progress": {
    "name": "Savvy Progress",
    "seal": "warning",
    "version": "c871c153ead54ad9547cc717d0f3e5a676c73986",
+   "archived": false,
+   "stale": false
+  },
+  "sentry-mcp": {
+   "name": "Sentry MCP",
+   "seal": "ok",
+   "version": "647b18120051229432536cd5d1e063ed3a1f5cc6",
+   "archived": false,
+   "stale": false
+  },
+  "shadcn-admin": {
+   "name": "Shadcn Admin",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -851,7 +1145,7 @@
   "spec-kit": {
    "name": "Spec Kit",
    "seal": "ok",
-   "version": "3a826c9955458c7f76d9b330153a88ffd7854954",
+   "version": "ef49c03881f773da55019f50bc41156a6334ec43",
    "archived": false,
    "stale": false
   },
@@ -866,6 +1160,13 @@
    "name": "Supabase MCP",
    "seal": "ok",
    "version": "f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1",
+   "archived": false,
+   "stale": false
+  },
+  "supabase-skills": {
+   "name": "Skills do Supabase",
+   "seal": "ok",
+   "version": "c9be0e931b7930f7d02126d04774d904c381e7d7",
    "archived": false,
    "stale": false
   },
@@ -893,7 +1194,7 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "53032be0df4ac21eefda225a2b7e56bfb9c38c05",
+   "version": "6b7835f8d1cb203fc2e16bd4aa2677dda3d9a346",
    "archived": false,
    "stale": false
   },
@@ -907,14 +1208,14 @@
   "ugc-video-ad": {
    "name": "Anúncio UGC feito com IA",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
    "archived": false,
    "stale": false
   },
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "b8120d26abb98dd435d8fdc47f780e44475b357b",
+   "version": "0c17f2c5cf3bb1fc5fc21eb5f30dbd47ef8653a5",
    "archived": false,
    "stale": false
   },
@@ -956,14 +1257,21 @@
   "uvr": {
    "name": "Ultimate Vocal Remover",
    "seal": "ok",
-   "version": "d0b7d2a99c4dbf75258deb40e17877717621d638",
+   "version": "d086c9dc388dc563a7555ce1f46a1dbefa44c3d7",
+   "archived": false,
+   "stale": false
+  },
+  "vercel-skills": {
+   "name": "Skills da Vercel",
+   "seal": "warning",
+   "version": null,
    "archived": false,
    "stale": false
   },
   "video-cuts": {
    "name": "Cortes de vídeo",
    "seal": "warning",
-   "version": "12d4089fce6f48ccf1c98ca1163d616b06afff19",
+   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
    "archived": false,
    "stale": false
   },
@@ -991,7 +1299,7 @@
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": "a9855fc026b9344b87f33d2ed39dc3a520329451",
+   "version": "07019e86eaafb1e237281638906345c0bb77765b",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1348,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "ff48a07d3757af172f872b73df0d97143f0330d9",
+   "version": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
    "archived": false,
    "stale": false
   },
@@ -1054,7 +1362,7 @@
   "yt-dlp": {
    "name": "yt-dlp",
    "seal": "ok",
-   "version": "484e9d210aa1133f5dd59c27276526089cdf71c2",
+   "version": "c5fa3f291456b4ee6a4c04f002787515bd657630",
    "archived": false,
    "stale": false
   },
@@ -1067,6 +1375,314 @@
   }
  },
  "entries": [
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "agency-code-agents",
+   "name": "Agentes de código da Agency"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "agency-design-agents",
+   "name": "Agentes de design da Agency"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "agency-product-agents",
+   "name": "Agentes de produto da Agency"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "agent-browser",
+   "name": "agent-browser"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "android-skills",
+   "name": "Skills do Android"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "antigravity-cli",
+   "name": "Antigravity CLI"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "astro-paper",
+   "name": "AstroPaper"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "astrowind",
+   "name": "AstroWind"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "awesome-copilot",
+   "name": "Awesome Copilot"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "career-ops",
+   "name": "career-ops"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "cherry-studio",
+   "name": "Cherry Studio"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "cline",
+   "name": "Cline"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "codex-cli",
+   "name": "Codex"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "codex-in-claude",
+   "name": "Codex no Claude Code"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "copilot-cli",
+   "name": "GitHub Copilot CLI"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "drawio-mcp",
+   "name": "Next AI Draw.io"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "excel-mcp",
+   "name": "Excel MCP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "figma-mcp",
+   "name": "Figma MCP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "flutter-skills",
+   "name": "Skills do Flutter"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "gemini-skills",
+   "name": "Skills da API do Gemini"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "github-mcp",
+   "name": "GitHub MCP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "goose",
+   "name": "goose"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "gsap-skills",
+   "name": "Skills do GSAP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "humanizer",
+   "name": "Humanizer"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "hyperframes",
+   "name": "HyperFrames"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "marketing-skills",
+   "name": "Marketing Skills"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "markitdown",
+   "name": "MarkItDown"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "matt-pocock-skills",
+   "name": "Skills do Matt Pocock"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "microsoft-learn",
+   "name": "Microsoft Learn MCP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "next-enterprise",
+   "name": "Next.js Enterprise Boilerplate"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "nextjs-boilerplate",
+   "name": "Next.js Boilerplate"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "obsidian-skills",
+   "name": "Skills do Obsidian"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "open-code-review",
+   "name": "Open Code Review"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "opencode",
+   "name": "OpenCode"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "openspec",
+   "name": "OpenSpec"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "rule-clean-output",
+   "name": "Arquivo sem recado da IA"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "rule-comments-why",
+   "name": "Comentários que explicam o porquê"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "rule-focused-changes",
+   "name": "Só a mudança pedida"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "rule-secure-code",
+   "name": "Cuidados de segurança no código"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "rule-test-practices",
+   "name": "Testes bem escritos"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "sentry-mcp",
+   "name": "Sentry MCP"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "shadcn-admin",
+   "name": "Shadcn Admin"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "supabase-skills",
+   "name": "Skills do Supabase"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "added",
+   "id": "vercel-skills",
+   "name": "Skills da Vercel"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "updated",
+   "id": "ecc",
+   "name": "ECC",
+   "changes": {
+    "seal": {
+     "from": "ok",
+     "to": "warning"
+    },
+    "version": {
+     "from": "212717e508c9a0f30032cda16d192cc5c3fa976b",
+     "to": "a106b7c15da53d9801be31f8c9a604d20b80e024"
+    }
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "updated",
+   "id": "gpt-sovits",
+   "name": "GPT-SoVITS",
+   "changes": {
+    "seal": {
+     "from": "warning",
+     "to": "ok"
+    },
+    "version": {
+     "from": "6d51ffceafbf240145619af4c92408a6e54b7924",
+     "to": null
+    }
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "updated",
+   "id": "magic-21st",
+   "name": "21st MCP",
+   "changes": {
+    "name": {
+     "from": "21st Magic",
+     "to": "21st MCP"
+    }
+   }
+  },
   {
    "date": "2026-12-23",
    "kind": "updated",

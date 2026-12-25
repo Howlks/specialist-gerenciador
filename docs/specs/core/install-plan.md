@@ -36,6 +36,7 @@ R25. Analyzed commit (`pinnedCommit`): a `repo` or `skilldir` item whose `securi
 R26. An `exec` step with `afterClone` runs only when the `unlessExists` step of that folder ran in the same run; when that step was skipped (the folder already had the clone, R24), it is skipped too, so a folder that already existed does not change. When an `afterClone` step fails (the server no longer has the commit, the network dropped) or is cancelled, the executor removes that folder, which the same run had just cloned: no clone stays at a commit that was not analyzed, and the next install clones again instead of reusing it (R24). The terminal (`core/cli-install.md` R31) and the manager (`manager/job-queue.md` R8) follow it.
 R27. Blocked item: `isBlockedItem` is true when `security.reviewed.blocked` is exactly `true` (curation, `operations/catalog-security.md` R2). `itemSteps` returns `{ status: 'skip', reason: TXT.blocked, steps: [] }` before any other check, in any AI and on any system; `TXT.blocked` is "bloqueado pela curadoria" ("blocked by curation" in the manager's `STEP_TX_EN`). In a pack or with dependencies only that item is skipped: it asks for no prerequisite and gives no warning (R15, R19), and the rest installs. `blockedNote` gives curation's reason (`security.reviewed.note`, `noteEn` in English when present). The site, the manager and the connector use these two helpers, never their own rule.
 R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipped items and counts the ones without it (`{ tokens, unknown }`): what the plan adds to every conversation. The terminal prints it (`core/cli-install.md` R35); the window shows the same sum (`manager/install-plan-and-advanced-use.md` R23).
+R29. A dependency that only skipped items asked for leaves the plan, with its own dependencies: with `--sandbox` on Windows, `godot-mcp` is skipped and Godot is not installed. One that the user chose, or that an item that installs needs, stays.
 
 ## Files
 
@@ -43,7 +44,7 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 - `packages/core/src/filters.ts:77` — `isBlockedItem`; `:80` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:65` — `checkClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:286` — `planNotices`; `:312` — `planWarnings`
-- `packages/core/src/plan.ts:437` — `buildPlan`
+- `packages/core/src/plan.ts:452` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
 - `packages/core/src/catalog.ts:567` — `isNew`; `:570` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`

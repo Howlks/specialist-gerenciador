@@ -70,6 +70,8 @@ describe('core', () => {
     ok(matchesSearch(byId.kokoro, ['voz'], cat), 'a busca "voz" acha o Kokoro')
     ok(!matchesSearch(byId.ollama, ['voz', 'piano'], cat), 'a busca exige todas as palavras')
     ok(matchesSearch(byId.ollama, ['olama'], cat) && matchesSearch(byId.blender, ['blendr'], cat), 'a busca do terminal aceita erro de digitação')
+  ok(!matchesSearch(byId['spec-kit'], ['voice'], cat) && !matchesSearch(byId.opencode, ['voice'], cat), 'voice não acha quem só tem "você"')
+  ok(matchesSearch(byId.blender, ['bledner'], cat) && matchesSearch(byId.superpowers, ['superpowres'], cat), 'letras trocadas continuam achando')
     ok(!matchesSearch(byId.ollama, ['zzqxj'], cat), 'palavra sem parecido não acha')
   })
 

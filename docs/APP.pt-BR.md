@@ -68,7 +68,7 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 |---|---|---|---|
 | Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
 | Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
-| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
+| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | a mesma configuração volta para o `~/.claude.json` | `claude mcp remove`, com uma cópia da configuração na lixeira do app |
 | Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira |
 
 ### Como ele sabe que tem atualização
@@ -192,7 +192,7 @@ Para forçar uma versão, abra **Actions > Release > Run workflow** e escolha o 
 
 ## Apoio e afiliados dentro do gerenciador
 
-O agente lê o `/app.json` do site (gerado pelo build a partir de `data/config.json`) quando liga e uma vez por dia. De lá vêm:
+O agente lê o `/app.json` do site (gerado pelo build a partir de `data/config.json`) quando liga e a cada 6 horas. De lá vêm:
 
 - **Afiliado de nuvem:** aparece em "Meu PC" e nos detalhes de um programa que não roda no computador, sempre com o aviso de link de afiliado.
 - **Apoio:** o link "Apoiar" na barra lateral vai para a página de [apoio](https://specialistagent.com.br/support) do site, com Pix e GitHub Sponsors.

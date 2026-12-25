@@ -8,8 +8,11 @@ export function normalizeRepo(value: unknown): string {
   return m ? m[1] : DEFAULT_REPO
 }
 
+/** The title filled in: the first three names and how many more. The robot drops a pack with no title (R21). */
+const packTitle = (names: readonly string[]) => `Pack: ${names.slice(0, 3).join(', ').slice(0, 72)}${names.length > 3 ? ` +${names.length - 3}` : ''}`
+
 export function submitPackUrl(repo: string, codigo: string, names: readonly string[]): string {
-  const q = new URLSearchParams({ template: 'pack.yml', title: 'Pack: ', codigo, itens: names.join(', ') })
+  const q = new URLSearchParams({ template: 'pack.yml', title: packTitle(names), codigo, itens: names.join(', ') })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 
@@ -27,6 +30,9 @@ export const suggestProjectUrl = (repo: string): string => newIssue(repo, { temp
 
 /** The bug form (site/community-hub.md R17). */
 export const bugUrl = (repo: string): string => newIssue(repo, { template: 'bug.yml' })
+
+/** The "Suggest a product" form (site/recommended.md R11): it adds no product and no affiliate link by itself. */
+export const suggestProductUrl = (repo: string): string => newIssue(repo, { template: 'suggest-product.yml' })
 
 /** The "Suggest a video" form, for who makes videos about catalog items (site/community-hub.md R17). */
 export const suggestVideoUrl = (repo: string): string => newIssue(repo, { template: 'creator-video.yml' })

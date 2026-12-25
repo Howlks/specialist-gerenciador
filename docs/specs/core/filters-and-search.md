@@ -15,7 +15,7 @@ R4. There are 9 sort orders: `relevance`, `stars`, `trending`, `updated`, `size`
 R5. An item's attributes come from `env`, `kind`, `cats`, `os`, `req`, `gh`, `security`, `models`, `videos`, `preview`, from the install commands (`i.c`) and from the packs of the `reverse` theme. `uses` and `targets` add only valid values. `access` replaces the deduction only with a value of `ACCESS_TYPES`. `offline` (1, `true`, 0, `false`) replaces the network. `disk` in GB, times 1024, replaces the size.
 R6. An MCP connector counts as every AI of `OTHER_AIS`, or, on the old SSE transport, as each one with an install recipe; a skill, as each one with an install recipe (`recipeAis`, [cli-install.md](cli-install.md)); a plugin, mod or agent, as none. A connector gets `chatgpt` only when the commands match `/--transport (http|sse) \S+ https:\/\//`: a single word between the transport and the https address.
 R6a. Pack: kinds, uses and licenses add up; system and GPU are what every item accepts; security and access take the worst item.
-R7. The search ignores accents and case. A term with fewer than 4 letters does not accept typos. From 4 to 7 letters it accepts edit distance 1; with 8 letters or more, 2. The typo applies to the whole word or to its start.
+R7. The search ignores accents and case. A term with fewer than 4 letters does not accept typos. From 4 to 7 letters it accepts edit distance 1; with 8 letters or more, 2. The typo applies to the whole word or to its start. A term some entry of the list has exactly as typed takes no typo, because it is a word and not a mistake ("voice" is one letter from "voce"); it still finds itself without its last letter ("jogos" finds "jogo").
 R8. `filterEntries` returns the results and the counts. The count of a value is how many entries show when only that value is checked in the group, with the other filters kept.
 R9. `toParams` and `fromParams` take the filter to the address and back. `hasFilterInUrl` says whether the address has a filter. Each group goes under its own name, except `target`, which goes as `ai`; the other parameters are `q`, `order`, `min-stars`, `max-stars`, `contrib`, `score`, `days`, `fits`, `new` and `funding`.
 R10. The terminal and the MCP connector use only the scorer (`createScorer`), as a second attempt after the exact search.
@@ -33,18 +33,19 @@ R21. Synonyms (`searchSynonyms`, with the tables of [find-your-pack.md](../site/
 R22. `bestPacks` gives the packs a search finds, best first (points, then summed stars), 3 at most by default, none without a search: "react" puts `agencia` first. Explore shows them above the items ([explore-and-filters.md](../site/explore-and-filters.md) R34).
 R23. `packages/core/src/ais.ts` is the one list of the AIs and their names (`INSTALL_AIS`, `AI_LABEL`, `OTHER_AIS`). The filter values and labels, the install box, the home page strip, the manager and every sentence of the site that names the AIs (`aiSentence`) come from it: a new AI is a line there. `AI_LIMITS` says what does not work in all of them. The files that cannot call it (READMEs, the npm description, the slogans) are kept equal by `packages/core/test/ai-texts.test.ts`. A test keeps it equal to the list of the `specialist-context` library.
 R24. A search that names an AI (its id, its name, with or without the part in parentheses) finds what works with it: each of those words gets 2 (a tag's weight) in an entry with that `target`.
+R25. With `chatgpt` chosen in the `target` group and the `relevance` order, a connector on an https address (`hosted`), which goes inside the chat, comes before the programs that only work next to it; search points still come first, and each part goes by stars.
 
 ## Files
 
 - `packages/core/src/filters.ts:106` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:229` — `itemAttributes`; `:301` — `packAttributes`
-- `packages/core/src/filters.ts:377` — `matchScore` and `createScorer` (`:418`)
-- `packages/core/src/filters.ts:404` — `synonymScore`, a word's synonym value (R21); `:518` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:231` — `itemAttributes`; `:305` — `packAttributes`
+- `packages/core/src/filters.ts:382` — `matchScore` and `createScorer` (`:426`)
+- `packages/core/src/filters.ts:411` — `synonymScore`, a word's synonym value (R21); `:530` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:569` and `:579` — `statusOf` and `failedRules`; `:638` — `filterEntries`
-- `packages/core/src/filters.ts:709` — `toParams`; `:727` — `fromParams`
-- `packages/core/src/filters.ts:685` — `facetValues`
-- `packages/core/src/catalog.ts:592` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filters.ts:581` and `:591` — `statusOf` and `failedRules`; `:652` — `filterEntries`
+- `packages/core/src/filters.ts:723` — `toParams`; `:741` — `fromParams`
+- `packages/core/src/filters.ts:699` — `facetValues`
+- `packages/core/src/catalog.ts:603` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)

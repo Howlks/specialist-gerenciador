@@ -246,7 +246,7 @@ export function CalculatorPage() {
             <li key={x.url}>
               <a href={x.url} target="_blank" rel="noopener noreferrer" lang="pt-BR">
                 {x.title}
-                <span className="sr"> {T.t('report.newTab')}</span>
+                <span className="sr"> {T.t('hub.newTab')}</span>
               </a>
               {x.since && `, ${T.t('calc.since', { date: T.data(x.since) })}`}
             </li>

@@ -38,6 +38,8 @@ export const LABELS = {
   claim: { color: "8250DF", description: "Author claim on a catalog item · Pedido de autoria de um item do catálogo", old: [] },
   report: { color: "D93F0B", description: "Problem report on a catalog item or pack · Aviso de problema num item ou pack do catálogo", old: [] },
   course: { color: "BFD4F2", description: "A creator asks to show a course · Um criador pede para mostrar um curso", old: [] },
+  // A product for /recommended (site/recommended.md R11): a person reads it, no robot does.
+  product: { color: "BFDADC", description: "Product proposed for the Recommended page · Produto proposto para a página Recomendados", old: [] },
   videos: { color: "C5DEF5", description: "Video suggestions for curation · Sugestões de vídeos para a curadoria", old: [] },
   // Read by the pull request policy (scripts/pr-policy.mjs): it lets a second open pull request of the same person through.
   urgent: { color: "D93F0B", description: "Cannot wait for the open pull request · Não pode esperar o pull request aberto", old: [] },

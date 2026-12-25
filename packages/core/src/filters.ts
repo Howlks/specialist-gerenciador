@@ -147,6 +147,8 @@ export interface Attributes {
   /** Megabytes to download and install, or null if it cannot be known. */
   sizeMb: number | null
   funding: boolean
+  /** A connector on an https address: it goes inside the chat itself (R25). Always false for a pack. */
+  hosted: boolean
 }
 
 /** An item or pack ready to filter: attributes and the search words. */
@@ -233,12 +235,13 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   const hasModels = !!m.models
   const runsLocally = m.env.includes('app') && (hasModels || m.cats.includes('local'))
 
+  const hosted = m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))
   const target: string[] = []
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) target.push('claude-code')
   if (m.env.includes('chat')) target.push('claude-app')
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
   target.push(...worksInAis(m))
-  if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
+  if (hosted) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
   target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))
 
@@ -288,6 +291,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
     created: toTime(gh.created),
     sizeMb,
     funding: !!gh.funding,
+    hosted,
   }
 }
 
@@ -336,6 +340,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
     created: Math.max(0, ...items.map((a) => a.created)),
     sizeMb,
     funding: items.some((a) => a.funding),
+    hosted: false,
   }
 }
 
@@ -373,12 +378,14 @@ export function distance(a: string, b: string, limit = 2): number {
   return d[a.length]![b.length]!
 }
 
-/** How much a search word matches a word of the text (0 = no match). */
-function matchScore(term: string, word: string): number {
+/** How much a search word matches a word of the text (0 = no match). `known`: the search word itself is in the catalog. */
+function matchScore(term: string, word: string, known: boolean): number {
   if (word === term) return 1
   if (word.startsWith(term)) return term.length >= 2 ? 0.9 : 0.5
   if (term.length >= 3 && word.includes(term)) return 0.7
   if (term.length < 4) return 0
+  // A word the catalog has is not a typo of another one ("voice" is one letter from "voce"); its plural is still the word.
+  if (known) return term.length - word.length === 1 && term.startsWith(word) ? 0.6 : 0
   const limit = term.length >= 8 ? 2 : 1
   // Typo in the whole word or in its beginning (someone still typing).
   if (distance(term, word, limit) <= limit) return 0.6
@@ -413,11 +420,13 @@ function synonymScore(to: WordSynonyms | undefined, fields: SearchFields): numbe
 /**
  * Scorer for a search: compares each typed word only once with each known word (the vocabulary of
  * all entries) and then only looks up the table. So the search with typos stays fast on every key press.
- * The synonyms of each word (`searchSynonyms`) are also worked out once, here.
+ * The synonyms of each word (`searchSynonyms`) are also worked out once, here. `isKnown` says whether the catalog has the
+ * word as typed: a known word takes no typo (R7).
  */
-export function createScorer(q: string): (fields: SearchFields) => number {
+export function createScorer(q: string, isKnown: (term: string) => boolean = () => false): (fields: SearchFields) => number {
   const terms = wordsOf(q)
   if (!terms.length) return () => 1
+  const known = terms.map(isKnown)
   const synonyms = searchSynonyms(q)
   const pointsTo = terms.map((t) => synonyms.get(t))
   // "vs code" names an AI: each of its words is answered by what works with it, not only by who writes them.
@@ -427,7 +436,7 @@ export function createScorer(q: string): (fields: SearchFields) => number {
   const score = (i: number, p: string) => {
     const t = tables[i]!
     let v = t.get(p)
-    if (v === undefined) t.set(p, (v = matchScore(terms[i]!, p)))
+    if (v === undefined) t.set(p, (v = matchScore(terms[i]!, p, known[i]!)))
     return v
   }
   return (fields) => {
@@ -446,6 +455,9 @@ export function createScorer(q: string): (fields: SearchFields) => number {
     return total
   }
 }
+
+/** Whether some entry has the word exactly as typed. */
+const knownIn = (entries: readonly Entry[]) => (term: string): boolean => entries.some((e) => WEIGHTS.some(([field]) => e.search[field].includes(term)))
 
 /** Search points: each word needs to match in some field (name counts more). 0 = does not pass. */
 export const scoreSearch = (fields: SearchFields, q: string): number => createScorer(q)(fields)
@@ -517,7 +529,7 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
  */
 export function bestPacks(packs: readonly Entry[], q: string, max = 3): Entry[] {
   if (!wordsOf(q).length) return []
-  const score = createScorer(q)
+  const score = createScorer(q, knownIn(packs))
   return packs
     .map((e) => ({ e, p: score(e.search) }))
     .filter((x) => x.p > 0)
@@ -612,7 +624,7 @@ export interface FilterResult {
   points: Map<string, number>
 }
 
-const comparator = (order: SortOrder, points: Map<string, number>, c: FilterContext) => {
+const comparator = (order: SortOrder, points: Map<string, number>, c: FilterContext, chosen: readonly string[] = []) => {
   const en = c.lang === 'en'
   const name = (e: Entry) => (en ? e.nameEn : e.name)
   const size = (e: Entry) => e.attrs.sizeMb ?? Infinity
@@ -620,8 +632,10 @@ const comparator = (order: SortOrder, points: Map<string, number>, c: FilterCont
   // Unknown weekly gain goes to the end, like an unknown size.
   const gain = (e: Entry) => e.attrs.trending ?? -Infinity
   const score = (e: Entry) => e.attrs.score ?? -Infinity
+  // With ChatGPT chosen, what goes inside it comes before the programs that only work next to it (R25).
+  const inside = (e: Entry) => (chosen.includes('chatgpt') && e.attrs.hosted ? 1 : 0)
   const table: Record<SortOrder, (a: Entry, b: Entry) => number> = {
-    relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
+    relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || inside(b) - inside(a) || byStars(a, b),
     stars: byStars,
     trending: (a, b) => (gain(a) === gain(b) ? 0 : gain(b) > gain(a) ? 1 : -1) || byStars(a, b),
     updated: (a, b) => b.attrs.push - a.attrs.push || byStars(a, b),
@@ -647,7 +661,7 @@ export function filterEntries(entries: readonly Entry[], f: Filter, c: FilterCon
   const countValues = (k: Facet, e: Entry) => {
     for (const v of valuesOf(e, k, c)) counts.f[k][v] = (counts.f[k][v] || 0) + 1
   }
-  const scorer = createScorer(f.q)
+  const scorer = createScorer(f.q, knownIn(entries))
   for (const e of entries) {
     const p = scorer(e.search)
     const failed = failedRules(e, f, c, p)
@@ -664,7 +678,7 @@ export function filterEntries(entries: readonly Entry[], f: Filter, c: FilterCon
     if (onlyFailure === undefined || onlyFailure === 'days') for (const d of DAY_STEPS) if (!d || (e.attrs.push && c.now - e.attrs.push <= d * 864e5)) counts.days[d]!++
     if (onlyFailure === undefined || onlyFailure === 'stars') for (const s of STAR_STEPS) if (e.attrs.stars >= s && (!f.maxStars || e.attrs.stars <= f.maxStars)) counts.stars[s]!++
   }
-  list.sort(comparator(f.order, points, c))
+  list.sort(comparator(f.order, points, c, f.f.target))
   return { list, counts, points }
 }
 

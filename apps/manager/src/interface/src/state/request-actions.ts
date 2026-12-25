@@ -39,6 +39,9 @@ export function outsideText(outside: readonly string[], newer: Catalog['newer'],
 /** The source of a request from the window's address: the terminal's `open` comes as `app` (request-from-url.ts). */
 export const urlSource = (from: RequestOrigin): UrlSource => (from === 'app' ? 'terminal' : from)
 
+/** The last arguments of `toggle` and `remove`: the source, and the mark of the row on the screen, so that a key that is of another entry now changes nothing. */
+export const asShown = (e: Entry | undefined, from?: UrlSource): [UrlSource?, string?] => (e?.mark ? [from, e.mark] : from ? [from] : [])
+
 /** What the toast says when a call fails: the policy's reasons (the first two), or the generic warning. */
 export function failureText(e: unknown, lang: Lang): string {
   const reasons = e instanceof AgentError ? (e.reasons ?? []) : []
@@ -196,7 +199,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
         if (m.action === 'update') completed = (await api.update(list.map((e) => e.key), m.source)) ? 1 : 0
         else
           for (const e of list) {
-            const job = m.action === 'remove' ? await api.remove(e.key, m.source) : await api.toggle(e.key, m.action === 'enable', m.source)
+            const job = m.action === 'remove' ? await api.remove(e.key, ...asShown(e, m.source)) : await api.toggle(e.key, m.action === 'enable', ...asShown(e, m.source))
             if (job) completed++
           }
       } catch (e) {

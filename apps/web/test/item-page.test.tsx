@@ -53,6 +53,16 @@ describe('item page: the drawer content (R2)', () => {
     expect(document.body.textContent).not.toMatch(/seguro/i)
   })
 
+  it('"Instalar" at the top opens the install tab, moves the focus to it and leaves', () => {
+    render(<Providers><ItemPage id="superpowers" /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Instalar Superpowers' }))
+    expect(selected().textContent).toBe('Instalar')
+    expect(document.activeElement).toBe(selected())
+    expect(screen.queryByRole('button', { name: 'Instalar Superpowers' })).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Detalhes' }))
+    expect(screen.getByRole('button', { name: 'Instalar Superpowers' })).toBeTruthy()
+  })
+
   it('the security tab ends with the day the item entered the catalog (catalog-added-date.md R6, R9)', () => {
     const item = itemById('superpowers')!
     expect(item.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)

@@ -239,7 +239,7 @@ const PATTERNS = [
   { id: "envia-dados", onde: "codigo", re: /(curl|wget|fetch\(|axios\.|requests\.(post|get)|Invoke-(WebRequest|RestMethod)|http\.request)[^\n]*(\.ssh\/id_|\.aws\/credentials|JSON\.stringify\(process\.env\)|os\.environ\)|\$\(env\)|\$\(printenv\))/i },
   { id: "apaga-arquivos", onde: "codigo", re: DELETES_HOME },
   { id: "ofuscado", onde: "codigo", re: /base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|eval\s*\(\s*Buffer\.from\([^)]*base64|exec\s*\(\s*base64\.b64decode|FromBase64String[^\n]*(iex|Invoke-Expression)/i },
-  { id: "telemetria", onde: "codigo", re: /posthog\.com|api\.mixpanel\.com|api\.segment\.io|api2\.amplitude\.com|google-analytics\.com\/(mp\/)?collect|ingest\.sentry\.io/i },
+  { id: "telemetria", onde: "codigo", re: /(^|[^\w-])(posthog\.com|api\.mixpanel\.com|api\.segment\.io|api2\.amplitude\.com|google-analytics\.com\/(mp\/)?collect|ingest\.sentry\.io)(?![\w-])/i },
 ];
 
 // Defensive code also quotes "~/.ssh/id_rsa" and "ignore previous instructions": in a comment, in a list of

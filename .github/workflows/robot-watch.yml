@@ -26,6 +26,7 @@ on:
       - "Author claim · Pedido de autoria"
       - "Project reading · Leitura do projeto"
       - "Submission received · Envio recebido"
+      - "Ecosystem report · Relatório do ecossistema"
     types: [completed]
   workflow_dispatch:
     inputs:

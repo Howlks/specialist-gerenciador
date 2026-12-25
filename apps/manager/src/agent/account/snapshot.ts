@@ -10,11 +10,14 @@ export function installedMap(entries: Entry[]): Record<string, InstalledItem> {
   const out: Record<string, InstalledItem> = {}
   for (const e of entries) {
     if (isOtherAi(e)) continue
-    const item: InstalledItem = { key: e.key, name: e.name, kind: e.kind, enabled: e.enabled !== false }
+    // Two connectors or skills of the same name are one in the profile, the enabled one first: the key of a stored one is only of this computer.
+    const key = e.key.replace(/@~\/\.specialist-agent\/disabled\/.*$/, '')
+    if (out[key]) continue
+    const item: InstalledItem = { key, name: e.name, kind: e.kind, enabled: e.enabled !== false }
     if (e.itemId) item.itemId = e.itemId
     const version = e.version || e.commit?.slice(0, 7)
     if (version) item.version = version
-    out[e.key] = item
+    out[key] = item
   }
   return out
 }

@@ -158,7 +158,7 @@ export function ComparePage() {
     remove(id)
   }
   return (
-    <div className={s.page}>
+    <div className={s.page} data-filling={search === null ? '' : undefined}>
       <SectionHeader primary title={T.t('cmp.title')} sub={T.t('cmp.sub')} />
       {search === null ? null : items.length < 2 ? (
         <Empty />

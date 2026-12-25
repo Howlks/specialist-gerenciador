@@ -24,11 +24,11 @@ ${sale ? "<li>You have 7 days from the purchase to cancel and get your money bac
 const funding = {
   pt: (names: string) =>
     names
-      ? `O projeto se mantém com doações (${esc(names)}) e com links de afiliado sinalizados.`
+      ? `O projeto se mantém com doações (${esc(names)}) e, quando houver, com links de afiliado sinalizados.`
       : "O projeto se mantém com links de afiliado sinalizados. As doações ainda não estão abertas.",
   en: (names: string) =>
     names
-      ? `The project is funded by donations (${esc(names)}) and by flagged affiliate links.`
+      ? `The project is funded by donations (${esc(names)}) and, when there are any, by flagged affiliate links.`
       : "The project is funded by flagged affiliate links. Donations are not open yet.",
 };
 

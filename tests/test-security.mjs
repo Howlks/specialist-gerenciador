@@ -1279,3 +1279,7 @@ test("a skill copied by `skills add` from its own repository installs what was r
   assert.equal(source(["npm install -g x@1.0.0", "npx -y skills@1.9.1 add dono/repo -g -y"]), "outside", "it also installs a package");
   assert.equal(source([]), "outside");
 });
+test("a telemetry address is the host itself or a name under it, not one that only ends or starts like it", () => {
+  for (const at of ["https://posthog.com/capture", "https://us.i.posthog.com/e", "https://api.mixpanel.com/track", "https://o1.ingest.sentry.io/2", "https://www.google-analytics.com/mp/collect", "host: 'api.segment.io'"]) assert.deepEqual(ids(scanFile("src/a.ts", `send("${at}")`)), ["telemetria"], at);
+  for (const at of ["https://notposthog.com/x", "https://posthog.company/x", "https://my-api.mixpanel.com-x.example"]) assert.deepEqual(ids(scanFile("src/a.ts", `send("${at}")`)), [], at);
+});

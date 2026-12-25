@@ -29,7 +29,7 @@ test("the issue: the file and the commit linked, the steps to publish, English f
       "3. Change `published: false` to `published: true`.",
       '4. Open the pull request, with a title like `chore(newsletter): publish 2026-W50`. If another pull request of yours is open, add the `urgent` label to this one. "Validate" checks the file; merge it with `npm run ship -- <number>`.',
       "",
-      "While the file says `published: false`, a later run of the same week rewrites only the generated sections; if that makes your pull request conflict, update its branch.",
+      "Once your change is on the branch, published or not, the robot never writes this file again.",
       "",
       "---",
       "",
@@ -42,7 +42,7 @@ test("the issue: the file and the commit linked, the steps to publish, English f
       "3. Troque `published: false` por `published: true`.",
       '4. Abra o pull request, com um título como `chore(newsletter): publish 2026-W50`. Se outro pull request seu estiver aberto, ponha o rótulo `urgent` neste. O "Validate" confere o arquivo; faça o merge com `npm run ship -- <número>`.',
       "",
-      "Enquanto o arquivo disser `published: false`, outra rodada da mesma semana reescreve só as seções geradas; se isso deixar o seu pull request em conflito, atualize o branch dele.",
+      "Depois que a sua mudança estiver no branch, publicada ou não, o robô nunca mais escreve neste arquivo.",
       "",
     ].join("\n"),
   );

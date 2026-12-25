@@ -7,15 +7,18 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
-import { compare, draft, main, sections } from "../scripts/newsletter.mjs";
+import { SECURITY_LEVELS } from "../packages/core/src/filters.ts";
+import { sealWords, security } from "../apps/web/src/lib/i18n/texts/security.ts";
+import { sealOf } from "../scripts/changes.mjs";
+import { compare, draft, main, marked, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
-const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, findings = [], archived = false } = {}) => ({
+const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, findings = [], archived = false, read = true } = {}) => ({
   id,
   name,
   repo,
   gh: { archived },
-  security: { level, findings, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
+  security: { level, findings, reading: { coverage: read ? "full" : "none" }, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
@@ -133,6 +136,32 @@ test("the seal is the effective one, and a finding is news once per item, by its
   assert.deepEqual(entered.itemsIn, [{ id: "n", name: "n", seal: "warning" }]);
 });
 
+test("the seal is the one the site shows, with the code not read, for each level (R3, R4)", () => {
+  const words = { ok: "Analisado", warning: "Revise antes", risk: "Risco" };
+  for (const [level, word] of Object.entries(words)) {
+    const line = (read) => sections(compare(side([]), side([item("n", { level, read })])), SITE).split("\n").find((l) => l.startsWith("- Entrou"));
+    assert.equal(line(true), `- Entrou: [n](https://site.example/items/n), selo "${word}"`);
+    assert.equal(line(false), `- Entrou: [n](https://site.example/items/n), selo ${level === "ok" ? "" : `"${word}" e `}"Código não lido"`);
+  }
+  // Curation's good level does not hide that nobody read the code, and an item that was read and no longer is changed seal.
+  const diff = compare(side([item("a"), item("b", { level: "warning" })]), side([item("a", { level: "risk", reviewed: "ok", read: false }), item("b", { level: "warning", read: false })]));
+  assert.ok(sections(diff, SITE).includes(text(
+    '- [a](https://site.example/items/a): de "Analisado" para "Código não lido"',
+    '- [b](https://site.example/items/b): de "Revise antes" para "Revise antes" e "Código não lido"',
+  )));
+});
+
+test("the robot, the feed and the cards have the same words for every mark a seal can show (R3)", () => {
+  // The words come from the texts of the site: a mark the core adds without a text here fails.
+  for (const level of SECURITY_LEVELS) for (const read of [true, false]) {
+    const marks = sealOf(item("n", { level, read }));
+    for (const lang of [0, 1]) assert.equal(sealWords(marks, lang).length, marks.split("+").length, marks);
+  }
+  assert.deepEqual(sealWords("not-analyzed", 0), [security["security.label.not-analyzed"][0]]);
+  assert.deepEqual(sealWords("risk+not-analyzed", 1), ["Risk", "Code not read"]);
+  for (const none of ["", null, undefined, "pinned", "toString"]) assert.deepEqual(sealWords(none, 0), []);
+});
+
 test("a name from the data stays one line of plain text (R3, R4)", () => {
   // A line break in a name would start a heading, and the next run reads the sections by their headings (R7).
   const odd = "Tool\n## Notas  *x* <b>`c`</b> ![i](https://x.example/i.png)";
@@ -181,42 +210,31 @@ test("a first run writes the header and the three sections (R2)", () => {
   assert.equal(draft(" \r\n\n", "2026-W50", WEEK), HEADER + WEEK);
 });
 
-test("a second run rewrites only the generated sections (R7)", () => {
-  const mine = text("---", "week: 2026-W50", "title: Selos novos e um pack", "titleEn: New seals and a pack", "published: false", "---", "", "Olá. Esta semana teve novidade.", "");
-  const notes = text("## Notas da curadoria", "", "Texto meu.", "", "## Outra", "", "- item");
-  const written = draft(mine + QUIET + "\n" + notes, "2026-W50", WEEK);
-  assert.equal(written, mine + WEEK + "\n" + notes);
-  // The same input twice gives the same file.
-  assert.equal(draft(written, "2026-W50", WEEK), written);
-  // A file saved with the line ends of Windows, or with a byte order mark, is read the same way.
-  assert.equal(draft((mine + QUIET).replaceAll("\n", "\r\n"), "2026-W50", WEEK), mine + WEEK);
-  assert.equal(draft("\uFEFF" + mine + QUIET, "2026-W50", WEEK), mine + WEEK);
-  // Without a generated heading there is nothing to replace: the sections go to the end.
-  assert.equal(draft(mine, "2026-W50", WEEK), mine + WEEK);
+test("only what the script wrote is written again: any change of a person keeps the file (R7)", () => {
+  const written = marked(HEADER + QUIET);
+  assert.equal(written, HEADER.replace("published: false\n", `published: false\nrobot: ${readNewsletter(written).robot}\n`) + QUIET);
+  assert.match(readNewsletter(written).robot, /^[0-9a-f]{16}$/);
+  assert.equal(marked(written), written);
+  // Untouched, also when git gave it the line ends of Windows or it was saved with a byte order mark: a new draft.
+  for (const same of [written, written.replaceAll("\n", "\r\n"), "\uFEFF" + written]) assert.equal(draft(same, "2026-W50", WEEK), HEADER + WEEK);
+  // A title, a text of their own, a word or a line of a generated section, or no mark: a person's, still a draft.
+  for (const mine of [
+    written.replace("title:", "title: Selos novos"),
+    written + "\n## Notas da curadoria\n\nTexto meu.\n",
+    written.replace("---\n\n", "---\n\nOlá. Esta semana teve novidade.\n\n"),
+    written.replace("Nenhum selo mudou", "Nenhum selo caiu"),
+    written.replace(/## Em alta[^]*/, ""),
+    written.replace(/robot: .*\n/, ""),
+    HEADER + QUIET,
+  ]) assert.equal(draft(mine, "2026-W50", WEEK), null, mine);
 });
 
-test("no old copy of a generated section stays, wherever the person put a heading (R7)", () => {
-  const [security, changed, rising] = QUIET.split(/\n(?=## )/).map((part) => part.trimEnd());
-  const between = text("## Destaque", "", "Texto meu, entre as seções.");
-  // A heading of the person between two sections: the new sections come first, the person's part after them.
-  const first = draft(HEADER + text(security, "", between.trimEnd(), "", changed, "", rising), "2026-W50", WEEK);
-  assert.equal(first, HEADER + WEEK + "\n" + between);
-  assert.equal(draft(first, "2026-W50", WEEK), first);
-  // The sections in another order, and a heading with a space after it.
-  assert.equal(draft(HEADER + text(rising, "", security, "", changed), "2026-W50", WEEK), HEADER + WEEK);
-  assert.equal(draft(HEADER + QUIET.replace("## Segurança\n", "## Segurança  \n"), "2026-W50", WEEK), HEADER + WEEK);
-  // A `### ` heading inside a section belongs to the section, and goes with it.
-  assert.equal(draft(HEADER + QUIET.replace("## O que mudou\n", "## O que mudou\n\n### Meu detalhe\n"), "2026-W50", WEEK), HEADER + WEEK);
-});
-
-test("only a file whose header says `published: false` is rewritten (R7)", () => {
+test("a published file and a header that cannot be read are not touched (R7)", () => {
   // Published, in the ways a person writes it: left alone.
   for (const flag of ["published: true", "published:true", "Published: True", 'published: "true"', "published: yes", "published : true", "published: true # sent on Friday"]) {
     assert.equal(draft(HEADER.replace("published: false", flag) + QUIET, "2026-W50", WEEK), null, flag);
   }
   assert.equal(draft("\uFEFF\n--- \n" + HEADER.slice(4).replace("published: false", "published: true") + QUIET, "2026-W50", WEEK), null);
-  // The word in the body is not the header.
-  assert.equal(draft(HEADER + "published: true\n\n" + QUIET, "2026-W50", WEEK), HEADER + "published: true\n\n" + WEEK);
   // No header, no `published`, or a value that is neither: the script cannot tell, and does not touch the file.
   // The same goes for a header with a line that is not one of the four keys, or with a key twice (R11).
   const odd = [HEADER.replace("published: false", "author: me\npublished: false"), HEADER.replace("published: false", "published: true\npublished: false")];
@@ -227,7 +245,7 @@ test("only a file whose header says `published: false` is rewritten (R7)", () =>
 test("the draft script and the data build read `published` the same way, and the data build takes a new draft (R7, R11)", () => {
   const flags = ["published: true", "published:true", "Published: True", 'published: "true"', "published: yes", "published : true", "published: true # sent on Friday", "published: false", "published: talvez", "published: no", "published:"];
   for (const flag of flags) {
-    const file = HEADER.replace("published: false", flag) + QUIET;
+    const file = marked(HEADER.replace("published: false", flag) + QUIET);
     const read = readNewsletter(file).published;
     // Neither true nor false: the script does not touch the file, and the data build stops on it.
     if (read === null) assert.throws(() => draft(file, "2026-W50", WEEK), /has no header/, flag);
@@ -247,8 +265,11 @@ test("the draft script and the data build read `published` the same way, and the
 // --- A repository made for the test, with made-up data that the real catalog builder reads. ---
 
 const CONFIG = { brand: { name: "Made Up", url: "https://site.example/" } };
-/** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
-const dataOf = ({ ids, day, stars, security = { version: 1, repos: {} }, review = {}, config = CONFIG }) => ({
+/** The security record of a repository whose code was read, with nothing found unless said. */
+const readRecord = (more = {}) => ({ checkedAt: "2026-11-30", regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 }, findings: [], ...more });
+const allRead = (ids) => ({ version: 1, repos: Object.fromEntries(ids.map((id) => [`o/${id}`, readRecord()])) });
+/** The five data files of one side. An item with 500 stars or more, an open license, a recent push and its code read is "Analisado". */
+const dataOf = ({ ids, day, stars, security = allRead(ids), review = {}, config = CONFIG }) => ({
   "catalog.json": { levels: { easy: "Fácil" }, items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
   "stats.json": { updatedAt: day, repos: Object.fromEntries(Object.entries(stars).map(([id, count]) => [`o/${id}`, { stars: count, license: "MIT", push: day }])) },
   "config.json": config,
@@ -261,9 +282,15 @@ const TODAY = dataOf({
   day: "2026-12-09",
   stars: { a: 2500, b: 2000, d: 10 },
   // The scan found obfuscated code in "a", and the curation marked "b" as a risk: one change from each security file.
-  security: { version: 1, repos: { "o/a": { checkedAt: "2026-12-09", commit: "a".repeat(40), findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] } } },
+  security: { version: 1, repos: { ...allRead(["b", "d"]).repos, "o/a": readRecord({ findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] }) } },
   review: { b: { level: "risk", note: "nota", noteEn: "note" } },
 });
+/** A file the script wrote, without the mark in its header. */
+const saved = (path) => {
+  const text = readFileSync(path, "utf8");
+  assert.equal(marked(text), text, "the mark is the one of the text");
+  return text.replace(/^robot: .*\n/m, "");
+};
 const NOW_AT = "2026-12-11T12:00:00Z";
 const DRAFT = "data/newsletter/2026-W50.md";
 
@@ -320,7 +347,7 @@ test("the draft of a week, against the last commit of at least 7 days ago in the
   assert.equal(lines.length, 1);
   assert.match(lines[0], /^newsletter: 2026-W50 written to data\/newsletter\/2026-W50\.md \(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
   assert.equal(
-    readFileSync(join(root, DRAFT), "utf8"),
+    saved(join(root, DRAFT)),
     HEADER +
       text(
         "## Segurança",
@@ -346,16 +373,14 @@ test("the draft of a week, against the last commit of at least 7 days ago in the
         "1. [o/a](https://github.com/o/a): +1.000 estrelas, 2.500 no total",
       ),
   );
-  // A second run in the week keeps what the person wrote.
+  // A second run in the week leaves a file a person worked on as it is, published or not, and says so.
   const file = join(root, DRAFT);
-  writeFileSync(file, readFileSync(file, "utf8").replace("title:", "title: Minha semana") + "\n## Notas\n\nTexto meu.\n");
-  assert.equal(run(root, "2026-12-12T09:00:00Z").code, 0);
-  const again = readFileSync(file, "utf8");
-  assert.ok(again.startsWith("---\nweek: 2026-W50\ntitle: Minha semana\n") && again.endsWith("no total\n\n## Notas\n\nTexto meu.\n"));
-  // Published: left alone, and the run says so.
-  writeFileSync(file, again.replace("published: false", "published: true"));
-  assert.deepEqual(run(root, "2026-12-13T09:00:00Z"), { code: 0, lines: [`newsletter: ${DRAFT} is published. Nothing written.`] });
-  assert.equal(readFileSync(file, "utf8"), again.replace("published: false", "published: true"));
+  const mine = readFileSync(file, "utf8").replace("title:", "title: Minha semana") + "\n## Notas\n\nTexto meu.\n";
+  for (const [text, why] of [[mine, "has the work of a person"], [mine.replace("published: false", "published: true"), "is published"]]) {
+    writeFileSync(file, text);
+    assert.deepEqual(run(root, "2026-12-12T09:00:00Z"), { code: 0, lines: [`newsletter: ${DRAFT} ${why}. Nothing written.`] });
+    assert.equal(readFileSync(file, "utf8"), text);
+  }
   // A header the script cannot read: not touched.
   writeFileSync(file, "Sem cabeçalho.\n");
   assert.deepEqual(run(root, "2026-12-13T09:00:00Z"), { code: 1, lines: [`newsletter: ${DRAFT} has no header with \`published: false\`. Nothing written.`] });
@@ -578,9 +603,8 @@ test("the header names the commit of today's side in its last line (R14)", () =>
   assert.equal(withCommit(HEADER.replace("title:\n", `\t commit: ${"f".repeat(40)}\ntitle:\n`) + WEEK, ""), HEADER + WEEK);
   // A text with no header, or with one that never closes, comes back as it is.
   for (const loose of ["Sem cabeçalho.\n", `commit: ${SHA}\n`, "---\nweek: 2026-W50\npublished: false\n\nTexto.\n", ""]) assert.equal(withCommit(loose, SHA), loose);
-  // The script and the data build read what it writes, and the next run keeps the line.
+  // The script and the data build read what it writes, an issue may keep the line.
   assert.equal(readNewsletter(named + WEEK).commit, SHA);
-  assert.equal(draft(named + QUIET, "2026-W50", WEEK), named + WEEK);
   assert.deepEqual(newsletterIssues([{ name: "2026-W50.md", text: named + WEEK }]), { issues: [], problems: [] });
   const { issues, problems } = newsletterIssues([{ name: "2026-W50.md", text: named.replace("title:", "title: Selos da semana").replace("published: false", "published: true") + WEEK }]);
   assert.deepEqual([issues.length, problems], [1, []]);
@@ -608,7 +632,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
   commit("2026-12-10T11:00:00Z", { "note.json": { later: true } });
   write({ "note.json": { later: "and changed" } });
   assert.equal(run(root).code, 0);
-  const first = readFileSync(file, "utf8");
+  const first = saved(file);
   assert.ok(first.startsWith(start(merged)), first);
   // The Action saves the draft. The second run has no new data, its own commit is not a data commit: no byte changes.
   // The file of the week itself is not "the draft before": the run says nothing about a file that names a commit.
@@ -616,20 +640,20 @@ test("a draft names the newest commit of the branch's own line that changed a da
   const again = run(root, "2026-12-12T09:00:00Z");
   assert.equal(again.code, 0);
   assert.match(again.lines[0], /, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
-  assert.equal(readFileSync(file, "utf8"), first);
+  assert.equal(saved(file), first);
   // A data file changed in the folder and not committed: today's side is no commit, and the line goes away.
   write({ "stats.json": { ...TODAY["stats.json"], updatedAt: "2026-12-12" } });
   assert.equal(run(root, "2026-12-12T10:00:00Z").code, 0);
-  assert.ok(readFileSync(file, "utf8").startsWith(start("")));
+  assert.ok(saved(file).startsWith(start("")));
   // Committed: the line is back, with that commit.
   save(git, "2026-12-12T10:30:00Z");
   assert.equal(run(root, "2026-12-12T11:00:00Z").code, 0);
-  assert.ok(readFileSync(file, "utf8").startsWith(start(head(git))));
+  assert.ok(saved(file).startsWith(start(head(git))));
   // Each of the five files counts: the same data typed another way is a change of the file. Left in the folder, the
   // line goes away; committed, that commit is the one named.
   const line = () => {
     assert.equal(run(root, "2026-12-13T09:00:00Z").code, 0);
-    return readFileSync(file, "utf8");
+    return saved(file);
   };
   Object.keys(TODAY).forEach((name, i) => {
     const before = head(git);
@@ -655,7 +679,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
 
 test("the next draft compares from the commit the draft before names (R14)", (t) => {
   const { root, git, commit } = repository(t);
-  const security = { security: TODAY["security.json"], review: TODAY["security-review.json"] };
+  const security = { security: { version: 1, repos: { ...TODAY["security.json"].repos, "o/e": readRecord() } }, review: TODAY["security-review.json"] };
   commit("2026-12-03T10:00:00Z", OLD);
   commit("2026-12-10T10:00:00Z", TODAY);
   const first = head(git);
@@ -672,7 +696,7 @@ test("the next draft compares from the commit the draft before names (R14)", (t)
     code: 0,
     lines: [`newsletter: 2026-W51 written to ${week51} (security 0, changes 1, rising 1), against the commit ${first.slice(0, 9)} of 2026-12-10, the one ${DRAFT} names.`],
   });
-  const next = readFileSync(join(root, week51), "utf8");
+  const next = saved(join(root, week51));
   assert.ok(next.startsWith(withLine(HEADER.replace("W50", "W51"), `commit: ${second}`)), next);
   assert.match(next, /\n- Entrou: \[E\]\(https:\/\/site\.example\/items\/e\), selo "Analisado"\n/);
   assert.match(next, /\n1\. \[o\/b\]\(https:\/\/github\.com\/o\/b\): \+600 estrelas, 2\.600 no total\n/);
@@ -681,7 +705,7 @@ test("the next draft compares from the commit the draft before names (R14)", (t)
   save(git, "2026-12-18T14:05:00Z");
   // A second run in the week, a day later and with no new data: from the named commit, no byte changes.
   assert.equal(run(root, "2026-12-19T15:00:00Z").code, 0);
-  assert.equal(readFileSync(join(root, week51), "utf8"), next);
+  assert.equal(saved(join(root, week51)), next);
   // The Friday after, the run starts at 09:00 and no data changed. Seven days back is before "b" gained its stars: by
   // the 7 days, they would be news twice.
   const week52 = "data/newsletter/2026-W52.md";
@@ -689,7 +713,7 @@ test("the next draft compares from the commit the draft before names (R14)", (t)
     code: 0,
     lines: [`newsletter: 2026-W52 written to ${week52} (security 0, changes 0, rising 0), against the commit ${second.slice(0, 9)} of 2026-12-18, the one ${week51} names.`],
   });
-  assert.equal(readFileSync(join(root, week52), "utf8"), withLine(HEADER.replace("W50", "W52"), `commit: ${second}`) + QUIET);
+  assert.equal(saved(join(root, week52)), withLine(HEADER.replace("W50", "W52"), `commit: ${second}`) + QUIET);
 });
 
 test("a draft before that names no commit of the branch's own line: the 7 days, and the run says so (R14)", (t) => {

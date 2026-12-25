@@ -33,7 +33,7 @@ R17. In "Corrigir a placa de vídeo" (R15) the empty memory field shows "GB". A 
 - `apps/manager/src/agent/controller.ts:272` — `detectHw`; `runWorker` (R16) on line 157; `withGpu` (R15) on line 176
 - `apps/manager/src/agent/store.ts:30` — `validGpu`, the check of the `reportedGpu` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:12` — fixing the GPU, with what each click says (R17); the field in `apps/manager/src/interface/src/components/Field.tsx:43`
-- `apps/manager/src/interface/src/state/actions.ts:504-509` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
+- `apps/manager/src/interface/src/state/actions.ts:520-525` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
 - `apps/manager/src/interface/src/features/pc/PcScreen.tsx:33` — the screen and the count (line 55); "informado por você" (R15) on line 65; the reason text (R16) on line 69
 - `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud offer
 - `apps/manager/src/interface/src/features/pc/PrereqCell.tsx:7` — each tool
@@ -45,7 +45,7 @@ R17. In "Corrigir a placa de vídeo" (R15) the empty memory field shows "GB". A 
 
 - `apps/manager/tests/interface/discover.test.tsx:72` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
 - `packages/core/test/core.test.ts:273` — detection in the core, with fake commands.
-- `packages/core/test/filters.test.ts:216` — `notEnoughDisk`, the R13 computation.
+- `packages/core/test/filters.test.ts:229` — `notEnoughDisk`, the R13 computation.
 - `packages/core/test/free-disk.test.ts` — disk of the requested folder, even when it does not exist (R3).
 - `apps/manager/tests/agent/my-pc.test.ts` — detection receives the base folder and runs again when it changes (R3); the entered GPU goes over the detected one and an invalid value does not go in (R15); a thread that throws or exits silently gives `error` with the previous read (R16); requests during detection use the same thread, and a detection requested before the login shell's PATH runs again when it arrives, running or already finished (R5).
 - `apps/manager/tests/interface/my-pc.test.tsx` — the failed detection shows the reason, the crashed thread and the failed call show the reason without staying on "Detectando" (Detecting), in Portuguese and English, and the failed call never shows the raw code (R16), without `pc` the entered GPU does not show as "informado por você" (entered by you) (R15), the approximate VRAM asks to check (R6), and fixing the memory saves, shows and goes back to the detected one (R15).

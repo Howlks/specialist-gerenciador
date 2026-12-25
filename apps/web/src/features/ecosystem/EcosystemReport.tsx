@@ -48,10 +48,11 @@ export function EcosystemReportPage({ report: r }: { report: EcosystemReport }) 
         <h1>
           {T.t('eco.title')}: {quarterLabel(T, r.quarter)}
         </h1>
-        <p className="note">{T.t('eco.date', { d: T.data(r.dataDate), v: r.rulesVersion })}</p>
+        <p className="note">{r.rules.length === 1 ? T.t('eco.date', { d: T.data(r.dataDate), v: r.rules[0]!.version }) : T.t('eco.dateOnly', { d: T.data(r.dataDate) })}</p>
       </header>
       <p className={s.summary}>{T.en ? r.summaryEn : r.summary}</p>
       <Notice kind="house">{T.t('eco.notice')}</Notice>
+      {r.rules.length > 1 && <p>{T.t('eco.mixedRules', { l: r.rules.map((v) => T.tn('eco.rulesOf', v.items, { v: v.version })).join('; ') })}</p>}
 
       <section className={s.part}>
         <h2>{T.t('eco.readH')}</h2>
@@ -80,12 +81,19 @@ export function EcosystemReportPage({ report: r }: { report: EcosystemReport }) 
         <h2>{T.t('eco.levelsH')}</h2>
         <table className={s.table}>
           <tbody>
+            {/* As on the cards: without an alert and with no code read, the seal is "Código não lido" (security-and-seals R3). */}
             {LEVELS.map((k) => (
               <tr key={k}>
                 <th scope="row">{T.t(`security.b.${k}`)}</th>
-                <td className={s.n}>{r.levels[k]}</td>
+                <td className={s.n}>{r.levels[k] - (k === 'ok' ? r.okUnread : 0)}</td>
               </tr>
             ))}
+            {r.okUnread > 0 && (
+              <tr>
+                <th scope="row">{T.t('security.label.not-analyzed')}</th>
+                <td className={s.n}>{r.okUnread}</td>
+              </tr>
+            )}
           </tbody>
         </table>
         {r.reviewed > 0 && <p>{T.tn('eco.reviewed', r.reviewed)}</p>}

@@ -22,7 +22,8 @@
 .claim a:hover{color:var(--copper-2);text-decoration:underline;text-underline-offset:3px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s4)}
 .tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px}
-@media (max-width:479px){.top{gap:var(--s3)}.icon{width:44px;height:44px}.name{font-size:20px}.plug{flex:1 1 100%}}
+.go{display:flex;flex-wrap:wrap;gap:var(--s2)}
+@media (max-width:479px){.top{gap:var(--s3)}.icon{width:44px;height:44px}.name{font-size:20px}.go{flex:1 1 100%}.go>*{flex:1 1 auto}}
 
 /* Tabs: one line; on a narrow screen the list scrolls sideways and fades at the edge. */
 .tabs{display:flex;gap:var(--s1);margin:var(--s5) calc(var(--pad) * -1) 0;padding:0 var(--pad);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}

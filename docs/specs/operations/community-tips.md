@@ -42,10 +42,10 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 ## Files
 
 - `.github/ISSUE_TEMPLATE/tip.yml` (new) — form (R1); `.github/workflows/tips.yml` (new) — Action, `:70` — rebase before the push (R9, R10)
-- `scripts/github.mjs:30` — the `tip` label; `:92` — `BACK_TO_REVIEW_TIP`; `:239` — `backToReview` (R9)
+- `scripts/github.mjs:30` — the `tip` label; `:94` — `BACK_TO_REVIEW_TIP`; `:241` — `backToReview` (R9)
 - `.github/workflows/publicar-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
 - `scripts/tips.mjs:13` — `bodySection`; `:28` — `buildTips` (R5 to R8); `scripts/community.mjs:173` — `searchIssues`; `:78` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
-- `scripts/data.mjs:144` — `publicTips`; `:384` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`
+- `scripts/data.mjs:146` — `publicTips`; `:390` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`
 - `apps/web/scripts/prepare.mjs:18`, `apps/web/scripts/post-build.mjs:66`, `packages/cli/scripts/package.mjs:65`, `scripts/check.mjs:27` and `.gitignore:17` — the generated file (R13); `apps/web/src/app/tips.json/route.ts` (new)
 - `packages/core/src/community-tips.ts:53` — `cleanTipText`; `:62` — `parseAbout`; `:75` — `checkTips`; `:105` — `readTips`; `:114` — `tipsFor`; `:122` — `sendTipUrl` (R2, R5 to R7, R12)
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`; `:14` — `TIPS`; `apps/web/src/features/drawer/ItemDrawer.tsx:277` — the Details tab (R15); `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R21)

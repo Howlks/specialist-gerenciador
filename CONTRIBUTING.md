@@ -11,6 +11,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Ask a question | Discussions > Q&A (Dúvidas until the owner renames the category, see [docs/COMMUNITY.md](docs/COMMUNITY.md)) |
 | Request a feature or a pack that does not exist yet | Discussions > Ideas (Ideias until the rename) |
 | Suggest a GitHub project for the catalog | [Issue "Suggest a project · Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
+| Suggest a paid product for the Recommended page | [Issue "Suggest a product · Sugerir um produto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-product.yml). It adds no product and no affiliate link by itself |
 | Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
 | Send my setup to the community showcase | On the site, with **Enviar meu pack** (Submit my pack), in My setup > Share, on the Community page or in your account (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
 | Send a profile (what stays enabled and stashed for a task) | On the site, in [Profiles](https://specialistagent.com.br/profiles#make), **Make my own profile** (opens the [issue "Send a profile · Enviar um perfil"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=profile.yml) already filled in) |

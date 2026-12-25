@@ -589,12 +589,23 @@ export function whereShort(env: readonly string[], cat: Pick<Catalog, 'environme
 export const whereLong = (env: readonly string[], cat: Pick<Catalog, 'environments'>) =>
   ENV_ORDER.filter((e) => env.includes(e)).map((e) => cat.environments[e]?.name || e).join(', ')
 
-export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pick<Catalog, 'kinds' | 'categories'>): boolean {
+type SearchedCatalog = Pick<Catalog, 'kinds' | 'categories' | 'items'>
+const searchText = (m: CatalogItem, cat: SearchedCatalog) => norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categories[k] || k)].join(' '))
+const searchWords = (text: string) => text.split(/[^a-z0-9+#]+/).filter(Boolean)
+/** The words of each catalog, worked out once: the search asks for them on every item. */
+const vocabularies = new WeakMap<SearchedCatalog, Set<string>>()
+function vocabulary(cat: SearchedCatalog): Set<string> {
+  let words = vocabularies.get(cat)
+  if (!words) vocabularies.set(cat, (words = new Set(cat.items.flatMap((m) => searchWords(searchText(m, cat))))))
+  return words
+}
+
+export function matchesSearch(m: CatalogItem, words: readonly string[], cat: SearchedCatalog): boolean {
   if (!words.length) return true
-  const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categories[k] || k)].join(' '))
+  const hay = searchText(m, cat)
   if (words.every((w) => hay.includes(norm(w)))) return true
   // Typo ("olama", "blendr"): the same rule as the search on the site and in the manager.
-  return createScorer(words.join(' '))({ name: [], tags: [], text: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
+  return createScorer(words.join(' '), (w) => vocabulary(cat).has(w))({ name: [], tags: [], text: searchWords(hay) }) > 0
 }
 
 const squash = (s: unknown) => norm(s).replace(/[\s_-]+/g, '')

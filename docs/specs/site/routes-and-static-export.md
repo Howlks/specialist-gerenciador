@@ -56,7 +56,7 @@ Checked by `routes.test.ts` (the two groups, `SITE_SEGMENTS`, `next/link`), `sit
 - `apps/web/src/features/layout/UrlEffects.tsx:13` — old hash routes
 - `apps/web/src/features/layout/Frame.tsx:38` — only place that mounts `UrlEffects`
 - `apps/web/src/lib/csp.ts:9` — content policy
-- `apps/web/src/features/layout/SiteRoot.tsx:48`, `apps/web/src/features/legal/LegalRoot.tsx:12` and `apps/web/src/app/global-not-found.tsx:16` — where the meta goes
+- `apps/web/src/features/layout/SiteRoot.tsx:50`, `apps/web/src/features/legal/LegalRoot.tsx:12` and `apps/web/src/app/global-not-found.tsx:16` — where the meta goes
 - `apps/web/src/app/global-not-found.tsx` — 404 page
 - `apps/web/public/.nojekyll` — GitHub Pages file; the installers, `apps/web/public/badge/` and `apps/web/public/vendor/` sit in the same folder
 

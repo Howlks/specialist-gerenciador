@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "submission-received.yml", "tips.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "ecosystem-report.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "submission-received.yml", "tips.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -467,7 +467,7 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
       }
     }
   }
-  assert.equal(found, 9, "the eight data robots and the release push");
+  assert.equal(found, 10, "the nine data robots and the release push");
 });
 
 test("no secret, token or event data in a run line (gates-and-secrets R27; community-showcase R14)", () => {
@@ -659,6 +659,9 @@ test("the site build reads the Discussions categories with the workflow token (c
   const site = byFile["publicar-site.yml"];
   assert.equal(site.permissions.discussions, "read");
   assert.match(site.text, /- name: Build the data and the site[^\n]*\n\s+env:\n\s+GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+  // A publish without the public data stops (data-pipeline R23a), and no other workflow sets that.
+  assert.match(site.text, /\n\s+SA_PUBLISH: "1"\n/);
+  assert.deepEqual(workflows.filter((w) => w.text.includes("SA_PUBLISH: ")).map((w) => w.file), ["publicar-site.yml"]);
   // The release calls it: the caller grants the same permission.
   assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
 });
@@ -916,6 +919,28 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
     "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
   ]);
   assert.ok(code(job.lines).every((l) => !/\bsecrets\b|GITHUB_TOKEN|\benv:/.test(l)));
+});
+test("the ecosystem report: the first day of a quarter, gated, contents only, the check before the save, its own file (ecosystem-report R10)", () => {
+  const wf = byFile["ecosystem-report.yml"];
+  assert.equal(wf.name, "Ecosystem report · Relatório do ecossistema");
+  assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
+  assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "\d+ 0 1 1,4,7,10 \*"/);
+  assert.deepEqual(wf.permissions, { contents: "write" });
+  assert.deepEqual(wf.concurrency, { group: "ecosystem-report", "cancel-in-progress": "false" });
+  assert.deepEqual(Object.keys(wf.jobs), ["freeze"]);
+  const job = wf.jobs.freeze;
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.equal(job.permissions, null);
+  assert.equal(job.timeout, "10");
+  // The count, then the test that compares each summary with its numbers, then the commit of the file and nothing else.
+  assert.deepEqual(job.runs.slice(0, 3), ["npm ci --ignore-scripts", "node scripts/ecosystem-report.mjs --ended", "node --test tests/test-ecosystem-report.mjs"]);
+  assert.equal(job.runs.length, 4);
+  assert.deepEqual(job.runs[3].match(/^\s*git add .*$/gm).map((l) => l.trim()), ["git add data/ecosystem-reports.json"]);
+  const text = job.lines.join("\n");
+  assert.match(text, /fetch-depth: 0/);
+  assert.match(text, /package-manager-cache: false/);
+  assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
+  assert.ok(!/\bsecrets\b|GITHUB_TOKEN|\benv:/.test(text), "no secret");
 });
 test("a robot that saves catalog data runs npm test first, on what it is about to save (method-gates R23a)", () => {
   for (const [file, name] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {

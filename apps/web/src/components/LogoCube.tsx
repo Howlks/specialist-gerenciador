@@ -4,7 +4,7 @@
 // screen, and stops drawing while it is off the screen or the tab is hidden.
 import { useEffect, useRef, useState } from 'react'
 import type { CubeHandle } from './cube-gl'
-import { CubeParts } from './Logo'
+import { CubeParts } from './CubeParts'
 import s from './LogoCube.module.css'
 
 const PLAIN = { top: '', left: '', right: '', f1: '', f2: '' }

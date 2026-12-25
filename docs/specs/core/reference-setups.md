@@ -35,9 +35,9 @@ R14. The first batch, checked on 2026-12-12, each from a page curation read: `af
 ## Files
 
 - `packages/core/src/reference-setup.ts:91` — `referenceOfPack` (R6); `:71` — `sourceHost` (R2, R6); `:116` — `referenceProblems`; `:151` — `referenceThemeProblems` (R1 to R3); `:104` — `staleSources` (R4); `:12` — `REFERENCE_FORBIDDEN` (R11)
-- `packages/core/src/catalog.ts:347` — `source` in `validateCatalog` (R5); `packages/core/src/filters.ts:455` — pack search (R7)
-- `packages/core/src/types.ts:187` — `PackSource`; `apps/web/src/lib/catalog/types.ts:179`, `apps/manager/src/shared/catalog.ts:75` — the new `Pack` fields
-- `scripts/validate.mjs:349` — the build check (R1 to R3); `:275` — `today`; `:368` — the list of stale sources (R4); `scripts/data.mjs:252` — passes `now`
+- `packages/core/src/catalog.ts:309` — `source` in `validateCatalog` (R5); `packages/core/src/filters.ts:455` — pack search (R7)
+- `packages/core/src/types.ts:179` — `PackSource`; `apps/web/src/lib/catalog/types.ts:179`, `apps/manager/src/shared/catalog.ts:75` — the new `Pack` fields
+- `scripts/validate.mjs:325` — the build check (R1 to R3); `:276` — `today`; `:343` — the list of stale sources (R4); `scripts/data.mjs:254` — passes `now`
 - `data/catalog.json` — `themes.reference`, `en.themes.reference` and the first batch (R3, R14); `apps/web/public/covers/theme-reference.png` and one cover per setup (R13)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the block (R9, R10); `apps/web/src/features/packs/PackCard.tsx:71` — the tag; `:171` — the block on the card; `apps/web/src/features/packs/PackPage.tsx:259` — in the page header; `apps/web/src/lib/i18n/texts/packs.ts:87` — texts
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:42` — `ReferenceSource`; `:83` — the tag; `apps/manager/src/interface/src/i18n/pt/base.ts:272` and `apps/manager/src/interface/src/i18n/en/base.ts:273` — texts

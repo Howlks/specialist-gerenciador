@@ -1,7 +1,7 @@
 // The RSS 2.0 feed of catalog changes, /feed.xml, built at site build time from data/changes.json
 // (operations/catalog-changes-feed.md R9 to R13). The same data gives the same file: every date comes from the entries.
 import { ID_RE } from '@specialist-agent/core/catalog'
-import { security } from '@/lib/i18n/texts/security'
+import { sealWords } from '@/lib/i18n/texts/security'
 import { itemRoute } from '@/lib/seo'
 
 export type ChangeKind = 'added' | 'removed' | 'updated' | 'stalled'
@@ -32,10 +32,8 @@ export function feedEntries(raw: unknown): ChangeEntry[] {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 const rfc822 = (day: string) => new Date(`${day}T12:00:00Z`).toUTCString()
-const sealName = (level: string | null | undefined, lang: 0 | 1) => {
-  const t = security[`security.b.${level}` as keyof typeof security]
-  return t ? t[lang] : '—'
-}
+/** The seal in the words of the cards, or a dash. */
+export const sealName = (seal: string | null | undefined, lang: 0 | 1) => sealWords(seal, lang).join(lang ? ' and ' : ' e ') || '—'
 const short = (commit: string | null | undefined) => (commit ? commit.slice(0, 7) : '—')
 
 /** Title and description of one entry, in Portuguese and English. */

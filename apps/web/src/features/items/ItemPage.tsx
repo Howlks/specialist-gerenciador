@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { itemById } from '@/lib/catalog'
 import { itemRoute } from '@/lib/seo'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { ItemHeader, ItemPanel, ItemTabs, drawerTabs, shownTab, type DrawerTab } from '../drawer/ItemDrawer'
+import { ItemHeader, ItemPanel, ItemTabs, drawerTabs, installAction, shownTab, type DrawerTab } from '../drawer/ItemDrawer'
 import { PAGE_SCOPE } from '../drawer/panel-scope'
 import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
@@ -32,7 +32,7 @@ export function ItemPage({ id }: { id: string }) {
         </nav>
       </WithShare>
       <header className={s.head}>
-        <ItemHeader item={item} />
+        <ItemHeader item={item} onInstall={installAction(tab, setPicked, TAB_PREFIX)} />
         <ItemTabs item={item} tab={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />
       </header>
       <ItemPanel item={item} tab={tab} idPrefix={TAB_PREFIX} panelId={PANEL} scope={PAGE_SCOPE} />
