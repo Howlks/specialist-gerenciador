@@ -48,10 +48,11 @@ export function EcosystemReportPage({ report: r }: { report: EcosystemReport }) 
         <h1>
           {T.t('eco.title')}: {quarterLabel(T, r.quarter)}
         </h1>
-        <p className="note">{T.t('eco.date', { d: T.data(r.dataDate), v: r.rulesVersion })}</p>
+        <p className="note">{r.rules.length === 1 ? T.t('eco.date', { d: T.data(r.dataDate), v: r.rules[0]!.version }) : T.t('eco.dateOnly', { d: T.data(r.dataDate) })}</p>
       </header>
       <p className={s.summary}>{T.en ? r.summaryEn : r.summary}</p>
       <Notice kind="house">{T.t('eco.notice')}</Notice>
+      {r.rules.length > 1 && <p>{T.t('eco.mixedRules', { l: r.rules.map((v) => T.tn('eco.rulesOf', v.items, { v: v.version })).join('; ') })}</p>}
 
       <section className={s.part}>
         <h2>{T.t('eco.readH')}</h2>

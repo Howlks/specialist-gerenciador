@@ -271,7 +271,7 @@ const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
-  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "creator-video.yml", "link-removal.yml", "pack.yml", "profile.yml", "report.yml", "social-link.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
+  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "creator-video.yml", "link-removal.yml", "pack.yml", "profile.yml", "report.yml", "social-link.yml", "suggest-product.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
     "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
@@ -283,6 +283,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
     "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
     "link-removal.yml": ["link", "why"],
     "social-link.yml": ["about", "link", "title", "author", "rules"],
+    "suggest-product.yml": ["product", "page", "need", "why", "drawback", "relation", "rules"],
     "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
     "supporter.yml": ["name", "link", "via", "consent"],
     "tip.yml": ["about", "tip", "rules"],
@@ -305,7 +306,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
 });
 
 test("every link to an issue form names a form that exists (R5)", () => {
-  const files = ["README.md", "CONTRIBUTING.md", "docs/COMMUNITY.md", "docs/CURATION.md", "apps/web/src/features/community/submit.ts", "apps/web/src/features/share/ReportProblem.tsx"];
+  const files = ["README.md", "CONTRIBUTING.md", "docs/COMMUNITY.md", "docs/CURATION.md", "docs/AFFILIATES.md", "apps/web/src/features/community/submit.ts", "apps/web/src/features/share/ReportProblem.tsx"];
   let found = 0;
   for (const f of files) {
     for (const m of read(f).matchAll(/template[=:]\s*'?([\w-]+\.yml)/g)) {

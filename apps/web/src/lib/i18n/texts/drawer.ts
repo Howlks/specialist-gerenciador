@@ -61,6 +61,7 @@ export const drawer = {
   "dr.house": ["Projeto da casa: é de quem mantém o Specialist Agent. Está aqui por transparência e segue as mesmas regras da vitrine, inclusive o aviso de projeto novo.", "In-house project: made by the maintainer of Specialist Agent. It's listed for transparency and follows the same catalog rules, including the new-project warning."],
   "dr.new": ["Projeto novo: tem menos de 500 estrelas. Confira o código antes de instalar.", "New project: it has fewer than 500 stars. Check the code before installing."],
   "dr.stale": ["Sem atualização há mais de um ano.", "No updates in over a year."],
+  "dr.installAria": ["Instalar {x}", "Install {x}"],
   "dr.plug": ["Adicionar ao setup", "Add to setup"],
   "dr.plugged": ["No seu setup", "In your setup"],
   "dr.trust": ["Sinais de confiança", "Trust signals"],

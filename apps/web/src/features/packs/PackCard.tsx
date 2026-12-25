@@ -5,7 +5,7 @@
 import Link from '@/components/SiteLink'
 import { Fragment, type CSSProperties } from 'react'
 import { CATALOG, itemColor, themeColor, isAdvancedEntry, itemById, type Pack } from '@/lib/catalog'
-import { COVER_SIZE, packCover, packRoute } from '@/lib/seo'
+import { COVER_SIZE, coverSrcSet, packCover, packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Rich } from '@/lib/i18n/Rich'
@@ -77,10 +77,12 @@ export function PackOneClick({ pack, state }: { pack: Pack; state: PackState }) 
 /**
  * The pack's cover (site/pack-cover.md R3, R5). It is decoration: the name, the theme and the warnings are in the HTML
  * next to it, so the `alt` is empty. The card loads it only when it comes near the screen; the pack page, at once. `first`:
- * the first card of the packs list, the largest picture of its first screen, loads at once and first (R5).
+ * the first card of the packs list, the largest picture of its first screen, loads at once and first (R5). The browser
+ * takes the WebP copy of the size it needs (R9); `sizes` is the width of the card, the default, or of the page.
  */
-export function PackCover({ pack, className, lazy, first }: { pack: Pack; className?: string; lazy?: boolean; first?: boolean }) {
-  return <img data-cover="" className={className} src={packCover(pack)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy && !first ? 'lazy' : undefined} fetchPriority={first ? 'high' : undefined} decoding="async" />
+const CARD_SIZES = '(max-width: 640px) 92vw, 400px'
+export function PackCover({ pack, className, lazy, first, sizes = CARD_SIZES }: { pack: Pack; className?: string; lazy?: boolean; first?: boolean; sizes?: string }) {
+  return <img data-cover="" className={className} src={packCover(pack)} srcSet={coverSrcSet(pack)} sizes={pack.cover ? sizes : undefined} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy && !first ? 'lazy' : undefined} fetchPriority={first ? 'high' : undefined} decoding="async" />
 }
 
 /** The theme ("Setup de referência" on a reference setup), "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
@@ -160,8 +162,11 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
   )
 }
 
-/** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). `first`: the first card of the packs list. */
-export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4; first?: boolean }) {
+/**
+ * nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). `first`: the first card of the packs list.
+ * `brief`: without the example and the videos, for the row of the home page, where the cards have one height (site/packs.md R8).
+ */
+export function PackCard({ pack, level = 3, first, brief }: { pack: Pack; level?: 3 | 4; first?: boolean; brief?: boolean }) {
   const H = `h${level}` as const
   const child = (level + 1) as 4 | 5
   const T = useT()
@@ -194,11 +199,11 @@ export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4
         })}
       </div>
       <VerdictRow k={k} text={T.t(`pk.${k}`)} />
-      <PackExample packId={pack.id} />
+      {!brief && <PackExample packId={pack.id} />}
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
       {/* Only with something inside (site/preview-and-videos.md R8): with videos and no preview, it is the videos alone. */}
-      {(pack.preview || videos.length > 0) && (
+      {!brief && (pack.preview || videos.length > 0) && (
         <details className={media.more}>
           <summary>{T.t(pack.preview ? 'pv.more' : 'vd.h')}</summary>
           <div className={media.moreBody}>

@@ -280,6 +280,15 @@ export const COVER_SIZE = { width: 1200, height: 630 } as const
  */
 export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DEFAULT_IMAGE
 
+/** The widths of the small copies of each cover, made by `scripts/cover-sizes.mjs` (site/pack-cover.md R9). */
+export const COVER_WIDTHS = [400, 800, 1200] as const
+
+/** The `srcset` of a pack's cover, with its WebP copies; undefined for the default image, which has none (R9). */
+export const coverSrcSet = (pack: Pick<Pack, 'cover'>): string | undefined => {
+  const id = /^\/covers\/([\w.-]+)\.png$/.exec(pack.cover ?? '')?.[1]
+  return id && COVER_WIDTHS.map((w) => `/cover-sizes/${id}-${w}.webp ${w}w`).join(', ')
+}
+
 /**
  * A pack page: its name as the title and its tagline (the goal when there is none) as the description, in English like
  * the HTML (each text from the pack's `en` block, falling back to Portuguese); the image is the pack's cover

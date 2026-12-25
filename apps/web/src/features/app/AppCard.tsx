@@ -3,6 +3,7 @@
 // (with the install plan for these items). With no published package, shows only the terminal path (never "em breve").
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import { useMounted } from '@/lib/useMounted'
 import { Button } from '@/components/Button'
 import { InstallCommand } from './InstallCommand'
 import { useOnPhone } from './useHasApp'
@@ -39,10 +40,14 @@ export function AppCard({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app } = useConfig()
   const onPhone = useOnPhone()
+  const mounted = useMounted()
   if (!hasAgent(app)) return null
-  if (onPhone) return <p className="note">{T.t('app.mobile')}</p>
-  return (
-    <div className={s.card}>
+  // The generated HTML has both: phone-script.ts marks a phone before the first paint and the CSS shows only one, so the
+  // page does not move when React knows which (site/site-speed.md R3).
+  const note = <p className={mounted ? 'note' : `note ${s.phoneOnly}`}>{T.t('app.mobile')}</p>
+  if (mounted && onPhone) return note
+  const card = (
+    <div className={mounted ? s.card : `${s.card} ${s.notPhone}`}>
       <div className={s.cab}>
         <b>{T.t('app.cardH')}</b>
       </div>
@@ -50,5 +55,11 @@ export function AppCard({ ids }: { ids: readonly string[] }) {
       <InstallCommand />
       <OpenManager ids={ids} />
     </div>
+  )
+  return (
+    <>
+      {card}
+      {!mounted && note}
+    </>
   )
 }

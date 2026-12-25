@@ -107,6 +107,7 @@ describe('install --sandbox', () => {
       expect(text(), os).toMatch(/this system has no sandbox/)
       expect(text(), os).toMatch(/No sandbox: /)
       expect(text(), os).not.toMatch(/claude mcp add/)
+      expect(text(), os).not.toMatch(/No limits: |godotengine|winget install|brew install/)
     }
   })
 

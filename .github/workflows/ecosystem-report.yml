@@ -1,0 +1,66 @@
+name: Ecosystem report · Relatório do ecossistema
+
+# On the first day of each quarter, after midnight UTC, and when you ask in the Actions tab.
+# Counts the quarter that just ended from the last commit made before its end, the last reading of its last day included,
+# and writes the numbers and the summary made from them to data/ecosystem-reports.json. A late or repeated run gives the
+# same numbers. The report says `published: false`: a person reads it and publishes it in a pull request, which runs
+# "Validate". One already published is left alone. The script uses no network and no AI: it reads the repository and its
+# history. The bot pushes straight to the branch, like the other data robots, and only after the test that compares every
+# summary with its numbers (docs/specs/operations/ecosystem-report.md R10).
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  schedule:
+    - cron: "17 0 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ecosystem-report
+  cancel-in-progress: false
+
+jobs:
+  freeze:
+    name: Freeze the quarter · Congelar o trimestre
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The script reads the data of the last commit before the quarter ended: the default checkout brings only the
+          # last one.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # No npm cache in a job that can push, even if package.json names a package manager one day.
+          package-manager-cache: false
+      # The catalog builder the script reuses imports a package. No install script runs in a job that can push.
+      - name: Install dependencies · Instalar as dependências
+        run: npm ci --ignore-scripts
+      - name: Count the quarter that ended · Contar o trimestre que terminou
+        run: node scripts/ecosystem-report.mjs --ended
+      - name: Check the summary against the numbers · Conferir o resumo com os números
+        run: node --test tests/test-ecosystem-report.mjs
+      - name: Save if it changed · Salvar se mudou
+        run: |
+          git add data/ecosystem-reports.json
+          if git diff --cached --quiet; then
+            echo "The report did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(report): count the quarter that ended"
+          # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          for tentativa in 1 2; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "The push failed (attempt $tentativa)."
+          done
+          exit 1

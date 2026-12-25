@@ -17,5 +17,8 @@ export const recommended = {
   "rec.related": ["Pode ser útil", "May be useful"],
   "rec.wontRun": ["Sem a máquina ideal?", "Don't have the ideal machine?"],
   "rec.more": ["Como escolhemos o que recomendar", "How we choose what to recommend"],
+  "rec.suggest": ["Falta algum produto?", "Is a product missing?"],
+  "rec.suggestText": ["Conte qual é, para quem serve e o ponto fraco dele. Uma pessoa lê e decide: a proposta não põe nada no site sozinha e nunca acrescenta um link de afiliado.", "Tell us which one, who it helps and its drawback. A person reads it and decides: a proposal adds nothing to the site by itself and never adds an affiliate link."],
+  "rec.suggestGo": ["Sugerir um produto no GitHub", "Suggest a product on GitHub"],
   "foot.recommended": ["Recomendados", "Recommended"],
 } as const

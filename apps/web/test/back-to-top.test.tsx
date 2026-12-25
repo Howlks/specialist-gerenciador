@@ -5,16 +5,17 @@ import { join } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BackToTop } from '@/features/layout/BackToTop'
+import { TopButton } from '@/features/layout/TopButton'
 import { changeState } from '@/lib/state'
 import { Providers } from './support'
 
-function Page({ lang }: { lang?: 'pt' | 'en' }) {
+function Page({ label }: { label?: string }) {
   return (
     <Providers>
       <main>
         <h1>Explorar</h1>
       </main>
-      <BackToTop lang={lang} />
+      {label ? <TopButton label={label} /> : <BackToTop />}
     </Providers>
   )
 }
@@ -68,7 +69,7 @@ describe('Back to top', () => {
     const { unmount } = render(<Page />)
     expect(button('Voltar ao topo').getAttribute('title')).toBe('Voltar ao topo')
     unmount()
-    const legal = render(<Page lang="en" />)
+    const legal = render(<Page label="Back to top" />)
     expect(button('Back to top').getAttribute('title')).toBe('Back to top')
     legal.unmount()
     act(() => changeState((e) => ({ ...e, lang: 'en' })))

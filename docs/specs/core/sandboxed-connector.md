@@ -27,7 +27,7 @@ R23. The team policy is read before anything else, on every system: a connector 
 
 **Plan and terminal**
 R12. `buildPlan` takes `sandbox` (`limits`, `can`, `launcher`). A line `claude mcp add ... -- npx [-y] <package>@<exact version> ...` becomes `mkdir`, the download of R20 and `claude mcp add ... -- npx -y specialist-agent@<this version> sandbox <options> -- <command>`, run without a shell. The item gets `limits`. A variable the line sets with `--env` stays on the line, and its name joins the `env` list of the limits.
-R13. With `sandbox`, a connector that cannot be limited is `skip`, never installed open: remote, another shape of command, a plugin, `uvx`, manual steps, or Cursor and Codex. An item that is not a connector stays as it is.
+R13. With `sandbox`, a connector that cannot be limited is `skip`, never installed open: remote, another shape of command, a plugin, `uvx`, manual steps, or Cursor and Codex. An item that is not a connector stays as it is, except a dependency that only skipped connectors asked for ([install-plan.md](install-plan.md) R29).
 R14. `can` false (R18), and any system that is not Linux: every connector is `skip` with "this system has no sandbox", and the block of R15 says the cause. `can` null (`--os linux` from another system): the plan shows the limits and says it did not check.
 R15. Before "Commands, in order" and the question, the terminal prints "Limits": per connector, `network`, `folders` and `variables`, with "none" on an empty list; then "No limits" with the other items. Also with `--yes` and `--dry-run`.
 R16. `--network`, `--folder` and `--env` in `install` without `--sandbox` are a usage error, and so is `--sandbox` with `--ai cursor` or `codex`.

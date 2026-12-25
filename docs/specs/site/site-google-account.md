@@ -40,9 +40,9 @@ R23. An item disabled on a computer (`ativo: false`) is still on its disk, so it
 
 ## Files
 
-- `apps/web/src/features/account/AccountProvider.tsx:140` — sync: the queued sync, the stamp of the last sync, a choice made during it (`onTop`) and `lastError` with its toast (R5, R5a, R5b, R15)
-- `apps/web/src/features/account/AccountProvider.tsx:236` — the 2 s wait, the expiry timer, the tab coming back (`visibilitychange` and focus, merged within 1 s) and the 2-minute poll (R4, R5)
-- `apps/web/src/features/account/AccountProvider.tsx:313` — "Sair" with `forget` and "Apagar" with `signOut`, waiting for a running sync and blocking new ones (R13, R14)
+- `apps/web/src/features/account/AccountProvider.tsx:147` — sync: the queued sync, the stamp of the last sync, a choice made during it (`onTop`) and `lastError` with its toast (R5, R5a, R5b, R15)
+- `apps/web/src/features/account/AccountProvider.tsx:243` — the 2 s wait, the expiry timer, the tab coming back (`visibilitychange` and focus, merged within 1 s) and the 2-minute poll (R4, R5)
+- `apps/web/src/features/account/AccountProvider.tsx:320` — "Sair" with `forget` and "Apagar" with `signOut`, waiting for a running sync and blocking new ones (R13, R14)
 - `apps/web/src/features/account/AccountProvider.tsx:61` — `accountErrorKey`: the blocked window reuses `drive.error.blocked` (R15)
 - `packages/sync/src/web.ts:221` — `token`, which expires the session after a 401; `forget` on line 238
 - `packages/sync/src/drive.ts:185` — `syncProfile` with the stamp of the last sync (R5a)

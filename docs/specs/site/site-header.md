@@ -19,7 +19,7 @@ R9. The first Tab stop of every page of the `(site)` group is "Pular para o cont
 ## Files
 - `apps/web/src/features/layout/Header.tsx:37` — `Header`, the row, the button and the menu (R3 to R8); `:25` — `ROUTES`; `:35` — `MENU_ID`; `:46` — the height in `--header-h` (R2); `:56` — what closes the menu (R7)
 - `apps/web/src/features/layout/Header.module.css` — the look and the widths (R1, R4, R6)
-- `apps/web/src/components/Logo.tsx:37` — `Logo`, `current` on the home page (R3)
+- `apps/web/src/components/Logo.tsx:9` — `Logo`, `current` on the home page (R3)
 - `apps/web/src/features/layout/SkipLink.tsx` — `SkipLink` (R9)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the menu sheet (R6)
 - `apps/web/src/features/account/AccountButton.tsx:12` — `AccountButton`, `short` in the row (R4) and `label` in the menu, a link to `/account` (R6)

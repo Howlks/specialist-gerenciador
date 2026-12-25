@@ -6,7 +6,7 @@
 // (account-page.md).
 // "Sair" sends nothing to Google; only "Apagar meus dados do Drive" revokes, because the revocation ends the
 // manager's session too (R13, R14).
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createDrive, syncProfile as syncDriveProfile, type FileStamp } from '@specialist-agent/sync/drive'
 import { isAccountError, isBlocked, type ErrorCode, type User } from '@specialist-agent/sync/google'
 import type { Device, Profile } from '@specialist-agent/sync/profile'
@@ -71,11 +71,18 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, storage: browserStorage() }) : null), [clientId, mounted])
   // The Drive share needs the Picker app id and the browser key too; its token is asked only in the click.
   const driveOn = !!login && driveShareOn(config)
-  if (!login) return <Context.Provider value={SIGNED_OUT}>{children}</Context.Provider>
-  return <AccountOn login={login} driveOn={driveOn}>{children}</AccountOn>
+  const [value, setValue] = useState(SIGNED_OUT)
+  // The account runs next to the page, never around it: a wrapper that only shows up after hydration makes React throw
+  // away the whole page and build it again, and the first paint counts from then (site/site-speed.md R1).
+  return (
+    <Context.Provider value={value}>
+      {login && <AccountOn login={login} driveOn={driveOn} onValue={setValue} />}
+      {children}
+    </Context.Provider>
+  )
 }
 
-function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boolean; children: ReactNode }) {
+function AccountOn({ login, driveOn, onValue }: { login: WebLogin; driveOn: boolean; onValue: (value: AccountValue) => void }) {
   const T = useT()
   const notify = useToast()
   const { account } = useConfig()
@@ -351,7 +358,10 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
     () => ({ enabled: true, user, active, syncing, lastSync, lastError, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase, driveFile: user ? driveFile : null }),
     [user, active, syncing, lastSync, lastError, profile, byItem, signIn, sync, signOut, erase, driveFile],
   )
-  return <Context.Provider value={value}>{children}</Context.Provider>
+  // Before the paint, so the page never shows the signed-out state in between.
+  useLayoutEffect(() => onValue(value), [value, onValue])
+  useLayoutEffect(() => () => onValue(SIGNED_OUT), [onValue])
+  return null
 }
 
 export const useAccount = () => useContext(Context)

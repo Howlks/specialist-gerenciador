@@ -1,4 +1,7 @@
 .footer{border-top:1px solid var(--line);padding-block:20px 110px;color:var(--muted);font-size:13px}
+/* A page whose content only the browser knows ([data-filling]) shows the footer with it, already in its place, instead of
+   letting it jump (site/site-speed.md R3). Without JavaScript it stays. */
+:global(html.js body:has([data-filling])) .footer{visibility:hidden}
 .columns{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:22px;padding-block:6px}
 .columns>div>b{display:block;color:var(--ink);margin-bottom:8px;font-size:13.5px}
 .columns>div+div a,.columns>div+div button{display:block;color:var(--muted);text-decoration:none;background:none;border:0;padding:3px 0;font:inherit;cursor:pointer;text-align:left}

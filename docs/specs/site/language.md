@@ -19,7 +19,7 @@ R7. If the URL already has `?lang=`, the switch updates the parameter. If it doe
 R8. `?lang=` alone does not save the choice. It applies to navigation within the site, even after the parameter leaves the URL. On reload without the parameter, the saved language and the automatic one apply.
 R9. The tab title follows the language on every page, also after each navigation.
 R10. Catalog texts in English fall back to Portuguese when a translation is missing. The metadata follows the same rule: an item's or pack's name and description come from its `en` block, text by text, and a newsletter issue's title from `titleEn`, each falling back to the Portuguese one; the description of a page without its own is `brand.sloganEn`, or `brand.slogan` without it.
-R11. Every dictionary key has Portuguese and English.
+R11. Every dictionary key has Portuguese and English. A text with `<b>`, `<em>` or `<code>` is drawn by `Rich` (`apps/web/src/lib/i18n/Rich.tsx`); no other tag goes in a text.
 R12. The legal pages do not swap texts: each language has its own address (see [legal-pages.md](legal-pages.md)).
 R13. Dates and relative dates use the build time during hydration and the real time afterwards.
 R14. Clicking the button of the language already active does nothing: it does not save the choice or show a toast. Someone who opened with `?lang=en` and clicks EN still has no saved choice.
@@ -34,7 +34,7 @@ R19. The EN button under `/pt` saves the choice and opens the English address of
 - `apps/web/src/lib/i18n/language-script.ts:8` — script before paint
 - `apps/web/src/app/globals.css:24` — body hidden for up to 1.5 s and exception for `prefers-reduced-motion` (line 55)
 - `apps/web/src/lib/i18n/LanguageProvider.tsx:20` — build-time language; `:31`, `<html lang>` and the body shown once the language is detected; `:36`, switch and saving
-- `apps/web/src/features/layout/SiteRoot.tsx:46` — the root of both groups: `<html lang>`, head and frame (R4, R17); `apps/web/src/app/(site)/layout.tsx` and `apps/web/src/app/(site-pt)/layout.tsx` pass the language
+- `apps/web/src/features/layout/SiteRoot.tsx:47` — the root of both groups: `<html lang>`, head and frame (R4, R17); `apps/web/src/app/(site)/layout.tsx` and `apps/web/src/app/(site-pt)/layout.tsx` pass the language
 - `apps/web/src/lib/site-path.ts` — the two addresses of a route; `apps/web/src/lib/i18n/site-path.ts` and `apps/web/src/components/SiteLink.tsx` — links and navigation in the language of the address (R18)
 - `apps/web/src/features/site-routes/` — what a page and its twin share: titles, descriptions and the pages with one address per item, pack, creator and issue (R17)
 - `apps/web/src/lib/seo.ts:80-86` — `sloganOf`, `pageTitle` and `textOf`, the texts of the metadata (R4, R10, R17)
@@ -48,6 +48,7 @@ R19. The EN button under `/pt` saves the choice and opens the English address of
 - `apps/web/test/language.test.tsx` — the server render in English before any detection, a Portuguese visitor getting the Portuguese texts, `<html lang="pt-BR">` and the body shown, an English visitor keeping `lang="en"` (R4, R5); the server render in Portuguese under `/pt`, the links, the marked section and the English address (R17 to R19)
 - `apps/web/test/routes.test.ts` — every page has its twin, and no other file uses the links or the router of Next (R17, R18)
 - `apps/web/test/seo.test.ts` — the metadata in English: `og:locale`, the English slogan and its fallback, the item and pack `en` blocks with the Portuguese fallback (R10)
+- `apps/web/test/components.test.tsx` — `Rich` and the tags of every text (R11)
 - `apps/web/test/texts.test.ts` — every key in both languages, keys built in the code
 - `apps/web/test/regressions.test.tsx` — tab title and button size
 - `apps/web/test/export.test.ts` — `lang="en"` and the English title of the built pages, and the Portuguese twin of each under `pt/` (R17); only runs with `apps/web/out` built

@@ -4,6 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeCoverSizes } from "./cover-sizes.mjs";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(WEB, "..", "..");
@@ -14,6 +15,8 @@ mkdirSync(join(WEB, "public"), { recursive: true });
 for (const name of readdirSync(LOGOS)) cpSync(join(LOGOS, name), join(WEB, "public", name));
 mkdirSync(join(WEB, "public", "fonts"), { recursive: true });
 for (const name of readdirSync(FONTS)) cpSync(join(FONTS, name), join(WEB, "public", "fonts", name));
+
+await makeCoverSizes(join(WEB, "public", "covers"), join(WEB, "public", "cover-sizes"));
 
 const missing = ["catalog.json", "app.json", "courses.json", "npm.json", "repo.json", "community.json", "newsletter.json", "tips.json", "numbers.json"].filter((f) => !existsSync(join(ROOT, "catalog", f)));
 if (missing.length) {

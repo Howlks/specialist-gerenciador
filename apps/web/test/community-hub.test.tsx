@@ -280,7 +280,7 @@ describe('the creators page (creator-page.md R8, R9)', () => {
 })
 
 describe('the invitation to send the first pack (community.md R9 to R11)', () => {
-  it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
+  it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled with the names', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     router.push.mockClear()
     try {
@@ -295,7 +295,7 @@ describe('the invitation to send the first pack (community.md R9 to R11)', () =>
       fireEvent.click(button)
       const url = new URL(String(open.mock.calls[0]![0]))
       expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
-      expect(url.searchParams.get('title')).toBe('Pack: ')
+      expect(url.searchParams.get('title')).toBe('Pack: Ollama')
       expect(url.searchParams.get('template')).toBe('pack.yml')
       // The form the link names exists (github-surfaces R5).
       expect(existsSync(join(ROOT, '.github/ISSUE_TEMPLATE', url.searchParams.get('template')!))).toBe(true)

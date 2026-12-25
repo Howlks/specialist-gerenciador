@@ -1,11 +1,14 @@
 'use client'
 // /recommended (site/recommended.md): paid products grouped by need, each with the free way first, by name and never by
 // commission. Affiliate links carry the notice; a program with no id shows the plain link.
+import { Button } from '@/components/Button'
 import Link from '@/components/SiteLink'
 import { itemById } from '@/lib/catalog'
+import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
 import { itemRoute } from '@/lib/seo'
+import { suggestProductUrl } from '../community/submit'
 import { ProductLink } from './ProductLink'
 import { amazonOn, inLanguage, NEEDS, PRODUCTS, type Recommendation } from './products'
 import s from './Recommended.module.css'
@@ -33,6 +36,7 @@ function ProductCard({ product: p }: { product: Recommendation }) {
 /** `products` defaults to the site's list; the tests pass their own. */
 export function Recommended({ products = PRODUCTS }: { products?: readonly Recommendation[] }) {
   const T = useT()
+  const { community } = useConfig()
   const L = T.en ? 'en' : 'pt'
   const list = inLanguage(products, T.en)
   // A need with no product to show has no section.
@@ -86,6 +90,15 @@ export function Recommended({ products = PRODUCTS }: { products?: readonly Recom
           </section>
         )
       })}
+      <section className={s.need} aria-labelledby="suggest-product">
+        <h2 id="suggest-product">{T.t('rec.suggest')}</h2>
+        <p className="note">{T.t('rec.suggestText')}</p>
+        <div>
+          <Button icon="github" href={suggestProductUrl(community.repository)} external rel="noopener noreferrer">
+            {T.t('rec.suggestGo')}
+          </Button>
+        </div>
+      </section>
       {!T.en && amazonOn(list) && <p className="note">{T.t('foot.amazon')}</p>}
     </div>
   )
