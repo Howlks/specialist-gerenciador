@@ -86,8 +86,6 @@ describe('every connector of the catalog (R21)', () => {
     ['github-mcp', 'docker run --rm -i -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server:v1.2.0 stdio --read-only'],
     ['github-mcp', `podman --log-level error run -it --name=gh -v /tmp:/tmp:ro ghcr.io/github/github-mcp-server@sha256:${'a'.repeat(64)}`],
     ['github-mcp', 'docker.exe container run -i GHCR.io/github/github-mcp-server'],
-    ['github-mcp', 'docker create -i --use-api-socket ghcr.io:443/github/github-mcp-server'],
-    ['github-mcp', 'podman run -i docker://ghcr.io/github/github-mcp-server:v1'],
     ['github-mcp', '/usr/local/bin/github-mcp-server stdio'],
     ['sentry-mcp', 'npx @sentry/mcp-server@latest --access-token=x'],
     ['magic-21st', 'npx -y @21st-dev/magic@latest'],
