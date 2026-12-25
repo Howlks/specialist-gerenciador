@@ -1,12 +1,13 @@
 /** @vitest-environment jsdom */
 // The window with a catalog made for a newer app (core/catalog-validate-download.md R26, R27): Discover says how many items
 // need a newer app, and what is installed of one keeps its row, its risk and its buttons, in both languages.
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { DiscoverBody } from '../../src/interface/src/features/discover/DiscoverScreen'
+import { ItemDrawer } from '../../src/interface/src/features/drawer/ItemDrawer'
 import { EntryOverview } from '../../src/interface/src/features/drawer/EntryDetails'
 import { EntryRow } from '../../src/interface/src/features/installed/EntryRow'
 import { translator } from '../../src/interface/src/i18n'
@@ -58,6 +59,17 @@ describe('items of a newer app in the window', () => {
     show(<EntryOverview entry={entry} hasItem={false} />)
     expect(document.body.textContent).toContain(why)
     expect(screen.getByText(t('security.risk'))).toBeTruthy()
+  })
+
+  test('its drawer still shows what the analysis found, and offers no install', async () => {
+    const judged = { ...holo, repo: 'acme/hologram', security: { level: 'risk', checks: [], findings: [{ id: 'envia-dados', level: 'risk', file: 'run.sh' }] } } as unknown as CatalogItem
+    const { show, store } = await setup('en', [judged])
+    store.set({ drawer: { key: entry.key } })
+    show(<ItemDrawer />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Security' }))
+    expect(document.body.textContent).toContain('run.sh')
+    fireEvent.click(screen.getByRole('tab', { name: 'Install' }))
+    expect(screen.queryByRole('button', { name: /^Install/ })).toBeNull()
   })
 
   test('a request removes the installed one, and says the reason when it is not here', async () => {
