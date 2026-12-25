@@ -60,6 +60,7 @@ R22. A `seccomp` filter makes `add_key`, `request_key` and `keyctl` fail, and `/
   - **Variables:** `environ` and command lines of every visible process, a child, `ps` outside; a file the launcher had open; the session's keyring.
   - **Children:** detached, in its own session and ignoring signals, in the four endings of R8.
   - **Mechanism:** no `bwrap`, one that fails, one that applies nothing and one that keeps the network.
+- By hand, on 2026-12-25 on a GitHub Ubuntu runner: `comfyui-mcp@0.52.206` prepared as in R20, against a false ComfyUI on `localhost:8188`. With that address listed it read the status and the queue and sent a workflow, with the same requests as outside the sandbox; its call to `registry.npmjs.org` was refused. With another port listed, or no network, nothing reached the server. Not covered: a real ComfyUI, a model download, and its WebSocket, which it did not open.
 
 ## Known failures
 
