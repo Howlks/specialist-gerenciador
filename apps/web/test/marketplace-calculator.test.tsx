@@ -9,8 +9,9 @@ import { titleOf } from '@/features/layout/PageTitle'
 import { CalculatorPage } from '@/features/marketplace-calculator/CalculatorPage'
 import { createTranslator } from '@/lib/i18n/translate'
 import { TEXTS } from '@/lib/i18n/texts'
-import { CALCULATOR_ROUTE, ROUTE_DESCRIPTIONS } from '@/lib/seo'
+import { CALCULATOR_ROUTE } from '@/lib/seo'
 import { metadata } from '@/app/(site)/marketplace-calculator/page'
+import { metadata as metadataPt } from '@/app/(site-pt)/pt/marketplace-calculator/page'
 import { Providers } from './support'
 
 const show = () =>
@@ -97,10 +98,13 @@ describe('the calculator', () => {
 
   it('its titles, description, sitemap entry, footer link and texts in both languages', () => {
     expect(titleOf(CALCULATOR_ROUTE, createTranslator('en'), 'SA')).toBe('Profit calculator for Shopee and Mercado Livre · SA')
-    expect(metadata.title).toBe('Calculadora de lucro para Shopee e Mercado Livre')
-    expect(String(metadata.description).length).toBeLessThanOrEqual(160)
-    expect(ROUTE_DESCRIPTIONS[CALCULATOR_ROUTE]).toBeTruthy()
+    expect(metadata.title).toBe('Profit calculator for Shopee and Mercado Livre')
+    expect(metadata.description).toMatch(/^What is left from each sale/)
+    expect(metadataPt.title).toBe('Calculadora de lucro para Shopee e Mercado Livre')
+    expect(metadataPt.description).toMatch(/^Calcule o lucro/)
+    for (const m of [metadata, metadataPt]) expect(String(m.description).length).toBeLessThanOrEqual(160)
     expect(sitemapXml('https://specialistagent.com.br', '2026-12-24')).toContain('<loc>https://specialistagent.com.br/marketplace-calculator</loc>')
+    expect(sitemapXml('https://specialistagent.com.br', '2026-12-24')).toContain('<loc>https://specialistagent.com.br/pt/marketplace-calculator</loc>')
     render(
       <Providers>
         <Footer />

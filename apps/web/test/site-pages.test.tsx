@@ -19,6 +19,7 @@ import { Help } from '@/features/help/Help'
 import { Home } from '@/features/home/Home'
 import { HowItWorks } from '@/features/how-it-works/HowItWorks'
 import { ItemPage } from '@/features/items/ItemPage'
+import { CalculatorPage } from '@/features/marketplace-calculator/CalculatorPage'
 import { NewsPage } from '@/features/news/NewsPage'
 import { PackPage } from '@/features/packs/PackPage'
 import { Packs } from '@/features/packs/Packs'
@@ -48,6 +49,7 @@ const PAGES: readonly (readonly [string, ReactElement])[] = [
   ['/how-it-works', <HowItWorks />],
   ['/badge', <Seal />],
   ['/create-skill', <CreateSkillPage />],
+  ['/marketplace-calculator', <CalculatorPage />],
   ['/account', <AccountPage />],
   ['/compare?items=superpowers,playwright-mcp', <ComparePage />],
   ['/community', <CommunityHub />],

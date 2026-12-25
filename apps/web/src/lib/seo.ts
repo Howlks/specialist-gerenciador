@@ -130,6 +130,7 @@ export const ROUTE_DESCRIPTIONS_PT: Readonly<Record<string, string>> = {
   '/recommended': 'Serviços e peças para trabalhar com agentes de IA, por necessidade, com a opção grátis primeiro e cada link de afiliado marcado ao lado do botão.',
   '/badge': 'Coloque o selo "Instalar com o Specialist Agent" no README do seu projeto, para quem lê instalar com o Specialist Agent.',
   '/create-skill': 'Escreva uma skill do Claude Code (SKILL.md) no navegador: responda a algumas perguntas, confira a prévia e siga os passos para entrar no catálogo.',
+  '/marketplace-calculator': TEXTS['calc.description'][0],
 }
 
 /** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */

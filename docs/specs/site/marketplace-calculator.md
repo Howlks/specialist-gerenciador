@@ -20,13 +20,13 @@ R6. `lowestPrice` gives the lowest price whose profit reaches the margin (0: no 
 R7. Nothing typed is sent, saved or measured. The page says it is an estimate, that it does not replace an accountant, and that the project is not affiliated with the marketplaces. It promises no result.
 
 **The page**
-R8. In both languages, in the sitemap, in the footer and in `llms.txt`. The title and description of its HTML are in Portuguese, unlike the other pages (`site/language.md` R4), because its readers search in Portuguese; both descriptions are the pair `calc.description`. It links to the pack when the catalog has it.
+R8. In both languages, in the sitemap, in the footer and in `llms.txt`. Its readers search in Portuguese: `/pt/marketplace-calculator` has the Portuguese title and description in its HTML (`site/language.md` R17), and `/marketplace-calculator` the English ones; both descriptions are the pair `calc.description`. It links to the pack when the catalog has it.
 
 ## Files
 
 - `data/marketplace-fees.json` — the rates and their sources (R1)
 - `packages/core/src/marketplace-profit.ts` — `officialRates`, `withOwn`, `sale`, `lowestPrice`, `readNumber` (R2 to R6)
-- `apps/web/src/features/marketplace-calculator/CalculatorPage.tsx`, `apps/web/src/app/(site)/marketplace-calculator/page.tsx`, `apps/web/src/lib/i18n/texts/calculator.ts` (R4, R7, R8)
+- `apps/web/src/features/marketplace-calculator/CalculatorPage.tsx`, `apps/web/src/app/(site)/marketplace-calculator/page.tsx`, its twin in `apps/web/src/app/(site-pt)/pt/marketplace-calculator/page.tsx`, `apps/web/src/lib/i18n/texts/calculator.ts` (R4, R7, R8)
 
 ## Tests
 
