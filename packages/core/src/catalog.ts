@@ -2,6 +2,7 @@
 import { connectorToolsProblems } from './connector-tools.ts'
 import { createScorer } from './filters.ts'
 import { textsIn, type CoreLang } from './lang.ts'
+import { clearNewerMarks, hasNewerType, setNewerAside } from './newer-types.ts'
 import { COMMIT_RE, unpinnedWords } from './pinning.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, McpServerConfig, Pack } from './types.ts'
@@ -238,8 +239,11 @@ export function equivalentsProblems(items: readonly unknown[], where: (m: Obj, n
 }
 
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
-/** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
-export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt' }: { checkFuture?: boolean; lang?: CoreLang } = {}): string[] {
+/**
+ * `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one).
+ * `newerTypes`: an install type this version does not know is not a problem (R24); every other check still applies to the item.
+ */
+export function validateCatalog(cat: unknown, { checkFuture = false, newerTypes = false, lang = 'pt' }: { checkFuture?: boolean; newerTypes?: boolean; lang?: CoreLang } = {}): string[] {
   const T = textsIn(lang)
   const e: string[] = []
   if (!isObj(cat)) return [T('o arquivo não é um objeto JSON', 'the file is not a JSON object')]
@@ -274,7 +278,8 @@ export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt'
     if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(T(`${where}: "env" inválido`, `${where}: invalid "env"`))
     for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(T(`${where}: "${k}" precisa ser uma lista`, `${where}: "${k}" must be a list`))
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(T(`${where}: "${k}" inválido`, `${where}: invalid "${k}"`))
-    const err = checkInstall(m.i, lang) || ruleKindProblem(m, lang)
+    // `newer`: already set aside by an earlier reading (the private catalog is checked next to it).
+    const err = m.newer === true || (newerTypes && hasNewerType(m)) ? '' : checkInstall(m.i, lang) || ruleKindProblem(m, lang)
     if (err) e.push(`${where}: ${err}`)
     // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
     if (isObj(m.security) && m.security.commit !== undefined && !(typeof m.security.commit === 'string' && COMMIT_RE.test(m.security.commit))) e.push(T(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`, `${where}: "security.commit" must be a 40 lowercase hex commit`))
@@ -334,7 +339,12 @@ export class CatalogError extends Error {
   }
 }
 
-export function parseCatalogText(text: string, source: string, opts: { checkFuture?: boolean; lang?: CoreLang } = {}): Catalog {
+/**
+ * `known` (null when there is none) is the catalog the app already has. With it, an item of an install type this version
+ * does not know leaves the lists instead of refusing the whole catalog (R24). Without it the reading is strict: the
+ * bundled catalog and the build.
+ */
+export function parseCatalogText(text: string, source: string, { known, ...opts }: { checkFuture?: boolean; known?: Catalog | null; lang?: CoreLang } = {}): Catalog {
   const T = textsIn(opts.lang ?? 'pt')
   let data: unknown
   try {
@@ -342,9 +352,13 @@ export function parseCatalogText(text: string, source: string, opts: { checkFutu
   } catch {
     throw new CatalogError(T(`${source} não é um JSON válido`, `${source} is not valid JSON`))
   }
-  const errs = validateCatalog(data, opts)
+  clearNewerMarks(data)
+  const newerTypes = known !== undefined
+  const errs = validateCatalog(data, { ...opts, newerTypes })
+  if (!errs.length && newerTypes && (data as Catalog).items.every(hasNewerType)) errs.push(T('nenhum item do catálogo funciona nesta versão. Atualize o specialist-agent.', 'no catalog item works in this version. Update specialist-agent.'))
   if (errs.length) throw new CatalogError(T(`${source} tem problemas`, `${source} has problems`), errs)
-  return normalizeCatalog(data as Catalog)
+  const cat = normalizeCatalog(data as Catalog)
+  return newerTypes ? setNewerAside(cat, known) : cat
 }
 
 /** Address of the updated catalog: the one in the SPECIALIST_CATALOG_URL variable or the one on the catalog site. */
@@ -457,14 +471,15 @@ async function getHttps(url: string, what: string, fetchImpl: typeof fetch, time
 /**
  * Downloads a new catalog, only over https, and checks the format before using it. With `feedUrl` (the site's
  * `app.json`), also downloads that feed and keeps the catalog only when its text has the feed's `catalog.sha256` (R23).
+ * `known` is the catalog in use (`parseCatalogText`).
  */
 export async function downloadCatalog(
   url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite, feedUrl, lang = 'pt' }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string; feedUrl?: string; lang?: CoreLang } = {},
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite, feedUrl, known = null, lang = 'pt' }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string; feedUrl?: string; known?: Catalog | null; lang?: CoreLang } = {},
 ): Promise<{ catalog: Catalog; text: string }> {
   const T = textsIn(lang)
   const text = await getHttps(url, T('o catálogo', 'the catalog'), fetchImpl, timeoutMs, MAX_CATALOG_BYTES, lang)
-  const catalog = parseCatalogText(text, T('o catálogo baixado', 'the downloaded catalog'), { checkFuture: true, lang })
+  const catalog = parseCatalogText(text, T('o catálogo baixado', 'the downloaded catalog'), { checkFuture: true, known, lang })
   // A catalog that points to another site cannot change where the next ones come from.
   if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError(T('o catálogo baixado aponta para outro site', 'the downloaded catalog points to another site'))
   if (feedUrl !== undefined) await checkCatalogFeed(text, feedUrl, { fetchImpl, timeoutMs, lang })
@@ -535,13 +550,15 @@ const withTexts = <T extends object>(base: T, en: unknown): T => (isObj(en) ? { 
 export function localizeCatalog(cat: Catalog, lang: string): Catalog {
   if (lang !== 'en' || !isObj(cat.en)) return cat
   const en = cat.en
+  const inEnglish = (m: CatalogItem): CatalogItem => {
+    const x = m.en as Obj | undefined
+    return x ? { ...localize(m, lang), ...(x.risk ? { risk: String(x.risk) } : {}), ...(x.network ? { network: String(x.network) } : {}) } : m
+  }
   return {
     ...cat,
     ...Object.fromEntries(['categories', 'kinds', 'environments', 'prerequisites', 'prerequisiteInfo', 'themes', 'levels'].filter((k) => isObj(cat[k])).map((k) => [k, withTexts(cat[k] as Obj, en[k])])),
-    items: cat.items.map((m) => {
-      const x = m.en as Obj | undefined
-      return x ? { ...localize(m, lang), ...(x.risk ? { risk: String(x.risk) } : {}), ...(x.network ? { network: String(x.network) } : {}) } : m
-    }),
+    items: cat.items.map(inEnglish),
+    ...(cat.newer ? { newer: cat.newer.map(inEnglish) } : {}),
     packs: cat.packs.map((p) => withTexts(p, p.en)),
   }
 }

@@ -5,6 +5,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { loadPolicy, type LoadedPolicy } from '@specialist-agent/core/node/policy'
 import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
@@ -31,7 +32,7 @@ import {
 import { UsageError, flagName, type Flags } from '../args.ts'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths } from '../agent/paths.ts'
-import { USER_DIR, catalogNote, getCatalog } from '../context.ts'
+import { USER_DIR, catalogNote, getCatalog, needsNewerText } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { printPlan } from '../install/print.ts'
 import { cliPolicy, printRefused, stopBeforeManager, stopContextChange, type ContextPolicy } from '../policy.ts'
@@ -45,7 +46,7 @@ import { auditForDisplay, printAudit } from './policy.ts'
 const AI = 'claude' as const
 
 const short = (commit: string) => commit.slice(0, 7)
-const asContextCatalog = (catalog: Catalog): ContextCatalog | null | undefined => catalog as unknown as ContextCatalog
+const asContextCatalog = (catalog: Catalog): ContextCatalog | null | undefined => withNewer(catalog) as unknown as ContextCatalog
 
 export interface ProjectOptions {
   /** The project folder (the current one by default). */
@@ -81,7 +82,7 @@ function check(file: string, catalog: Catalog, policy: LoadedPolicy, json: boole
   const r = checkProjectManifest(source, asContextCatalog(catalog))
   // The check keeps the manifest back on a commit problem: the policy still judges the items it lists.
   const manifest = r.manifest ?? parseProjectManifest(source, asContextCatalog(catalog)).manifest
-  const { byId } = indexCatalog(catalog)
+  const { byId } = indexCatalog(withNewer(catalog))
   const listed = resolveDeps(manifest?.items.map((e) => e.id) ?? [], byId)
   const audit = policy.files.length ? auditPolicy(policy.files, policy.sources, byId, { kind: 'manifest', present: listed.ids, why: listed.why }) : null
   const failed = r.problems.length > 0 || audit?.ok === false
@@ -259,10 +260,13 @@ async function compare(file: string, folder: string, ctl: () => ContextControlle
   showLists(file, manifest, diff)
   let code = 0
   const policy = cliPolicy(folder)
-  const rules: ContextPolicy = { sources: policy, byId: indexCatalog(catalog).byId }
-  if (diff.missing.length) {
-    const ids = diff.missing.map((e) => e.id)
-    const index = indexCatalog(catalog)
+  const rules: ContextPolicy = { sources: policy, byId: indexCatalog(withNewer(catalog)).byId }
+  const index = indexCatalog(catalog)
+  const tooNew = (catalog.newer ?? []).filter((m) => diff.missing.some((e) => e.id === m.id))
+  if (tooNew.length) say()
+  for (const m of tooNew) say(c.yellow(wrap('! ' + needsNewerText(m), 4)))
+  const ids = diff.missing.map((e) => e.id).filter((id) => index.byId[id])
+  if (ids.length) {
     const wanted = resolveDeps(ids, index.byId).ids
     const own = wanted.some((id) => isPrivate(index.byId[id]))
     // With the manager running, the window shows the plan and the person confirms there (R19).

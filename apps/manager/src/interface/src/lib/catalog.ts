@@ -38,6 +38,7 @@ export function catalogText(cat: Catalog | null, lang: Lang) {
     return typeof v === 'string' ? v : v.name || id
   }
   return {
+    lang,
     tx,
     ptx,
     lab,

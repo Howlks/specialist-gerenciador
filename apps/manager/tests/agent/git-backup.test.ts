@@ -30,7 +30,7 @@ function computer({ stored = true, items = PUBLIC as object[] } = {}) {
     ctl.store([SKILL, NOTES], { ai: 'claude', noRouter: true })
   }
   const state = { jobs: false, unread: false, policy: { files: [], sources: [] } as PolicyFiles, tools: [] as string[] }
-  const c = { catalog: { items, packs: [] }, entryByKey: () => null, index: { byId: {} }, jobs: { busy: () => state.jobs }, projectFolders: () => [], privateUnread: () => state.unread }
+  const c = { catalog: { items, packs: [] }, entryByKey: () => null, index: { byId: {} }, installedIndex: { byId: {} }, jobs: { busy: () => state.jobs }, projectFolders: () => [], privateUnread: () => state.unread }
   const tool = async (task: Parameters<typeof runTool>[0]) => {
     state.tools.push(task.tool)
     return structuredClone(await runTool(structuredClone(task), git))

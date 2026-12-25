@@ -54,7 +54,6 @@ export function useI18n() {
   const catalog = useUi((s) => s.catalog)
   return useMemo(
     () => ({
-      lang,
       en: lang === 'en',
       locale: localeOf(lang),
       ...translator(lang),

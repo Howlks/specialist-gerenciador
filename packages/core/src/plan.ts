@@ -5,7 +5,7 @@ import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import type { CoreLang } from './lang.ts'
-import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
+import { checkoutSteps, installsNewest, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } from './prereqs.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
 import { isPrivate, type Bilingual } from './private-catalog.ts'
@@ -56,6 +56,7 @@ export const winMcp = (cmd: string) => cmd.replace(/^(claude mcp add\b.*?\s--\s+
 /** Step texts. The app swaps them for another language (ctx.tx). */
 export const TXT = {
   blocked: 'bloqueado pela curadoria',
+  newer: (list: string) => (list ? `precisa de ${list}, que só uma versão mais nova do app instala` : 'precisa de uma versão mais nova do app'),
   noOs: (os: OS) => 'sem versão para ' + OS_NAMES[os],
   noCmd: (os: OS) => 'sem comando de instalação para ' + OS_NAMES[os],
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
@@ -74,6 +75,7 @@ export const TXT = {
 export type PlanTexts = typeof TXT
 export const STEP_TX_EN: PlanTexts = {
   blocked: 'blocked by curation',
+  newer: (list) => (list ? `needs ${list}, which only a newer version of the app installs` : 'needs a newer version of the app'),
   noOs: (os) => 'no version for ' + OS_NAMES[os],
   noCmd: (os) => 'no install command for ' + OS_NAMES[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
@@ -167,6 +169,8 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const ai = goesIntoAi(m.kind) ? ctx.ai || 'claude' : null
   // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
   if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
+  // Of an install type only a newer app knows, or in need of one (catalog-validate-download.md R24, R25).
+  if (m.newer || m.needsNewer?.length) return { status: 'skip', reason: T.newer((m.needsNewer ?? []).join(', ')), steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
   const toShell = (cmd: string, cwd: string): Step | null => {
     const k = marketplaceState(cmd, seen)
@@ -264,9 +268,10 @@ export interface PlannedItem extends ItemPlan {
 
 /**
  * Plan warning type: risk in the security analysis, does not run on the PC, at the limit, unknown whether it runs,
- * large models, new project, PyTorch version and items of the private catalog, which nobody at Specialist Agent read.
+ * large models, new project, PyTorch version, items of the private catalog, which nobody at Specialist Agent read, items whose
+ * note says what comes without a fixed version, and the others that install the newest version there is.
  */
-export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private' | 'updates'
+export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private' | 'updates' | 'newest'
 
 export interface PlanNotice {
   k: PlanNoticeKind
@@ -296,8 +301,10 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
   add('torch', active.filter(hasTorch).map((m) => ({ m })))
   add('private', active.filter(isPrivate).map((m) => ({ m })))
-  // One per item: the text is the item's own note, with the author's switch.
-  for (const m of active) if (m.selfUpdate && m.note) add('updates', [{ m }])
+  // One per item: the text is the item's own note, with the author's switch, what comes unfixed and when, or what to expect of the install.
+  const told = active.filter((m) => (m.selfUpdate || m.unpinnedNote || m.installNote) && m.note)
+  for (const m of told) add('updates', [{ m }])
+  add('newest', active.filter((m) => !(m.unpinnedNote && m.note) && installsNewest(m)).map((m) => ({ m })))
   return out
 }
 
@@ -332,6 +339,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
         return `New projects, with fewer than ${cat.starThreshold} stars: ${list}. Check the code before installing.`
       case 'private':
         return privateNotice(list).en
+      case 'newest':
+        return `Install the newest version there is at that moment, which can be newer than the one analyzed: ${list}.`
       case 'torch':
         return `Programs with PyTorch will use the build for ${torch === 'cuda' ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`
     }
@@ -353,6 +362,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
       return `Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`
     case 'private':
       return privateNotice(list).pt
+    case 'newest':
+      return `Instalam a versão mais nova que houver na hora, que pode ser mais nova que a analisada: ${list}.`
   }
 }
 

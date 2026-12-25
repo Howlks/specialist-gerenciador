@@ -8,6 +8,7 @@ import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import { type ContextController, type ProfileChangeResult, createContextController, pinMatch, withFilterFile } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -78,7 +79,7 @@ export interface ProfilesDeps {
 }
 
 export function createProfiles({ ctx, catalog, policy: given, itemOf }: ProfilesDeps) {
-  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
+  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries([...(catalog()?.items ?? []), ...(catalog()?.newer ?? [])].map((m) => [m.id, m])) })
   const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
   /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
   const stopsOf = (r: ProfileChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
@@ -199,7 +200,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
       budget: ctl.profilesConfig().budget?.[r.ai] ?? null,
       restart: r.restartNeeded,
       files: withFilterFile(filesThatChange(r, ctl.library.folder), r).map(tilde),
-      security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
+      security: cat ? enabledSecurity(r.enable, withNewer(cat) as unknown as Parameters<typeof enabledSecurity>[1]) : null,
       ...(stops.length ? { stops } : {}),
     }
   }

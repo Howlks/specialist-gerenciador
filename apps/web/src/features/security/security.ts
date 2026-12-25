@@ -118,11 +118,12 @@ type LabelInput = NonNullable<Parameters<typeof securityLabel>[0]>
 
 /**
  * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector, from the
- * fields it reads (`i`, `repo`, `security`; the site's `i` has looser types). `security.commit` makes it `pinned` here too: the site
+ * whole item, so a field the core starts to read counts here too (the site's `i` has looser types). `security.commit` makes it `pinned` here too: the site
  * scripts clone the analyzed commit (security-phase-2 R18, `site/scripts-and-zip.md` R27).
  */
 export const labelOf = (m: Item): SecurityLabel | null =>
-  securityLabel({ repo: m.repo, i: m.i as unknown as LabelInput['i'], security: m.security })
+  // The site's `i` has looser types.
+  securityLabel(m as unknown as LabelInput)
 
 /** The analyzed commit the site scripts clone (`site/scripts-and-zip.md` R27), from the core's `pinnedCommit`. */
 export const commitOf = (m: Item): string | null => pinnedCommit({ repo: m.repo, i: m.i as unknown as LabelInput['i'], security: m.security })

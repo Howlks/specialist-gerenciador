@@ -10,9 +10,9 @@ import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { hasTorch, itemSteps, runText, STEP_TX_EN } from '@specialist-agent/core/plan'
 import type { Environment, Catalog, CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
-import { catalogNote, claudeDir, defaultBase, getCatalog } from '../context.ts'
+import { catalogNote, claudeDir, defaultBase, getCatalog, needsNewerText } from '../context.ts'
 import { printSteps } from '../install/print.ts'
-import { BRAND, CLI, c, daysAgo, field, fmtStars, relTime, say, wrap } from '../ui.ts'
+import { BRAND, CLI, c, daysAgo, fail, field, fmtStars, relTime, say, wrap } from '../ui.ts'
 import { itemLines } from './item-lines.ts'
 import { showCombo } from './combos.ts'
 import { langOf, say as tx } from '../lang.ts'
@@ -157,6 +157,11 @@ export async function cmdCatalog(terms: string[], flags: Flags): Promise<number>
     const id = terms[0]!.toLowerCase()
     const system = flagText(flags, 'os')
     if (index.byId[id]) return showItem(index.byId[id], cat, index, system ? parseOS(system, langOf()) : null)
+    const newer = cat.newer?.find((m) => m.id === id)
+    if (newer) {
+      fail('  ' + needsNewerText(newer))
+      return 1
+    }
     const combo = id.replace(/^combo:/, '')
     if (index.packById[combo]) return showCombo(index.packById[combo], cat, index)
   }

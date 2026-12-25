@@ -43,6 +43,7 @@ import {
   type TableAi,
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
+import { withNewer } from '../newer-types.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
@@ -263,7 +264,9 @@ export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapt
  * The library links an item to the catalog by name, and an agent item's agents have their own names: they go in as names
  * to detect, so a profile takes them by the item's categories (core/agents-in-catalog.md R14).
  */
-function withAgentNames(catalog: Catalog | null | undefined): Catalog | null | undefined {
+function withAgentNames(asked: Catalog | null | undefined): Catalog | null | undefined {
+  // What is installed keeps its link even when only a newer app installs it (core/catalog-validate-download.md R26).
+  const catalog = asked && withNewer(asked)
   if (!catalog?.items?.some((m) => m.i?.t === 'agentfile')) return catalog
   return { ...catalog, items: catalog.items.map((m) => (m.i?.t === 'agentfile' ? { ...m, detect: { ...(m.detect as object | undefined), skills: (m.i.agents ?? []).map((a) => a.name) } } : m)) }
 }

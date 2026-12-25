@@ -142,7 +142,7 @@ describe('window calls', () => {
     const order: string[] = []
     const entries = [skill, plugin]
     const c = {
-      index: { byId },
+      index: { byId }, installedIndex: { byId },
       catalog: {},
       hw: null,
       versions: { ...versions, beforeUpdate: async (l: Entry[], b: Record<string, CatalogItem>) => (order.push('guardou'), versions.beforeUpdate(l, b)) },

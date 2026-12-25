@@ -3,6 +3,7 @@
 // tools.ts; the result goes back to the window and is written nowhere, not even in the log.
 import { statSync } from 'node:fs'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { githubAddress } from '@specialist-agent/core/github-address'
 import { type OutsideAnalysis, type OutsideReading, finishAnalysis, readAddress, readAgent, readCommand, readFolder } from '@specialist-agent/core/node/analyze-outside'
@@ -68,8 +69,9 @@ export function createAnalysis(d: AnalysisDeps) {
   /** What `install` would answer here for this repository, as the terminal says after the result (core/team-policy.md R17). */
   function installAnswer(repo: string): AnalysisInstall {
     const catalog = d.catalog()
-    const items = catalog?.items ?? []
-    const byId = catalog ? indexCatalog(catalog).byId : {}
+    const all = catalog && withNewer(catalog)
+    const items = all?.items ?? []
+    const byId = all ? indexCatalog(all).byId : {}
     const policy = d.policy()
     return {
       policyInvalid: policy.files.some((f) => !f.valid),

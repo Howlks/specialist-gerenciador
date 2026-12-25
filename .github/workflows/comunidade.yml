@@ -18,15 +18,15 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: comunidade
-  cancel-in-progress: false
-
 jobs:
   vitrine:
     name: Update the showcase · Atualizar a vitrine
     # Removing the pack or profile label also runs it (the issue no longer has the label), so it leaves the showcase right away.
     if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || contains(github.event.issue.labels.*.name, 'profile') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'profile'))
+    # On the job, not on the workflow: a run that skips the job must not take the one waiting place (gates-and-secrets.md R26).
+    concurrency:
+      group: comunidade
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

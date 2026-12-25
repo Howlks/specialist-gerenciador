@@ -3,6 +3,7 @@
 // and any problem leaves the whole private catalog out, with the public one untouched. Runs in the browser and in Node.
 import { ID_RE, CODE_PREFIX_RE, normalizeCatalog, validateCatalog } from './catalog.ts'
 import { githubRepoOf } from './github-repo.ts'
+import { withNewer, withoutReferences } from './newer-types.ts'
 import { norm } from './text.ts'
 import type { Catalog, CatalogItem, Pack } from './types.ts'
 
@@ -193,11 +194,13 @@ const repoKey = (s: unknown) => String(s ?? '').toLowerCase()
 
 /** What the public catalog already uses: a private id, name, repository or install folder can never be one of these. */
 function publicNames(cat: Catalog) {
-  const ids = new Set([...cat.items, ...cat.packs].map((x) => squash(x.id)))
-  const names = new Set([...cat.items, ...cat.packs].flatMap((x) => [x.name, (x.en as Obj | undefined)?.name]).filter(Boolean).map(squash))
-  const repos = new Set(cat.items.map((m) => repoKey(m.repo)))
-  const skillDirs = new Set(cat.items.flatMap((m) => [m.id, ...(m.i.t === 'skilldir' && m.i.dir ? [m.i.dir.toLowerCase()] : [])]))
-  const baseDirs = new Set(cat.items.flatMap((m) => ((m.i.t === 'repo' || m.i.t === 'pip') && m.i.dir ? [m.i.dir.toLowerCase()] : [])))
+  // Also what only a newer app installs: a private item never takes its place.
+  const items = withNewer(cat).items
+  const ids = new Set([...items, ...cat.packs].map((x) => squash(x.id)))
+  const names = new Set([...items, ...cat.packs].flatMap((x) => [x.name, (x.en as Obj | undefined)?.name]).filter(Boolean).map(squash))
+  const repos = new Set(items.map((m) => repoKey(m.repo)))
+  const skillDirs = new Set(items.flatMap((m) => [m.id, ...(m.i.t === 'skilldir' && m.i.dir ? [m.i.dir.toLowerCase()] : [])]))
+  const baseDirs = new Set(items.flatMap((m) => ((m.i.t === 'repo' || m.i.t === 'pip') && m.i.dir ? [m.i.dir.toLowerCase()] : [])))
   return { ids, names, repos, skillDirs, baseDirs }
 }
 
@@ -280,12 +283,16 @@ export function mergePrivateCatalog(cat: Catalog, data: unknown): PrivateMerge {
   if (problems.length) return out()
 
   // The same check as the public catalog, on the joined one: `deps`, `req.from` and `mods` may name a public item.
-  const joined = { ...cat, items: [...cat.items, ...items], packs: [...cat.packs, ...packs] } as unknown as Catalog
-  for (const p of validateCatalog(joined)) {
+  // An item only a newer app installs is still there to be named (catalog-validate-download.md R24): it leaves after the check.
+  const known = withNewer(cat)
+  const joinedWith = (from: Catalog, i: readonly CatalogItem[], p: readonly Pack[]): Catalog => ({ ...from, items: [...from.items, ...i], packs: [...from.packs, ...p] })
+  const own = { items: items as unknown as CatalogItem[], packs: packs as unknown as Pack[] }
+  for (const p of validateCatalog(joinedWith(known, own.items, own.packs))) {
     const text = quoteUntrusted(p, 200)
     add(text, text)
   }
   if (problems.length) return out()
-  normalizeCatalog({ ...cat, items: items as unknown as CatalogItem[], packs: packs as unknown as Pack[] })
-  return { catalog: joined, items: items.length, packs: packs.length, problems: [] }
+  normalizeCatalog({ ...cat, items: own.items, packs: own.packs })
+  const kept = cat.newer?.length ? withoutReferences(own.items, own.packs, cat.newer, cat.items) : own
+  return { catalog: joinedWith(cat, kept.items, kept.packs), items: kept.items.length, packs: kept.packs.length, problems: [] }
 }

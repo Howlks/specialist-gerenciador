@@ -24,7 +24,7 @@ R9. The screens take a WebP copy, 400, 800 or 1200 pixels wide, by `srcset`: `/c
 - `apps/web/scripts/cover-sizes.mjs` — `makeCoverSizes`, called by `prepare.mjs` and checked by `post-build.mjs`; `apps/web/src/lib/seo.ts` — `COVER_WIDTHS`, `coverSrcSet` (R9)
 - `scripts/covers.mjs:41` — `readCovers`; `:21` — `pngSize`, from the first 24 bytes of the file (R1, R2)
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
-- `scripts/validate.mjs:269` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
+- `scripts/validate.mjs:276` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:46` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
 - `scripts/data.mjs:348` — `readInputs`, which reads the folder; `:269` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:281` — `packCover`; `:297` — `packMetadata` (R3, R4)

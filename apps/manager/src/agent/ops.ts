@@ -184,7 +184,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
 
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
-    if (isBlockedItem(m)) return []
+    // Neither does one of a newer app: without its item, the update would go past the analyzed commit (core/catalog-validate-download.md R26).
+    if (isBlockedItem(m) || e.newer) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     if (e.source === 'plugin') {

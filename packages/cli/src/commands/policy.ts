@@ -2,6 +2,7 @@
 // (core/team-policy.md R12, R13). It only reads: it installs, enables, disables and removes nothing.
 import { homedir } from 'node:os'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { loadPolicy } from '@specialist-agent/core/node/policy'
 import { auditPolicy, requiredItems, type PolicyAudit, type PolicySubject } from '@specialist-agent/core/policy'
@@ -89,7 +90,7 @@ export async function policy(flags: Flags, o: PolicyOptions = {}): Promise<numbe
     return 0
   }
   const catalog = o.catalog ?? (await getCatalog(flags, log)).catalog
-  const { byId } = indexCatalog(catalog)
+  const { byId } = indexCatalog(withNewer(catalog))
   // An invalid file cannot be judged: only its problems come out.
   const usable = files.length > 0 && files.every((f) => f.valid)
   const required = requiredItems(sources).map((r) => r.id)
@@ -105,7 +106,7 @@ export async function policy(flags: Flags, o: PolicyOptions = {}): Promise<numbe
     say(c.green('  ✓ ' + tx('Este computador segue a política.', 'This computer follows the policy.')))
     return 0
   }
-  const installable = audit.missing.filter((id) => byId[id] && !isBlockedItem(byId[id]) && !audit.conflicts.some((r) => r.id === id))
+  const installable = audit.missing.filter((id) => byId[id] && !byId[id].newer && !isBlockedItem(byId[id]) && !audit.conflicts.some((r) => r.id === id))
   if (installable.length) say('  ' + tx('Para instalar o que falta:', 'To install what is missing:') + ` ${CLI} install ${installable.join(' ')}`)
   fail('  ' + tx('Este computador não segue a política. Nada foi mudado.', 'This computer does not follow the policy. Nothing was changed.'))
   return 1
