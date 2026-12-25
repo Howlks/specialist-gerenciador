@@ -2,8 +2,8 @@
 // (core/mcp-connector.md R22). Explore's search asks for every typed word (filters.ts); a sentence has words the catalog
 // does not know, so here each word adds points, a rare word more than a common one, and what covers too little of the
 // request is left out. No AI and nothing sent: word matches in both languages plus the synonym tables of find-pack.ts.
-import { recipeAis } from './ai-recipe.ts'
-import { aisNamedIn, OTHER_AIS } from './ais.ts'
+import { worksInAis } from './ai-recipe.ts'
+import { aisNamedIn } from './ais.ts'
 import { byStars } from './catalog.ts'
 import { distance, isBlockedItem, wordsOf } from './filters.ts'
 import { searchSynonyms, STOP_WORDS, type WordSynonyms } from './find-pack.ts'
@@ -187,7 +187,7 @@ export function searchRequest(request: string, cat: Catalog, { kind }: { kind?: 
   const words = asked.filter((w) => !named.some((a) => a.words.includes(w)))
   if (!words.length) {
     const ids = named.map((a) => a.id)
-    const works = (m: CatalogItem) => (m.kind === 'mcp' ? ids.some((id) => OTHER_AIS.includes(id)) : m.kind === 'skill' && recipeAis(m).some((id) => ids.includes(id)))
+    const works = (m: CatalogItem) => worksInAis(m).some((id) => ids.includes(id))
     const items = cat.items.filter((m) => works(m) && (!kind || m.kind === kind) && !isBlockedItem(m)).sort(byStars)
     return { packs: [], items, unmatched: items.length ? [] : asked }
   }

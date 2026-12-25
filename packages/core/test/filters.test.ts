@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { OTHER_AIS, aiLabel } from '../src/ais.ts'
+import { valueLabel } from '../src/filter-texts.ts'
 import {
   UNKNOWN, FACETS, FIXED_VALUES, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
   toParams, scoreSearch, hasFilterInUrl, facetValues, bestPacks, SYNONYM_SCORE, PACK_SYNONYM_SCORE, type Entry, type Filter, type SearchFields,
 } from '../src/filters.ts'
-import { OTHER_AIS } from '../src/ais.ts'
 import type { Catalog } from '../src/types.ts'
 
 const CATALOG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as Catalog
@@ -65,11 +66,14 @@ describe('attributes of each item', () => {
     expect(remote).toEqual(expect.arrayContaining(['supabase-mcp', 'codex-cli', 'microsoft-learn']))
   })
 
-  it('every AI of the list is a filter value: a connector counts for all, a skill where there is an install recipe, a plugin only where the catalog says so', () => {
+  it('every AI of the list is a filter value: a connector counts for all but the SSE one in the three AIs without SSE, a skill where there is an install recipe, a plugin only where the catalog says so', () => {
     const withKind = (kind: string) => ITEMS.filter((e) => e.attrs.kind.includes(kind))
     for (const id of OTHER_AIS) {
       expect(FIXED_VALUES.target).toContain(id)
-      for (const e of withKind('mcp')) expect(e.attrs.target, e.id).toContain(id)
+      expect(valueLabel('target', id, 'en')).toBe(aiLabel(id))
+      // The only connector of the catalog on the old SSE transport: Codex, Antigravity and OpenCode have no recipe for it.
+      const noSse = ['codex', 'antigravity', 'opencode'].includes(id)
+      for (const e of withKind('mcp')) expect(e.attrs.target.includes(id), `${e.id} ${id}`).toBe(!(noSse && e.id === 'burp-mcp'))
       for (const e of [...withKind('plugin'), ...withKind('mod')]) expect(e.attrs.target.includes(id), e.id).toBe(((CATALOG.items.find((m) => m.id === e.id) as { targets?: string[] }).targets ?? []).includes(id))
     }
     expect(withKind('skill').filter((e) => e.attrs.target.includes('codex')).length).toBeGreaterThan(5)

@@ -59,11 +59,11 @@ describe('planRemoval', () => {
     expect(planRemoval(ctl, ['dup']).problems[0]!.text).toMatch(/é mais de um item: cursor:skill:dup, cursor:skill:dup#2/)
   })
 
-  it('with neither Cursor nor Codex on the computer, that is the one problem', () => {
+  it('with none of the AIs on the computer, that is the one problem', () => {
     const { ctl, home } = setup()
     removeTree(join(home, '.cursor'))
     removeTree(join(home, '.codex'))
-    expect(planRemoval(ctl, ['figma', 'codex-data']).problems.map((p) => p.text)).toEqual(['O Cursor e o Codex não estão neste computador.'])
+    expect(planRemoval(ctl, ['figma', 'codex-data']).problems.map((p) => p.text)).toEqual(['Nenhuma destas IAs está neste computador: Cursor, Codex, Antigravity, VS Code (Copilot), Gemini CLI, Windsurf (Devin Desktop), OpenCode.'])
   })
 
   it('missing, Claude Code, ambiguous, not manageable, in the library and an absent AI are problems', () => {

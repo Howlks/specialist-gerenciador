@@ -17,7 +17,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `catalog [search\|id]` | `--all`, `--update`, `--type`, `--category`, `--where`, `--os` | lists or shows details |
 | `combos [id]` (`combo`, `packs`) | `--update` | lists packs or shows details |
 | `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced`, `--ai` | plan and execution |
-| `remove <targets>` | `--ai`, `--yes`, `--dry-run` | removes Cursor and Codex skills and connectors |
+| `remove <targets>` | `--ai`, `--yes`, `--dry-run` | removes skills and connectors of every AI but Claude Code |
 | `link <url>` | none | receives the link from the site |
 | `rollback <id>` | none | opens the roll-back confirmation |
 | `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
@@ -41,7 +41,7 @@ R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <
 R7. Without `--all`, `catalog` hides a project with fewer than `starThreshold` stars (except the `mod` ones).
 R8. `pc`, `context`, `project` and `report` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
-R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after the question or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
+R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only the skills and connectors of the other AIs, after the question or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
 R12. `--version`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--help` wins (R11).
 R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
@@ -68,7 +68,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:189` — `parseArgs`: short flag, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:191` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags

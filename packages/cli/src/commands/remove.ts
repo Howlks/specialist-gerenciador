@@ -1,9 +1,9 @@
-// specialist-agent remove <targets> [--ai cursor|codex] [--yes] [--dry-run]: removes Cursor and Codex skills and MCP
-// servers. A server's configuration is copied to ~/.specialist-agent/removed first; a skill folder goes to
+// specialist-agent remove <targets> [--ai <ai>] [--yes] [--dry-run]: removes the skills and MCP servers of every AI but
+// Claude Code. A server's configuration is copied to ~/.specialist-agent/removed first; a skill folder goes to
 // ~/.specialist-agent/trash. Claude Code items are removed from the window. The rules are in the core
 // (`@specialist-agent/core/node/remove-from-ai`).
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { planRemoval, runRemoval } from '@specialist-agent/core/node/remove-from-ai'
+import { REMOVABLE, planRemoval, runRemoval } from '@specialist-agent/core/node/remove-from-ai'
 import { AI_NAME } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
@@ -13,7 +13,7 @@ import { langOf, say as tx } from '../lang.ts'
 const KIND_TEXT = { skill: 'skill', get mcp() { return tx('conector', 'connector') } }
 
 export async function remove(ctl: ContextController, targets: string[], flags: Flags): Promise<number> {
-  if (!targets.length) throw new UsageError(tx(`Diga o que remover: ${CLI} remove <id ou nome> [--ai cursor|codex].`, `Say what to remove: ${CLI} remove <id or name> [--ai cursor|codex].`))
+  if (!targets.length) throw new UsageError(tx(`Diga o que remover: ${CLI} remove <id ou nome> [--ai ${REMOVABLE.join('|')}].`, `Say what to remove: ${CLI} remove <id or name> [--ai ${REMOVABLE.join('|')}].`))
   const ai = readAi(flagText(flags, 'ai'))
   const plan = planRemoval(ctl, targets, { ai, lang: langOf() })
   if (plan.problems.length) {
@@ -49,7 +49,8 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     else say(c.red(wrap(`${r.removal.item.name}: ${r.error}`, 2)))
   }
   const touched = new Set(results.filter((r) => r.ok).flatMap((r) => [r.removal.ai, ...r.removal.alsoIn]))
-  if (touched.size) say(c.dim(tx(`  Vale numa sessão nova do ${(['cursor', 'codex'] as const).filter((x) => touched.has(x)).map((x) => AI_NAME[x]).join(' e do ')}.`, `  Takes effect in a new ${(['cursor', 'codex'] as const).filter((x) => touched.has(x)).map((x) => AI_NAME[x]).join(' and ')} session.`)))
+  const names = REMOVABLE.filter((x) => touched.has(x)).map((x) => AI_NAME[x])
+  if (names.length) say(c.dim(tx(`  Vale numa sessão nova do ${names.join(' e do ')}.`, `  Takes effect in a new ${names.join(' and ')} session.`)))
   return results.every((r) => r.ok) ? 0 : 1
 }
 

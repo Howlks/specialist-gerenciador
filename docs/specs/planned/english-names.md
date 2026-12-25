@@ -66,7 +66,7 @@ R30. Slice 15, docs and leftovers (done), two pull requests: English is canonica
 - `scripts/validate.mjs:207` — `validateFilters`, and the `powers` check (R16)
 - `scripts/maintenance.mjs:215` — `run` (R17)
 - `scripts/newsletter.mjs:265` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17); `scripts/newsletter.mjs:233` — `sinceEnglishKeys` (R18, R21 to R25a)
-- `packages/core/src/types.ts:180` — `Catalog`; `packages/core/src/catalog.ts:224` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R18, R23)
+- `packages/core/src/types.ts:181` — `Catalog`; `packages/core/src/catalog.ts:224` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R18, R23)
 - `packages/core/src/media.ts:5` — `CreatorVideo`; `:23` — `Preview`; `scripts/validate.mjs:114` — `validatePreview`; `:170` — `validateVideos` (R19)
 - `scripts/public-catalog.mjs:36` — `gateRisk`, the risk gate (R20)
 - `scripts/security-rules.mjs:155` — `buildSecurity` (R22)

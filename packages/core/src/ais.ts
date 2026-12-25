@@ -4,16 +4,24 @@
 // rest of the site follows. It imports nothing, so any module can read it.
 
 /** The AIs an item can be installed in (`core/controller-adapters.md` R24 has the whole vocabulary). */
-export const INSTALL_AIS = ['claude', 'cursor', 'codex'] as const
+export const INSTALL_AIS = ['claude', 'cursor', 'codex', 'antigravity', 'vscode', 'gemini-cli', 'windsurf', 'opencode'] as const
 export type InstallAi = (typeof INSTALL_AIS)[number]
 export type OtherAi = Exclude<InstallAi, 'claude'>
 
-export const AI_LABEL: Record<InstallAi, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+export const AI_LABEL: Record<InstallAi, string> = {
+  claude: 'Claude Code',
+  cursor: 'Cursor',
+  codex: 'Codex',
+  antigravity: 'Antigravity',
+  vscode: 'VS Code (Copilot)',
+  'gemini-cli': 'Gemini CLI',
+  windsurf: 'Windsurf (Devin Desktop)',
+  opencode: 'OpenCode',
+}
 
-/** VS Code also takes the site's connector link, so it is in the lists even without an adapter of its own. */
-export const OTHER_AIS: readonly string[] = [...new Set<string>([...INSTALL_AIS.filter((a) => a !== 'claude'), 'vscode'])]
+export const OTHER_AIS: readonly OtherAi[] = INSTALL_AIS.filter((a) => a !== 'claude')
 
-const EXTRA_LABEL: Record<string, string> = { vscode: 'VS Code', chatgpt: 'ChatGPT' }
+const EXTRA_LABEL: Record<string, string> = { chatgpt: 'ChatGPT' }
 
 /** The name of an AI by its id; the id itself when it has none. */
 export const aiLabel = (id: string): string => (AI_LABEL as Record<string, string>)[id] ?? EXTRA_LABEL[id] ?? id

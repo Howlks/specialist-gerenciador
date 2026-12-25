@@ -1,18 +1,18 @@
-// Removing Cursor and Codex skills and MCP servers from the terminal (manager/manage-cursor-and-codex.md R8, R9).
+// Removing the skills and MCP servers of every AI but Claude Code from the terminal (manager/manage-cursor-and-codex.md R8, R9).
 // A skill folder goes to ~/.specialist-agent/trash/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
 // ~/.specialist-agent/removed/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
 // Claude Code items are removed from the window, which also updates registry.json.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
+import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { textsIn, type CoreLang } from '../lang.ts'
 import { MANAGER_CLI, type ContextController } from './context-controller.ts'
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
 export const TRASH_FOLDER = 'trash'
 
-export type RemovableAi = 'cursor' | 'codex'
-const REMOVABLE: readonly RemovableAi[] = ['cursor', 'codex']
+export type RemovableAi = Exclude<Ai, 'claude'>
+export const REMOVABLE: readonly RemovableAi[] = AIS.filter((x): x is RemovableAi => x !== 'claude')
 
 export interface Removal {
   target: string
@@ -23,7 +23,7 @@ export interface Removal {
    * it writes it, with its own clock and a free name).
    */
   to: string
-  /** The other present AIs that read the same skill folder (Cursor and Codex share ~/.agents/skills): they lose it too. */
+  /** The other present AIs that read the same skill folder (several share ~/.agents/skills): they lose it too. */
   alsoIn: RemovableAi[]
 }
 
@@ -67,7 +67,7 @@ function destination(ctl: ContextController, i: ContextItem, ai: RemovableAi, no
 const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
 
 /**
- * Finds each target (an id `<ai>:<kind>:<name>` or a name) among the skills and servers of Cursor and Codex, or of the
+ * Finds each target (an id `<ai>:<kind>:<name>` or a name) among the skills and servers of every AI but Claude Code, or of the
  * AI asked for. A target that is missing, ambiguous, in the library, not manageable or from Claude Code is a problem.
  */
 export function planRemoval(ctl: ContextController, targets: readonly string[], { ai, now = new Date(), lang = 'pt' }: { ai?: Ai | 'all'; now?: Date; lang?: CoreLang } = {}): RemovalPlan {
@@ -78,7 +78,8 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const claudeText = (t: string) => T(`${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`, `${t} belongs to Claude Code: remove it in the window (${MANAGER_CLI} open).`)
   if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target) })) }
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
-  if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T('O Cursor e o Codex não estão neste computador.', 'Cursor and Codex are not on this computer.') }] }
+  const all = REMOVABLE.map((x) => AI_NAME[x]).join(', ')
+  if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T(`Nenhuma destas IAs está neste computador: ${all}.`, `None of these AIs is on this computer: ${all}.`) }] }
   for (const x of ais) if (!present.has(x)) problems.push({ target: x, text: T(`O ${AI_NAME[x]} não está neste computador (${ctl.folder(x)}).`, `${AI_NAME[x]} is not on this computer (${ctl.folder(x)}).`) })
   // Every present AI is read, also when --ai asks for one: a shared skill folder belongs to one of them and is read by both.
   const everywhere = new Map(REMOVABLE.filter((x) => present.has(x)).map((x) => [x, ctl.items(x).filter((i) => i.kind === 'skill' || i.kind === 'mcp')]))
@@ -88,7 +89,7 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const seen = new Set<string>()
   for (const target of targets) {
     const t = target.trim()
-    const isId = /^(claude|cursor|codex):/i.test(t)
+    const isId = AIS.some((x) => t.toLowerCase().startsWith(`${x}:`))
     if (/^claude:/i.test(t)) {
       problems.push({ target, text: claudeText(target) })
       continue
@@ -110,8 +111,8 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
       continue
     }
     let item = found[0]!
-    // A Cursor skill in ~/.agents/skills is Codex's when Codex is present (`install --ai cursor` puts it there): the
-    // folder is removed as Codex's, and the plan names both AIs.
+    // A skill in ~/.agents/skills has one owner among the AIs present (`install --ai cursor` puts it there, and it is
+    // Codex's when Codex is present): the folder is removed as the owner's, and the plan names every AI that loses it.
     if (item.kind === 'skill' && !item.manageable && !item.inLibrary) {
       const owner = [...everywhere.values()].flat().find((o) => o.ai !== item.ai && o.kind === 'skill' && o.manageable && !o.inLibrary && pathKey(o.path) === pathKey(item.path))
       if (owner) item = owner

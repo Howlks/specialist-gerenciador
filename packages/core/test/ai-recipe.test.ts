@@ -1,10 +1,10 @@
-// The install recipe for Cursor and Codex (manager/manage-cursor-and-codex.md R10 to R14), with a small made-up catalog
+// The install recipe for the AIs other than Claude Code (manager/manage-cursor-and-codex.md R10 to R14), with a small made-up catalog
 // in the shapes the real one has.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { readMcpAdd, splitWords } from '../src/ai-recipe.ts'
+import { INSTALL_AIS, SKILLS_AGENT, readMcpAdd, splitWords, type InstallAi, type OtherAi } from '../src/ai-recipe.ts'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { buildPlan, itemSteps } from '../src/plan.ts'
 import type { Catalog, OS } from '../src/types.ts'
@@ -41,15 +41,28 @@ const cat: Catalog = normalizeCatalog({
 } as unknown as Catalog)
 const index = indexCatalog(cat)
 
-const steps = (id: string, ai: 'claude' | 'cursor' | 'codex', os: OS = 'linux') =>
+const steps = (id: string, ai: InstallAi, os: OS = 'linux') =>
   itemSteps(index.byId[id]!, { os, base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai })
 
 describe('skills (R11)', () => {
-  const shared = { type: 'msg', text: `A skill fica em ${join('~', '.agents', 'skills')}, a pasta de skills que o Cursor e o Codex leem: vale nos dois que estiverem neste computador.` }
+  const shared = { type: 'msg', text: `A skill fica em ${join('~', '.agents', 'skills')}, a pasta de skills que Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode e Antigravity leem: vale em todos os que estiverem neste computador.` }
 
   it('skills add with -a claude-code becomes -a cursor or -a codex; the other commands stay', () => {
     expect(steps('emil', 'cursor')).toEqual({ status: 'install', ai: 'cursor', steps: [{ type: 'shell', cwd: BASE, lenient: false, cmd: 'npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a cursor -g -y' }, shared] })
     expect(steps('reverse', 'codex').steps.map((s) => (s.type === 'shell' ? s.cmd : s.type))).toEqual(['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a codex -g -y', 'msg'])
+  })
+
+  it('every other AI gets the id the skills CLI knows it by; Antigravity has its own folder, so no note about sharing', () => {
+    for (const ai of INSTALL_AIS.filter((x): x is OtherAi => x !== 'claude')) {
+      const r = steps('emil', ai)
+      expect(r.status, ai).toBe('install')
+      expect(r.steps[0], ai).toMatchObject({ type: 'shell', cmd: `npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a ${SKILLS_AGENT[ai]} -g -y` })
+      expect(r.steps.slice(1), ai).toEqual(ai === 'antigravity' ? [] : [shared])
+    }
+    // skills 1.9.1 sends `-a windsurf` to a folder Windsurf's docs no longer list.
+    expect([SKILLS_AGENT.vscode, SKILLS_AGENT.antigravity, SKILLS_AGENT.windsurf]).toEqual(['github-copilot', 'antigravity', 'universal'])
+    expect(steps('roblox', 'antigravity').steps).toEqual([expect.objectContaining({ type: 'exec', unlessExists: join(H, '.gemini', 'config', 'skills', 'roblox-game') })])
+    expect(steps('roblox', 'opencode').steps[0]).toMatchObject({ unlessExists: join(H, '.agents', 'skills', 'roblox-game') })
   })
 
   it('no recipe when a command starts with claude, or there is no skills add', () => {
@@ -85,6 +98,16 @@ describe('connectors (R12)', () => {
     for (const ai of ['cursor', 'codex'] as const) expect(steps('supabase', ai).steps).toEqual([{ type: 'mcp', ai, name: 'supabase', config: { url: 'https://mcp.supabase.com/mcp' } }])
     expect(steps('burp', 'cursor').steps).toEqual([{ type: 'mcp', ai: 'cursor', name: 'burp', config: { url: 'http://127.0.0.1:9876' } }])
     expect(steps('burp', 'codex')).toMatchObject({ status: 'skip', reason: 'Sem receita para o Codex' })
+  })
+
+  it('sse goes to the AIs that read it, named where their file names the transport, and has no recipe in the others', () => {
+    const url = 'http://127.0.0.1:9876'
+    for (const ai of ['vscode', 'gemini-cli', 'windsurf'] as const) {
+      expect(steps('burp', ai).steps, ai).toEqual([{ type: 'mcp', ai, name: 'burp', config: { url, type: 'sse' } }])
+      expect(steps('supabase', ai).steps, ai).toEqual([{ type: 'mcp', ai, name: 'supabase', config: { url: 'https://mcp.supabase.com/mcp' } }])
+    }
+    for (const ai of ['antigravity', 'opencode'] as const) expect(steps('burp', ai).status, ai).toBe('skip')
+    expect(steps('burp', 'antigravity').reason).toBe('Sem receita para o Antigravity')
   })
 
   it('the other commands stay; a flag beyond --scope and --transport, a plugin or an info item has no recipe', () => {

@@ -1,6 +1,6 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
-import { AI_KINDS, AI_LABEL, aiRecipe, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
+import { AI_LABEL, aiRecipe, goesIntoAi, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
 import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
@@ -110,7 +110,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const claudeDir = ctx.claudeDir || usual
   const i = m.i
   const steps: Step[] = []
-  const ai = AI_KINDS.includes(m.kind) || m.kind === 'agent' ? ctx.ai || 'claude' : null
+  const ai = goesIntoAi(m.kind) ? ctx.ai || 'claude' : null
   // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
   if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
@@ -124,7 +124,6 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
   const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
   if (ai && ai !== 'claude') {
-    if (m.kind === 'agent') return { status: 'skip', reason: T.claudeOnly(AI_LABEL[ai]), steps, ai }
     const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
     return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
   }

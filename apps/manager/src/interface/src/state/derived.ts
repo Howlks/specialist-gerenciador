@@ -186,8 +186,10 @@ export const tokensText = (e: Entry, tokens: number, fmt: (n: number) => string)
 /** The source line under the name. `home` puts `~` in the folder of another AI's skill (manager-across-ais.md R9). */
 export function sourceLine(e: Entry, t: Translate, home?: string | null): string {
   if (isOtherAi(e)) {
-    // A folder more than one AI reads names them all: switching it off or removing it counts in each one.
-    const ai = [e.ai!, ...(e.alsoIn || [])].map((x) => AI_LABEL[x]).join(' + ')
+    // A folder more than one AI reads says so: switching it off or removing it counts in each one.
+    // With more than two, the line gives the count: the drawer and the remove modal have the names.
+    const also = e.alsoIn || []
+    const ai = AI_LABEL[e.ai!] + (also.length > 1 ? ' + ' + t('src.moreAis', also.length) : also.length ? ' + ' + AI_LABEL[also[0]!] : '')
     if (e.stored) return `${ai} · ${t('src.stored')}`
     if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}`
     return `${ai} · ${tildePath(e.path || e.id, home)}`

@@ -20,11 +20,13 @@ import { executePlan } from '../src/install/execute.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
-import { parseProjectManifest } from 'specialist-context'
+import { TABLE_AIS, parseProjectManifest, type TableAi } from 'specialist-context'
 import { tempFolder } from './temp-folder.ts'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const TMP = tempFolder('sa-english-')
+
+const DEVIN = process.platform === 'win32' ? 'AppData/Roaming/devin' : '.config/devin'
 
 const ACCENTS = /[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/
 // Portuguese words without an accent that English texts do not use. Not the short ones English shares (a, as, no, do).
@@ -106,7 +108,7 @@ describe('the terminal in English', () => {
       await run(args)
       inEnglish(args.join(' '))
     }
-  })
+  }, 60_000)
 
   it('shows the catalog, every pack and the plans on the three systems', async () => {
     const { catalog } = loadCliCatalog()
@@ -230,6 +232,64 @@ describe('the terminal in English', () => {
         inEnglish(`${m.id} on ${os}`)
       }
     }
+  }, 240_000)
+
+  const FILE: Record<TableAi, { skills: string; servers: string }> = {
+    antigravity: { skills: '.gemini/config/skills', servers: '.gemini/config/mcp_config.json' },
+    vscode: { skills: '.copilot/skills', servers: '.copilot/mcp-config.json' },
+    'gemini-cli': { skills: '.gemini/skills', servers: '.gemini/settings.json' },
+    windsurf: { skills: `${DEVIN}/skills`, servers: `${DEVIN}/mcp_config.json` },
+    opencode: { skills: '.config/opencode/skills', servers: '.config/opencode/opencode.json' },
+  }
+
+  it.each(TABLE_AIS)('plans, weighs, stores and removes in %s', async (ai) => {
+    useManagerLanguage(process.env, 'en')
+    const { catalog } = loadCliCatalog()
+    const h = join(TMP, `ai-${ai}`)
+    // No variable of this computer may point the library at a real folder.
+    for (const name of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'COPILOT_HOME', 'GEMINI_CLI_HOME', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME']) vi.stubEnv(name, '')
+    vi.stubEnv('APPDATA', join(h, 'AppData', 'Roaming'))
+    const skills = join(h, FILE[ai].skills)
+    const servers = join(h, FILE[ai].servers)
+    mkdirSync(join(skills, 'notes'), { recursive: true })
+    mkdirSync(dirname(servers), { recursive: true })
+    writeFileSync(join(skills, 'notes', 'SKILL.md'), '---\nname: notes\ndescription: Writes meeting notes. Use when the user asks for notes.\n---\n\nWrite the notes.\n')
+    writeFileSync(servers, '{}\n')
+    const ctl = controller(h)
+    ctl.register(ai, 'files', { command: 'npx', args: ['-y', 'files-mcp@1.0.0'] })
+
+    const inside = catalog.items.filter((m) => ['skill', 'mcp', 'plugin', 'mod', 'agent'].includes(m.kind))
+    expect(new Set(inside.map((m) => m.kind)).size).toBe(5)
+    for (const os of ['win', 'mac', 'linux'] as const) {
+      const tools = createTools({ catalog, os, lang: 'en', detect: () => ({ os, brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false, controller: () => ctl, ai: () => ai, request: async () => 'not-started' })
+      for (const m of inside) {
+        await run(['install', m.id, '--ai', ai, '--dry-run', '--os', os])
+        inEnglish(`install ${m.id} --ai ${ai} --os ${os}`)
+        const { securityCheck: _, ...item } = (await tools.get_item!({ id: m.id })) as Record<string, unknown>
+        shown.push(JSON.stringify([item, await tools.install_plan!({ ids: [m.id] })], null, 1))
+        inEnglish(`${m.id} in ${ai} on ${os}`)
+      }
+      const { securityCheck: _, ...advice } = (await tools.recommend!({ task: 'edit a video with captions' })) as Record<string, unknown>
+      shown.push(JSON.stringify(advice, null, 1))
+      inEnglish(`recommend in ${ai}`)
+    }
+
+    await context(ctl, { ai, all: true })
+    expect(inEnglish('context')).toContain('files')
+    await library(ctl, ['store', 'notes'], { ai })
+    inEnglish('library store')
+    await library(ctl, ['return', 'notes'], { ai })
+    inEnglish('library return')
+    await library(ctl, ['router'], { ai })
+    inEnglish('library router')
+    await remove(ctl, ['files', 'notes'], { ai, dryRun: true })
+    inEnglish('remove --dry-run')
+    await remove(ctl, ['files', 'notes'], { ai, yes: true })
+    inEnglish('remove')
+    expect(readFileSync(servers, 'utf8')).not.toContain('files-mcp')
+    expect(readdirSync(skills)).not.toContain('notes')
+    await remove(controller(home(`without-${ai}`)), ['notes'], { ai })
+    inEnglish('remove from an AI that is not here')
   }, 240_000)
 
   it('says why the agents of an item were not copied', () => {

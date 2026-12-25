@@ -9126,13 +9126,13 @@
      "claude mcp add --scope user --transport http 21st https://21st.dev/api/mcp"
     ]
    },
-   "run": "Dentro do Claude Code, use /mcp para entrar na conta da 21st.dev e peça o componente que quer.",
+   "run": "Entre na conta da 21st.dev quando a sua IA pedir (no Claude Code, com /mcp) e peça o componente que quer.",
    "note": "Pede uma conta da 21st.dev. As chaves do antigo Magic MCP não valem mais.",
    "access": "account",
    "en": {
     "sub": "Ready-made components from 21st.dev",
     "what": "21st.dev's connector, which replaced the old Magic MCP. The AI finds real interface components with their code, shows options and checks the screen it wrote.",
-    "run": "Inside Claude Code, use /mcp to sign in to 21st.dev and ask for the component you want.",
+    "run": "Sign in to 21st.dev when your AI asks (in Claude Code, with /mcp) and ask for the component you want.",
     "note": "Requires a 21st.dev account. Keys from the old Magic MCP no longer work.",
     "powers": [
      "Finds ready-made interface components with their code",
@@ -9276,7 +9276,7 @@
    "mcp": {
     "url": "https://mcp.supabase.com/mcp"
    },
-   "run": "Dentro do Claude Code, use /mcp e faça login na sua conta Supabase.",
+   "run": "Faça login na sua conta Supabase. Algumas IAs abrem o login sozinhas; nas outras, use o comando delas: /mcp no Claude Code, codex mcp login supabase no Codex, /mcp auth supabase no Gemini CLI, opencode mcp auth supabase no OpenCode.",
    "note": "Prefira usar num projeto de desenvolvimento, não no banco de produção.",
    "videos": [
     {
@@ -9303,7 +9303,7 @@
    "en": {
     "sub": "Official, from Supabase",
     "what": "Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
-    "run": "Inside Claude Code, use /mcp and log in to your Supabase account.",
+    "run": "Log in to your Supabase account. Some AIs open the login by themselves; in the others, use their command: /mcp in Claude Code, codex mcp login supabase in Codex, /mcp auth supabase in Gemini CLI, opencode mcp auth supabase in OpenCode.",
     "note": "Preferably use it on a development project, not on your production database.",
     "powers": [
      "Creates and manages the tables in your Supabase database",
@@ -26044,12 +26044,12 @@
     "url": "https://mcp.figma.com/mcp"
    },
    "access": "account",
-   "run": "Dentro do Claude Code, use /mcp para entrar na conta do Figma e mande o link da tela.",
+   "run": "Entre na conta do Figma quando a sua IA pedir (no Claude Code, com /mcp) e mande o link da tela.",
    "note": "No plano Starter e nos acessos só de visualização, o Figma limita o uso a até 6 chamadas por mês.",
    "en": {
     "sub": "Official: from Figma to code",
     "what": "Figma's official connector. The AI reads the design you point to, with measurements, colors and components, and writes the screen in code from it.",
-    "run": "Inside Claude Code, use /mcp to sign in to Figma and send the link to the screen.",
+    "run": "Sign in to Figma when your AI asks (in Claude Code, with /mcp) and send the link to the screen.",
     "note": "On the Starter plan and with View seats, Figma limits use to up to 6 calls per month.",
     "powers": [
      "Reads screens, measurements and colors from the link you send",
@@ -26523,12 +26523,12 @@
     "url": "https://mcp.sentry.dev/mcp"
    },
    "access": "account",
-   "run": "Dentro do Claude Code, use /mcp para entrar na conta do Sentry e peça os erros mais recentes.",
+   "run": "Entre na conta do Sentry quando a sua IA pedir (no Claude Code, com /mcp) e peça os erros mais recentes.",
    "note": "Os erros podem trazer dados dos seus usuários, que passam a ser lidos pela IA.",
    "en": {
     "sub": "Official: your app's errors",
     "what": "Sentry's official connector. The AI reads the errors your users hit, with the place in the code where they happened, and helps find the cause.",
-    "run": "Inside Claude Code, use /mcp to sign in to Sentry and ask for the latest errors.",
+    "run": "Sign in to Sentry when your AI asks (in Claude Code, with /mcp) and ask for the latest errors.",
     "note": "Errors can carry your users' data, which the AI will then read.",
     "powers": [
      "Reads your project's errors in Sentry",

@@ -6,30 +6,32 @@ import {
   AIS,
   claudePaths,
   codexPaths,
-  createClaudeAdapter,
-  createCodexAdapter,
-  createCursorAdapter,
   cursorPaths,
-  type Adapter,
   type Ai,
   type Environment,
 } from 'specialist-context'
+import { adapterOf } from './context-controller.ts'
 import type { SkillTarget } from './skill-draft.ts'
 
-/** The user's skills folder of each AI: Claude Code's honors CLAUDE_CONFIG_DIR; Codex reads ~/.agents/skills. */
-const SKILLS: Record<Ai, (env: Environment) => string> = {
+/** The skills folder of the AIs with paths of their own: Claude Code's honors CLAUDE_CONFIG_DIR; Codex reads ~/.agents/skills. */
+const SKILLS: Partial<Record<Ai, (env: Environment) => string>> = {
   claude: (env) => claudePaths(env).skills,
   cursor: (env) => cursorPaths(env).skills,
   codex: (env) => codexPaths(env).skills,
 }
 
-const ADAPTER: Record<Ai, (env: Environment) => Adapter> = { claude: createClaudeAdapter, cursor: createCursorAdapter, codex: createCodexAdapter }
-
 /**
- * Each AI's project skills folder has the layout of its user one with the project as home and no environment variable:
+ * For those three, the project skills folder has the layout of its user one with the project as home and no environment variable:
  * `.claude/skills`, `.cursor/skills` and `.agents/skills`, the folders the library's adapters read in a project.
  */
 const projectEnv = (env: Environment, project: string): Environment => ({ ...env, home: project, project, env: {} })
+
+/** Where a new skill of the AI goes; the others say it themselves (`itemFolders`, the first folder). */
+function skillsFolder(ai: Ai, env: Environment, project: boolean): string {
+  const own = SKILLS[ai]
+  if (own) return own(project && env.project ? projectEnv(env, env.project) : env)
+  return adapterOf(ai, env).itemFolders!('skill', project && env.project ? 'project' : 'user')[0]!
+}
 
 export interface SkillDestination extends SkillTarget {
   /** The AIs that read this folder (two AIs can share one). */
@@ -51,12 +53,11 @@ export interface SkillTargets {
  */
 export function skillTargets(asked: Ai | 'all', env: Environment, { project = false }: { project?: boolean } = {}): SkillTargets {
   const wanted = asked === 'all' ? [...AIS] : [asked]
-  const present = wanted.filter((ai) => ADAPTER[ai](env).present())
+  const present = wanted.filter((ai) => adapterOf(ai, env).present())
   const absent = asked === 'all' ? [] : wanted.filter((ai) => !present.includes(ai))
-  const from = project && env.project ? projectEnv(env, env.project) : env
   const destinations: SkillDestination[] = []
   for (const ai of present) {
-    const folder = SKILLS[ai](from)
+    const folder = skillsFolder(ai, env, project)
     const same = destinations.find((d) => d.folder === folder)
     if (same) same.ais.push(ai)
     else destinations.push({ ais: [ai], folder, base: dirname(dirname(folder)) })

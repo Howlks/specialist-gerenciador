@@ -9,7 +9,7 @@ import { createFakeHome, snapshot, write } from '../../core/test/fake-home.ts'
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 function run(f: ReturnType<typeof createFakeHome>, input: string, ...args: string[]) {
-  const env = { ...process.env, NO_COLOR: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: 'pt', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, input, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
 }

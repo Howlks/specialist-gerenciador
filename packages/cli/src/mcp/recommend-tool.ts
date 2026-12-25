@@ -27,7 +27,7 @@ export function recommendTool(ctl: () => ContextController, ai: () => Ai | null,
         ...r,
         notice: nothing
           ? 'Nothing to change for this task: go on with what is loaded. If it needs a tool that is missing, use search_catalog.'
-          : 'Nothing was changed. Explain the suggestion to the user in plain words and ask before anything. After a yes: the user runs "command" in a terminal ("undo" takes it back; connectors and plugins change in a new session); for install, explain each item with the guide of get_item, then use open_in_app.',
+          : 'Nothing was changed. Explain the suggestion to the user in plain words and ask before anything. After a yes: the user runs "command" in a terminal ("undo" takes it back; connectors and plugins change in a new session); for install, explain each item with the guide of get_item, then ' + (who === 'claude' ? 'use open_in_app.' : `the user runs in a terminal: npx specialist-agent install <ids> --ai ${who}`),
       }
     },
   }

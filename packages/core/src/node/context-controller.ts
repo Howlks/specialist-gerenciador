@@ -4,10 +4,11 @@
 // `specialist-router` router, which tells the AI to call `find_skills` on the `specialist-agent` connector, run as
 // `npx -y specialist-agent mcp --compact`. The library protects both names and removes them on restore like its own.
 import { existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import {
   MANAGER_SERVER_NAME,
   SERVER_NAME,
+  TABLE_AIS,
   buildSecurityReport,
   claudePaths,
   codexPaths,
@@ -15,8 +16,10 @@ import {
   createCodexAdapter,
   createController,
   createCursorAdapter,
+  createTableAdapter,
   cursorPaths,
   language,
+  readJson,
   type Adapter,
   type Ai,
   type ChangeResult,
@@ -31,6 +34,7 @@ import {
   type RouterPlan,
   type SecurityReport,
   type Summary,
+  type TableAi,
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
@@ -55,7 +59,7 @@ The user's skills, agents and MCP servers that are not needed every day stay in 
 Skip this for simple questions.
 `
 
-/** The router's SKILL.md (Claude Code, Codex and Cursor). */
+/** The router's SKILL.md (every AI). */
 export const managerRouterSkill = () => `---\nname: ${MANAGER_ROUTER_NAME}\ndescription: ${JSON.stringify(MANAGER_ROUTER_DESCRIPTION)}\n---\n\n${ROUTER_BODY}`
 
 /** Cursor's .mdc rule (Apply Intelligently: only the description stays in the context). */
@@ -106,13 +110,51 @@ function codexRouter(env: Environment, base: Adapter): RouterPlan {
   return { file: join(p.skills, MANAGER_ROUTER_NAME, 'SKILL.md'), text: managerRouterSkill(), alreadyVisible: routerIn([p.skills, p.legacySkills]), server: hasServer(base) ? null : registration, registration }
 }
 
+/** Any other AI: the library's plan with the manager's names, in the same folder and the AI's own server shape. */
+function tableRouter(env: Environment, base: Adapter): RouterPlan {
+  const registration = { lever: base.serverLever!(MANAGER_SERVER_NAME), value: base.serverValue!(managerServerCommand(env.os)) }
+  return {
+    file: join(dirname(dirname(base.router().file)), MANAGER_ROUTER_NAME, 'SKILL.md'),
+    text: managerRouterSkill(),
+    // Every user folder the AI reads, the other AIs' included.
+    alreadyVisible: base.inventory({}).some((i) => i.kind === 'skill' && i.scope === 'user' && i.name === MANAGER_ROUTER_NAME),
+    server: hasServer(base) ? null : registration,
+    registration,
+  }
+}
+
+/**
+ * OpenCode's adapter, writing a new connector as `mcp.<name>`. The library writes `mcp.servers.<name>`, and OpenCode 1.18.0
+ * and older refuse to start with it ("Configuration is invalid"); `mcp.<name>` works in every 1.x tried, 1.0.224 to 1.19.6,
+ * also next to a `mcp.servers`. A file that already has `mcp.servers` keeps that place: only newer versions open it.
+ * Goes away when specialist-context 3.1.1 is on npm: the library then writes it this way itself.
+ */
+function createOpenCodeAdapter(env: Environment): Adapter {
+  const base = createTableAdapter('opencode', env)
+  return {
+    ...base,
+    serverLever(name) {
+      const lever = base.serverLever!(name)
+      if (lever.mode !== 'json') return lever
+      const servers = readJson<{ mcp?: { servers?: { type?: unknown } } }>(lever.file, {})?.mcp?.servers
+      // With a `type` it is a connector called "servers", in the older shape.
+      const has = !!servers && typeof servers === 'object' && typeof servers.type !== 'string'
+      return has ? lever : { ...lever, key: ['mcp', name] }
+    },
+  }
+}
+
 type Router = (env: Environment, base: Adapter, options?: { project?: boolean }) => RouterPlan
 
 const ROUTERS: Record<Ai, { create: (env: Environment) => Adapter; router: Router }> = {
   claude: { create: createClaudeAdapter, router: claudeRouter },
   cursor: { create: createCursorAdapter, router: cursorRouter },
   codex: { create: createCodexAdapter, router: codexRouter },
+  ...(Object.fromEntries(TABLE_AIS.map((ai) => [ai, { create: (env: Environment) => (ai === 'opencode' ? createOpenCodeAdapter(env) : createTableAdapter(ai, env)), router: tableRouter }])) as Record<TableAi, { create: (env: Environment) => Adapter; router: Router }>),
 }
+
+/** The adapter of an AI as the library makes it (without the manager's router). */
+export const adapterOf = (ai: Ai, env: Environment): Adapter => ROUTERS[ai].create(env)
 
 /** The library writes its own connector's name in the router lines: here the connector is the manager's. */
 const managerLine = (line: string) => (line.startsWith(`${SERVER_NAME} (MCP`) ? MANAGER_SERVER_NAME + line.slice(SERVER_NAME.length) : line)
@@ -251,7 +293,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   return {
     ...ctl,
-    /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex): the AI counts as present when it exists. */
+    /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex...). */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {
       notManagerServer(a[1])

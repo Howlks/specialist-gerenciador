@@ -1,7 +1,7 @@
 // Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
-import { recipeAis } from './ai-recipe.ts'
+import { worksInAis } from './ai-recipe.ts'
 import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
@@ -213,9 +213,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) target.push('claude-code')
   if (m.env.includes('chat')) target.push('claude-app')
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
-  if (m.kind === 'mcp') target.push(...OTHER_AIS)
-  // A skill works in the AIs the manager has an install recipe for.
-  else if (m.kind === 'skill') target.push(...recipeAis(m))
+  target.push(...worksInAis(m))
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
   target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))

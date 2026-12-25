@@ -17,7 +17,7 @@ import { searchRequest } from '@specialist-agent/core/request-search'
 import { resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
-import type { Ai } from 'specialist-context'
+import { AI_NAME, type Ai } from 'specialist-context'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
@@ -225,6 +225,14 @@ type Args = Record<string, unknown>
 type Output = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 
+/** The command the user runs. The manager window is Claude Code's by default, so another AI gets the terminal line first. */
+function howToInstall(ids: readonly string[], ai: Ai, skipped: ReadonlySet<string>): string {
+  if (ai === 'claude') return `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${ids.join(' ')}`
+  const here = ids.filter((id) => !skipped.has(id))
+  if (!here.length) return `Nothing to install in ${AI_NAME[ai]}: see the "reason" of each item.`
+  return `To install in ${AI_NAME[ai]}, ask the user to run in a terminal: npx specialist-agent install ${here.join(' ')} --ai ${ai}`
+}
+
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
 export function createTools({
   catalog,
@@ -243,6 +251,8 @@ export function createTools({
   let ctl: ContextController | null = null
   const getCtl = () => (ctl = ctl || controller())
   const context: Tools = contextTools(getCtl, ai)
+  /** Where an install asked for in this conversation goes: the AI that called, or Claude Code while it is unknown. */
+  const target = () => ai() ?? 'claude'
   return {
     ...context,
     ...recommendTool(getCtl, ai, { catalog, os, lang }),
@@ -265,7 +275,7 @@ export function createTools({
       const v = verdict(m, getPC(), index.byId, lang)
       return {
         ...itemCard(m, lang, catalog.packs),
-        guide: guideOfItem(m, index, os, lang),
+        guide: guideOfItem(m, index, os, lang, target()),
         securityLabelNote: (() => {
           const label = securityLabel(m)
           return label ? SECURITY_LABEL_NOTES[label][lang] : null
@@ -299,7 +309,8 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join, lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      const into = target()
+      const plan = buildPlan(list, catalog, index, { os, ai: into, pc: getPC(), base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join, lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, os, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
@@ -311,6 +322,7 @@ export function createTools({
       const installable = list.filter((id) => !blocked.includes(id))
       return {
         system: os,
+        ai: into,
         blocked: blocked.length
           ? { mustShowUser: BLOCKED_MESSAGE, items: blocked.map((id) => ({ id, note: blockedNote(index.byId[id], lang) || null })) }
           : null,
@@ -327,7 +339,7 @@ export function createTools({
         items: plan.items.map((it, n) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map((s) => stepText(s, lang)), guide: guides[n]! })),
         ...guideForAll,
         howToInstall: installable.length
-          ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${installable.join(' ')}`
+          ? howToInstall(installable, into, new Set(plan.items.filter((it) => it.status === 'skip').map((it) => it.m.id)))
           : 'Nothing to install: curation blocked every item asked for.',
       }
     },

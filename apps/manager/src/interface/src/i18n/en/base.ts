@@ -119,6 +119,7 @@ export const base = {
   'src.disabledSkill': 'kept by the app · ',
   'src.stored': 'stashed in the Specialist Agent library',
   'src.mcp': 'Connector',
+  'src.moreAis': (n) => `${n} other AIs`,
   'src.program': 'App on this computer',
   'src.manual': 'Marked as installed by you',
   'adv.tag': 'Advanced use',

@@ -1,5 +1,5 @@
 // Install recipe for an AI other than Claude Code: the catalog commands are written for Claude Code (`-a claude-code`,
-// `~/.claude/skills`, `claude mcp add`), and this module turns them into the Cursor or Codex way, or says there is none.
+// `~/.claude/skills`, `claude mcp add`), and this module turns them into the other AI's way, or says there is none.
 // Pure (no node:*): the plan runs the same in the browser. Confirmed in each tool's docs on 2026-12-05:
 // - `skills add -a cursor -g` and `-a codex -g` both write to ~/.agents/skills, the folder Cursor and Codex both read. The
 //   source says so, not the table in docs/agents.md (which gives ~/.cursor/skills): in vercel-labs/skills
@@ -7,8 +7,14 @@
 //   `getAgentBaseDir` in src/agents/installer.ts sends a global install, `--copy` included, to ~/.agents/skills;
 // - Codex reads only stdio (`command`) and streamable HTTP (`url`) servers from config.toml: no SSE (developers.openai.com/codex/mcp);
 // - Cursor reads `url` in ~/.cursor/mcp.json for both SSE and streamable HTTP servers (cursor.com/docs/context/mcp).
+// Confirmed on 2026-12-24, in the same definitions.ts (vercel-labs/skills 1.12.2):
+// - `-a github-copilot` (VS Code), `gemini-cli` and `opencode` also write to ~/.agents/skills, which all of them
+//   read; `-a antigravity` writes to ~/.gemini/config/skills, Antigravity's own folder;
+// - Antigravity does not support SSE servers (antigravity.google/docs/mcp). OpenCode's docs do not say whether a remote
+//   server may use SSE (opencode.ai/docs/mcp-servers), so there is no recipe for one. How each AI writes a server is in the
+//   specialist-context library (table-adapter.ts), with the source of every path.
 import { readMcpField } from './catalog.ts'
-import { AI_LABEL, INSTALL_AIS, type OtherAi } from './ais.ts'
+import { AI_LABEL, OTHER_AIS, type InstallAi, type OtherAi } from './ais.ts'
 import type { CatalogItem, McpServerConfig, OS, Step } from './types.ts'
 
 export type { McpServerConfig } from './types.ts'
@@ -18,21 +24,51 @@ export { AI_LABEL, INSTALL_AIS, type InstallAi, type OtherAi } from './ais.ts'
 /** Kinds that install into an AI: the plan item gets the destination AI. The others install the same way in any AI. */
 export const AI_KINDS: readonly string[] = ['skill', 'mcp', 'plugin', 'mod']
 
+/** Kinds that exist only in Claude Code: no other AI has a recipe for them. Agent files go to `~/.claude/agents`. */
+export const CLAUDE_ONLY_KINDS: readonly string[] = ['plugin', 'mod', 'agent']
+/** The item goes into an AI; false is a program that runs next to it. */
+export const goesIntoAi = (kind: string): boolean => AI_KINDS.includes(kind) || CLAUDE_ONLY_KINDS.includes(kind)
+
 /** Recipe texts. The app swaps them for another language. */
 export const RECIPE_TXT = {
   noRecipe: (ai: string) => `Sem receita para o ${ai}`,
   claudeOnly: (ai: string) => `Sem receita para o ${ai}: só no Claude Code`,
-  sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que o Cursor e o Codex leem: vale nos dois que estiverem neste computador.`,
+  sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode e Antigravity leem: vale em todos os que estiverem neste computador.`,
 }
 export type RecipeTexts = typeof RECIPE_TXT
 export const RECIPE_TXT_EN: RecipeTexts = {
   noRecipe: (ai) => `No recipe for ${ai}`,
   claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
-  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
+  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode and Antigravity read: it works in every one of them that is on this computer.`,
 }
 
-/** The skills folder `skills add -a <ai> -g` uses, inside the home folder: the same for both (see the top of the file). */
-const SKILL_FOLDER: Record<OtherAi, readonly string[]> = { cursor: ['.agents', 'skills'], codex: ['.agents', 'skills'] }
+/**
+ * The id `skills add -a <id>` knows each AI by. Windsurf goes as `universal`: in skills 1.9.1, the version the catalog runs,
+ * `-a windsurf -g` writes to ~/.codeium/windsurf/skills, which its docs no longer list; `universal` writes to ~/.agents/skills,
+ * which they do (docs.devin.ai/desktop/cascade/skills), in 1.9.1 and in 1.12.2.
+ */
+export const SKILLS_AGENT: Record<InstallAi, string> = {
+  claude: 'claude-code',
+  cursor: 'cursor',
+  codex: 'codex',
+  antigravity: 'antigravity',
+  vscode: 'github-copilot',
+  'gemini-cli': 'gemini-cli',
+  windsurf: 'universal',
+  opencode: 'opencode',
+}
+
+/** The skills folder `skills add -a <ai> -g` uses, inside the home folder: a shared one, except Antigravity's (see the top of the file). */
+const SHARED_SKILLS: readonly string[] = ['.agents', 'skills']
+const skillFolder = (ai: OtherAi): readonly string[] => (ai === 'antigravity' ? ['.gemini', 'config', 'skills'] : SHARED_SKILLS)
+
+/** A skill installed for this AI goes to the folder the other AIs read too. */
+export const sharesSkillFolder = (ai: InstallAi): boolean => ai !== 'claude' && skillFolder(ai) === SHARED_SKILLS
+
+/** The AIs with no recipe for a server on the old SSE transport. */
+const NO_SSE: readonly OtherAi[] = ['codex', 'antigravity', 'opencode']
+/** The AIs whose configuration names the transport: an SSE server carries `type: 'sse'` to the registration. */
+const NAMES_TRANSPORT: readonly OtherAi[] = ['vscode', 'gemini-cli', 'windsurf']
 
 const SKILLS_ADD = /(^|\s)skills(@[\w.-]+)?\s+add\s/
 const CLAUDE_CODE_AGENT = /(\s)-a\s+claude-code(?=\s|$)/
@@ -108,10 +144,10 @@ export interface RecipeContext {
 export type RecipeResult = { steps: Step[] } | { skip: string }
 
 /**
- * The steps of a `skill`, `mcp`, `plugin` or `mod` item in Cursor or Codex, or the reason there is no recipe.
- * `skill`: the `skills add ... -a claude-code` commands get `-a cursor` or `-a codex` (no command may start with `claude `);
- * `skilldir` clones into ~/.agents/skills; both end with a note that Cursor and Codex share that folder. `mcp`: each `claude mcp add` becomes an `mcp` step (the catalog's `mcp`
- * field wins over the command); the other commands stay. `plugin` and `mod`: Claude Code only.
+ * The steps of a `skill`, `mcp`, `plugin`, `mod` or `agent` item in an AI other than Claude Code, or the reason there is no recipe.
+ * `skill`: the `skills add ... -a claude-code` commands get the AI's own agent id (no command may start with `claude `);
+ * `skilldir` clones into the same folder; both end with a note when several AIs share that folder. `mcp`: each `claude mcp add` becomes an `mcp` step (the catalog's `mcp`
+ * field wins over the command); the other commands stay. `plugin`, `mod` and `agent`: Claude Code only.
  */
 export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): RecipeResult {
   const T = { ...RECIPE_TXT, ...(ctx.tx || {}) }
@@ -123,17 +159,19 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
   switch (m.kind) {
     case 'plugin':
     case 'mod':
+    case 'agent':
       return { skip: T.claudeOnly(label) }
     case 'skill': {
-      // The folder is shared: a skill installed for one of the two shows in the other too, and the plan says so.
-      const shared: Step = { type: 'msg', text: T.sharedSkills(ctx.join('~', ...SKILL_FOLDER[ai])) }
+      const folder = skillFolder(ai)
+      // A shared folder: a skill installed for one AI shows in the others too, and the plan says so.
+      const shared: Step[] = sharesSkillFolder(ai) ? [{ type: 'msg', text: T.sharedSkills(ctx.join('~', ...folder)) }] : []
       if (i.t === 'skilldir' && i.dir && i.url) {
-        const dest = ctx.join(ctx.home, ...SKILL_FOLDER[ai], i.dir)
-        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }, ...(ctx.checkout?.(dest) ?? []), shared] }
+        const dest = ctx.join(ctx.home, ...folder, i.dir)
+        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }, ...(ctx.checkout?.(dest) ?? []), ...shared] }
       }
       if (i.t !== 'cmd' || commands.some((c) => /^claude\s/.test(c.trim()))) return none
       if (!commands.some((c) => SKILLS_ADD.test(c) && CLAUDE_CODE_AGENT.test(c))) return none
-      return { steps: [...shells(commands.map((c) => (SKILLS_ADD.test(c) ? c.replace(CLAUDE_CODE_AGENTS, `$1-a ${ai}`) : c))), shared] }
+      return { steps: [...shells(commands.map((c) => (SKILLS_ADD.test(c) ? c.replace(CLAUDE_CODE_AGENTS, `$1-a ${SKILLS_AGENT[ai]}`) : c))), ...shared] }
     }
     case 'mcp': {
       if (i.t !== 'cmd') return none
@@ -146,8 +184,10 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
           continue
         }
         const add = readMcpAdd(c)
-        if (!add || (add.transport === 'sse' && ai === 'codex')) return none
-        steps.push({ type: 'mcp', ai, name: add.name, config: windowsLaunch(field ?? add.config, ctx.os) })
+        const sse = add?.transport === 'sse'
+        if (!add || (sse && NO_SSE.includes(ai))) return none
+        const config = windowsLaunch(field ?? add.config, ctx.os)
+        steps.push({ type: 'mcp', ai, name: add.name, config: sse && 'url' in config && NAMES_TRANSPORT.includes(ai) ? { ...config, type: 'sse' } : config })
       }
       return steps.some((s) => s.type === 'mcp') ? { steps } : none
     }
@@ -160,5 +200,13 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
 const ANY_PC: RecipeContext = { os: 'linux', base: '~', home: '~', join: (...parts) => parts.join('/'), shell: (cmd, cwd) => ({ type: 'shell', cmd, cwd }) as Step }
 
 /** The AIs other than Claude Code that `specialist-agent install <id> --ai <ai>` has steps for, in the order of the list. */
-export const recipeAis = (m: { id: string; kind: string; i: object }): OtherAi[] =>
-  (INSTALL_AIS.filter((a) => a !== 'claude') as OtherAi[]).filter((ai) => 'steps' in aiRecipe(m as unknown as CatalogItem, ai, ANY_PC))
+export const recipeAis = (m: { id: string; kind: string; i: object }): OtherAi[] => OTHER_AIS.filter((ai) => 'steps' in aiRecipe(m as unknown as CatalogItem, ai, ANY_PC))
+
+/**
+ * The AIs other than Claude Code an item works in. A connector is an open protocol: every one of them, also with a manual
+ * install; one only on the old SSE transport, the ones that take it. A skill: where there is a recipe.
+ */
+export function worksInAis(m: { id: string; kind: string; i: { c?: readonly string[] } }): readonly OtherAi[] {
+  if (m.kind === 'mcp') return m.i.c?.some((c) => /--transport sse /.test(c)) ? recipeAis(m) : OTHER_AIS
+  return m.kind === 'skill' ? recipeAis(m) : []
+}

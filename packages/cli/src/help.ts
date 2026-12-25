@@ -1,6 +1,8 @@
 // Help texts, in Portuguese and English. Commands and flags always appear with their English names.
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
+import { REMOVABLE } from '@specialist-agent/core/node/remove-from-ai'
+import { AIS } from 'specialist-context'
 import { aiNames, aiValues } from './context-controller.ts'
 import { say as tx } from './lang.ts'
 import { MANIFEST_EXAMPLE } from './manifest-example.ts'
@@ -26,7 +28,7 @@ function general(version: string) {
   row('catalog <id>', tx('Mostra tudo sobre um projeto', 'Show everything about a project'))
   row('combos [id]', tx('Combos prontos de projetos', 'Ready-made packs of projects'), 'packs')
   row(tx('install <alvos>', 'install <targets>'), tx('Instala projetos, combos ou um código SA-', 'Install projects, packs or an SA- code'))
-  row(tx('remove <itens>', 'remove <items>'), tx('Remove skills e conectores do Cursor e do Codex', 'Remove Cursor and Codex skills and connectors'))
+  row(tx('remove <itens>', 'remove <items>'), tx('Remove skills e conectores das outras IAs', 'Remove skills and connectors of the other AIs'))
   row(tx('rollback <id ou chave>', 'rollback <id or key>'), tx('Volta um item para a versão de antes da atualização', 'Take an item back to the version before the update'))
   row('pc', tx('Mostra o que roda bem no seu computador', 'Show what runs well on your computer'), 'doctor')
   row('pro', tx(`${BRAND} Pro (ainda não disponível) e como apoiar o projeto`, `${BRAND} Pro (not available yet) and how to support the project`))
@@ -145,19 +147,19 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--gpu --vram --ram', tx('informa a placa e a memória, se a detecção errar', 'sets the graphics card and memory, if detection gets them wrong'))
     row('--update', tx('baixa o catálogo mais novo antes', 'downloads the newest catalog first'))
     row(tx('--os <nome>', '--os <name>'), tx('com --dry-run, mostra o plano para win, mac ou linux', 'with --dry-run, shows the plan for win, mac or linux'))
-    row(tx('--ai <ia>', '--ai <ai>'), tx('claude (padrão), cursor ou codex: onde entram skills e conectores', 'claude (default), cursor or codex: where skills and connectors go'))
+    row(tx('--ai <ia>', '--ai <ai>'), tx(`${aiValues({ all: false })}: onde entram skills e conectores (padrão: claude)`, `${aiValues({ all: false })}: where skills and connectors go (default: claude)`))
     say()
     say(tx('  Os programas ficam na pasta SpecialistAgent, dentro da sua pasta de usuário.', '  Programs go in the SpecialistAgent folder, inside your home folder.'))
-    say(tx('  No Cursor e no Codex, plugins e mods ficam de fora: só existem no Claude Code.', '  On Cursor and Codex, plugins and mods are left out: they only exist in Claude Code.'))
+    say(tx('  Nas outras IAs, plugins, mods e agentes ficam de fora: só existem no Claude Code.', '  In the other AIs, plugins, mods and agents are left out: they only exist in Claude Code.'))
   },
   remove() {
-    say(`  ${c.bold(tx(`${CLI} remove <itens...> [--ai cursor|codex] [--yes] [--dry-run]`, `${CLI} remove <items...> [--ai cursor|codex] [--yes] [--dry-run]`))}`)
-    say(tx('  Remove skills e conectores MCP do Cursor e do Codex. Antes, mostra o que sai e para onde vai, e pergunta.', '  Removes Cursor and Codex skills and MCP connectors. Shows what goes and where it goes first, and asks.'))
+    say(`  ${c.bold(tx(`${CLI} remove <itens...> [--ai <ia>] [--yes] [--dry-run]`, `${CLI} remove <items...> [--ai <ai>] [--yes] [--dry-run]`))}`)
+    say(tx('  Remove skills e conectores MCP de qualquer IA menos o Claude Code. Antes, mostra o que sai e para onde vai, e pergunta.', '  Removes skills and MCP connectors of any AI but Claude Code. Shows what goes and where it goes first, and asks.'))
     say(tx('  A pasta da skill vai para ~/.specialist-agent/trash; a configuração do conector é copiada para', "  The skill folder goes to ~/.specialist-agent/trash; the connector's settings are copied to"))
     say(tx('  ~/.specialist-agent/removed antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.', "  ~/.specialist-agent/removed before leaving the AI's file. Claude Code items are removed in the window."))
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
-    row(tx('--ai <ia>', '--ai <ai>'), tx('cursor ou codex (padrão: procura nos dois)', 'cursor or codex (default: looks in both)'))
+    row(tx('--ai <ia>', '--ai <ai>'), tx(`${REMOVABLE.join(', ')} (padrão: procura em todas)`, `${REMOVABLE.join(', ')} (default: looks in all of them)`))
     row('--yes', tx('remove sem perguntar', 'removes without asking'), '-y')
     row('--dry-run', tx('só mostra o que sairia', 'only shows what would be removed'))
     say()
@@ -321,7 +323,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say(`  ${c.bold(tx(`${CLI} skill create --ai <ia> [--project]`, `${CLI} skill create --ai <ai> [--project]`))}`)
     say(tx(`  Grava direto na pasta de skills de cada IA (${aiValues()}; all: as que estão neste computador). Com --project,`, `  Writes straight to the skills folder of each AI (${aiValues()}; all: the ones on this computer). With --project,`))
-    say(tx('  na pasta do projeto atual (.claude/skills, .cursor/skills, .agents/skills). Confere todas antes de gravar: se uma', "  to the current project's folder (.claude/skills, .cursor/skills, .agents/skills). Checks all of them before writing: if"))
+    say(tx('  na pasta do projeto atual (.claude/skills, .cursor/skills, .agents/skills...). Confere todas antes de gravar: se uma', "  to the current project's folder (.claude/skills, .cursor/skills, .agents/skills...). Checks all of them before writing: if"))
     say(tx('  já tem uma skill com esse nome, não grava em nenhuma.', '  one already has a skill with this name, it writes to none.'))
     say()
     say(`  ${c.bold(tx(`${CLI} skill validate <pasta ou SKILL.md>`, `${CLI} skill validate <folder or SKILL.md>`))}`)

@@ -1,9 +1,13 @@
 // "Criar" in the demo (manager/create-skill-screen.md R5): a sample of the SKILL.md for the preview and screenshots. No check
 // runs here (the agent runs the core's), and "Criar skill" writes nothing: it says where the files would go. "Escolher
 // pasta" gives a sample project, with no dialog.
+import type { Ai } from 'specialist-context'
 import type { SkillAnswers, SkillPreview, SkillTo } from '../../../../shared/types'
 
-const FOLDER: Record<string, string> = { claude: '.claude', cursor: '.cursor', codex: '.agents' }
+/** The folder that has `skills` in it, from the home folder: the first one each AI reads (core/controller-adapters.md R11). */
+const FOLDER: Record<Ai, string> = { claude: '.claude', cursor: '.cursor', codex: '.agents', antigravity: '.gemini/config', vscode: '.copilot', 'gemini-cli': '.gemini', windsurf: '.config/devin', opencode: '.config/opencode' }
+/** The same inside a project. */
+const PROJECT_FOLDER: Record<Ai, string> = { ...FOLDER, antigravity: '.agents', vscode: '.github', windsurf: '.devin', opencode: '.opencode' }
 const PROJECT = { id: '0123456789abcdef', shown: '~/projetos/meu-app' }
 
 function preview(a: SkillAnswers, to: SkillTo): SkillPreview {
@@ -18,7 +22,7 @@ function preview(a: SkillAnswers, to: SkillTo): SkillPreview {
   const answerErrors = missing.map((field) => ({ field, id: field === 'name' ? 'name-invalid' : field === 'description' ? 'description-short' : 'steps-missing' }))
   const project = to.project === PROJECT.id ? PROJECT.shown : null
   const base = to.project === undefined ? '~' : project
-  const files = text && base ? to.ais.map((ai) => `${base}/${FOLDER[ai]}/skills/${name}/SKILL.md`) : []
+  const files = text && base ? to.ais.map((ai) => `${base}/${(to.project === undefined ? FOLDER : PROJECT_FOLDER)[ai]}/skills/${name}/SKILL.md`) : []
   return { text, answerErrors, format: { errors: [], warnings: [] }, security: { level: 'ok', findings: [] }, tokens: a.manual ? 0 : 20 + Math.ceil(description.length / 4), blocked: !text, present: ['claude', 'cursor'], files, project }
 }
 

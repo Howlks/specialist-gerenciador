@@ -118,6 +118,7 @@ export const base = {
   'src.disabledSkill': 'guardada pelo app · ',
   'src.stored': 'guardado na biblioteca do Specialist Agent',
   'src.mcp': 'Conector',
+  'src.moreAis': (n) => `outras ${n} IAs`,
   'src.program': 'Programa no computador',
   'src.manual': 'Marcado como instalado por você',
   'adv.tag': 'Uso avançado',

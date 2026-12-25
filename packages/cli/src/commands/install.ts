@@ -1,4 +1,4 @@
-// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux] [--ai claude|cursor|codex]
+// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux] [--ai <ai>]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
@@ -66,7 +66,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   const os = system ? parseOS(system, langOf()) : here
   // --os is only for viewing the plan: even when equal to this system, without --dry-run it is refused (on every system).
   if (system && !flags.dryRun) throw new UsageError(tx('--os só funciona junto com --dry-run (para ver o plano de outro sistema).', '--os only works with --dry-run (to see the plan for another system).'))
-  // Cursor and Codex count as present by their folder; with --os the plan is a simulation and does not check.
+  // The other AIs count as present by their folder; with --os the plan is a simulation and does not check.
   if (ai !== 'claude' && !system) {
     const ctl = openController()
     if (!ctl.present().includes(ai)) {
