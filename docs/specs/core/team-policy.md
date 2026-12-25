@@ -42,8 +42,8 @@ R18. The window marks an installed item "Proibido" ("Forbidden") or "Exigido" ("
 ## Files
 
 - `packages/core/src/policy.ts:47` — `parsePolicy`; `:108` — `itemOwners`; `:138` — `policyRefusal`; `:173` — `refusedItems`; `:276` — `auditPolicy` (R2, R3, R6 to R8, R13)
-- `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:61` — `loadPolicy`; `:72` — `PolicyError`; `:86` — `requirePolicy` (R1, R4)
 - `packages/core/src/catalog-links.ts` — `buildMatchIndex`, `skillItem`; `packages/core/src/node/installed-links.ts` — `createItemLinker` (R19)
+- `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:66` — `loadPolicy`; `:77` — `PolicyError`; `:91` — `requirePolicy` (R1, R4)
 - `packages/core/src/plan.ts:414` — `buildPlan` (R8)
 - `packages/cli/src/policy.ts:16` — `cliPolicy`; `:26` — `printRefused`; `:46` — `stopBeforeManager` (R9); `:67` — `contextPolicy`; `:76` — `contextRefusals`; `:85` — `stopContextChange` (R15, R16)
 - `apps/manager/src/shared/policy.ts:21` — `policyStops`; `:41` — `policyInfo`; `apps/manager/src/agent/policy.ts` — `createPolicy`, `PolicyRefused` (R14, R19); `apps/manager/src/interface/src/features/team/Policy.tsx` — `PlanPolicy`, `PolicyTag`, `TeamSection` (R14, R18)
