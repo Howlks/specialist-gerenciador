@@ -551,12 +551,14 @@ async function realUpdates(m, check) {
 
   // The window removes, the terminal brings back. The plugin leaves in the version before: its marketplace has a newer one.
   await goBack();
+  check("the plugin is one version behind again", pluginVersion() === older, pluginVersion());
   check("a skill and a connector install", (await p.sa("install", "emil", "playwright-mcp", "--yes")).code === 0);
   const skills = filesOf(p.home, [".claude/skills"]);
   check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
   try {
     const w = await openWindow(p.path);
     const { entries } = await w.call("scan");
+    check("the plugin is still one version behind", pluginVersion() === older, `${pluginVersion()}, the window says ${entries.find((e) => e.itemId === "claude-hud")?.version}`);
     for (const id of ["emil", "playwright-mcp", "openspec", "claude-hud"]) {
       const job = await w.job("remove", entries.find((e) => e.itemId === id)?.key);
       check(`the window removes ${id}`, job?.state === "done", job?.state);
