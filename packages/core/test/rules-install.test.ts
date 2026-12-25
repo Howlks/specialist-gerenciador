@@ -1,5 +1,5 @@
 // Installing and removing a rule in each AI (docs/specs/core/rules-and-instructions.md R14 to R21), on a fake home.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
@@ -156,7 +156,7 @@ describe('install and remove (R16 to R19)', () => {
     }
     expect(install()[0]).toMatchObject({ ok: true })
     expect(remove()).toBe('deleteFile')
-    expect(existsSync(file)).toBe(false)
+    expect(() => read(file)).toThrow('ENOENT')
     install()
     writeFileSync(file, `${read(file)}Mine.\n`)
     expect(remove()).toBe('remove')

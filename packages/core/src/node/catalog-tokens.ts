@@ -21,6 +21,8 @@ export interface ReadFile {
 export interface CloneTokens {
   skills: Record<string, number>
   plugins: Record<string, number>
+  /** Each rule file the catalog installs, by its path: the scan writes them (core/rules-in-catalog.md R7). */
+  rules?: Record<string, number>
 }
 
 export interface CloneTokensOptions {
@@ -124,10 +126,14 @@ const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFi
  * the clone, or a `plugin` or `mod` that names none (a marketplace only), gives no `tok`. A `skill` installed by
  * `skills add` or as a `skilldir` sums the skills named with `--skill` (all of them with `'*'` or no flag; none of them
  * in the clone, or no `SKILL.md` read, gives no `tok`). A `skill` with another installer, and the `mcp`, `app`, `cli`
- * and `lib` kinds (what they load is not in the files read), have no `tok`.
+ * and `lib` kinds (what they load is not in the files read), have no `tok`. A `rule` weighs its own text.
  */
 export function itemTok(item: Pick<CatalogItem, 'kind' | 'i'>, tokens: CloneTokens | null | undefined): number | undefined {
   if (!tokens || typeof tokens !== 'object') return undefined
+  if (item.kind === 'rule') {
+    const cost = item.i?.file && tokens.rules && Object.hasOwn(tokens.rules, item.i.file) ? tokens.rules[item.i.file] : undefined
+    return finite(cost) ? cost : undefined
+  }
   if (item.kind !== 'skill' && item.kind !== 'plugin' && item.kind !== 'mod') return undefined
   const lines = installLines(item.i)
   const valid = (map: unknown): Array<[string, number]> =>

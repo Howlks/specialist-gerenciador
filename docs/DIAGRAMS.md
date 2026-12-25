@@ -208,6 +208,8 @@ sequenceDiagram
 
     P->>T: specialist-agent profile video --ai all
     T->>K: openController with home, current folder and catalog
+    T-->>P: shows the simulated change and asks<br/>(for one AI, an open window that shows it asks instead)
+    P->>T: yes; any other answer changes nothing
     K->>K: present() keeps the AIs whose folder exists
     Note over K: default profiles in the code + the user's profiles.json<br/>an item enters by include, catalogItems, tags or words
 
@@ -240,7 +242,7 @@ sequenceDiagram
         P->>CC: asks to activate the profile
         CC->>T: activate_profile(name) tool over stdio (specialist-agent mcp)
         T->>K: applyProfile, simulated, only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
-        K-->>CC: enabled, stashed, savings, restart
+        K-->>CC: enabled, stashed, savings, restart, command
     end
 ```
 

@@ -42,6 +42,13 @@ export const KIND_GUIDE: Record<string, { what: Pair; how: Pair }> = {
       'Each agent is a text file with instructions. Claude Code calls the agent when the task matches or when you ask. The file also says which tools the agent can use.',
     ],
   },
+  rule: {
+    what: ['Uma regra: um texto que a IA lê no começo de toda conversa e segue enquanto trabalha.', 'A rule: a text the AI reads at the start of every conversation and follows while it works.'],
+    how: [
+      'A regra é um arquivo de texto, sem nada que rode. Ela ocupa um pouco de cada conversa, e dá para tirar quando quiser.',
+      'The rule is a text file, with nothing that runs. It takes a little of every conversation, and you can take it out whenever you want.',
+    ],
+  },
   mcp: {
     what: ['Um conector: uma ponte entre a IA e outro programa ou serviço.', 'A connector: a bridge between the AI and another program or service.'],
     how: [

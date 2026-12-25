@@ -9,7 +9,11 @@ export type Environment = 'chat' | 'ccweb' | 'ccpc' | 'app'
 export type OperatingSystem = 'win' | 'mac' | 'linux'
 
 export interface Installation {
-  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile' | 'rulefile'
+  /** rulefile: the file of the rule, its commit and its hash. */
+  file?: string
+  commit?: string
+  sha256?: string
   agents?: AgentFile[]
   c?: string[]
   url?: string

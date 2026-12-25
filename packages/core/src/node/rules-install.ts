@@ -47,16 +47,33 @@ export function ruleName(value: string): string {
 const START = '<!-- specialist-agent:rule:'
 const END = '<!-- /specialist-agent:rule:'
 
-/** Reads the rule to install. Its front matter does not go: each AI has its own. */
+/** A pattern that is every file: the rule always applies. */
+const EVERY_FILE: readonly string[] = ['*', '**', '**/*']
+
+/** The front matter field that makes the rule apply only to some files or cases; null when it always applies. */
+function scopedBy(fields: Record<string, unknown>): string | null {
+  if (String(fields.alwaysApply) === 'false') return 'alwaysApply'
+  if (fields.trigger && fields.trigger !== 'always_on') return 'trigger'
+  if (String(fields.alwaysApply) === 'true') return null
+  const every = (v: unknown) => (Array.isArray(v) ? v : [v]).some((p) => EVERY_FILE.includes(String(p).trim()))
+  return ['paths', 'globs', 'applyTo'].find((k) => fields[k] && !every(fields[k])) ?? null
+}
+
+/** Reads the rule to install from a file of the person's. */
 export function readRule(file: string): Rule {
   const name = ruleName(file)
   const r = readInstructionFile(file)
   if (r.state === 'missing') throw new RuleError('noFile', file)
   if (r.state === 'unreadable') throw new RuleError('unreadable', r.why)
-  if (Buffer.byteLength(r.text) > MAX_RULE_BYTES) throw new RuleError('tooBig')
-  if (r.text.includes('\0')) throw new RuleError('unreadable', 'UTF-8')
-  const { fields, body } = parseFrontmatter(r.text)
-  const scoped = ['paths', 'globs', 'applyTo'].find((k) => fields[k]) ?? (String(fields.alwaysApply) === 'false' ? 'alwaysApply' : fields.trigger && fields.trigger !== 'always_on' ? 'trigger' : null)
+  return parseRule(name, r.text)
+}
+
+/** The rule of a text. Its front matter does not go: each AI has its own. */
+export function parseRule(name: string, whole: string): Rule {
+  if (Buffer.byteLength(whole) > MAX_RULE_BYTES) throw new RuleError('tooBig')
+  if (whole.includes('\0')) throw new RuleError('unreadable', 'UTF-8')
+  const { fields, body } = parseFrontmatter(whole)
+  const scoped = scopedBy(fields)
   if (scoped) throw new RuleError('scoped', scoped)
   const text = body.replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+|\s+$/g, '')
   if (!text) throw new RuleError('empty')
@@ -233,7 +250,7 @@ function findBlock(text: string, name: string): Found | 'damaged' | null {
   const starts = text.split(`${START}${name} `).length - 1
   const ends = text.split(`${END}${name} -->`).length - 1
   if (!starts && !ends) return null
-  const id = name.replace(/\./g, '\\.')
+  const id = name.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
   const m = new RegExp(`(?<=^\\ufeff?|\\n)${START}${id} ([0-9a-f]{16}) gap=([0-2])( new)? -->\\r?\\n([\\s\\S]*?)\\r?\\n${END}${id} -->(?=\\r?\\n|$)`).exec(text)
   if (starts !== 1 || ends !== 1 || !m) return 'damaged'
   return { from: m.index, to: m.index + m[0].length, gap: Number(m[2]), made: !!m[3], text: m[4]!, edited: print(m[4]!) !== m[1] }

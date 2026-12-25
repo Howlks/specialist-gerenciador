@@ -1,5 +1,6 @@
 // The terminal in English: the help of every command, the main errors and the plans, with SA_LANG=en. A Portuguese text
 // that reaches the screen fails here, and so does a new accented text in src/ without its English pair.
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -174,9 +175,14 @@ describe('the terminal in English', () => {
     inEnglish('profile web --explain')
     await profile(createContextController({ home: h, project: null, catalog: null }), ['web'], { explain: true })
     inEnglish('profile web --explain without a catalog')
+    const asking = (yes: boolean, window = false) => ({ asking: { confirm: async (q: string) => (console.log(q), yes), inWindow: async () => window } })
     await profile(ctl, ['web'], {})
+    await profile(ctl, ['web'], {}, asking(false))
+    await profile(ctl, ['web'], {}, asking(true, true))
+    inEnglish('profile web without a yes')
+    await profile(ctl, ['web'], {}, asking(true))
     inEnglish('profile web')
-    await profile(ctl, [], { restore: true })
+    await profile(ctl, [], { restore: true }, asking(true))
     inEnglish('profile --restore')
     await profile(ctl, ['pin', 'notes'], {})
     inEnglish('profile pin')
@@ -279,6 +285,31 @@ describe('the terminal in English', () => {
     inEnglish('rules remove')
     await rules(() => ctl, ['remove', 'tone'], {}, answer(true))
     inEnglish('rules remove, absent')
+
+    const body = 'Be brief.\n'
+    const commit = 'a'.repeat(40)
+    const rule = { ...catalog.items[0]!, id: 'rule-brief', name: 'Brief', kind: 'rule', gh: { stars: 1, license: 'MIT' }, i: { t: 'rulefile', file: 'brief.md', commit, sha256: createHash('sha256').update(body).digest('hex') }, security: { level: 'warning', commit, reading: { coverage: 'full', read: 1 } } }
+    const fromCatalog = (item: object, response: Response | Error = new Response(body), flags = {}) =>
+      rules(() => ctl, ['install', 'rule-brief'], flags, {
+        ...answer(true),
+        catalog: async () => ({ catalog: { ...localizeCatalog(catalog, 'en'), items: [item as typeof rule & (typeof catalog.items)[number]] } }),
+        fetch: (async () => {
+          if (response instanceof Error) throw response
+          return response
+        }) as unknown as typeof fetch,
+      })
+    const refused: [object, (Response | Error)?][] = [
+      [{ ...rule, id: 'rule-brie' }], [{ ...rule, kind: 'mcp', i: { t: 'info' } }], [{ ...rule, security: undefined }], [{ ...rule, security: { ...rule.security, reviewed: { blocked: true } } }],
+      [rule, new Response('', { status: 404 })], [rule, new Response('other')], [rule, new Response('x'.repeat(70_000))], [rule, new Error('offline')],
+    ]
+    for (const [item, response] of refused) {
+      expect(await fromCatalog(item, response)).toBe(1)
+      inEnglish('rules install, a catalog rule that does not work')
+    }
+    expect(await fromCatalog({ ...rule, security: { ...rule.security, level: 'risk' } }, undefined, { yes: true })).toBe(1)
+    inEnglish('rules install, a catalog rule at risk')
+    expect(await fromCatalog(rule)).toBe(0)
+    inEnglish('rules install, a catalog rule')
 
     const nine = 'Writes long meeting notes about sales, support, hiring and money'
     put(join(h, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', nine))
@@ -386,7 +417,7 @@ describe('the terminal in English', () => {
     const calls: [string, Record<string, unknown>][] = [
       ['search_catalog', { query: 'video' }], ['get_item', { id: 'comfyui' }], ['get_item', { id: 'nope' }], ['list_packs', {}], ['check_pc', {}],
       ['install_plan', { ids: ['pack:canal'] }], ['install_plan', { ids: [] }], ['open_in_app', { ids: ['ollama'] }], ['find_skills', { task: 'notes' }],
-      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }],
+      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }], ['restore_profile', {}],
       ['recommend', { task: 'edit a video with captions' }], ['recommend', { task: 'zzzz' }], ['recommend', {}],
     ]
     for (const [name, args] of calls) {

@@ -9,7 +9,7 @@ import { type ContextController, type ProfileChangeResult, createContextControll
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
-import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
+import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import type { RunStep } from './jobs.ts'
 import { type AgentPolicy, PolicyRefused, createPolicy } from './policy.ts'
@@ -53,6 +53,17 @@ export function readIds(v: unknown): ChangeIds | null {
 }
 
 export const readAiName = (v: unknown): Ai | null => INSTALL_AIS.find((ai) => ai === v) ?? null
+
+/** `{ profile: { id, ai } }` or `{ restore: { ai } }`, and nothing else (core/profile-requests.md R1); null: another shape. */
+export function readProfileRequest(v: unknown): ProfileRequest | null {
+  const only = (x: unknown, keys: string): Record<string, unknown> | null => (x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).sort().join() === keys ? (x as Record<string, unknown>) : null)
+  const p = only(only(v, 'profile')?.profile, 'ai,id')
+  const r = only(only(v, 'restore')?.restore, 'ai')
+  const ai = readAiName((p ?? r)?.ai)
+  if (!ai) return null
+  if (!p) return { restore: { ai } }
+  return isProfileId(p.id) ? { profile: { id: p.id, ai } } : null
+}
 
 const ids = (r: { enable: readonly { id: string }[]; store: readonly { id: string }[] }) =>
   JSON.stringify([r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort()])
@@ -314,6 +325,13 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
     return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }
   }
 
+  /** Whether the request can be shown: a known profile, an AI of this computer and, to go back, an active profile. Reads only. */
+  function canShow(r: ProfileRequest): boolean {
+    const ctl = controller()
+    if ('restore' in r) return ctl.present().includes(r.restore.ai) && !!ctl.library.read().profiles[r.restore.ai]
+    return ctl.present().includes(r.profile.ai) && ctl.profiles().some((p) => p.id === r.profile.id)
+  }
+
   /** The job that stores one item or brings it back; null: it is not there to move. */
   function moveJob(id: string, ai: Ai, on: boolean, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
     return inLanguage(lang, () => {
@@ -328,7 +346,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
     })
   }
 
-  return { movePreview, moveJob, view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
+  return { canShow, movePreview, moveJob, view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
 }
 
 export type Profiles = ReturnType<typeof createProfiles>

@@ -11,6 +11,7 @@ import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentF
 import { createSettings } from '../../src/agent/store'
 import { TOKEN_GENERATION, lockFile, lockOwner, ensureToken, writeState, readState, clearProcess, takeLock, releaseLock } from '../../src/agent/state'
 import { createEvents } from '../../src/agent/events'
+import { readProfileRequest } from '../../src/agent/profiles'
 import { createLog, errorText, errorTextWithoutPath } from '../../src/agent/log'
 import { safePath, extractTgz, sha256, isPackageUrl } from '../../src/agent/agent-package'
 import { SignatureError, type checkSignature, type SignatureRequest } from '../../src/agent/signing'
@@ -92,6 +93,10 @@ describe('agent server', () => {
     events,
     log: noLog,
     onRequest: (ids) => requests.push(ids),
+    onProfileRequest: (body) => {
+      const r = readProfileRequest(body)
+      return r ? { window: events.sendProfile(r) } : null
+    },
   })
   let port = 0
   const session = `${COOKIE}=${cookieValue(token)}`
@@ -151,6 +156,39 @@ describe('agent server', () => {
     expect(r.status).toBe(200)
     expect(requests.at(-1)).toEqual(['context7'])
     expect((await ask(port, '/api/request', { method: 'POST', headers: { ...json, authorization: 'Bearer errado' }, body: '{"ids":["a"]}' })).status).toBe(401)
+  })
+
+  // A profile request reaches only the windows that say they show it, and nothing is kept (core/profile-requests.md R1, R2).
+  test('a profile request goes to a window that shows it, and the answer says whether there is one', async () => {
+    const send = async (body: unknown) => {
+      const r = await ask(port, '/api/request', { method: 'POST', headers: { ...json, authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
+      return { status: r.status, body: JSON.parse(r.body) }
+    }
+    const open = (query: string) => {
+      let text = ''
+      const req = request({ host: '127.0.0.1', port, path: `/api/events${query}`, headers: { host: `127.0.0.1:${port}`, cookie: `${cookieName(port)}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } }, (res) => res.on('data', (p) => (text += p)))
+      req.on('error', () => {})
+      req.end()
+      return { text: () => text, close: () => req.destroy() }
+    }
+    const profile = { profile: { id: 'video', ai: 'claude' } }
+    const count = requests.length
+    const old = open('')
+    await expect.poll(old.text).toContain('event: ready')
+    expect(await send(profile)).toEqual({ status: 200, body: { ok: true, window: false } })
+    const shows = open('?profile-requests=1')
+    await expect.poll(shows.text).toContain('event: ready')
+    expect(shows.text()).not.toContain('profileRequest')
+    expect(await send(profile)).toEqual({ status: 200, body: { ok: true, window: true } })
+    expect(await send({ restore: { ai: 'claude' } })).toEqual({ status: 200, body: { ok: true, window: true } })
+    await expect.poll(shows.text).toContain(`event: profileRequest\ndata: ${JSON.stringify(profile)}\n\nevent: profileRequest\ndata: {"restore":{"ai":"claude"}}`)
+    expect(old.text()).not.toContain('profileRequest')
+    for (const bad of [{ profile: null }, { profile: { id: 'video' } }, { profile: { id: '../x', ai: 'claude' } }, { profile: { id: 'video', ai: 'other' } }, { profile: { id: 'video', ai: 'claude', path: '/x' } }, { restore: {} }, { restore: { ai: 'claude' }, profile: profile.profile }, { ids: ['context7'], ...profile }])
+      expect(await send(bad), JSON.stringify(bad)).toEqual({ status: 400, body: { error: 'profile' } })
+    expect(requests.length).toBe(count)
+    shows.close()
+    await expect.poll(async () => (await send(profile)).body.window).toBe(false)
+    old.close()
   })
 
   test('the window comes with a CSP without outside frames, and nothing leaves its folder', async () => {

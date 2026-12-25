@@ -30,6 +30,7 @@
   "mod": "Mod",
   "skill": "Skill",
   "agent": "Agente",
+  "rule": "Regra",
   "mcp": "Conector MCP",
   "app": "Programa",
   "lib": "Modelo",
@@ -117,6 +118,7 @@
    "mod": "Mod",
    "skill": "Skill",
    "agent": "Agent",
+   "rule": "Rule",
    "mcp": "MCP connector",
    "app": "App",
    "lib": "Model",
@@ -25946,7 +25948,7 @@
    },
    "deps": [],
    "gh": {
-    "stars": 42401,
+    "stars": 42411,
     "contributors": 658,
     "funding": false,
     "license": "MIT",
@@ -25958,7 +25960,7 @@
    },
    "security": {
     "level": "warning",
-    "checkedAt": "2026-12-24",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -28029,6 +28031,566 @@
      "otherSource": 11,
      "read": 41,
      "coverage": "partial",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "rule-focused-changes",
+   "name": "Só a mudança pedida",
+   "repo": "github/awesome-copilot",
+   "kind": "rule",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "A IA muda o mínimo e respeita o seu código",
+   "what": "Uma regra para a IA fazer só o que você pediu: mudanças pequenas, soluções simples e nada de reescrever o que já funciona.",
+   "powers": [
+    "Muda só o trecho que o pedido precisa",
+    "Prefere a solução simples e a biblioteca padrão",
+    "Confere na documentação o que depende de versão"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "rulefile",
+    "file": "instructions/taming-copilot.instructions.md",
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "sha256": "a4969f90b68f4a4cda086a5586b8ac1e6e4f6380cf30ebdc852d34217447a45a"
+   },
+   "run": "Instale pelo terminal, leia o texto e confirme. A regra vale na próxima conversa.",
+   "note": "O texto está em inglês. Vem da coleção Awesome Copilot e serve para qualquer IA de código.",
+   "access": "free",
+   "en": {
+    "name": "Only the change you asked for",
+    "sub": "The AI changes the minimum and respects your code",
+    "what": "A rule for the AI to do only what you asked: small changes, simple solutions and no rewriting of what already works.",
+    "run": "Install it from the terminal, read the text and confirm. The rule applies in the next conversation.",
+    "note": "It comes from the Awesome Copilot collection and works for any coding AI.",
+    "powers": [
+     "Changes only the part the request needs",
+     "Prefers the simple solution and the standard library",
+     "Checks in the documentation what depends on a version"
+    ]
+   },
+   "tok": 1202,
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 42411,
+    "contributors": 658,
+    "funding": false,
+    "license": "MIT",
+    "push": "2026-12-24",
+    "created": "2025-06-11",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 149634
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-25",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "findings": [],
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 1,
+     "coverage": "full",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "rule-comments-why",
+   "name": "Comentários que explicam o porquê",
+   "repo": "github/awesome-copilot",
+   "kind": "rule",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Menos comentário óbvio no código",
+   "what": "Uma regra para a IA escrever código claro e comentar só quando precisa explicar o motivo, com exemplos do que evitar e do que escrever.",
+   "powers": [
+    "Não repete em comentário o que o código já diz",
+    "Explica regra de negócio e decisão difícil de ver",
+    "Não deixa código morto nem histórico em comentário"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "rulefile",
+    "file": "instructions/self-explanatory-code-commenting.instructions.md",
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "sha256": "cd84e46b48139aa4346c6de2bb73d587722a7e9a77e04642681fc504e789ef3e"
+   },
+   "run": "Instale pelo terminal, leia o texto e confirme. A regra vale na próxima conversa.",
+   "note": "O texto está em inglês, com exemplos em JavaScript. Serve para qualquer linguagem.",
+   "access": "free",
+   "en": {
+    "name": "Comments that explain why",
+    "sub": "Fewer obvious comments in the code",
+    "what": "A rule for the AI to write clear code and comment only when it needs to explain the reason, with examples of what to avoid and what to write.",
+    "run": "Install it from the terminal, read the text and confirm. The rule applies in the next conversation.",
+    "note": "The examples are in JavaScript. It works for any language.",
+    "powers": [
+     "Does not repeat in a comment what the code already says",
+     "Explains business rules and decisions that are hard to see",
+     "Leaves no dead code or history in comments"
+    ]
+   },
+   "tok": 1171,
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 42411,
+    "contributors": 658,
+    "funding": false,
+    "license": "MIT",
+    "push": "2026-12-24",
+    "created": "2025-06-11",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 149634
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-25",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "findings": [],
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 1,
+     "coverage": "full",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "rule-clean-output",
+   "name": "Arquivo sem recado da IA",
+   "repo": "github/awesome-copilot",
+   "kind": "rule",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O resultado sem \"conforme pedido\" no texto",
+   "what": "Uma regra para a IA escrever só o resultado no arquivo, sem repetir o seu pedido nem contar o que acabou de mudar.",
+   "powers": [
+    "Tira frases como \"conforme pedido\" do arquivo",
+    "Comenta o que o código faz, não a mudança",
+    "Revisa o arquivo com uma lista antes de salvar"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "rulefile",
+    "file": "instructions/exclude-prompt-data.instructions.md",
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "sha256": "b198ca943be53e392c200bebbd63f58cfe2923cbb780443d03138799d5fa190a"
+   },
+   "run": "Instale pelo terminal, leia o texto e confirme. A regra vale na próxima conversa.",
+   "note": "O texto está em inglês.",
+   "access": "free",
+   "en": {
+    "name": "Files without notes from the AI",
+    "sub": "The result with no \"as requested\" in the text",
+    "what": "A rule for the AI to write only the result in the file, without repeating your request or telling what it just changed.",
+    "run": "Install it from the terminal, read the text and confirm. The rule applies in the next conversation.",
+    "note": "It is one of the longer rules: see the weight before installing.",
+    "powers": [
+     "Takes phrases such as \"as requested\" out of the file",
+     "Comments on what the code does, not on the change",
+     "Reviews the file against a list before saving"
+    ]
+   },
+   "tok": 1583,
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 42411,
+    "contributors": 658,
+    "funding": false,
+    "license": "MIT",
+    "push": "2026-12-24",
+    "created": "2025-06-11",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 149634
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-25",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "findings": [],
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 1,
+     "coverage": "full",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "rule-test-practices",
+   "name": "Testes bem escritos",
+   "repo": "github/awesome-copilot",
+   "kind": "rule",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Como a IA planeja e escreve testes",
+   "what": "Uma regra com práticas de teste para a IA seguir: que tipo de teste usar, como dar nome, o que conferir e quando simular um serviço.",
+   "powers": [
+    "Escolhe entre teste de unidade, integração e tela",
+    "Confere o valor exato, não só se deu certo",
+    "Evita teste que depende de outro ou de espera fixa"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "rulefile",
+    "file": "instructions/qa-engineering-best-practices.instructions.md",
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "sha256": "12911c88614ad0af31300553585ee3f9662e85f087d4e5872a8fdd5681685ada"
+   },
+   "run": "Instale pelo terminal, leia o texto e confirme. A regra vale na próxima conversa.",
+   "note": "O texto está em inglês. É uma das regras mais longas: veja o peso antes de instalar.",
+   "access": "free",
+   "en": {
+    "name": "Well-written tests",
+    "sub": "How the AI plans and writes tests",
+    "what": "A rule with testing practices for the AI to follow: which kind of test to use, how to name it, what to check and when to fake a service.",
+    "run": "Install it from the terminal, read the text and confirm. The rule applies in the next conversation.",
+    "note": "It is one of the longer rules: see the weight before installing.",
+    "powers": [
+     "Chooses between unit, integration and screen tests",
+     "Checks the exact value, not only that it worked",
+     "Avoids tests that depend on another one or on a fixed wait"
+    ]
+   },
+   "tok": 1858,
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 42411,
+    "contributors": 658,
+    "funding": false,
+    "license": "MIT",
+    "push": "2026-12-24",
+    "created": "2025-06-11",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 149634
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-25",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "findings": [],
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 1,
+     "coverage": "full",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "rule-secure-code",
+   "name": "Cuidados de segurança no código",
+   "repo": "PatrickJS/awesome-cursorrules",
+   "kind": "rule",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Senhas, dados e acesso tratados com cuidado",
+   "what": "Uma regra curta que lembra a IA dos cuidados básicos de segurança: senha fora do código, dados conferidos e acesso só para quem precisa.",
+   "powers": [
+    "Não escreve senha nem chave no código",
+    "Confere o que o usuário digita antes de usar",
+    "Pede aprovação antes de pôr uma dependência nova"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "rulefile",
+    "file": "rules/security-devsecops-ssdls-appsec.mdc",
+    "commit": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+    "sha256": "c28c33af62250e7aaac314920bd174693266d9c92ebebcdd2e285ba540c48d1c"
+   },
+   "run": "Instale pelo terminal, leia o texto e confirme. A regra vale na próxima conversa.",
+   "note": "O texto está em inglês. A regra ajuda, mas não garante que o código fique seguro.",
+   "access": "free",
+   "en": {
+    "name": "Security care in the code",
+    "sub": "Passwords, data and access handled with care",
+    "what": "A short rule that reminds the AI of basic security care: passwords out of the code, checked data and access only for who needs it.",
+    "run": "Install it from the terminal, read the text and confirm. The rule applies in the next conversation.",
+    "note": "The rule helps, but does not guarantee that the code is secure.",
+    "powers": [
+     "Does not write a password or key in the code",
+     "Checks what the user types before using it",
+     "Asks for approval before adding a new dependency"
+    ]
+   },
+   "tok": 580,
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 41275,
+    "contributors": 87,
+    "funding": true,
+    "license": "CC0-1.0",
+    "push": "2026-05-30",
+    "created": "2024-09-16",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 2938
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-25",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "findings": [],
+    "commit": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 1,
+     "coverage": "full",
      "source": "repo"
     }
    }

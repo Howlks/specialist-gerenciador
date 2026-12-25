@@ -34,7 +34,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `sandbox -- <command>` | `--network`, `--folder`, `--env` | starts a program with only those limits, on Linux (`sandboxed-connector.md`) |
 | `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
-| `rules [list\|install\|remove\|unify]` | `--ai` (all but `unify`), `--project` (`install`, `remove`), `--yes`, `--dry-run` (all but `list`) | the instruction files and rules each AI reads, with their cost; installs and removes a rule of the user's; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
+| `rules [list\|install\|remove\|unify]` | `--ai` (all but `unify`), `--project` (`install`, `remove`), `--yes`, `--dry-run` (all but `list`), `--update`, `--advanced` (`install <id>`) | the instruction files and rules each AI reads, with their cost; installs a rule of the user's or of the catalog (`rules-in-catalog.md`) and removes it; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
 | `overlap` | `--ai`, `--folder` | repeated and similar items across projects (`cross-project-overlap.md`) |
 | `backup <push\|pull\|history> [url]` | `--yes`, `--dry-run`, `--all` (`history`) | library and profiles in the user's own Git repository (`git-backup.md`) |
 | `help [command]`, `version` | none | |
@@ -76,7 +76,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 
 - `packages/cli/test/cli.test.ts:190` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/controller.test.ts:60` — `checkFlags`; the test after it — the values of `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)
