@@ -39,13 +39,13 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 
 ## Files
 
-- `packages/core/src/plan.ts:104` — `itemSteps`
+- `packages/core/src/plan.ts:106` — `itemSteps`
 - `packages/core/src/filters.ts:58` — `isBlockedItem`; `:61` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:222` — `planNotices`; `:243` — `planWarnings`
+- `packages/core/src/plan.ts:224` — `planNotices`; `:246` — `planWarnings`
 - `packages/core/src/plan.ts:347` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
-- `packages/core/src/catalog.ts:531` — `isNew`; `:534` — `securityLevel`
+- `packages/core/src/catalog.ts:532` — `isNew`; `:535` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:116` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)

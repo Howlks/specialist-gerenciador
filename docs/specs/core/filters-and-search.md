@@ -44,7 +44,7 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 - `packages/core/src/filters.ts:543` and `:553` — `statusOf` and `failedRules`; `:609` — `filterEntries`
 - `packages/core/src/filters.ts:673` — `toParams`; `:690` — `fromParams`
 - `packages/core/src/filters.ts:649` — `facetValues`
-- `packages/core/src/catalog.ts:556` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/catalog.ts:557` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)
