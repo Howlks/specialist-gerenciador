@@ -1,6 +1,6 @@
 // Installs, configures and removes the agent on the user's computer (without administrator).
 import { spawnSync } from 'node:child_process'
-import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
@@ -225,6 +225,25 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
   return true
 }
 
+/** Takes our line out of the user's file. It is read and written through the same open file, so another one put in its place is not overwritten. */
+function withoutProtocolLine(file: string) {
+  let fd: number
+  try {
+    fd = openSync(file, 'r+')
+  } catch {
+    return // no file, or not ours to write: there is nothing to undo
+  }
+  try {
+    const before = readFileSync(fd, 'utf8')
+    const after = noProtocolMimeapps(before)
+    if (after === before) return
+    ftruncateSync(fd, 0)
+    writeSync(fd, after, 0)
+  } finally {
+    closeSync(fd)
+  }
+}
+
 /** Removes the links registration. On Windows, the remove script deletes the HKCU key. */
 function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
   const { c, run } = o
@@ -234,12 +253,7 @@ function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
     removePath(app)
   } else if (o.os === 'linux') {
     removePath(linkLinux(c))
-    const mime = mimeappsLinux(c)
-    if (existsSync(mime)) {
-      const before = readFileSync(mime, 'utf8')
-      const after = noProtocolMimeapps(before)
-      if (after !== before) writeFileSync(mime, after)
-    }
+    withoutProtocolLine(mimeappsLinux(c))
     run('update-desktop-database', [dirname(linkLinux(c))])
   }
 }
