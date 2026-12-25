@@ -43,8 +43,8 @@ R22. `trending` (an integer, can be 0 or negative) is the number of stars the it
 ## Files
 
 - `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
-- `packages/core/src/catalog.ts:207` — `validateCatalog`; `:272` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:533`, `:547`, `:554`, `:581` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
+- `packages/core/src/catalog.ts:210` — `validateCatalog`; `:277` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:580`, `:594`, `:601`, `:628` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validate.mjs:205` — build validation
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (defaults, risk gate, `tok`, `trending`)
 - `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok` (R21)

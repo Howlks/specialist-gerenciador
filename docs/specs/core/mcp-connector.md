@@ -47,7 +47,7 @@ R21. The connector never offers a blocked item (`isBlockedItem`, `core/install-p
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:30` — `pick`, a catalog text in the connector's language (R11); `:37` — `SECURITY_LABEL_NOTES` and `:55` — `itemCard`, the label (R20); `:90` — `TOOLS`, list of tools; `:142` — `toolList`; `:194` — `askManager`, the `reason` of `open_in_app` (R8); `:226` — `createTools`
+- `packages/cli/src/mcp/tools.ts:33` — `pick`, a catalog text in the connector's language (R11); `:40` — `SECURITY_LABEL_NOTES` and `:58` — `itemCard`, the label (R20); `:93` — `TOOLS`, list of tools; `:146` — `toolList`; `:198` — `askManager`, the `reason` of `open_in_app` (R8); `:230` — `createTools`
 - `packages/cli/src/mcp/context-tools.ts:10` — `CONTEXT_TOOLS`, list of the controller tools; `:38` — `contextTools`; `:59` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)

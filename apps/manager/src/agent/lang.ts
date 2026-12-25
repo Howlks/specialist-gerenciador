@@ -1,4 +1,5 @@
 // Language: Portuguese in Brazil (or with the system in Portuguese), English in the rest of the world.
+import { setLibraryLanguage } from '@specialist-agent/core/node/context-controller'
 import type { Lang } from '../shared/types.ts'
 
 export const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha', 'Brazil/East', 'Brazil/West', 'Brazil/Acre', 'Brazil/DeNoronha']
@@ -10,6 +11,17 @@ export function detectLang({ languages = [], timeZone = '' }: { languages?: read
 }
 
 export const resolveLang = (setting: string | undefined, auto: Lang): Lang => (setting === 'pt' || setting === 'en' ? setting : auto)
+
+/**
+ * The window's calls, with the messages of specialist-context (file errors, item reasons) in the language of the window
+ * that made the call. A job the call starts keeps it, until a window in another language calls.
+ */
+export const inWindowLanguage =
+  <C, R>(call: (method: string, args: unknown[], ctx: C) => R, langOf: (ctx: C) => Lang) =>
+  (method: string, args: unknown[], ctx: C): R => {
+    setLibraryLanguage(langOf(ctx))
+    return call(method, args, ctx)
+  }
 
 const PT = {
   prep: (x: string) => `Preparando o computador: ${x}`,

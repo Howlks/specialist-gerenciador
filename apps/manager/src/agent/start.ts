@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join, resolve, sep } from 'node:path'
-import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { setLibraryLanguage } from '@specialist-agent/core/node/context-controller'
 import { ROUTES } from '../shared/routes.ts'
 import { videoThumbnailsOn } from '../shared/site.ts'
 import type { Lang } from '../shared/types.ts'
@@ -18,7 +18,7 @@ import { createEnv } from './env.ts'
 import { ensureToken, writeState, clearProcess, takeLock, releaseLock } from './state.ts'
 import { createEvents } from './events.ts'
 import { buildPath, loginShellPath } from './exec.ts'
-import { detectLang, resolveLang } from './lang.ts'
+import { detectLang, inWindowLanguage, resolveLang } from './lang.ts'
 import { createLog, errorTextWithoutPath } from './log.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
@@ -56,11 +56,16 @@ export class AgentAlreadyRunning extends Error {
   }
 }
 
+const systemLanguage = (): Lang => {
+  const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions()
+  return detectLang({ languages: [locale, process.env.LC_ALL || '', process.env.LANG || ''].filter(Boolean), timeZone })
+}
+
 export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   // Already read by the loader: not passed on to jobs and child processes, which are not the restart's launch.
   delete process.env.SA_PROOF
-  // The file errors of specialist-context (editConfig, moveDir) come out in Portuguese, like the agent's own.
-  useManagerLanguage()
+  // The file errors of specialist-context (editConfig, moveDir) follow the system's language until the settings are read.
+  setLibraryLanguage(systemLanguage())
   const ctx = createEnv({ home: process.env.SA_HOME || undefined })
   const log = createLog({ dir: ctx.logsDir, console: !!o.console })
   let locked = false
@@ -90,10 +95,10 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   // The trash of a removal runs through the agent's executor: it belongs to the job, and the job's cancel kills it.
   const trashRun = (cmd: string, args: string[], input?: string) => c.exec.run(cmd, args, { input, timeout: PROGRAM_LIMIT }).then((r) => ({ status: r.code, stdout: r.out }))
   const system = createSystem({ os: ctx.os, env: process.env, home: ctx.home, ownTrash: ctx.trashDir, trashRun })
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const systemLanguage = (): Lang => detectLang({ languages: [Intl.DateTimeFormat().resolvedOptions().locale, process.env.LC_ALL || '', process.env.LANG || ''].filter(Boolean), timeZone: timeZone })
-  const autoLang = (call?: CallContext): Lang => (call?.languages.length ? detectLang({ languages: call.languages, timeZone: timeZone }) : systemLanguage())
-  const lang = () => resolveLang(settings.get().lang, systemLanguage())
+  const autoLang = (call?: CallContext): Lang => (call?.languages.length ? detectLang({ languages: call.languages, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) : systemLanguage())
+  const langOf = (call?: CallContext) => resolveLang(settings.get().lang, autoLang(call))
+  const lang = () => langOf()
+  setLibraryLanguage(lang())
   let port = o.port ?? DEFAULT_PORT
   // The URL carries a single-use entry code, never the secret code.
   const enterUrl = (goTo = '/') => `http://127.0.0.1:${port}${ROUTES.enter}?c=${server.newEntryCode()}&to=${encodeURIComponent(goTo)}`
@@ -189,7 +194,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     version: o.version,
     uiDir: existsSync(join(uiDir, 'index.html')) ? uiDir : null,
     methods: rpc.methods,
-    call: rpc.call,
+    call: inWindowLanguage(rpc.call, langOf),
     events,
     log,
     onRequest: (ids) => c.handleRequest(ids, 'app'),

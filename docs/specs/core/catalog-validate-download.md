@@ -34,15 +34,15 @@ R23. With `feedUrl`, `downloadCatalog`, after R12 and R13, downloads the site fe
 
 ## Files
 
-- `packages/core/src/catalog.ts:64` — `checkInstall` (ways to install)
-- `packages/core/src/catalog.ts:207` — `validateCatalog`
-- `packages/core/src/catalog.ts:272` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:312` — `catalogUrl`
-- `packages/core/src/catalog.ts:421` — `downloadCatalog`; `:343` — `readLimited` (bytes); `:437` — `checkCatalogFeed`, `:320` — `feedUrl` and `:326` — `sha256Hex` (R23)
-- `packages/core/src/node/catalog.ts:23` — `loadCatalog`
-- `packages/core/src/node/catalog.ts:41` — `saveCache`
-- `packages/cli/src/context.ts:55` — `getCatalog` (`--update`; the feed and the warning of R11)
-- `packages/cli/src/args.ts:52` — `--update`
+- `packages/core/src/catalog.ts:66` — `checkInstall` (ways to install)
+- `packages/core/src/catalog.ts:210` — `validateCatalog`
+- `packages/core/src/catalog.ts:277` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:318` — `catalogUrl`
+- `packages/core/src/catalog.ts:428` — `downloadCatalog`; `:349` — `readLimited` (bytes); `:437` — `checkCatalogFeed`, `:326` — `feedUrl` and `:332` — `sha256Hex` (R23)
+- `packages/core/src/node/catalog.ts:25` — `loadCatalog`
+- `packages/core/src/node/catalog.ts:43` — `saveCache`
+- `packages/cli/src/context.ts:56` — `getCatalog` (`--update`; the feed and the warning of R11)
+- `packages/cli/src/args.ts:53` — `--update`
 
 ## Tests
 

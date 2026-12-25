@@ -61,7 +61,9 @@ test('an agent item installs, turns off and on, and leaves with its agents', asy
 
   writeFileSync(src, '---\nname: Reviewer\ntools: Bash\n---\nBody\n')
   expect(await run(ops.updateSteps(e, cat.items[0], { lang: 'pt', pc: null }))).toBe(false)
-  expect(log.join('\n')).toMatch(/mudou o que pede.* \/ .*changed what it asks for/)
+  expect(log.splice(0)).toEqual([expect.stringMatching(/^! O agente Reviewer mudou o que pede/)])
+  expect(await run(ops.updateSteps(e, cat.items[0], { lang: 'en', pc: null }))).toBe(false)
+  expect(log.splice(0)).toEqual([expect.stringMatching(/^! The agent Reviewer changed what it asks for/)])
 
   expect(await run(ops.toggleSteps(e, true, { lang: 'pt' }))).toBe(true)
   expect(existsSync(on)).toBe(true)
