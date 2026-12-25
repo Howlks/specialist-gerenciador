@@ -274,6 +274,8 @@ describe('home: three steps', () => {
     ])
     expect(container.querySelector('#instalar')!.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/install\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/install\.sh \| sh/)
     const connect = container.querySelector('#connect')!
+    // Someone with only ChatGPT cannot run the command: the step leads to what works there.
+    expect(within(connect as HTMLElement).getByRole('link', { name: 'Veja o que funciona no ChatGPT' }).getAttribute('href')).toBe('/explore?ai=chatgpt')
     expect([CONNECT_COMMAND, winMcp(CONNECT_COMMAND)]).toContain(connect.querySelector('p:not(.note)')!.textContent)
     expect(winMcp(CONNECT_COMMAND)).toContain('-- cmd /c npx -y specialist-agent mcp')
     expect(within(connect as HTMLElement).getByRole('button', { name: 'Copiar o comando que liga o especialista' })).toBeTruthy()

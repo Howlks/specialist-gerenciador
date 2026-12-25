@@ -303,6 +303,12 @@ describe('Find your pack', () => {
   })
 })
 
+describe('pack promises', () => {
+  it('a pack only says it works in all of Claude when every item does', () => {
+    for (const p of PACKS) if (/nos três Claude/.test(p.goal)) expect(p.mods.filter((id) => !['chat', 'ccweb', 'ccpc'].every((e) => (itemById(id)!.env as readonly string[]).includes(e))), p.id).toEqual([])
+  })
+})
+
 describe('community', () => {
   it('default repository and issue link with the code and the items', () => {
     expect(normalizeRepo('')).toBe(DEFAULT_REPO)

@@ -11825,7 +11825,7 @@
   {
    "id": "agencia",
    "name": "Sites com cara de agência",
-   "goal": "Telas e sites bonitos e animados. Funciona nos três Claude.",
+   "goal": "Telas e sites bonitos e animados. Três dos quatro itens também funcionam no Claude do navegador.",
    "theme": "design",
    "pitch": "Quer um site que parece feito por agência? Este pack dá ao Claude o olhar de um designer sênior.",
    "mods": [
@@ -11836,7 +11836,7 @@
    ],
    "en": {
     "name": "Agency-quality websites",
-    "goal": "Beautiful animated screens and websites. Works in all three versions of Claude.",
+    "goal": "Beautiful animated screens and websites. Three of the four items also work in Claude in the browser.",
     "pitch": "Want a website that looks agency-made? This pack gives Claude the eye of a senior designer."
    }
   },
