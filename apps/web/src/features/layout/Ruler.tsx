@@ -2,7 +2,7 @@
 // Ruler at the bottom of the screen: the "sockets" of what is plugged into the setup and the shortcut to install.
 // It writes its real height to --ruler-h (0 when hidden), so what floats above it (back to top, the filter column) clears it.
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSiteRoute } from '@/lib/i18n/site-path'
 import { itemColor } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -13,7 +13,7 @@ import s from './Ruler.module.css'
 export function Ruler() {
   const T = useT()
   const { setup } = useAppState()
-  const route = usePathname()
+  const route = useSiteRoute()
   const ref = useRef<HTMLDivElement>(null)
   const shown = setup.length > 0 && route !== '/setup'
   useEffect(() => {

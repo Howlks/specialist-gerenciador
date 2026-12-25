@@ -9,6 +9,7 @@ import { buildPublicConfig } from '@/lib/config'
 import { changeState, readState } from '@/lib/state'
 import { STATE_KEY } from '@/lib/storage'
 import { Header, MENU_ID, ROUTES } from '@/features/layout/Header'
+import { MAIN_ID, SkipLink } from '@/features/layout/SkipLink'
 import { TopNotice } from '@/features/layout/TopNotice'
 import { noticeScript } from '@/features/layout/notice-script'
 import { scriptValue } from '@/lib/inline-script'
@@ -42,12 +43,30 @@ function seen(el: Element): string {
   return copy.textContent ?? ''
 }
 
+describe('skip link (site-header.md R9)', () => {
+  it('moves the focus to the content without touching the address', () => {
+    render(
+      <Providers>
+        <SkipLink />
+        <Header />
+        <main id={MAIN_ID} tabIndex={-1} />
+      </Providers>,
+    )
+    const link = screen.getByRole('link', { name: 'Pular para o conteúdo' })
+    expect(document.querySelector('a, button')).toBe(link)
+    const before = location.href
+    fireEvent.click(link)
+    expect(document.activeElement?.id).toBe(MAIN_ID)
+    expect(location.href).toBe(before)
+  })
+})
+
 describe('site header', () => {
   it('the row has the logo, the sections, the short sign-in and a menu button that controls the menu sheet; the other tools are in the menu', () => {
     render(<Providers config={withSupport}><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
     // No "Início" in the row: the logo is the link to the home page, marked as the current page there (R3, R4).
-    expect(within(row).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href).filter((h) => h !== '/'))
+    expect(within(row).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href).filter((h) => h !== '/' && h !== '/help'))
     const logo = screen.getByRole('link', { name: 'Specialist Agent, início' })
     expect(logo.getAttribute('href')).toBe('/')
     expect(logo.getAttribute('aria-current')).toBe('page')

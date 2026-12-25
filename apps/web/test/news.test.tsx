@@ -2,6 +2,7 @@
 // (docs/specs/site/news.md R1 to R9). The releases and the dates here are made up; the items and packs are real ids.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import releaseNotes from '../../../data/release-notes.json'
 import { ITEMS, PACKS, type Item, type Pack } from '@/lib/catalog'
 import { byWeek, kindOf, newsEntries, releasesOf, weekMonday, type NewsEntry, type Release } from '@/features/news/news'
 import { changeState } from '@/lib/state'
@@ -14,8 +15,8 @@ import { EN, PT, Providers } from './support'
 const [i1, i2, i3] = ITEMS
 const [p1, p2] = PACKS
 const at = <T extends Item | Pack>(x: T, added: string): T => ({ ...x, added })
-const R1: Release = { version: '3.21.0', date: '2026-12-12', url: 'https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.21.0', notes: ['Item shows its packs'] }
-const R0: Release = { version: '3.20.0', date: '2026-12-08', url: 'https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.20.0', notes: [] }
+const R1: Release = { version: '3.21.0', date: '2026-12-12', url: 'https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.21.0', notes: { pt: ['O item mostra os packs dele'], en: ['An item shows its packs'] } }
+const R0: Release = { version: '3.20.0', date: '2026-12-08', url: 'https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.20.0' }
 const changes = {
   entries: [
     { date: '2026-12-09', kind: 'updated', id: i1.id, name: i1.name, changes: { seal: { from: 'warning', to: 'ok' } } },
@@ -75,11 +76,21 @@ describe('the entries (R2 to R4)', () => {
   })
   it('the releases of one day are one card: the newest version, the oldest and their notes', () => {
     const r = newsEntries(sources()).find((e) => e.kind === 'app')!.release
-    expect(r).toEqual({ version: '3.21.0', oldest: '3.9.0', notes: ['Item shows its packs'] })
-    expect(newsEntries({ ...sources(), releases: [R0] }).find((e) => e.kind === 'app')!.release).toEqual({ version: '3.20.0', oldest: undefined, notes: [] })
+    expect(r).toEqual({ version: '3.21.0', oldest: '3.9.0', notes: R1.notes })
+    expect(newsEntries({ ...sources(), releases: [R0] }).find((e) => e.kind === 'app')!.release).toEqual({ version: '3.20.0', oldest: undefined, notes: { pt: [], en: [] } })
+  })
+  it('the notes come from curation, in both languages; the titles GitHub lists and a half written note never show', () => {
+    const raw = { releases: [{ ...R1, notes: ['Drop the old tool names'] }, R0] }
+    expect(releasesOf(raw).map((r) => r.notes)).toEqual([undefined, undefined])
+    expect(releasesOf(raw, { notes: { '3.21.0': R1.notes, '3.20.0': { pt: ['Só em português'] } } }).map((r) => r.notes)).toEqual([R1.notes, undefined])
+    page(newsEntries({ ...sources(), releases: releasesOf(raw) }))
+    expect(document.body.textContent).not.toMatch(/Drop the old/)
+  })
+  it('every note of data/release-notes.json has both languages', () => {
+    for (const v of Object.keys(releaseNotes.notes)) expect(releasesOf({ releases: [{ ...R1, version: v }] }, releaseNotes)[0]!.notes, v).toBeTruthy()
   })
   it('a release that is not well formed is left out', () => {
-    expect(releasesOf({ releases: [R1, { ...R0, url: 'http://x' }, { ...R0, version: 'v3' }, { ...R0, date: '12/12' }, { ...R0, notes: [1] }, null] })).toEqual([R1])
+    expect(releasesOf({ releases: [R1, { ...R0, url: 'http://x' }, { ...R0, version: 'v3' }, { ...R0, date: '12/12' }, null] }).map((r) => r.version)).toEqual(['3.21.0'])
     expect(releasesOf({})).toEqual([])
     expect(releasesOf(null)).toEqual([])
   })
@@ -150,7 +161,7 @@ describe('the page (R1, R4 to R7)', () => {
     expect(within(seal).getByRole('link', { name: /Ver o projeto/ }).getAttribute('href')).toBe(`/items/${i1.id}`)
     const release = cards().find((c) => c.textContent?.includes('Specialist Agent 3.9.0 a 3.21.0'))!
     const notes = within(release).getByRole('list')
-    expect(notes.textContent).toBe('Item shows its packs')
+    expect(notes.textContent).toBe('O item mostra os packs dele')
     const link = within(release).getByRole('link', { name: /O que mudou/ })
     expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual([R1.url, '_blank', 'noopener'])
     const opened = cards().find((c) => c.textContent?.includes('O catálogo abriu'))!
@@ -190,7 +201,7 @@ describe('/feed.json (R8)', () => {
       id: 'release:3.21.0',
       url: R1.url,
       title: 'Versão do gerenciador: Specialist Agent 3.9.0 a 3.21.0 · Manager release: Specialist Agent 3.9.0 to 3.21.0',
-      content_text: 'Versão do gerenciador: Specialist Agent 3.9.0 a 3.21.0. Item shows its packs\n\nManager release: Specialist Agent 3.9.0 to 3.21.0. Item shows its packs',
+      content_text: 'Versão do gerenciador: Specialist Agent 3.9.0 a 3.21.0. O item mostra os packs dele\n\nManager release: Specialist Agent 3.9.0 to 3.21.0. An item shows its packs',
       date_published: '2026-12-12T12:00:00Z',
       tags: ['app'],
     })

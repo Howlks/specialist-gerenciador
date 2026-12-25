@@ -2,7 +2,7 @@
 // The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Adicionar ao setup") and tabs:
 // overview, install, videos (only with videos), security and details (with the community tips). A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { advancedItem, itemById, PACKS, type Item } from '@/lib/catalog'
 import { itemRoute, packRoute } from '@/lib/seo'
@@ -15,6 +15,7 @@ import { Drawer } from '@/components/Drawer'
 import { Icon, KIND_ICON } from '@/components/Icon'
 import { Tag } from '@/components/Tag'
 import { Tabs } from '@/components/Tabs'
+import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { reviewedClaim } from '@specialist-agent/core/claim'
 import { videosToShow } from '@specialist-agent/core/media'
 import { useHasApp } from '../app/useHasApp'
@@ -36,6 +37,7 @@ import { Preview } from '../media/Preview'
 import { RelatedToItem } from '../recommended/Related'
 import { Comments } from './Comments'
 import { CommunityTips } from './CommunityTips'
+import { SocialLinks } from './SocialLinks'
 import { ConnectorTools } from './ConnectorTools'
 import { ItemGuide } from './ItemGuide'
 import { Trust } from './Trust'
@@ -247,6 +249,7 @@ function Install({ item }: { item: Item }) {
   const T = useT()
   const hasApp = useHasApp()
   const { level } = usePanelScope()
+  const { ia } = useAppState()
   return (
     <>
       <ItemMarks id={item.id} semSetup />
@@ -261,7 +264,8 @@ function Install({ item }: { item: Item }) {
           )
         }
       />
-      <ScriptItem item={item} />
+      {/* The script of a skill, plugin, mod or connector installs in Claude Code: it does not show under another AI. */}
+      {(!ia || ia === 'gerenciador' || ia === 'claude' || !AI_KINDS.includes(item.kind)) && <ScriptItem item={item} />}
       <HowToUse item={item} className={s.block} />
       <AlreadyHave item={item} />
     </>
@@ -284,6 +288,7 @@ function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
     return (
       <>
         <ItemFacts item={item} />
+        <SocialLinks item={item} />
         <CommunityTips item={item} />
         <Comments item={item} />
       </>

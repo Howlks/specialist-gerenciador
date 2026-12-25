@@ -41,7 +41,7 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, the search in the URL
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
-- `apps/web/src/features/layout/UrlEffects.tsx:56` — `?pack=`
+- `apps/web/src/features/layout/UrlEffects.tsx:58` — `?pack=`
 - `packages/core/src/media.ts:69` — pack videos
 - `scripts/public-catalog.mjs:33` — risk becomes advanced (`gateRisk`); `:65` — leaves the regular packs or makes the pack advanced (`noRisk`)
 

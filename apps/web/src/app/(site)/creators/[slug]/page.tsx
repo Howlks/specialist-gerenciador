@@ -1,9 +1,4 @@
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { CreatorPage } from '@/features/community/CreatorPage'
-import { CREATOR_PAGES, creatorBySlug } from '@/features/community/creator-pages'
-import { publicConfig } from '@/lib/data.server'
-import { creatorMetadata } from '@/lib/seo'
+import { creatorPageMetadata, creatorParams, CreatorRoute } from '@/features/site-routes/creator'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -12,17 +7,10 @@ interface Props {
 // One static page per creator of the catalog videos; any other name falls into 404.html (site/creator-page.md R1).
 export const dynamicParams = false
 
-export function generateStaticParams() {
-  return CREATOR_PAGES.map((p) => ({ slug: p.slug }))
-}
+export const generateStaticParams = creatorParams
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = creatorBySlug((await params).slug)
-  return page ? creatorMetadata(publicConfig().brand, page.slug, page.creator) : {}
-}
+export const generateMetadata = (props: Props) => creatorPageMetadata(props, 'en')
 
-export default async function Page({ params }: Props) {
-  const page = creatorBySlug((await params).slug)
-  if (!page) notFound()
-  return <CreatorPage slug={page.slug} />
+export default function Page(props: Props) {
+  return CreatorRoute(props)
 }

@@ -12,7 +12,7 @@ export interface LegalConfig {
   brand: { name: string; url?: string }
   owner?: { name?: string; cnpj?: string; email?: string }
   analytics?: string
-  community?: { repository?: string; tips?: boolean; giscus?: { repo?: string; repoId?: string; category?: string; categoryId?: string } }
+  community?: { repository?: string; tips?: boolean; social?: boolean; giscus?: { repo?: string; repoId?: string; category?: string; categoryId?: string } }
   courses?: { supabaseUrl?: string; login?: string[] }
   account?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
   funding?: { githubSponsors?: string; pix?: { key?: string }; others?: unknown[] }
@@ -105,6 +105,8 @@ export const commentsOn = (cfg: LegalConfig) => {
 }
 /** Community tips turned on (`community.tips` true): the privacy policy gets the tips section (community-tips R21). */
 export const tipsOn = (cfg: LegalConfig) => cfg.community?.tips === true
+/** Links to videos and posts turned on (`community.social` true): the privacy policy gets their section (social-links R11). */
+export const socialOn = (cfg: LegalConfig) => cfg.community?.social === true
 /** Sign in with Google (site or app) configured: the privacy policy gets the account section. */
 export const accountOn = (cfg: LegalConfig) => !!(String(cfg.account?.googleClientIdWeb || '').trim() || String(cfg.account?.googleClientIdDesktop || '').trim())
 
@@ -114,7 +116,7 @@ export const UI = {
     other: { name: 'English', lang: 'en', hreflang: 'en' },
     updated: (d: string) => `Atualizado em ${d}.`,
     footer: (n: string) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
-    home: '/',
+    home: '/pt',
     owner: 'o responsável pelo projeto',
     contact: 'pelos canais do projeto no GitHub',
   },

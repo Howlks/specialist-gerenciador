@@ -62,7 +62,7 @@ describe('home: numbers (R13)', () => {
     expect(within(band).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       `${ITEMS.length} projetos de IA conhecidos do GitHub`,
       `${shortNumber(totalStars(), 'pt')} estrelas somadas no GitHub`,
-      '8 verificações de segurança, todo dia',
+      '8 verificações de segurança por projeto',
       `${PACKS.length} packs prontos, instalados de uma vez`,
     ])
   })
@@ -341,9 +341,9 @@ describe('home: closing band (R25)', () => {
   })
 
   it('the heading, the two start buttons and the GitHub stars', () => {
-    render(<Providers config={buildPublicConfig({}, {}, { repo: 'Howlks/specialist-gerenciador', stars: 3, forks: 1 })}><CtaBand /></Providers>)
+    render(<Providers config={buildPublicConfig({}, {}, { repo: 'Howlks/specialist-gerenciador', stars: 300, forks: 1 })}><CtaBand /></Providers>)
     expect(screen.getByRole('region', { name: 'Pronto para o seu primeiro pack?' })).toBeTruthy()
-    const gh = screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 3 estrelas e 1 fork. Abre numa nova aba.' })
+    const gh = screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 300 estrelas e 1 fork. Abre numa nova aba.' })
     expect(gh.getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
   })
 })

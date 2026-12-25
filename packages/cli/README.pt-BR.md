@@ -1,6 +1,6 @@
 # specialist-agent
 
-Gerenciador de pacotes de IA para o Claude Code e para IA no seu computador: mods, skills, plugins, conectores MCP e programas como Ollama e ComfyUI, com os packs prontos do [Specialist Agent](https://specialistagent.com.br).
+Gerenciador de pacotes para agentes de IA (como Claude Code, Cursor e Codex) e para IA no seu computador: mods, skills, plugins, conectores MCP e programas como Ollama e ComfyUI, com os packs prontos do [Specialist Agent](https://specialistagent.com.br).
 
 ## Abrir o gerenciador
 
@@ -47,7 +47,13 @@ O terminal usa o idioma do computador, português ou inglês. Use `--lang pt` ou
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-As versões depois da 3.2.0 também aceitam `--compact` (descrições e respostas curtas das ferramentas, menos tokens); a 3.2.0, a versão atual no npm, recusa essa opção.
+No Windows, sem WSL, o Claude Code inicia o `npx` pelo `cmd /c`:
+
+```bash
+claude mcp add --scope user specialist-agent -- cmd /c npx -y specialist-agent mcp
+```
+
+Ponha `--compact` no fim para descrições e respostas curtas das ferramentas (menos tokens).
 
 Depois disso, o Claude pode buscar no catálogo, ver os packs, conferir o seu PC e montar o plano. Instalar de verdade só acontece com a sua confirmação no gerenciador.
 

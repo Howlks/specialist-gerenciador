@@ -23,7 +23,8 @@ export interface PublicConfig {
   /** Only the notice: the programs and the products are in data/affiliates.json (site/recommended.md). */
   affiliates: { notice: string; noticeEn: string }
   /** discord: the server invite, only https://discord.gg/<code> or https://discord.com/invite/<code>; empty hides it. */
-  community: { repository: string; giscus: Giscus; discord: string }
+  /** social: `true` shows the videos and posts of an item (operations/social-links.md). */
+  community: { repository: string; giscus: Giscus; discord: string; social: boolean }
   analytics: { name: string; token: string }
   /**
    * The local agent: version and the Release package (empty before the first published version). marketplaceOpen: only
@@ -92,7 +93,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
       others: (Array.isArray(funding.others) ? funding.others : []).map(link).filter((o) => o.url),
     },
     affiliates: { notice: txt(aff.notice), noticeEn: txt(obj(c.en).affiliateNotice) },
-    community: { repository: normalizeRepo(obj(c.community).repository), giscus: giscus(obj(c.community).giscus, obj(obj(repo).discussions).giscusCategory), discord: discordInvite(obj(c.community).discord) },
+    community: { repository: normalizeRepo(obj(c.community).repository), giscus: giscus(obj(c.community).giscus, obj(obj(repo).discussions).giscusCategory), discord: discordInvite(obj(c.community).discord), social: obj(c.community).social === true },
     analytics: { name: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { version: /^\d+\.\d+\.\d+$/.test(txt(app.version)) ? txt(app.version) : '', agent: agentPackage(app.agent), port: port(app.port), marketplaceOpen: app.marketplaceOpen === true },
     account: {

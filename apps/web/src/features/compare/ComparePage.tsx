@@ -1,7 +1,7 @@
 'use client'
 // The /compare page (site/compare-items.md R4 to R8): the items of `?items=` side by side, one column each, in a real
 // table. The query is read in the browser: the page has nothing of its own in the build.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { groupLabel } from '@specialist-agent/core/filter-texts'
 import { itemById, type Item } from '@/lib/catalog'
@@ -53,13 +53,14 @@ const joinNames = (names: string[], T: Translator) => (names.length < 2 ? names.
 
 function SealCell({ item }: { item: Item }) {
   const T = useT()
-  // The pack page's rule (site/pack-page.md R3): "Não lido" without a reading; the label beside the seal, none for risk.
+  // The pack page's rule (site/pack-page.md R3): "Não lido" without a reading; the label beside the seal, none for risk
+  // nor for "Código não lido", which the seal already says.
   if (notRead(item)) return <span className={s.muted}>{T.t('pp.notRead')}</span>
   const label = labelOf(item)
   return (
     <div className={s.stack}>
       <SecuritySeal item={item} />
-      {label && label !== 'risk' && (
+      {label && label !== 'risk' && label !== 'not-analyzed' && (
         <span className={s.muted} title={T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}>
           {T.t(`security.label.${label}` as 'security.label.pinned')}
         </span>

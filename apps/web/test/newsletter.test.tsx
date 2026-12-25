@@ -322,7 +322,7 @@ describe('the route that serves both (R1 to R3, R7)', () => {
     expect(list.title).toBe('Newsletter')
     // In English like the HTML (site/language.md R4).
     expect(list.description).toMatch(/^What changed in the catalog each week/)
-    expect(list.alternates).toEqual({ canonical: '/newsletter', languages: { 'pt-BR': '/newsletter?lang=pt', en: '/newsletter?lang=en', 'x-default': '/newsletter' } })
+    expect(list.alternates).toEqual({ canonical: '/newsletter', languages: { 'pt-BR': '/pt/newsletter', en: '/newsletter', 'x-default': '/newsletter' } })
     expect(list.openGraph).toMatchObject({ title: 'Newsletter · SA', url: '/newsletter', description: list.description })
     expect(list.robots).toBeUndefined()
     const issue = await generateMetadata(params('2026-W50'))
@@ -332,7 +332,7 @@ describe('the route that serves both (R1 to R3, R7)', () => {
     expect(issue.description).toBe('Newsletter for week 50 of 2026.')
     // An issue with no English title keeps its Portuguese one (site/language.md R10).
     expect((await generateMetadata(params('2026-W49'))).title).toBe('Só em português')
-    expect(issue.alternates).toEqual({ canonical: '/newsletter/2026-W50', languages: { 'pt-BR': '/newsletter/2026-W50?lang=pt', en: '/newsletter/2026-W50?lang=en', 'x-default': '/newsletter/2026-W50' } })
+    expect(issue.alternates).toEqual({ canonical: '/newsletter/2026-W50', languages: { 'pt-BR': '/pt/newsletter/2026-W50', en: '/newsletter/2026-W50', 'x-default': '/newsletter/2026-W50' } })
     expect(issue.openGraph).toMatchObject({ title: 'Seals of the week · SA', url: '/newsletter/2026-W50', description: 'Newsletter for week 50 of 2026.' })
   })
 
@@ -427,9 +427,9 @@ describe('the tab title, the sitemap and the footer (R7 to R9)', () => {
     expect(sitemapXml(SITE, '2026-12-10')).not.toContain('/newsletter')
     expect(sitemapXml(SITE, '2026-12-10', [])).not.toContain('/newsletter')
     const sm = sitemapXml(SITE, '2026-12-10', ['2026-W51', '2026-W50'])
-    expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual([`<loc>${SITE}/newsletter</loc>`, `<loc>${SITE}/newsletter/2026-W51</loc>`, `<loc>${SITE}/newsletter/2026-W50</loc>`])
-    expect(sm).toContain(`<loc>${SITE}/newsletter</loc><lastmod>2026-12-10</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}/newsletter?lang=pt"/>`)
-    expect(sm).toContain(`hreflang="en" href="${SITE}/newsletter/2026-W50?lang=en"`)
+    expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual([`<loc>${SITE}/newsletter</loc>`, `<loc>${SITE}/pt/newsletter</loc>`, `<loc>${SITE}/newsletter/2026-W51</loc>`, `<loc>${SITE}/pt/newsletter/2026-W51</loc>`, `<loc>${SITE}/newsletter/2026-W50</loc>`, `<loc>${SITE}/pt/newsletter/2026-W50</loc>`])
+    expect(sm).toContain(`<loc>${SITE}/newsletter</loc><lastmod>2026-12-10</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}/pt/newsletter"/>`)
+    expect(sm).toContain(`hreflang="en" href="${SITE}/newsletter/2026-W50"`)
     expect(sm).toContain(`hreflang="x-default" href="${SITE}/newsletter/2026-W51"`)
   })
 
@@ -441,7 +441,7 @@ describe('the tab title, the sitemap and the footer (R7 to R9)', () => {
     expect(page()).not.toContain('href="/newsletter"')
     data.issues = ISSUES
     const sm = await GET().text()
-    expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual(['', '/2026-W51', '/2026-W50', '/2026-W49'].map((w) => `<loc>${SITE}/newsletter${w}</loc>`))
+    expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual(['', '/2026-W51', '/2026-W50', '/2026-W49'].flatMap((w) => [`<loc>${SITE}/newsletter${w}</loc>`, `<loc>${SITE}/pt/newsletter${w}</loc>`]))
     expect(page()).toContain('href="/newsletter"')
     // The feed is a file, not a page: it never goes into the sitemap (R12).
     expect(sm).not.toContain('newsletter.xml')

@@ -14,8 +14,9 @@ export const PT = createTranslator('pt', Date.parse('2026-11-02T12:00:00Z'))
 export const EN = createTranslator('en', Date.parse('2026-11-02T12:00:00Z'))
 export const pc = (p: Partial<PC>): PC => ({ os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: 'manual', ...p })
 
-export function Providers({ children, config = buildPublicConfig({}) }: { children: ReactNode; config?: PublicConfig }) {
+/** `address: 'pt'` is a page under /pt (site/language.md R17). */
+export function Providers({ children, config = buildPublicConfig({}), address }: { children: ReactNode; config?: PublicConfig; address?: 'pt' }) {
   const layers = [DrawerProvider, AccountProvider, WindowsProvider, ToastProvider]
   const inside = layers.reduce<ReactNode>((child, Layer) => createElement(Layer, null, child), children)
-  return createElement(ConfigProvider, { config }, createElement(LanguageProvider, { initialNow: Date.now() }, inside))
+  return createElement(ConfigProvider, { config }, createElement(LanguageProvider, { initialNow: Date.now(), address }, inside))
 }

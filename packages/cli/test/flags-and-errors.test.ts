@@ -72,7 +72,7 @@ describe('library --project', () => {
     const requests: unknown[] = []
     const ctl = { present: () => ['claude'], ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
     expect(await library(ctl, ['router'], { project: true })).toBe(0)
-    expect(requests).toEqual([{ project: true }])
+    expect(requests).toEqual([{ project: true, simulate: false }])
   })
 })
 

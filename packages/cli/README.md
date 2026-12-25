@@ -1,6 +1,6 @@
 # specialist-agent
 
-AI package manager for Claude Code and for AI on your computer: mods, skills, plugins, MCP connectors and programs such as Ollama and ComfyUI, with the ready-made packs from [Specialist Agent](https://specialistagent.com.br).
+Package manager for AI agents (such as Claude Code, Cursor and Codex) and for AI on your computer: mods, skills, plugins, MCP connectors and programs such as Ollama and ComfyUI, with the ready-made packs from [Specialist Agent](https://specialistagent.com.br).
 
 ## Open the manager
 
@@ -47,7 +47,13 @@ The terminal speaks the computer's language, English or Portuguese. Use `--lang 
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-Versions after 3.2.0 also take `--compact` (short tool descriptions and responses, fewer tokens); 3.2.0, the current npm release, refuses it.
+On Windows, without WSL, Claude Code starts `npx` through `cmd /c`:
+
+```bash
+claude mcp add --scope user specialist-agent -- cmd /c npx -y specialist-agent mcp
+```
+
+Add `--compact` at the end for short tool descriptions and responses (fewer tokens).
 
 Claude can then search the catalog, see the packs, check your PC and build the plan. Actually installing only happens with your confirmation in the manager.
 

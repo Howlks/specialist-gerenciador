@@ -120,7 +120,7 @@ describe('the route and the head link (R9, R12)', () => {
   })
 
   it('every page of the (site) group links the feed in its head', () => {
-    const layout = readFileSync(join(__dirname, '..', 'src', 'app', '(site)', 'layout.tsx'), 'utf8')
+    const layout = readFileSync(join(__dirname, '..', 'src', 'features', 'layout', 'SiteRoot.tsx'), 'utf8')
     const head = layout.slice(layout.indexOf('<head>'), layout.indexOf('</head>'))
     expect(head).toMatch(/<link rel="alternate" type="application\/rss\+xml" title=\{.+\} href="\/feed\.xml" \/>/)
   })

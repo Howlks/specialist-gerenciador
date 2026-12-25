@@ -1,7 +1,6 @@
 // The ecosystem report pages (docs/specs/operations/ecosystem-report.md R4, R5, R7 to R9), with a made-up report.
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { EcosystemReport } from '@specialist-agent/core/ecosystem-report'
 import { EcosystemReportList, EcosystemReportPage } from '@/features/ecosystem/EcosystemReport'
 import { sitemapXml } from '@/features/files/public-files'
 import { Footer } from '@/features/layout/Footer'
@@ -11,17 +10,8 @@ import { ecosystem } from '@/lib/i18n/texts/ecosystem'
 import { ITEMS } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
 import data from '../../../data/ecosystem-reports.json'
+import { REPORT } from './ecosystem-fixture'
 import { PT, Providers } from './support'
-
-const REPORT: EcosystemReport = {
-  quarter: '2026-Q4', published: true, summary: 'Resumo escrito por uma pessoa.', summaryEn: 'Summary written by a person.',
-  dataDate: '2026-12-20', rulesVersion: 4, items: 10,
-  kinds: [{ kind: 'skill', items: 6, read: 6 }, { kind: 'app', items: 4, read: 2 }],
-  coverage: { full: 5, partial: 3, none: 2 }, levels: { ok: 7, warning: 2, risk: 1 }, reviewed: 1, loweredFromRisk: 1,
-  findings: [{ id: 'ofuscado', level: 'risk', items: 1 }, { id: 'hooks', level: 'info', items: 3 }],
-  packages: { items: 4, flagged: 1 },
-  changes: { since: '2026-Q3', items: 9, better: 2, worse: 1, sameRules: false },
-}
 
 afterEach(() => {
   cleanup()
@@ -62,7 +52,8 @@ describe('what is published', () => {
     }
     expect([footer(false), footer(true)]).toEqual([false, true])
     expect(sitemapXml('https://site.example', '2026-12-20')).not.toContain('/report')
-    expect(sitemapXml('https://site.example', '2026-12-20', [], ['2026-Q4'])).toContain('<loc>https://site.example/report/2026-Q4</loc>')
+    const map = sitemapXml('https://site.example', '2026-12-20', [], ['2026-Q4'])
+    for (const page of ['/report', '/pt/report', '/report/2026-Q4', '/pt/report/2026-Q4']) expect(map).toContain(`<loc>https://site.example${page}</loc>`)
   })
 
   it('the tab title has the quarter', () => {

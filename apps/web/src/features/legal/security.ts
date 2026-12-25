@@ -34,8 +34,8 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
 <li>Everything is downloaded straight from the original repository or from the maker's website. ${n} doesn't host or modify anyone's code.</li>
 <li>Donations and affiliate links never change the catalog order or the result of the check.</li>
 </ul>
-<h2>2. Automatic check every day</h2>
-<p>Every day, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
+<h2>2. Automatic check, with changes looked for every day</h2>
+<p>Every project goes through 8 checks, and the result shows on its page with the date and the version that was checked. Every day, a bot looks for changes and runs the checks again on the projects that changed:</p>
 <ul>
 ${checks}
 </ul>
@@ -87,8 +87,8 @@ ${notices}
 <li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O ${n} não hospeda nem modifica o código de ninguém.</li>
 <li>Doações e links de afiliado nunca mudam a ordem da vitrine nem o resultado da checagem.</li>
 </ul>
-<h2>2. Checagem automática todo dia</h2>
-<p>Todo dia, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
+<h2>2. Checagem automática, com busca de mudanças todo dia</h2>
+<p>Cada projeto passa por 8 verificações, e o resultado aparece na página dele com a data e a versão conferida. Todo dia, um robô procura mudanças e refaz as verificações nos projetos que mudaram:</p>
 <ul>
 ${checks}
 </ul>

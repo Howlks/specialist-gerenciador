@@ -18,9 +18,9 @@ R6. Every new text exists in Portuguese and English and does not use "seguro", "
 ## Files
 
 - `apps/web/src/features/explore/TrendingWeek.tsx:14` — `trendingTop`; `:21` — `TrendingWeek` (R2 to R4)
-- `apps/web/src/features/explore/Explore.tsx:47` — `Explore`: when the strip shows (R1)
+- `apps/web/src/features/explore/Explore.tsx:49` — `Explore`: when the strip shows (R1)
 - `apps/web/src/features/layout/Footer.tsx:19` — `Footer`: the Amazon line (R5)
-- `apps/web/src/features/support/Support.tsx:75` — `Affiliates`: the Amazon line (R5)
+- `apps/web/src/features/support/Support.tsx:66` — `Affiliates`: the Amazon line (R5)
 - `apps/web/src/lib/i18n/texts/explore.ts:18` — the `trend.*` texts; `apps/web/src/lib/i18n/texts/common.ts:92` — `foot.amazon` (R6)
 
 ## Tests

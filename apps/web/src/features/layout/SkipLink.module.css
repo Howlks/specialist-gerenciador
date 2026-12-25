@@ -1,0 +1,2 @@
+.skip{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;z-index:60;padding:10px 16px;border-radius:10px;background:var(--copper);color:var(--on-copper);font-weight:700;translate:0 -200%}
+.skip:focus{translate:0 0}

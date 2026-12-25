@@ -10,5 +10,5 @@
 .trust h2{font-size:16px;font-family:var(--body)}
 .trust a{align-self:flex-start}
 .terms{font-size:14px;color:var(--muted);max-width:760px}
-.terms summary{cursor:pointer;color:var(--copper);font-weight:600}
+.terms summary{cursor:pointer;color:var(--copper-2);font-weight:600}
 .terms>div{margin-top:10px}

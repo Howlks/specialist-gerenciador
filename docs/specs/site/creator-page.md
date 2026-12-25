@@ -20,15 +20,15 @@ R9. Under them, "Quem contribui": the contributors of [community-hub.md](communi
 
 ## Files
 
-- `apps/web/src/app/(site)/creators/[slug]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R4)
+- `apps/web/src/app/(site)/creators/[slug]/page.tsx`, with `apps/web/src/features/site-routes/creator.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R4)
 - `apps/web/src/app/(site)/creators/page.tsx`, `apps/web/src/features/community/CreatorsIndex.tsx` and `people.ts` — the list page (R8, R9); `.github/ISSUE_TEMPLATE/creator-video.yml` — the video form (R8)
 - `apps/web/src/features/community/creator-list.ts:57` — `creatorSlug`; `:83` — `creatorPages`; `:105` — `creatorVideos` (R1, R2)
 - `apps/web/src/features/community/creator-pages.ts:8` — `CREATOR_PAGES`; `:13` — `creatorBySlug`; `:22` — `packsOf` (R1 to R3)
 - `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage` (R2, R3, R5)
 - `apps/web/src/features/community/Creators.tsx:16` — `CreatorName`, the link from the community page (R6)
 - `apps/web/src/features/community/submit.ts:56` — `creatorFixUrl` (R5)
-- `apps/web/src/lib/seo.ts:32` — `creatorRoute`; `:269` — `creatorMetadata` (R4)
-- `apps/web/src/features/layout/PageTitle.tsx:40` — `titleOf`; `apps/web/src/features/files/public-files.ts:27` — `sitemapXml` (R4)
+- `apps/web/src/lib/seo.ts:44` — `creatorRoute`; `:305` — `creatorMetadata` (R4)
+- `apps/web/src/features/layout/PageTitle.tsx:42` — `titleOf`; `apps/web/src/features/files/public-files.ts:28` — `sitemapXml` (R4)
 - `apps/web/scripts/post-build.mjs:32` — the creator page folders (R1)
 - `apps/web/src/lib/i18n/texts/community.ts:18` — the `cp.*` texts (R7)
 

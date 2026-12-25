@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, gonePage, main, mergeContributors, npmVersion, readInputs, releaseList, releaseNotes, repoStats, shownPacks } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, gonePage, main, mergeContributors, npmVersion, readInputs, releaseList, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { COVER_HEIGHT, COVER_MAX_BYTES, COVER_WIDTH, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
 import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
@@ -187,7 +187,7 @@ describe('data build', () => {
     expect(await repoStats(reply(200, { stargazers_count: -1, forks_count: 1.5 }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
     expect(await repoStats((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
   })
-  it('releases: version 3 or newer, no draft or pre-release, with the notes but the install ones; empty on any error, no token (news.md R3)', async () => {
+  it('releases: version 3 or newer, no draft or pre-release, without the titles of the body; empty on any error, no token (news.md R3)', async () => {
     const asked: [string, RequestInit][] = []
     const reply = (status: number, body: unknown) =>
       (async (url: string, init: RequestInit) => {
@@ -195,9 +195,6 @@ describe('data build', () => {
         return new Response(JSON.stringify(body), { status })
       }) as unknown as typeof fetch
     const body = '### New features · Novidades\n\n- **Bold** item\n- Other\n\n### How to install · Como instalar\n\n- irm x | iex\n'
-    expect(releaseNotes(body)).toEqual(['Bold item', 'Other'])
-    expect(releaseNotes('### Fixes\n- a\n- b\n- c\n- d\n- e\n- f\n- g')).toHaveLength(6)
-    expect(releaseNotes(undefined)).toEqual([])
     const url = (v: string) => `https://github.com/Howlks/specialist-gerenciador/releases/tag/v${v}`
     const list = [
       { tag_name: 'v3.21.0', published_at: '2026-12-12T04:20:35Z', html_url: url('3.21.0'), body },
@@ -208,7 +205,7 @@ describe('data build', () => {
       { tag_name: 'v3.19.0', published_at: 'ontem', html_url: url('3.19.0') },
       { tag_name: 'v3.18.0', published_at: '2026-12-11T00:00:00Z', html_url: 'https://evil.example/x' },
     ]
-    expect(await releaseList(reply(200, list))).toEqual([{ version: '3.21.0', date: '2026-12-12', url: url('3.21.0'), notes: ['Bold item', 'Other'] }])
+    expect(await releaseList(reply(200, list))).toEqual([{ version: '3.21.0', date: '2026-12-12', url: url('3.21.0') }])
     expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador/releases?per_page=30')
     expect(JSON.stringify(asked[0]![1].headers)).not.toMatch(/authorization/i)
     expect(await releaseList(reply(403, { message: 'API rate limit exceeded' }))).toEqual([])
@@ -422,7 +419,7 @@ describe('item level (catalog-format R13)', () => {
 describe('filter fields in the catalog', () => {
   it('uses, AIs, access, offline and disk only with known values', () => {
     expect(validateFilters({ uses: ['data'], targets: ['cursor'], access: 'key', offline: 1, disk: 40 }, 'item x')).toEqual([])
-    const errors = validateFilters({ uses: ['data', 'data'], targets: ['vscode'], access: 'grátis', offline: 'sim', disk: -1 }, 'item x').join('\n')
+    const errors = validateFilters({ uses: ['data', 'data'], targets: ['lynx'], access: 'grátis', offline: 'sim', disk: -1 }, 'item x').join('\n')
     for (const field of ['uses', 'targets', 'access', 'offline', 'disk']) expect(errors).toContain(`"${field}"`)
   })
 })

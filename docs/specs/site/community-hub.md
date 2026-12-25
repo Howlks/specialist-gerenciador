@@ -17,7 +17,7 @@ R6. Discussions: only when `community.giscus.repo` is filled (the repository who
 R7. Discord: `community.discord` in `data/config.json`. After trimming, only `https://discord.gg/<code>` or `https://discord.com/invite/<code>` is accepted, with a code of 2 to 64 letters, digits or hyphens and nothing after it. Any other value (`http://`, another host, a path, a query, a space) counts as empty, and empty hides the section. The section has only the "Entrar no Discord" ("Join the Discord") outside link: no widget, embed or script from Discord, so the content policy does not change and the privacy policy needs no new section ([legal-pages.md](legal-pages.md) R5).
 R8. Contributors: `contributors` in `catalog/repo.json`, written by the data step ([../operations/data-pipeline.md](../operations/data-pipeline.md) R23). First the code authors, from `GET https://api.github.com/repos/<repo>/contributors?per_page=100` without a token, in the API order, without the accounts of type `Bot` and the logins ending in `[bot]`; then the authors of the community packs (`data/community.json`) that the showcase shows (a title, a `https://github.com/` address and at least one item still in the catalog, as [community.md](community.md)), of the approved profiles and of the approved tips, who are not in the list yet. A person gets one mark for each. No internet, an HTTP error, a body that is not a list or any other error of the API gives `null`; a `data/community.json` with invalid JSON stops the data step, like the other inputs ([../operations/data-pipeline.md](../operations/data-pipeline.md) R23).
 R9. The browser checks the list again: a login in the GitHub form (letters, digits and hyphens, up to 39, not starting with a hyphen) and not ending in `[bot]`; an avatar only from `https://avatars.githubusercontent.com/` (otherwise no picture); the marks only `code`, `pack`, `profile` and `tip`, at least one; no login twice (case ignored); at most 100. `null`, a value that is not a list or an empty list after the check hides the section.
-R10. Each contributor is a link to `https://github.com/<login>` in a new tab, with `rel="noopener noreferrer"`: the avatar with `s=64` (the same rule as community.md R18), `referrerPolicy="no-referrer"`, `loading="lazy"` and an empty `alt`; the login; and the marks "código" ("code"), "pack", "perfil" ("profile") and "dica" ("tip"). Under the list, a link to `/creators`, which says what each person did ([creator-page.md](creator-page.md) R9).
+R10. Each contributor is a link to `https://github.com/<login>` in a new tab, with `rel="noopener noreferrer"`: the avatar with `s=64` (the same rule as community.md R18), `referrerPolicy="no-referrer"`, `loading="lazy"` and an empty `alt`, or a plain circle when the picture is missing or does not load (`apps/web/src/components/Avatar.tsx`, also on `/creators`, in the cards and in the account); the login; and the marks "código" ("code"), "pack", "perfil" ("profile") and "dica" ("tip"). Under the list, a link to `/creators`, which says what each person did ([creator-page.md](creator-page.md) R9).
 R11. Every outside link of the page opens in a new tab with `rel="noopener noreferrer"`.
 R12. Every text of the page is in Portuguese and English.
 R13. Profiles by task: always there. "Perfis por tarefa" ("Profiles by task") says what a profile brings (what stays enabled, what stays stashed and the context weight) and has the "Ver os perfis" ("See the profiles") link to `/profiles` ([profile-showcase.md](profile-showcase.md) R10).
@@ -27,26 +27,26 @@ R16. How to take part: always there, right after the showcase. "Como participar"
 
 ## Files
 - `apps/web/src/app/(site)/community/page.tsx` — the route and its metadata (R1)
-- `apps/web/src/features/community/CommunityHub.tsx:52` — `CommunityHub`, the sections and their conditions (R3 to R11, R13)
+- `apps/web/src/features/community/CommunityHub.tsx:53` — `CommunityHub`, the sections and their conditions (R3 to R11, R13)
 - `apps/web/src/features/community/CommunityHub.module.css` — the look
 - `apps/web/src/features/community/creator-list.ts:22` — `creatorsOf`; `:44` — `creatorsFor` (R15)
 - `apps/web/src/features/community/Creators.tsx:30` — `Creators`, the list and "Ver todos" (R15); `CourseList.tsx` — the creator courses (R3)
 - `apps/web/src/features/community/TakePart.tsx` — `takePartLevels`, `TakePart` (R16)
 - `apps/web/src/features/community/hub.ts:9` — `DISCUSSION_LINKS`; `:11` — `discussionsUrl`; `:23` — `readContributors` (R6, R9)
 - `packages/core/src/discussions.ts:19` — `DISCUSSION_CATEGORIES`; `:56` — `matchDiscussionSlugs`; `:68` — `readDiscussionSlugs`; `:79` — `categoryNameById` (R6, R14)
-- `scripts/data.mjs:188` — `discussionInfo` (R14)
-- `apps/web/src/lib/config.ts:124` — `giscus`, the category name the build read (R14)
+- `scripts/data.mjs:174` — `discussionInfo` (R14)
+- `apps/web/src/lib/config.ts:125` — `giscus`, the category name the build read (R14)
 - `.github/workflows/publicar-site.yml` — `GITHUB_TOKEN` and `discussions: read` for the build (R14)
 - `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
-- `apps/web/src/lib/config.ts:144` — `discordInvite` (R7)
+- `apps/web/src/lib/config.ts:145` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
-- `apps/web/src/lib/seo.ts:11` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:120` — `mergeContributors`; `:169` — `contributorList` (R8)
+- `apps/web/src/lib/seo.ts:14` — `SITE_ROUTES` (R1)
+- `scripts/data.mjs:106` — `mergeContributors`; `:155` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests
-- `apps/web/test/community-hub.test.tsx` — the page with an empty config and no community pack: no showcase, the creators, the creator courses, the invitation with the button, shared packs, no discussions, Discord or contributors and the profiles link (R3 to R5, R13); the discussions and their categories with the English defaults, with the old slugs the build read and with invalid slugs (R6, R14); the giscus name the build read and the config name without it (R14); Discord with valid, invalid and empty invites (R7); the contributors with their links, avatars and marks, and the list check (R9, R10); the outside links (R11); the three levels, their forms and pages and the tips step (R16); the page in English (R12); the metadata, the tab title and the sitemap (R1); the header link (R2)
+- `apps/web/test/community-hub.test.tsx` — the page with an empty config and no community pack: no showcase, the creators, the creator courses, the invitation with the button, shared packs, no discussions, Discord or contributors and the profiles link (R3 to R5, R13); the discussions and their categories with the English defaults, with the old slugs the build read and with invalid slugs (R6, R14); the giscus name the build read and the config name without it (R14); Discord with valid, invalid and empty invites (R7); the contributors with their links, avatars and marks, the picture that does not load, and the list check (R9, R10); the outside links (R11); the three levels, their forms and pages and the tips step (R16); the page in English (R12); the metadata, the tab title and the sitemap (R1); the header link (R2)
 - `apps/web/test/community-creators.test.tsx` — `creatorsOf` grouping, the checks and the order, `creatorsFor`; the section with 12 entries, the channel link, the item links, "Ver todos" and the English order (R15)
 - `apps/web/test/data.test.ts` — `mergeContributors` and `contributorList`: bots dropped, pack authors added, both marks, `null` on any error, no token (R8); `discussionInfo` with the old Portuguese names, the new English names, a missing category, no token and errors (R14)
 - `packages/core/test/discussions.test.ts` — the matching by new and old names and slugs, the check of the site and the giscus name by id (R6, R14)

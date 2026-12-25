@@ -1,5 +1,5 @@
 // The Specialist Agent cube. In parts, for the animation: the faces drop and the bands snap in.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import s from './Logo.module.css'
 
 const TOP = <polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" strokeWidth="2.4" strokeLinejoin="round" />

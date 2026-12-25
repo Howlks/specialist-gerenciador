@@ -1,7 +1,8 @@
 'use client'
 // At the top: "Entrar com Google", or the account photo as a link to the account page (/account). With expired access, a
 // discreet "Sincronizar" next to it. Hidden when sign-in is not configured (docs/specs/site/account-page.md R3).
-import Link from 'next/link'
+import { Avatar } from '@/components/Avatar'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { useAccount } from './AccountProvider'
@@ -30,7 +31,7 @@ export function AccountButton({ className, short = false, label = false }: { cla
       )}
       <Link href="/account" className={[s.link, label && s.labeled].filter(Boolean).join(' ')} aria-label={T.t('account.pageAria', { x: u.email })} title={label ? undefined : T.t('account.page')}>
         <span className={[s.avatar, !account.active && s.expired].filter(Boolean).join(' ')} aria-hidden="true">
-          {u.picture ? <img src={u.picture} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email).charAt(0).toUpperCase()}
+          <Avatar src={u.picture} fallback={(u.name || u.email).charAt(0).toUpperCase()} />
         </span>
         {label && <span className={s.word}>{T.t('account.page')}</span>}
       </Link>

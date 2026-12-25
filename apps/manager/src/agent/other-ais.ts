@@ -3,10 +3,10 @@
 // included. The read runs no command and writes no file; `switchItem`, `removeConnectorOf` and `registerIn` are the
 // changes, and only a queue job calls them.
 import { basename, dirname, resolve } from 'node:path'
-import { INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ais'
 import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
-import { AIS, AI_NAME, type Ai, type ContextItem, type McpConfig } from 'specialist-context'
+import type { Ai, ContextItem, McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import { type Entry, isOtherAi } from '../shared/types.ts'
 import { type MatchIndex, one } from './catalog.ts'
@@ -15,8 +15,8 @@ import { realPath, repoFromUrl } from './files.ts'
 import type { Log } from './jobs.ts'
 import type { Texts } from './lang.ts'
 
-/** The AIs read here besides Claude Code, in the order their entries come: every AI the library knows. */
-export const OTHER_AIS: readonly Ai[] = AIS.filter((ai) => ai !== 'claude')
+/** The AIs read here besides Claude Code, in the order their entries come: every AI of the core's list. */
+export const OTHER_AIS: readonly Ai[] = INSTALL_AIS.filter((ai) => ai !== 'claude')
 
 type AiCtx = Pick<Ctx, 'home' | 'env' | 'os'>
 
@@ -200,14 +200,14 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
   const id = isOtherAi(e) ? e.key : `claude:${e.key}`
   const item = ctl.items(ai).find((i) => (shown(i) || (i.kind === 'agent' && i.scope === 'user')) && i.kind === e.source && baseId(i.id) === id && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
   if (!item) {
-    log('! ' + T.changedSinceRead(e.name, AI_NAME[ai]))
+    log('! ' + T.changedSinceRead(e.name, AI_LABEL[ai]))
     return { ok: false }
   }
   const results = on ? ctl.unstore([item.id], { ai, noRouter: true }) : ctl.store([item.id], { ai, noRouter: true })
   const errors = results.flatMap((r) => r.errors)
   for (const x of errors) log('! ' + x.error)
   if (errors.length || !results.length) return { ok: false }
-  if (results.some((r) => r.restartNeeded)) log(T.newSession(AI_NAME[ai]))
+  if (results.some((r) => r.restartNeeded)) log(T.newSession(AI_LABEL[ai]))
   return { ok: true }
 }
 
@@ -215,7 +215,7 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
 export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts): { ok: boolean } {
   const r = ctl.removeConnector(e.ai!, e.id)
   log(T.connectorRemoved(r.file, r.backup))
-  log(T.newSession(AI_NAME[e.ai!]))
+  log(T.newSession(AI_LABEL[e.ai!]))
   return { ok: true }
 }
 
@@ -224,7 +224,7 @@ export function registerIn(ctl: ContextController, s: { ai: Ai; name: string; co
   const r = ctl.register(s.ai, s.name, s.config)
   if (r.status === 'created') {
     log(T.registered(s.name, r.file))
-    log(T.newSession(AI_NAME[s.ai]))
-  } else log(r.status === 'stored' ? T.registeredStored(s.name, AI_NAME[s.ai]) : T.registeredExists(s.name, r.file))
+    log(T.newSession(AI_LABEL[s.ai]))
+  } else log(r.status === 'stored' ? T.registeredStored(s.name, AI_LABEL[s.ai]) : T.registeredExists(s.name, r.file))
   return { ok: true }
 }

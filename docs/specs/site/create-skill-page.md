@@ -20,7 +20,7 @@ R7. The page is in the `(site)` group, with its canonical and alternates (`site/
 
 - `apps/web/src/features/create-skill/CreateSkillPage.tsx:43` — `CreateSkillPage`: the answers and the core's text (R1, R2), `field` with its error (`:57`, R3), `LIMIT` (`:29`), the format line, the security note, the download (R4, R5), the steps and the form link (R6); `CreateSkill.module.css` — its layout
 - `apps/web/src/app/(site)/create-skill/page.tsx` — the route and its metadata (R7)
-- `apps/web/src/lib/seo.ts:14` — `CREATE_SKILL_ROUTE`, in `SITE_ROUTES` (`:11`); `apps/web/src/features/layout/PageTitle.tsx:27` — the tab title; `apps/web/src/features/layout/Footer.tsx:45` — the footer link (R7)
+- `apps/web/src/lib/seo.ts:20` — `CREATE_SKILL_ROUTE`, in `SITE_ROUTES` (`:11`); `apps/web/src/features/layout/PageTitle.tsx:27` — the tab title; `apps/web/src/features/layout/Footer.tsx:45` — the footer link (R7)
 - `apps/web/src/lib/i18n/texts/create-skill.ts` — the `cs.*` texts (R1)
 - `packages/core/src/skill-text.ts` — `checkAnswers`, `buildSkill`, `shownText`, `PUBLISH_STEPS` and `suggestProjectUrl` (`core/create-skill.md` R17)
 

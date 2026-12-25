@@ -85,6 +85,12 @@ describe('cleanConnector', () => {
     expect(JSON.stringify(r.value)).not.toMatch(/abc123|debug|xyz|ghp_|\/home\/ana/)
   })
 
+  it('masks a value only its name tells is secret: an option in its own argument, a header argument, a nested field', () => {
+    const r = cleanConnector({ command: 'npx', args: ['x', '--token', 'abc', '--header', 'X-Api-Key: def', '--port', '8080', '--api-key', '${KEY}'], url: 'https://h/mcp', oauth: { clientId: 'id', clientSecret: 'ghi' } }, '/home/ana')
+    expect(r.value).toEqual({ command: 'npx', args: ['x', '--token', '***', '--header', 'X-Api-Key: ***', '--port', '8080', '--api-key', '${KEY}'], url: 'https://h/mcp', oauth: { clientId: 'id', clientSecret: '' } })
+    expect(r.fields).toEqual(['args', 'oauth'])
+  })
+
   it('a connector with nothing secret comes out the same, with no field', () => {
     const r = cleanConnector({ url: 'https://mcp.figma.com/mcp' }, '/home/ana')
     expect(r).toEqual({ value: { url: 'https://mcp.figma.com/mcp' }, fields: [] })

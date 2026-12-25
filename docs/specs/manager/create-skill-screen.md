@@ -17,7 +17,7 @@ R6. "Em qual pasta" offers each AI's skills folder or "Num projeto". `skillProje
 
 ## Files
 
-- `apps/manager/src/agent/skill-create.ts:36` — `createSkillMaker`: `keepProject` (`:45`, R6), `destinations` (`:56`, R3, R6), `preview` (`:68`, R2), `create` (`:76`, R4); `:20` — `readSkillAnswers` and `:26` — `readSkillTo`, the argument shapes (R4)
+- `apps/manager/src/agent/skill-create.ts:37` — `createSkillMaker`: `keepProject` (`:45`, R6), `destinations` (`:56`, R3, R6), `preview` (`:68`, R2), `create` (`:76`, R4); `:21` — `readSkillAnswers` and `:27` — `readSkillTo`, the argument shapes (R4)
 - `apps/manager/src/agent/rpc.ts:445` — the `skillPreview`, `skillCreate` and `skillProject` (`:454`, R6) calls, through `inWindow`; `:93` — the 400 on a wrong shape; `apps/manager/src/agent/lang.ts:54` — the dialog title
 - `apps/manager/src/shared/api.ts:126` — the three calls; `apps/manager/src/shared/types.ts:516` — `SkillAnswers`; `:528` — `SkillTo`; `:534` — `SkillProject`; `:540` — `SkillPreview`; `:555` — `SkillCreateResult`
 - `apps/manager/src/interface/src/features/create/CreateScreen.tsx:88` — `CreateBody`: the form (`TextField`, `:26`), the preview after 300 ms (`:120`), the reason and `ready` (`:154`), the project choice (`:179`, R6) and the save; `:51` — `Checks`; `:19` — `shown`; `Create.module.css` — its layout

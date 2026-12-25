@@ -2,13 +2,13 @@
 // Tab title in the user's language. The generated HTML comes out in English (metadata of each page); in the browser,
 // the title follows the chosen language, including with ?lang=pt and after each page change.
 import { useEffect, useSyncExternalStore } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSiteRoute } from '@/lib/i18n/site-path'
 import { itemById, packById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
-import { COMPARE_ROUTE, CREATE_SKILL_ROUTE, CREATORS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
+import { CALCULATOR_ROUTE, COMPARE_ROUTE, CREATE_SKILL_ROUTE, CREATORS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
 import { creatorBySlug } from '../community/creator-pages'
 import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 
@@ -26,6 +26,8 @@ const TITLES: Record<string, Key> = {
   '/how-it-works': 'nav.how',
   '/badge': 'title.seal',
   [CREATE_SKILL_ROUTE]: 'cs.title',
+  '/help': 'help.title',
+  [CALCULATOR_ROUTE]: 'calc.title',
   '/support': 'title.support',
   [RECOMMENDED_ROUTE]: 'title.recommended',
   [NEWSLETTER_ROUTE]: 'nav.newsletter',
@@ -61,7 +63,7 @@ export function titleOf(route: string, T: Translator, brand: string, own: OwnTit
 
 export function PageTitle() {
   const T = useT()
-  const route = usePathname() || '/'
+  const route = useSiteRoute()
   const { brand } = useConfig()
   const own = useSyncExternalStore(subscribeOwnTitle, ownTitle, () => null)
   useEffect(() => {

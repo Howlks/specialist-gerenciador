@@ -2,7 +2,7 @@
 // "Apoie" page: how the project sustains itself. Donations by Pix (QR generated in the browser) and GitHub Sponsors, from
 // data/config.json; what is not turned on yet shows as "em breve", with no broken link. Affiliate links always
 // marked, no ads. Pro and courses only as "em breve".
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -30,37 +30,28 @@ function Card({ title, sub, brief, children }: { title: string; sub: string; bri
   )
 }
 
-/** "Quem apoia": names only, in the file's order, never amounts (site/supporters.md R4 to R6). */
+/** "Quem apoia": names only, in the file's order, never amounts; hidden with no name (site/supporters.md R4 to R6). */
 export function Supporters({ list = SUPPORTERS }: { list?: readonly Supporter[] }) {
   const T = useT()
-  const { community } = useConfig()
+  if (!list.length) return null
   return (
     <section className={s.section} aria-labelledby="support-people">
       <h2 id="support-people">{T.t('supportPage.peopleH')}</h2>
       <p className="note">{T.t('supportPage.peopleSub')}</p>
-      {list.length ? (
-        <ul className={s.people}>
-          {list.map((p) => (
-            <li key={p.name}>
-              {p.url ? (
-                <a href={p.url} target="_blank" rel="nofollow ugc noopener noreferrer">
-                  {p.name}
-                </a>
-              ) : (
-                <span>{p.name}</span>
-              )}
-              <span className={s.since}>{T.t('supportPage.peopleSince', { d: monthLabel(p.since, T.lang) })}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={s.soonNote}>{T.t('supportPage.peopleNone')}</p>
-      )}
-      <p className="note">
-        <a className="link" href={supporterFormUrl(community.repository)} target="_blank" rel="noopener noreferrer">
-          {T.t('supportPage.peopleAsk')}
-        </a>
-      </p>
+      <ul className={s.people}>
+        {list.map((p) => (
+          <li key={p.name}>
+            {p.url ? (
+              <a href={p.url} target="_blank" rel="nofollow ugc noopener noreferrer">
+                {p.name}
+              </a>
+            ) : (
+              <span>{p.name}</span>
+            )}
+            <span className={s.since}>{T.t('supportPage.peopleSince', { d: monthLabel(p.since, T.lang) })}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -80,7 +71,7 @@ function Affiliates({ products }: { products: readonly Recommendation[] }) {
     <section className={s.section} aria-labelledby="support-affiliates">
       <h2 id="support-affiliates">{T.t('supportPage.affiliatesH')}</h2>
       <p className="note">{T.t('supportPage.affiliatesSub')}</p>
-      {list.length ? (
+      {list.length > 0 && (
         <ul className={s.affiliates}>
           {list.map((l) => (
             <li key={l.id}>
@@ -92,8 +83,6 @@ function Affiliates({ products }: { products: readonly Recommendation[] }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className={s.soonNote}>{T.t('supportPage.affiliatesNone')}</p>
       )}
       {list.length > 0 && <p className={s.notice}>{notice}</p>}
       {amazonOn(products) && <p className={s.notice}>{T.t('foot.amazon')}</p>}
@@ -161,6 +150,11 @@ export function Support({ products = PRODUCTS }: { products?: readonly Recommend
             {T.t('supportPage.helpCode')}
           </Button>
         </div>
+        <p className="note">
+          <a className="link" href={supporterFormUrl(community.repository)} target="_blank" rel="noopener noreferrer">
+            {T.t('supportPage.peopleAsk')}
+          </a>
+        </p>
       </section>
       <p className="note">
         <a className="link" href={legalLink('transparency', T.lang)}>

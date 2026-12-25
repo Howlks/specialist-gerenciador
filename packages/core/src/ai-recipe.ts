@@ -8,16 +8,12 @@
 // - Codex reads only stdio (`command`) and streamable HTTP (`url`) servers from config.toml: no SSE (developers.openai.com/codex/mcp);
 // - Cursor reads `url` in ~/.cursor/mcp.json for both SSE and streamable HTTP servers (cursor.com/docs/context/mcp).
 import { readMcpField } from './catalog.ts'
+import { AI_LABEL, INSTALL_AIS, type OtherAi } from './ais.ts'
 import type { CatalogItem, McpServerConfig, OS, Step } from './types.ts'
 
 export type { McpServerConfig } from './types.ts'
 
-/** The AIs an item can be installed in (`core/controller-adapters.md` R24 has the whole vocabulary). */
-export const INSTALL_AIS = ['claude', 'cursor', 'codex'] as const
-export type InstallAi = (typeof INSTALL_AIS)[number]
-export type OtherAi = Exclude<InstallAi, 'claude'>
-
-export const AI_LABEL: Record<InstallAi, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+export { AI_LABEL, INSTALL_AIS, type InstallAi, type OtherAi } from './ais.ts'
 
 /** Kinds that install into an AI: the plan item gets the destination AI. The others install the same way in any AI. */
 export const AI_KINDS: readonly string[] = ['skill', 'mcp', 'plugin', 'mod']
@@ -159,3 +155,10 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
       return none
   }
 }
+
+/** A made-up computer: only whether there are steps matters here, not what they are. */
+const ANY_PC: RecipeContext = { os: 'linux', base: '~', home: '~', join: (...parts) => parts.join('/'), shell: (cmd, cwd) => ({ type: 'shell', cmd, cwd }) as Step }
+
+/** The AIs other than Claude Code that `specialist-agent install <id> --ai <ai>` has steps for, in the order of the list. */
+export const recipeAis = (m: { id: string; kind: string; i: object }): OtherAi[] =>
+  (INSTALL_AIS.filter((a) => a !== 'claude') as OtherAi[]).filter((ai) => 'steps' in aiRecipe(m as unknown as CatalogItem, ai, ANY_PC))

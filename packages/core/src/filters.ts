@@ -1,15 +1,18 @@
 // Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
+import { recipeAis } from './ai-recipe.ts'
+import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
-import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
+import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
+import { readState } from './security-reading.ts'
 import { noAccents } from './text.ts'
 
 /** Value of an attribute that the catalog does not provide. */
 export const UNKNOWN = '?'
 
 /** Which AI it works with. */
-export const TARGETS = ['claude-code', 'claude-app', 'cursor', 'codex', 'chatgpt', 'other'] as const
+export const TARGETS: readonly string[] = ['claude-code', 'claude-app', ...OTHER_AIS, 'chatgpt', 'other']
 /** What it is for. */
 export const USES = ['code', 'web', 'video', 'image', 'audio', 'data', 'games', 'local', 'security', 'automation'] as const
 /** GPU that accelerates the item; "cpu" runs without a GPU (slower), "none" does not need a GPU. */
@@ -20,17 +23,34 @@ export const SECURITY_LEVELS = ['ok', 'warning', 'risk'] as const
 export const SECURITY_LABELS = ['blocked', 'risk', 'not-analyzed', 'pinned', 'analyzed'] as const
 export type SecurityLabel = (typeof SECURITY_LABELS)[number]
 
-type Analysis = { level?: string; checks?: { id?: string; ok?: boolean | null }[]; reviewed?: { level?: string; blocked?: unknown } }
+type Analysis = { level?: string; reviewed?: { level?: string; blocked?: unknown } }
 
-/** Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
+/**
+ * The analysis ran, but read none of the item's code, as `readState` (security-reading.ts) answers. The one rule behind the label, the seal on a card and the pages. False without `security`: there is no seal then.
+ */
+export function codeNotRead(m: { security?: unknown } | null | undefined): boolean {
+  return !!m?.security && !readState(m.security).codeRead
+}
+
+/**
+ * What a seal says, in order (site/security-and-seals.md R3): the level, and `not-analyzed` when the code was not read. A
+ * good level never shows for code nobody read; `warning` and `risk` stay, since a finding or curation gave them.
+ */
+export function sealMarks<L extends string>(m: { security?: unknown } | null | undefined, level: L | '' | null | undefined): (L | 'not-analyzed')[] {
+  if (!level) return []
+  if (!codeNotRead(m)) return [level]
+  return level === 'ok' ? ['not-analyzed'] : [level, 'not-analyzed']
+}
+
+/** Not for a cloned repository, whose files come at the newest commit whatever the commands say. Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
 const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
   const lines = installLines(m.i)
-  return lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
+  return !clonesRepo(m.i) && lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
 }
 
 /**
  * The label next to the seal (security-phase-2 R13), without changing `security.level` or the seal filter: `blocked` (curation's
- * review), `risk` (the effective level), `not-analyzed` (the `conteudo` check with no result), `pinned` (the plan takes
+ * review), `risk` (the effective level), `not-analyzed` (`codeNotRead`), `pinned` (the plan takes
  * `security.commit`, or every command runs a package with an exact version) or `analyzed`. Without `security`, null. With
  * `commitPinned: false`, `security.commit` does not count: for an install that takes HEAD.
  */
@@ -42,7 +62,7 @@ export function securityLabel(
   if (!m || !security) return null
   if (isBlockedItem(m)) return 'blocked'
   if ((security.reviewed?.level || security.level) === 'risk') return 'risk'
-  if (security.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'not-analyzed'
+  if (codeNotRead(m)) return 'not-analyzed'
   if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'pinned'
   return 'analyzed'
 }
@@ -89,7 +109,7 @@ export const FIXED_VALUES: Partial<Record<Facet, readonly string[]>> = {
 
 const CATEGORY_USES: Record<string, readonly string[]> = {
   code: ['code'], mods: ['code'], sites: ['web'], design: ['web'], video: ['video'], avatar: ['video'], youtube: ['video'], captions: ['video'],
-  dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
+  dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], starters: ['web'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
 }
 
 const KIND_ORDER = ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'cli', 'lib']
@@ -145,6 +165,8 @@ export interface SearchFields {
   cats?: readonly (readonly string[])[]
   /** For the synonyms (R21): a pack's theme id ('' without one); an item has none. */
   theme?: string
+  /** The AIs it works with (`TARGETS`): a search for the name of an AI finds them (R24). */
+  targets?: readonly string[]
 }
 
 /** Catalog fields beyond the base type: the ones the filters read (all optional). */
@@ -209,10 +231,12 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) target.push('claude-code')
   if (m.env.includes('chat')) target.push('claude-app')
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
-  if (m.kind === 'mcp') target.push('cursor', 'codex')
+  if (m.kind === 'mcp') target.push(...OTHER_AIS)
+  // A skill works in the AIs the manager has an install recipe for.
+  else if (m.kind === 'skill') target.push(...recipeAis(m))
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
-  target.push(...toList(m.targets).filter((a) => (TARGETS as readonly string[]).includes(a)))
+  target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))
 
   const uses = m.cats.flatMap((c) => CATEGORY_USES[c] || [])
   if (hasModels) uses.push('local')
@@ -311,7 +335,8 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
 
 // ---------- typo-tolerant search ----------
 
-const wordsOf = (...texts: unknown[]): string[] =>
+/** The words of the texts: without accents, in lowercase, once each. */
+export const wordsOf = (...texts: unknown[]): string[] =>
   uniq(
     texts
       .flat(2)
@@ -361,6 +386,8 @@ const WEIGHTS: ['name' | 'tags' | 'text', number][] = [['name', 3], ['tags', 2],
 export const SYNONYM_SCORE = 0.4
 /** A pack's items and theme are what it is about: a word that points to them weighs like a tag (R21). */
 export const PACK_SYNONYM_SCORE = 2
+/** An entry that works with the AI the search names (R24) weighs like a tag: one with the name in its own name comes first. */
+const AI_SCORE = 2
 /** Least synonym level that counts: a whole item, half of a pack's items, or a pack's theme alone. */
 const SYNONYM_MIN = 0.25
 
@@ -387,6 +414,9 @@ export function createScorer(q: string): (fields: SearchFields) => number {
   if (!terms.length) return () => 1
   const synonyms = searchSynonyms(q)
   const pointsTo = terms.map((t) => synonyms.get(t))
+  // "vs code" names an AI: each of its words is answered by what works with it, not only by who writes them.
+  const named = aisNamedIn(q)
+  const aisOf = terms.map((t) => named.filter((a) => a.words.includes(t)).map((a) => a.id))
   const tables = terms.map(() => new Map<string, number>())
   const score = (i: number, p: string) => {
     const t = tables[i]!
@@ -403,6 +433,7 @@ export function createScorer(q: string): (fields: SearchFields) => number {
         if (v > best) best = v
       }
       best = Math.max(best, synonymScore(pointsTo[i], fields))
+      if (aisOf[i]!.some((id) => fields.targets?.includes(id))) best = Math.max(best, AI_SCORE)
       if (!best) return 0
       total += best
     }
@@ -437,6 +468,7 @@ export function itemEntries(cat: Catalog): Entry[] {
         tags: wordsOf(m.cats.map((c) => label('categories', c)), label('kinds', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
         text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.powers), toList(e.powers)),
         cats: [[...m.cats]],
+        targets: attrs.target,
       },
     }
   })
@@ -452,13 +484,14 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
     const e = ((p as { en?: Record<string, unknown> }).en || {}) as Record<string, unknown>
     const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; preview?: unknown }
     // A reference setup is also found by its author (name weight) and by curation's summary (text weight).
+    const attrs = packAttributes(members.map((d) => d.attrs), x)
     const author = x.source && typeof x.source === 'object' && typeof x.source.author === 'string' ? x.source.author : undefined
     return {
       id: p.id,
       pack: true,
       name: p.name,
       nameEn: typeof e.name === 'string' && e.name ? e.name : p.name,
-      attrs: packAttributes(members.map((d) => d.attrs), x),
+      attrs,
       items: members.map((d) => d.id),
       search: {
         name: wordsOf(p.name, e.name, p.id, author),
@@ -466,6 +499,7 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
         text: wordsOf(x.goal, x.pitch, e.goal, e.pitch, x.summary, e.summary),
         cats: members.flatMap((d) => d.search.cats ?? []),
         theme: String(p.theme || ''),
+        targets: attrs.target,
       },
     }
   })

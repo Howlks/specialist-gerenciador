@@ -2,7 +2,7 @@
 // One issue of the newsletter, /newsletter/<week> (site/newsletter.md R2, R4 to R7): the trail, the title, the blocks
 // of the body each as its element, and the links to the issues around it. Every text is a text node: nothing of the
 // file is read as HTML.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useEffect } from 'react'
 import type { NewsletterBlock, NewsletterInline, NewsletterIssue } from '@specialist-agent/core/newsletter'
 import { useConfig } from '@/lib/config-context'

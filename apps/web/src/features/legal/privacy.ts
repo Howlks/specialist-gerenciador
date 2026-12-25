@@ -1,6 +1,6 @@
 // Privacy policy. The courses section only goes in with the student area or a lesson video;
 // the Google account one, only with sign-in configured (on the site or in the app).
-import { studentAreaOn, commentsOn, tipsOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
+import { studentAreaOn, commentsOn, tipsOn, socialOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
 import { appPrivacy } from './app'
 
 const LIMITED_USE_URL = "https://developers.google.com/terms/api-services-user-data-policy";
@@ -12,6 +12,7 @@ const googleAccount = {
 <li>Entrar com o Google é opcional. Serve só para o seu Meu setup aparecer igual no site e no app dos seus computadores.</li>
 <li>Pedimos o seu nome, e-mail e foto (para mostrar com qual conta você entrou) e a permissão <code>drive.appdata</code>, que dá acesso apenas a uma pasta oculta do próprio app no seu Google Drive. Não vemos nem mexemos em nenhum outro arquivo seu.</li>
 <li>O arquivo <code>specialist-agent.json</code> fica no seu Drive, na sua conta. Ele guarda as suas escolhas do Meu setup, os computadores onde você usa o app (nome, sistema, um resumo do PC e o que está instalado) e as skills preparadas para o Claude.ai. Nada disso passa por servidor nosso: o site e o app falam direto com o Google.</li>
+<li>O site só chama o Google quando você clica para entrar. Nesse momento ele carrega o script de login de accounts.google.com, e o Google recebe dados técnicos da conexão, como o IP, e pode gravar cookies próprios (como o <code>NID</code>), conforme a política dele. Enquanto a sua conta estiver lembrada neste navegador, o script também carrega quando você abre o site. Quem nunca entrou, ou saiu da conta, não tem nenhum contato com o Google por causa do login.</li>
 <li>No site, o acesso dura cerca de uma hora e fica guardado só no seu navegador. Ao sair, o site esquece o acesso neste navegador sem avisar o Google, para que o app nos seus computadores siga conectado. "Apagar meus dados do Drive" tira o acesso no Google, em todos os computadores.</li>
 <li>No app para o computador, a permissão fica num arquivo dentro da sua pasta de usuário, que só o seu usuário lê, até você sair da conta.</li>
 <li>Se você clicar em "Fazer cópia agora" no app, a mesma pasta oculta recebe também uma cópia da sua biblioteca e dos seus perfis do controlador de contexto (arquivos <code>specialist-agent-backup.json</code>, com o nome do computador e a data). Antes de enviar, o app tira os valores de <code>env</code>, os arquivos <code>.env</code> e os tokens e chaves nos formatos conhecidos, e troca o caminho da sua pasta de usuário por <code>~</code>. Ficam as 5 cópias mais novas de cada computador.</li>
@@ -24,6 +25,7 @@ const googleAccount = {
 <li>Signing in with Google is optional. It only makes your My setup show up the same on the website and in the app on your computers.</li>
 <li>We ask for your name, email and picture (to show which account you signed in with) and the <code>drive.appdata</code> permission, which only gives access to a hidden folder of the app itself in your Google Drive. We can't see or touch any other file of yours.</li>
 <li>The <code>specialist-agent.json</code> file lives in your Drive, in your account. It stores your My setup choices, the computers where you use the app (name, system, a PC summary and what is installed) and the skills prepared for Claude.ai. None of it goes through our servers: the website and the app talk straight to Google.</li>
+<li>The website only contacts Google when you click to sign in. At that moment it loads the sign-in script from accounts.google.com, and Google receives technical connection data, such as your IP address, and may set its own cookies (such as <code>NID</code>), under its own policy. While your account is remembered in this browser, the script also loads when you open the website. If you never signed in, or you signed out, the sign-in feature makes no contact with Google.</li>
 <li>On the website, access lasts about an hour and is stored only in your browser. When you sign out, the website forgets the access in this browser without telling Google, so the app on your computers stays connected. "Delete my data from Drive" removes the access at Google, on every computer.</li>
 <li>In the desktop app, the permission is kept in a file inside your user folder, readable only by your user, until you sign out.</li>
 <li>If you click "Back up now" in the app, the same hidden folder also gets a copy of your context controller library and profiles (<code>specialist-agent-backup.json</code> files, with the computer name and the date). Before sending, the app takes out <code>env</code> values, <code>.env</code> files, and tokens and keys in known formats, and replaces your user folder path with <code>~</code>. The 5 newest copies of each computer are kept.</li>
@@ -84,6 +86,24 @@ const tips = {
 </ul>`,
 };
 
+// Links to videos and posts (operations/social-links.md R11): only with community.social on.
+const social = {
+  pt: `
+<h2 id="links">0. Links para vídeos e posts</h2>
+<ul>
+<li>A página de um item pode mostrar links para vídeos e posts públicos de outras pessoas. Guardamos só o endereço, o título e o nome público de quem fez, sugeridos numa issue pública do GitHub e aprovados pela curadoria.</li>
+<li>São links simples: a página não carrega nada da rede social. Ela só recebe a sua visita se você clicar.</li>
+<li>Você fez um desses vídeos ou posts e quer tirar o link? Use "Pedir remoção" ao lado dele ou escreva para o contato do item {{ref:responsavel}}. Não precisa explicar o motivo.</li>
+</ul>`,
+  en: `
+<h2 id="links">0. Links to videos and posts</h2>
+<ul>
+<li>An item page may show links to other people's public videos and posts. We keep only the address, the title and the public name of who made it, suggested in a public GitHub issue and approved by curation.</li>
+<li>They are plain links: the page loads nothing from the social network. It only hears from you if you click.</li>
+<li>Did you make one of these videos or posts and want the link out? Use "Request removal" next to it or write to the contact in section {{ref:responsavel}}. You don't need to give a reason.</li>
+</ul>`,
+};
+
 function privacyCourses(lang: "pt" | "en", { student, video, login = ["google", "email"] }: { student: boolean; video: boolean; login?: string[] }) {
   if (!student && !video) return "";
   const pt = lang !== "en";
@@ -141,6 +161,7 @@ interface Features {
   account: boolean;
   comments: boolean;
   tips: boolean;
+  social: boolean;
   sponsors: boolean;
   pix: boolean;
   student: boolean;
@@ -166,6 +187,10 @@ function legalBases(lang: "pt" | "en", f: Features) {
       (pt
         ? "Dicas da comunidade: você publica a dica numa issue do GitHub, e nós só aprovamos o que aparece. Base legal: legítimo interesse (art. 7º, IX). Aparecem enquanto a issue estiver aberta e aprovada."
         : "Community tips: you publish the tip in a GitHub issue, and we only approve what shows. Legal basis: legitimate interest (art. 7, IX). They show while the issue is open and approved."),
+    f.social &&
+      (pt
+        ? "Links para vídeos e posts: mostramos o nome público de quem fez, para dar o crédito. Base legal: legítimo interesse sobre dados que a própria pessoa tornou públicos (art. 7º, IX e § 4º). Ficam até a página sair do ar ou alguém pedir a remoção."
+        : "Links to videos and posts: we show the public name of who made them, to give credit. Legal basis: legitimate interest over data the person made public (art. 7, IX and § 4). They stay until the page goes away or someone asks for the removal."),
     f.sponsors &&
       (pt
         ? "GitHub Sponsors: o GitHub nos mostra o seu usuário do GitHub, o valor e, se você permitir, o seu e-mail. Usamos para agradecer e para as contas do projeto. Base legal: legítimo interesse e cumprimento de obrigação legal (art. 7º, IX e II)."
@@ -191,15 +216,16 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
     pt ? "a contagem de estrelas do projeto" : "the project's star count",
     f.comments && (pt ? "os comentários" : "the comments"),
     f.tips && (pt ? "as dicas da comunidade" : "the community tips"),
+    f.social && (pt ? "as sugestões de links" : "the link suggestions"),
     f.sponsors && "GitHub Sponsors",
   ].filter(Boolean) as string[];
   const githubList = github.length > 1 ? `${github.slice(0, -1).join(", ")} ${pt ? "e" : "and"} ${github[github.length - 1]}` : github[0];
   const items = [
     pt ? `GitHub (GitHub, Inc., Estados Unidos): ${githubList}.` : `GitHub (GitHub, Inc., United States): ${githubList}.`,
     pt ? "npm (do GitHub, Estados Unidos): entrega o conector que as IAs usam." : "npm (owned by GitHub, United States): delivers the connector the AIs use.",
-    pt ? "Node.js (nodejs.org): o instalador baixa o Node.js de lá quando o computador não tem." : "Node.js (nodejs.org): the installer downloads Node.js from there when the computer doesn't have it.",
+    pt ? "Node.js (nodejs.org): o instalador baixa de lá uma cópia própria do Node.js." : "Node.js (nodejs.org): the installer downloads its own copy of Node.js from there.",
     pt ? "Sigstore (sigstore.dev): o agente busca de lá as chaves públicas para conferir a assinatura de uma versão nova." : "Sigstore (sigstore.dev): the agent fetches the public keys from there to check the signature of a new version.",
-    f.account && (pt ? "Google (Google LLC, Estados Unidos): a entrada com o Google e o arquivo no seu Drive." : "Google (Google LLC, United States): signing in with Google and the file in your Drive."),
+    f.account && (pt ? "Google (Google LLC, Estados Unidos): a entrada com o Google, só depois do seu clique, e o arquivo no seu Drive." : "Google (Google LLC, United States): signing in with Google, only after you click, and the file in your Drive."),
     f.comments && (pt ? "giscus (giscus.app): o quadro de comentários, só depois do clique." : "giscus (giscus.app): the comment box, only after you click."),
     f.student && (pt ? "Supabase: hospeda a área do aluno." : "Supabase: hosts the student area."),
     pt ? "YouTube: as miniaturas dos vídeos, quando a lista aparece, e o player, só quando você dá play. Instagram: só quando você dá play num vídeo." : "YouTube: the video thumbnails, when the list is shown, and the player, only when you play a video. Instagram: only when you play a video.",
@@ -217,11 +243,11 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const n = esc(cfg.brand.name);
   const student = studentAreaOn(cfg);
   const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
-  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "");
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "") + (socialOn(cfg) ? social[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);
-  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), tips: tipsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
+  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), tips: tipsOn(cfg), social: socialOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
   const usesAndServices = legalBases(lang, features) + outsideBrazil(lang, features);
   if (lang === "en") {
     const analytics = cfg.analytics
@@ -258,7 +284,7 @@ ${donations}${courses}${usesAndServices}
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { title: "Privacy policy", description: `How ${cfg.brand.name} handles personal data.`, body: renumber(body) };
+    return { title: "Privacy policy", description: `What ${cfg.brand.name} reads on your computer, what stays in your browser, which services your browser and the manager contact, and how to delete your data.`, body: renumber(body) };
   }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
@@ -293,5 +319,5 @@ ${donations}${courses}${usesAndServices}
 <p>O ${n} é feito para quem configura ferramentas de programação e de IA, não para crianças e adolescentes. O site não tem chat nem perfil de publicidade e não coleta dados deles de propósito. A conta Google e os comentários seguem as idades mínimas do Google e do GitHub. Se você souber que temos dados de uma criança, escreva para o contato acima e nós apagamos.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return { title: "Política de privacidade", description: `Como o ${cfg.brand.name} trata dados pessoais.`, body: renumber(body) };
+  return { title: "Política de privacidade", description: `O que o ${cfg.brand.name} lê no seu computador, o que fica no seu navegador, com quais serviços o navegador e o gerenciador falam e como apagar os seus dados.`, body: renumber(body) };
 }

@@ -1,7 +1,7 @@
 {
  "brand": {
   "name": "Specialist Agent",
-  "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: packs de skills, plugins, MCP e mods para Claude Code, Cursor e Codex, instalados de uma vez.",
+  "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: packs de skills, plugins, MCP e mods para Claude Code, Cursor, Codex e outras IAs, instalados de uma vez.",
   "url": "https://specialistagent.com.br"
  },
  "owner": {
@@ -31,6 +31,7 @@
  "community": {
   "repository": "",
   "tips": true,
+  "social": true,
   "discord": "",
   "giscus": {
    "repo": "Howlks/specialist-gerenciador",
@@ -70,7 +71,7 @@
   "url": ""
  },
  "en": {
-  "slogan": "Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.",
+  "slogan": "Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor, Codex and other AIs, installed in one go.",
   "affiliateNotice": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
  }
 }

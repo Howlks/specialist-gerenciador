@@ -2,7 +2,7 @@
 // The creators whose videos the catalog links (site/community-hub.md R15): the name opens the creator's page
 // (site/creator-page.md), the platform opens the channel outside, the items open on their own pages. A creator with a
 // course carries "tem curso" (site/creator-courses.md R5). The first CREATORS_SHOWN show; "Ver todos" opens /creators.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { CREATORS_ROUTE, creatorRoute, itemRoute } from '@/lib/seo'

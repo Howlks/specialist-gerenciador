@@ -20,9 +20,9 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Files
 
-- `packages/cli/src/commands/library.ts:63` — `library`; `:53` — `LIBRARY_ACTIONS`; `:16` — `showChange`, the result of a change
+- `packages/cli/src/commands/library.ts:64` — `library`; `:54` — `LIBRARY_ACTIONS`; `:17` — `showChange`, the result of a change
 - `packages/cli/src/context-controller.ts:42` — `readAi` (R4)
-- `packages/core/src/node/context-controller.ts:271` — `store`; `:272` — `unstore`; both give the router lines with the manager's names
+- `packages/core/src/node/context-controller.ts:273` — `store`; `:274` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
 - `packages/cli/src/agent/installation.ts:78` — `copyPackage`; `:503` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/remove.ts)
@@ -39,7 +39,6 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Known failures
 
-- `library router --dry-run` creates the router anyway: the command does not pass `flags.dryRun` to `ensureRouter` (`packages/cli/src/commands/library.ts:75`), though the library accepts `simulate` there.
 - In the library: on Windows there is no folder `fsync`. In a power failure right after a move to another disk, the rename of the copy may not have persisted, with the source already deleted; the whole copy stays hidden (`.<name>.<pid>.<n>.sa-movendo`) until the next move to the same target.
 - In the library: a stored server's configuration (env, headers, tokens) stays in plain text in `library/<ai>/mcp/*.json`, and so does a removed server's copy in `removed/<ai>/mcp/*.json`; mode 600 restricts nothing on Windows.
 - In the library: between the check that a file did not change and the rename there is a moment without protection. Suspected: an open Claude Code session can rewrite `~/.claude.json` afterwards, on top of the change.

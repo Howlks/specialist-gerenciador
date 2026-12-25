@@ -4,9 +4,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  UNKNOWN, FACETS, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
+  UNKNOWN, FACETS, FIXED_VALUES, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
   toParams, scoreSearch, hasFilterInUrl, facetValues, bestPacks, SYNONYM_SCORE, PACK_SYNONYM_SCORE, type Entry, type Filter, type SearchFields,
 } from '../src/filters.ts'
+import { OTHER_AIS } from '../src/ais.ts'
 import type { Catalog } from '../src/types.ts'
 
 const CATALOG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as Catalog
@@ -64,6 +65,16 @@ describe('attributes of each item', () => {
     expect(remote).toEqual(expect.arrayContaining(['supabase-mcp', 'codex-cli', 'microsoft-learn']))
   })
 
+  it('every AI of the list is a filter value: a connector counts for all, a skill where there is an install recipe, a plugin only where the catalog says so', () => {
+    const withKind = (kind: string) => ITEMS.filter((e) => e.attrs.kind.includes(kind))
+    for (const id of OTHER_AIS) {
+      expect(FIXED_VALUES.target).toContain(id)
+      for (const e of withKind('mcp')) expect(e.attrs.target, e.id).toContain(id)
+      for (const e of [...withKind('plugin'), ...withKind('mod')]) expect(e.attrs.target.includes(id), e.id).toBe(((CATALOG.items.find((m) => m.id === e.id) as { targets?: string[] }).targets ?? []).includes(id))
+    }
+    expect(withKind('skill').filter((e) => e.attrs.target.includes('codex')).length).toBeGreaterThan(5)
+  })
+
   it('pack: adds up what it has, intersects where it runs, takes the worst security level', () => {
     const rev = PACKS.find((p) => p.id === 'reversa-pc')!.attrs
     expect(rev.use).toContain('security')
@@ -76,6 +87,13 @@ describe('attributes of each item', () => {
 })
 
 describe('search', () => {
+  it('the name of an AI finds what works with it, alone or with another word (R24)', () => {
+    const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
+    const works = (id: string) => ITEMS.filter((e) => e.attrs.target.includes(id)).map((e) => e.id)
+    for (const [q, id] of [['cursor', 'cursor'], ['Codex', 'codex'], ['vs code', 'vscode'], ['chatgpt', 'chatgpt']] as const) expect(search(q), q).toEqual(expect.arrayContaining(works(id)))
+    expect(search('blender cursor')[0]).toBe('blender-mcp')
+  })
+
   it('tolerates typos, accents and the beginning of the word', () => {
     const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
     expect(search('olama')[0]).toBe('ollama')
@@ -310,8 +328,24 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('pinned')
     expect(securityLabel(item(skilldir, {}))).toBe('analyzed')
     expect(securityLabel(item(skilldir, null))).toBeNull()
+    expect(securityLabel(item(skilldir, { reading: { coverage: 'none' }, commit: COMMIT }))).toBe('not-analyzed')
     // A `blocked` that is not exactly true does not count.
     expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: 'sim' } }))).toBe('pinned')
+  })
+
+  it('what a seal says: a good level never shows for code nobody read; warning and risk stay beside it', async () => {
+    const { codeNotRead, sealMarks } = await import('../src/filters.ts')
+    for (const unread of [{ checks: checks(null) }, { reading: { coverage: 'none' } }]) {
+      expect(codeNotRead(item(skilldir, unread))).toBe(true)
+      expect(sealMarks(item(skilldir, unread), 'ok')).toEqual(['not-analyzed'])
+      expect(sealMarks(item(skilldir, unread), 'warning')).toEqual(['warning', 'not-analyzed'])
+      expect(sealMarks(item(skilldir, unread), 'risk')).toEqual(['risk', 'not-analyzed'])
+    }
+    expect(codeNotRead(item(skilldir, { reading: { coverage: 'partial' } }))).toBe(false)
+    expect(sealMarks(item(skilldir, {}), 'ok')).toEqual(['ok'])
+    // Without an analysis there is no seal at all.
+    expect(codeNotRead(item(skilldir, null))).toBe(false)
+    expect(sealMarks(item(skilldir, null), '')).toEqual([])
   })
 
   it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {
@@ -325,6 +359,10 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analyzed')
     // Another address than the scanned repository: the plan takes HEAD, so not fixado.
     expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analyzed')
+    // A cloned repository with no released commit takes HEAD, even when its command runs an exact version.
+    const repo = { t: 'repo', url: 'https://github.com/Dono/Projeto', dir: 'projeto', all: ['npx -y pnpm@12.23.0 install'] }
+    expect(securityLabel(item(repo, {}))).toBe('analyzed')
+    expect(securityLabel(item(repo, { commit: COMMIT }))).toBe('pinned')
   })
 
   it('commitPinned false: security.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {

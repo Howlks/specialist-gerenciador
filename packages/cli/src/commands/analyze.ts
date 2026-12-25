@@ -4,10 +4,16 @@
 import { realpathSync, statSync, type Stats } from 'node:fs'
 import { resolve } from 'node:path'
 import { cleanText, finishAnalysis, githubAddress, readAddress, readAgent, readFolder, type OutsideAnalysis, type OutsideFinding, type OutsideReading } from '@specialist-agent/core/node/analyze-outside'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
+import { PolicyError } from '@specialist-agent/core/node/policy'
+import { itemsOfRepo, refusalText, repoRefusals, type PolicySource } from '@specialist-agent/core/policy'
 import type { SecurityLayer } from '@specialist-agent/core/security-layers'
+import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, type Flags } from '../args.ts'
-import { loadCliCatalog } from '../context.ts'
-import { say } from '../lang.ts'
+import { cliCatalogOrNull } from '../context-controller.ts'
+import { langOf, say } from '../lang.ts'
+import { cliPolicy, refusalLine } from '../policy.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say as print, tilde, wrap } from '../ui.ts'
 
 export interface AnalyzeDeps {
@@ -19,6 +25,10 @@ export interface AnalyzeDeps {
   err: (line: string) => void
   fetch: typeof fetch
   now?: () => number
+  /** The policies that apply here; throws `PolicyError` for a file with a problem. */
+  policies: () => PolicySource[]
+  /** The public catalog with the private one joined; null when none can be read. */
+  catalog: () => Catalog | null
   /** Replaces https://github.com in the tests. */
   base?: string
 }
@@ -160,6 +170,35 @@ export function printAnalysis(r: OutsideAnalysis, target: string, out: AnalyzeDe
   out()
 }
 
+/** What `install` would answer here for this repository: refused by a policy or blocked by curation. Nothing when neither. */
+function printInstallAnswer(repo: string, catalog: Catalog | null, { policies, out }: AnalyzeDeps): void {
+  const items = catalog?.items ?? []
+  const { byId } = catalog ? indexCatalog(catalog) : { byId: {} }
+  let refused: string[] = []
+  try {
+    refused = repoRefusals(repo, items, policies()).map((r) => {
+      const why = refusalText(r)
+      return r.id === repo ? `${repo}: ${say(why.pt, why.en)} [${tilde(r.file)}]` : refusalLine({ ...r, via: null }, byId)
+    })
+  } catch (e) {
+    if (!(e instanceof PolicyError)) throw e
+    out('  ' + c.red(say('A política tem problemas, e nada instala até ela ser corrigida:', 'The policy has problems, and nothing installs until it is fixed:')))
+    for (const f of e.files) for (const p of f.problems) out(wrap(`- ${tilde(f.file)}: ${tell(p)}`, 4))
+    out()
+  }
+  if (refused.length) {
+    out('  ' + c.red(say('A política daqui não deixa instalar:', 'The policy here does not let it be installed:')))
+    for (const line of refused) out(wrap(`- ${line}`, 4))
+    out()
+  }
+  const blocked = itemsOfRepo(repo, items).filter(isBlockedItem)
+  if (blocked.length) {
+    out('  ' + c.red(say('A curadoria bloqueou no catálogo, e não instala:', 'Curation blocked it in the catalog, and it does not install:')))
+    for (const m of blocked) out(wrap(`- ${[`${m.name} (${m.id})`, blockedNote(m, langOf())].filter(Boolean).join(': ')}`, 4))
+    out()
+  }
+}
+
 export async function analyze(rest: readonly string[], flags: Flags, deps: AnalyzeDeps): Promise<number> {
   const target = rest[0]
   if (rest.length !== 1 || !target)
@@ -173,7 +212,8 @@ export async function analyze(rest: readonly string[], flags: Flags, deps: Analy
   const { out, err } = deps
   const question = () => deps.ask(say('  Continuar? [s/N] ', '  Continue? [y/N] '))
   const nothing = say('Nada foi baixado.', 'Nothing was downloaded.')
-  const starThreshold = catalogStars()
+  const catalog = deps.catalog()
+  const starThreshold = typeof catalog?.starThreshold === 'number' ? catalog.starThreshold : undefined
   const finish = (read: OutsideReading, network: boolean) =>
     finishAnalysis(read, { network, fetch: deps.fetch, ...(deps.now ? { now: deps.now } : {}), ...(starThreshold === undefined ? {} : { starThreshold }) })
 
@@ -216,6 +256,7 @@ export async function analyze(rest: readonly string[], flags: Flags, deps: Analy
       return 1
     }
     printAnalysis(await finish(read, true), `https://github.com/${address.repo}`, out)
+    printInstallAnswer(address.repo, catalog, deps)
     return 0
   }
 
@@ -265,15 +306,5 @@ export async function analyze(rest: readonly string[], flags: Flags, deps: Analy
   return 0
 }
 
-/** The star threshold of the loaded catalog; undefined (the core's 500) without a catalog. */
-function catalogStars(): number | undefined {
-  try {
-    const n = loadCliCatalog().catalog.starThreshold
-    return typeof n === 'number' ? n : undefined
-  } catch {
-    return undefined
-  }
-}
-
 export const cmdAnalyze = (rest: readonly string[], flags: Flags): Promise<number> =>
-  analyze(rest, flags, { cwd: process.cwd(), env: process.env, interactive: isInteractive(), ask, out: print, err: fail, fetch: globalThis.fetch })
+  analyze(rest, flags, { cwd: process.cwd(), env: process.env, interactive: isInteractive(), ask, out: print, err: fail, fetch: globalThis.fetch, policies: () => cliPolicy(), catalog: cliCatalogOrNull })

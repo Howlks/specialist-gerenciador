@@ -17,5 +17,5 @@
 .body ul{padding-left:20px}
 .body li{margin:4px 0}
 .body code{font-size:.92em;font-family:var(--mono);overflow-wrap:anywhere}
-.body a,.nav a{color:var(--copper)}
+.body a,.nav a{color:var(--copper-2)}
 .footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}

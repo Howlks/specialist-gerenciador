@@ -429,6 +429,71 @@
     ]
    }
   },
+  "Blazity/next-enterprise": {
+   "checkedAt": "2026-12-25",
+   "commit": "877af0f3b427ed402b8019578088e19e744ca8dd",
+   "regras": 4,
+   "files": 41,
+   "filesSha256": "a0bd74bcd6a0538a9e3edbea1057e592e046fb39635392bdd8e4d87cd054ad48",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 11
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 6,
+     "trecho": "\"postinstall\": \"next typegen\","
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "pnpm",
+     "versao": "12.23.0"
+    },
+    {
+     "eco": "npm",
+     "nome": "next-devtools-mcp",
+     "versao": "0.4.0"
+    }
+   ],
+   "tokens": {
+    "skills": {},
+    "plugins": {
+     "next-enterprise": 129
+    }
+   },
+   "history": [
+    {
+     "commit": "877af0f3b427ed402b8019578088e19e744ca8dd",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 4,
+     "files": 41,
+     "filesSha256": "a0bd74bcd6a0538a9e3edbea1057e592e046fb39635392bdd8e4d87cd054ad48",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 11
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 6,
+       "trecho": "\"postinstall\": \"next typegen\","
+      }
+     ]
+    }
+   ]
+  },
   "CherryHQ/cherry-studio": {
    "regras": 4,
    "skipped": "size",
@@ -10236,6 +10301,42 @@
     },
     "findings": []
    }
+  },
+  "arthelokyo/astrowind": {
+   "checkedAt": "2026-12-25",
+   "commit": "14e1a691f80548dcc36370847b1a02c0d0b12821",
+   "regras": 4,
+   "files": 32,
+   "filesSha256": "1719744a0bfa4459b2d9f5f5d4cd381e293a6b12d1e576ffe6059ba0972ae08c",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "14e1a691f80548dcc36370847b1a02c0d0b12821",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 4,
+     "files": 32,
+     "filesSha256": "1719744a0bfa4459b2d9f5f5d4cd381e293a6b12d1e576ffe6059ba0972ae08c",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
   },
   "artokun/comfyui-mcp": {
    "checkedAt": "2026-12-24",
@@ -21151,6 +21252,42 @@
     }
    }
   },
+  "ixartz/Next-js-Boilerplate": {
+   "checkedAt": "2026-12-25",
+   "commit": "bdb82ed7a8527830f67c11cd9964d57386f30d97",
+   "regras": 4,
+   "files": 34,
+   "filesSha256": "cfd8f51849dfb9a569f773abc9b11e6915b7010d3b31acd7d90e6be6d6e8c3c0",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 25
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "bdb82ed7a8527830f67c11cd9964d57386f30d97",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 4,
+     "files": 34,
+     "filesSha256": "cfd8f51849dfb9a569f773abc9b11e6915b7010d3b31acd7d90e6be6d6e8c3c0",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 25
+     },
+     "findings": []
+    }
+   ]
+  },
   "jamiepine/voicebox": {
    "checkedAt": "2026-12-16",
    "commit": "3448b18eb769349bf64a1e54737aa368a1446678",
@@ -28884,6 +29021,90 @@
      }
     }
    }
+  },
+  "satnaing/astro-paper": {
+   "checkedAt": "2026-12-25",
+   "commit": "217c4e3362aa481951a6e1cc8ebde4a468f1074c",
+   "regras": 4,
+   "files": 33,
+   "filesSha256": "b9ce93badf6500f9c20691daa86c355afaeb41e6502530cf381efbcc2aa631dd",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "pnpm",
+     "versao": "12.23.0"
+    }
+   ],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "217c4e3362aa481951a6e1cc8ebde4a468f1074c",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 4,
+     "files": 33,
+     "filesSha256": "b9ce93badf6500f9c20691daa86c355afaeb41e6502530cf381efbcc2aa631dd",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
+  },
+  "satnaing/shadcn-admin": {
+   "checkedAt": "2026-12-25",
+   "commit": "de00d9aecf83d50a2aba9770fdf25c4811b39281",
+   "regras": 4,
+   "files": 25,
+   "filesSha256": "ad832b3ff462903de28b3f91c83aee5e816a7d2852e7b1a08f991aa393b28aaa",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 198
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "pnpm",
+     "versao": "12.23.0"
+    }
+   ],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "de00d9aecf83d50a2aba9770fdf25c4811b39281",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 4,
+     "files": 25,
+     "filesSha256": "ad832b3ff462903de28b3f91c83aee5e816a7d2852e7b1a08f991aa393b28aaa",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 198
+     },
+     "findings": []
+    }
+   ]
   },
   "sensepost/objection": {
    "checkedAt": "2026-12-09",

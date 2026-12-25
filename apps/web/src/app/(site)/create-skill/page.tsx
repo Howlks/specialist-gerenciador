@@ -1,9 +1,7 @@
 import { CreateSkillPage } from '@/features/create-skill/CreateSkillPage'
-import { publicConfig } from '@/lib/data.server'
-import { CREATE_SKILL_ROUTE, pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-// The questions, the preview and the steps to the catalog all run in the browser (site/create-skill-page.md).
-export const metadata = routeMetadata(publicConfig().brand, CREATE_SKILL_ROUTE, pageTitle('cs.title'))
+export const metadata = pageMetadata('/create-skill', 'en')
 
 export default function Page() {
   return <CreateSkillPage />

@@ -133,7 +133,13 @@ The CLI has an MCP connector. Enabled in Claude Code, Claude itself searches the
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-Versions after 3.2.0 also take `--compact` (short tool descriptions and responses, fewer tokens); 3.2.0, the current npm release, refuses it.
+On Windows, without WSL, Claude Code starts `npx` through `cmd /c`:
+
+```bash
+claude mcp add --scope user specialist-agent -- cmd /c npx -y specialist-agent mcp
+```
+
+Add `--compact` at the end for short tool descriptions and responses (fewer tokens).
 
 It can also be enabled through the Claude Code plugin format: the repository carries a marketplace (`.claude-plugin/marketplace.json`) with the `specialist-agent` plugin (`plugins/specialist-agent`), which enables the same connector.
 

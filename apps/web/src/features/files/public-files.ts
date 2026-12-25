@@ -1,10 +1,11 @@
 // Public files generated at build: robots.txt, sitemap.xml, llms.txt, security.txt and CNAME.
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
+import { aiSentence } from '@specialist-agent/core/ais'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
 import { installCommand } from '@/features/app/links'
-import { CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, REPORT_ROUTE, reportRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { CALCULATOR_ROUTE, CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, REPORT_ROUTE, reportRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -27,27 +28,27 @@ interface Group {
 export function sitemapXml(url: string, data: string, weeks: readonly string[] = [], quarters: readonly string[] = []): string {
   const u = clean(url)
   if (!u) return ''
-  // The same alternates as each page's HTML (routeMetadata).
-  const group = (r: string, locs: string[]): Group => {
+  // Both addresses of a page, with the same alternates as each page's HTML (routeMetadata).
+  const group = (r: string): Group => {
     const a = routeAlternates(r)
-    return { x: a['x-default'], pt: a['pt-BR'], en: a.en, locs }
+    return { x: a['x-default'], pt: a['pt-BR'], en: a.en, locs: [r, a['pt-BR']] }
   }
   const groups: Group[] = [
-    group('/', ['/', '/?lang=pt', '/?lang=en']),
-    ...SITE_ROUTES.map((r) => group(r, [r])),
+    group('/'),
+    ...SITE_ROUTES.map((r) => group(r)),
     ...PAGE_ORDER.map((p) => ({ x: `/${PAGES[p].pt}`, pt: `/${PAGES[p].pt}`, en: `/${PAGES[p].en}`, locs: [`/${PAGES[p].pt}`, `/${PAGES[p].en}`] })),
     // The example pages pick their language like the site: ?lang=, then the saved choice, then the browser.
     ...EXAMPLES.map((x) => ({ x: exampleHref(x.slug), pt: exampleHref(x.slug, 'pt'), en: exampleHref(x.slug, 'en'), locs: [exampleHref(x.slug)] })),
     // One page per catalog item (item-page.md R4).
-    ...ITEMS.map((m) => group(itemRoute(m.id), [itemRoute(m.id)])),
+    ...ITEMS.map((m) => group(itemRoute(m.id))),
     // One page per official pack (pack-page.md R12).
-    ...PACKS.map((p) => group(packRoute(p.id), [packRoute(p.id)])),
+    ...PACKS.map((p) => group(packRoute(p.id))),
     // One page per creator of the catalog videos (creator-page.md R4).
-    ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug), [creatorRoute(c.slug)])),
+    ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug))),
     // The newsletter list and one page per issue, only once there is an issue (newsletter.md R8).
-    ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r, [r])),
+    ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r)),
     // The ecosystem reports, only once one is published (ecosystem-report.md R7).
-    ...(quarters.length ? [REPORT_ROUTE, ...quarters.map(reportRoute)] : []).map((r) => group(r, [r])),
+    ...(quarters.length ? [REPORT_ROUTE, ...quarters.map(reportRoute)] : []).map((r) => group(r)),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>
@@ -86,9 +87,9 @@ function llmsIntro(brand: LlmsBrand): string[] {
     `# ${name}`,
     '',
     ...(summary ? [`> ${summary}`, ''] : []),
-    `${name} is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    `${name} is a free, open source package manager for AI coding agents (${aiSentence('en')}). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
     '',
-    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.`,
+    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes ${aiSentence('pt')}, com um plano para você confirmar antes.`,
     '',
   ]
 }
@@ -115,6 +116,7 @@ export function llmsTxt(brand: LlmsBrand, packs: readonly LlmsPack[], { manager 
     `- [Packs](${link('/packs')}): ready-made sets of items for one goal`,
     `- [How it works](${link('/how-it-works')}): install, the manager window and what runs on the computer`,
     `- [Create a skill](${link(CREATE_SKILL_ROUTE)}): write a SKILL.md in the browser`,
+    `- [Profit calculator](${link(CALCULATOR_ROUTE)}): the profit of a sale on Shopee and Mercado Livre in Brazil, with the official rates (in Portuguese and English)`,
     `- [Security](${link('/security')}): how items are scanned and reviewed`,
     `- [News](${link('/news')}): what changed in the catalog`,
     '',

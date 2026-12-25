@@ -77,22 +77,8 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
 export const RELEASES = 30;
 
 /**
- * The bullets of a release body, apart from the install ones: the lines starting with "- " under every heading but
- * "How to install" / "Como instalar", without bold marks, at most 6 (site/news.md R3).
- */
-export function releaseNotes(body) {
-  const notes = [];
-  let install = false;
-  for (const line of String(body || "").split(/\r?\n/)) {
-    if (/^#{1,6}\s/.test(line)) install = /install|instalar/i.test(line);
-    else if (!install && line.startsWith("- ")) notes.push(line.slice(2).replace(/\*\*/g, "").trim());
-  }
-  return notes.filter(Boolean).slice(0, 6);
-}
-
-/**
  * The newest releases of the product (version 3 or newer, no draft or pre-release), from the public GitHub API without a
- * token: `{ version, date, url, notes }`, newest first. Offline or error: an empty list (site/news.md R3).
+ * token: `{ version, date, url }`, newest first. What each one brought is curation's text, in data/release-notes.json. Offline or error: an empty list (site/news.md R3).
  */
 export async function releaseList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
   try {
@@ -103,7 +89,7 @@ export async function releaseList(f = globalThis.fetch, ms = 5000, repo = PRODUC
     return list
       .filter((x) => x && !x.draft && !x.prerelease && /^v?\d+\.\d+\.\d+$/.test(String(x.tag_name)) && Number(String(x.tag_name).replace(/^v/, "").split(".")[0]) >= 3)
       .filter((x) => /^\d{4}-\d{2}-\d{2}T/.test(String(x.published_at)) && /^https:\/\/github\.com\//.test(String(x.html_url)))
-      .map((x) => ({ version: String(x.tag_name).replace(/^v/, ""), date: String(x.published_at).slice(0, 10), url: String(x.html_url), notes: releaseNotes(x.body) }))
+      .map((x) => ({ version: String(x.tag_name).replace(/^v/, ""), date: String(x.published_at).slice(0, 10), url: String(x.html_url) }))
       .slice(0, RELEASES);
   } catch {
     return [];

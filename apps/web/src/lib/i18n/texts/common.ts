@@ -98,6 +98,7 @@ export const common = {
   "gh.forksAria": ["{n} forks", "{n} forks"],
   "gh.forksAria.1": ["1 fork", "1 fork"],
   "nav.menu": ["Menu", "Menu"],
+  "nav.skip": ["Pular para o conteúdo", "Skip to the content"],
   "nav.menuSetup": [", {n} no setup", ", {n} in your setup"],
   "nav.language": ["Idioma", "Language"],
   "nav.pc": ["Meu PC", "My PC"],

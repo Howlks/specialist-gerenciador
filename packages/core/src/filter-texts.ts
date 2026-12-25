@@ -1,5 +1,6 @@
 // Names of the filter groups and values, in Portuguese and in English: the same on the site and in the manager.
 // Type, category and environment use the catalog's own names.
+import { OTHER_AIS, aiLabel } from './ais.ts'
 import { UNKNOWN, type Facet, type SortOrder } from './filters.ts'
 
 type Pair = readonly [pt: string, en: string]
@@ -30,9 +31,7 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
   target: {
     'claude-code': ['Claude Code', 'Claude Code'],
     'claude-app': ['Claude no navegador', 'Claude in the browser'],
-    cursor: ['Cursor', 'Cursor'],
-    codex: ['Codex', 'Codex'],
-    chatgpt: ['ChatGPT', 'ChatGPT'],
+    ...Object.fromEntries([...OTHER_AIS, 'chatgpt'].map((id): [string, Pair] => [id, [aiLabel(id), aiLabel(id)]])),
     other: ['Sozinho ou com outra IA', 'On its own or another AI'],
   },
   use: {

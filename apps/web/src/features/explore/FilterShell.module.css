@@ -13,13 +13,13 @@
 /* search */
 .search{position:relative;flex:1;min-width:0}
 .search .input{display:block;width:100%;height:var(--ctl-h);margin:0;padding:0 var(--s10);font:400 var(--fs-md)/1.2 var(--body);color:var(--ink);background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--shadow-sm);transition:border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);-webkit-appearance:none;appearance:none}
-.search .input::placeholder{color:var(--faint);opacity:1}
+.search .input::placeholder{color:var(--muted);opacity:1}
 .search .input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .search .input:hover{border-color:var(--card-hover)}
 .search .input:focus,.search .input:focus-visible{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px color-mix(in srgb,var(--copper) 24%,transparent)}
 .searchIcon{position:absolute;left:var(--s3);top:50%;width:18px;height:18px;translate:0 -50%;color:var(--faint);pointer-events:none;transition:color var(--dur-1)}
 .search:focus-within .searchIcon{color:var(--copper)}
-.kbd{position:absolute;right:var(--s3);top:50%;translate:0 -50%;display:none;min-width:22px;padding:3px 6px;font:500 var(--fs-xs)/1 var(--mono);color:var(--faint);text-align:center;background:var(--panel);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;pointer-events:none;transition:opacity var(--dur-1)}
+.kbd{position:absolute;right:var(--s3);top:50%;translate:0 -50%;display:none;min-width:22px;padding:3px 6px;font:500 var(--fs-xs)/1 var(--mono);color:var(--muted);text-align:center;background:var(--panel);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;pointer-events:none;transition:opacity var(--dur-1)}
 @media (hover:hover) and (pointer:fine){.kbd{display:block}}
 .search:focus-within .kbd{opacity:0}
 .clearQ{position:absolute;right:var(--s1);top:50%;translate:0 -50%;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;transition:background-color var(--dur-1),color var(--dur-1)}

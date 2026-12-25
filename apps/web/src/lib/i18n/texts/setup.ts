@@ -82,5 +82,6 @@ export const setup = {
   "terms.8": ["Use os projetos de forma legal e ética. Clonar a voz ou o rosto de alguém, só com autorização da pessoa.", "Use the projects legally and ethically. Clone someone's voice or face only with that person's permission."],
   "terms.9": ["O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic.", "Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic."],
   "terms.10": ["Ao baixar ou copiar o instalador, você declara que leu e aceita este termo.", "By downloading or copying the installer, you declare that you have read and accept this disclaimer."],
+  "set.scriptsClaude": ["Os scripts instalam skills, plugins e conectores no Claude Code. Para a sua IA, use o caminho acima.", "The scripts install skills, plugins and connectors in Claude Code. For your AI, use the path above."],
   "set.scriptsH": ["Instalar com scripts", "Install with scripts"],
 } as const

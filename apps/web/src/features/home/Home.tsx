@@ -2,7 +2,7 @@
 // The home page, short like a commercial: the hero with the example conversation and the AIs it works with, the numbers,
 // the find-your-pack field with four ready packs, the 3 steps, why trust it, the questions and the closing band.
 // The catalog browse, the highlights and the community live on their own pages (docs/specs/site/home-page.md).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { PACKS } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Section } from '@/components/Section'

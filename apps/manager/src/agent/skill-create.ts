@@ -3,10 +3,11 @@
 // project folder the agent itself picked in its own dialog, never a path.
 import { randomBytes } from 'node:crypto'
 import { isAbsolute, join, resolve } from 'node:path'
+import { INSTALL_AIS } from '@specialist-agent/core/ais'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { SkillDraftError, parseAnswers, prepareSkill, saveSkillTo } from '@specialist-agent/core/node/skill-draft'
 import { type SkillDestination, skillTargets } from '@specialist-agent/core/node/skill-targets'
-import { AIS, type Ai } from 'specialist-context'
+import type { Ai } from 'specialist-context'
 import type { SkillAnswers, SkillCreateError, SkillCreateResult, SkillPreview, SkillProject, SkillTo } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { isDir } from './files.ts'
@@ -27,7 +28,7 @@ export function readSkillTo(v: unknown): SkillTo | null {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
   const { ais, project } = o
   if (!Array.isArray(ais) || Object.keys(o).some((k) => k !== 'ais' && k !== 'project')) return null
-  if (!ais.every((a) => AIS.includes(a as Ai)) || new Set(ais).size !== ais.length) return null
+  if (!ais.every((a) => INSTALL_AIS.includes(a as Ai)) || new Set(ais).size !== ais.length) return null
   if (project === undefined) return { ais: ais as Ai[] }
   if (typeof project !== 'string' || !PROJECT_ID.test(project)) return null
   return { ais: ais as Ai[], project }
@@ -56,7 +57,7 @@ export function createSkillMaker(ctx: Pick<Ctx, 'home' | 'env' | 'os'>) {
   function destinations(to: SkillTo): { present: Ai[]; project: string | null; list: SkillDestination[] | SkillCreateError } {
     const folder = to.project === undefined ? null : (projects.get(to.project) ?? null)
     const all = skillTargets('all', folder ? { ...env, project: folder } : env, { project: !!folder }).destinations
-    const present = AIS.filter((ai) => all.some((d) => d.ais.includes(ai)))
+    const present = INSTALL_AIS.filter((ai) => all.some((d) => d.ais.includes(ai)))
     const project = folder && tilde(folder)
     if (to.project !== undefined && !folder) return { present, project, list: 'no-project' }
     if (!to.ais.length) return { present, project, list: 'no-target' }

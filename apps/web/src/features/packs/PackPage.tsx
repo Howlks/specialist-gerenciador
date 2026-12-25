@@ -2,7 +2,7 @@
 // The page of one official pack, /packs/<id> (site/pack-page.md): the header, then the tabs Instalar, Modo, Segurança,
 // Aprender, Comunidade and Ajuda, each only with content. The open tab lives in ?tab=. The install data and actions come from the
 // pack card's pieces; the item drawer opens over the page, so the tab and panel ids carry their own prefix (pk-).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { itemColor, packById, type Item, type Pack } from '@/lib/catalog'
 import { packRoute } from '@/lib/seo'
@@ -193,7 +193,7 @@ function ModePanel({ profile }: { profile: ShowcaseProfile }) {
         {T.t('pp.modeH')}
       </h2>
       <p className="note">{T.t('pp.modeIntro', { x: task })}</p>
-      <ProfileCard profile={profile} />
+      <ProfileCard profile={profile} level={3} />
       <p className="note">
         <Link className="link" href={`/profiles?task=${profile.task}`}>
           {T.t('pp.modeAll', { x: task })}

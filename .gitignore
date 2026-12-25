@@ -19,3 +19,4 @@ catalog/numbers.json
 # Claude Code: only the shared commands are versioned.
 .claude/*
 !.claude/commands/
+.wrangler/

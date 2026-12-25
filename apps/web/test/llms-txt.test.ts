@@ -1,3 +1,4 @@
+import { aiSentence } from '@specialist-agent/core/ais'
 import { describe, expect, it } from 'vitest'
 import { CONNECT_COMMAND } from '@/features/home/AskYourAi'
 import { LLMS_CONNECT_COMMAND, llmsFullTxt, llmsTxt } from '@/features/files/public-files'
@@ -49,7 +50,7 @@ describe('llms.txt (site/seo.md R19)', () => {
 describe('llms.txt and llms-full.txt name the category and how to install (site/seo.md R19, R21)', () => {
   it('says what the product is, in English and in Portuguese, before the links', () => {
     const text = llmsTxt(brand, [])
-    expect(text).toContain('Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex).')
+    expect(text).toContain('Specialist Agent is a free, open source package manager for AI coding agents (' + aiSentence('en') + ').')
     expect(text).toContain('o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto.')
     expect(text.indexOf('package manager for AI coding agents')).toBeLessThan(text.indexOf('## Site'))
   })

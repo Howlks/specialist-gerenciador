@@ -2,7 +2,7 @@
 // Quick toast at the bottom of the screen, read by the screen reader. It may carry one link (the account toast after a
 // sign-in, site/account-page.md R13); while it shows, the link can be clicked and reached by keyboard.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import s from './Toast.module.css'
 
 export interface ToastLink {

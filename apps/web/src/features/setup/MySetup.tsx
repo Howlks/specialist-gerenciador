@@ -1,7 +1,7 @@
 'use client'
 // My setup: what the user plugged in, with the dependencies, and the panel to install.
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { setupCode } from '@/lib/codes'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
