@@ -2,6 +2,8 @@
 // "taxa", "tarifa" and "comissão" follow what each marketplace calls its own charge.
 export const calculator = {
   "calc.title": ["Calculadora de lucro para Shopee e Mercado Livre", "Profit calculator for Shopee and Mercado Livre"],
+  // For search engines, up to 160 characters each.
+  "calc.description": ["Calcule o lucro de cada venda na Shopee e no Mercado Livre com taxas oficiais, frete, imposto e custos. Grátis, sem cadastro, no seu navegador.", "What is left from each sale on Shopee and Mercado Livre in Brazil after fees, shipping, tax and costs. Free, in the browser, with the official rates."],
   "foot.calculator": ["Calculadora de lucro", "Profit calculator"],
   "calc.lede": ["Veja quanto sobra em cada venda no Brasil, depois das taxas, do frete, do imposto e dos seus custos. A conta é feita no seu navegador e nada do que você digita sai daqui.", "See what is left from each sale in Brazil after fees, shipping, tax and your costs. Everything is computed in your browser and nothing you type leaves it."],
   "calc.where": ["Onde você vende", "Where you sell"],

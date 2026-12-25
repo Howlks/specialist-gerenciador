@@ -113,7 +113,7 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/recommended': 'Services and parts for AI agent work, grouped by need, with the free option first and every affiliate link labeled next to the button.',
   '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',
   '/create-skill': 'Write a Claude Code skill (SKILL.md) in your browser: answer a few questions, check the preview and follow the steps to add it to the catalog.',
-  '/marketplace-calculator': 'What is left from each sale on Shopee and Mercado Livre in Brazil after fees, shipping, tax and costs. Free, in the browser, with the official rates.',
+  '/marketplace-calculator': TEXTS['calc.description'][1],
 }
 
 /** The same descriptions in Portuguese, for the pages under /pt. */
