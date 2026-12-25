@@ -33,7 +33,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
 | `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
-| `rules [list\|unify]` | `--ai` (`list`), `--yes`, `--dry-run` (`unify`) | the instruction files and rules each AI reads, with their cost; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
+| `rules [list\|install\|remove\|unify]` | `--ai` (all but `unify`), `--project` (`install`, `remove`), `--yes`, `--dry-run` (all but `list`) | the instruction files and rules each AI reads, with their cost; installs and removes a rule of the user's; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
 | `overlap` | `--ai`, `--folder` | repeated and similar items across projects (`cross-project-overlap.md`) |
 | `backup <push\|pull\|history> [url]` | `--yes`, `--dry-run`, `--all` (`history`) | library and profiles in the user's own Git repository (`git-backup.md`) |
 | `help [command]`, `version` | none | |

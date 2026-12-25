@@ -81,7 +81,7 @@ Ponha um `specialist-policy.json` na raiz do repositório do projeto. Para um co
 - `required` (obrigatórios): o que todos precisam ter. Nada instala sozinho: a conferência diz o que falta.
 - `owners` são donos no GitHub. Um item listado com um dono e instalado de outro precisa dos dois. Um item do catálogo privado precisa do id.
 
-Com um item recusado, o pedido inteiro para e nada é instalado. Os perfis e a biblioteca também seguem a política: não ligam um item proibido nem guardam um obrigatório, e o `remove` não tira um obrigatório. A mensagem diz qual arquivo decidiu. Um arquivo de política com erro também para toda instalação até ser corrigido. O `specialist-agent analyze https://github.com/<dono>/<repositório>` também diz quando a política recusa aquele repositório, antes de você tentar instalar.
+Com um item recusado, o pedido inteiro para e nada é instalado. Os perfis e a biblioteca também seguem a política: não ligam um item proibido nem guardam um obrigatório, e o `remove` não tira um obrigatório. O `rules install` e o `rules remove` também a seguem, pelo nome da regra. A mensagem diz qual arquivo decidiu. Um arquivo de política com erro também para toda instalação até ser corrigido. O `specialist-agent analyze https://github.com/<dono>/<repositório>` também diz quando a política recusa aquele repositório, antes de você tentar instalar.
 
 ### Conferência e auditoria
 
