@@ -6,9 +6,8 @@ import { AI_KINDS, INSTALL_AIS, type InstallAi } from '../ai-recipe.ts'
 import { isAdvancedItem, securityLevel } from '../catalog.ts'
 import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from '../filters.ts'
 import { itemSteps } from '../plan.ts'
-import { heldItems, refusedItems, type PolicySource } from '../policy.ts'
+import { heldItems, refusedItems, withoutRefused, type PolicySource } from '../policy.ts'
 import { isPrivate } from '../private-catalog.ts'
-import { resolveDeps } from '../resolve.ts'
 import { searchRequest } from '../request-search.ts'
 import type { Catalog, CatalogItem, OS } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
@@ -109,7 +108,7 @@ const targetOf = (ai: Ai): string => (ai === 'claude' ? 'claude-code' : ai)
 /** What `search_catalog` answers for the same words, in the same order, without what this AI cannot install or should not be told to: the two tools never disagree. */
 function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os, lang, policy = [] }: RecommendOptions, judged: Record<string, CatalogItem>): AdvisedInstall[] {
   const names = categoryNames(cat)
-  const { packs, items } = searchRequest(task, cat)
+  const { packs, items } = searchRequest(task, withoutRefused(cat, judged, policy))
   const advice: AdvisedInstall[] = []
   for (const m of items) {
     if (advice.length === MAX_INSTALL) break
@@ -117,8 +116,6 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     // A plugin, a skill, a connector or an agent must work in this AI; a program runs next to any of them.
     const insideAi = AI_KINDS.includes(m.kind) || m.kind === 'agent'
     if (insideAi && !itemAttributes(m, cat).target.includes(targetOf(ai))) continue
-    // One refused dependency stops the whole install, so it takes the item out too.
-    if (policy.length && refusedItems(resolveDeps([m.id], judged).ids, judged, policy).length) continue
     // Only what has an install for this system and this AI.
     const into = (INSTALL_AIS as readonly string[]).includes(ai) ? (ai as InstallAi) : undefined
     if (itemSteps(m, { os, base: '', home: '', torch: 'cpu', seen: new Set(), ai: into }).status === 'skip') continue

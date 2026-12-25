@@ -3,7 +3,8 @@
 import { ID_RE } from './catalog.ts'
 import { githubRepoOf } from './github-repo.ts'
 import { isPrivate, quoteUntrusted, type Bilingual } from './private-catalog.ts'
-import type { CatalogItem } from './types.ts'
+import { resolveDeps } from './resolve.ts'
+import type { Catalog, CatalogItem } from './types.ts'
 
 /** The project's file, at the root of its repository. */
 export const PROJECT_POLICY_FILE = 'specialist-policy.json'
@@ -176,6 +177,17 @@ export function refusedItems(ids: readonly string[], byId: Record<string, Catalo
     const r = m ? policyRefusal(m, sources) : null
     return r ? [{ ...r, via: Object.hasOwn(why, id) ? why[id]! : null }] : []
   })
+}
+
+/**
+ * The catalog the AI searches and recommends from: without the items and packs an install would refuse, also for what
+ * they bring along. `byId` has every item the policies judge by, also those the catalog does not show.
+ */
+export function withoutRefused(cat: Catalog, byId: Record<string, CatalogItem | undefined>, sources: readonly PolicySource[]): Catalog {
+  if (!sources.length) return cat
+  const known = { ...Object.fromEntries(cat.items.map((m) => [m.id, m])), ...byId } as Record<string, CatalogItem>
+  const installs = (ids: readonly string[]) => !refusedItems(resolveDeps(ids, known).ids, known, sources).length
+  return { ...cat, items: cat.items.filter((m) => installs([m.id])), packs: cat.packs.filter((p) => installs(p.mods)) }
 }
 
 /** The reason in words, without the item and the file. */

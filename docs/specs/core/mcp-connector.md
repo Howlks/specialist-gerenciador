@@ -16,7 +16,7 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 
 | Tool | Parameters | Returns |
 | --- | --- | --- |
-| `search_catalog` | `query`* (the user's own words, in Portuguese or English), `kind`, `limit` (clamped between 1 and 30, default 6) | `total` (every match, not only the page), `packs[]` (at most 3: id, `target`, name, goal, items, advancedUse), `items[]` (id, name, kind, summary, stars, official, security, securityLabel, worksIn, advancedUse), `notInCatalog` (only with words nothing answers), `tip`; nothing found: empty lists and `message` |
+| `search_catalog` | `query`* (the user's own words, in Portuguese or English), `kind`, `limit` (clamped between 1 and 30, default 6) | `total` (every match, not only the page), `packs[]` (at most 3: id, `target`, name, goal, items, advancedUse), `items[]` (id, name, kind, summary, stars, official, security, securityLabel, worksIn, advancedUse), `notInCatalog` (only with words nothing answers), `hiddenByPolicy` (how many the team policy left out, `team-policy.md` R16), `tip`; nothing found: empty lists and `message` |
 | `get_item` | `id`* | card, securityLabelNote, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, `guide` (`item-guide.md` R16), level, runsOnThisPC, license, lastChange, securityCheck, packs, tools (an MCP connector's listed tools or `null`, `core/connector-tools.md` R5) |
 | `list_packs` | `theme` | `themes`, `packs[]` with items and advanced-use warnings |
 | `check_pc` | none | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
@@ -48,7 +48,7 @@ R22. `search_catalog` takes a whole request ("I want to make videos with AI"), n
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:34` — `pick`, a catalog text in the connector's language (R11); `:41` — `SECURITY_LABEL_NOTES` and `:51` — `itemCard`, the label (R20); `:86` — `TOOLS`, list of tools; `:145` — `toolList`; `:197` — `askManager`, the `reason` of `open_in_app` (R8); `:229` — `createTools`
+- `packages/cli/src/mcp/tools.ts:39` — `pick`, a catalog text in the connector's language (R11); `:46` — `SECURITY_LABEL_NOTES` and `:56` — `itemCard`, the label (R20); `:92` — `TOOLS`, list of tools; `:152` — `toolList`; `:204` — `askManager`, the `reason` of `open_in_app` (R8); `:254` — `createTools`
 - `packages/cli/src/mcp/context-tools.ts:12` — `CONTEXT_TOOLS`, list of the controller tools; `:43` — `contextTools`; `:64` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)

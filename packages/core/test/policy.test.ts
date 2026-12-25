@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { PolicyError, findProjectPolicy, loadPolicy, requirePolicy } from '../src/node/policy.ts'
 import { buildPlan } from '../src/plan.ts'
-import { auditPolicy, itemOwners, itemsOfRepo, parsePolicy, policyRefusal, policyWarnings, repoRefusals, type Policy, type PolicySource } from '../src/policy.ts'
+import { auditPolicy, itemOwners, itemsOfRepo, parsePolicy, policyRefusal, policyWarnings, repoRefusals, withoutRefused, type Policy, type PolicySource } from '../src/policy.ts'
 import type { Catalog } from '../src/types.ts'
 import { write } from './fake-home.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -93,6 +93,17 @@ describe('policy: evaluation', () => {
     expect(repoRefusals('evil/other', items, [source({ allowed: { items: ['bad'] } })])).toMatchObject([{ reason: 'not-allowed' }])
     expect(repoRefusals('good/new', items, [source({ allowed: { owners: ['good'] } })])).toEqual([])
     expect(repoRefusals('evil/bad', items, [])).toEqual([])
+  })
+
+  it('the catalog to search is without what an install would refuse, packs and dependencies included', () => {
+    const cat = { ...catalog, packs: [{ id: 'p', name: 'P', mods: ['one', 'two'] }, { id: 'q', name: 'Q', mods: ['one'] }] } as unknown as Catalog
+    const left = withoutRefused(cat, {}, [source({ forbidden: { items: ['bad'] } })])
+    expect(left.items.map((m) => m.id)).toEqual(['one', 'app', 'own'])
+    expect(left.packs.map((p) => p.id)).toEqual(['q'])
+    // A dependency the catalog does not show is judged too.
+    const hidden = { ...cat, items: cat.items.filter((m) => m.id !== 'bad') }
+    expect(withoutRefused(hidden, index.byId, [source({ forbidden: { items: ['bad'] } })]).items.map((m) => m.id)).not.toContain('two')
+    expect(withoutRefused(cat, {}, [])).toBe(cat)
   })
 
   it('a private item needs its id: the owner it declares does not count', () => {

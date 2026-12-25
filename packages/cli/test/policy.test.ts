@@ -289,8 +289,36 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
     expect(await ids({ allowed: { items: [], owners: [] } })).toEqual([])
   })
 
-  it('recommend and activate_profile answer with the problems of an invalid policy', async () => {
+  it('search_catalog and recommend leave out the same items, and search says how many it hid', async () => {
+    type Found = { total: number; items: { id: string }[]; packs: { items: string[] }[]; hiddenByPolicy?: number; message?: string }
+    const text = 'edit a video with captions'
+    const ask = async (p: object) => {
+      const t = tools(p)
+      const search = (await t.search_catalog!({ query: text, limit: 30 })) as Found
+      const { install } = (await t.recommend!({ task: text })) as { install: { id: string }[] }
+      return { search, found: search.items.map((i) => i.id), install: install.map((i) => i.id) }
+    }
+    const all = await ask({})
+    expect(all.search).not.toHaveProperty('hiddenByPolicy')
+    expect(all.install.length).toBeGreaterThan(1)
+    const target = all.install[0]!
+    const owner = catalog.items.find((m) => m.id === target)!.repo.split('/')[0]!.toLowerCase()
+    for (const p of [{ forbidden: { items: [target], owners: [] } }, { forbidden: { items: [], owners: [owner] } }, { allowed: { items: [all.install[1]], owners: [] } }]) {
+      const r = await ask(p)
+      expect(r.found).not.toContain(target)
+      expect(r.install).not.toContain(target)
+      // What is suggested is always in the search, in the same order.
+      expect(r.found.filter((id) => r.install.includes(id))).toEqual(r.install)
+      expect(r.search.packs.flatMap((x) => x.items)).not.toContain(target)
+      expect(r.search.hiddenByPolicy).toBeGreaterThan(0)
+    }
+    const none = await ask({ allowed: { items: [], owners: [] } })
+    expect(none.install).toEqual([])
+    expect(none.search).toMatchObject({ total: 0, items: [], packs: [], message: expect.stringMatching(/policy refuses/) })
+  })
+
+  it('search_catalog, recommend and activate_profile answer with the problems of an invalid policy', async () => {
     const t = createTools({ catalog, os: 'linux', lang: 'en', ai: () => 'claude', policy: () => { throw new PolicyError([{ scope: 'project', file: '/p.json', sha256: null, valid: false, problems: [{ pt: 'x', en: 'broken' }] }]) } })
-    for (const r of [await t.recommend!({ task: 'video' }), await t.activate_profile!({ name: 'video' })]) expect(r).toMatchObject({ error: expect.stringMatching(/not valid/), problems: ['/p.json: broken'] })
+    for (const r of [await t.search_catalog!({ query: 'video' }), await t.recommend!({ task: 'video' }), await t.activate_profile!({ name: 'video' })]) expect(r).toMatchObject({ error: expect.stringMatching(/not valid/), problems: ['/p.json: broken'] })
   })
 })

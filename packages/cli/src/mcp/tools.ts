@@ -15,7 +15,7 @@ import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { searchRequest } from '@specialist-agent/core/request-search'
 import { PolicyError } from '@specialist-agent/core/node/policy'
-import { refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
+import { refusalText, refusedItems, withoutRefused, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps, resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
@@ -135,6 +135,7 @@ const SEARCH_ITEMS = 6
 const SEARCH_PACKS = 3
 /** An honest answer when nothing fits: the AI must not make a project up. */
 const NOTHING_FOUND = 'Nothing in the catalog fits this request. Tell the user so; do not make up a project. You can try other words, or list_packs to see everything there is.'
+const REFUSED_FOUND = 'The team policy refuses what the catalog has for this request. Tell the user so; do not look for another way to install it. Run specialist-agent policy to see which file decides.'
 
 type Schema = Record<string, unknown>
 // Without the parameter descriptions: the short schema of compact mode.
@@ -278,8 +279,17 @@ export function createTools({
     ...context,
     ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
     search_catalog({ query, kind, limit = SEARCH_ITEMS }) {
-      const { packs, items, unmatched } = searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined })
-      if (!packs.length && !items.length) return { total: 0, packs: [], items: [], message: NOTHING_FOUND }
+      const rules = readRules()
+      if ('error' in rules) return { ...rules, items: [] }
+      const search = (cat: Catalog) => searchRequest(String(query ?? ''), cat, { kind: kind ? String(kind) : undefined })
+      const allowed = withoutRefused(catalog, rules.byId, rules.sources)
+      const { packs, items } = search(allowed)
+      // Only a count: the AI does not offer what an install would refuse, and does not say the catalog has nothing either.
+      const whole = search(catalog)
+      const hidden = whole.items.filter((m) => !allowed.items.includes(m)).length + whole.packs.filter((p) => !allowed.packs.includes(p)).length
+      const { unmatched } = whole
+      const byPolicy = hidden ? { hiddenByPolicy: hidden } : {}
+      if (!packs.length && !items.length) return { total: 0, packs: [], items: [], ...byPolicy, message: hidden ? REFUSED_FOUND : NOTHING_FOUND }
       const list = items.slice(0, Math.min(30, Math.max(1, Number(limit) || SEARCH_ITEMS)))
       return {
         total: items.length,
@@ -287,6 +297,7 @@ export function createTools({
         items: list.map((m) => itemCard(m, lang, catalog.packs)),
         // Said out loud, so the AI does not present a partial answer as a full one.
         notInCatalog: unmatched.length ? unmatched : null,
+        ...byPolicy,
         tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details. notInCatalog: words of the request that no project mentions; say so if they matter.',
       }
     },
