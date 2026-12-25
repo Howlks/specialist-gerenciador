@@ -38,7 +38,7 @@ R21. Without a catalog, every item counts as "sem análise", the output says the
 
 ## Files
 
-- `packages/core/src/guide.ts` — `itemGuide`, `stepEffect`, `guideRead`, `planTexts` and `inEnglish` (R3 to R8, R17)
+- `packages/core/src/guide.ts` — `itemGuide`, `stepEffect`, `guideRead`, `planTexts` (R3 to R8, R17); the English sentences of the plan are `STEP_TX_EN` in `packages/core/src/plan.ts`
 - `packages/core/src/guide-texts.ts` — `KIND_GUIDE`, `guideText`, `guideTitles`, `neverChecked` (R1, R2, R5, R9, R13)
 - `apps/web/src/features/drawer/ItemGuide.tsx` — the site block (R10)
 - `apps/manager/src/interface/src/features/drawer/ItemGuide.tsx` — the manager block (R11)

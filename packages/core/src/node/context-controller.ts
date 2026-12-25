@@ -125,11 +125,16 @@ const NOT_COMPACT = {
 
 /**
  * The library writes its messages (file errors, item reasons, the connector's notes) in the language of SPECIALIST_LANG,
- * or else of the system. The terminal passes its own language, so the library writes in the same one; the agent alone
- * uses Portuguese. A variable the person set stays.
+ * or else of the system. The terminal passes its own language, so the library writes in the same one. A variable the
+ * person set stays.
  */
 export function useManagerLanguage(env: Record<string, string | undefined> = process.env, lang: 'pt' | 'en' = 'pt'): void {
   if (!env.SPECIALIST_LANG) env.SPECIALIST_LANG = lang
+}
+
+/** The agent's half: the window shows the library's messages, so its language wins over the one the agent was started with. */
+export function setLibraryLanguage(lang: 'pt' | 'en', env: Record<string, string | undefined> = process.env): void {
+  env.SPECIALIST_LANG = lang
 }
 
 /** The manager's own router and connector (and its plugin): the security report leaves them out, like the library's own. */

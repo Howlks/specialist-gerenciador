@@ -192,7 +192,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--compact', tx('descrições e respostas curtas: gasta menos tokens', 'short descriptions and replies: uses fewer tokens'))
     say()
     say(tx('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile).', '  Also finds and loads the skills stored in the library (find_skills, load_skill) and shows what a profile would turn on (activate_profile).'))
-    say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, stash or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
+    say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
   },
   context() {
     say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--all]`))}`)

@@ -4,6 +4,8 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
+import { buildPlan } from '@specialist-agent/core/plan'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { COMMANDS } from '../src/args.ts'
 import { context } from '../src/commands/context.ts'
@@ -12,6 +14,7 @@ import { profile } from '../src/commands/profile.ts'
 import { project } from '../src/commands/project.ts'
 import { remove } from '../src/commands/remove.ts'
 import { report } from '../src/commands/report.ts'
+import { executePlan } from '../src/install/execute.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
@@ -24,7 +27,7 @@ const TMP = tempFolder('sa-english-')
 const ACCENTS = /[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/
 // Portuguese words without an accent that English texts do not use. Not the short ones English shares (a, as, no, do).
 const WORDS =
-  /(?<![\w.-])(nada|nenhum|para|pelo|pela|uma|dos|das|(?<=\s)com(?=\s)|sem|que|seu|sua|ou|arquivos?|pasta|comandos?|projetos?|projeto|instalar|instalado|guardar|devolver|ligado|desligado|sempre|fixo|perfil|perfis|roteador|biblioteca|conector|conectores|regra|agente|placa|desconhecid[oa]|atualizado|criado|oficial|estrelas|categoria|onde|busca|tipo|veja|rode|diga|falta|erro|aviso|risco|linha|itens|programa|programas|gravado|cancelado|abra|voltar|cole|escreva)(?![\w-])/i
+  /(?<![\w.-])(nada|nenhum|para|pelo|pela|uma|dos|das|(?<=\s)com(?=\s)|sem|que|seu|sua|ou|arquivos?|pasta|comandos?|projetos?|projeto|instalar|instalado|guardar|devolver|ligado|desligado|sempre|fixo|perfil|perfis|roteador|biblioteca|conector|conectores|regra|agente|placa|desconhecid[oa]|atualizado|criado|oficial|estrelas|categoria|onde|busca|tipo|veja|rode|diga|falta|erro|aviso|risco|linha|itens|programa|programas|gravado|cancelado|abra|voltar|cole|escreva|liga|ligar|ligue|mostra|mostrar|baixe|baixar|baixa|nome|nomes|tudo|mudou|muda|ferramentas?|modelos|cada|seus|suas|este|esta|esse|essa|isso|depois|antes|agora|ainda|quando|pode|precisa|instale|instala|copiar|copiado|desligar|desligue|janela|computador|senha|chave|grande|novo|nova|mesmo|lista de|teste|testar|gerenciador|navegador|pelos|pelas|nesta|neste|deste|desta|foi|fica|ficou|tem|todos|todas)(?![\w-])/i
 /** Without a Portuguese label quoted with its translation: "Válido até" (valid until). */
 const allowed = (line: string) => line.replace(/\\*"[^"]*"(?= \()/g, '')
 
@@ -91,7 +94,7 @@ describe('the terminal in English', () => {
       ['install', 'ollama', '--os', 'beos', '--dry-run'], ['install', 'ollama', '--dry-run', '--vram', 'x'], ['remove'], ['agent', 'dance'], ['pc', 'x'], ['context', 'x'], ['report', 'x'],
       ['project', 'x'], ['project', '--check', '--write'], ['project', '--check', '--yes'], ['project', '--write', '--advanced'],
       ['library', 'dance'], ['library', 'store'], ['library', 'return'], ['library', 'list', '--project'], ['profile', '--format', 'sap'],
-      ['profile', 'pin'], ['profile', 'web', 'dev'], ['profile', 'import'], ['profile', 'import', 'SAP-broken'], ['profile', 'import', 'SA-broken'],
+      ['profile', 'pin'], ['profile', 'web', 'dev'], ['profile', '--explain'], ['profile', 'web', '--explain', '--restore'], ['profile', 'pin', 'x', '--explain'], ['profile', 'web', 'dev', '--explain'], ['profile', 'import'], ['profile', 'import', 'SAP-broken'], ['profile', 'import', 'SA-broken'],
       ['profile', 'export'], ['profile', 'export', 'web', '--format', 'x'], ['pro', 'dance'], ['pro', 'install', 'x'], ['rollback'], ['link', 'http://x'], ['link'], ['geo'], ['geo', 'ask'], ['geo', 'ask', 'missing.json'],
       ['report', '--overwrite'], ['report', '--file', 'a.md', '--json'], ['skill', 'dance'], ['skill', 'create', 'a', 'b'], ['skill', 'create', 'a', '--ai', 'claude'],
       ['skill', 'create', 'a', '--project'], ['skill', 'create'], ['skill', 'create', '--from', 'missing.json'], ['skill', 'validate'], ['skill', 'validate', 'missing'], ['skill', 'publish'],
@@ -104,6 +107,9 @@ describe('the terminal in English', () => {
 
   it('shows the catalog, every pack and the plans on the three systems', async () => {
     const { catalog } = loadCliCatalog()
+    // Every item and every pack goes through here: a catalog that came out short would check less without saying so.
+    expect(catalog.items.length).toBeGreaterThanOrEqual(184)
+    expect(catalog.packs.length).toBeGreaterThanOrEqual(43)
     expect(await run(['catalog', '--all'])).toBe(0)
     inEnglish('catalog --all')
     expect(await run(['catalog', 'video', '--type', 'skill,plugin', '--where', 'code'])).toBe(0)
@@ -146,6 +152,10 @@ describe('the terminal in English', () => {
     inEnglish('profile')
     await profile(ctl, ['web'], { dryRun: true })
     inEnglish('profile web --dry-run')
+    await profile(ctl, ['web'], { explain: true })
+    inEnglish('profile web --explain')
+    await profile(createContextController({ home: h, project: null, catalog: null }), ['web'], { explain: true })
+    inEnglish('profile web --explain without a catalog')
     await profile(ctl, ['web'], {})
     inEnglish('profile web')
     await profile(ctl, [], { restore: true })
@@ -181,6 +191,7 @@ describe('the terminal in English', () => {
       ['search_catalog', { query: 'video' }], ['get_item', { id: 'comfyui' }], ['get_item', { id: 'nope' }], ['list_packs', {}], ['check_pc', {}],
       ['install_plan', { ids: ['pack:canal'] }], ['install_plan', { ids: [] }], ['open_in_app', { ids: ['ollama'] }], ['find_skills', { task: 'notes' }],
       ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }],
+      ['recommend', { task: 'edit a video with captions' }], ['recommend', { task: 'zzzz' }], ['recommend', {}],
     ]
     for (const [name, args] of calls) {
       const answer = (await tools[name]!(args)) as Record<string, unknown>
@@ -188,6 +199,29 @@ describe('the terminal in English', () => {
       shown.push(JSON.stringify(answer, null, 1))
       inEnglish(name)
     }
+  })
+
+  it('explains every item and its install in English, on the three systems', async () => {
+    const { catalog } = loadCliCatalog()
+    for (const os of ['win', 'mac', 'linux'] as const) {
+      const tools = createTools({ catalog, os, lang: 'en', detect: () => ({ os, brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false })
+      for (const m of catalog.items) {
+        const { securityCheck: _, ...item } = (await tools.get_item!({ id: m.id })) as Record<string, unknown>
+        shown.push(JSON.stringify([item, await tools.install_plan!({ ids: [m.id] })], null, 1))
+        inEnglish(`${m.id} on ${os}`)
+      }
+    }
+  }, 240_000)
+
+  it('says why the agents of an item were not copied', () => {
+    const catalog = localizeCatalog(loadCliCatalog().catalog, 'en')
+    const h = home('agents')
+    const m = catalog.items.find((x) => x.i.t === 'agentfile')!
+    const plan = buildPlan([m.id], catalog, indexCatalog(catalog), { os: 'linux', pc: null as never, base: join(h, 'SpecialistAgent'), home: h, join, lang: 'en' })
+    const it = plan.items.find((x) => x.m.id === m.id)!
+    // Only the copy runs: the repository was never cloned here, so it is refused before anything is written.
+    executePlan({ ...plan, prereqSteps: [], items: [{ ...it, steps: it.steps.filter((s) => s.type === 'agents') }] })
+    expect(inEnglish('agents not copied')).toContain('is no longer in the repository')
   })
 })
 

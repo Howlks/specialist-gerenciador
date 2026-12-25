@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
-import { installAgents } from '@specialist-agent/core/node/agent-files'
+import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { OS, Step } from '@specialist-agent/core/types'
@@ -112,7 +112,8 @@ function runOne(s: Step, indent: string, register: Register): Done {
     try {
       return installAgents(s).length ? 'rodou' : 'pulou'
     } catch (err) {
-      say(c.red(wrap(err instanceof Error ? err.message : String(err), indent.length)))
+      const why = err instanceof AgentFileError ? tx(err.message, err.en) : err instanceof Error ? err.message : String(err)
+      say(c.red(wrap(why, indent.length)))
       return 'falhou'
     }
   }
