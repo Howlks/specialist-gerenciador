@@ -147,9 +147,13 @@ describe('an item of a newer app is never installed (R24, R25)', () => {
   })
 
   it('an item that needs it, directly or not, is skipped with its name and no step', () => {
-    const p = plan(['one', 'three'], cat)
+    const p = plan(['one', 'two', 'three'], cat)
     expect(p.items.map((x) => [x.m.id, x.status, x.steps.length > 0])).toEqual([['one', 'install', true], ['two', 'skip', false], ['three', 'skip', false]])
     for (const x of p.items.slice(1)) expect(x.reason).toContain('Hologram')
+    // 'two', which only a skipped item asked for, leaves the plan when the person did not choose it (install-plan.md R29).
+    const alone = plan(['one', 'three'], cat)
+    expect(alone.items.map((x) => [x.m.id, x.status, x.steps.length > 0])).toEqual([['one', 'install', true], ['three', 'skip', false]])
+    expect(alone.items[1]!.reason).toContain('Hologram')
     // Dependencies in a circle do not hang the reading.
     expect(cat.items.filter((m) => m.needsNewer).map((m) => m.id)).toEqual(['two', 'three'])
   })
