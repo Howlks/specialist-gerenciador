@@ -993,6 +993,9 @@
    "need": [
     "node"
    ],
+   "equivalents": [
+    "hyperframes"
+   ],
    "i": {
     "t": "cmd",
     "c": [
@@ -6531,6 +6534,9 @@
     "uv",
     "claude"
    ],
+   "equivalents": [
+    "openspec"
+   ],
    "i": {
     "t": "cmd",
     "c": [
@@ -7191,6 +7197,9 @@
     "claude",
     "node"
    ],
+   "equivalents": [
+    "agent-browser"
+   ],
    "i": {
     "t": "cmd",
     "c": [
@@ -7474,6 +7483,9 @@
    "need": [
     "claude",
     "node"
+   ],
+   "equivalents": [
+    "ccstatusline"
    ],
    "i": {
     "t": "cmd",
@@ -8011,6 +8023,9 @@
    "ctx": 2,
    "need": [
     "claude"
+   ],
+   "equivalents": [
+    "ruflo"
    ],
    "i": {
     "t": "cmd",
@@ -8709,6 +8724,9 @@
    },
    "need": [
     "claude"
+   ],
+   "equivalents": [
+    "aoe"
    ],
    "i": {
     "t": "one",
@@ -10101,6 +10119,10 @@
    "need": [
     "node"
    ],
+   "equivalents": [
+    "claude-office",
+    "agent-office"
+   ],
    "i": {
     "t": "cmd",
     "c": [
@@ -10394,6 +10416,9 @@
    "need": [
     "git",
     "docker"
+   ],
+   "equivalents": [
+    "agent-office"
    ],
    "i": {
     "t": "open",
@@ -13525,6 +13550,9 @@
     "cpu": 1
    },
    "models": 1,
+   "equivalents": [
+    "pyvideotrans"
+   ],
    "i": {
     "t": "open",
     "win": "https://docs.videolingo.io",
@@ -15000,6 +15028,9 @@
    "need": [
     "claude"
    ],
+   "equivalents": [
+    "matt-pocock-skills"
+   ],
    "i": {
     "t": "cmd",
     "c": [
@@ -16085,6 +16116,9 @@
    ],
    "deps": [
     "godot"
+   ],
+   "equivalents": [
+    "godot-ai"
    ],
    "i": {
     "t": "cmd",
