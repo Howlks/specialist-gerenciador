@@ -129,6 +129,20 @@ describe('data build', () => {
     expect(generateData({ ...inputs, courses: course([read('data/catalog.json').packs[0].id]) }).courses.courses[0].packs).toEqual([read('data/catalog.json').packs[0].id])
     expect(youTubeId('javascript:alert(1)')).toBe('')
   })
+  it('an evaluation goes to its skill with the gain, and never by hand (core/eval-score.md R1 to R5)', () => {
+    const inputs = { catalog: read('data/catalog.json'), stats: read('data/stats.json'), config, now: new Date('2026-12-12T12:00:00Z') }
+    const evaluation = { task: 'Crie uma página de preços com três planos.', taskEn: 'Build a pricing page with three plans.', model: 'test-model', evaluatedOn: '2026-12-20', commit: 'a'.repeat(40), runs: 10, without: { success: 55, tokens: 12000 }, with: { success: 90, tokens: 9000 } }
+    const [skill, other] = inputs.catalog.items.filter((m: { kind: string }) => m.kind === 'skill')
+    const app = inputs.catalog.items.find((m: { kind: string }) => m.kind === 'app')
+    const evaluations = { version: 1, items: { [skill.id]: evaluation, [other.id]: evaluation } }
+    const built = generateData({ ...inputs, evaluations }).catalog
+    expect(built.items.filter((m: object) => 'evaluation' in m).map((m: { id: string }) => m.id).sort()).toEqual([skill.id, other.id].sort())
+    expect(built.items.find((m: { id: string }) => m.id === skill.id).evaluation).toEqual({ ...evaluation, gain: 35 })
+    expect(built.packs.some((p: object) => 'evaluation' in p)).toBe(false)
+    expect(() => generateData({ ...inputs, evaluations: { version: 1, items: { [app.id]: evaluation } } })).toThrow(/only a skill is evaluated/)
+    const byHand = (k: 'items' | 'packs') => ({ ...inputs.catalog, [k]: inputs.catalog[k].map((x: object, n: number) => (n ? x : { ...x, evaluation })) })
+    for (const k of ['items', 'packs'] as const) expect(validateCatalog({ catalog: byHand(k), stats: inputs.stats }).join()).toMatch(/evaluation/)
+  })
   it('refuses the Supabase secret key', () => {
     const jwt = (role: string) => 'x.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.y'
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: jwt('service_role') }).some((e: string) => e.includes('service_role'))).toBe(true)

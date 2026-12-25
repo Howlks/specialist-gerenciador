@@ -4,10 +4,10 @@
 // The title, the clearing and the active filters live around it (FilterShell): the sidebar on a wide screen, the sheet on a small one.
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, facetValues,
+  CONTRIB_STEPS, DAY_STEPS, SCORE_STEPS, STAR_STEPS, hasScores, toggle, facetValues,
   type Entry, type Facet, type Filter, type FilterResult,
 } from '@specialist-agent/core/filters'
-import { daysLabel, groupLabel, filterText } from '@specialist-agent/core/filter-texts'
+import { daysLabel, groupLabel, filterText, scoreLabel } from '@specialist-agent/core/filter-texts'
 import { CATALOG, ENVIRONMENT_COLOR, type Environment } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -138,6 +138,17 @@ export function FilterPanel({ f, change, r, entries }: Props) {
           </select>
         </label>
       </Group>
+      {hasScores(entries) && (
+        <Group title={filterText('score', lang)} active={f.minScore ? 1 : 0}>
+          <select aria-label={filterText('score', lang)} value={f.minScore} onChange={(e) => change((x) => ({ ...x, minScore: Number(e.target.value) }))}>
+            {[...new Set([...SCORE_STEPS, f.minScore])].sort((a, b) => a - b).map((n) => (
+              <option key={n} value={n}>
+                {scoreLabel(n, lang)}
+              </option>
+            ))}
+          </select>
+        </Group>
+      )}
       <Group title={filterText('days', lang)} active={f.days ? 1 : 0}>
         <select aria-label={filterText('days', lang)} value={f.days} onChange={(e) => change((x) => ({ ...x, days: Number(e.target.value) }))}>
           {DAY_STEPS.map((d) => (

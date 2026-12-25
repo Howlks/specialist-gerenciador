@@ -17,7 +17,7 @@ import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
 import { ConnectorTools } from './ConnectorTools'
 import { ItemGuide } from './ItemGuide'
-import { Preview } from '../media/Media'
+import { Preview, Score } from '../media/Media'
 import s from './Details.module.css'
 
 /**
@@ -57,6 +57,7 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
       )}
       {v?.k === 'no' && <CloudOffer />}
       <Preview preview={m.preview} summary={t('pv.emptyItem', lab('kinds', m.kind), tx(m, 'what'))} />
+      <Score item={m} />
     </>
   )
 }

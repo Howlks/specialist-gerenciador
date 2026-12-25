@@ -26,12 +26,13 @@ R15. A catalog without the top-level lists (`items`, `packs`) or maps (`kinds`, 
 R16. Exact versions (`validatePinning`, rule of the core's `unpinnedPackages`): every install line (`cmd`, the `one` lines and the `all` of `repo`) that runs `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install` names each package with an exact version. The texts that tell the person to run one (`run`, `note`, `i.msg`, `i.msgWin`, `i.msgMac` and their `en` versions, `shownTexts`) follow the same rule, since the person copies them. A quoted command inside a line (`bash -c "npx …"`) is read too, and the extra packages of `--with`, `-w` and `--with-editable` in `uvx` and `uv tool install` need `==<versão>`. On npm, `<pacote>@<n.n.n>` with an optional suffix (`-rc.1`), also in `-p` and `--package`; in `uvx`, `<pacote>@<versão>`; in `--from` and `uv tool install`, `<pacote>==<versão>`; a PyPI version starts with a digit. A git source ends with the full commit: `@<40 hex>` in uv, `#<40 hex>` on npm. `@latest`, another tag, a range (`^`, `~`, `>=`, `*`), a wildcard and a package without a version are errors, with the item, the package and the line. Every line of `data/catalog.json` follows it (`planned/security-phase-2.md` R4).
 R17. `security.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rule as the core (`core/catalog-validate-download.md` R22).
 R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` (`core/connector-tools.md` R2, R3: a name `^[A-Za-z0-9_.-]{1,64}$` once per list, at most 100 tools, descriptions of 1 to 160 characters, `toolsCheckedAt` a real date not in the future, `toolsSource` `author`, the extra fields only with `tools`, `tools` only on an MCP connector), plus `descEn` on every tool.
+R19. `evaluation` in an item or a pack is an error: the score comes from `data/evaluations.json`, which the same run checks when it exists (`core/eval-score.md` R2 to R4).
 
 ## Files
 
-- `scripts/validate.mjs:261` — `validateCatalog`
-- `scripts/validate.mjs:60` — `validateId`; `:69` — `validateAdvanced`; `:31` — `validateOneLines`; `:42` — `validatePinning` (R16, R17); `:240` — `validateTools` (R18)
-- `scripts/validate.mjs:114` — `validatePreview`; `:170` — `validateVideos`; `:197` — `validateVideoQuery`; `:207` — `validateFilters`
+- `scripts/validate.mjs:262` — `validateCatalog`
+- `scripts/validate.mjs:61` — `validateId`; `:70` — `validateAdvanced`; `:32` — `validateOneLines`; `:43` — `validatePinning` (R16, R17); `:241` — `validateTools` (R18)
+- `scripts/validate.mjs:115` — `validatePreview`; `:171` — `validateVideos`; `:198` — `validateVideoQuery`; `:208` — `validateFilters`
 - `packages/core/src/pinning.ts:111` — `unpinnedPackages`; `:133` — `installLines`; `:142` — `shownTexts`; `:13` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:211` — runs the validation in the data build

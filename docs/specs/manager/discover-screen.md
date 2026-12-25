@@ -9,7 +9,7 @@ Shows the whole catalog inside the manager, with the same filter as the website.
 ## Rules
 
 R1. Uses the same functions as the website: `filterEntries`, `itemEntries`, `facetValues`, `toParams` and `fromParams`.
-R2. Bar: search, order (the core's `SORT_ORDERS`, `trending` "Em alta na semana" (Trending this week) included), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button, which says whether the panel is open (`aria-expanded`) and points to it (`aria-controls`). The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
+R2. Bar: search, order (the core's `sortOrders`, `trending` "Em alta na semana" (Trending this week) included, and "Maior nota" (Highest score) with its filter only when some skill was measured, `core/eval-score.md` R11), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button, which says whether the panel is open (`aria-expanded`) and points to it (`aria-controls`). The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
 R3. The panel opens on its own if a filter is already set on entry; otherwise, the list comes first.
 R4. Groups, in this order: status, type, target, use, system, GPU, environment, security, media, size, network, access, category, license, language. A group with no value is hidden from the panel.
 R5. Each value shows the count. A value with zero is disabled, unless it is checked: a checked value whose count drops to 0 can still be unchecked.

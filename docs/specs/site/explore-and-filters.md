@@ -10,10 +10,10 @@ The search, the count and the active filters stay stuck under the header; the fi
 ## Rules
 R1. Groups: `kind`, `target`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. Values in the same group add up; different groups intersect.
 R2. Outside the groups: "cabe no meu PC", minimum and maximum stars, contributors, days since the last push, accepts support and "projetos novos".
-R3. Sort orders: `relevance`, `stars`, `trending` ("Em alta na semana", the stars gained in the last weekly stats run, [core/filters-and-search.md](../core/filters-and-search.md) R4), `updated`, `size`, `name`, `contrib`, `newest`.
+R3. Sort orders: `relevance`, `stars`, `trending` ("Em alta na semana", the stars gained in the last weekly stats run, [core/filters-and-search.md](../core/filters-and-search.md) R4), `updated`, `size`, `name`, `contrib`, `newest`, and `score` ("Maior nota", Highest score) with its filter only when some skill was measured ([core/eval-score.md](../core/eval-score.md) R11).
 R4. An item with fewer stars than `starThreshold` (500) is hidden. The screen shows how many and a button to show them.
 R5. Search: accent-insensitive, in both languages. It matches the exact word, the start of the word and, with 3 letters or more, a fragment of it. Typos only in terms with 4 letters or more (1 typo; 2 typos with 8 letters or more), on the whole word or its start. A word also lets in the items of the categories it means, below every real match ([core/filters-and-search.md](../core/filters-and-search.md) R21): `react` finds Frontend Design.
-R6. URL parameters: `q`, `order`, `min-stars`, `max-stars`, `contrib`, `days`, `fits`, `new`, `funding`, and per group `kind`, `ai`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. The project had no users when they became English (`planned/english-names.md` R13), so the Portuguese names they replaced (`ordem`, `tipo`, `ia`…) are not read.
+R6. URL parameters: `q`, `order`, `min-stars`, `max-stars`, `contrib`, `score`, `days`, `fits`, `new`, `funding`, and per group `kind`, `ai`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. The project had no users when they became English (`planned/english-names.md` R13), so the Portuguese names they replaced (`ordem`, `tipo`, `ia`…) are not read.
 R7. Limits on reading: `q` up to 120 characters; 40 values per group; each value in the format `^[\w.+#?-]{1,40}$`. An unknown value of a fixed group is dropped; `?` (not informed) is accepted.
 R8. On open: the URL wins when it has any filter key, even with all values invalid; then the saved filter is ignored. With no filter key in the URL, the saved filter applies, and it is also written to the URL.
 R9. Each change replaces the URL with `replaceState`, with no history step. The other page parameters (such as `lang` and `item`) stay.
@@ -48,18 +48,18 @@ R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items ope
 R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 135" ("Showing 24 of 135") and "Mostrar mais 24" ("Show 24 more"), which adds the next ones and moves the focus to the first new card. The generated HTML has every card of the list the page opens with, for search engines and for a browser without JavaScript: `html.js` hides the ones past the first 24 before the first paint. The number shown lives in the history entry with its filter, so going back or reloading finds the list as it was; another filter, search or order starts at 24.
 
 ## Files
-- `packages/core/src/filters.ts:571` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:581` — `failedRules`, the rule of each filter
 - `apps/web/src/features/explore/ExploreTabs.tsx:10` — `ExploreTabs`, the two tabs (R35)
-- `packages/core/src/filters.ts:371` and `:412` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:627` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:708` and `:735` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:379` and `:420` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:640` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:729` and `:757` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:50` — `forSite`, the values the site never offers and unknown categories (R25)
 - `apps/web/src/features/explore/Explore.tsx:29` — `useFilterContext`, user context (PC, installed); `:49` — `Explore`, the screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 - `apps/web/src/features/explore/FilterShell.tsx:89` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
 - `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`
-- `apps/web/src/features/explore/ActiveFilters.tsx:28` — `activeFilters`, the chips in the panel order; `:75` — `ActiveFilters` (R11, R28)
+- `apps/web/src/features/explore/ActiveFilters.tsx:28` — `activeFilters`, the chips in the panel order; `:76` — `ActiveFilters` (R11, R28)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the modal sheet (R27)
 - `apps/web/src/features/explore/filter-script.ts:9` — `filterWaitScript`, run before the first paint (R32)
 - `apps/web/src/features/explore/PackMatches.tsx:14` — `PackMatches`, the packs row (R34)

@@ -4,7 +4,7 @@
 // to the next one (or to the search when none is left), so the keyboard never falls back to the top of the page.
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { UNKNOWN, toggle, type Facet, type Filter } from '@specialist-agent/core/filters'
-import { daysLabel, filterText, groupLabel } from '@specialist-agent/core/filter-texts'
+import { daysLabel, filterText, groupLabel, scoreLabel } from '@specialist-agent/core/filter-texts'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Translator } from '@/lib/i18n/translate'
 import { Icon } from '@/components/Icon'
@@ -50,6 +50,7 @@ export function activeFilters(f: Filter, T: Translator): ActiveFilter[] {
     const label = T.t('ex.chip.contrib', { n: T.num(f.contrib) })
     add('contrib', label, label, (x) => ({ ...x, contrib: 0 }))
   }
+  if (f.minScore) add('score', scoreLabel(f.minScore, lang), `${filterText('score', lang)}: ${scoreLabel(f.minScore, lang)}`, (x) => ({ ...x, minScore: 0 }))
   if (f.days) add('days', daysLabel(f.days, lang), `${filterText('days', lang)}: ${daysLabel(f.days, lang)}`, (x) => ({ ...x, days: 0 }))
   AFTER_RANGES.forEach(facet)
   if (f.funding) add('funding', filterText('funding', lang), filterText('funding', lang), (x) => ({ ...x, funding: false }))

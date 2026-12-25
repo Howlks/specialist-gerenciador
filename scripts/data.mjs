@@ -31,6 +31,7 @@ import { marketplaceText } from "../packages/core/src/web-install.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { readCovers } from "./covers.mjs";
+import { evaluationProblems } from "./evaluations.mjs";
 import { repository } from "./community.mjs";
 import { buildAppFeed, githubOf } from "./feed-app.mjs";
 import { checkProfiles } from "./profiles.mjs";
@@ -263,10 +264,10 @@ export function gonePage(site, catalog) {
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalog, stats, config, courses = { version: 1, courses: [] }, profiles, creatorCourses, affiliates, covers, newsletters = [], now = new Date() }) {
-  const errors = [...validateCatalog({ catalog, stats, covers, today: now }),...validateCourses(courses, packIdsOf(catalog)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, courses)];
+export function generateData({ catalog, stats, config, courses = { version: 1, courses: [] }, profiles, creatorCourses, affiliates, evaluations, covers, newsletters = [], now = new Date() }) {
+  const errors = [...validateCatalog({ catalog, stats, covers, today: now }), ...evaluationProblems(evaluations, catalog?.items), ...validateCourses(courses, packIdsOf(catalog)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, courses)];
   if (errors.length) throw problems(errors);
-  const publicCatalog = buildPublicCatalog({ catalog, stats, config, covers });
+  const publicCatalog = buildPublicCatalog({ catalog, stats, config, covers, evaluations });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
   if (coreErrors.length) throw problems(coreErrors);
   // The curated profiles of /profiles go only with items the public catalog has (profile-showcase R2).
@@ -339,7 +340,7 @@ function readNewsletterFiles(folder) {
 }
 
 /**
- * The inputs of the data build in root/data (data/courses.json, data/profiles.json, data/creator-courses.json and data/affiliates.json are optional), the cover files of
+ * The inputs of the data build in root/data (data/courses.json, data/profiles.json, data/creator-courses.json, data/affiliates.json and data/evaluations.json are optional), the cover files of
  * root/apps/web/public/covers and the newsletter files of root/data/newsletter. Throws naming the file it cannot read.
  */
 export function readInputs(root = ROOT) {
@@ -351,6 +352,7 @@ export function readInputs(root = ROOT) {
     profiles: readJson("data/profiles.json", root, { optional: true }),
     creatorCourses: readJson("data/creator-courses.json", root, { optional: true }),
     affiliates: readJson("data/affiliates.json", root, { optional: true }),
+    evaluations: readJson("data/evaluations.json", root, { optional: true }),
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
     newsletters: readNewsletterFiles(join(root, "data", "newsletter")),
   };
