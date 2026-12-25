@@ -86,6 +86,7 @@ export function NewsPage({ entries }: { entries: readonly NewsEntry[] }) {
 function NewsCard({ entry }: { entry: NewsEntry }) {
   const T = useT()
   const text = cardText(entry, T)
+  const notes = entry.release?.notes[T.lang] ?? []
   const external = entry.href.startsWith('https://')
   return (
     <article className={s.card}>
@@ -101,10 +102,9 @@ function NewsCard({ entry }: { entry: NewsEntry }) {
           {text.title}
         </h3>
         {text.detail && <p className={s.detail}>{text.detail}</p>}
-        {entry.release && entry.release.notes.length > 0 && (
-          // The notes as each release wrote them: the newer ones in English, the first ones in Portuguese (R7).
+        {notes.length > 0 && (
           <ul className={s.notes}>
-            {entry.release.notes.map((n) => (
+            {notes.map((n) => (
               <li key={n}>{n}</li>
             ))}
           </ul>

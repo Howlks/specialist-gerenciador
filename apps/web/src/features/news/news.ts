@@ -10,12 +10,18 @@ import { itemRoute, newsletterRoute, packRoute } from '@/lib/seo'
 export const NEWS_KINDS = ['item', 'pack', 'app', 'newsletter'] as const
 export type NewsKind = (typeof NEWS_KINDS)[number]
 
-/** One product release, as the data step writes it to catalog/repo.json (R3). */
+/** What a release brought, for people: the same lines in both languages (R3). */
+export interface ReleaseNotes {
+  pt: string[]
+  en: string[]
+}
+
+/** One product release: from catalog/repo.json, with curation's notes when it has them (R3). */
 export interface Release {
   version: string
   date: string
   url: string
-  notes: string[]
+  notes?: ReleaseNotes
 }
 
 /** One card. `href` is a path of the site, apart from a release, which goes to its notes on GitHub (R4). */
@@ -33,7 +39,7 @@ export interface NewsEntry {
   /** A pack that entered the catalog after it opened (R2). */
   pack?: string
   /** The releases of one day: the newest version, the oldest when there was more than one, and their notes (R3). */
-  release?: { version: string; oldest?: string; notes: string[] }
+  release?: { version: string; oldest?: string; notes: ReleaseNotes }
   issue?: IssueSummary
 }
 
@@ -46,15 +52,28 @@ export const NEWS_SIZE = 100
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const VERSION = /^\d+\.\d+\.\d+$/
 
-/** The releases of catalog/repo.json that can be shown; anything malformed is left out (R3). */
-export function releasesOf(repo: unknown): Release[] {
+const lines = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every((n) => typeof n === 'string' && n.trim() !== '')
+
+/** The notes of a version in data/release-notes.json: only with the same number of lines in both languages (R3). */
+function notesOf(file: unknown, version: string): ReleaseNotes | undefined {
+  const all = file && typeof file === 'object' ? (file as { notes?: Record<string, Partial<ReleaseNotes>> }).notes : undefined
+  const n = all?.[version]
+  return n && lines(n.pt) && lines(n.en) && n.pt.length === n.en.length ? { pt: n.pt, en: n.en } : undefined
+}
+
+/**
+ * The releases of catalog/repo.json that can be shown; anything malformed is left out (R3). `notes` is
+ * data/release-notes.json: the titles GitHub lists are written for who works on the code, so they never show here.
+ */
+export function releasesOf(repo: unknown, notes?: unknown): Release[] {
   const list = repo && typeof repo === 'object' ? (repo as { releases?: unknown }).releases : undefined
   if (!Array.isArray(list)) return []
-  return list.filter((r): r is Release => {
+  const good = list.filter((r): r is Release => {
     if (!r || typeof r !== 'object') return false
     const x = r as Partial<Release>
-    return typeof x.version === 'string' && VERSION.test(x.version) && typeof x.date === 'string' && DAY.test(x.date) && typeof x.url === 'string' && x.url.startsWith('https://github.com/') && Array.isArray(x.notes) && x.notes.every((n) => typeof n === 'string')
+    return typeof x.version === 'string' && VERSION.test(x.version) && typeof x.date === 'string' && DAY.test(x.date) && typeof x.url === 'string' && x.url.startsWith('https://github.com/')
   })
+  return good.map(({ version, date, url }) => ({ version, date, url, notes: notesOf(notes, version) }))
 }
 
 export interface NewsSources {
@@ -93,7 +112,7 @@ export function newsEntries({ items, packs, changes, releases, newsletters }: Ne
   for (const [date, list] of byDay) {
     const [newest] = list
     const oldest = list.length > 1 ? list[list.length - 1].version : undefined
-    out.push({ kind: 'app', date, key: `release:${newest.version}`, href: newest.url, release: { version: newest.version, oldest, notes: list.flatMap((r) => r.notes).slice(0, RELEASE_NOTES) } })
+    out.push({ kind: 'app', date, key: `release:${newest.version}`, href: newest.url, release: { version: newest.version, oldest, notes: { pt: list.flatMap((r) => r.notes?.pt ?? []).slice(0, RELEASE_NOTES), en: list.flatMap((r) => r.notes?.en ?? []).slice(0, RELEASE_NOTES) } } })
   }
   for (const issue of newsletters) {
     const friday = weekFriday(issue.week)

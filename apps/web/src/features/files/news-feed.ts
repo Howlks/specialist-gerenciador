@@ -20,12 +20,12 @@ export function newsFeedJson(url: string, brand: string, entries: readonly NewsE
   const items = entries.slice(0, NEWS_FEED_SIZE).map((e) => {
     const a = cardText(e, pt)
     const b = cardText(e, en)
-    const line = (x: typeof a) => [`${x.label}: ${x.title}.`, x.detail, ...(e.release?.notes || [])].filter(Boolean).join(' ')
+    const line = (x: typeof a, lang: 'pt' | 'en') => [`${x.label}: ${x.title}.`, x.detail, ...(e.release?.notes[lang] || [])].filter(Boolean).join(' ')
     return {
       id: e.key,
       url: abs(e.href),
       title: `${a.label}: ${a.title} · ${b.label}: ${b.title}`,
-      content_text: `${line(a)}\n\n${line(b)}`,
+      content_text: `${line(a, 'pt')}\n\n${line(b, 'en')}`,
       date_published: `${e.date}T12:00:00Z`,
       tags: [e.kind],
     }
