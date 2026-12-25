@@ -47,7 +47,7 @@ R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup"
 - `apps/web/src/features/drawer/ItemFacts.tsx:26` — `ItemFacts`, details sheet; `:58` — `HowToUse`
 - `apps/web/src/features/drawer/Comments.tsx:21` — giscus
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`, in the Details tab
-- `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
+- `apps/web/src/features/layout/UrlEffects.tsx:56` — `?item=`
 
 ## Tests
 - `apps/web/test/drawer.test.tsx` — header and "Adicionar ao setup" (R6, R12), the packs row and its absence (R23), tab roles and keys (R7), "Vídeos" only with videos and the overview on another item (R5, R8), no placeholder in any tab of each kind (R10), the language switch (R11), Esc over the lightbox closes only the lightbox (R4)

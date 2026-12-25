@@ -102,7 +102,7 @@ describe('the route, the title and the sitemap (R1, R4)', () => {
     expect(titleOf('/creators/nao-existe', PT, 'SA')).toBe('SA')
     const sm = sitemapXml('https://example.org', '2026-12-12')
     for (const p of CREATOR_PAGES) expect(sm).toContain(`<loc>https://example.org${creatorRoute(p.slug)}</loc>`)
-    expect(sm).toContain('hreflang="en" href="https://example.org/creators/deborahfolloni?lang=en"')
+    expect(sm).toContain('hreflang="en" href="https://example.org/creators/deborahfolloni"')
   })
 })
 

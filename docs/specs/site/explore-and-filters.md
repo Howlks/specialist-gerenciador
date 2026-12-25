@@ -45,7 +45,7 @@ R34. With a search, the packs it finds (`bestPacks`: 3 at most, best first, [cor
 R35. Above the title, `/explore` and `/packs` share two tabs, "Projetos" ("Projects") and "Packs", each with how many the catalog has (`ExploreTabs`). They are links to the two pages, in a `nav` named "Explorar"; the tab of the page has `aria-current="page"`. The header has no Packs section: the packs are reached from this tab, the home page and the footer.
 R36. In the default view, "Em alta na semana" ("Trending this week") sits above the item grid ([trending-week.md](trending-week.md)).
 R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items open side by side on `/compare` ([compare-items.md](compare-items.md)).
-R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 152" ("Showing 24 of 152") and "Mostrar mais 24" ("Show 24 more"), which adds the next ones and moves the focus to the first new card. The generated HTML has every card, for search engines and for a browser without JavaScript: `html.js` hides the ones past the first 24 before the first paint. The number shown lives in the history entry with its filter, so going back or reloading finds the list as it was; another filter, search or order starts at 24.
+R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 135" ("Showing 24 of 135") and "Mostrar mais 24" ("Show 24 more"), which adds the next ones and moves the focus to the first new card. The generated HTML has every card of the list the page opens with, for search engines and for a browser without JavaScript: `html.js` hides the ones past the first 24 before the first paint. The number shown lives in the history entry with its filter, so going back or reloading finds the list as it was; another filter, search or order starts at 24.
 
 ## Files
 - `packages/core/src/filters.ts:553` — `failedRules`, the rule of each filter
@@ -66,6 +66,7 @@ R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 152" ("Showing
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
+- `apps/web/test/explore-html.test.tsx` — every card in the generated HTML, in English and under `/pt` (R38)
 - `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `update` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32), the packs row for `q=react` with the agencia link first and none without a search (R34), the two tabs on both pages with their counts and the marked one (R35), every card in the HTML with 24 on the screen, the next ones with the focus, the same number after going back and 24 again on another filter (R38); `apps/web/test/community-hub.test.tsx` — no Packs section in the header and Explore marked on `/packs` and a pack page (R35)
 - `apps/web/test/sheet.test.tsx` — the sheet without `showModal` opens and closes with the `open` attribute (R27)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items

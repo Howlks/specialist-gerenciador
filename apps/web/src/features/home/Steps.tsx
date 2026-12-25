@@ -1,9 +1,9 @@
 'use client'
 // "Como funciona em 3 passos" on the home page: install Specialist Agent (the command, or the scripts path with no agent
 // published), check the PC (how many projects run on it) and ask the AI (the connector command) or click install.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
+import { useSiteRouter } from '@/lib/i18n/site-path'
 import { ITEMS, STAR_THRESHOLD } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useAppState } from '@/lib/state'
@@ -88,7 +88,7 @@ function CheckPc() {
   const pc = usePC()
   const verdictOf = useVerdict()
   const { open } = useWindows()
-  const router = useRouter()
+  const router = useSiteRouter()
   const count = { ok: 0, slow: 0, no: 0, none: 0 }
   for (const m of ITEMS) {
     if (!m.env.includes('app') || m.gh.stars < STAR_THRESHOLD) continue

@@ -114,7 +114,7 @@ export const UI = {
     other: { name: 'English', lang: 'en', hreflang: 'en' },
     updated: (d: string) => `Atualizado em ${d}.`,
     footer: (n: string) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
-    home: '/',
+    home: '/pt',
     owner: 'o responsável pelo projeto',
     contact: 'pelos canais do projeto no GitHub',
   },

@@ -1,7 +1,7 @@
 'use client'
 // Card for a catalog item: clicking opens the details drawer; "Adicionar" puts it in My setup; the link at the bottom goes to the item page,
 // and "Comparar" beside it marks the item to compare (site/compare-items.md R1).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { ReactNode } from 'react'
 import { STAR_THRESHOLD, advancedItem, type Item } from '@/lib/catalog'
 import { itemRoute } from '@/lib/seo'

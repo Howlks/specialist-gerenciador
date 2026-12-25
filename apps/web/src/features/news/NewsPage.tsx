@@ -2,7 +2,7 @@
 // The news page, /news (site/news.md): what entered and changed in the catalog and in the manager, week by week, with
 // one filter, by kind. A card never installs anything: it leads to the page of the item or pack, where the seal and the
 // install button are, or to the notes of a release (R4).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useEffect, useMemo, useState } from 'react'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { byWeek, kindOf, NEWS_KINDS, type NewsEntry, type NewsKind } from '@/features/news/news'

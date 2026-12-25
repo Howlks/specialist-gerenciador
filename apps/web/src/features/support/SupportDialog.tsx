@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import { useLocalPath } from '@/lib/i18n/site-path'
 import { copy, makeQR } from '@/lib/external-scripts'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
@@ -61,7 +62,7 @@ export function SupportDialog() {
             {o.name || T.t('support.other')}
           </Button>
         ))}
-        <a className="link" href="/support" onClick={close}>
+        <a className="link" href={useLocalPath()('/support')} onClick={close}>
           {T.t('support.page')}
         </a>
       </div>

@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'

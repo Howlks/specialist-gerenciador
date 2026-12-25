@@ -1,7 +1,7 @@
 'use client'
 // Packs: the official ones (a search field, the theme chips and the groups by theme), the setup code and the community
 // showcase. The filter column and the sort order are Explore's: this page has neither (site/packs.md R3, R20).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
 import { activeFilterCount, emptyFilter, filterEntries, type Filter } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'

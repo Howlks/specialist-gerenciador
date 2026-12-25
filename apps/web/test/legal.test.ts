@@ -254,7 +254,7 @@ describe('public files', () => {
   })
   it('sitemap with the pages in both languages, robots and CNAME', () => {
     const sm = sitemapXml(config.brand.url, '2026-11-01')
-    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/?lang=en', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge', '/packs/agencia']) expect(sm).toContain(`<loc>${config.brand.url}${u}</loc>`)
+    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/pt', '/pt/explore', '/pt/packs/agencia', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge', '/packs/agencia']) expect(sm).toContain(`<loc>${config.brand.url}${u}</loc>`)
     expect(sm).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sm).toContain(`hreflang="en" href="${config.brand.url}/security"`)
     expect(robotsTxt(config.brand.url)).toContain(`Sitemap: ${config.brand.url}/sitemap.xml`)
@@ -272,7 +272,7 @@ describe('no ads, and comments only when turned on', () => {
       expect(pg).toMatch(/afiliado|affiliate/)
       expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
     }
-    expect(transparencyPage(ctx('pt')).body).toContain('href="/support"')
+    expect(transparencyPage(ctx('pt')).body).toContain('href="/pt/support"')
   })
   it('the legal pages name only the support channels turned on in funding (R21)', () => {
     for (const lang of ['pt', 'en'] as const) {

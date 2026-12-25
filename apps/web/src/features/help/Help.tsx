@@ -1,6 +1,6 @@
 'use client'
 // Help: where to read, where to ask and what to try when an install stops (docs/specs/site/help-page.md).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'

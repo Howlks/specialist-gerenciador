@@ -2,7 +2,7 @@
 // "Apoie" page: how the project sustains itself. Donations by Pix (QR generated in the browser) and GitHub Sponsors, from
 // data/config.json; what is not turned on yet shows as "em breve", with no broken link. Affiliate links always
 // marked, no ads. Pro and courses only as "em breve".
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'

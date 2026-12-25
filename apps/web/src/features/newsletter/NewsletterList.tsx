@@ -1,7 +1,7 @@
 'use client'
 // The list of published newsletters, /newsletter (site/newsletter.md R1, R6, R12). It gets the week and the titles of
 // each issue, in the order to show them; the body of an issue goes only to its own page.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { issueTitle, titleLang, weekLabel, type IssueSummary } from '@/lib/newsletter'
 import { NEWSLETTER_FEED, newsletterRoute } from '@/lib/seo'

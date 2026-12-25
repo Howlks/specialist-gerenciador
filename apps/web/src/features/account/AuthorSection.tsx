@@ -4,7 +4,7 @@
 // of each project and where GitHub shows the visits that came from the site. Only the public catalog is read: this
 // section sends no request, and every github.com link sends GitHub only the site's address (rel="noopener", R21).
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { authorProjects, projectNumbers, type AuthorProjects } from '@specialist-agent/core/author-projects'
 import { reviewedClaim } from '@specialist-agent/core/claim'
 import { CATALOG, ITEMS, itemById, type Item } from '@/lib/catalog'

@@ -67,7 +67,7 @@ describe('route, title and links (R10)', () => {
     expect(SITE_ROUTES).toContain('/profiles')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/profiles</loc>')
-    expect(sm).toContain('hreflang="en" href="https://example.org/profiles?lang=en"')
+    expect(sm).toContain('hreflang="en" href="https://example.org/profiles"')
   })
   it('the tab title follows the language', () => {
     expect(titleOf('/profiles', PT, 'SA')).toBe('Perfis · SA')

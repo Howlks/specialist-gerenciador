@@ -3,7 +3,7 @@
 // goes straight into the setup (docs/specs/site/shared-pack.md R2; docs/specs/site/profile-showcase.md R17). On that
 // page itself, `onCode` opens it in place.
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useSiteRouter } from '@/lib/i18n/site-path'
 import { decodeProfile } from '@specialist-agent/core/codes'
 import { refusedProfileItems } from '@specialist-agent/core/profile-showcase'
 import { CATALOG } from '@/lib/catalog'
@@ -40,7 +40,7 @@ export function readProfileCode(text: string) {
 export function ImportCode({ onCode, button }: Props) {
   const T = useT()
   const notify = useToast()
-  const router = useRouter()
+  const router = useSiteRouter()
   const [code, setCode] = useState('')
   const load = () => {
     // A whole /pack?c= link pasted here counts as its code.

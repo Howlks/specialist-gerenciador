@@ -1,7 +1,7 @@
 'use client'
 // "Ache o seu pack" in the home page packs section: the user says what they want to do and the result opens in a window.
 // It is word matching in the browser (the core's findPack): no AI, and the text goes nowhere. The line under the field says so.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useState } from 'react'
 import { profileTaskOfTheme } from '@specialist-agent/core/profile-showcase'
 import { itemById, packById } from '@/lib/catalog'

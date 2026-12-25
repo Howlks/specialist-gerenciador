@@ -3,7 +3,7 @@
 // My setup, the complete packs and the settings. Filled in the browser from the account state; nothing of it is in the
 // generated HTML.
 import { useState, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { Device } from '@specialist-agent/sync/profile'
 import { itemById, itemExists } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { sitemapXml } from '@/features/files/public-files'
+import { SITE_SEGMENTS } from '@/lib/site-path'
 
 const ROOT = join(__dirname, '..', '..', '..')
 const APP = join(__dirname, '..', 'src', 'app')
@@ -31,11 +32,21 @@ describe('English routes', () => {
   const pages = pagesByGroup()
 
   it('the route groups and their pages; the Portuguese legal pages live under /pt/', () => {
-    expect(Object.keys(pages).sort()).toEqual(['(legal-en)', '(legal-pt)', '(site)'])
+    expect(Object.keys(pages).sort()).toEqual(['(legal-en)', '(legal-pt)', '(site)', '(site-pt)'])
     // Under the security page, the report of each item (security-and-seals.md R20).
     expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/security/[id]', '/pt/terms', '/pt/transparency'])
     expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/security/[id]', '/terms', '/transparency'])
     expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/compare', '/create-skill', '/creators', '/creators/[slug]', '/explore', '/help', '/how-it-works', '/items/[id]', '/news', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/recommended', '/report/[[...quarter]]', '/setup', '/support'])
+    // Every page of the site has its Portuguese twin under /pt, and the list the links use names them all (language.md R17, R18).
+    const twin = (route: string) => (route === '/' ? '/pt' : `/pt${route}`)
+    expect([...pages['(site-pt)']].sort()).toEqual(pages['(site)'].map(twin).sort())
+    expect([...SITE_SEGMENTS].sort()).toEqual([...new Set(pages['(site)'].map((r) => r.split('/')[1]))].sort())
+  })
+
+  it('only SiteLink and the language hooks use the links and the router of Next: a direct one would leave /pt (language.md R18)', () => {
+    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'apps/web/src'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => /\.tsx?$/.test(f) && existsSync(join(ROOT, f)))
+    const found = files.filter((f) => /from 'next\/link'|\b(?:useRouter|usePathname)\b[^\n]*from 'next\/navigation'/.test(readFileSync(join(ROOT, f), 'utf8')))
+    expect(found.sort()).toEqual(['apps/web/src/components/SiteLink.tsx', 'apps/web/src/lib/i18n/site-path.ts'])
   })
 
   it('the sitemap has the new routes', () => {

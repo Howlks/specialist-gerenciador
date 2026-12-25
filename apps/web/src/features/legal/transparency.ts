@@ -46,8 +46,8 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 <p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
 ${who ? `<p>${who} ${names ? "As doações e as comissões de afiliado são recebidas por essa pessoa, como pessoa física." : "As comissões de afiliado são recebidas por essa pessoa, como pessoa física."}</p>\n` : ""}<h2>De onde vem o dinheiro</h2>
 <ul>
-<li><b>Doações.</b> ${names ? `Por ${names}, na <a href="/support">página de apoio</a>.` : `As doações ainda não estão abertas. Quando abrirem, as formas de apoiar aparecem na <a href="/support">página de apoio</a>.`} As doações são presentes voluntários, sem contrapartida: não compram produto, suporte nem prioridade, e quem doa não ganha posição na vitrine.</li>
-<li><b>Links de afiliado.</b> O site recomenda alguns serviços e peças, na página <a href="/recommended?lang=pt">Recomendados</a> e nos projetos e packs que precisam deles. Alguns desses links podem ser de afiliado: se você comprar, a empresa paga uma comissão ao projeto. O preço para você não muda.</li>
+<li><b>Doações.</b> ${names ? `Por ${names}, na <a href="/pt/support">página de apoio</a>.` : `As doações ainda não estão abertas. Quando abrirem, as formas de apoiar aparecem na <a href="/pt/support">página de apoio</a>.`} As doações são presentes voluntários, sem contrapartida: não compram produto, suporte nem prioridade, e quem doa não ganha posição na vitrine.</li>
+<li><b>Links de afiliado.</b> O site recomenda alguns serviços e peças, na página <a href="/pt/recommended">Recomendados</a> e nos projetos e packs que precisam deles. Alguns desses links podem ser de afiliado: se você comprar, a empresa paga uma comissão ao projeto. O preço para você não muda.</li>
 ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com aulas em vídeo e PDFs. Você tem 7 dias para desistir da compra e receber o dinheiro de volta.</li>\n" : ""}</ul>
 <h2>Sem anúncios</h2>
 <ul>

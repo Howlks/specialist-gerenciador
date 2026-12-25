@@ -2,8 +2,8 @@
 // The shared pack page (docs/specs/site/shared-pack.md): opens a setup code (?c=SA-...) as a pack, with each item's
 // seal, and only adds it to the setup when the user accepts. The code stays only in the URL: no request, no storage.
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/SiteLink'
+import { useSiteRouter } from '@/lib/i18n/site-path'
 import { encodeProfile } from '@specialist-agent/core/codes'
 import { advancedItem, itemById, itemColor, type Item } from '@/lib/catalog'
 import { readCode, setupCode, type ReadCode } from '@/lib/codes'
@@ -145,7 +145,7 @@ function PassOn({ code, name = '', title = name }: { code: string; name?: string
 
 function Preview({ ids, missing }: ReadCode) {
   const T = useT()
-  const router = useRouter()
+  const router = useSiteRouter()
   const verdictOf = useVerdict()
   const { setup } = useAppState()
   const { add, replaceAll } = useSetupActions()

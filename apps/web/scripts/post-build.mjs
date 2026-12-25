@@ -13,7 +13,7 @@ const OUT = fileURLToPath(new URL("../out", import.meta.url));
 // per official pack (site/pack-page.md R1): the folder copy below needs items/<id>/, security/<id>/, pt/security/<id>/ and
 // packs/<id>/ to exist, and the Linux build does not always make them.
 const CATALOG = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/catalog.json", import.meta.url)), "utf8"));
-const itemPages = CATALOG.items.flatMap((m) => [`items/${m.id}`, `security/${m.id}`, `pt/security/${m.id}`]);
+const itemReportPages = CATALOG.items.flatMap((m) => [`security/${m.id}`, `pt/security/${m.id}`]);
 const packPages = CATALOG.packs.map((p) => `packs/${p.id}`);
 // The newsletter list and one page per published issue (site/newsletter.md R1, R2): the same, and with no issue the
 // list has no page under it to make its folder.
@@ -26,7 +26,9 @@ const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter
 // The ecosystem report list and one page per published quarter (operations/ecosystem-report.md R7).
 const ECOSYSTEM = JSON.parse(readFileSync(fileURLToPath(new URL("../../../data/ecosystem-reports.json", import.meta.url)), "utf8"));
 const reportPages = ["report", ...ECOSYSTEM.reports.filter((r) => r.published === true).map((r) => `report/${r.quarter}`)];
-const foldered = [...itemPages, ...packPages, ...newsletterPages, "creators", ...creatorPages, ...reportPages];
+// Every page has its Portuguese twin under pt/ (site/language.md R17); the item reports already list theirs.
+const sitePages = [...CATALOG.items.map((m) => `items/${m.id}`), ...packPages, ...newsletterPages, "creators", ...creatorPages, ...reportPages];
+const foldered = [...itemReportPages, ...sitePages, ...sitePages.map((p) => `pt/${p}`)];
 for (const page of foldered) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {
@@ -58,7 +60,7 @@ for (const [parent, name] of nextFolders(OUT)) {
   }
 }
 
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "numbers.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "numbers.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "pt.html", "pt/index.html", "pt/explore.html", "pt/packs.html", "pt/packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));

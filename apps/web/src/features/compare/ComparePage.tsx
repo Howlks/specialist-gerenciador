@@ -1,7 +1,7 @@
 'use client'
 // The /compare page (site/compare-items.md R4 to R8): the items of `?items=` side by side, one column each, in a real
 // table. The query is read in the browser: the page has nothing of its own in the build.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { groupLabel } from '@specialist-agent/core/filter-texts'
 import { itemById, type Item } from '@/lib/catalog'

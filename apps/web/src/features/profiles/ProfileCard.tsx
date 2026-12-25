@@ -5,7 +5,7 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { MIN_VOTES, profileImportCommand, type CommunityTask } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
 import { Button } from '@/components/Button'

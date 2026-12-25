@@ -1,7 +1,7 @@
 'use client'
 // "Em alta na semana" on Explore (site/trending-week.md): the projects that gained the most GitHub stars in the last
 // weekly stats run, from the catalog's `trending`, with a way to the whole list in that order and to /support.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { Item } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { itemRoute } from '@/lib/seo'

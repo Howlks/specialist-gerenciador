@@ -2,7 +2,7 @@
 // Tab title in the user's language. The generated HTML comes out in English (metadata of each page); in the browser,
 // the title follows the chosen language, including with ?lang=pt and after each page change.
 import { useEffect, useSyncExternalStore } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSiteRoute } from '@/lib/i18n/site-path'
 import { itemById, packById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -62,7 +62,7 @@ export function titleOf(route: string, T: Translator, brand: string, own: OwnTit
 
 export function PageTitle() {
   const T = useT()
-  const route = usePathname() || '/'
+  const route = useSiteRoute()
   const { brand } = useConfig()
   const own = useSyncExternalStore(subscribeOwnTitle, ownTitle, () => null)
   useEffect(() => {

@@ -1,8 +1,7 @@
 import { Seal } from '@/features/seal/Seal'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, '/badge', pageTitle('title.seal'))
+export const metadata = pageMetadata('/badge', 'en')
 
 export default function Page() {
   return <Seal />

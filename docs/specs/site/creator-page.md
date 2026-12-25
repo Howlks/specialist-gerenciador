@@ -20,7 +20,7 @@ R9. Under them, "Quem contribui": the contributors of [community-hub.md](communi
 
 ## Files
 
-- `apps/web/src/app/(site)/creators/[slug]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R4)
+- `apps/web/src/app/(site)/creators/[slug]/page.tsx`, with `apps/web/src/features/site-routes/creator.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R4)
 - `apps/web/src/app/(site)/creators/page.tsx`, `apps/web/src/features/community/CreatorsIndex.tsx` and `people.ts` — the list page (R8, R9); `.github/ISSUE_TEMPLATE/creator-video.yml` — the video form (R8)
 - `apps/web/src/features/community/creator-list.ts:57` — `creatorSlug`; `:83` — `creatorPages`; `:105` — `creatorVideos` (R1, R2)
 - `apps/web/src/features/community/creator-pages.ts:8` — `CREATOR_PAGES`; `:13` — `creatorBySlug`; `:22` — `packsOf` (R1 to R3)

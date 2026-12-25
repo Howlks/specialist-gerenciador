@@ -1,6 +1,6 @@
 'use client'
 // The few recommended products that relate to an item or a pack, inside its page and drawer (site/recommended.md R7).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { Item, Pack } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { RECOMMENDED_ROUTE } from '@/lib/seo'

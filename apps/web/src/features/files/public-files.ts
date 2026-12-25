@@ -28,27 +28,27 @@ interface Group {
 export function sitemapXml(url: string, data: string, weeks: readonly string[] = [], quarters: readonly string[] = []): string {
   const u = clean(url)
   if (!u) return ''
-  // The same alternates as each page's HTML (routeMetadata).
-  const group = (r: string, locs: string[]): Group => {
+  // Both addresses of a page, with the same alternates as each page's HTML (routeMetadata).
+  const group = (r: string): Group => {
     const a = routeAlternates(r)
-    return { x: a['x-default'], pt: a['pt-BR'], en: a.en, locs }
+    return { x: a['x-default'], pt: a['pt-BR'], en: a.en, locs: [r, a['pt-BR']] }
   }
   const groups: Group[] = [
-    group('/', ['/', '/?lang=pt', '/?lang=en']),
-    ...SITE_ROUTES.map((r) => group(r, [r])),
+    group('/'),
+    ...SITE_ROUTES.map((r) => group(r)),
     ...PAGE_ORDER.map((p) => ({ x: `/${PAGES[p].pt}`, pt: `/${PAGES[p].pt}`, en: `/${PAGES[p].en}`, locs: [`/${PAGES[p].pt}`, `/${PAGES[p].en}`] })),
     // The example pages pick their language like the site: ?lang=, then the saved choice, then the browser.
     ...EXAMPLES.map((x) => ({ x: exampleHref(x.slug), pt: exampleHref(x.slug, 'pt'), en: exampleHref(x.slug, 'en'), locs: [exampleHref(x.slug)] })),
     // One page per catalog item (item-page.md R4).
-    ...ITEMS.map((m) => group(itemRoute(m.id), [itemRoute(m.id)])),
+    ...ITEMS.map((m) => group(itemRoute(m.id))),
     // One page per official pack (pack-page.md R12).
-    ...PACKS.map((p) => group(packRoute(p.id), [packRoute(p.id)])),
+    ...PACKS.map((p) => group(packRoute(p.id))),
     // One page per creator of the catalog videos (creator-page.md R4).
-    ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug), [creatorRoute(c.slug)])),
+    ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug))),
     // The newsletter list and one page per issue, only once there is an issue (newsletter.md R8).
-    ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r, [r])),
+    ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r)),
     // The ecosystem reports, only once one is published (ecosystem-report.md R7).
-    ...(quarters.length ? [REPORT_ROUTE, ...quarters.map(reportRoute)] : []).map((r) => group(r, [r])),
+    ...(quarters.length ? [REPORT_ROUTE, ...quarters.map(reportRoute)] : []).map((r) => group(r)),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>

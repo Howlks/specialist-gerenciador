@@ -4,8 +4,8 @@
 // at the right only the sign-in and the menu, which holds the tools (language, PC, account, GitHub, support) at every
 // width and, on a phone, the sections too (docs/specs/site/site-header.md).
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Link from '@/components/SiteLink'
+import { useSiteRoute } from '@/lib/i18n/site-path'
 import { useConfig } from '@/lib/config-context'
 import { hasSupport } from '@/lib/config'
 import { useAppState } from '@/lib/state'
@@ -36,7 +36,7 @@ export const MENU_ID = 'site-menu'
 
 export function Header() {
   const T = useT()
-  const current = usePathname()
+  const current = useSiteRoute()
   const config = useConfig()
   const { setup } = useAppState()
   const { open } = useWindows()

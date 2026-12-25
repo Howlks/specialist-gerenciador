@@ -2,7 +2,7 @@
 // The community page (docs/specs/site/community-hub.md): the showcase only with packs, otherwise the invitation to send
 // the first one; how to take part, always; the creators from the catalog videos and their courses; the shared packs always; the
 // discussions, Discord and the contributors only when their config or data is there. Outside links only, no widget or script.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { CREATORS_ROUTE } from '@/lib/seo'

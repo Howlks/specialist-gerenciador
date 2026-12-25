@@ -1,8 +1,7 @@
 import { Profiles } from '@/features/profiles/Profiles'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, '/profiles', pageTitle('title.profiles'), 'Profiles by task for Claude Code: what stays enabled, what stays stashed and how much it weighs in the context.')
+export const metadata = pageMetadata('/profiles', 'en')
 
 export default function Page() {
   return <Profiles />

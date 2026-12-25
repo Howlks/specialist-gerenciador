@@ -137,13 +137,13 @@ Como publicar e o que configurar uma vez só: [docs/PUBLISHING.md](docs/PUBLISHI
 
 ## Como o projeto se mantém
 
-O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/support?lang=pt)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
+O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
 
 O Specialist Agent é um projeto pessoal mantido por Herbert Vicente Cotta Julio, pessoa física. Howlks é o nome da organização dele no GitHub, não uma empresa: as doações são presentes para essa pessoa e não compram nada em troca. O código é fornecido como está, sob a [licença MIT](LICENSE), e os projetos do catálogo pertencem aos seus autores (veja os [termos](https://specialistagent.com.br/terms)).
 
 ## Selo para o seu projeto
 
-Um projeto do catálogo pode pôr o selo no README dele. O selo leva à página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/badge](https://specialistagent.com.br/badge?lang=pt):
+Um projeto do catálogo pode pôr o selo no README dele. O selo leva à página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/badge](https://specialistagent.com.br/pt/badge):
 
 [![Instalar com Specialist Agent](https://specialistagent.com.br/badge/install-pt.svg)](https://specialistagent.com.br/explore?item=superpowers)
 
@@ -163,7 +163,7 @@ O selo em inglês é `https://specialistagent.com.br/badge/install.svg` ("Instal
 
 ## Apoio
 
-Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/support?lang=pt). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
+Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/pt/support). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
 
 ## Aviso
 

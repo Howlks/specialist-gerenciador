@@ -26,6 +26,8 @@ import { CompareBar } from '../compare/CompareBar'
 interface Props {
   config: PublicConfig
   initialNow: number
+  /** 'pt' on the pages under /pt, which are always in Portuguese (site/language.md R17). */
+  address?: 'pt' | ''
   /** There is a published newsletter: the footer links to the list (site/newsletter.md R9). */
   newsletter?: boolean
   /** There is a published ecosystem report: the footer links to the list (operations/ecosystem-report.md R7). */
@@ -33,10 +35,10 @@ interface Props {
   children: ReactNode
 }
 
-export function Frame({ config, initialNow, newsletter, report, children }: Props) {
+export function Frame({ config, initialNow, address = '', newsletter, report, children }: Props) {
   return (
     <ConfigProvider config={config}>
-      <LanguageProvider initialNow={initialNow}>
+      <LanguageProvider initialNow={initialNow} address={address}>
         <ToastProvider>
           <WindowsProvider>
             <AccountProvider>

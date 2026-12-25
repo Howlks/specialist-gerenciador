@@ -1,8 +1,7 @@
 import { MySetup } from '@/features/setup/MySetup'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, '/setup', pageTitle('nav.setup'))
+export const metadata = pageMetadata('/setup', 'en')
 
 export default function Page() {
   return <MySetup />

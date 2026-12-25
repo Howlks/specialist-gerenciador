@@ -1,8 +1,7 @@
 import { Recommended } from '@/features/recommended/Recommended'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, RECOMMENDED_ROUTE, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, RECOMMENDED_ROUTE, pageTitle('title.recommended'))
+export const metadata = pageMetadata('/recommended', 'en')
 
 export default function Page() {
   return <Recommended />

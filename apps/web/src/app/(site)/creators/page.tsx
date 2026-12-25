@@ -1,8 +1,7 @@
 import { CreatorsIndex } from '@/features/community/CreatorsIndex'
-import { publicConfig } from '@/lib/data.server'
-import { CREATORS_ROUTE, pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, CREATORS_ROUTE, pageTitle('cr.title'))
+export const metadata = pageMetadata('/creators', 'en')
 
 export default function Page() {
   return <CreatorsIndex />

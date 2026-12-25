@@ -2,7 +2,7 @@
 // The packs a search finds, in a compact row above Explore's items (site/explore-and-filters.md R34): at most 3, best
 // first, each a link to its page with its cover, name and theme. No row without a search or without a match. The screen
 // reader hears only the heading and the links: the cover is decoration and the theme is on the pack page.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useMemo, type CSSProperties } from 'react'
 import { bestPacks } from '@specialist-agent/core/filters'
 import { CATALOG, packById, themeColor } from '@/lib/catalog'

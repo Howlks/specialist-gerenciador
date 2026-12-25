@@ -9,6 +9,8 @@ import { publicConfig } from '@/lib/data.server'
 import type { Language } from '@/lib/i18n/detect'
 import { createTranslator, type Translator } from '@/lib/i18n/translate'
 import { PAGES, reportLink } from '@/lib/pages'
+import { itemRoute } from '@/lib/seo'
+import { ptRoute } from '@/lib/site-path'
 import { LegalShell } from '../legal/LegalShell'
 import legal from '../legal/LegalLayout.module.css'
 import { FindingList } from './FindingList'
@@ -183,7 +185,7 @@ export function SecurityReport({ item, lang }: { item: Item; lang: Language }) {
           <p>{T.t('security.rep.none')}</p>
         )}
         <p className={s.links}>
-          <a href={`/items/${item.id}?lang=${lang}`}>{T.t('security.rep.back')}</a>
+          <a href={lang === 'pt' ? ptRoute(itemRoute(item.id)) : `${itemRoute(item.id)}?lang=en`}>{T.t('security.rep.back')}</a>
           <a href={`/${PAGES.security[lang]}`}>{T.t('security.link')}</a>
         </p>
       </div>

@@ -1,8 +1,7 @@
 import { HowItWorks } from '@/features/how-it-works/HowItWorks'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, '/how-it-works', pageTitle('nav.how'))
+export const metadata = pageMetadata('/how-it-works', 'en')
 
 export default function Page() {
   return <HowItWorks />

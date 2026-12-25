@@ -2,7 +2,7 @@
 // /creators (docs/specs/site/creator-page.md R8, R9): every creator of the catalog videos, with a language filter, and
 // the people who contributed, each with links to what they really have on the site. Build data only, nothing fetched.
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { itemById } from '@/lib/catalog'

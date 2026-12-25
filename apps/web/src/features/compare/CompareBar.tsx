@@ -2,7 +2,7 @@
 // The compare bar (site/compare-items.md R3): at the bottom of every page but /compare while an item is marked, above the
 // setup ruler. It writes its real height to --compare-h (none when hidden), so the page and what floats clear it.
 import { useEffect, useRef } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSiteRoute } from '@/lib/i18n/site-path'
 import { itemById } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -15,7 +15,7 @@ export function CompareBar() {
   const T = useT()
   const { compare } = useAppState()
   const { remove, clear } = useCompareActions()
-  const route = usePathname()
+  const route = useSiteRoute()
   const ref = useRef<HTMLElement>(null)
   const items = compare.flatMap((id) => itemById(id) ?? [])
   const shown = items.length > 0 && route !== COMPARE_ROUTE

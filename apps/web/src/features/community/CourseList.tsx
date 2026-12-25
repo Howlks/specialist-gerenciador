@@ -3,7 +3,7 @@
 // language of the lessons and "Ver o curso", which opens the creator's own sales page. An affiliate link carries
 // `sponsored` and the affiliate notice. The creator page lists one creator's courses; the community page lists every
 // course with the creator's name linked to their page. Nothing is counted: the button is a plain outside link.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { creatorRoute } from '@/lib/seo'

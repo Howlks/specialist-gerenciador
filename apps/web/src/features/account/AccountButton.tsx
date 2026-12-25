@@ -1,7 +1,7 @@
 'use client'
 // At the top: "Entrar com Google", or the account photo as a link to the account page (/account). With expired access, a
 // discreet "Sincronizar" next to it. Hidden when sign-in is not configured (docs/specs/site/account-page.md R3).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { useAccount } from './AccountProvider'

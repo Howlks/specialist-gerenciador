@@ -5,8 +5,10 @@ import type { Metadata } from 'next'
 import { aiSentence } from '@specialist-agent/core/ais'
 import type { Item, Pack } from '@/lib/catalog'
 import type { PublicConfig } from '@/lib/config'
+import type { Language } from '@/lib/i18n/detect'
 import { TEXTS, type Key } from '@/lib/i18n/texts'
 import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
+import { ptRoute } from './site-path'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
 export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/help', '/support', '/recommended', '/badge', '/create-skill'] as const
@@ -20,8 +22,11 @@ export const CREATE_SKILL_ROUTE = '/create-skill'
 /** The recommended products (site/recommended.md R5). */
 export const RECOMMENDED_ROUTE = '/recommended'
 
-/** Alternate languages of a route: `<route>?lang=pt`, `<route>?lang=en` and the route itself as `x-default` (the sitemap uses the same). */
-export const routeAlternates = (route: string) => ({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })
+/** Alternate languages of a route: `/pt/<route>` in Portuguese, and the route itself in English and as `x-default` (the sitemap uses the same). */
+export const routeAlternates = (route: string) => ({ 'pt-BR': ptRoute(route), en: route, 'x-default': route })
+
+/** The address of a route in a language (site/language.md R17). */
+const addressIn = (route: string, lang: Language) => (lang === 'pt' ? ptRoute(route) : route)
 
 /** The address of an item's own page (site/item-page.md R1). */
 export const itemRoute = (id: string) => `/items/${id}`
@@ -68,15 +73,15 @@ export const PAGE_IMAGES = ['pack', 'setup', 'community', 'profiles', 'creators'
 export type ImagePage = (typeof PAGE_IMAGES)[number]
 const pageImage = (route: string) => (PAGE_IMAGES.some((p) => route === `/${p}`) ? `/og/pages${route}.png` : DEFAULT_IMAGE)
 
-/** The slogan in English, the Portuguese one when the config has no English slogan (site/language.md R10). */
-export const sloganOf = (brand: PublicConfig['brand']) => brand.sloganEn || brand.slogan
+/** The slogan in the language of the address; the Portuguese one when the config has no English slogan (site/language.md R10). */
+export const sloganOf = (brand: PublicConfig['brand'], lang: Language = 'en') => (lang === 'en' && brand.sloganEn) || brand.slogan
 
-/** The English text of a page title from the dictionary: the generated HTML is in English (site/language.md R4). */
-export const pageTitle = (key: Key) => TEXTS[key][1] || TEXTS[key][0]
+/** A text of the dictionary for the generated HTML: English, or Portuguese under /pt (site/language.md R4, R17). */
+export const pageTitle = (key: Key, lang: Language = 'en') => (lang === 'en' && TEXTS[key][1]) || TEXTS[key][0]
 
-/** A catalog text in English, from the item's or pack's `en` block, falling back to Portuguese (site/language.md R10). */
-const english = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goal'): string => {
-  const en = o.en?.[field]
+/** A catalog text in the language: English from the item's or pack's `en` block, falling back to Portuguese (site/language.md R10). */
+const textOf = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goal', lang: Language): string => {
+  const en = lang === 'en' && o.en?.[field]
   if (typeof en === 'string' && en.trim()) return en
   const pt = (o as unknown as Record<string, unknown>)[field]
   return typeof pt === 'string' ? pt : ''
@@ -86,7 +91,7 @@ const english = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goa
 export const CATEGORY = { en: 'Package manager for AI coding agents', pt: 'Gerenciador de pacotes para agentes de IA' } as const
 
 /** The home page title: the brand and its category, so a search result says what the product is (site/seo.md R1). */
-export const homeTitle = (brand: PublicConfig['brand']) => `${brand.name} · ${CATEGORY.en}`
+export const homeTitle = (brand: PublicConfig['brand'], lang: Language = 'en') => `${brand.name} · ${CATEGORY[lang]}`
 
 /**
  * The description of each route of the (site) group that does not pass its own: one per page, in English, facts only,
@@ -107,6 +112,22 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/create-skill': 'Write a Claude Code skill (SKILL.md) in your browser: answer a few questions, check the preview and follow the steps to add it to the catalog.',
 }
 
+/** The same descriptions in Portuguese, for the pages under /pt. */
+export const ROUTE_DESCRIPTIONS_PT: Readonly<Record<string, string>> = {
+  '/explore': `Busque skills, plugins, servidores MCP, mods e apps de IA para ${aiSentence('pt', 3)}. Cada item mostra origem, licença e o resultado da análise.`,
+  '/packs': `Packs de skills, plugins, servidores MCP e mods para ${aiSentence('pt', 3)}, um por objetivo, instalados de uma vez depois que você confirma.`,
+  '/community': 'Quem contribui, discussões, vídeos de criadores e packs da comunidade do Specialist Agent, o gerenciador de pacotes para agentes de IA.',
+  '/creators': 'As pessoas em volta do Specialist Agent: criadores com vídeos sobre projetos do catálogo e quem contribui com código, packs, perfis e dicas.',
+  '/pack': 'Alguém compartilhou um setup de IA com você. Veja cada item com o resultado da análise e depois instale, copie ou comece o seu a partir dele.',
+  '/setup': 'Seu setup: as skills, os plugins e os servidores MCP que você escolheu, conferidos com o seu PC, e o plano que o Specialist Agent segue para instalar.',
+  '/how-it-works': `Como o Specialist Agent instala packs para ${aiSentence('pt', 3)}: escolha, confira o PC e confirme; depois atualize, desligue ou remova.`,
+  '/help': 'Ajuda do Specialist Agent: a documentação, onde perguntar, como avisar de um erro ou falha de segurança e como resolver problemas de instalação.',
+  '/support': 'O Specialist Agent é grátis, de código aberto e sem anúncios. Veja como apoiar com uma doação e para onde vai o dinheiro.',
+  '/recommended': 'Serviços e peças para trabalhar com agentes de IA, por necessidade, com a opção grátis primeiro e cada link de afiliado marcado ao lado do botão.',
+  '/badge': 'Coloque o selo "Instalar com o Specialist Agent" no README do seu projeto, para quem lê instalar com o Specialist Agent.',
+  '/create-skill': 'Escreva uma skill do Claude Code (SKILL.md) no navegador: responda a algumas perguntas, confira a prévia e siga os passos para entrar no catálogo.',
+}
+
 /** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */
 export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 
@@ -116,7 +137,7 @@ const absolute = (brand: PublicConfig['brand'], route: string) => brand.url.repl
  * The site's structured data (site/seo.md R4): the product as a `SoftwareApplication` and, with `brand.url`, the
  * `WebSite` with its catalog search. Facts only: free, the license of the repository, its source and npm package.
  */
-export function siteJsonLd(brand: PublicConfig['brand'], repo: string, npmVersion: string): Record<string, unknown> {
+export function siteJsonLd(brand: PublicConfig['brand'], repo: string, npmVersion: string, lang: Language = 'en'): Record<string, unknown> {
   const url = brand.url ? absolute(brand, '/') : ''
   const npm = 'https://www.npmjs.com/package/specialist-agent'
   const app: Record<string, unknown> = {
@@ -124,9 +145,9 @@ export function siteJsonLd(brand: PublicConfig['brand'], repo: string, npmVersio
     ...(url ? { '@id': `${url}#app`, url } : {}),
     name: brand.name,
     alternateName: 'specialist-agent',
-    description: sloganOf(brand),
+    description: sloganOf(brand, lang),
     applicationCategory: 'DeveloperApplication',
-    applicationSubCategory: CATEGORY.en,
+    applicationSubCategory: CATEGORY[lang],
     operatingSystem: 'Windows, macOS, Linux',
     inLanguage: ['en', 'pt-BR'],
     isAccessibleForFree: true,
@@ -142,25 +163,28 @@ export function siteJsonLd(brand: PublicConfig['brand'], repo: string, npmVersio
     '@id': `${url}#website`,
     url,
     name: brand.name,
-    description: sloganOf(brand),
+    description: sloganOf(brand, lang),
     inLanguage: ['en', 'pt-BR'],
-    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${absolute(brand, '/explore')}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${absolute(brand, addressIn('/explore', lang))}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
   }
   return { '@context': 'https://schema.org', '@graph': [site, app] }
 }
 
+/** The first step of a trail. */
+const HOME = { en: 'Home', pt: 'Início' } as const
+
 /** A trail of `[name, route]` pairs as a `BreadcrumbList`, with absolute addresses (site/seo.md R20). */
-const breadcrumbs = (brand: PublicConfig['brand'], trail: readonly (readonly [string, string])[]) => ({
+const breadcrumbs = (brand: PublicConfig['brand'], trail: readonly (readonly [string, string])[], lang: Language) => ({
   '@type': 'BreadcrumbList',
-  itemListElement: trail.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(brand, route) })),
+  itemListElement: trail.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(brand, addressIn(route, lang)) })),
 })
 
 /** A list of `[name, route]` pairs as an `ItemList` (site/seo.md R20). */
-const itemList = (brand: PublicConfig['brand'], name: string, entries: readonly (readonly [string, string])[]) => ({
+const itemList = (brand: PublicConfig['brand'], name: string, entries: readonly (readonly [string, string])[], lang: Language) => ({
   '@type': 'ItemList',
   name,
   numberOfItems: entries.length,
-  itemListElement: entries.map(([n, route], i) => ({ '@type': 'ListItem', position: i + 1, name: n, url: absolute(brand, route) })),
+  itemListElement: entries.map(([n, route], i) => ({ '@type': 'ListItem', position: i + 1, name: n, url: absolute(brand, addressIn(route, lang)) })),
 })
 
 /** The GitHub address of an item's `repo`, `owner/name` in the catalog; empty for anything else. */
@@ -173,60 +197,61 @@ function repoUrl(repo: string): string {
  * An item page's structured data (site/seo.md R20): the trail Home, Explore, item, and the project as
  * `SoftwareSourceCode` with its repository and, when GitHub reports one, its license. Nothing without `brand.url`.
  */
-export function itemJsonLd(brand: PublicConfig['brand'], item: Item): Record<string, unknown> | null {
+export function itemJsonLd(brand: PublicConfig['brand'], item: Item, lang: Language = 'en'): Record<string, unknown> | null {
   if (!brand.url) return null
-  const name = english(item, 'name')
+  const name = textOf(item, 'name', lang)
   const code = repoUrl(item.repo)
   const license = item.gh?.license
   const source = {
     '@type': 'SoftwareSourceCode',
     name,
-    description: english(item, 'what') || english(item, 'sub') || undefined,
-    url: absolute(brand, itemRoute(item.id)),
+    description: textOf(item, 'what', lang) || textOf(item, 'sub', lang) || undefined,
+    url: absolute(brand, addressIn(itemRoute(item.id), lang)),
     ...(code ? { codeRepository: code } : {}),
     ...(license && license !== 'NOASSERTION' ? { license } : {}),
   }
-  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [['Home', '/'], [pageTitle('nav.explore'), '/explore'], [name, itemRoute(item.id)]]), source] }
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [[HOME[lang], '/'], [pageTitle('nav.explore', lang), '/explore'], [name, itemRoute(item.id)]], lang), source] }
 }
 
 /** A pack page's structured data (site/seo.md R20): the trail Home, Packs, pack, and its items as an `ItemList`. */
-export function packJsonLd(brand: PublicConfig['brand'], pack: Pack, items: readonly Item[]): Record<string, unknown> | null {
+export function packJsonLd(brand: PublicConfig['brand'], pack: Pack, items: readonly Item[], lang: Language = 'en'): Record<string, unknown> | null {
   if (!brand.url) return null
-  const name = english(pack, 'name')
-  const list = itemList(brand, name, items.map((m) => [english(m, 'name'), itemRoute(m.id)] as const))
-  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [['Home', '/'], [pageTitle('nav.packs'), '/packs'], [name, packRoute(pack.id)]]), list] }
+  const name = textOf(pack, 'name', lang)
+  const list = itemList(brand, name, items.map((m) => [textOf(m, 'name', lang), itemRoute(m.id)] as const), lang)
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [[HOME[lang], '/'], [pageTitle('nav.packs', lang), '/packs'], [name, packRoute(pack.id)]], lang), list] }
 }
 
 /** The packs page's structured data (site/seo.md R20): every official pack as an `ItemList`. */
-export function packsJsonLd(brand: PublicConfig['brand'], packs: readonly Pack[]): Record<string, unknown> | null {
+export function packsJsonLd(brand: PublicConfig['brand'], packs: readonly Pack[], lang: Language = 'en'): Record<string, unknown> | null {
   if (!brand.url) return null
-  return { '@context': 'https://schema.org', ...itemList(brand, pageTitle('nav.packs'), packs.map((p) => [english(p, 'name'), packRoute(p.id)] as const)) }
+  return { '@context': 'https://schema.org', ...itemList(brand, pageTitle('nav.packs', lang), packs.map((p) => [textOf(p, 'name', lang), packRoute(p.id)] as const), lang) }
 }
 
 /**
  * Canonical, alternates and Open Graph of a route. With a title, the page is `<title> · <brand>`; without one (the home
  * page), the brand and its category. The description is the page's own, otherwise the one ROUTE_DESCRIPTIONS has for
- * the route, otherwise the English slogan (the home page); the image is the one drawn for the route (PAGE_IMAGES),
- * otherwise `/og.png`, unless the page passes its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
- * R4). Without `brand.url`, no canonical, alternates or `og:url` (R7).
+ * the route, otherwise the slogan (the home page); the image is the one drawn for the route (PAGE_IMAGES),
+ * otherwise `/og.png`, unless the page passes its own. With `lang` `pt`
+ * the page is the one under /pt: its canonical, its texts and its locale are Portuguese (site/language.md R4, R17). Without `brand.url`, no canonical, alternates or `og:url` (R7).
  */
-export function routeMetadata(brand: PublicConfig['brand'], route: string, title?: string, ownDescription?: string, image: string = pageImage(route)): Metadata {
+export function routeMetadata(brand: PublicConfig['brand'], route: string, title?: string, ownDescription?: string, image: string = pageImage(route), lang: Language = 'en'): Metadata {
   const url = !!brand.url
+  const address = addressIn(route, lang)
   // A route without a description of its own takes the one written for it, never the slogan of every page (R2).
-  const description = ownDescription || ROUTE_DESCRIPTIONS[route]
+  const description = ownDescription || (lang === 'pt' ? ROUTE_DESCRIPTIONS_PT : ROUTE_DESCRIPTIONS)[route]
   return {
     ...(title ? { title } : {}),
     ...(description ? { description } : {}),
-    alternates: url ? { canonical: route, languages: routeAlternates(route) } : undefined,
+    alternates: url ? { canonical: address, languages: routeAlternates(route) } : undefined,
     openGraph: {
       type: 'website',
       siteName: brand.name,
-      title: title ? `${title} · ${brand.name}` : homeTitle(brand),
-      description: description || sloganOf(brand),
-      url: url ? route : undefined,
+      title: title ? `${title} · ${brand.name}` : homeTitle(brand, lang),
+      description: description || sloganOf(brand, lang),
+      url: url ? address : undefined,
       images: [image || DEFAULT_IMAGE],
-      locale: 'en_US',
-      alternateLocale: ['pt_BR'],
+      locale: lang === 'pt' ? 'pt_BR' : 'en_US',
+      alternateLocale: [lang === 'pt' ? 'en_US' : 'pt_BR'],
     },
   }
 }
@@ -238,8 +263,8 @@ export const itemImage = (id: string) => `/og/items/${id}.png`
  * An item page: its name as the title, what it does as the description, in English like the HTML (each text from the
  * item's `en` block, falling back to Portuguese), and its own share image (site/item-page.md R3, site/share.md R6).
  */
-export const itemMetadata = (brand: PublicConfig['brand'], item: Item): Metadata =>
-  routeMetadata(brand, itemRoute(item.id), english(item, 'name'), english(item, 'what') || english(item, 'sub') || undefined, itemImage(item.id))
+export const itemMetadata = (brand: PublicConfig['brand'], item: Item, lang: Language = 'en'): Metadata =>
+  routeMetadata(brand, itemRoute(item.id), textOf(item, 'name', lang), textOf(item, 'what', lang) || textOf(item, 'sub', lang) || undefined, itemImage(item.id), lang)
 
 /** The size every cover has (site/pack-cover.md R1); `/og.png` has the same, so the screens reserve the space before it loads. */
 export const COVER_SIZE = { width: 1200, height: 630 } as const
@@ -255,23 +280,29 @@ export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DE
  * the HTML (each text from the pack's `en` block, falling back to Portuguese); the image is the pack's cover
  * (site/pack-page.md R11, site/pack-cover.md R4).
  */
-export const packMetadata = (brand: PublicConfig['brand'], pack: Pack): Metadata =>
-  routeMetadata(brand, packRoute(pack.id), english(pack, 'name'), english(pack, 'pitch') || english(pack, 'goal') || undefined, packCover(pack))
+export const packMetadata = (brand: PublicConfig['brand'], pack: Pack, lang: Language = 'en'): Metadata =>
+  routeMetadata(brand, packRoute(pack.id), textOf(pack, 'name', lang), textOf(pack, 'pitch', lang) || textOf(pack, 'goal', lang) || undefined, packCover(pack), lang)
 
 /**
  * An issue page: its English title (the Portuguese one without it), and its week as the description, in English like
  * the HTML (site/newsletter.md R7).
  */
-export function newsletterMetadata(brand: PublicConfig['brand'], issue: IssueSummary): Metadata {
+export function newsletterMetadata(brand: PublicConfig['brand'], issue: IssueSummary, lang: Language = 'en'): Metadata {
   const week = weekParts(issue.week)
-  return routeMetadata(brand, newsletterRoute(issue.week), issueTitle(issue, true), week ? `Newsletter for week ${week.number} of ${week.year}.` : undefined)
+  const description = week ? (lang === 'pt' ? `Newsletter da semana ${week.number} de ${week.year}.` : `Newsletter for week ${week.number} of ${week.year}.`) : undefined
+  return routeMetadata(brand, newsletterRoute(issue.week), issueTitle(issue, lang === 'en'), description, undefined, lang)
 }
 
 /**
  * A creator page: the creator's name as the title and how many videos and projects as the description, in English like
  * the HTML; the default image (site/creator-page.md R4).
  */
-export function creatorMetadata(brand: PublicConfig['brand'], slug: string, creator: { name: string; videos: number; items: readonly string[] }): Metadata {
+export function creatorMetadata(brand: PublicConfig['brand'], slug: string, creator: { name: string; videos: number; items: readonly string[] }, lang: Language = 'en'): Metadata {
+  if (lang === 'pt') {
+    const videos = creator.videos === 1 ? '1 vídeo' : `${creator.videos} vídeos`
+    const projects = creator.items.length === 1 ? '1 projeto' : `${creator.items.length} projetos`
+    return routeMetadata(brand, creatorRoute(slug), creator.name, `${videos} de ${creator.name} sobre ${projects} do catálogo.`, undefined, 'pt')
+  }
   const videos = creator.videos === 1 ? '1 video' : `${creator.videos} videos`
   const items = creator.items.length === 1 ? '1 project' : `${creator.items.length} projects`
   return routeMetadata(brand, creatorRoute(slug), creator.name, `${videos} by ${creator.name} about ${items} in the catalog.`)

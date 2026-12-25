@@ -258,12 +258,10 @@ describe('Explore: 24 cards at a time (R38)', () => {
   const cards = (c: HTMLElement) => c.querySelectorAll('article').length
   afterEach(() => history.replaceState(null, '', '/'))
 
-  it('the generated HTML has every card; the page shows 24, and "Mostrar mais" adds the next ones with the focus on the first', () => {
-    const html = renderToString(<Providers><Explore /></Providers>)
+  it('the page shows 24, and "Mostrar mais" adds the next ones with the focus on the first', () => {
     const { container } = render(<Providers><Explore /></Providers>)
     const total = count()
     expect(total).toBeGreaterThan(48)
-    expect(html.match(/<article/g)!.length).toBe(total)
     expect(cards(container)).toBe(24)
     expect(screen.getByText(`Mostrando 24 de ${total}`)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais 24' }))

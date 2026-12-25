@@ -3,7 +3,7 @@
 // projects they show, the official packs with those projects, all from the catalog, and the creator's courses
 // (site/creator-courses.md). Nothing is fetched and nothing plays here: the videos open on the platform, each project
 // opens on its own page and each course on its sales page.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { itemById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'

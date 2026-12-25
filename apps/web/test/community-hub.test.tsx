@@ -43,14 +43,14 @@ describe('community page: route, title and header (R1, R2)', () => {
     expect(SITE_ROUTES).toContain('/community')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/community</loc>')
-    expect(sm).toContain('hreflang="en" href="https://example.org/community?lang=en"')
+    expect(sm).toContain('hreflang="en" href="https://example.org/community"')
   })
   it('the tab title follows the language', () => {
     expect(titleOf('/community', PT, 'SA')).toBe('Comunidade · SA')
     expect(titleOf('/community/', EN, 'SA')).toBe('Community · SA')
   })
   it('the header has "Comunidade" between Novidades and Meu setup, in the row and in the menu', () => {
-    expect(ROUTES.map((r) => r.href)).toEqual(['/', '/explore', '/news', '/community', '/setup', '/how-it-works'])
+    expect(ROUTES.map((r) => r.href)).toEqual(['/', '/explore', '/news', '/community', '/setup', '/how-it-works', '/help'])
     render(<Providers><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
     expect(within(row).getByRole('link', { name: 'Comunidade' }).getAttribute('href')).toBe('/community')

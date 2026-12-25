@@ -2,7 +2,7 @@
 // The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Adicionar ao setup") and tabs:
 // overview, install, videos (only with videos), security and details (with the community tips). A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { advancedItem, itemById, PACKS, type Item } from '@/lib/catalog'
 import { itemRoute, packRoute } from '@/lib/seo'
