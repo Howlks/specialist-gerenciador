@@ -26,6 +26,7 @@ const TITLES: Record<string, Key> = {
   '/how-it-works': 'nav.how',
   '/badge': 'title.seal',
   [CREATE_SKILL_ROUTE]: 'cs.title',
+  '/help': 'help.title',
   '/support': 'title.support',
   [RECOMMENDED_ROUTE]: 'title.recommended',
   [NEWSLETTER_ROUTE]: 'nav.newsletter',

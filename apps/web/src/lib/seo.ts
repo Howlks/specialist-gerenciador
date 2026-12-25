@@ -9,7 +9,10 @@ import { TEXTS, type Key } from '@/lib/i18n/texts'
 import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/support', '/recommended', '/badge', '/create-skill'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/help', '/support', '/recommended', '/badge', '/create-skill'] as const
+
+/** The help page (site/help-page.md). */
+export const HELP_ROUTE = '/help'
 
 /** The page that writes a SKILL.md in the browser (site/create-skill-page.md). */
 export const CREATE_SKILL_ROUTE = '/create-skill'
@@ -97,6 +100,7 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/pack': 'Someone shared an AI setup with you. See every item with its security scan result, then install it, copy it or start your own from it.',
   '/setup': 'Your setup: the skills, plugins and MCP servers you picked, checked against your PC, with the plan Specialist Agent runs to install them.',
   '/how-it-works': `How Specialist Agent installs packs for ${aiSentence('en', 3)}: pick, check your PC, confirm the plan, then update, turn off or remove.`,
+  '/help': 'Help with Specialist Agent: the documentation, where to ask a question, how to report a bug or a security flaw, and fixes for common install problems.',
   '/support': 'Specialist Agent is free, open source and has no ads. How to support it with a donation, and where the money goes.',
   '/recommended': 'Services and parts for AI agent work, grouped by need, with the free option first and every affiliate link labeled next to the button.',
   '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',

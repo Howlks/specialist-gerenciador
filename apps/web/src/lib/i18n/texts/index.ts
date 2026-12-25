@@ -8,6 +8,7 @@ import { account } from './account'
 import { drive } from './drive'
 import { explore } from './explore'
 import { drawer } from './drawer'
+import { help } from './help'
 import { home } from './home'
 import { examples } from './examples'
 import { packs } from './packs'
@@ -30,6 +31,7 @@ import { recommended } from './recommended'
 export const TEXTS = {
   ...common,
   ...home,
+  ...help,
   ...examples,
   ...findPacks,
   ...pc,

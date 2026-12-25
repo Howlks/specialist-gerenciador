@@ -29,6 +29,7 @@ export const ROUTES = [
   { href: '/community', labelKey: 'nav.community' },
   { href: '/setup', labelKey: 'nav.setup' },
   { href: '/how-it-works', labelKey: 'nav.how' },
+  { href: '/help', labelKey: 'help.title' },
 ] as const
 
 export const MENU_ID = 'site-menu'
@@ -55,11 +56,11 @@ export function Header() {
   }, [])
   // A new page closes the menu.
   useEffect(() => setMenu(false), [current])
-  // The row leaves out "Início": the logo next to it is the link to the home page (R3). The packs are a tab of Explore, so
+  // The row leaves out "Ajuda", which the menu and the footer have (site/help-page.md R1). It also leaves out "Início": the logo next to it is the link to the home page (R3). The packs are a tab of Explore, so
   // Explore stays marked on /packs and on a pack page (R4).
   const here = (href: string) => current === href || (href === '/explore' && /^\/packs(\/|$)/.test(current || ''))
   const links = (cls: string, onPick?: () => void, row = false) =>
-    ROUTES.filter((r) => !row || r.href !== '/').map((r) => (
+    ROUTES.filter((r) => !row || (r.href !== '/' && r.href !== '/help')).map((r) => (
       <Link key={r.href} href={r.href} className={cls} aria-current={here(r.href) ? 'page' : undefined} onClick={onPick}>
         {T.t(r.labelKey)}
         {r.href === '/setup' && setup.length > 0 && <span className={s.count}>{setup.length}</span>}

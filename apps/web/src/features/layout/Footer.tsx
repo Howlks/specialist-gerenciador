@@ -4,7 +4,7 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
-import { CREATE_SKILL_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
+import { CREATE_SKILL_ROUTE, HELP_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { amazonOn, PRODUCTS, type Recommendation } from '../recommended/products'
@@ -52,6 +52,8 @@ export function Footer({ newsletter = false, report = false, products = PRODUCTS
             <b>{T.t('foot.project')}</b>
             {newsletter && <Link href={NEWSLETTER_ROUTE}>{T.t('nav.newsletter')}</Link>}
             {report && <Link href={REPORT_ROUTE}>{T.t('eco.title')}</Link>}
+            <Link href={HELP_ROUTE}>{T.t('help.title')}</Link>
+            <Link href="/community">{T.t('nav.community')}</Link>
             <Link href="/support">{T.t('foot.support')}</Link>
             <Link href={RECOMMENDED_ROUTE}>{T.t('foot.recommended')}</Link>
             <a href={legalLink('transparency', T.lang)}>{T.t('foot.transp')}</a>

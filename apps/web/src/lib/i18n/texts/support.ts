@@ -15,7 +15,7 @@ export const support = {
   "support.other": ["Outro jeito de apoiar", "Another way to support"],
   "support.none": ["O apoio ainda não foi configurado.", "Support isn't set up yet."],
   "support.page": ["Ver todas as formas de apoiar", "See every way to support"],
-  "foot.support": ["Apoie o projeto", "Support the project"],
+  "foot.support": ["Apoie o projeto", "Donate to the project"],
   "supportPage.title": ["Apoie", "Support"],
   "supportPage.h": ["Apoie o Specialist Agent", "Support Specialist Agent"],
   "supportPage.lead": ["O Specialist Agent é grátis, de código aberto e sem anúncios. O catálogo, os packs, o instalador e o gerenciador continuam grátis para todo mundo. Esta página mostra como o projeto se mantém.", "Specialist Agent is free, open source and ad-free. The catalog, packs, installer and manager stay free for everyone. This page shows how the project sustains itself."],
