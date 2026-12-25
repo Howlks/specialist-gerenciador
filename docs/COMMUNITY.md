@@ -9,7 +9,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Contribution rules | [CONTRIBUTING.md](../CONTRIBUTING.md) | How to run it, how to suggest a project, how to send a pack, commits and curation rules |
 | Code of conduct | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1, with the contact hello@howlks.com |
 | Security | [SECURITY.md](../SECURITY.md) | How to report a flaw privately |
-| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project (`suggest-project.yml`), send a pack (`pack.yml`) or a profile (`profile.yml`), suggest a video (`creator-video.yml`) or a creator's course (`creator-course.yml`), claim an item (`claim.yml`), report a bug (`bug.yml`), English first. Blank issues turned off; questions go to Discussions |
+| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project (`suggest-project.yml`) or a product for the Recommended page (`suggest-product.yml`), send a pack (`pack.yml`) or a profile (`profile.yml`), suggest a video (`creator-video.yml`) or a creator's course (`creator-course.yml`), claim an item (`claim.yml`), report a bug (`bug.yml`), English first. Blank issues turned off; questions go to Discussions |
 | Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
 | Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Q&A, Ideas and Show and tell, English first, with ready-made fields (one file per category slug) |
 | Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus; the config has the four fields since 2026-12-03 (hidden if one is empty) |

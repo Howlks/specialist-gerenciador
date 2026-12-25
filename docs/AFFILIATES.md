@@ -21,6 +21,10 @@ Everything is in `data/affiliates.json`. An affiliate id is public (it is in eve
 
 To turn a program off, make `affiliateId` empty again, or set `status` to `closed` if the program ended.
 
+## Read a proposal
+
+Anyone can propose a product with the form ["Suggest a product · Sugerir um produto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-product.yml), which `/recommended` links to. It opens an issue with the `product` label. A proposal changes nothing by itself and never adds an affiliate link: no robot reads it. Open the official page yourself, not a link with somebody's code, check the relation the person declared, and follow "Add a product" only if you would recommend it with no commission.
+
 ## Add a product
 
 1. The product must help this audience, and you must be able to say why and what its drawback is. A commission is not a reason.

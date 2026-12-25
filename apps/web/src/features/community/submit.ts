@@ -31,6 +31,9 @@ export const suggestProjectUrl = (repo: string): string => newIssue(repo, { temp
 /** The bug form (site/community-hub.md R17). */
 export const bugUrl = (repo: string): string => newIssue(repo, { template: 'bug.yml' })
 
+/** The "Suggest a product" form (site/recommended.md R11): it adds no product and no affiliate link by itself. */
+export const suggestProductUrl = (repo: string): string => newIssue(repo, { template: 'suggest-product.yml' })
+
 /** The "Suggest a video" form, for who makes videos about catalog items (site/community-hub.md R17). */
 export const suggestVideoUrl = (repo: string): string => newIssue(repo, { template: 'creator-video.yml' })
 

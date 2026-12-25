@@ -18,6 +18,7 @@ R7. On an item (page and drawer, overview tab) and on a pack ("Instalar" tab), a
 R8. `/support` lists only the products with an affiliate link, each marked, and always links to `/recommended`. The footer links to `/recommended`. The transparency page has the same rules in both languages ([legal-pages.md](legal-pages.md)).
 R9. With the Amazon id filled in, the footer, `/support` and `/recommended` show the sentence of the Amazon agreement ([trending-week.md](trending-week.md) R5).
 R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU product, by name, with an affiliate link, or empty (`cloudOffer`; [../manager/catalog-and-feed.md](../manager/catalog-and-feed.md) R8). The Amazon id never goes into the feed: the program forbids its links in computer software.
+R11. The page ends with a link to the form "Suggest a product · Sugerir um produto" (`suggest-product.yml`, label `product`), in both languages. The form asks for the official page with no affiliate code, the need (the names of `needs`, or something else), who it helps, the drawback and the person's relation to the product. No robot reads it. A proposal adds no product and no affiliate link by itself: the page and the form say so, and only the owner edits `data/affiliates.json`.
 
 ## Files
 
@@ -28,6 +29,7 @@ R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU p
 - `apps/web/src/features/recommended/products.ts:16` — `amazonOn`; `:19` — `inLanguage`; `:29` — `relatedToItem`; `:36` — `relatedToPack` (R6, R7, R9)
 - `apps/web/src/features/recommended/ProductLink.tsx:10` — `AFFILIATE_REL`; `:19` — `ProductLink` (R4)
 - `apps/web/src/features/recommended/Recommended.tsx:34` — `Recommended`, the page (R5, R6)
+- `.github/ISSUE_TEMPLATE/suggest-product.yml` — the form; `apps/web/src/features/community/submit.ts` — `suggestProductUrl` (R11)
 - `apps/web/src/features/recommended/Related.tsx:36` — `RelatedToItem`; `:41` — `RelatedToPack` (R7)
 - `apps/web/src/features/support/Support.tsx:66` — `Affiliates` (R8)
 - `apps/web/src/lib/i18n/texts/recommended.ts:1` — the `rec.*` texts
@@ -35,7 +37,8 @@ R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU p
 ## Tests
 
 - `packages/core/test/affiliates.test.ts` — the real file against the real catalog, each wrong field, the three link forms, no link without an id, the order, the manager's offer and what relates to an item (R1 to R3, R5, R7, R10).
-- `apps/web/test/recommended.test.tsx` — the data build and the feed; the page with no id and with every id, `rel` and notice on each affiliate link, the order with and without ids, English; the item, the pack, `/support`, the footer and the texts (R2 to R10).
+- `apps/web/test/recommended.test.tsx` — the data build and the feed; the page with no id and with every id, `rel` and notice on each affiliate link, the order with and without ids, English; the item, the pack, `/support`, the footer and the texts (R2 to R11).
+- `tests/test-community-forms.mjs` — the form's fields, its needs against the data, and what it promises (R11).
 - `apps/web/test/trending-week.test.tsx` — the Amazon sentence with and without the id (R9).
 
 ## Known failures

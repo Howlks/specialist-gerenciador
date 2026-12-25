@@ -120,6 +120,14 @@ test("suggest a link and ask for its removal", () => {
   assert.deepEqual(buildSocial([suggested, removal], exists).links, []);
 });
 
+test("suggest a product: the needs of the page, no affiliate field, and it says that it adds nothing by itself", () => {
+  const { needs } = JSON.parse(readFileSync(new URL("data/affiliates.json", ROOT), "utf8"));
+  const fields = formFields("suggest-product.yml");
+  assert.deepEqual(fields.find((f) => f.id === "need").options, [...needs.map((n) => `${n.name.en} · ${n.name.pt}`), "Something else · Outra coisa"]);
+  assert.ok(!fields.some((f) => /affiliate|commission/i.test(f.id)));
+  assert.match(fields.find((f) => f.id === "rules").options[0], /no affiliate link by itself.*nem link de afiliado sozinha/);
+});
+
 test("the forms people read (no robot): the filled fields exist", () => {
   const report = { problema: "Other · Outro", detalhes: "The channel moved." };
   assert.equal(sendForm(site.creatorFixUrl(REPO, SITE, "Someone", "/creators/someone"), report).filled.pagina, `${SITE}/creators/someone`);
@@ -127,5 +135,6 @@ test("the forms people read (no robot): the filled fields exist", () => {
   assert.ok(sendForm(site.creatorCourseUrl(REPO, "Someone", "https://www.youtube.com/@someone"), course).filled.canal);
   sendForm(site.creatorCourseFormUrl(REPO), { ...course, canal: "https://www.youtube.com/@someone" });
   sendForm(site.suggestVideoUrl(REPO), { video: "https://www.youtube.com/watch?v=Bu4hShtK7o8", item: first.id, language: "English · Inglês", owner: "Mine · Meu" });
+  sendForm(site.suggestProductUrl(REPO), { product: "Runpod", page: "https://www.runpod.io", need: "Cloud GPU · Placa de vídeo na nuvem", why: "Rents a GPU by the hour.", drawback: "It charges while it is on.", relation: "I use it or know it · Eu uso ou conheço" });
   sendForm(site.bugUrl(REPO), { onde: "Terminal (npx specialist-agent)", oque: "It stops.", sistema: "Windows" });
 });
