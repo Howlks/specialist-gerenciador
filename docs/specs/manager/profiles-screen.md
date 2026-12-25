@@ -44,7 +44,7 @@ R20. The texts come in Portuguese and English. Demo mode has the screen with sam
 
 ## Tests
 
-- **Agent (R2, R5 to R17, R19):** `apps/manager/tests/agent/profiles.test.ts` — over a fake home: no path, command or secret in the read and nothing written by it; what a save keeps; delete in each case; pin and limit; an unreadable `profiles.json` stays the same; apply and go back leave the files as they were; something installed between the modal and the job changes nothing; 403 without the key.
+- **Agent (R2, R5 to R17, R19):** `apps/manager/tests/agent/profiles.test.ts` — over a fake home: no path, command or secret in the read and nothing written by it; what a save keeps; delete in each case; pin and limit; an unreadable `profiles.json` stays the same; apply and go back leave the files as they were, with the router and its connector, which stay; something installed between the modal and the job changes nothing; 403 without the key.
 - **Screen (R1, R3, R5, R7 to R9, R11, R12, R14, R15, R17, R20):** `apps/manager/tests/interface/profiles.test.tsx` — tabs, apply, cancel and go back, a new profile from the name to the delete, refused ids, the limit and the pin, the locked state, in Portuguese and English.
 
 ## Known failures

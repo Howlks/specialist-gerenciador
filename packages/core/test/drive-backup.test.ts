@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { createContextController, MANAGER_SERVER_NAME, useManagerLanguage } from '../src/node/context-controller.ts'
 import { privateCheck } from '../src/backup/private.ts'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
 import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
@@ -85,7 +85,7 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
     to.unstore(['opencode:mcp:notes'], { ai: 'opencode' })
     expect(readFileSync(join(b.devin, 'skills', 'maps', 'SKILL.md'), 'utf8')).toContain('Draws maps')
     expect(JSON.parse(readFileSync(join(b.devin, 'mcp_config.json'), 'utf8')).mcpServers.notes.url).toBe('https://notes.example/mcp')
-    expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other'])
+    expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other', MANAGER_SERVER_NAME])
   }, FAKE_HOME_MS)
 })
 

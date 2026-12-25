@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { RunStep } from '../../src/agent/jobs'
-import { measurementKey, measurementsToDisk } from 'specialist-context'
+import { MANAGER_SERVER_NAME, measurementKey, measurementsToDisk } from 'specialist-context'
 import { createProfiles, readDraft } from '../../src/agent/profiles'
 import { createRpc } from '../../src/agent/rpc'
 import type { ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../src/shared/types'
@@ -160,7 +160,7 @@ describe('writing profiles.json (R5, R7, R10 to R14)', () => {
 })
 
 describe('applying and going back (R16, R17, R19)', () => {
-  test('the job applies what was shown, and going back leaves the files as they were', async () => {
+  test('the job applies what was shown, and going back leaves the files as they were, with the router and its connector', async () => {
     const a = agent()
     const before = snapshot(a.home)
     await a.call('profileSave', [MINE, true])
@@ -179,6 +179,11 @@ describe('applying and going back (R16, R17, R19)', () => {
     expect(a.queue.at(-1)!.kind).toBe('restore')
     expect((await a.run()).ok).toBe(true)
     const after = snapshot(a.home)
+    // The router stays once it is created (core/controller-router-and-suggestion.md R4).
+    const { [MANAGER_SERVER_NAME]: connector, ...servers } = JSON.parse(after['.claude.json']!).mcpServers
+    expect(connector).toBeDefined()
+    expect({ mcpServers: servers }).toEqual(JSON.parse(before['.claude.json']!))
+    delete before['.claude.json']
     for (const f of Object.keys(before)) expect([f, after[f]]).toEqual([f, before[f]])
     expect(await a.call('profileRestore', ['claude', { enable: [], store: [] }])).toBeNull()
   })
@@ -188,7 +193,7 @@ describe('applying and going back (R16, R17, R19)', () => {
     const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
     const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
     write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
-    write(a.file, { version: 1, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather: ['now'] } } } })
+    write(a.file, { version: 1, router: false, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather: ['now'] } } } })
     write(join(a.home, '.claude', 'settings.json'), '{\n  "permissions": { "deny": ["Read(./.env)"] }\n}')
     const files = () => Object.fromEntries(Object.entries(snapshot(a.home)).filter(([f]) => !f.startsWith('.specialist-agent') && !f.endsWith('.sa-bak')))
     const before = files()

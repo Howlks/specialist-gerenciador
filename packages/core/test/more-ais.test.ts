@@ -65,7 +65,7 @@ it('OpenCode: a new connector goes to mcp.<name>, and to mcp.servers only in a f
 })
 
 describe.each(TABLE_AIS)('%s', (ai) => {
-  it('storing a skill leaves the manager router and connector in its place, and returning it gives the files back', () => {
+  it('storing a skill leaves the manager router and connector in its place, they stay when it returns, and "router": false gives the files back', () => {
     const { ctl, env, skills, server } = setup(ai)
     expect(ctl.present()).toEqual([ai])
     const before = files(env.home)
@@ -74,6 +74,12 @@ describe.each(TABLE_AIS)('%s', (ai) => {
     expect(readFileSync(join(env.home, skills, MANAGER_ROUTER_NAME, 'SKILL.md'), 'utf8')).toContain('find_skills')
     expect(JSON.stringify(server(MANAGER_SERVER_NAME))).toContain('--compact')
     expect(ctl.unstore(['own'], { ai })[0]!.errors).toEqual([])
+    expect(existsSync(join(env.home, skills, 'own', 'SKILL.md'))).toBe(true)
+    expect(existsSync(join(env.home, skills, MANAGER_ROUTER_NAME, 'SKILL.md'))).toBe(true)
+    expect(server(MANAGER_SERVER_NAME)).toBeDefined()
+    write(join(env.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
+    ctl.store(['own'], { ai })
+    ctl.unstore(['own'], { ai })
     expect(files(env.home)).toEqual(before)
   })
 

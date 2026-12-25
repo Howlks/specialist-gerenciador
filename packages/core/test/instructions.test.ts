@@ -161,6 +161,8 @@ describe('a user rule in the library (R9 to R11)', { timeout: MS }, () => {
   it('goes and comes back byte for byte, asks for a new session, and is found and loaded meanwhile', () => {
     const f = createFakeHome()
     write(join(f.home, '.claude', 'rules', 'web', 'tabelas.md'), '---\ndescription: Spreadsheet formatting rules\n---\n\nAlign numbers right.\n')
+    // Without the router, which stays once it is created.
+    write(join(f.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
     const ctl = open(f)
     const ignore = (r: string) => r.includes('.specialist-agent') || r.endsWith('.sa-bak')
     const before = snapshot(f.root, ignore)
