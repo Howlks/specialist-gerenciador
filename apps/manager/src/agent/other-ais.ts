@@ -51,8 +51,8 @@ export function connectorFields(c: { type?: string; url?: string; command?: stri
 }
 
 /** `runs` of an entry: the catalog items its connector, or each one a plugin brings, is under another name. */
-export function runsOf(configs: readonly unknown[], itemId: string | null, items: readonly CatalogItem[]): { runs?: string[] } {
-  const runs = [...new Set(configs.flatMap((c) => connectorItems(c, items)))].filter((id) => id !== itemId)
+export function runsOf(configs: readonly unknown[], itemId: string | null, items: readonly CatalogItem[], name?: string): { runs?: string[] } {
+  const runs = [...new Set(configs.flatMap((c) => connectorItems(c, items, name)))].filter((id) => id !== itemId)
   return runs.length ? { runs } : {}
 }
 
@@ -219,7 +219,7 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | null, idx: MatchI
     place: placeOf(i, home),
     scope: 'user',
     ...connectorFields(c && !stored ? c : configFrom(i.description)),
-    ...runsOf([c], itemId, all),
+    ...runsOf([c], itemId, all, i.name),
     tokens: i.cost ?? i.tokens,
     // The library does not say it for a stashed one: without the measured tools, the number is the estimate (R18).
     tokensEstimated: i.estimated ?? !i.tools,

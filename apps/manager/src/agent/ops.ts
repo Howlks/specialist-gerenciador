@@ -275,7 +275,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
   /** Why the policy does not let an entry move, by what is on the disk at that moment: the job may have waited (core/team-policy.md R21). */
   function stopsNow(e: Entry, configs: readonly unknown[], on: boolean, lang: Lang): string[] {
     const byId = items()
-    const ids = [...new Set([...(e.itemId ? [e.itemId] : []), ...configs.flatMap((c) => connectorItems(c, Object.values(byId)))])]
+    const ids = [...new Set([...(e.itemId ? [e.itemId] : []), ...configs.flatMap((c) => connectorItems(c, Object.values(byId), e.source === 'mcp' ? e.id : undefined))])]
     return policyStops(on ? { enable: ids } : { leave: ids }, byId, readPolicy(ctx)).map((r) => r[lang])
   }
 

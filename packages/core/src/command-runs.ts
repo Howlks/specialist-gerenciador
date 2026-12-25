@@ -13,7 +13,7 @@ export interface PackageSpec {
 
 /** One use of a package runner. */
 export interface RunnerCall {
-  /** `npx`, `npm exec`, `bunx`, `pnpm dlx`, `yarn dlx`, `uvx`, `uv tool run`, `uv tool install`, `uv run` or `pipx run`. */
+  /** `npx`, `npm exec`, `bunx`, `pnpm dlx`, `yarn dlx`, `deno run`, `deno x`, `uvx`, `uv tool run`, `uv tool install`, `uv run` or `pipx run`. */
   runner: string
   /** Everything it downloads, also the extra packages; `spec` is empty when the line names none. */
   packages: PackageSpec[]
@@ -76,6 +76,7 @@ const UV_VALUE_OPTS = new Set([
 ])
 /** The extra packages uv downloads with the tool; a comma separates several. */
 const UV_WITH_OPTS = new Set(['--with', '-w', '--with-editable'])
+const DENO_VALUE_OPTS = new Set(['-c', '--config', '--import-map', '--env-file', '-L', '--log-level', '--location', '--seed', '--cert', '--ext', '--preload', '--require', '--lock'])
 const PIPX_VALUE_OPTS = new Set(['--python', '--index-url', '-i', '--pip-args', '--fetch-missing-python', '--backend'])
 
 interface Options {
@@ -130,11 +131,27 @@ function uvCall(runner: string, w: readonly string[], from: number, sep: '@' | '
   return { runner, packages: [...main, ...extra.map((spec): PackageSpec => ({ eco: 'PyPI', spec, sep: '==' }))], args: rest(w, runner === 'uv run' ? at : at + 1), call: null }
 }
 
+/**
+ * `deno run npm:<package>` and `deno x <package>`. The program inside the package (`npm:pkg@1/bin`) is not part of its name. Null for
+ * a file, an address or a JSR package.
+ */
+function denoCall(w: readonly string[], from: number): RunnerCall | null {
+  const sub = /^(?:run|x)$/.test(w[from] ?? '') ? w[from]! : null
+  const { found, at } = readOptions(w, sub ? from + 1 : from, { pkg: sub === 'x' ? NPM_PACKAGE_OPTS : new Set(), value: DENO_VALUE_OPTS })
+  const named = found.filter((o) => sub === 'x' && NPM_PACKAGE_OPTS.has(o.name)).map((o) => o.value)
+  const specs = (named.length ? named : [w[at] ?? '']).flatMap((x) => {
+    const spec = /^npm:\/?((?:@[^/]+\/)?[^/]+)/.exec(x)?.[1] ?? (sub === 'x' && !/^[a-z]+:|^[./\\]/i.test(x) ? x : '')
+    return spec ? [spec] : []
+  })
+  return specs.length ? { runner: `deno ${sub ?? 'run'}`, packages: specs.map((spec) => ({ eco: 'npm', spec, sep: '@' })), args: rest(w, at + 1), call: null } : null
+}
+
 /** The runner that starts at word `n`, or null. */
 export function runnerAt(w: readonly string[], n: number): RunnerCall | null {
   const program = programName(w[n] ?? '')
   if (program === 'npx' || program === 'bunx' || program === 'pnpx') return npmCall(program, w, n + 1)
   if (program === 'uvx') return uvCall('uvx', w, n + 1, '@')
+  if (program === 'deno') return denoCall(w, n + 1)
   /** The word of a subcommand, after the program's own options. */
   const sub = (from: number, value: ReadonlySet<string>) => readOptions(w, from, { pkg: new Set(), value }).at
   if (program === 'npm' || program === 'pnpm' || program === 'yarn' || program === 'bun') {
@@ -230,9 +247,68 @@ const LAUNCHERS: Record<string, ReadonlySet<string>> = {
   time: new Set(['-o', '-f']),
   nice: new Set(['-n']),
   start: new Set(),
+  timeout: new Set(['-k', '--kill-after', '-s', '--signal']),
+  wsl: new Set(['-d', '--distribution', '--distribution-id', '-u', '--user', '--cd', '--shell-type']),
 }
 const ASSIGNMENT = /^[A-Za-z_]\w*=/
 const MAX_DEPTH = 8
+
+/** What `bun run`, `pnpm exec`, `yarn exec` and `uv run` start: a program they find, not a package they download. Null for anything else. */
+function startedBy(w: readonly string[]): string[] | null {
+  const program = programName(w[0]!)
+  const [names, value] = program === 'uv' ? [['run'], UV_VALUE_OPTS] : program === 'bun' ? [['run'], NPM_VALUE_OPTS] : program === 'pnpm' || program === 'yarn' ? [['exec'], NPM_VALUE_OPTS] : [[], NPM_VALUE_OPTS]
+  const at = names.length ? readOptions(w, 1, { pkg: new Set(), value }).at : w.length
+  if (!names.includes(w[at] ?? '')) return null
+  const inner = rest(w, readOptions(w, at + 1, { pkg: program === 'uv' ? new Set(['--from', ...UV_WITH_OPTS]) : new Set(), value }).at)
+  return inner.length ? inner : null
+}
+
+const CONTAINERS = /^(?:docker|podman|nerdctl)$/
+/** The options of `docker run` with no value; every other one takes the next word, unless it comes with `=`. */
+const CONTAINER_FLAGS = new Set([
+  '--detach', '--init', '--interactive', '--tty', '--privileged', '--publish-all', '--quiet', '--read-only', '--rm', '--rmi', '--replace', '--no-healthcheck', '--no-hostname', '--no-hosts', '--oom-kill-disable', '--sig-proxy',
+  '--disable-content-trust', '--env-host', '--http-proxy', '--tls-verify', '--tls', '--tlsverify', '--debug', '--help',
+])
+const CONTAINER_LETTERS = 'ditPqD'
+
+/** The first word from `from` on that is not an option of docker, and the value of `--entrypoint`. */
+function containerOptions(w: readonly string[], from: number): { at: number; entrypoint: string | null } {
+  let entrypoint: string | null = null
+  let n = from
+  for (; n < w.length && w[n]!.startsWith('-'); n++) {
+    const t = w[n]!
+    if (t === '--') return { at: n + 1, entrypoint }
+    if (t.startsWith('--')) {
+      const eq = t.indexOf('=')
+      if (eq < 0 && CONTAINER_FLAGS.has(t)) continue
+      const value = eq < 0 ? w[++n] : t.slice(eq + 1)
+      if (t === '--entrypoint' || t.startsWith('--entrypoint=')) entrypoint = value || null
+      continue
+    }
+    // `-it` is two; in `-p80:80` the value comes together.
+    const letters = [...t.slice(1)]
+    const value = letters.findIndex((x) => !CONTAINER_LETTERS.includes(x))
+    if (value === letters.length - 1) n++
+  }
+  return { at: n, entrypoint }
+}
+
+/** The image of a `docker run` and what runs in it, when the line says it; null for any other command. */
+export function containerRun(w: readonly string[]): { image: string; command: string[] } | null {
+  if (!CONTAINERS.test(programName(w[0] ?? ''))) return null
+  let { at } = containerOptions(w, 1)
+  if (w[at] === 'container') at++
+  if (w[at] !== 'run') return null
+  const options = containerOptions(w, at + 1)
+  const image = imageName(w[options.at] ?? '')
+  return image ? { image, command: [...(options.entrypoint ? [options.entrypoint] : []), ...rest(w, options.at + 1)] } : null
+}
+
+/** An image as the registries compare it: without the tag, the digest and Docker Hub's own address. Empty when it is not one. */
+export function imageName(written: string): string {
+  const name = written.trim().toLowerCase().replace(/@sha256:[0-9a-f]*$/, '').replace(/:[\w.-]*$/, '').replace(/^(?:(?:index|registry-1|registry)\.)?docker\.io\//, '').replace(/^library\//, '')
+  return /^[a-z0-9][\w.:-]*(?:\/[\w.-]+)*$/.test(name) ? name : ''
+}
 
 /** A word that holds a whole command line, not the path of a program with a space in it. */
 const isLine = (word: string) => /\s/.test(word) && !/^(?:npx|npm|pnpm|pnpx|yarn|bunx?|uvx?|pipx|node|cmd|powershell|pwsh)$/.test(programName(word)) && !/^(?:[A-Za-z]:)?[\\/][^"']*\.(?:exe|cmd|bat|ps1)$/i.test(word)
@@ -266,10 +342,15 @@ export function simpleCommands(command: readonly string[], depth = 0): string[][
       const t = w[n]!
       if (program === 'env' && (t === '-S' || t === '--split-string')) return next([...shellWords(w[n + 1] ?? ''), ...w.slice(n + 2)])
       if (LAUNCHERS[program]!.has(t)) n++
-      else if (program === 'start' && t.startsWith('/')) continue
+      else if ((program === 'start' && t.startsWith('/')) || (program === 'wsl' && t === '~')) continue
       else if (!t.startsWith('-') && !(program === 'env' && ASSIGNMENT.test(t))) break
     }
-    return next(w.slice(n))
+    // The first word of `timeout` is the time.
+    return next(w.slice(program === 'timeout' ? n + 1 : n))
+  } else if (program === 'corepack') {
+    const n = w.findIndex((t, k) => k > 0 && !t.startsWith('-'))
+    // `corepack pnpm@9.1.0 dlx x`.
+    if (n > 0) return next([w[n]!.replace(/(.)@.*$/, '$1'), ...w.slice(n + 1)])
   } else if (program === 'node') {
     const script = programName(w[1] ?? '')
     if (script === 'npx-cli.js') return next(['npx', ...w.slice(2)])
@@ -279,7 +360,9 @@ export function simpleCommands(command: readonly string[], depth = 0): string[][
   const runner = runnerAt(w, 0)
   const sandbox = (args: readonly string[]) => args[0] === 'sandbox' && inner > 0
   if ((program === 'specialist-agent' && sandbox(w.slice(1))) || (runner?.packages.some((p) => readSpec(p).pkg?.name === 'specialist-agent') && sandbox(runner.args))) return next(w.slice(inner + 1))
-  return [[...w], ...(runner?.call ? next(shellWords(runner.call)) : [])]
+  const started = startedBy(w)
+  if (started && !runner) return next(started)
+  return [[...w], ...(runner?.call ? next(shellWords(runner.call)) : []), ...(started ? next(started) : [])]
 }
 
 export interface CommandRuns {
@@ -288,6 +371,8 @@ export interface CommandRuns {
   repos: string[]
   /** The addresses a bridge connects to (`npx mcp-remote https://...`). */
   urls: string[]
+  /** The images a `docker run` starts, without the tag. */
+  images: string[]
   /** The commands of no package runner: the program's name first, then its arguments. */
   programs: string[][]
 }
@@ -296,12 +381,20 @@ export interface CommandRuns {
 const BRIDGES = new Set(['mcp-remote', 'mcp-proxy', 'supergateway'])
 
 /** Everything a command runs, read by its words (a program and its arguments, as an AI starts them). */
-export function commandRuns(command: readonly string[]): CommandRuns {
-  const out: CommandRuns = { packages: [], repos: [], urls: [], programs: [] }
+export function commandRuns(command: readonly string[], depth = 0): CommandRuns {
+  const out: CommandRuns = { packages: [], repos: [], urls: [], images: [], programs: [] }
+  if (depth > MAX_DEPTH) return out
   for (const w of simpleCommands(command)) {
     const call = runnerAt(w, 0)
     if (!call) {
       out.programs.push([programName(w[0]!), ...w.slice(1)])
+      const box = containerRun(w)
+      if (box) {
+        // What a container runs is of the image, so a program's name in it says nothing; a package it downloads does.
+        const inside = commandRuns(box.command, depth + 1)
+        out.images.push(box.image, ...inside.images)
+        for (const k of ['packages', 'repos', 'urls'] as const) out[k].push(...(inside[k] as never[]))
+      }
       continue
     }
     for (const spec of call.packages) {
