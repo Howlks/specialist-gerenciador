@@ -9,7 +9,7 @@ import type { LoadedCatalog } from '@specialist-agent/core/node/catalog'
 import { hasTorch, itemSteps, runText, STEP_TX_EN } from '@specialist-agent/core/plan'
 import type { Environment, Catalog, CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
-import { catalogNote, defaultBase, getCatalog } from '../context.ts'
+import { catalogNote, claudeDir, defaultBase, getCatalog } from '../context.ts'
 import { printSteps } from '../install/print.ts'
 import { BRAND, CLI, c, daysAgo, field, fmtStars, relTime, say, wrap } from '../ui.ts'
 import { itemLines } from './item-lines.ts'
@@ -133,7 +133,7 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   say()
   trustLines(m, cat)
   const has = showOS === os ? (cmd: string) => commandExists(cmd, os) : (cmd: string) => cmd === 'brew'
-  const st = itemSteps(m, { os: showOS, base: defaultBase(), home: homedir(), torch, seen: new Set(), has, join, tx: langOf() === 'en' ? STEP_TX_EN : undefined })
+  const st = itemSteps(m, { os: showOS, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), torch, seen: new Set(), has, join, tx: langOf() === 'en' ? STEP_TX_EN : undefined })
   say()
   say('  ' + c.bold(tx(`O que o instalador vai rodar no ${OS_NAMES[showOS]}`, `What the installer will run on ${OS_NAMES[showOS]}`)))
   if (st.status === 'skip') say(tx(`    Nada: ${st.reason}.`, `    Nothing: ${st.reason}.`))

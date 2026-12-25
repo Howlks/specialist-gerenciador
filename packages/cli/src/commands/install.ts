@@ -10,7 +10,7 @@ import { buildPlan, hasTorch, type Plan } from '@specialist-agent/core/plan'
 import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/resolve'
 import type { Catalog, OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
-import { catalogNote, defaultBase, getCatalog } from '../context.ts'
+import { catalogNote, claudeDir, defaultBase, getCatalog } from '../context.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
@@ -102,13 +102,14 @@ export function installPlan(ids: readonly string[], cat: Catalog, index: Catalog
     cat,
     index,
     preview
-      ? { os, ai, pc, base, home, join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false }
+      ? { os, ai, pc, base, home, claudeDir: claudeDir(home), join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false }
       : {
           os,
           ai,
           pc,
           base,
           home,
+          claudeDir: claudeDir(home),
           join,
           lang: langOf(),
           has: (cmd) => commandExists(cmd, os),

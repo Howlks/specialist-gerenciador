@@ -21,7 +21,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:195` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:204` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
 - `packages/core/src/node/context-controller.ts:111` — `ROUTERS`, the library's adapter and the manager's router per AI; `:68` — `managerServerCommand` (R7)
 - `packages/core/src/node/context-controller.ts:131` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder

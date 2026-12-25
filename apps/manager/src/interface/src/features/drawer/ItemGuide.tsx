@@ -11,7 +11,7 @@ export function ItemGuide({ item, installed }: { item: CatalogItem; installed: b
   const os = useUi((st) => st.os)
   const paths = useUi((st) => st.paths)
   const join = (...parts: string[]) => parts.join(os === 'win' ? '\\' : '/')
-  const { whatItIs, howItWorks, intro, changes, notes, security } = guideText(itemGuide(item, { os, base: paths.base, home: paths.home, join, lang }), lang)
+  const { whatItIs, howItWorks, intro, changes, notes, security } = guideText(itemGuide(item, { os, base: paths.base, home: paths.home, claudeDir: paths.claudeDir, join, lang }), lang)
   const titles = guideTitles(lang)
   const lists: [string, string[]][] = [
     [titles.read, security.read],

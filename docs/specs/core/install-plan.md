@@ -18,7 +18,7 @@ R7. `one` with `brew` on Linux without Homebrew becomes a manual step with the i
 R8. `open`: on Windows it uses the `win` URL (or the `mac` one, if missing); on Mac and Linux, the `mac` one (or the `win` one). With a URL, there is an `open` step and the message "Abri a página do {nome}." followed by `msg` or, without `msg`, by "Baixe e instale por lá.". Without a URL, only that message. `info`: only the `msg`.
 R9. `pip`: creates the folder, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>` (`pipInstallCmd`, which the manager's update also uses, with `--upgrade`).
 R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessExists` on the item's folder and `cloneOf` with the `url`; with an analyzed commit, the two steps of R25. Then, in the item's folder: `uv venv` if `venv`; `uv pip install --torch-backend=auto .` if `pipLocal`; one `shell` step per `all` command, with `{TORCH}` replaced. Finally the message: `msgWin` or `msg` on Windows; `msgMac` or `msg` on Mac and Linux.
-R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`; with an analyzed commit, the two steps of R25.
+R11. `skilldir`: `git clone --depth 1` into `skills/<dir>` of Claude Code's folder (`CLAUDE_CONFIG_DIR` when set, otherwise `~/.claude`), with `unlessExists` on that folder and `cloneOf` with the `url`; with an analyzed commit, the two steps of R25.
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
 R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
 R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`), in the terminal and in the manager (`apps/manager/src/agent/env.ts:66`).
@@ -38,13 +38,13 @@ R27. Blocked item: `isBlockedItem` is true when `security.reviewed.blocked` is e
 
 ## Files
 
-- `packages/core/src/plan.ts:102` — `itemSteps`
+- `packages/core/src/plan.ts:104` — `itemSteps`
 - `packages/core/src/filters.ts:56` — `isBlockedItem`; `:59` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:218` — `planNotices`; `:239` — `planWarnings`
-- `packages/core/src/plan.ts:328` — `buildPlan`
+- `packages/core/src/plan.ts:222` — `planNotices`; `:243` — `planWarnings`
+- `packages/core/src/plan.ts:333` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
-- `packages/core/src/catalog.ts:516` — `isNew`; `:519` — `securityLevel`
+- `packages/core/src/catalog.ts:531` — `isNew`; `:534` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:120` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)

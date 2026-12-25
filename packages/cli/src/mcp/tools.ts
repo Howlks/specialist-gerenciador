@@ -20,7 +20,7 @@ import type { Ai } from 'specialist-context'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
-import { defaultBase } from '../context.ts'
+import { claudeDir, defaultBase } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
@@ -293,7 +293,7 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join, lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, os, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))

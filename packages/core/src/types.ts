@@ -209,8 +209,8 @@ export type Step =
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }
-  /** Copies the agent files of a cloned repository to `~/.claude/agents` (core/agents-in-catalog.md R2). */
-  | { type: 'agents'; home: string; item: string; from: string; agents: AgentFile[]; label: string }
+  /** Copies the agent files of a cloned repository to the `agents` folder of `claudeDir`, Claude Code's folder (core/agents-in-catalog.md R2). */
+  | { type: 'agents'; home: string; claudeDir: string; item: string; from: string; agents: AgentFile[]; label: string }
   /** Registers an MCP server in the AI's user configuration (`~/.cursor/mcp.json` or the Codex `config.toml`); an existing key stays. */
   | { type: 'mcp'; ai: 'cursor' | 'codex'; name: string; config: { command: string; args: string[] } | { url: string }; label?: string }
 

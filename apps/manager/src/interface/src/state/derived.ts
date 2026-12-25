@@ -195,7 +195,7 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
   if (e.source === 'plugin') return e.id
   if (e.stored) return `${AI_LABEL.claude} · ${t('src.stored')}`
   if (e.source === 'skill') return (e.enabled === false ? t('src.disabledSkill') : '~/.claude/skills/') + e.id
-  if (e.source === 'agent') return `~/.claude/agents/${e.id.replace(/:/g, '/')}.md`
+  if (e.source === 'agent') return e.path ? tildePath(e.path, home) : `~/.claude/agents/${e.id.replace(/:/g, '/')}.md`
   if (e.source === 'mcp') return `${t('src.mcp')} · ${e.description || e.transport || ''}`
   if (e.source === 'folder') return 'SpecialistAgent/' + e.id
   if (e.source === 'program') return e.npm ? 'npm · ' + e.npm : e.path || t('src.program')

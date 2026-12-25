@@ -1,5 +1,5 @@
 // The agent files of an `agentfile` item in Claude Code (docs/specs/core/agents-in-catalog.md): copies them from the
-// cloned repository to ~/.claude/agents, moves them out and back to disable and enable, and deletes only its own.
+// cloned repository to Claude Code's agents folder, moves them out and back to disable and enable, and deletes only its own.
 // `~/.specialist-agent/agents.json` keeps which file came from which item and the hash that was written, so a file of the
 // user, or one the user edited, is never replaced or deleted. Nothing in a file is ever run.
 import { createHash } from 'node:crypto'
@@ -13,8 +13,15 @@ interface Mark {
 }
 type Marks = Record<string, Mark>
 
-const enabledDir = (home: string) => join(home, '.claude', 'agents')
-const disabledDir = (home: string) => join(home, '.specialist-agent', 'disabled', 'agents')
+/** The home folder and Claude Code's own folder: `claudePaths(env).dir` of specialist-context, so `CLAUDE_CONFIG_DIR` counts. */
+export interface AgentPlace {
+  home: string
+  claudeDir: string
+}
+
+/** Where Claude Code reads the user's agents (`on`) and where the switch keeps the disabled ones (`off`). */
+export const agentFolders = ({ home, claudeDir }: AgentPlace): { on: string; off: string } => ({ on: join(claudeDir, 'agents'), off: join(home, '.specialist-agent', 'disabled', 'agents') })
+
 const marksFile = (home: string) => join(home, '.specialist-agent', 'agents.json')
 
 /** A refusal, in Portuguese (`message`) and in English (`en`). */
@@ -121,8 +128,9 @@ function sourceOf(from: string, file: string): string {
  * showed, a file of the user with the same name or a copy the user edited stops the step before anything is written.
  * A disabled agent stays disabled with `keepDisabled` (the update); the install enables it. Returns the files written.
  */
-export function installAgents({ home, item, from, agents, keepDisabled = false }: { home: string; item: string; from: string; agents: readonly AgentFile[]; keepDisabled?: boolean }): string[] {
+export function installAgents({ home, claudeDir, item, from, agents, keepDisabled = false }: AgentPlace & { item: string; from: string; agents: readonly AgentFile[]; keepDisabled?: boolean }): string[] {
   const marks = readMarks(home)
+  const dirs = agentFolders({ home, claudeDir })
   const work: { source: string; target: string; name: string; sha256: string; other: string }[] = []
   for (const a of agents) {
     const source = sourceOf(from, a.file)
@@ -131,8 +139,8 @@ export function installAgents({ home, item, from, agents, keepDisabled = false }
     if (!header || !sameTools(header.tools, a.tools) || header.model !== a.model) {
       throw new AgentFileError(`O agente ${a.name} mudou o que pede (ferramentas ou modelo) desde que entrou no catálogo. Nada foi copiado.`, `The agent ${a.name} changed what it asks for (tools or model) since it entered the catalog. Nothing was copied.`)
     }
-    const on = join(enabledDir(home), name)
-    const off = join(disabledDir(home), name)
+    const on = join(dirs.on, name)
+    const off = join(dirs.off, name)
     const sha256 = hashOf(source)
     const mark = Object.hasOwn(marks, name) ? marks[name] : undefined
     let same = false
@@ -165,9 +173,6 @@ export function installAgents({ home, item, from, agents, keepDisabled = false }
   return work.map((w) => w.target)
 }
 
-/** Where Claude Code reads the user's agents (`on`) and where the switch keeps the disabled ones (`off`). */
-export const agentFolders = (home: string): { on: string; off: string } => ({ on: enabledDir(home), off: disabledDir(home) })
-
 /** The catalog item each agent file came from, by file name; empty when the marks cannot be read. */
 export function agentOwners(home: string): Map<string, string> {
   try {
@@ -180,22 +185,24 @@ export function agentOwners(home: string): Map<string, string> {
 const filesOf = (home: string, item: string) => Object.entries(readMarks(home)).filter(([, m]) => m.item === item)
 
 /** Whether the item's agents are enabled: false when all that exist are disabled, null when none came from it. */
-export function agentsEnabled(home: string, item: string): boolean | null {
+export function agentsEnabled(place: AgentPlace, item: string): boolean | null {
+  const dirs = agentFolders(place)
   let names: string[]
   try {
-    names = filesOf(home, item).map(([name]) => name)
+    names = filesOf(place.home, item).map(([name]) => name)
   } catch {
     return null
   }
-  if (names.some((n) => exists(join(enabledDir(home), n)))) return true
-  return names.some((n) => exists(join(disabledDir(home), n))) ? false : null
+  if (names.some((n) => exists(join(dirs.on, n)))) return true
+  return names.some((n) => exists(join(dirs.off, n))) ? false : null
 }
 
 /** Moves the item's agents out of Claude Code's folder, or back. Checks every destination before moving the first one. */
-export function setAgents(home: string, item: string, on: boolean): string[] {
-  const from = on ? disabledDir(home) : enabledDir(home)
-  const to = on ? enabledDir(home) : disabledDir(home)
-  const names = filesOf(home, item).map(([name]) => name).filter((n) => exists(join(from, n)))
+export function setAgents(place: AgentPlace, item: string, on: boolean): string[] {
+  const dirs = agentFolders(place)
+  const from = on ? dirs.off : dirs.on
+  const to = on ? dirs.on : dirs.off
+  const names = filesOf(place.home, item).map(([name]) => name).filter((n) => exists(join(from, n)))
   const taken = names.find((n) => exists(join(to, n)))
   if (taken) throw new AgentFileError(`Já existe um arquivo ${taken} em ${to}. Não mexi em nenhum agente.`, `There is already a file ${taken} in ${to}. No agent was changed.`)
   if (names.length) mkdirSync(to, { recursive: true })
@@ -204,13 +211,14 @@ export function setAgents(home: string, item: string, on: boolean): string[] {
 }
 
 /** Deletes the item's agents, enabled or disabled. One the user edited stays, and comes in `kept`. */
-export function removeAgents(home: string, item: string): { removed: string[]; kept: string[] } {
-  const marks = readMarks(home)
+export function removeAgents(place: AgentPlace, item: string): { removed: string[]; kept: string[] } {
+  const marks = readMarks(place.home)
+  const dirs = agentFolders(place)
   const removed: string[] = []
   const kept: string[] = []
   for (const [name, mark] of Object.entries(marks)) {
     if (mark.item !== item) continue
-    for (const path of [join(enabledDir(home), name), join(disabledDir(home), name)]) {
+    for (const path of [join(dirs.on, name), join(dirs.off, name)]) {
       if (!exists(path)) continue
       if (isFile(path) && hashOf(path) === mark.sha256) {
         rmSync(path)
@@ -219,6 +227,6 @@ export function removeAgents(home: string, item: string): { removed: string[]; k
     }
     delete marks[name]
   }
-  if (removed.length || kept.length) writeMarks(home, marks)
+  if (removed.length || kept.length) writeMarks(place.home, marks)
   return { removed, kept }
 }

@@ -119,6 +119,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       pc,
       base: ctx.base,
       home: ctx.home,
+      claudeDir: ctx.claudeDir,
       join,
       has,
       hasPrereq: (id) => hasPrereq(id, ctx.os),
@@ -152,7 +153,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
 
   const fn = (label: string, run: RunStep['run'], extra: Partial<RunStep> = {}): RunStep => ({ k: 'fn', label, run, ...extra })
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
-    itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, torch, seen: new Set(), has, join }).steps
+    itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, claudeDir: ctx.claudeDir, torch, seen: new Set(), has, join }).steps
 
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
@@ -200,7 +201,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
             const ctl = controller()
             const stashed = bringBack(ctx, ctl, m.id)
             try {
-              installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })
+              installAgents({ home: ctx.home, claudeDir: ctx.claudeDir, item: m.id, from: e.path || '', agents, keepDisabled: true })
             } finally {
               putAway(ctl, stashed)
             }
@@ -244,7 +245,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       ]
     }
     if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
-    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx.home, e.itemId!, on)))]
+    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
     return []
   }
 
@@ -267,7 +268,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
-      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
       return [header, ...agents, toTrash, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]

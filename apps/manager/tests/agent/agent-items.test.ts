@@ -12,7 +12,7 @@ import { aiController } from '../../src/agent/other-ais'
 import { createScanner } from '../../src/agent/scanner'
 import type { Catalog } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
-import { idleEligible, usageOf, weighsOnContext } from '../../src/interface/src/state/derived'
+import { idleEligible, sourceLine, usageOf, weighsOnContext } from '../../src/interface/src/state/derived'
 import { tempFolder } from '../temp-folder'
 
 const home = tempFolder('sa-agent-items-')
@@ -75,10 +75,11 @@ test('an agent item installs, turns off and on, and leaves with its agents', asy
   expect(await entry()).toBeUndefined()
 })
 
-/** A home of its own, with the item's clone, its agents installed and an agent file of the user. */
-async function setup() {
+/** A home of its own, with the item's clone, its agents installed and an agent file of the user. `moved` sets CLAUDE_CONFIG_DIR. */
+async function setup(moved = false) {
   const h = tempFolder('sa-agent-items-')
-  const ctx = createEnv({ home: h, os: 'linux', env: {} })
+  const claudeDir = join(h, moved ? 'claude-config' : '.claude')
+  const ctx = createEnv({ home: h, os: 'linux', env: moved ? { CLAUDE_CONFIG_DIR: claudeDir } : {} })
   const trashed: string[] = []
   const ops = createOps({ ctx, claude: {} as never, exec, registry: { unmark() {} }, trash: async (p) => (trashed.push(p), rmSync(p, { recursive: true, force: true }), true) })
   const { scan } = createScanner(ctx, { claude: createClaude(ctx, exec), exec })
@@ -87,10 +88,10 @@ async function setup() {
   const src = join(ctx.base, 'crew', ...file.split('/'))
   mkdirSync(join(src, '..'), { recursive: true })
   writeFileSync(src, '---\nname: Reviewer\ndescription: Reviews the code of a change.\n---\nBody\n')
-  const at = (name: string) => join(h, '.claude', 'agents', name)
+  const at = (name: string) => join(claudeDir, 'agents', name)
   expect(await run(ops.installPlan(['crew'], cat, indexCatalog(cat), { lang: 'en', pc: null }).steps)).toBe(true)
   writeFileSync(at('mine.md'), '---\nname: my-helper\ndescription: Helps me with releases.\n---\nMy text\n')
-  return { h, ctx, ops, entries, entry, src, at, trashed }
+  return { h, claudeDir, ctx, ops, entries, entry, src, at, trashed }
 }
 const total = (count: Record<string, number>) => ({ days: 30, from: '2026-11-25', count, last: {}, perDay: {}, updatedAt: null, files: 1 }) as never
 
@@ -153,4 +154,28 @@ test('with the clone deleted by hand, the agents that stayed show as files of th
   const t = await setup()
   rmSync(join(t.ctx.base, 'crew'), { recursive: true })
   expect((await t.entries()).filter((e) => e.source === 'agent').map((e) => e.key).sort()).toEqual(['agent:mine', 'agent:reviewer'])
+})
+
+test.each([false, true])('the item is copied to, listed in, turned off in and removed from the folder Claude Code reads (CLAUDE_CONFIG_DIR set: %s)', async (moved) => {
+  const t = await setup(moved)
+  const label = t.ops.installPlan(['crew'], cat, indexCatalog(cat), { lang: 'en', pc: null }).steps.find((s) => s.label?.includes('Reviewer ('))!.label
+  expect(label).toContain(moved ? `Copy to ${join(t.claudeDir, 'agents')}: ` : 'Copy to ~/.claude/agents: ')
+  expect(readFileSync(t.at('reviewer.md'), 'utf8')).toContain('Reviews the code')
+  expect((await t.entries()).filter((e) => e.kind === 'agent').map((e) => e.key).sort()).toEqual(['agent:mine', 'folder:crew'])
+  expect(sourceLine(await t.entry('agent:mine'), String as never, t.h).replaceAll('\\', '/')).toBe(moved ? '~/claude-config/agents/mine.md' : '~/.claude/agents/mine.md')
+
+  expect(await run(t.ops.toggleSteps(await t.entry('folder:crew'), false, { lang: 'pt' }))).toBe(true)
+  expect([existsSync(t.at('reviewer.md')), (await t.entry('folder:crew')).enabled]).toEqual([false, false])
+  expect(await run(t.ops.toggleSteps(await t.entry('folder:crew'), true, { lang: 'pt' }))).toBe(true)
+  expect([existsSync(t.at('reviewer.md')), (await t.entry('folder:crew')).enabled]).toEqual([true, true])
+
+  // A profile's stash comes back to the same folder.
+  aiController(t.ctx).store(['claude:agent:reviewer'], { ai: 'claude', noRouter: true })
+  expect([existsSync(t.at('reviewer.md')), (await t.entry('folder:crew')).enabled]).toEqual([false, false])
+  expect(await run(t.ops.toggleSteps(await t.entry('folder:crew'), true, { lang: 'pt' }))).toBe(true)
+  expect(existsSync(t.at('reviewer.md'))).toBe(true)
+
+  expect(await run(t.ops.removeSteps(await t.entry('folder:crew'), { lang: 'pt' }))).toBe(true)
+  expect([existsSync(t.at('reviewer.md')), existsSync(t.at('mine.md'))]).toEqual([false, true])
+  if (moved) expect(existsSync(join(t.h, '.claude', 'agents'))).toBe(false)
 })
