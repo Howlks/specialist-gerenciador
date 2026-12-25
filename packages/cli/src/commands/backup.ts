@@ -17,7 +17,8 @@ import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui
 const nothing = () => tx('Nada mudou.', 'Nothing changed.')
 
 const LEFT_OUT: Record<GitLeftOut['reason'], () => string> = {
-  private: () => tx('é de um catálogo privado ou não está no catálogo público', 'is from a private catalog or is not in the public one'),
+  private: () => tx('é de um catálogo privado', 'is from a private catalog'),
+  unknown: () => tx('não está no catálogo deste computador, então pode ser privado', "is not in this computer's catalog, so it may be private"),
   inPlace: () => tx('fica no arquivo da IA, não na biblioteca', "stays in the AI's file, not in the library"),
   outsideHome: () => tx('aponta para fora da pasta do usuário', 'points outside the home folder'),
   missing: () => tx('a cópia sumiu da biblioteca', 'its copy is gone from the library'),
@@ -27,7 +28,12 @@ const LEFT_OUT: Record<GitLeftOut['reason'], () => string> = {
   unreadable: () => tx('não deu para ler', 'could not be read'),
 }
 
-const KEPT: Record<GitKept['reason'], () => string> = {
+const KEPT: Record<GitKept['reason'], (k: GitKept) => string> = {
+  leftOut: (k) => {
+    const why = k.why ? LEFT_OUT[k.why]() : ''
+    return tx(`mantida a cópia enviada antes, porque a daqui não vai: ${why}`, `kept: the copy sent before, because the one here does not go: ${why}`)
+  },
+  inAi: () => tx('mantido: voltou para a IA e continua nela', 'kept: it went back to the AI and is still there'),
   policy: () => tx('mantido: a política do seu time não permite este item aqui', "kept: your team's policy does not allow it here"),
   notHere: () => tx('mantido: não entrou na biblioteca deste computador', "kept: it did not come into this computer's library"),
 }
@@ -36,7 +42,7 @@ function showKept(kept: readonly GitKept[]): void {
   if (!kept.length) return
   say()
   say(`  ${tx('Continua no repositório', 'Stays in the repository')} (${kept.length})`)
-  for (const k of kept) say(`    ${k.id}: ${KEPT[k.reason]()}`)
+  for (const k of kept) say(`    ${k.id}: ${KEPT[k.reason](k)}`)
 }
 
 const STATUS: Record<ImportStatus, () => string> = {
@@ -93,15 +99,15 @@ function showPush(p: PushPlan): void {
   say()
   say(`  ${c.bold(tx('Cópia para', 'Backup to'))} ${p.remote} ${c.dim(`(${p.branch})`)}`)
   if (p.privacy === 'unknown') say(c.yellow(wrap(tx('Não deu para conferir se o repositório é privado. Confira antes de enviar.', 'Could not check whether the repository is private. Check it before sending.'), 2)))
-  const list = (title: string, items: PushPlan['added'], paint: (s: string) => string) => {
+  const list = (title: string, items: PushPlan['added'], paint: (s: string) => string, note = '') => {
     if (!items.length) return
     say()
     say(`  ${paint(title)} (${items.length})`)
-    for (const i of items) say(`    ${i.id}`)
+    for (const i of items) say(`    ${i.id}${note}`)
   }
   list(tx('Entra', 'Goes in'), p.added, c.green)
   list(tx('Sai (o histórico do repositório guarda)', 'Goes out (the repository history keeps it)'), p.removed, c.yellow)
-  list(tx('Muda', 'Changes'), p.changed, c.cyan)
+  list(tx('Muda', 'Changes'), p.changed, c.cyan, tx(': a versão deste computador substitui a do repositório, mesmo se outro computador a enviou', ": this computer's version replaces the one in the repository, even if another computer sent it"))
   if (p.leftOut.length) {
     say()
     say(`  ${c.yellow(tx('Fica de fora', 'Left out'))} (${p.leftOut.length})`)

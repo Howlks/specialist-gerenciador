@@ -15,12 +15,12 @@ const KEY = `ghp_${'k'.repeat(36)}`
 const code = (c: string) => expect.objectContaining({ code: c })
 
 /** A computer with its own git identity, and no global configuration of the real one. */
-function computer({ identity = true } = {}) {
+function computer({ identity = true, claude = '' } = {}) {
   const f = createFakeHome()
   const config = join(f.root, 'gitconfig')
   writeFileSync(config, identity ? '[user]\n\tname = Ana\n\temail = ana@example.com\n[init]\n\tdefaultBranch = main\n' : '')
   const git = systemGit({ ...process.env, HOME: f.home, USERPROFILE: f.home, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1' })
-  const ctl = createContextController({ home: f.home, project: null, env: f.env, catalog: null })
+  const ctl = createContextController({ home: f.home, project: null, env: { ...f.env, ...(claude ? { CLAUDE_CONFIG_DIR: join(f.root, claude) } : {}) }, catalog: null })
   return { ...f, git, ctl }
 }
 
@@ -241,6 +241,79 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     expect(push(a, { policies: forbid('sql-helper') })).toMatchObject({ removed: [{ id: id('remotion-video') }], kept: [{ id: id('sql-helper'), reason: 'policy' }] })
   })
 
+  it('keeps the copy sent before when the one here can no longer go, and says why without the secret', () => {
+    const a = computer()
+    const url = bare(a)
+    write(join(a.home, '.specialist-agent', 'profiles.json'), { version: 1, pinned: [], profiles: { mine: { name: 'Mine' } } })
+    store(a, ...NAMES)
+    push(a, { url })
+    const whole = a.git(['-C', url, 'ls-tree', '-r', 'main']).out.split('\n').filter((l) => !l.includes('manifest.json'))
+    const copy = (n: string) => a.ctl.library.read().stored.find((s) => s.id === id(n))!.storedPath!
+    write(join(copy('sql-helper'), 'notes.md'), `token ${KEY}`)
+    write(join(copy('remotion-video'), '.env'), 'A=1')
+    removeTree(copy('frontend-ui'))
+    write(join(a.home, '.specialist-agent', 'profiles.json'), { version: 1, pinned: [], profiles: { mine: { name: KEY } } })
+    a.ctl.store(['claude:mcp:postgres'], { ai: 'claude', noRouter: true })
+
+    const plan = push(a)
+    expect(plan).toMatchObject({ added: [{ id: 'claude:mcp:postgres' }], removed: [], changed: [] })
+    expect(plan.kept.map((k) => [k.id, k.reason, k.why])).toEqual([[id('frontend-ui'), 'leftOut', 'missing'], [id('remotion-video'), 'leftOut', 'secretFile'], [id('sql-helper'), 'leftOut', 'secretText'], ['profiles.json', 'leftOut', 'secretText']])
+    expect(JSON.stringify([plan.kept, plan.leftOut, plan.body])).not.toMatch(/ghp_|notes\.md|\.env/)
+    const now = a.git(['-C', url, 'ls-tree', '-r', 'main']).out.split('\n')
+    for (const line of whole) expect(now).toContain(line)
+    expect(a.git(['-C', url, 'log', '-p', '--all', '--text']).out).not.toContain(KEY)
+    // Removed for real, it goes out.
+    drop(a, 'sql-helper')
+    removeTree(join(a.home, '.specialist-agent', 'profiles.json'))
+    expect(push(a).removed.map((x) => x.id)).toEqual([id('sql-helper'), 'profiles.json'])
+  })
+
+  it('an id that is in no catalog here stays; only an item of the private catalog goes out', () => {
+    const a = computer()
+    const url = bare(a)
+    const linked = createContextController({ home: a.home, project: null, env: a.env, catalog })
+    linked.store([id('sql-helper'), id('remotion-video')], { ai: 'claude', noRouter: true })
+    push(a, { url })
+    write(join(linked.library.read().stored.find((s) => s.id === id('sql-helper'))!.storedPath!, 'new.md'), 'new here')
+    const older = { ...catalog, items: catalog.items.filter((m) => m.id !== 'sql-helper') } as Catalog
+    const plan = planPush(a.ctl, { git: a.git, catalog: older })
+    expect(plan).toMatchObject({ same: true, removed: [], leftOut: [{ id: id('sql-helper'), reason: 'unknown' }], kept: [{ id: id('sql-helper'), reason: 'leftOut', why: 'unknown' }] })
+    expect([...plan.payload.keys()].join()).not.toContain('new.md')
+    const own = { ...catalog, items: catalog.items.map((m) => (m.id === 'sql-helper' ? { ...m, private: true } : m)) } as Catalog
+    expect(push(a, { catalog: own })).toMatchObject({ removed: [{ id: id('sql-helper') }], kept: [], leftOut: [{ reason: 'private' }] })
+    expect(inRepo(a, url)).not.toContain('sql-helper')
+  })
+
+  it('an item given back to the AI stays, on or off, also after a pull, until it leaves the AI', () => {
+    const a = computer()
+    const url = bare(a)
+    const agent = 'claude:agent:game-designer'
+    a.ctl.store([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude', noRouter: true })
+    push(a, { url })
+    a.ctl.unstore([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude' })
+    const all = ['claude:mcp:postgres', id('sql-helper'), agent].sort((x, y) => x.localeCompare(y)).map((x) => ({ id: x, ai: 'claude', reason: 'inAi' }))
+    expect(push(a)).toMatchObject({ same: true, removed: [], kept: all })
+    pull(a)
+    // Turned off in the manager's window: the file waits next to the AI's folder.
+    const file = join(a.home, '.claude', 'agents', 'game-designer.md')
+    write(join(a.home, '.specialist-agent', 'disabled', 'agents', 'game-designer.md'), readFileSync(file, 'utf8'))
+    removeTree(file)
+    expect(planPush(a.ctl, { git: a.git, catalog }).kept).toEqual(all)
+
+    removeTree(join(a.home, '.specialist-agent', 'disabled', 'agents', 'game-designer.md'))
+    removeTree(join(a.home, '.claude', 'skills', 'sql-helper'))
+    const config = join(a.home, '.claude.json')
+    const json = readFileSync(config, 'utf8')
+    // A configuration that cannot be read says nothing about the connector: it stays.
+    writeFileSync(config, '{ broken')
+    expect(planPush(a.ctl, { git: a.git, catalog })).toMatchObject({ kept: [{ id: 'claude:mcp:postgres' }] })
+    const data = JSON.parse(json)
+    delete data.mcpServers.postgres
+    write(config, data)
+    expect(push(a)).toMatchObject({ kept: [], items: 0 })
+    expect(inRepo(a, url)).toBe('')
+  })
+
   it('two computers with different policies send in turn and neither takes out what is the other\'s', () => {
     const a = computer()
     const b = empty()
@@ -316,6 +389,59 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
   })
 })
 
+describe('CLAUDE_CONFIG_DIR', { timeout: 180000 }, () => {
+  const ids = ['claude:skill:sql-helper', 'claude:mcp:postgres']
+
+  it('a copy goes between the usual folder and another one, both ways, with the usual places in it', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(ids, { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+
+    const b = computer({ claude: 'home/claude-config' })
+    const config = join(b.home, 'claude-config')
+    write(join(config, '.claude.json'), { mcpServers: { mine: { command: 'npx', args: ['mine'] } } })
+    write(join(config, 'skills', 'notes', 'SKILL.md'), skill('notes', 'Notes of b.'))
+    const usual = snapshot(join(b.home, '.claude'))
+    const plan = planPull(b.ctl, { url, git: b.git })
+    expect(plan.result.items.map((i) => [i.id, i.status])).toEqual([['claude:mcp:postgres', 'imported'], ['claude:skill:sql-helper', 'imported']])
+    applyPull(b.ctl, plan)
+    expect(planPush(b.ctl, { git: b.git })).toMatchObject({ same: true, kept: [] })
+    b.ctl.unstore(ids, { ai: 'claude' })
+    expect(readFileSync(join(config, 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toContain('Write SQL')
+    expect(JSON.parse(readFileSync(join(config, '.claude.json'), 'utf8')).mcpServers).toHaveProperty('postgres')
+    expect(snapshot(join(b.home, '.claude'))).toEqual(usual)
+    expect(planPush(b.ctl, { git: b.git }).kept.map((k) => k.reason)).toEqual(['inAi', 'inAi'])
+
+    b.ctl.store(['claude:skill:notes', 'claude:mcp:mine'], { ai: 'claude', noRouter: true })
+    applyPush(b.ctl, planPush(b.ctl, { git: b.git }))
+    const manifest = b.git(['-C', url, 'show', 'main:manifest.json']).out
+    expect(manifest).toContain('~/.claude/skills/notes')
+    expect(manifest).not.toContain('claude-config')
+    const back = planPull(a.ctl, { git: a.git })
+    expect(back.result.items.filter((i) => i.status === 'imported').map((i) => i.id)).toEqual(['claude:mcp:mine', 'claude:skill:notes'])
+    applyPull(a.ctl, back)
+    a.ctl.unstore(['claude:skill:notes'], { ai: 'claude' })
+    expect(existsSync(join(a.home, '.claude', 'skills', 'notes', 'SKILL.md'))).toBe(true)
+  })
+
+  it('a folder outside the home gets nothing, and nothing leaves the repository or lands in ~/.claude', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(ids, { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    const b = computer({ claude: 'elsewhere' })
+    write(join(b.root, 'elsewhere', 'skills', 'notes', 'SKILL.md'), skill('notes', 'Notes of b.'))
+    const before = snapshot(b.root, outside)
+    const plan = planPull(b.ctl, { url, git: b.git })
+    expect(plan.result.items.map((i) => i.status)).toEqual(['refused', 'refused'])
+    applyPull(b.ctl, plan)
+    expect(snapshot(b.root, outside)).toEqual(before)
+    b.ctl.store(['claude:skill:notes'], { ai: 'claude', noRouter: true })
+    expect(planPush(b.ctl, { git: b.git })).toMatchObject({ same: true, leftOut: [{ id: 'claude:skill:notes', reason: 'outsideHome' }], kept: [{ reason: 'notHere' }, { reason: 'notHere' }] })
+  })
+})
+
 describe('send, bring and history', { timeout: 180000 }, () => {
   it('goes to another computer and back, byte for byte, and never replaces what is there', () => {
     const a = computer()
@@ -348,7 +474,8 @@ describe('send, bring and history', { timeout: 180000 }, () => {
     expect(readFileSync(join(b.home, '.claude', 'skills', 'crlf', 'SKILL.md'), 'utf8')).toBe(crlf)
     expect(existsSync(join(b.home, '.claude', 'skills', 'crlf', 'notes.md'))).toBe(true)
 
-    // b sends; a has to bring it before sending again.
+    // b removes it and sends; a has to bring it before sending again.
+    removeTree(join(b.home, '.claude', 'skills', 'crlf'))
     const second = planPush(b.ctl, { git: b.git })
     expect(second.removed.map((x) => x.id)).toEqual(['claude:skill:crlf'])
     // The connector was already in b's own file, so it never came into the library there.

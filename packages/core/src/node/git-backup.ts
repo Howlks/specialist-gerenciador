@@ -8,8 +8,8 @@
 // here: a send takes out of the repository only one of those.
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
-import { delimiter, dirname, isAbsolute, join } from 'node:path'
-import { maskSecrets, type ImportResult } from 'specialist-context'
+import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
+import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { linkerOf, namesOf, privateCheck, publicProfiles, type PrivateCheck } from '../backup/private.ts'
@@ -17,7 +17,8 @@ import { indexCatalog } from '../catalog.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
 import type { Catalog } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
-import { BackupError, buildBackup, parseBackup, restoreBackup, type BackupLeftOut, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
+import { agentFolders } from './agent-files.ts'
+import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -322,16 +323,21 @@ export interface GitBackupChange {
   ai: string
 }
 
-/** An item that does not go; `private`: it comes from a private catalog, or its id is not in the public one. */
+/** An item that does not go; `private`: it comes from a private catalog; `unknown`: its id is in no catalog of this computer. */
 export interface GitLeftOut {
   id: string
   ai: string
-  reason: BackupLeftOut['reason'] | 'private'
+  reason: BackupLeftOut['reason'] | 'private' | 'unknown'
 }
 
-/** An item of the repository that is not here and stays there as it is. `policy`: a policy refuses it here; `notHere`: it never came into this library. */
+/**
+ * What the repository has and this send does not, and stays there as it is. `leftOut`: it is here and cannot go, for the
+ * reason in `why`; `inAi`: it was given back to the AI and is still there; `policy`: it is not here and a policy
+ * refuses it; `notHere`: it never came into this library.
+ */
 export interface GitKept extends GitBackupChange {
-  reason: 'policy' | 'notHere'
+  reason: 'leftOut' | 'inAi' | 'policy' | 'notHere'
+  why?: GitLeftOut['reason']
 }
 
 export interface PushPlan {
@@ -395,8 +401,9 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
   const files = new Map<string, Buffer>()
   files.set('.gitattributes', Buffer.from('* -text\n'))
   const stored = recordsOf(backup.manifest).filter((record) => {
-    if (check.record(record)) {
-      leftOut.push({ id: String(record.id), ai: String(record.ai), reason: 'private' })
+    const own = check.record(record)
+    if (own) {
+      leftOut.push({ ...changeOf(record), reason: own })
       return false
     }
     const mine = backup.files.filter((f) => inside(record, f.path) && !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
@@ -447,6 +454,26 @@ function policyJudge(catalog: Catalog | null, policies: readonly PolicySource[])
   }
 }
 
+/** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
+function inAi(ctl: ContextController, record: Record<string, unknown>): boolean {
+  const lever = isObj(record.lever) ? record.lever : {}
+  const { home } = ctl.environment
+  const place = lever.mode === 'json' ? lever.file : lever.path
+  if (typeof place !== 'string' || !place.startsWith('~/')) return false
+  const path = join(home, ...(record.ai === 'claude' ? claudePlaces(ctl).toHere(place) : place).slice(2).split('/'))
+  if (lever.mode === 'json') {
+    try {
+      let at: unknown = readConfigJson(path)
+      for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
+      return at !== undefined
+    } catch {
+      return true
+    }
+  }
+  const off = agentFolders({ home, claudeDir: claudePaths(ctl.environment).dir }).off
+  return existsSync(path) || (record.kind === 'agent' && existsSync(join(off, basename(path))))
+}
+
 /** The send with the kept items of the repository in it: their records, files and places in the key orders. */
 function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<string, unknown>[], before: ReadonlyMap<string, Buffer>): Map<string, Buffer> {
   const files = new Map(next)
@@ -487,7 +514,8 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 /**
  * What a send would do: compares this computer's library and profiles with the repository. Changes only the working copy.
  * It refuses a public repository, one that holds something else, and one another computer has sent to since. An item of
- * the repository that is not here goes out only when it was here at the last send or pull and no policy refuses it.
+ * the repository that is not sent goes out only when it is private, or when it was here at the last send or pull, is
+ * gone from the library and from the AI, and no policy refuses it.
  */
 export function planPush(ctl: ContextController, { url: asked, git = systemGit(), now = new Date(), catalog = null, policies = [] }: GitBackupOptions = {}): PushPlan {
   const { url, config } = askedUrl(ctl, asked)
@@ -505,17 +533,18 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const was = new Map(recordsOf(old).map((r) => [keyOf(r), r]))
   const is = new Map(recordsOf(manifestOf(next.files)).map((r) => [keyOf(r), r]))
   const had = new Set(config?.had.map(keyOf))
-  const hidden = new Set(next.leftOut.filter((l) => l.reason === 'private').map(keyOf))
+  const leftOut = new Map(next.leftOut.map((l) => [keyOf(l), l.reason]))
   const refuses = policyJudge(catalog, policies)
   const kept: GitKept[] = []
   const stay: Record<string, unknown>[] = []
   const removed: GitBackupChange[] = []
   for (const [k, r] of was) {
     if (is.has(k)) continue
+    const why = leftOut.get(k)
     // What is here and is private goes out whatever the policy says.
-    const reason = hidden.has(k) ? null : refuses(r) ? 'policy' : had.has(k) ? null : 'notHere'
+    const reason = why ? (why === 'private' ? null : 'leftOut') : refuses(r) ? 'policy' : !had.has(k) ? 'notHere' : inAi(ctl, r) && check.record(r) !== 'private' ? 'inAi' : null
     if (reason) {
-      kept.push({ ...changeOf(r), reason })
+      kept.push({ ...changeOf(r), reason, ...(why ? { why } : {}) })
       stay.push(r)
     } else removed.push(changeOf(r))
   }
@@ -524,10 +553,11 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const [p0, p1] = [before.get(PROFILES), next.files.get(PROFILES)]
   const profilesItem: GitBackupChange = { id: PROFILES, ai: '' }
   const payload = stay.length ? withKept(next.files, stay, before) : new Map(next.files)
-  const keepProfiles = !!p0 && !p1 && !had.has(keyOf(profilesItem))
+  const whyProfiles = leftOut.get(keyOf(profilesItem))
+  const keepProfiles = !!p0 && !p1 && (!!whyProfiles || !had.has(keyOf(profilesItem)))
   if (keepProfiles) {
     payload.set(PROFILES, p0)
-    kept.push({ ...profilesItem, reason: 'notHere' })
+    kept.push({ ...profilesItem, ...(whyProfiles ? { reason: 'leftOut', why: whyProfiles } : { reason: 'notHere' }) })
   }
   const list = keepProfiles ? null : !p0 && p1 ? added : p0 && !p1 ? removed : p0 && p1 && !p0.equals(p1) ? changed : null
   list?.push(profilesItem)
@@ -555,7 +585,8 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
     body: lines.filter((l) => !check.entry(l.id)).map((l) => `${l.sign} ${l.id}`).join('\n'),
     payload,
     head: remote.head,
-    had: [...[...is.values()].map(changeOf), ...(p1 ? [profilesItem] : [])],
+    // What is kept because it is still here, in the library or in the AI, goes out once the person removes it.
+    had: [...[...is.values()].map(changeOf), ...(p1 ? [profilesItem] : []), ...kept.filter((x) => x.reason === 'leftOut' || x.reason === 'inAi').map(changeOf)],
     git,
   }
 }
@@ -695,10 +726,12 @@ export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult 
   // Seen only when everything that could come in did: otherwise the next send would drop from the repository what is missing here.
   const failed = result.items.some((i) => i.status === 'failed') || result.profiles === 'failed'
   const old = gitBackupConfig(ctl)
-  // Of what the copy brought, only what is in the library now; an item that waits in the AI's own file or folder is not.
+  // Of what the copy brought, only what is in the library now, or was and is back in the AI; not what was only in the AI.
   const here = new Set(ctl.library.read().stored.filter((s) => s.storedPath).map(keyOf))
-  const had = recordsOf(plan.backup.manifest).map(changeOf).filter((x) => here.has(keyOf(x)))
-  if (result.profiles === 'written') had.push({ id: PROFILES, ai: '' })
+  const before = new Set(old?.had.map(keyOf))
+  const had = recordsOf(plan.backup.manifest).filter((r) => here.has(keyOf(r)) || (before.has(keyOf(r)) && inAi(ctl, r))).map(changeOf)
+  const profilesItem = { id: PROFILES, ai: '' }
+  if (result.profiles === 'written' || (result.profiles === 'kept' && before.has(keyOf(profilesItem)))) had.push(profilesItem)
   saveConfig(ctl, { version: 1, remote: plan.remote, branch: plan.branch, ...(failed ? { seen: old?.seen ?? null, had: old?.had ?? [] } : { seen: plan.head, had }) })
   return result
 }

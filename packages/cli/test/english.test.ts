@@ -337,6 +337,11 @@ describe('the terminal in English', () => {
     expect(await send('backup pull with a policy', ['pull', url], {}, {}, other)).toBe(1)
     await send('backup pull, nothing new', ['pull'], {}, {}, other)
     unread = false
+    ctl.unstore(['caveman'], { ai: 'claude' })
+    writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), 'More.')
+    await send('backup push, an item changed and another back in the AI', ['push'], { dryRun: true })
+    writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), `ghp_${'k'.repeat(36)}`)
+    await send('backup push, the copy here can no longer go', ['push'], { dryRun: true })
     await send('backup push, an item the policy refuses stays', ['push'], { dryRun: true }, {}, other)
     sources = []
     await send('backup push, an item that never came in stays', ['push'], { dryRun: true }, {}, other)

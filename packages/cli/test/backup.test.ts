@@ -15,18 +15,20 @@ import { loadCliCatalog } from '../src/context.ts'
 useManagerLanguage()
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
-function computer() {
+function computer({ claude = '' } = {}) {
   const f = createFakeHome()
+  const config = claude ? join(f.home, claude) : ''
   const gitconfig = join(f.root, 'gitconfig')
   writeFileSync(gitconfig, '[user]\n\tname = Ana\n\temail = ana@example.com\n')
-  const env = { ...process.env, NO_COLOR: '1', SA_LANG: 'en', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '', GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' }
-  const run = (...args: string[]) => {
-    const p = spawnSync(process.execPath, [MAIN, 'backup', ...args], { encoding: 'utf8', env, cwd: f.project, timeout: 120000 })
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: 'en', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: config, CODEX_HOME: '', SPECIALIST_CATALOG_URL: '', GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' }
+  const main = (args: string[], more = {}) => {
+    const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env: { ...env, ...more }, cwd: f.project, timeout: 120000 })
     return { code: p.status, out: p.stdout, all: p.stdout + p.stderr }
   }
+  const run = (...args: string[]) => main(['backup', ...args])
   const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8', env }).stdout
-  const ctl = createContextController({ home: f.home, project: null, env: {}, catalog: null })
-  return { ...f, env, run, git, ctl }
+  const ctl = createContextController({ home: f.home, project: null, env: { CLAUDE_CONFIG_DIR: config }, catalog: null })
+  return { ...f, env, main, run, git, ctl }
 }
 const config = (f: { home: string }) => join(f.home, '.specialist-agent', 'git-backup.json')
 
@@ -82,6 +84,33 @@ describe('backup', { timeout: 240000 }, () => {
     expect(f.git('-C', url, 'for-each-ref')).toBe('')
     expect(await backup(() => f.ctl, ['push', url], {}, { ...known, git, confirm: async () => true })).toBe(0)
     expect(f.git('-C', url, 'for-each-ref')).toContain('refs/heads/')
+  })
+
+  it('says, in both languages, what is replaced and why a copy stays; a moved Claude folder gets the items', () => {
+    const a = computer()
+    a.ctl.store(['claude:skill:sql-helper', 'claude:skill:caveman'], { ai: 'claude', noRouter: true })
+    const url = join(a.root, 'copia.git')
+    a.git('init', '--bare', '--quiet', '-b', 'main', url)
+    expect(a.run('push', url, '--yes').code).toBe(0)
+
+    const b = computer({ claude: 'claude-config' })
+    write(join(b.home, 'claude-config', 'settings.json'), '{}')
+    const pulled = b.run('pull', url, '--yes')
+    expect(pulled.code, pulled.all).toBe(0)
+    const back = b.main(['library', 'return', 'caveman'])
+    expect(back.code, back.all).toBe(0)
+    expect(existsSync(join(b.home, 'claude-config', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
+
+    write(join(a.ctl.library.folder, 'claude', 'skill', 'sql-helper', 'notes.md'), 'new')
+    write(join(a.ctl.library.folder, 'claude', 'skill', 'caveman', 'key.md'), `ghp_${'k'.repeat(36)}`)
+    const en = a.run('push', '--dry-run').out
+    expect(en).toContain("claude:skill:sql-helper: this computer's version replaces the one in the repository, even if another computer sent it")
+    expect(en).toContain('claude:skill:caveman: kept: the copy sent before, because the one here does not go: has a key or password written in it')
+    const pt = a.main(['backup', 'push', '--dry-run'], { SA_LANG: 'pt' }).out
+    expect(pt).toContain('claude:skill:sql-helper: a versão deste computador substitui a do repositório, mesmo se outro computador a enviou')
+    expect(pt).toContain('claude:skill:caveman: mantida a cópia enviada antes, porque a daqui não vai: tem uma chave ou senha escrita')
+    expect(en + pt).not.toMatch(/ghp_|key\.md/)
+    expect(b.run('push', '--dry-run').out).toContain('claude:skill:caveman: kept: it went back to the AI and is still there')
   })
 
   it('push keeps the private catalog here; pull stops on an invalid policy and leaves out what a policy refuses', () => {

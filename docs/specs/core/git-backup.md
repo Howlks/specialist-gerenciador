@@ -11,7 +11,7 @@
 **Shape**
 R1. `backup <push|pull|history> [url]`. `push` and `pull` accept `--dry-run` and `--yes`; `history` accepts `--all`. No action, an unknown one, an extra word or a flag of another action: usage error, exit 1.
 R2. `git` is found in the PATH only, never in the current folder, and runs without a shell and without asking for a password in the terminal. The program keeps no user, password or token, and the only network request is git's own to the remote. Without `git`, or without `user.name` and `user.email` for `push`, it exits with 1 saying what is missing. The user's hooks and commit signing apply.
-R3. The address comes from the argument the first time and is kept in `~/.specialist-agent/git-backup.json` (`version`, `remote`, `branch`, `seen`, the last commit this computer sent or brought, and `had`, what of it was in the library here). Accepted: `https://host/path`, `ssh://[user@]host/path`, `git@host:path` and a folder with its full path. Refused: `http://`, credentials, a query or a known key format in the address, `ssh://` with a password, a leading `-`, `ext::` and any other form. An address different from the kept one is an error. The branch is the one the remote uses; an unreadable file is an error and is not rewritten.
+R3. The address comes from the argument the first time and is kept in `~/.specialist-agent/git-backup.json` (`version`, `remote`, `branch`, `seen`, the last commit this computer sent or brought, and `had`, what of it was in the library here and was not removed since). Accepted: `https://host/path`, `ssh://[user@]host/path`, `git@host:path` and a folder with its full path. Refused: `http://`, credentials, a query or a known key format in the address, `ssh://` with a password, a leading `-`, `ext::` and any other form. An address different from the kept one is an error. The branch is the one the remote uses; an unreadable file is an error and is not rewritten.
 R4. The working copy is `~/.specialist-agent/git-backup/`. It is only a cache: each command puts it back to what the remote has, and clones it again if it is missing. Until the user confirms, only it changes.
 
 **What goes**
@@ -24,22 +24,29 @@ R9. `.git` and `node_modules` inside an item do not go and do not take it out.
 **Send**
 R10. `push` refuses a public repository: it asks the https address for its references without any login, and an answer means anyone can read it. For the ssh addresses of GitHub, GitLab, Bitbucket and Codeberg it asks the https form. When it cannot tell, the plan says so.
 R11. It refuses, changing nothing: an unreadable library, a remote with commits and no `manifest.json` of ours, and a remote whose last commit is not the `seen` one. In this last case the user runs `backup pull` first, so a send never drops what another computer sent.
-R12. The plan shows what goes in, what goes out, what changes, what is left out and why, the connector fields that go empty, and every file with its size. With nothing new it says so and exits with 0.
+R12. The plan shows what goes in, what goes out, what changes (naming each item and saying that this computer's version replaces the one in the repository, even if another computer sent it), what is left out and why, what stays and why (R23), the connector fields that go empty, and every file with its size. With nothing new it says so and exits with 0.
 R13. Then it asks `[s/N]`. `--yes` skips the question; `--dry-run` and a no change nothing and exit with 0; with no terminal and no `--yes` it exits with 1.
 R14. Confirmed, the repository becomes equal to the send plus what R23 keeps, in one commit with the user's git identity: `backup: <n> items, <m> profiles`, and one line per item (`+`, `-` or `~`) in the body. The push is never forced. If it fails, git's message is shown, the exit is 1, the working copy goes back to the remote's state and the next `push` tries again.
-R23. An item of the repository that is not in this library goes out only when it was here at the last send or pull and no policy refuses it now. Any other stays with its record and files as they are, and the plan says why in one line: a policy does not allow it here, or it did not come into this library (its AI is not here, it was already in the AI's own folder, it was refused as unsafe). The same goes for `profiles.json`. An item that is here and is private always goes out (R20).
+R23. What the repository has and this send does not goes out only when the person removed it here: it was here at the last send or pull, it is no longer in the library nor in the AI, and no policy refuses it now. Anything else stays with its record and files as they are, and the plan says why in one line:
+- it is here and cannot go (R6, R7, or an id that is in no catalog here): the copy sent before stays, nothing new goes, and the reason names neither the secret nor its file;
+- it went back to the AI with `library return` and is still there, on or off; an AI configuration that cannot be read counts as still there;
+- a policy does not allow it here;
+- it did not come into this library: its AI is not here, it was already in the AI's own folder, or it was refused as unsafe.
+
+The same goes for `profiles.json`. An item that is here and is of the private catalog always goes out (R20).
 
 **Bring**
 R15. `pull` reads the repository as something a stranger wrote and uses the import of the Drive restore: an item with a path outside the library or the home folder is refused and the others go on. Links are never followed.
 R16. The plan lists each item: comes in, already here, its AI is not here, or refused; what `profiles.json` does; and, for each connector that comes in, the command it runs and the fields to fill in.
 R17. Nothing local is replaced or deleted. The items go to the library, out of the context, and come back with `library return`; the router and the connector are created in the AIs that got items. A refused or failed item makes the exit 1. After a complete pull the commit becomes the `seen` one, also when there was nothing new.
+R24. A copy always names Claude Code's usual places (`~/.claude/…`, `~/.claude.json`), whatever `CLAUDE_CONFIG_DIR` says here, and a pull puts them in the folder of this computer. The Drive backup does the same. A folder outside the home is not in the copies: its items are left out, and a pull refuses the Claude Code ones.
 
 **History**
 R18. `history` makes no network request: the last 20 sends, or all with `--all`, with date, short hash, subject and item lines. Without a backup it says so and exits with 0.
 R19. Only `backup push` runs `git push`; no other command calls this code.
 
 **Private catalog and team policy**
-R20. `push` leaves out, listed as private, an item of the private catalog (`private-catalog.md`), by its link, its name or its folder, and one linked to an id the public catalog does not have. `profiles.json` goes without the pins, list entries, tools and profiles that name a private item or pack, and the key orders without its connectors; the plan says how many entries. An item an older send carried goes out of the repository, and the commit message does not name it. The private catalog's folder and the policy files are never read into a send.
+R20. `push` leaves out, listed as private, an item of the private catalog (`private-catalog.md`), by its link, its name or its folder. One linked to an id that is in no catalog here is not sent either, listed with that reason, because its private catalog may have been removed; a copy of it already in the repository stays (R23). `profiles.json` goes without the pins, list entries, tools and profiles that name a private item or pack, and the key orders without its connectors; the plan says how many entries. An item an older send carried goes out of the repository, and the commit message does not name it. The private catalog's folder and the policy files are never read into a send.
 R21. When the private catalog is on this computer and has a problem, `push` stops with exit 1: what is private is not known. A `profiles.json` that is not JSON is left out.
 R22. `pull` follows the policies of the open project and of the machine (`team-policy.md`): a refused item does not come in, is listed with its reason and file, and makes the exit 1; the others go on. It is judged by the id the copy gives and by the one its name has in this computer's catalog. An invalid policy stops `pull`, also with `--dry-run`, before anything is read from the repository. `push` reads them for R23 and stops in the same way; `history` does not.
 
@@ -51,9 +58,9 @@ R22. `pull` follows the policies of the open project and of the machine (`team-p
 
 ## Tests
 
-- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22); what stays and what goes out, with two computers of different policies sending in turn (R23)
+- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22); what stays and what goes out, with two computers of different policies sending in turn (R23); a moved Claude Code folder, both ways (R24)
 - `packages/core/test/backup-secrets.test.ts` — the connector cleaning (R8)
-- `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history; the private catalog left out, an unreadable one, an invalid policy, and a refused item that stays in the repository (R20 to R23)
+- `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history; the private catalog left out, an unreadable one, an invalid policy, and a refused item that stays in the repository; the lines of what changes and what stays, in both languages (R12, R20 to R24)
 
 ## Known failures
 
@@ -62,8 +69,8 @@ R22. `pull` follows the policies of the open project and of the machine (`team-p
 - An item with a large `node_modules` or `.git` counts them toward the 20 MB, although they do not go.
 - An item sent before it became private stays in the repository's older commits.
 - Text the person wrote (a profile's description, a file of a public item) may mention a private name: only ids and names in their own fields are looked at.
-- An item in this library that stops being fit to go (a secret, a link, an unreadable or missing copy, an id this computer's catalog does not have) goes out of the repository; one given back to the AI with `library return` too. The plan shows both.
-- When two computers have different copies of an item, or their own `profiles.json`, the last one to send replaces the other's in the repository; its history keeps it.
+- When two computers have different copies of an item, or their own `profiles.json`, the last one to send replaces the other's in the repository, as the plan says; its history keeps it.
+- With `CLAUDE_CONFIG_DIR` outside the home folder, the Claude Code items do not go nor come (R24).
 - Codex connectors and plugin switches stay in the AI's own file, so they are listed as left out.
 - The executable bit of a script is not kept on Windows.
 - Outside this spec: the backup screen in the manager, merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).

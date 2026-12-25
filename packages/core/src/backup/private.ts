@@ -19,8 +19,8 @@ export const namesOf = (record: Obj): string[] => [String(record.name ?? ''), la
 const parts = (entry: string): string[] => entry.split(':').map((_, i, all) => all.slice(i).join(':'))
 
 export interface PrivateCheck {
-  /** A record that may not leave: of a private item, or linked to an id the public catalog does not have. */
-  record: (record: Obj) => boolean
+  /** Why a record may not leave: it is of a `private` item, or linked to an id that is in no catalog here (`unknown`). */
+  record: (record: Obj) => 'private' | 'unknown' | null
   /** An entry of a profile (an id or a name) that says a private item or pack. */
   entry: (entry: string) => boolean
   /** An id the public catalog has. */
@@ -29,7 +29,7 @@ export interface PrivateCheck {
 
 /**
  * `catalog` is the public one with the private one joined (`mergePrivateCatalog` marks its items). Without a catalog
- * nothing can be told public, so whatever is linked to a catalog id counts as private.
+ * nothing can be told public, so whatever is linked to a catalog id is unknown and stays here.
  */
 export function privateCheck(catalog: Pick<Catalog, 'items' | 'packs'> | null): PrivateCheck {
   const items = catalog?.items ?? []
@@ -41,7 +41,11 @@ export function privateCheck(catalog: Pick<Catalog, 'items' | 'packs'> | null): 
   return {
     known: (id) => known.has(id),
     entry: (entry) => parts(entry).some(named),
-    record: (r) => (typeof r.catalogId === 'string' && !known.has(r.catalogId)) || namesOf(r).some(named),
+    record: (r) => {
+      const id = typeof r.catalogId === 'string' ? r.catalogId : null
+      if ((id !== null && named(id)) || namesOf(r).some(named)) return 'private'
+      return id !== null && !known.has(id) ? 'unknown' : null
+    },
   }
 }
 
