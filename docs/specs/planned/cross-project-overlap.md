@@ -38,7 +38,7 @@ R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, the
 - `specialist-context: src/core/node/controller/sobreposicao.ts` (new) — `analisarSobreposicao({ home, env, os, ias, pasta, agora })`: finds projects, calls `createController` per project, computes the SHA-256 and the `mtime` (R3 to R6, R8, R13)
 - `specialist-context: src/core/node/controller/uso.ts` (new) — reads `usage.json` by key and day (R11); it is the file that `planned/advisor.md` R11 creates (it comes first); this spec extends it
 - [specialist-context controller.ts:159](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L159) — `items`, base of the read (R4)
-- `packages/cli/src/commands/overlap.ts` (new) — the command and the text (R1, R2, R14); `packages/cli/src/args.ts:15` — the command; `:29` — `folder` flag; `:62` — `folder` value; `:68` — command flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:30` — help
+- `packages/cli/src/commands/overlap.ts` (new) — the command and the text (R1, R2, R14); `packages/cli/src/args.ts:15` — the command; `:93` — `folder` flag (exists for `sandbox`); `:96` — `folder` value; `:103` — command flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:30` — help
 - Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/usage.md` gains this read in Files. `manager/scan-installed.md` and `core/controller-library.md` do not change.
 
 ## Tests
