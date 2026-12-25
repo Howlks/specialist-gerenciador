@@ -83,14 +83,14 @@ describe('advanced use', () => {
 })
 
 describe('Support page', () => {
-  it('without Pix or GitHub Sponsors: "em breve", no broken link; with no affiliate turned on it says so', () => {
+  it('without Pix or GitHub Sponsors: "em breve", no broken link; with no affiliate turned on the section does not show', () => {
     const { container } = render(<Providers><Support /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Apoie o Specialist Agent' })).toBeTruthy()
     expect(within(screen.getByRole('article', { name: 'Pix' })).getByText('Em breve')).toBeTruthy()
     expect(within(screen.getByRole('article', { name: 'GitHub Sponsors' })).getByText('Em breve')).toBeTruthy()
     expect(container.querySelector('a[href=""], a:not([href])')).toBeNull()
     expect(container.querySelector('a[href*="github.com/sponsors"]')).toBeNull()
-    expect(container.textContent).toMatch(/Nenhum programa de afiliado está ligado agora/)
+    expect(screen.queryByRole('region', { name: 'Links de afiliado' })).toBeNull()
     expect(container.textContent).toMatch(/Sem anúncios/)
   })
   it('with Pix and GitHub Sponsors: QR made here and the Sponsors link (affiliates: recommended.test.tsx)', () => {
