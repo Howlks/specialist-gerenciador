@@ -975,7 +975,7 @@ describe('two items of one name (core/same-name-in-copies.md)', { timeout: 18000
         const { path, config } = stored(f)[n % count]!
         if (count > 1) return write(path, { ...config, args: ['-y', `edit-${n}`] })
         // As a person does it: back to the AI, changed there, stored again.
-        expect(f.ctl.unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
+        expect(asShown(f.ctl).unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
         write(file(f), { mcpServers: { docs: { ...config, args: ['-y', `edit-${n}`] } } })
         expect(f.ctl.store([ID], { ai: 'cursor', noRouter: true }).flatMap((r) => r.errors)).toEqual([])
       }
@@ -1021,7 +1021,7 @@ describe('two items of one name (core/same-name-in-copies.md)', { timeout: 18000
   function noted() {
     const p = pairOf(1, null)
     const edit = (f: ReturnType<typeof computer>, word: string) => {
-      expect(f.ctl.unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
+      expect(asShown(f.ctl).unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
       put(f, word)
       expect(f.ctl.store([ID], { ai: 'cursor', noRouter: true }).flatMap((r) => r.errors)).toEqual([])
     }
