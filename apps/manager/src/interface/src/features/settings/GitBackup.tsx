@@ -161,8 +161,9 @@ function PullDetails({ plan, done = false }: { plan: GitPullView; done?: boolean
           <h3>{t('gb.connectors')}</h3>
           <ul>
             {plan.connectors.map((c) => (
-              <li key={`${c.ai}:${c.id}`}>
+              <li key={`${c.ai}:${c.id}:${c.name ?? ''}`}>
                 <code>{c.id}</code>
+                {c.name !== undefined && <strong>{t('gb.inAi', c.name)}</strong>}
                 <code className={s.runs}>{c.runs}</code>
                 {c.fill.length > 0 && <strong>{t('bk.fill', c.fill.join(', '))}</strong>}
               </li>

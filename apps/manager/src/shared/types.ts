@@ -879,8 +879,8 @@ export interface GitPullView {
   refused: (GitItem & { by: 'policy' | 'curation'; why: { pt: string; en: string } })[]
   /** Catalog ids of what comes in and the security analysis found risk in. */
   risk: string[]
-  /** What each connector that comes in runs, and the fields to fill in. */
-  connectors: (GitItem & { runs: string; fill: string[] })[]
+  /** What each connector that comes in runs, the fields to fill in, and its name in the AI when the id says another one. */
+  connectors: (GitItem & { name?: string; runs: string; fill: string[] })[]
   /** Something new comes in. */
   changes: boolean
   mark: string

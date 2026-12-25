@@ -18,7 +18,7 @@ import { cliPolicy, refusalLine } from '../policy.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
 
 /** Text of the repository, which a stranger may have written: a terminal code in it shows as text. */
-const shown = (text: string) => showHidden(text, { line: true })
+const shown = (text: string) => showHidden(text, { exact: true })
 
 const nothing = () => tx('Nada mudou.', 'Nothing changed.')
 
@@ -140,7 +140,7 @@ function showPull(p: PullPlan, catalog: Catalog): void {
   say()
   say(`  ${c.bold(tx('Trazer de', 'Bring from'))} ${p.remote} ${c.dim(`(${shown(p.branch)})`)}`)
   if (!p.result.items.length && !p.refused.length) say(c.dim(`    ${tx('Nenhum item.', 'No items.')}`))
-  for (const i of p.result.items) say(`    ${shown(i.id)}: ${STATUS[i.status]()}${i.error ? ` (${shown(i.error)})` : ''}`)
+  for (const i of p.result.items) say(`    ${shown(i.id) || '?'}: ${STATUS[i.status]()}${i.error ? ` (${shown(i.error)})` : ''}`)
   if (p.result.profiles === 'written') say(`    profiles.json: ${STATUS.imported()}`)
   if (p.result.profiles === 'kept') say(`    profiles.json: ${tx('fica o deste computador', "this computer's stays")}`)
   if (p.result.profiles === 'invalid') say(`    profiles.json: ${STATUS.refused()}`)
@@ -166,7 +166,7 @@ function showPull(p: PullPlan, catalog: Catalog): void {
     say()
     say(`  ${tx('Conectores que entram: confira o que eles rodam', 'Connectors coming in: check what they run')}`)
     for (const x of p.connectors) {
-      say(`    ${shown(x.id)}: ${c.bold(x.runs)}`)
+      say(`    ${shown(x.id) || '?'}${x.name === undefined ? '' : ` (${tx('nome na IA', 'name in the AI')}: ${x.name})`}: ${c.bold(x.runs)}`)
       if (x.fill.length) say(c.yellow(`      ${tx('preencha antes de devolver à IA', 'fill in before returning it to the AI')}: ${x.fill.join(', ')}`))
     }
   }

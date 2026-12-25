@@ -135,7 +135,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const policy = d.policy?.() ?? { files: [], sources: [] }
       if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
       const { stored, refused } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
-      if (refused.length) backup.manifest = { ...backup.manifest, stored }
+      backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
       // The import itself runs without a pause, so no job starts in the middle of it.
