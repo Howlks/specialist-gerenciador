@@ -18,7 +18,7 @@ const TIMEOUT = 15000
 /** Where the Sigstore library keeps the trust root inside the folder it gets. */
 const KEPT_ROOT = join('tuf-repo-cdn.sigstore.dev', 'targets', 'trusted_root.json')
 
-/** `invalid`: the signature does not match this package or this project. `unchecked`: it could not be checked now. */
+/** `invalid`: there is no signature, or it does not match this package or this project. `unchecked`: it could not be checked now. */
 export class SignatureError extends Error {
   readonly code: 'invalid' | 'unchecked'
   constructor(code: SignatureError['code'], message: string) {
@@ -84,24 +84,22 @@ export interface SignatureRequest {
   fetch: typeof fetch
 }
 
-/** `absent`: the Release has no signature file (every release before the first signed one). Throws SignatureError. */
-export async function checkSignature(r: SignatureRequest): Promise<'verified' | 'absent'> {
+/** Checks the signature published next to the package. Throws SignatureError, also when there is none: every release is signed. */
+export async function checkSignature(r: SignatureRequest): Promise<void> {
   const text = await downloadSignature(r)
-  if (text === null) return 'absent'
   try {
     await checkBundle(text, r.sha256, await trustedRoot(r.dir))
   } catch (e) {
     if (e instanceof SignatureError) throw e
     throw new SignatureError('unchecked', `the signature could not be checked: ${errorTextWithoutPath(e)}`)
   }
-  return 'verified'
 }
 
-async function downloadSignature({ url, fetch }: SignatureRequest): Promise<string | null> {
+async function downloadSignature({ url, fetch }: SignatureRequest): Promise<string> {
   let body: string
   try {
     const answer = await fetch(`${url}.sigstore.json`, { redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT) })
-    if (answer.status === 404) return null
+    if (answer.status === 404) throw new SignatureError('invalid', 'the release has no signature file')
     if (!answer.ok) throw new SignatureError('unchecked', `the signature download answered ${answer.status}`)
     if (Number(answer.headers.get('content-length')) > MAX_SIGNATURE) {
       void answer.body?.cancel().catch(() => undefined)

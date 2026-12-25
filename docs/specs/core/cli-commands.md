@@ -63,6 +63,7 @@ R20. `catalog <id> --os <outro>` shows the steps as if Homebrew were installed a
 R21. Commands, subcommands and flags are in English, and so are the fixed values of `--ai` (R4). The Portuguese names of earlier versions (`abrir`, `agente iniciar --fundo`, `instalar`, `--sim`, `--ia todas`...) are gone, with no alias (`planned/english-names.md` R27): typed, they are an unknown command (R6), action or flag (R2), and a 3.2.0 shortcut, autostart or Apps entry that runs one fails. A new command, subcommand or flag gets only an English name.
 R22. Language: every text the terminal shows exists in Portuguese and English, written side by side in the code (`say(pt, en)` in `packages/cli/src/lang.ts`) and picked when it is shown. `langOf` decides, in this order: `SA_LANG`; the first set of `LC_ALL`, `LC_MESSAGES` and `LANG`; the system's locale; a Brazilian time zone. A value that starts with `pt` is Portuguese and any other is English. `--lang pt|en` works on every command, `geo` included, and wins over all of them; another value is a usage error. The catalog texts, the plan, the verdicts and the library's messages follow the same language; `SPECIALIST_LANG`, when the person set it, still rules the library's messages without `--lang`.
 R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both languages accept `s`, `sim`, `y` and `yes`. Commands, flags, exit codes, file names and the keys of `--json` do not change with the language.
+R24. A line of the terminal (`say`, `fail`, a question, the error of `main.ts`) shows every control, direction or invisible character as `<U+XXXX>`, except the tab, the line break and the colors of the program (`forTerminal` in `packages/cli/src/ui.ts`): the name of an item, a file or a server that other people wrote never erases a line, moves the cursor or writes the clipboard. `--json` escapes them as JSON does.
 
 ## Files
 
@@ -86,6 +87,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 - `packages/cli/test/skill.test.ts` — `skill` and its flags; an unknown action, two folders, a folder with `--ai`, `--project` without `--ai` and a flag of another command exit with 1 (R1, `create-skill.md`)
 - `packages/cli/test/analyze.test.ts` — `analyze`: targets, question, `--offline` and output
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
+- `packages/cli/test/terminal-text.test.ts` — colors kept, escape, C1, direction and zero-width characters shown as codes (R24)
 - `packages/cli/test/lang.test.ts` — the order of the language rule, `--lang` and the accepted answers (R22, R23)
 - `packages/cli/test/english.test.ts` — with `SA_LANG=en`: the help of every command, the main errors, every item, pack and plan, the library, the profiles, `remove`, `project`, `report`, `rules`, `overlap`, `backup`, `private`, `policy` and the connector show no Portuguese; no accented text in `src/` outside a pair (R22)
 - The other tests of the package run in Portuguese (`packages/cli/vitest.config.ts` sets `SA_LANG`).

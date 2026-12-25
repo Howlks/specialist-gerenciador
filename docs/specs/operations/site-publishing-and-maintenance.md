@@ -31,7 +31,7 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 ## Files
 
 - `.github/workflows/publicar-site.yml:38` — gate; `:11` — triggers; `:22` — `tag` input; `:54` — build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:332` — calls publishing with the tag
+- `.github/workflows/lancar-versao.yml:337` — calls publishing with the tag
 - `scripts/live-package.mjs:20` — `answers`; `:38` — `livePackage` (R3a)
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:23` — when the mode acts

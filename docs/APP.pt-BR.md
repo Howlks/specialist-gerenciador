@@ -45,7 +45,7 @@ Todo programa que instala coisas precisa de cuidado. O agente segue estas regras
 - **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (ela não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
 - **Só o que está no catálogo.** A janela pede "instale este item do catálogo", nunca um comando solto, e cada argumento é conferido antes do uso. Pedidos que vêm de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem o usuário confirmar na janela.
 - **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
-- **Pacote conferido.** Instalar e atualizar só baixam das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também leva o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
+- **Pacote conferido.** Instalar e atualizar só baixam das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também leva o `SHA256SUMS.txt` e a lista de componentes (`.sbom.cdx.json`, CycloneDX), e o npm recebe o mesmo arquivo.
 
 ## Telas
 

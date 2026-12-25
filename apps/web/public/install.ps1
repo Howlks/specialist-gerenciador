@@ -116,13 +116,15 @@ function Install-SpecialistAgent {
       }
     }
 
-    if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
+    # Windows' own tar, by its path: another one in front in the PATH (Git's, in a Git Bash terminal) takes "C:" for a computer's name.
+    $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+    if (-not (Test-Path -LiteralPath $tar)) {
       Erro 'Este Windows n\u00e3o tem o tar (vem no Windows 10 de 2018 em diante). Atualize o Windows e tente de novo.' 'This Windows has no tar (it ships with Windows 10 from 2018 on). Update Windows and try again.'
       return $false
     }
     $pkg = Join-Path $tmp 'pkg'
     New-Item -ItemType Directory -Path $pkg -Force | Out-Null
-    & tar.exe -xzf $pacote -C $pkg | Out-Host
+    & $tar -xzf $pacote -C $pkg | Out-Host
     if ($LASTEXITCODE -ne 0) { Erro 'N\u00e3o consegui abrir o pacote do agente.' 'Could not open the agent package.'; return $false }
     $versao = ([string](& $node -p 'require(process.argv[1]).version' (Join-Path $pkg 'package\package.json'))).Trim()
     if (-not (VersaoValida $versao $versaoApp)) { Erro 'O pacote n\u00e3o tem uma vers\u00e3o v\u00e1lida.' 'The package does not have a valid version.'; return $false }

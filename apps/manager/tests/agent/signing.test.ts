@@ -76,9 +76,9 @@ describe('the attestation of a file', () => {
 })
 
 describe('the signature next to the package', () => {
-  test('asks for the package address plus .sigstore.json; a Release without it is "absent"', async () => {
+  test('asks for the package address plus .sigstore.json; a Release without it is refused', async () => {
     const f = answering('', { status: 404 })
-    expect(await ask(f)).toBe('absent')
+    await expect(ask(f)).rejects.toMatchObject({ code: 'invalid', message: expect.stringContaining('no signature') })
     expect(vi.mocked(f).mock.calls[0][0]).toBe(`${url}.sigstore.json`)
   })
 

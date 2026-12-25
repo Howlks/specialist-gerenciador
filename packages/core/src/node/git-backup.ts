@@ -15,6 +15,7 @@ import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
 import type { PolicySource } from '../policy.ts'
+import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
@@ -72,7 +73,7 @@ export function systemGit(base: Record<string, string | undefined> = process.env
     const all: Record<string, string | undefined> = { ...base, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', ...env }
     // Set when this runs inside another git command (a hook): they would point at that repository.
     for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR']) delete all[k]
-    const settings = ['core.autocrlf=false', 'core.symlinks=false', 'core.longpaths=true', 'core.quotepath=false', 'protocol.ext.allow=never']
+    const settings = ['core.autocrlf=false', 'core.symlinks=false', 'core.longpaths=true', 'core.quotepath=false', 'core.fsmonitor=false', 'submodule.recurse=false', 'fetch.recurseSubmodules=false', 'protocol.ext.allow=never']
     const p = spawnSync(git, [...settings.flatMap((s) => ['-c', s]), ...args], { encoding: 'utf8', env: all, windowsHide: true, maxBuffer: 256 * 1024 * 1024, timeout: 10 * 60_000, ...(input !== undefined ? { input } : { stdio: ['ignore', 'pipe', 'pipe'] as const }) })
     if (p.error && p.status === null) throw new GitBackupError('git', p.error.message)
     return { code: p.status ?? 1, out: p.stdout ?? '', err: p.stderr ?? '' }
@@ -199,7 +200,8 @@ interface Remote {
   head: string | null
 }
 
-const said = (r: GitRun) => maskSecrets((r.err.trim() || r.out.trim()).slice(-2000))
+/** What git said. The server at the other end writes part of it, so its terminal codes show as text. */
+const said = (r: GitRun) => showHidden(maskSecrets((r.err.trim() || r.out.trim()).slice(-2000)).replace(/\r\n?/g, '\n'))
 
 function askedUrl(ctl: ContextController, url: string | undefined): { url: string; config: GitBackupConfig | null } {
   const config = gitBackupConfig(ctl)
@@ -212,6 +214,22 @@ function askedUrl(ctl: ContextController, url: string | undefined): { url: strin
   return { url: checked, config }
 }
 
+/**
+ * Nothing the repository carries runs or changes a file on the way to the disk: its `.gitattributes` does not start the
+ * filters the person has configured (Git LFS, for example), and a global `core.hooksPath` that is a relative folder, such
+ * as `.githooks`, does not turn the repository's files into hooks. The person's own hooks still apply.
+ */
+function guard(git: GitRunner, clone: string): void {
+  onDisk(() => {
+    mkdirSync(join(clone, '.git', 'info'), { recursive: true })
+    writeFileSync(join(clone, '.git', 'info', 'attributes'), '* -text -eol -filter -ident -working-tree-encoding\n')
+  })
+  const hooks = git(['-C', clone, 'config', '--get', 'core.hooksPath']).out.trim()
+  if (!hooks || isAbsolute(hooks) || /^(~|%\(prefix\))/.test(hooks)) return
+  const r = git(['-C', clone, 'config', 'core.hooksPath', join(clone, '.git', 'hooks')])
+  if (r.code !== 0) throw new GitBackupError('git', said(r))
+}
+
 /** Clones the remote, or brings the working copy to what the remote has. Changes only the working copy. */
 function openRemote(ctl: ContextController, git: GitRunner, url: string, config: GitBackupConfig | null): Remote {
   const { root, clone } = places(ctl)
@@ -221,8 +239,10 @@ function openRemote(ctl: ContextController, git: GitRunner, url: string, config:
     return r.out.trim()
   }
   const usable = existsSync(join(clone, '.git')) && run('remote', 'get-url', 'origin').out.trim() === url
-  if (usable) must(run('fetch', '--prune', '--quiet', 'origin'))
-  else {
+  if (usable) {
+    guard(git, clone)
+    must(run('fetch', '--prune', '--quiet', 'origin'))
+  } else {
     onDisk(() => {
       removeTree(clone)
       mkdirSync(root, { recursive: true })
@@ -232,6 +252,7 @@ function openRemote(ctl: ContextController, git: GitRunner, url: string, config:
       onDisk(() => removeTree(clone))
       throw new GitBackupError('git', said(r))
     }
+    guard(git, clone)
   }
   const branches = must(run('for-each-ref', '--format=%(refname:strip=3)', 'refs/remotes/origin')).split('\n').map((b) => b.trim()).filter((b) => b && b !== 'HEAD')
   const current = run('symbolic-ref', '--short', 'HEAD').out.trim() || 'main'
@@ -620,7 +641,7 @@ export function applyPush(ctl: ContextController, plan: PushPlan): { commit: str
 export interface IncomingConnector {
   id: string
   ai: string
-  /** The command with its arguments, or the address. */
+  /** The variables it sets, the command with its arguments or the address, and any other field. Hidden characters show as their code. */
   runs: string
   fill: string[]
 }
@@ -640,6 +661,9 @@ export interface PullPlan {
   backup: LibraryBackup
   head: string
 }
+
+/** The same path for a disk that takes no notice of case or of how an accent is written. */
+const folded = (p: unknown) => String(p).normalize('NFC').toLowerCase()
 
 const toGit = (e: unknown): never => {
   if (e instanceof BackupError) throw new GitBackupError(e.code, e.message)
@@ -677,16 +701,17 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
   const connectors = recordsOf(manifest)
     .filter((r) => incoming.has(keyOf(r)) && isObj(r.lever) && r.lever.mode === 'json')
     .map((r): IncomingConnector => {
-      let c: Record<string, unknown> = {}
+      let c: unknown = null
       try {
-        const data = backup.files.find((f) => inside(r, f.path))?.data ?? ''
-        const v: unknown = JSON.parse(Buffer.from(data, 'base64').toString('utf8'))
-        if (isObj(v)) c = v
+        const data = backup.files.find((f) => folded(f.path) === folded(r.storedPath))?.data ?? ''
+        c = JSON.parse(Buffer.from(data, 'base64').toString('utf8').replace(/^\ufeff/, ''))
       } catch {
-        // The import refuses it with its own reason.
+        // Said below.
       }
-      const fill = emptyFields(c)
-      const runs = connectorRuns(c)
+      // The import takes it and what it runs cannot be shown: the pull stops, so nobody confirms what they did not see.
+      if (!isObj(c)) throw new GitBackupError('invalid', showHidden(String(r.id), { line: true }))
+      const fill = emptyFields(c).map((f) => showHidden(f, { line: true }))
+      const runs = showHidden(connectorRuns(c), { line: true })
       return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
     })
   const risk = [...new Set(recordsOf(manifest).flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
@@ -735,5 +760,5 @@ export function gitBackupHistory(ctl: ContextController, { limit = 20, git = sys
     .split('\x1e')
     .map((x) => x.trim().split('\x1f'))
     .filter((x) => x.length === 4)
-    .map(([hash, at, subject, body]) => ({ hash: hash!, at: at!, subject: subject!, lines: body!.split(/\r?\n/).filter(Boolean) }))
+    .map(([hash, at, subject, body]) => ({ hash: hash!, at: at!, subject: showHidden(subject!, { line: true }), lines: body!.split(/\r?\n/).filter(Boolean).map((l) => showHidden(l, { line: true })) }))
 }

@@ -289,9 +289,9 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
   })
 
   it('shows a character that would hide text as its code', async () => {
-    const body = `Good.${String.fromCharCode(27)}[2K${String.fromCodePoint(0x202e)}bad\n`
+    const body = `Good.${String.fromCharCode(27)}[2K${String.fromCodePoint(0x202e)}bad${String.fromCodePoint(0x200b)}\n`
     const t = setup(rule({ i: { ...rule().i, sha256: createHash('sha256').update(body).digest('hex') } }), body)
     expect(await t.go('rule-tone', { dryRun: true })).toBe(0)
-    expect(t.out()).toContain('| Good.<U+001B>[2K<U+202E>bad')
+    expect(t.out()).toContain('| Good.<U+001B>[2K<U+202E>bad<U+200B>')
   })
 })

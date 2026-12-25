@@ -1,6 +1,6 @@
 // Installs, configures and removes the agent on the user's computer (without administrator).
 import { spawnSync } from 'node:child_process'
-import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
@@ -225,6 +225,29 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
   return true
 }
 
+/** Takes our line out of the user's file. It is read and written through the same open file, so another one put in its place is not overwritten. */
+function withoutProtocolLine(file: string) {
+  let fd: number
+  let empty = false
+  try {
+    fd = openSync(file, 'r+')
+  } catch {
+    return // no file, or not ours to write: there is nothing to undo
+  }
+  try {
+    const before = readFileSync(fd, 'utf8')
+    const after = noProtocolMimeapps(before)
+    if (after === before) return
+    ftruncateSync(fd, 0)
+    // xdg-mime creates the file when there is none: with nothing else in it, it goes away too.
+    if (/^[^[#\s]/m.test(after)) writeSync(fd, after, 0)
+    else empty = true
+  } finally {
+    closeSync(fd)
+  }
+  if (empty) removePath(file)
+}
+
 /** Removes the links registration. On Windows, the remove script deletes the HKCU key. */
 function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
   const { c, run } = o
@@ -234,14 +257,7 @@ function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
     removePath(app)
   } else if (o.os === 'linux') {
     removePath(linkLinux(c))
-    const mime = mimeappsLinux(c)
-    if (existsSync(mime)) {
-      const before = readFileSync(mime, 'utf8')
-      const after = noProtocolMimeapps(before)
-      // xdg-mime creates the file when there is none: with nothing else in it, it goes away too.
-      if (after !== before && !/^[^[#\s]/m.test(after)) removePath(mime)
-      else if (after !== before) writeFileSync(mime, after)
-    }
+    withoutProtocolLine(mimeappsLinux(c))
     run('update-desktop-database', [dirname(linkLinux(c))])
   }
 }
@@ -440,7 +456,7 @@ export interface StoredItems {
   filters: number
   /** Files that could not be read: they count as full. */
   unreadable: string[]
-  /** Other user data in the folder: profiles.json, trash/ and account/ (only those that exist and are not empty). */
+  /** Other user data in the folder: profiles.json, trash/, removed/ and account/ (only those that exist and are not empty). */
   others: string[]
 }
 
@@ -484,7 +500,7 @@ export function storedItems(c: AgentPaths): StoredItems {
     else r.filters = Object.keys(tf.filters).length
   }
   if (existsSync(join(c.root, PROFILES_FILE))) r.others.push(PROFILES_FILE)
-  for (const folder of ['trash', 'account']) {
+  for (const folder of ['trash', 'removed', 'account']) {
     try {
       if (readdirSync(join(c.root, folder)).length) r.others.push(folder + '/')
     } catch (e) {

@@ -8,6 +8,7 @@ import { readInstructions } from '@specialist-agent/core/node/instructions'
 import { RuleSourceError, downloadRule, ruleStop } from '@specialist-agent/core/node/rule-source'
 import { RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, ruleName, type Rule, type RulePlan, type RuleProblem, type RuleTarget } from '@specialist-agent/core/node/rules-install'
 import { heldItems, policyRefusal, refusalText } from '@specialist-agent/core/policy'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import { suggest } from '@specialist-agent/core/resolve'
 import type { CatalogItem } from '@specialist-agent/core/types'
 import { AI_NAME, formatTokens, type Ai } from 'specialist-context'
@@ -157,8 +158,8 @@ function showSource(m: CatalogItem): void {
   say(`      ${tx('Licença', 'License')}: ${licenseInfo(m.gh.license, langOf()).t}  ·  ${tx('Segurança', 'Security')}: ${(SEAL[securityLevel(m) ?? ''] ?? (() => c.yellow(tx('sem análise', 'not analyzed'))))()}`)
 }
 
-/** A character that would move the cursor or turn the line around shows as its code: the text on the screen is the text that goes. */
-const visible = (line: string) => line.replace(/(?!\t)[\p{Cc}\p{Bidi_Control}]/gu, (ch) => `<U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}>`)
+/** A character nobody sees, or that would move the cursor or turn the line around, shows as its code: the text on the screen is the text that goes. */
+const visible = (line: string) => showHidden(line)
 
 export async function changeRule(open: () => ContextController, action: 'install' | 'remove', words: readonly string[], flags: Flags, { folder, confirm, catalog = getCatalog, fetch }: RuleDeps): Promise<number> {
   const install = action === 'install'

@@ -12,7 +12,7 @@ export const appTerms = {
 <li>Para procurar atualizações, ele fala com o GitHub (pelo git) e com ${host} (os arquivos catalog.json, app.json, community.json e tips.json), sem mandar nenhum identificador seu.</li>
 <li>Enquanto a janela do gerenciador está aberta, o agente pergunta à API pública do GitHub os dois números públicos do repositório do projeto (estrelas e forks), sem cookie e sem token.</li>
 <li>O agente só escuta no endereço local 127.0.0.1 e só aceita a janela do próprio gerenciador, com um código secreto criado na instalação e guardado só para o seu usuário. O site não conversa com o seu computador: os links dele só abrem o gerenciador.</li>
-<li>Para se atualizar, o agente baixa a versão nova das Releases do GitHub e confere a impressão digital (sha256) publicada no site e a assinatura da versão, quando ela tem, antes de usar.</li>
+<li>Para se atualizar, o agente baixa a versão nova das Releases do GitHub e confere a impressão digital (sha256) publicada no site e a assinatura da versão antes de usar. Sem assinatura, ele não instala.</li>
 <li>O Specialist Agent não tem telemetria nem anúncios. Links de afiliado aparecem sinalizados, como no site.</li>
 <li>As regras de responsabilidade do item {{ref:responsabilidade}} também valem para o que você instala pelo Specialist Agent.</li>
 </ul>`,
@@ -23,7 +23,7 @@ export const appTerms = {
 <li>To check for updates, it contacts GitHub (through git) and ${host} (the catalog.json, app.json, community.json and tips.json files), without sending any identifier of yours.</li>
 <li>While the manager window is open, the agent asks GitHub's public API for the two public numbers of the project's repository (stars and forks), with no cookie and no token.</li>
 <li>The agent only listens on the local address 127.0.0.1 and only accepts the manager's own window, with a secret code created at install time and readable only by your user. The website never talks to your computer: its links only open the manager.</li>
-<li>To update itself, the agent downloads the new version from the GitHub Releases and checks the fingerprint (sha256) published on the website and the signature of the version, when it has one, before using it.</li>
+<li>To update itself, the agent downloads the new version from the GitHub Releases and checks the fingerprint (sha256) published on the website and the signature of the version before using it. Without a signature it does not install it.</li>
 <li>Specialist Agent has no telemetry and no ads. Affiliate links are labeled, just like on the website.</li>
 <li>The liability rules in section {{ref:responsabilidade}} also apply to what you install through Specialist Agent.</li>
 </ul>`,

@@ -1,6 +1,6 @@
 // A fake home folder with Claude Code, Cursor and Codex, for the controller tests.
 // Nothing here touches the real ~/.claude, ~/.cursor or ~/.codex.
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { tempFolder } from './temp-folder.ts'
 
@@ -15,11 +15,11 @@ export const skill = (name: string, description: string, extra = '') => `---\nna
 export function snapshot(root: string, ignore: (rel: string) => boolean = () => false): Record<string, string> {
   const out: Record<string, string> = {}
   const walk = (dir: string) => {
-    for (const n of readdirSync(dir)) {
-      const p = join(dir, n)
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name)
       const rel = relative(root, p).replace(/\\/g, '/')
       if (ignore(rel)) continue
-      if (statSync(p).isDirectory()) walk(p)
+      if (e.isDirectory()) walk(p)
       else out[rel] = readFileSync(p, 'utf8')
     }
   }

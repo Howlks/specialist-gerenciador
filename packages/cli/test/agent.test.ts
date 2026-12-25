@@ -936,10 +936,12 @@ describe('remove --all-data: other data and the connector (#124)', () => {
     return { home, c }
   }
 
-  it('profiles.json, trash/ and account/ with content refuse and nothing disappears; an empty folder does not count', () => {
+  it('profiles.json, trash/, removed/ and account/ with content refuse and nothing disappears; an empty folder does not count', () => {
     const setups: Array<(c: C) => void> = [
       (c) => writeFileSync(join(c.root, 'profiles.json'), '{}'),
       (c) => (mkdirSync(join(c.root, 'trash'), { recursive: true }), writeFileSync(join(c.root, 'trash', 'x'), '1')),
+      // The only copy of a connector the person removed.
+      (c) => mkdirSync(join(c.root, 'removed', 'claude', 'mcp'), { recursive: true }),
       (c) => (mkdirSync(join(c.root, 'account'), { recursive: true }), writeFileSync(join(c.root, 'account', 'account.json'), '{}')),
     ]
     for (const build of setups) {
