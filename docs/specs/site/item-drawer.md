@@ -33,7 +33,7 @@ R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whos
 R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup" is disabled, with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note under it, named by `aria-describedby`; one already in the setup can still come out. The card's add button reads "Bloqueado pela curadoria" and is disabled, and the one-click Install (R19) is disabled with the same reason. `useSetupActions` never adds it (drawer, card, pack, code or link), the setup scripts leave it out even when saved before it was blocked or pulled as a dependency (`forInstall`), and the item's script prints that it was skipped. A pack's add skips it and names it (`site/packs.md` R11).
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:55` — `drawerTabs`, the tabs of an item (R8); `:82` — `ItemHeader`, also the item page's (R6); `:323` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:56` — `drawerTabs`, the tabs of an item (R8); `:83` — `ItemHeader`, also the item page's (R6); `:326` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)

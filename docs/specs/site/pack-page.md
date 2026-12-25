@@ -25,7 +25,7 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 ## Files
 
 - `apps/web/src/app/(site)/packs/[id]/page.tsx`, with `apps/web/src/features/site-routes/pack.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R11)
-- `apps/web/src/features/packs/PackPage.tsx:220` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
+- `apps/web/src/features/packs/PackPage.tsx:222` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
 - `apps/web/src/features/packs/pack-tabs.ts:60` — `packTabs`; `:65` — `tabFromUrl`; `:71` — `writeTabUrl` (R2 to R8)
 - `apps/web/src/features/packs/pack-tabs.ts:43` — `packCourses`; `:49` — `communityVariations` (R4, R6)
 - `apps/web/src/features/packs/PackCard.tsx:48` — `usePackState`; `:127` — `PackActions`: the card's pieces the page reuses (R2)

@@ -30,7 +30,7 @@ R14. "Passar adiante" gives the link, the code and the visible links of the netw
 - `apps/web/src/features/packs/ReceivedPack.tsx:146` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
 - `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
-- `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
+- `apps/web/src/features/layout/UrlEffects.tsx:48` — `?setup=` leads to the new page (R6)
 - `apps/web/src/features/setup/Share.tsx:16` — `packLinkOf`, the new link (R7), from `apps/web/src/features/share/pack-link.ts` — `packPath`, `cleanLinkName`, `nameInUrl` (R12)
 - `apps/web/src/features/setup/useSetup.ts:29` — `add` and the toasts (R5)
 - `apps/web/src/features/packs/ImportCode.tsx:40` — `ImportCode`, the paste field, reused in R2 with `onCode`
