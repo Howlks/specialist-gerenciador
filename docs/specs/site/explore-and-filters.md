@@ -45,16 +45,17 @@ R34. With a search, the packs it finds (`bestPacks`: 3 at most, best first, [cor
 R35. Above the title, `/explore` and `/packs` share two tabs, "Projetos" ("Projects") and "Packs", each with how many the catalog has (`ExploreTabs`). They are links to the two pages, in a `nav` named "Explorar"; the tab of the page has `aria-current="page"`. The header has no Packs section: the packs are reached from this tab, the home page and the footer.
 R36. In the default view, "Em alta na semana" ("Trending this week") sits above the item grid ([trending-week.md](trending-week.md)).
 R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items open side by side on `/compare` ([compare-items.md](compare-items.md)).
+R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 152" ("Showing 24 of 152") and "Mostrar mais 24" ("Show 24 more"), which adds the next ones and moves the focus to the first new card. The generated HTML has every card, for search engines and for a browser without JavaScript: `html.js` hides the ones past the first 24 before the first paint. The number shown lives in the history entry with its filter, so going back or reloading finds the list as it was; another filter, search or order starts at 24.
 
 ## Files
-- `packages/core/src/filters.ts:538` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:553` — `failedRules`, the rule of each filter
 - `apps/web/src/features/explore/ExploreTabs.tsx:10` — `ExploreTabs`, the two tabs (R35)
-- `packages/core/src/filters.ts:347` and `:386` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:594` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:675` and `:702` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:353` and `:394` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:609` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:690` and `:717` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:50` — `forSite`, the values the site never offers and unknown categories (R25)
-- `apps/web/src/features/explore/Explore.tsx:27` — `useFilterContext`, user context (PC, installed); `:47` — `Explore`, the screen
+- `apps/web/src/features/explore/Explore.tsx:29` — `useFilterContext`, user context (PC, installed); `:49` — `Explore`, the screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 - `apps/web/src/features/explore/FilterShell.tsx:89` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
 - `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`
@@ -65,7 +66,7 @@ R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items ope
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `update` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32), the packs row for `q=react` with the agencia link first and none without a search (R34), the two tabs on both pages with their counts and the marked one (R35); `apps/web/test/community-hub.test.tsx` — no Packs section in the header and Explore marked on `/packs` and a pack page (R35)
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `update` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32), the packs row for `q=react` with the agencia link first and none without a search (R34), the two tabs on both pages with their counts and the marked one (R35), every card in the HTML with 24 on the screen, the next ones with the focus, the same number after going back and 24 again on another filter (R38); `apps/web/test/community-hub.test.tsx` — no Packs section in the header and Explore marked on `/packs` and a pack page (R35)
 - `apps/web/test/sheet.test.tsx` — the sheet without `showModal` opens and closes with the `open` attribute (R27)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search

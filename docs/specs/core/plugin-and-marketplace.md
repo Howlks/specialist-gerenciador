@@ -34,7 +34,7 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 
 ## Files
 
-- `.claude-plugin/marketplace.json` — marketplace, generated; `packages/core/src/web-install.ts:192` — `HOUSE_MARKETPLACE`, its top and this plugin's entry
+- `.claude-plugin/marketplace.json` — marketplace, generated; `packages/core/src/web-install.ts:212` — `HOUSE_MARKETPLACE`, its top and this plugin's entry
 - `plugins/specialist-agent/.claude-plugin/plugin.json` — plugin manifest
 - `plugins/specialist-agent/.mcp.json` — connector registration
 - `plugins/specialist-agent/bin/conector.mjs` — launcher: pinned `CLI_VERSION`, `--compact` only past `LAST_WITHOUT_COMPACT`, chooses `cmd /c npx` or `npx` and passes on the exit code
