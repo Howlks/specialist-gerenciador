@@ -432,11 +432,11 @@ export const isRelevant = (filePath) => INSTRUCTIONS.test(filePath) || isCode(fi
 
 // Reading order before the 1,500 cut (catalog-security R24): package.json, configuration and the files an install
 // script runs (`cited`), instructions, shell scripts, then the rest; by path inside each group.
-const readGroup = (filePath, cited) => (isPackageJson(filePath) || CONFIG.test(filePath) || cited.has(filePath) ? 0 : INSTRUCTIONS.test(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
+const readGroup = (filePath, cited, agents) => (isPackageJson(filePath) || CONFIG.test(filePath) || cited.has(filePath) ? 0 : INSTRUCTIONS.test(filePath) || agents.has(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
 export const readOrder =
-  (cited = new Set()) =>
+  (cited = new Set(), agents = new Set()) =>
   (a, b) =>
-    readGroup(a.caminho, cited) - readGroup(b.caminho, cited) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
+    readGroup(a.caminho, cited, agents) - readGroup(b.caminho, cited, agents) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
 export const byReadOrder = readOrder();
 
 // Text the user does not see and the model reads. Direction reversal and Unicode "tags" have no normal use in a skill.
@@ -1052,6 +1052,18 @@ export function frontMatterCommands(text) {
     out.push({ line: i + 1, command: [command, ...listValue(map, "args")].join(" ").trim() });
   });
   return out.filter((c) => c.command);
+}
+
+/**
+ * Whether a Markdown file is a Claude Code agent, by its front matter: a `name` and a `description` at the margin, both
+ * filled, which Claude Code requires (analyze-outside-item R4a). The path does not count.
+ */
+export function isAgentText(text) {
+  const lines = frontMatterLines(text);
+  return !!lines && ["name", "description"].every((key) => {
+    const l = lines.find((x) => new RegExp(`^${key}\\s*:`).test(x));
+    return !!l && unquote(withoutComment(l.slice(l.indexOf(":") + 1))) !== "";
+  });
 }
 
 /** The registry packages an agent file runs: in the commands of its front matter (package-provenance R5). */

@@ -186,7 +186,7 @@ function showFindings(t: Terminal, findings: readonly (SecurityRead['findings'][
 }
 
 /** Each counter above zero of what the folder read left out (R16), with what it means. */
-const LEFT_OUT: [keyof Omit<FolderRead['read'], 'lidos' | 'maisLidos' | 'parcial'>, (n: number) => string][] = [
+const LEFT_OUT: [keyof Omit<FolderRead['read'], 'lidos' | 'maisLidos' | 'parcial' | 'agentes'>, (n: number) => string][] = [
   ['grandes', (n) => tx(`${n} passam de 300 KB e não foram lidos`, `${n} are over 300 KB and were not read`)],
   ['limite', (n) => tx(`${n} além dos 1.500 primeiros não foram lidos`, `${n} beyond the first 1,500 were not read`)],
   ['binarios', (n) => tx(`${n} são programas compilados, que não dá para ler`, `${n} are compiled programs, which cannot be read`)],
