@@ -1,7 +1,9 @@
 // Team policy (core/team-policy.md): which catalog items and owners a project or a machine allows, forbids and requires.
 // Pure: format, evaluation and the audit result. It only tightens: nothing in a policy skips a warning or a confirmation.
 import { ID_RE } from './catalog.ts'
-import { githubRepoOf } from './github-repo.ts'
+import { readSpec, runnerCalls, shellWords } from './command-runs.ts'
+import { itemsRunBy } from './connector-items.ts'
+import { GITHUB_REPO, githubRepoOf } from './github-repo.ts'
 import { isPrivate, quoteUntrusted, type Bilingual } from './private-catalog.ts'
 import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogItem } from './types.ts'
@@ -103,7 +105,8 @@ type OwnedItem = Pick<CatalogItem, 'id' | 'repo' | 'i'> & { private?: unknown }
 
 /**
  * Every GitHub owner an item comes from, in lowercase: the one of `repo`, of the address it clones (the analyzed commit is
- * fetched from it) and of the plugin marketplaces and the skills its commands add. An item listed under one owner and installed from another answers for both.
+ * fetched from it), of the plugin marketplaces and the skills its commands add and of the repositories they clone or run a
+ * package from. An item listed under one owner and installed from another answers for both.
  */
 export function itemOwners(m: Pick<CatalogItem, 'repo' | 'i'>): string[] {
   const out = new Set<string>()
@@ -116,6 +119,9 @@ export function itemOwners(m: Pick<CatalogItem, 'repo' | 'i'>): string[] {
   for (const c of [...(m.i?.c ?? []), ...(m.i?.all ?? [])]) {
     const source = /\b(?:plugin\s+marketplace|skills(?:@[\w.-]+)?)\s+add\s+["']?([^\s"']+)/i.exec(c)?.[1]
     if (source) add(githubRepoOf(source) ?? (/^[\w-]+\/[\w.-]+/.test(source) ? source : null))
+    const w = shellWords(c)
+    for (const call of runnerCalls(w)) for (const p of call.packages) add(readSpec(p).repo)
+    if (w.includes('clone')) for (const x of w) add(readSpec({ eco: 'PyPI', spec: x }).repo)
   }
   return [...out]
 }
@@ -127,6 +133,8 @@ export interface PolicyRefusal {
   reason: PolicyReason
   /** The owner that made it, with `forbidden-owner`. */
   owner?: string
+  /** The forbidden item that this one runs, when it is not itself the one the policy names (R21). */
+  runs?: string
   scope: PolicyScope
   file: string
 }
@@ -165,16 +173,39 @@ export function repoRefusals(repo: string, items: readonly CatalogItem[], source
   return from.flatMap((m) => policyRefusal(m, sources) ?? [])
 }
 
+const itemLists = new WeakMap<object, CatalogItem[]>()
+
+/** An item that registers what a forbidden one does, under another id: the policy is about what runs. */
+function runsForbidden(m: CatalogItem, byId: Record<string, CatalogItem | undefined>, sources: readonly PolicySource[]): PolicyRefusal | null {
+  if (!sources.some((s) => s.policy.forbidden.items.length)) return null
+  const items = itemLists.get(byId) ?? Object.values(byId).filter((x) => x !== undefined)
+  itemLists.set(byId, items)
+  for (const id of itemsRunBy(m, items)) {
+    const from = sources.find((s) => s.policy.forbidden.items.includes(id))
+    if (from) return { id: m.id, reason: 'forbidden-item', runs: id, scope: from.scope, file: from.file }
+  }
+  return null
+}
+
+const forbiddenOwner = (repo: string, sources: readonly PolicySource[]) => {
+  const r = policyRefusal({ id: repo, repo, i: { t: 'info' } }, sources)
+  return r?.reason === 'forbidden-owner' ? r : null
+}
+
 /** A refused item of a plan; `via` is the item that pulled it in, when it is a dependency. */
 export interface RefusedItem extends PolicyRefusal {
   via: string | null
 }
 
+/**
+ * The refused ones of these ids. An `owner/repo` in no item is what a connector downloads from (`connectorItems`): it answers
+ * only for a forbidden owner, since a list of what is allowed judges catalog items.
+ */
 export function refusedItems(ids: readonly string[], byId: Record<string, CatalogItem | undefined>, sources: readonly PolicySource[], why: Record<string, string> = {}): RefusedItem[] {
   if (!sources.length) return []
   return ids.flatMap((id) => {
     const m = byId[id]
-    const r = m ? policyRefusal(m, sources) : null
+    const r = m ? (policyRefusal(m, sources) ?? runsForbidden(m, byId, sources)) : GITHUB_REPO.test(id) ? forbiddenOwner(id, sources) : null
     return r ? [{ ...r, via: Object.hasOwn(why, id) ? why[id]! : null }] : []
   })
 }
@@ -191,10 +222,10 @@ export function withoutRefused(cat: Catalog, byId: Record<string, CatalogItem | 
 }
 
 /** The reason in words, without the item and the file. */
-export function refusalText(r: Pick<PolicyRefusal, 'reason' | 'owner'>): Bilingual {
+export function refusalText(r: Pick<PolicyRefusal, 'reason' | 'owner' | 'runs'>): Bilingual {
   switch (r.reason) {
     case 'forbidden-item':
-      return { pt: 'o item é proibido', en: 'the item is forbidden' }
+      return r.runs ? { pt: `roda o mesmo que ${r.runs}, que é proibido`, en: `it runs the same as ${r.runs}, which is forbidden` } : { pt: 'o item é proibido', en: 'the item is forbidden' }
     case 'forbidden-owner':
       return { pt: `o dono ${r.owner ?? ''} é proibido`, en: `the owner ${r.owner ?? ''} is forbidden` }
     case 'not-allowed':

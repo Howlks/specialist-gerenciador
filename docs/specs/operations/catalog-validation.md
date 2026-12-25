@@ -31,10 +31,10 @@ R20. An install that is not fixed says so (`unpinnedInstall`). `lineStates` read
 
 ## Files
 
-- `scripts/validate.mjs:276` — `validateCatalog`
-- `scripts/validate.mjs:69` — `validateId`; `:78` — `validateAdvanced`; `:33` — `validateOneLines`; `:44` — `validatePinning` (R16, R17, R20); `:255` — `validateTools` (R18)
-- `scripts/validate.mjs:123` — `validatePreview`; `:179` — `validateVideos`; `:206` — `validateVideoQuery`; `:216` — `validateFilters`
-- `packages/core/src/pinning.ts:111` — `unpinnedPackages`; `:133` — `installLines`; `:243` — `shownTexts`; `:13` — `COMMIT_RE`; `lineStates`, `unpinnedInstall` (R20)
+- `scripts/validate.mjs:278` — `validateCatalog`
+- `scripts/validate.mjs:71` — `validateId`; `:80` — `validateAdvanced`; `:35` — `validateOneLines`; `:46` — `validatePinning` (R16, R17, R20); `:257` — `validateTools` (R18)
+- `scripts/validate.mjs:125` — `validatePreview`; `:181` — `validateVideos`; `:208` — `validateVideoQuery`; `:218` — `validateFilters`
+- `packages/core/src/pinning.ts:47` — `unpinnedPackages`; `:54` — `installLines`; `:162` — `shownTexts`; `:14` — `COMMIT_RE`; `lineStates`, `unpinnedInstall` (R20)
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:213` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)

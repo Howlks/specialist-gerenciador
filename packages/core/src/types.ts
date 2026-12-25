@@ -127,6 +127,8 @@ export interface CatalogItem {
   plugin?: PluginRef
   /** The MCP server the Cursor and VS Code links install (site/install-with-ai.md R12). */
   mcp?: McpServerConfig
+  /** What else its connector runs, to recognise it whatever its name (core/catalog-format.md R23). It installs nothing. */
+  connector?: ConnectorIdentity
   /** The repository folders that hold a `SKILL.md`, relative to the root: the skill `.zip` files (site/install-with-ai.md R14). */
   skills?: string[]
   /** The ids of other items that do the same thing: with two of them on, a system tip offers to turn one off (manager/system-tips.md R18). */
@@ -142,6 +144,20 @@ export interface CatalogItem {
   risk?: string
   network?: string
   [field: string]: unknown
+}
+
+/** What tells a connector by what it runs, beyond what its install lines say: each list has exact values. */
+export interface ConnectorIdentity {
+  npm?: string[]
+  pypi?: string[]
+  /** Images of a registry, without the tag. */
+  images?: string[]
+  /** Addresses; one on this computer counts only with one of `names`. */
+  urls?: string[]
+  /** Programs it installs, without the path. */
+  programs?: string[]
+  /** The names its own installer gives it in the AI. */
+  names?: string[]
 }
 
 /** `name` of the plugin's `.claude-plugin/plugin.json`; `folder`, its root relative to the repository root (`''` is the root). */

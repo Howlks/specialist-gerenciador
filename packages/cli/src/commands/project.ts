@@ -11,7 +11,7 @@ import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, judged } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -19,6 +19,7 @@ import {
   analyzedCommit,
   checkProjectManifest,
   parseProjectManifest,
+  pinMatch,
   projectManifestText,
   projectProfile,
   readTextStrict,
@@ -39,6 +40,7 @@ import { cliPolicy, printRefused, stopBeforeManager, stopContextChange, type Con
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { confirmAndRun, installPlan, planAdvanced } from './install.ts'
 import { showChange } from './library.ts'
+import { sameChange } from './profile.ts'
 import { say as tx } from '../lang.ts'
 import { auditForDisplay, printAudit } from './policy.ts'
 
@@ -233,7 +235,11 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
     say(tx('  O perfil não foi aplicado.', '  The profile was not applied.'))
     return 0
   }
-  const r = ctl.applyProfile(profile, AI)
+  // What applies is what was shown, as in `profile`.
+  const now = ctl.applyProfile(profile, AI, { simulate: true })
+  if (!sameChange([preview], [now])) return 1
+  if (stopContextChange({ enable: now.enable, leave: now.store }, policy, { pinHint: true })) return 1
+  const r = ctl.applyProfile(profile, AI, judged(now))
   showChange(r)
   say(c.dim(tx(`  Para voltar: ${CLI} profile --restore`, `  To go back: ${CLI} profile --restore`)))
   return r.errors.length ? 1 : 0

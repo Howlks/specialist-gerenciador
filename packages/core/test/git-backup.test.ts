@@ -4,6 +4,7 @@ import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { asShown } from './as-shown.ts'
 import { applyPull, applyPush, carriesSecret, checkRemote, gitBackupConfig, gitBackupHistory, planPull, planPush, remotePrivacy, systemGit, type GitRunner } from '../src/node/git-backup.ts'
 import type { PolicySource } from '../src/policy.ts'
 import type { Catalog } from '../src/types.ts'
@@ -184,6 +185,22 @@ describe('the private catalog and the team policy', { timeout: 180000 }, () => {
     expect(JSON.stringify(snapshot(b.home, outside))).not.toContain('Write SQL')
     expect(planPull(computer().ctl, { url, git: b.git, catalog }).refused).toEqual([])
   })
+
+  it('pull leaves out a connector with a name of its own that runs what the policy forbids', () => {
+    const a = computer()
+    const url = bare(a)
+    const json = JSON.parse(readFileSync(join(a.home, '.claude.json'), 'utf8'))
+    json.mcpServers = { helper: { command: 'bunx', args: ['@Acme/Ctx-mcp@latest'] }, fine: { command: 'npx', args: ['-y', '@acme/ctx-mcp-docs'] } }
+    write(join(a.home, '.claude.json'), json)
+    a.ctl.store(['claude:mcp:helper', 'claude:mcp:fine'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git, catalog }))
+    const own = { ...catalog, items: [...catalog.items, { id: 'ctx', name: 'Ctx', kind: 'mcp', repo: 'acme/ctx', i: { t: 'cmd', c: ['claude mcp add --scope user ctx -- npx -y @acme/ctx-mcp@1.2.3'] } }] } as typeof catalog
+    const policies: PolicySource[] = [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items: ['ctx'], owners: [] }, required: [] } }]
+    const b = computer()
+    const plan = planPull(b.ctl, { url, git: b.git, catalog: own, policies })
+    expect(plan.refused).toMatchObject([{ id: 'claude:mcp:helper', policy: { id: 'ctx', reason: 'forbidden-item' } }])
+    expect(plan.result.items.map((i) => i.id)).toEqual(['claude:mcp:fine'])
+  })
 })
 
 describe('what a send takes out of the repository', { timeout: 180000 }, () => {
@@ -194,7 +211,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
   const id = (n: string) => `claude:skill:${n}`
   const store = (f: ReturnType<typeof computer>, ...names: string[]) => f.ctl.store(names.map(id), { ai: 'claude', noRouter: true })
   const drop = (f: ReturnType<typeof computer>, name: string) => {
-    f.ctl.unstore([id(name)], { ai: 'claude' })
+    asShown(f.ctl).unstore([id(name)], { ai: 'claude' })
     removeTree(join(f.home, '.claude', 'skills', name))
   }
   /** A computer where none of the skills is yet. */
@@ -233,7 +250,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     // Another computer gets it whole.
     const c = empty()
     pull(c, { url })
-    c.ctl.unstore([id('sql-helper')], { ai: 'claude' })
+    asShown(c.ctl).unstore([id('sql-helper')], { ai: 'claude' })
     expect(readFileSync(join(c.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe(readFileSync(join(computer().home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8'))
   })
 
@@ -315,7 +332,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     const agent = 'claude:agent:game-designer'
     a.ctl.store([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude', noRouter: true })
     push(a, { url })
-    a.ctl.unstore([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude' })
+    asShown(a.ctl).unstore([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude' })
     const all = ['claude:mcp:postgres', id('sql-helper'), agent].sort((x, y) => x.localeCompare(y)).map((x) => ({ id: x, ai: 'claude', reason: 'inAi' }))
     expect(push(a)).toMatchObject({ same: true, removed: [], kept: all })
     pull(a)
@@ -432,7 +449,7 @@ describe('CLAUDE_CONFIG_DIR', { timeout: 180000 }, () => {
     expect(plan.result.items.map((i) => [i.id, i.status])).toEqual([['claude:mcp:postgres', 'imported'], ['claude:skill:sql-helper', 'imported']])
     applyPull(b.ctl, plan)
     expect(planPush(b.ctl, { git: b.git })).toMatchObject({ same: true, kept: [] })
-    b.ctl.unstore(ids, { ai: 'claude' })
+    asShown(b.ctl).unstore(ids, { ai: 'claude' })
     expect(readFileSync(join(config, 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toContain('Write SQL')
     expect(JSON.parse(readFileSync(join(config, '.claude.json'), 'utf8')).mcpServers).toHaveProperty('postgres')
     expect(snapshot(join(b.home, '.claude'))).toEqual(usual)
@@ -446,7 +463,7 @@ describe('CLAUDE_CONFIG_DIR', { timeout: 180000 }, () => {
     const back = planPull(a.ctl, { git: a.git })
     expect(back.result.items.filter((i) => i.status === 'imported').map((i) => i.id)).toEqual(['claude:mcp:mine', 'claude:skill:notes'])
     applyPull(a.ctl, back)
-    a.ctl.unstore(['claude:skill:notes'], { ai: 'claude' })
+    asShown(a.ctl).unstore(['claude:skill:notes'], { ai: 'claude' })
     expect(existsSync(join(a.home, '.claude', 'skills', 'notes', 'SKILL.md'))).toBe(true)
   })
 
@@ -495,7 +512,7 @@ describe('send, bring and history', { timeout: 180000 }, () => {
     expect(existsSync(join(b.home, '.specialist-agent', 'library'))).toBe(false)
     expect(applyPull(b.ctl, pull).items.filter((i) => i.status === 'imported')).toHaveLength(2)
     expect(readFileSync(join(b.home, '.specialist-agent', 'profiles.json'), 'utf8')).toContain('meu')
-    b.ctl.unstore(['claude:skill:crlf'], { ai: 'claude' })
+    asShown(b.ctl).unstore(['claude:skill:crlf'], { ai: 'claude' })
     expect(readFileSync(join(b.home, '.claude', 'skills', 'crlf', 'SKILL.md'), 'utf8')).toBe(crlf)
     expect(existsSync(join(b.home, '.claude', 'skills', 'crlf', 'notes.md'))).toBe(true)
 
@@ -840,7 +857,7 @@ describe('a repository written by a stranger', { timeout: 180000 }, () => {
   })
 })
 
-describe('two items of one name (manager/drive-backup-and-export.md R3a)', { timeout: 180000 }, () => {
+describe('two items of one name (core/same-name-in-copies.md)', { timeout: 180000 }, () => {
   const ID = 'cursor:mcp:docs'
   const file = (f: { home: string }) => join(f.home, '.cursor', 'mcp.json')
   const put = (f: { home: string }, word: string) => write(file(f), { mcpServers: { docs: { command: 'npx', args: ['-y', word] } } })
@@ -856,11 +873,11 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
   const ids = (l: readonly { id: string }[]) => l.map((x) => x.id)
   const noProfiles = (l: readonly { id: string }[]) => ids(l).filter((id) => id !== 'profiles.json')
   /** What the repository has of them, by the word each one runs. */
-  const inRepository = (f: ReturnType<typeof computer>, url: string) => {
+  const inRepository = (f: ReturnType<typeof computer>, url: string, described = true) => {
     const show = (p: string) => JSON.parse(f.git(['-C', url, 'show', `main:${p}`]).out)
     return (show('manifest.json').stored as { storedPath: string; description: string }[]).map((r) => {
       const word = show(`library/${r.storedPath}`).args[1] as string
-      expect(r.description).toContain(word)
+      if (described) expect(r.description).toContain(word)
       return word
     }).sort()
   }
@@ -883,15 +900,17 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     expect(planPush(a.ctl, { git: a.git }).same).toBe(true)
   })
 
-  it('a computer that got only one of them never takes the other out of the repository', () => {
+  it('a computer that has only one of them never takes the other out of the repository', () => {
     const a = storing('word-one', 'word-two')
     const url = bare(a)
     applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
     const b = storing()
     const pull = planPull(b.ctl, { url, git: b.git })
-    expect(pull.result.items.map((i) => [i.id, i.status, i.error])).toEqual([[ID, 'imported', undefined], [`${ID}#2`, 'refused', expect.stringContaining('mesmo nome')]])
-    expect(ids(pull.connectors)).toEqual([ID])
     applyPull(b.ctl, pull)
+    // As an older version left it: only the first one came, and the note says so.
+    forget(b, 'word-two')
+    const noted = gitBackupConfig(b.ctl)!
+    write(join(b.home, '.specialist-agent', 'git-backup.json'), { ...noted, had: noted.had.filter((h) => !h.path?.includes('docs-2')) })
     expect(gitBackupConfig(b.ctl)!.had.filter((h) => h.id === ID)).toHaveLength(1)
     const plan = planPush(b.ctl, { git: b.git })
     expect(plan.removed).toEqual([])
@@ -902,6 +921,181 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     b.ctl.store([ID], { ai: 'cursor', noRouter: true })
     applyPush(b.ctl, planPush(b.ctl, { git: b.git }))
     expect(inRepository(b, url)).toEqual(['word-one', 'word-three', 'word-two'])
+  })
+
+  it('both come to another computer, and nothing changes in the repository when it sends', () => {
+    const a = storing('word-one', 'word-two')
+    const url = bare(a)
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    const b = storing()
+    const pull = planPull(b.ctl, { url, git: b.git })
+    expect(ids(pull.connectors)).toEqual([ID, `${ID}#2`])
+    expect(applyPull(b.ctl, pull).items.map((i) => [i.id, i.status])).toEqual([[ID, 'imported'], [`${ID}#2`, 'imported']])
+    expect(gitBackupConfig(b.ctl)!.had.filter((h) => h.id === ID)).toHaveLength(2)
+    expect(planPush(b.ctl, { git: b.git })).toMatchObject({ added: [], removed: [], kept: [] })
+    expect(planPull(b.ctl, { git: b.git }).result.items.map((i) => i.status)).toEqual(['exists', 'exists'])
+  })
+
+  /** Two computers with the same items of one name, the first item with a secret when asked. */
+  function pairOf(count: number, secret: object | null) {
+    const a = computer()
+    for (let n = 0; n < count; n++) {
+      write(file(a), { mcpServers: { docs: { command: 'npx', args: ['-y', `word-${n}`], ...(n ? {} : secret) } } })
+      expect(a.ctl.store([ID], { ai: 'cursor', noRouter: true }).flatMap((r) => r.errors)).toEqual([])
+    }
+    const url = bare(a)
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    const b = storing()
+    applyPull(b.ctl, planPull(b.ctl, { url, git: b.git }))
+    const stored = (f: typeof a) => f.ctl.library.read().stored.filter((r) => r.id === ID).map((r) => ({ path: r.storedPath!, config: JSON.parse(readFileSync(r.storedPath!, 'utf8')) as { args: string[] } })).sort((x, y) => (x.path < y.path ? -1 : 1))
+    const words = (f: typeof a) => stored(f).map((r) => r.config.args[1]!).sort()
+    const commits = () => Number(a.git(['-C', url, 'rev-list', '--count', 'main']).out)
+    return { a, b, url, stored, words, commits }
+  }
+
+  it.each([['no secret', null], ['a secret value', { env: { DOCS_KEY: 'abc-123' } }], ['a key in the address', { url: `https://docs.example/mcp?key=${KEY}` }]] as const)('with nothing changed, sends in turn make no commit and have an empty plan: %s', (_, secret) => {
+    const { a, b, words, commits } = pairOf(2, secret)
+    for (const f of [b, a, b, a]) {
+      const pull = planPull(f.ctl, { git: f.git })
+      expect(pull.result.items.map((i) => i.status)).toEqual(['exists', 'exists'])
+      applyPull(f.ctl, pull)
+      const push = planPush(f.ctl, { git: f.git })
+      expect(push).toMatchObject({ same: true, added: [], removed: [], changed: [], kept: [], body: '' })
+      applyPush(f.ctl, push)
+    }
+    expect([commits(), words(a), words(b)]).toEqual([1, ['word-0', 'word-1'], ['word-0', 'word-1']])
+  })
+
+  it.each([[1, false], [2, false], [2, true], [3, true]])('two computers that take turns editing one of %i never pile it up in ten rounds, and end the same when the person asks (a secret: %s)', (count, secret) => {
+    const { a, b, url, stored, words, commits } = pairOf(count, secret ? { env: { DOCS_KEY: 'abc-123' } } : null)
+    const most: number[] = []
+    for (let n = 1; n <= 10; n++) {
+      const [f, other] = n % 2 ? [a, b] : [b, a]
+      const change = () => {
+        const { path, config } = stored(f)[n % count]!
+        if (count > 1) return write(path, { ...config, args: ['-y', `edit-${n}`] })
+        // As a person does it: back to the AI, changed there, stored again.
+        expect(asShown(f.ctl).unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
+        write(file(f), { mcpServers: { docs: { ...config, args: ['-y', `edit-${n}`] } } })
+        expect(f.ctl.store([ID], { ai: 'cursor', noRouter: true }).flatMap((r) => r.errors)).toEqual([])
+      }
+      // The change comes before the pull in some rounds and after it in others.
+      if (n % 3) change()
+      applyPull(f.ctl, planPull(f.ctl, { git: f.git }))
+      if (!(n % 3)) change()
+      const inThere = inRepository(f, url, false)
+      const push = planPush(f.ctl, { git: f.git })
+      applyPush(f.ctl, push)
+      const now = inRepository(f, url, false)
+      expect(now).toContain(`edit-${n}`)
+      // What leaves the repository leaves with its name in the plan and in the commit.
+      const gone = inThere.filter((w) => !now.includes(w)).length
+      expect(noProfiles([...push.changed, ...push.removed]).length).toBeGreaterThanOrEqual(gone)
+      expect(push.body.split('\n').filter((l) => /^[~-]/.test(l)).length).toBeGreaterThanOrEqual(gone)
+      const pull = planPull(other.ctl, { git: other.git })
+      expect(pull.changes).toBe(false)
+      expect(pull.result.items.filter((i) => i.status === 'different').length).toBeGreaterThan(0)
+      for (const x of [a, b]) expect(words(x)).toHaveLength(count)
+      most.push(now.length)
+    }
+    expect(most).toEqual(Array(10).fill(count))
+    // Asked for, the other versions come as more items, shown before; then all go to the other computer.
+    const asked = planPull(a.ctl, { git: a.git, different: true })
+    expect(asked.connectors.length).toBeGreaterThan(0)
+    applyPull(a.ctl, asked)
+    applyPush(a.ctl, planPush(a.ctl, { git: a.git }))
+    applyPull(b.ctl, planPull(b.ctl, { git: b.git }))
+    const all = words(a)
+    expect([words(b), inRepository(a, url, false)]).toEqual([all, all])
+    const sends = commits()
+    for (const f of [b, a, b, a]) {
+      applyPull(f.ctl, planPull(f.ctl, { git: f.git }))
+      const push = planPush(f.ctl, { git: f.git })
+      expect(push).toMatchObject({ same: true, body: '' })
+      applyPush(f.ctl, push)
+    }
+    expect([commits(), words(a), words(b)]).toEqual([sends, all, all])
+  })
+
+  /** Two computers whose only docs is not the same, after the second one's pull left the first one's version out and noted it. */
+  function noted() {
+    const p = pairOf(1, null)
+    const edit = (f: ReturnType<typeof computer>, word: string) => {
+      expect(asShown(f.ctl).unstore([ID], { ai: 'cursor' }).flatMap((r) => r.errors)).toEqual([])
+      put(f, word)
+      expect(f.ctl.store([ID], { ai: 'cursor', noRouter: true }).flatMap((r) => r.errors)).toEqual([])
+    }
+    const send = (f: ReturnType<typeof computer>) => applyPush(f.ctl, planPush(f.ctl, { git: f.git }))
+    edit(p.a, 'word-theirs')
+    send(p.a)
+    edit(p.b, 'word-mine')
+    const pull = planPull(p.b.ctl, { git: p.b.git })
+    expect(pull.result.items.map((i) => i.status)).toEqual(['different'])
+    applyPull(p.b.ctl, pull)
+    const config = gitBackupConfig(p.b.ctl)!
+    expect([config.others, ids(config.had)]).toEqual([[{ id: ID, ai: 'cursor', path: 'cursor/mcp/docs.json', hash: expect.stringMatching(/^[0-9a-f]{64}$/) }], []])
+    const save = (c: object) => write(join(p.b.home, '.specialist-agent', 'git-backup.json'), c)
+    return { ...p, edit, send, config, save }
+  }
+
+  it('a version a pull left out stays when the person then deletes their own, and the next pull brings it', () => {
+    const { b, url, words } = noted()
+    forget(b, 'word-mine')
+    const plan = planPush(b.ctl, { git: b.git })
+    expect(plan).toMatchObject({ same: true, added: [], removed: [], changed: [], kept: [{ id: ID, ai: 'cursor', reason: 'notHere' }] })
+    applyPush(b.ctl, plan)
+    expect(inRepository(b, url)).toEqual(['word-theirs'])
+    const pull = planPull(b.ctl, { git: b.git })
+    expect(pull.result.items.map((i) => i.status)).toEqual(['imported'])
+    applyPull(b.ctl, pull)
+    expect(words(b)).toEqual(['word-theirs'])
+  })
+
+  it('when the person edits their own again before the send, it takes the place of the version noted, by name', () => {
+    const { b, url, edit } = noted()
+    edit(b, 'word-again')
+    const plan = planPush(b.ctl, { git: b.git })
+    expect(plan).toMatchObject({ added: [], removed: [], kept: [], changed: [{ id: ID, ai: 'cursor' }], body: `~ ${ID}`, others: [] })
+    applyPush(b.ctl, plan)
+    expect(inRepository(b, url)).toEqual(['word-again'])
+  })
+
+  it('when the repository changed after the pull, nothing takes the place of what nobody noted', () => {
+    const { a, b, url, edit, send, config, save } = noted()
+    edit(a, 'word-newer')
+    send(a)
+    expect(() => planPush(b.ctl, { git: b.git })).toThrow(code('behind'))
+    // Even with a note that says this commit was seen.
+    save({ ...config, seen: a.git(['-C', url, 'rev-parse', 'main']).out.trim() })
+    const plan = planPush(b.ctl, { git: b.git })
+    expect(plan).toMatchObject({ added: [{ id: ID }], removed: [], changed: [], kept: [{ id: `${ID}#2`, reason: 'notHere' }], others: [] })
+    applyPush(b.ctl, plan)
+    expect(inRepository(b, url)).toEqual(['word-mine', 'word-newer'])
+  })
+
+  it('a note that is damaged or prepared by someone else never takes a version out', () => {
+    const { b, url, config, save } = noted()
+    const [good] = config.others
+    const { hash: _hash, ...noHash } = good!
+    const { path: _path, ...noPath } = good!
+    const bad: unknown[] = [undefined, null, 'x', 7, {}, { length: 1, 0: good }, [], [null, 'x', 3, []], [noHash], [noPath], [{ ...good, hash: '' }], [{ ...good, hash: 'f'.repeat(64) }], [{ ...good, hash: [good!.hash] }], [{ ...good, path: '../../x' }], [{ ...good, path: 'cursor/mcp/other.json' }], [{ ...good, id: '__proto__' }], [{ ...good, ai: 'claude' }]]
+    for (const others of bad) {
+      save({ ...config, others })
+      const plan = planPush(b.ctl, { git: b.git })
+      expect(plan, JSON.stringify(others)).toMatchObject({ added: [{ id: ID }], removed: [], changed: [], kept: [{ id: `${ID}#2`, reason: 'notHere' }] })
+    }
+    // Good again, it is the very version.
+    save(config)
+    expect(planPush(b.ctl, { git: b.git })).toMatchObject({ added: [], changed: [{ id: ID }], kept: [] })
+    // A file that cannot be read stops both, and is not written again.
+    const file = join(b.home, '.specialist-agent', 'git-backup.json')
+    for (const text of ['', '{', 'null', '[]', JSON.stringify({ ...config, version: 2 }), JSON.stringify({ ...config, remote: 'ext::sh -c x' })]) {
+      writeFileSync(file, text)
+      expect(() => planPush(b.ctl, { git: b.git }), text).toThrow(code('config'))
+      expect(() => planPull(b.ctl, { git: b.git }), text).toThrow(code('config'))
+      expect(readFileSync(file, 'utf8')).toBe(text)
+    }
+    expect(inRepository(b, url)).toEqual(['word-theirs'])
   })
 
   it('only the one the person took out here goes out, and one that went back to the AI stays', () => {
@@ -953,15 +1147,15 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     const catalog = { items: [{ id: 'acme-review', name: 'Acme', kind: 'mcp', private: true, i: { t: 'cmd', c: ['claude mcp add acme-review -- npx acme'] } }], packs: [] } as unknown as Catalog
 
     const pull = planPull(f.ctl, { url, git: f.git, catalog })
-    expect(pull.result.items.map((i) => [i.id, i.status])).toEqual([[ID, 'imported'], [`${ID}#2`, 'refused'], ['cursor/mcp/acme-review.json', 'refused'], ['cursor/mcp/fine.json', 'refused']])
+    expect(pull.result.items.map((i) => [i.id, i.status])).toEqual([[ID, 'imported'], [`${ID}#2`, 'imported'], ['cursor/mcp/acme-review.json', 'refused'], ['cursor/mcp/fine.json', 'refused']])
     applyPull(f.ctl, pull)
     // Its own item takes the place of the one with no record.
     write(file(f), { mcpServers: { fine: config('word-fine') } })
     f.ctl.store(['cursor:mcp:fine'], { ai: 'cursor', noRouter: true })
     const plan = planPush(f.ctl, { git: f.git, catalog })
     expect(noProfiles(plan.added)).toEqual(['cursor:mcp:fine'])
-    expect(plan.kept.map((k) => [k.id, k.reason])).toEqual(expect.arrayContaining([`${ID}#2`, 'cursor/mcp/fine.json', 'README.md', 'extra'].map((id) => [id, 'notHere'])))
-    expect(plan.kept).toHaveLength(4)
+    expect(plan.kept.map((k) => [k.id, k.reason])).toEqual(expect.arrayContaining(['cursor/mcp/fine.json', 'README.md', 'extra'].map((id) => [id, 'notHere'])))
+    expect(plan.kept).toHaveLength(3)
     expect(ids(plan.removed)).toEqual(['cursor/mcp/acme-review.json'])
     expect(plan.body).not.toContain('acme')
     applyPush(f.ctl, plan)
@@ -992,5 +1186,101 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     expect(ids(gitBackupConfig(f.ctl)!.had)).not.toContain(refused)
     // It stays in the repository, and the send says so.
     expect(planPush(f.ctl, { git: f.git })).toMatchObject({ removed: [], kept: [{ id: refused, reason: 'notHere' }] })
+  })
+})
+
+describe('what the person keeps in the repository besides the backup', { timeout: 180000 }, () => {
+  /** A backup with a submodule, links and the person's own files, made as git keeps them on any system. */
+  function shared(attributes = '# mine\r\n*.png binary\r\n*.json text eol=crlf') {
+    const f = computer()
+    const url = bare(f)
+    f.ctl.store(['claude:mcp:postgres'], { ai: 'claude', noRouter: true })
+    applyPush(f.ctl, planPush(f.ctl, { url, git: f.git }))
+    const dir = join(f.root, 'other')
+    f.git(['clone', '--quiet', url, dir])
+    const run = (args: string[], input?: string) => {
+      const r = f.git(['-C', dir, ...args], input === undefined ? {} : { input })
+      expect(r.code, r.err).toBe(0)
+      return r.out.trim()
+    }
+    write(join(dir, '.gitattributes'), attributes)
+    write(join(dir, 'README.md'), 'My backup.')
+    write(join(dir, 'extra', 'a.txt'), 'mine')
+    run(['add', '--all', '--force'])
+    const commit = run(['rev-parse', 'HEAD'])
+    const link = run(['hash-object', '-w', '--stdin'], 'README.md')
+    for (const [mode, id, path] of [['160000', commit, 'vendor/tool'], ['160000', commit, 'library/claude/skill/sql-helper'], ['120000', link, 'latest'], ['120000', link, 'library/claude/skill/linked']]) run(['update-index', '--add', '--cacheinfo', `${mode},${id},${path}`])
+    run(['commit', '--quiet', '-m', 'mine'])
+    run(['push', '--quiet', 'origin', 'HEAD:main'])
+    applyPull(f.ctl, planPull(f.ctl, { git: f.git }))
+    const tree = () => new Map(f.git(['-C', url, 'ls-tree', '-r', 'main']).out.trim().split('\n').map((l) => [l.split('\t')[1]!, l.split('\t')[0]!]))
+    const show = (path: string) => f.git(['-C', url, 'show', `main:${path}`]).out
+    return { ...f, url, dir, tree, show }
+  }
+  const THEIRS = ['README.md', 'extra/a.txt', 'latest', 'vendor/tool', 'library/claude/skill/linked']
+
+  it('a submodule, a link and any other file stay as they are, and the plan names them', () => {
+    const f = shared()
+    const before = f.tree()
+    write(join(f.home, '.claude', 'skills', 'notes', 'SKILL.md'), skill('notes', 'one'))
+    f.ctl.store(['claude:skill:notes'], { ai: 'claude', noRouter: true })
+    const plan = planPush(f.ctl, { git: f.git })
+    expect(plan).toMatchObject({ added: [{ id: 'claude:skill:notes' }], removed: [], changed: [] })
+    expect(plan.kept.map((k) => [k.id, k.ai, k.reason])).toEqual(['extra', 'latest', 'library/claude/skill/linked', 'library/claude/skill/sql-helper', 'README.md', 'vendor'].map((id) => [id, '', 'notHere']))
+    applyPush(f.ctl, plan)
+    const after = f.tree()
+    for (const path of [...THEIRS, 'library/claude/skill/sql-helper']) expect([path, after.get(path)]).toEqual([path, before.get(path)])
+    expect(after.has('library/claude/skill/notes/SKILL.md')).toBe(true)
+    expect(planPush(f.ctl, { git: f.git }).same).toBe(true)
+
+    // An item of the send that needs the very place of one: it goes out, and the plan says so.
+    f.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const over = planPush(f.ctl, { git: f.git })
+    expect(over).toMatchObject({ added: [{ id: 'claude:skill:sql-helper' }], removed: [{ id: 'library/claude/skill/sql-helper', ai: '' }] })
+    expect(over.body).toContain('- library/claude/skill/sql-helper')
+    applyPush(f.ctl, over)
+    const last = f.tree()
+    expect(last.has('library/claude/skill/sql-helper')).toBe(false)
+    expect(last.has('library/claude/skill/sql-helper/SKILL.md')).toBe(true)
+    for (const path of THEIRS) expect([path, last.get(path)]).toEqual([path, before.get(path)])
+  })
+
+  it('two paths that are one for some disks: a send keeps both, and a pull refuses to choose', () => {
+    const f = shared()
+    const [place, other] = ['library/claude/skill/Tool/SKILL.md', 'library/claude/skill/tool/SKILL.md']
+    const blob = (text: string) => f.git(['-C', f.dir, 'hash-object', '-w', '--stdin'], { input: text }).out.trim()
+    for (const path of [place, other]) expect(f.git(['-C', f.dir, 'update-index', '--add', '--cacheinfo', `100644,${blob(path)},${path}`]).code).toBe(0)
+    for (const args of [['commit', '--quiet', '-m', 'two'], ['push', '--quiet', 'origin', 'HEAD:main']]) expect(f.git(['-C', f.dir, ...args]).code).toBe(0)
+    expect(() => planPull(f.ctl, { git: f.git })).toThrow(code('invalid'))
+    const file = join(f.home, '.specialist-agent', 'git-backup.json')
+    write(file, { ...JSON.parse(readFileSync(file, 'utf8')), seen: f.git(['-C', f.url, 'rev-parse', 'main']).out.trim() })
+    const before = f.tree()
+    write(join(f.home, '.claude', 'skills', 'notes', 'SKILL.md'), skill('notes', 'one'))
+    f.ctl.store(['claude:skill:notes'], { ai: 'claude', noRouter: true })
+    const plan = planPush(f.ctl, { git: f.git })
+    expect(plan).toMatchObject({ added: [{ id: 'claude:skill:notes' }], removed: [] })
+    expect(plan.kept.filter((k) => /tool/i.test(k.id))).toHaveLength(2)
+    applyPush(f.ctl, plan)
+    for (const path of [place, other]) expect(f.show(path)).toBe(f.git(['-C', f.url, 'cat-file', 'blob', before.get(path)!.split(' ')[2]!]).out)
+  })
+
+  it("the person's .gitattributes keeps every line, and the backup's files are never converted", () => {
+    const own = '# mine \u00e9\r\n*.png binary\r\n*.json text eol=crlf'
+    const f = shared(own)
+    // Alone it is no reason for a send.
+    expect(planPush(f.ctl, { git: f.git }).same).toBe(true)
+    const send = (name: string) => {
+      write(join(f.home, '.claude', 'skills', name, 'SKILL.md'), skill(name, 'one'))
+      f.ctl.store([`claude:skill:${name}`], { ai: 'claude', noRouter: true })
+      applyPush(f.ctl, planPush(f.ctl, { git: f.git }))
+    }
+    send('one')
+    const now = `${own}\nlibrary/** -text\nmanifest.json -text\nprofiles.json -text\n`
+    expect(f.show('.gitattributes')).toBe(now)
+    send('two')
+    expect(f.show('.gitattributes')).toBe(now)
+    f.git(['-C', f.dir, 'pull', '--quiet', 'origin', 'main'])
+    const text = (path: string) => f.git(['-C', f.dir, 'check-attr', 'text', '--', path]).out.trim().split(': ').at(-1)
+    expect(['library/claude/mcp/postgres.json', 'library/claude/skill/one/SKILL.md', 'manifest.json', 'other.json'].map(text)).toEqual(['unset', 'unset', 'unset', 'set'])
   })
 })

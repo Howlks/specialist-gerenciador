@@ -2,6 +2,7 @@
 // items and packs in the catalog's format. Its content is untrusted: only known fields go through, every text is checked,
 // and any problem leaves the whole private catalog out, with the public one untouched. Runs in the browser and in Node.
 import { ID_RE, CODE_PREFIX_RE, normalizeCatalog, validateCatalog } from './catalog.ts'
+import { connectorProblem } from './connector-items.ts'
 import { githubRepoOf } from './github-repo.ts'
 import { withNewer, withoutReferences } from './newer-types.ts'
 import { norm } from './text.ts'
@@ -88,7 +89,7 @@ export function privateUrlProblem(url: unknown): PrivateUrlProblem | null {
 }
 
 /** Fields the private file may carry. Anything else (`security`, `official`, `house`, `gh`, `claim`, `detect`...) is dropped. */
-const ITEM_FIELDS = ['id', 'name', 'repo', 'kind', 'env', 'sub', 'what', 'note', 'run', 'models', 'os', 'deps', 'need', 'cats', 'req', 'lvl', 'i', 'plugin', 'mcp', 'skills', 'advanced', 'risk', 'network', 'en']
+const ITEM_FIELDS = ['id', 'name', 'repo', 'kind', 'env', 'sub', 'what', 'note', 'run', 'models', 'os', 'deps', 'need', 'cats', 'req', 'lvl', 'i', 'plugin', 'mcp', 'connector', 'skills', 'advanced', 'risk', 'network', 'en']
 const PACK_FIELDS = ['id', 'name', 'mods', 'theme', 'goal', 'pitch', 'summary', 'advanced', 'risk', 'en']
 const INSTALL_FIELDS = ['t', 'c', 'win', 'mac', 'msg', 'msgWin', 'msgMac', 'dir', 'pkgs', 'url', 'all', 'venv', 'pipLocal']
 const REQ_FIELDS = ['v', 'r', 'ram', 'gpu', 'cpu', 'cpuFast', 'from']
@@ -184,6 +185,7 @@ function shapeProblems(o: Obj): Bilingual[] {
       out.push({ pt: '"req" inválido', en: '"req" is invalid' })
     }
   }
+  if (o.connector !== undefined && connectorProblem(o.connector)) out.push({ pt: '"connector" inválido', en: '"connector" is invalid' })
   if (isObj(o.os) && !Object.values(o.os).every((v) => typeof v === 'boolean' || typeof v === 'number')) out.push({ pt: '"os" inválido', en: '"os" is invalid' })
   return out
 }

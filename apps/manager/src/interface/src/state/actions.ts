@@ -1,6 +1,7 @@
 // What the window does when the user clicks: calls the agent and updates the state.
 import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Ai, Hardware, HookView, HwError, InstallAi, OpenTarget, PermissionView, Plan, ProfileDraft, ProfileSaved, RequestOrigin, ScanState, Settings, StashedView } from '../../../shared/types'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import { costsCache } from '@specialist-agent/core/cache-cost'
 import { DISMISSED_LIMIT, type SystemTip, projectScopeCommand } from '@specialist-agent/core/system-tips'
 import { AgentError } from '../api/http'
@@ -8,8 +9,8 @@ import { translator } from '../i18n'
 import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
-import { busyKeys, cacheKind, idleEntries, statusOf } from './derived'
-import { asShown, failureText, outsideText, withoutHandled } from './request-actions'
+import { busyKeys, cacheKind, canUpdate, idleEntries, statusOf } from './derived'
+import { asShown, failureText, outsideText, withoutHandled, terminalRequest } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
 
@@ -60,6 +61,11 @@ export function createActions(store: Store, api: SaApi) {
       if (request) discard()
       return
     }
+    // A rule has its own window, which shows the whole text (rules-and-overlap.md R12). The request ends here: closing it discards nothing.
+    if (known.length === 1 && get().byId[known[0]!]!.i.t === 'rulefile') {
+      if (request) discard()
+      return set({ modal: { type: 'rule', task: { do: 'catalog', id: known[0]! } } })
+    }
     // A click in this window goes to the AI picked last; a request (site, link, terminal, connector) names none, that is, Claude Code (R15).
     const ai: InstallAi = from === 'app' && !request && !source ? get().destination : 'claude'
     set({ modal: { type: 'plan', ids: known, from, plan: null, ai, ...(request ? { request } : {}), ...(source ? { source } : {}) } })
@@ -92,7 +98,33 @@ export function createActions(store: Store, api: SaApi) {
     const now = get().modal
     if (now?.type !== 'plan' || now.ids !== m.ids) return
     // Not built: the plan on screen, and where it goes, stay as they were.
-    set(plan ? { modal: { ...now, plan, ai, busy: false }, destination: ai } : { modal: { ...now, ai: m.ai, busy: false } })
+    set(plan ? { modal: { ...now, plan, ai, limits: null, busy: false }, destination: ai } : { modal: { ...now, ai: m.ai, busy: false } })
+  }
+
+  /** The same plan again: a rule of it that did not download gets another try (R25). */
+  async function planAgain() {
+    const m = get().modal
+    if (m?.type !== 'plan' || m.busy) return
+    set({ modal: { ...m, busy: true } })
+    const plan = await orWarning(m.limits ? api.plan(m.ids, m.ai, m.limits) : api.plan(m.ids, m.ai))
+    const now = get().modal
+    if (now?.type === 'plan' && now.ids === m.ids) set({ modal: { ...now, ...(plan ? { plan } : {}), busy: false } })
+  }
+
+  let limitsTimer: ReturnType<typeof setTimeout> | undefined
+  /** The limits of the connectors as they are typed: the button waits for the plan of the last ones (R24). */
+  function planLimits(limits: Limits | null) {
+    const m = get().modal
+    if (m?.type !== 'plan') return
+    set({ modal: { ...m, limits, busy: true } })
+    clearTimeout(limitsTimer)
+    limitsTimer = setTimeout(async () => {
+      const plan = await orWarning(limits ? api.plan(m.ids, m.ai, limits) : api.plan(m.ids, m.ai))
+      const now = get().modal
+      if (now?.type !== 'plan' || now.ids !== m.ids || now.limits !== limits) return
+      // Not built: the plan on screen is not the one of these limits, and the agent refuses it by its fingerprint.
+      set({ modal: { ...now, ...(plan ? { plan } : {}), busy: false } })
+    }, 400)
   }
 
   /** Saves and says whether it saved; throws when the agent refuses or does not answer (pickBase tells those apart). */
@@ -220,6 +252,8 @@ export function createActions(store: Store, api: SaApi) {
     applyScan,
     openPlan,
     planFor,
+    planAgain,
+    planLimits,
     /** The items the screens show as missing are again the Claude Code ones. */
     installInClaude: () => set({ destination: 'claude' }),
     /** A switch or a choice on the screens: a call that fails warns instead of leaving the setting as it was in silence (settings.md R21). */
@@ -252,6 +286,9 @@ export function createActions(store: Store, api: SaApi) {
       // Canceling the plan, the bulk confirmation or the roll back one of the pending request discards it in the agent:
       // otherwise it comes back in the next window. A URL request is not the pending one and discards nothing.
       if (m && 'request' in m && m.request) void api.dismissRequest().catch(() => undefined)
+      // A no to the terminal's profile request holds for the other windows too (core/profile-requests.md R6).
+      const answered = m?.type === 'profile' && m.asked ? terminalRequest(m.target) : null
+      if (answered) void api.dismissProfileRequest(answered).catch(() => undefined)
       set({ modal: null })
     },
     setFilter<K extends keyof Filters>(group: K, patch: Partial<Filters[K]>) {
@@ -283,10 +320,9 @@ export function createActions(store: Store, api: SaApi) {
     async updateAll() {
       withNotify()
       const s = get()
-      const list = s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && e.can.update)
-      // One refused item would stop all of them: they stay out, unless there is nothing else, and then the agent says why.
-      const allowed = list.filter((e) => !s.scan.policy?.refused[e.itemId ?? ''])
-      const job = await orWarning(api.update((allowed.length ? allowed : list).map((e) => e.key)))
+      // One refused item would stop all of them: canUpdate leaves them out.
+      const list = s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && canUpdate(s.scan, e))
+      const job = await orWarning(api.update(list.map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },
@@ -325,8 +361,9 @@ export function createActions(store: Store, api: SaApi) {
     },
     loadProfiles,
     /** "Aplicar" and "Voltar ao estado de antes": the confirmation opens at once and its button waits for the plan (R15, R17). */
-    async askProfile(request: ProfileRequest) {
-      set({ modal: { type: 'profile', target: request, change: null } })
+    async askProfile(request: ProfileRequest, asked = false) {
+      const mark = asked ? { asked } : {}
+      set({ modal: { type: 'profile', target: request, change: null, ...mark } })
       const isOpen = () => {
         const m = get().modal
         return m?.type === 'profile' && m.target === request
@@ -336,14 +373,14 @@ export function createActions(store: Store, api: SaApi) {
         return request.mode === 'restore' ? api.restorePreview(request.ai) : api.libraryPreview(request.id, request.ai, request.mode === 'return')
       }
       const change = await read().catch(() => null)
-      if (isOpen()) set({ modal: { type: 'profile', target: request, change, failed: !change } })
+      if (isOpen()) set({ modal: { type: 'profile', target: request, change, failed: !change, ...mark } })
     },
     async confirmProfile() {
       const m = get().modal
       if (m?.type !== 'profile' || !m.change || m.busy) return
       withNotify()
       set({ modal: { ...m, busy: true } })
-      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id) }
+      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id), ...(m.change.tools ? { tools: m.change.tools } : {}) }
       const { target: request } = m
       const send = () => {
         if (request.mode === 'apply') return api.profileApply(request.id, request.ai, shown)
@@ -400,7 +437,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan' || m.busy) return
       withNotify()
-      const to = m.ai && m.ai !== 'claude' ? ([m.ai] as const) : ([] as const)
+      const to: [ai?: InstallAi, limits?: Limits] = m.limits ? [m.ai ?? 'claude', m.limits] : m.ai && m.ai !== 'claude' ? [m.ai] : []
       if (!(await api.install(m.ids, warningsRead, m.plan?.fingerprint, m.source, ...to).catch(() => refusedPlan(store, api, toast, m)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
@@ -610,10 +647,10 @@ export function createActions(store: Store, api: SaApi) {
  * `install` failed. The agent refuses a plan that changed since it was shown (catalog or PC): when the plan built now is
  * another one and this plan is still open, the same modal shows it, with a warning; otherwise, the generic warning. Always null.
  */
-async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null; ai?: InstallAi }): Promise<null> {
+async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null; ai?: InstallAi; limits?: Limits | null }): Promise<null> {
   const t = translator(store.get().lang).t
   const shown = m.plan?.fingerprint
-  const plan = shown ? await api.plan(m.ids, m.ai).catch(() => null) : null
+  const plan = shown ? await (m.limits ? api.plan(m.ids, m.ai, m.limits) : api.plan(m.ids, m.ai)).catch(() => null) : null
   const open = store.get().modal
   if (plan && plan.fingerprint !== shown && open?.type === 'plan' && open.ids === m.ids) {
     store.set({ modal: { ...open, plan } })

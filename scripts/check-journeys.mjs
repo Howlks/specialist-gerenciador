@@ -6,12 +6,13 @@
 // It only runs in CI: it installs programs, starts the agent and writes shortcuts and registry keys. Exit code 1 when a check fails.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:https";
 import { createRequire } from "node:module";
 import { networkInterfaces, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { windowJourney } from "./journey-window.mjs";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const WIN = process.platform === "win32";
@@ -181,6 +182,7 @@ class Machine {
     writeFileSync(join(pty, "package.json"), "{}\n");
     await must(`npm install ${NODE_PTY}`, { cwd: pty, timeout: 600_000 });
     this.pty = createRequire(join(pty, "package.json"))("node-pty");
+    this.tgz = join(tarballs, tgz);
     const exec = await must("git --exec-path");
     // Git for Windows brings its openssl, out of the PATH.
     const openssl = [join(exec, "..", "..", "..", "usr", "bin", "openssl.exe"), join(exec, "..", "..", "bin", "openssl.exe")].find((f) => WIN && existsSync(f)) ?? "openssl";
@@ -270,18 +272,25 @@ export function portOf(state) {
   return port;
 }
 
+/** The address of a new window, as `open` asks the agent for it: it works once. */
+async function entryOf(path, to = "/") {
+  const state = readJson(path(".specialist-agent", "agent.json"));
+  const base = `http://127.0.0.1:${portOf(state)}`;
+  const r = await fetch(`${base}/api/entry`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${state.token}` }, body: "{}", signal: AbortSignal.timeout(30_000) });
+  const { code } = await r.json();
+  return `${base}/enter?c=${code}&to=${encodeURIComponent(to)}`;
+}
+
 /** The window's side of the agent: the same requests, with the key a window opened by the terminal gets. */
 async function openWindow(path) {
   const state = readJson(path(".specialist-agent", "agent.json"));
-  const { token } = state;
   const port = portOf(state);
   const base = `http://127.0.0.1:${port}`;
   const post = async (route, headers, body) => {
     const r = await fetch(base + route, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(240_000) });
     return r.json();
   };
-  const { code } = await post("/api/entry", { authorization: `Bearer ${token}` }, {});
-  const entered = await fetch(`${base}/enter?c=${code}&to=%2F`, { redirect: "manual" });
+  const entered = await fetch(await entryOf(path), { redirect: "manual" });
   const headers = { cookie: entered.headers.get("set-cookie").split(";")[0], origin: base, "accept-language": "en" };
   const claim = /#sa-window=(.+)$/.exec(entered.headers.get("location"))[1];
   const { key } = await post("/api/window", headers, { code: claim });
@@ -313,6 +322,12 @@ async function openWindow(path) {
 /** The connectors of each AI, as its own file has them. */
 const claudeServers = (p) => Object.keys(readJson(p.path(".claude.json"))?.mcpServers ?? {}).sort().join(",");
 const cursorServers = (p) => Object.keys(readJson(p.path(".cursor", "mcp.json"))?.mcpServers ?? {}).sort().join(",");
+
+/** The marketplaces an install of ours added and that are still in Claude Code. */
+const ourMarketplaces = (p) => {
+  const known = readJson(p.path(".claude", "plugins", "known_marketplaces.json")) ?? {};
+  return Object.keys(readJson(p.path(".specialist-agent", "marketplaces.json"))?.marketplaces ?? {}).filter((name) => name in known);
+};
 
 async function installInClaude(m, check, same) {
   const p = m.home("Ana", { ais: ["claude"] });
@@ -354,7 +369,7 @@ async function installInClaude(m, check, same) {
       check("the rollback runs", (await w.job("rollback", agents.key))?.state === "done");
       check("the clone is back at the commit before", (await must("git rev-parse HEAD", { cwd: clone, env: p.env })) === older);
     }
-    // Everything that came in goes out by the window, as a person does: Claude Code items have no `remove` in the terminal.
+    // Everything that came in goes out by the window; the journey "terminal" does the same without it.
     for (let i = 0; i < 40; i++) {
       state = await w.call("scan");
       const next = state.entries.find((e) => e.can.remove && e.itemId && e.source !== "program");
@@ -369,12 +384,203 @@ async function installInClaude(m, check, same) {
     check("the agent stops", (await p.sa("agent", "stop")).code === 0);
   }
   check("the connectors are what they were", claudeServers(p) === servers, claudeServers(p));
-  // `claude plugin` rewrites settings.json and keeps the marketplaces it added: only the person's own settings are compared.
+  // `claude plugin` rewrites settings.json: the person's own settings are compared by what they say.
   const { extraKnownMarketplaces, enabledPlugins, ...own } = readJson(p.path(".claude", "settings.json")) ?? {};
+  check("no marketplace of ours stays", !Object.keys(extraKnownMarketplaces ?? {}).length && !ourMarketplaces(p).length, JSON.stringify({ extraKnownMarketplaces, known: ourMarketplaces(p) }));
   check("the person's settings are what they were", JSON.stringify(own) === '{"cleanupPeriodDays":30}' && !Object.keys(enabledPlugins ?? {}).length, JSON.stringify({ own, enabledPlugins }));
   const after = p.files("claude");
   after[".claude/settings.json"] = before[".claude/settings.json"];
   same("the other files of Claude Code are what they were", before, after);
+}
+
+/** What the window does with what is installed, only with the terminal: list, update, roll back, remove and bring back. */
+async function terminal(m, check, same) {
+  const p = m.home("Ines", { ais: ["claude", "cursor"] });
+  // The person has a plugin of their own, from a marketplace they added.
+  const market = p.path("my marketplace");
+  write(join(market, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "my-own", owner: { name: "Someone" }, plugins: [{ name: "my-tool", description: "Mine.", source: "./my-tool" }] }));
+  write(join(market, "my-tool", ".claude-plugin", "plugin.json"), JSON.stringify({ name: "my-tool", version: "1.0.0", description: "Mine." }));
+  write(join(market, "my-tool", "commands", "hello.md"), "Say hello.\n");
+  for (const line of [`claude plugin marketplace add ${quote(market)}`, "claude plugin install my-tool@my-own --scope user"]) {
+    const r = await p.run(line, { timeout: 300_000 });
+    show(r.text);
+    check(`the person runs: ${line.split(" ").slice(0, 4).join(" ")}`, r.code === 0);
+  }
+  const settings = () => {
+    const { enabledPlugins = {}, extraKnownMarketplaces = {}, ...own } = readJson(p.path(".claude", "settings.json")) ?? {};
+    return JSON.stringify([own, enabledPlugins, Object.keys(extraKnownMarketplaces)]);
+  };
+  const markets = () => Object.keys(readJson(p.path(".claude", "plugins", "known_marketplaces.json")) ?? {}).sort().join(",");
+  const files = () => {
+    const all = p.files("claude", "cursor");
+    delete all[".claude/settings.json"];
+    return all;
+  };
+  const [before, servers, settingsBefore, marketsBefore] = [files(), claudeServers(p), settings(), markets()];
+
+  check("skills, a connector, agents and a pack with plugins install", (await p.sa("install", "emil", "playwright-mcp", "agency-code-agents", "pack:addy-osmani-setup", "--yes")).code === 0);
+  check("a skill installs in Cursor", (await p.sa("install", "emil", "--ai", "cursor", "--yes")).code === 0);
+  check("the install added a marketplace", markets() !== marketsBefore, markets());
+  const list = async () => {
+    const r = await p.run("specialist-agent list --json", { timeout: 420_000 });
+    return JSON.parse(r.out).items;
+  };
+  const text = await p.sa("list");
+  check("the list has each AI and the person's own plugin", text.code === 0 && ["Claude Code (", "Cursor (", "my-tool"].every((n) => text.text.includes(n)));
+  let items = await list();
+  const idOf = (catalog, ai = "claude") => items.find((i) => i.catalog === catalog && i.ai === ai)?.id;
+  check("the JSON list has what was installed in each AI", idOf("emil") && idOf("emil", "cursor") && idOf("playwright-mcp") && idOf("agency-code-agents"), JSON.stringify(items.map((i) => i.id)));
+
+  // The author published something new: the clone goes back one commit.
+  const clone = p.path("SpecialistAgent", "agency-code-agents");
+  const head = () => must("git rev-parse HEAD", { cwd: clone, env: p.env });
+  const newest = await head();
+  await must("git fetch --deepen 1", { cwd: clone, env: p.env });
+  await must("git reset --hard HEAD~1", { cwd: clone, env: p.env });
+  const older = await head();
+  const offered = await p.sa("update");
+  check("update lists the agents and changes nothing", offered.code === 0 && offered.text.includes(newest.slice(0, 7)) && (await head()) === older);
+  check("the list says it has an update", (await list()).find((i) => i.catalog === "agency-code-agents")?.status === "update");
+  const plan = await p.sa("update", "agency-code-agents", "--dry-run", "--explain");
+  check("the plan names the item in English", plan.text.includes(readJson(join(REPO, "catalog", "catalog.json")).items.find((i) => i.id === "agency-code-agents").en.name), "");
+  check("the plan shows the versions and changes nothing", plan.code === 0 && plan.text.includes(`${older.slice(0, 7)} → ${newest.slice(0, 7)}`) && (await head()) === older);
+  const no = await p.ask(["update", "agency-code-agents"], /\[y\/N\]/, "n");
+  check("the terminal asks, and no changes nothing", no.answered && no.code === 0 && (await head()) === older);
+  const yes = await p.ask(["update", "agency-code-agents"], /\[y\/N\]/, "y");
+  check("yes updates to the newest commit", yes.answered && yes.code === 0 && (await head()) === newest);
+  check("the rollback goes back to the commit before", (await p.sa("rollback", "agency-code-agents", "--yes")).code === 0 && (await head()) === older);
+  check("the update takes it to the newest commit again", (await p.sa("update", "agency-code-agents", "--yes")).code === 0 && (await head()) === newest);
+
+  // With the agent running, the window sees what the terminal did.
+  check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
+  try {
+    const w = await openWindow(p.path);
+    const has = async (id) => (await w.call("boot")).state.entries.some((e) => e.ai === "claude" && e.itemId === id);
+    // The agent answers before its first read ends.
+    await w.call("scan");
+    check("the window has the connector", await has("playwright-mcp"));
+    check("the connector leaves by the terminal", (await p.sa("remove", idOf("playwright-mcp"), "--yes")).code === 0);
+    check("the window does not have it any more", !(await has("playwright-mcp")));
+    check("it comes back", (await p.sa("remove", "--undo", "--yes")).code === 0 && /playwright/.test(claudeServers(p)));
+    check("the window has it again", await has("playwright-mcp"));
+  } finally {
+    check("the agent stops", (await p.sa("agent", "stop")).code === 0);
+  }
+
+  const installed = files();
+  const some = [idOf("emil"), idOf("agency-code-agents"), idOf("playwright-mcp")];
+  check("the simulation of a removal removes nothing", (await p.sa("remove", ...some, "--dry-run")).code === 0 && !differences(installed, files()).length);
+  check("a skill, agents and a connector leave", (await p.sa("remove", ...some, "--yes")).code === 0);
+  check("they are out of Claude Code", claudeServers(p) === servers && !existsSync(p.path(".claude", "skills", "emil-design-eng")) && !existsSync(clone));
+  check("they come back", (await p.sa("remove", "--undo", "--yes")).code === 0 && /playwright/.test(claudeServers(p)));
+  same("the files are what they were before the removal", installed, files());
+  const plugin = items.find((i) => i.ai === "claude" && i.catalog && i.id.startsWith("claude:plugin:"))?.id;
+  check("a plugin leaves and comes back", !!plugin && (await p.sa("remove", plugin, "--yes")).code === 0 && !(await list()).some((i) => i.id === plugin) && (await p.sa("remove", "--undo", "--yes")).code === 0 && (await list()).some((i) => i.id === plugin), plugin);
+
+  items = await list();
+  const left = [];
+  for (const { id, ai, catalog } of items) if (ai && catalog && (await p.sa("remove", id, "--yes")).code !== 0) left.push(id);
+  check("everything that came in is removed", !left.length, left.join(", "));
+  check("the marketplaces are only the ones the person had", markets() === marketsBefore, `${marketsBefore} -> ${markets()}`);
+  check("the settings of Claude Code say what they said", settings() === settingsBefore, `${settingsBefore} -> ${settings()}`);
+  check("the connectors are what they were", claudeServers(p) === servers, claudeServers(p));
+  same("the other files are what they were", before, files());
+}
+
+/** A real plugin and two real npm programs, each one version behind: updated and rolled back by the terminal, removed by the window and brought back by the terminal. */
+async function realUpdates(m, check) {
+  const p = m.home("Livia", { ais: ["claude"] });
+  // The npm programs of this person go to a folder of this home, and not to the machine's.
+  const prefix = p.path("npm programs");
+  mkdirSync(prefix);
+  for (const name of Object.keys(p.env)) if (/^npm_config_prefix$/i.test(name)) delete p.env[name];
+  p.env.npm_config_prefix = prefix;
+  const path = Object.keys(p.env).find((k) => k.toUpperCase() === "PATH");
+  p.env[path] = `${WIN ? prefix : join(prefix, "bin")}${delimiter}${p.env[path]}`;
+  const globalVersion = (name) => readJson(join(prefix, ...(WIN ? [] : ["lib"]), "node_modules", name, "package.json"))?.version;
+  const published = async (name) => JSON.parse(await must(`npm view ${quote(name)} versions --json`, { env: p.env })).filter((v) => /^\d+\.\d+\.\d+$/.test(v));
+
+  // openspec: the catalog says which version. pixel-agents: the newest one.
+  const line = readJson(join(REPO, "catalog", "catalog.json")).items.find((i) => i.id === "openspec").i.c[0];
+  const [, spec, pinned] = /(\S+)@(\d+\.\d+\.\d+)$/.exec(line);
+  const [specs, pixels] = [await published(spec), await published("pixel-agents")];
+  const olderSpec = specs[specs.indexOf(pinned) - 1];
+  const [olderPixel, newestPixel] = pixels.slice(-2);
+  console.log(`   ${spec}: ${olderSpec}, the catalog's ${pinned}, the newest ${specs.at(-1)}. pixel-agents: ${olderPixel}, ${newestPixel}`);
+  await must(`npm install -g ${quote(`${spec}@${olderSpec}`)} ${quote(`pixel-agents@${olderPixel}`)}`, { cwd: p.project, env: p.env });
+  check("two npm programs are one version behind", globalVersion(spec) === olderSpec && globalVersion("pixel-agents") === olderPixel);
+
+  // claude-hud: the marketplace goes back to before the last change of version, and the plugin is installed from there.
+  const plugin = "claude-hud@claude-hud";
+  const pluginVersion = () => readJson(p.path(".claude", "plugins", "installed_plugins.json"))?.plugins?.[plugin]?.[0]?.version;
+  check("the plugin installs", (await p.sa("install", "claude-hud", "--yes")).code === 0);
+  const newest = pluginVersion();
+  const market = p.path(".claude", "plugins", "marketplaces", "claude-hud");
+  const git = (args) => must(`git ${args}`, { cwd: market, env: p.env });
+  // Claude Code may clone the marketplace again, with only the last commit, when it updates it.
+  const wholeHistory = async () => {
+    if ((await git("rev-parse --is-shallow-repository")) === "true") await git("fetch --unshallow");
+  };
+  await wholeHistory();
+  let older, before;
+  for (const commit of (await git("log --format=%H -- .claude-plugin/plugin.json")).split(/\s+/)) {
+    older = JSON.parse(await git(`show ${commit}:.claude-plugin/plugin.json`)).version;
+    if (older === newest) continue;
+    before = commit;
+    break;
+  }
+  // From nothing each time: on Windows Claude Code installs the newest version again when it still has it from before.
+  const claudePlugin = (args) => must(`claude plugin ${args}`, { cwd: p.project, env: p.env });
+  const goBack = async () => {
+    await claudePlugin(`uninstall ${plugin}`);
+    await claudePlugin("marketplace remove claude-hud");
+    rmSync(p.path(".claude", "plugins", "cache", "claude-hud"), { recursive: true, force: true });
+    await claudePlugin("marketplace add jarrodwatts/claude-hud");
+    await wholeHistory();
+    await git(`reset --hard ${before}`);
+    await claudePlugin(`install ${plugin}`);
+  };
+  await goBack();
+  check("the plugin is one version behind", older && older !== newest && pluginVersion() === older, `${older}, ${newest}, ${pluginVersion()}`);
+
+  const offered = await p.sa("update");
+  check("update offers the three, openspec only up to the catalog's version", offered.code === 0 && [`${olderSpec} → ${pinned}`, `${olderPixel} → ${newestPixel}`, `${older} → ${newest}`].every((t) => offered.text.includes(t)));
+  check("the three update", (await p.sa("update", "openspec", "pixel-agents", "claude-hud", "--yes")).code === 0);
+  check("the plugin is at the newest version", pluginVersion() === newest, pluginVersion());
+  check("openspec is at the catalog's version and runs", globalVersion(spec) === pinned && (await p.run("openspec --version")).out.includes(pinned), globalVersion(spec));
+  check("pixel-agents is at the newest version", globalVersion("pixel-agents") === newestPixel, globalVersion("pixel-agents"));
+  check("nothing else has an update from here", (await p.sa("update", "openspec", "pixel-agents", "claude-hud", "--yes")).code === 0 && globalVersion(spec) === pinned);
+
+  const page = await p.sa("rollback", "claude-hud", "--yes");
+  check("the rollback of the plugin prints the page of its version and changes nothing", page.code === 0 && page.text.includes(`https://github.com/jarrodwatts/claude-hud/releases?q=${older}&expanded=true`) && pluginVersion() === newest);
+  check("the rollback of the npm programs installs the versions before", (await p.sa("rollback", "openspec", "--yes")).code === 0 && (await p.sa("rollback", "pixel-agents", "--yes")).code === 0 && globalVersion(spec) === olderSpec && globalVersion("pixel-agents") === olderPixel);
+
+  // The window removes, the terminal brings back. The plugin leaves in the version before: its marketplace has a newer one.
+  await goBack();
+  check("the plugin is one version behind again", pluginVersion() === older, pluginVersion());
+  check("a skill and a connector install", (await p.sa("install", "emil", "playwright-mcp", "--yes")).code === 0);
+  const skills = filesOf(p.home, [".claude/skills"]);
+  check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
+  try {
+    const w = await openWindow(p.path);
+    const { entries } = await w.call("scan");
+    check("the plugin is still one version behind", pluginVersion() === older, `${pluginVersion()}, the window says ${entries.find((e) => e.itemId === "claude-hud")?.version}`);
+    for (const id of ["emil", "playwright-mcp", "openspec", "claude-hud"]) {
+      const job = await w.job("remove", entries.find((e) => e.itemId === id)?.key);
+      check(`the window removes ${id}`, job?.state === "done", job?.state);
+    }
+  } finally {
+    check("the agent stops", (await p.sa("agent", "stop")).code === 0);
+  }
+  check("the four left", !pluginVersion() && !globalVersion(spec) && !claudeServers(p) && !existsSync(p.path(".claude", "skills", "emil-design-eng")));
+  const plan = await p.sa("remove", "--undo", "--dry-run");
+  check("the plan says the version the plugin left in and the one it comes back in", plan.code === 0 && plan.text.includes(older) && plan.text.includes(newest) && !pluginVersion());
+  for (const id of ["claude-hud", "openspec", "playwright-mcp", "emil"]) check(`the terminal brings back ${id}`, (await p.sa("remove", "--undo", "--yes")).code === 0);
+  check("the plugin is back in the version its marketplace has", pluginVersion() === newest, pluginVersion());
+  check("openspec is back in the version that left", globalVersion(spec) === olderSpec, globalVersion(spec));
+  check("the connector is back", claudeServers(p).includes("playwright"), claudeServers(p));
+  const lost = differences(skills, filesOf(p.home, [".claude/skills"]));
+  check("the skill is back as it was", !lost.length, lost.join(", "));
 }
 
 async function installInOther(m, ai, check, same) {
@@ -427,6 +633,9 @@ async function rules(m, check, same) {
   same("the project is what it was", start, project());
   for (const ai of ["claude", "codex"]) check(`the rule leaves ${ai}`, (await p.sa("rules", "remove", RULE, "--ai", ai, "--yes")).code === 0);
   same("the files of the AIs are what they were", before, p.files("claude", "cursor", "codex"));
+  check("the rule comes back to Codex", (await p.sa("remove", "--undo", "--yes")).code === 0 && read(p.path(".codex", "AGENTS.md")).includes(RULE));
+  check("the rule comes back to Claude Code by its name", (await p.sa("remove", "--undo", RULE, "--yes")).code === 0 && (await p.sa("rules", "remove", RULE, "--ai", "all", "--yes")).code === 0);
+  same("the files of the AIs are what they were again", before, p.files("claude", "cursor", "codex"));
   check("unify creates the CLAUDE.md", (await p.sa("rules", "unify", "--yes")).code === 0);
   check("the CLAUDE.md reads AGENTS.md", read(join(p.project, "CLAUDE.md")).includes("@AGENTS.md"));
   const unified = project();
@@ -448,8 +657,10 @@ async function profile(m, check, same) {
   check("the list says which one is active", /active.*video/.test((await p.sa("profile")).text));
   const back = await p.ask(["profile", "--restore"], /\[y\/N\]/, "y");
   check("the restore asks and goes back", back.answered && back.code === 0);
-  same("the files are what they were", before, p.files("claude"));
-  check("the connectors are what they were", claudeServers(p) === servers, `${servers} -> ${claudeServers(p)}`);
+  // The router and its connector stay after the last item returns (core/controller-router-and-suggestion.md).
+  const changed = differences(before, p.files("claude"));
+  check("the files are what they were, and the router stays", changed.join() === "+ .claude/skills/specialist-router/SKILL.md", changed.join(", "));
+  check("the connectors are what they were, and the router's stays", claudeServers(p) === `${servers},specialist-agent`, `${servers} -> ${claudeServers(p)}`);
 }
 
 async function backup(m, check, same) {
@@ -621,9 +832,12 @@ const JOURNEYS = {
   "install-claude": installInClaude,
   "install-cursor": (m, ...rest) => installInOther(m, "cursor", ...rest),
   "install-codex": (m, ...rest) => installInOther(m, "codex", ...rest),
+  terminal,
+  "real-updates": realUpdates,
   rules, profile, backup,
   "private-catalog": privateCatalog,
   policy, reading,
+  window: (m, check) => windowJourney(m, check, { entryOf, openWindow, must, quote, read, readJson, show, write }),
 };
 export const JOURNEY_NAMES = Object.keys(JOURNEYS);
 

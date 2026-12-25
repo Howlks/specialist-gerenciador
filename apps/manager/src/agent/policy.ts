@@ -15,12 +15,14 @@ export class PolicyRefused extends Error {
   }
 }
 
-/** The policy of this computer, valid or not. */
-export const readPolicy = (ctx: Pick<Ctx, 'home'> & { data?: string }): PolicyFiles => loadPolicy({ home: ctx.home, ...(ctx.data ? { root: ctx.data } : {}) })
+type PolicyCtx = Pick<Ctx, 'home' | 'policyFolder'> & { data?: string }
+
+/** The policy of this computer, valid or not; in the terminal, also the open project's. */
+export const readPolicy = (ctx: PolicyCtx): PolicyFiles => loadPolicy({ home: ctx.home, ...(ctx.data ? { root: ctx.data } : {}), ...(ctx.policyFolder ? { project: ctx.policyFolder } : {}) })
 
 export type PolicyChange = Parameters<typeof policyStops>[0]
 
-export function createPolicy({ ctx, byId }: { ctx: Pick<Ctx, 'home'> & { data?: string }; byId: () => Record<string, CatalogItem | undefined> }) {
+export function createPolicy({ ctx, byId }: { ctx: PolicyCtx; byId: () => Record<string, CatalogItem | undefined> }) {
   const stops = (change: PolicyChange) => policyStops(change, byId(), readPolicy(ctx))
   return {
     read: () => readPolicy(ctx),

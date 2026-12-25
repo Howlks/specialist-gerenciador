@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanText, finishAnalysis, readCommand, readAddress, readAgent, readFolder } from '../src/node/analyze-outside.ts'
@@ -79,6 +81,30 @@ describe('readAddress', () => {
     expect(temporary()).toEqual(before)
   }, 60000)
 
+  it('stops in the middle of the download: git ends, the call throws and the temporary folder is gone', async () => {
+    // A server that takes the connection and never answers.
+    let asked = () => {}
+    const connected = new Promise<void>((r) => (asked = r))
+    const server = createServer(() => asked()).listen(0, '127.0.0.1')
+    await new Promise((r) => server.once('listening', r))
+    const stop = new AbortController()
+    try {
+      const reading = readAddress('owner/repo', { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, signal: stop.signal })
+      const refused = expect(reading).rejects.toMatchObject({ name: 'AbortError' })
+      await connected
+      expect(temporary()).toHaveLength(1)
+      const at = Date.now()
+      stop.abort()
+      await refused
+      expect(Date.now() - at).toBeLessThan(15000)
+      expect(temporary()).toEqual([])
+      await expect(readAddress('owner/repo', { base: 'http://127.0.0.1:1', signal: stop.signal })).rejects.toMatchObject({ name: 'AbortError' })
+    } finally {
+      server.closeAllConnections()
+      server.close()
+    }
+  }, 60000)
+
   it('a repository that does not exist gives null and leaves nothing behind', async () => {
     const before = temporary()
     expect(await readAddress('owner/none', { base: pathToFileURL(tempFolder('sa-outside-none-')).href })).toBeNull()
@@ -142,6 +168,17 @@ describe('loose agent files (R4a)', () => {
     expect(r.leitura).toEqual(local.leitura)
     expect(r.achados).toEqual(local.achados)
     expect(r.leitura.agentes).toEqual(['helper.md', 'team/other.md'])
+  }, 60000)
+})
+
+describe('a file kept in Git LFS (R3)', () => {
+  const POINTER = `version https://git-lfs.github.com/spec/v1\noid sha256:${'a'.repeat(64)}\nsize 512\n`
+  it('is counted as not followed, never as read: the installed copy has another text', async () => {
+    for (const read of [readFolder(folder({ 'SKILL.md': POINTER })), (await readAddress('owner/repo', { base: repository({ 'SKILL.md': POINTER }).base }))!]) {
+      expect(read.leitura).toMatchObject({ lidos: [], links: 1 })
+      expect((await finishAnalysis(read, { network: false })).label).toBe('not-analyzed')
+    }
+    expect(readFolder(folder({ 'SKILL.md': plain('x') + POINTER })).leitura).toMatchObject({ lidos: ['SKILL.md'], links: 0 })
   }, 60000)
 })
 

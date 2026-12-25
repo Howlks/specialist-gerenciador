@@ -62,6 +62,8 @@ export interface JobsOptions {
 export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl = () => {} }: JobsOptions) {
   const jobs: InternalJob[] = []
   let running: InternalJob | null = null
+  /** Something outside the queue is writing: nothing leaves the queue until it ends. */
+  let held = 0
   let flushTimer: ReturnType<typeof setTimeout> | null = null
 
   const pub = (j: InternalJob): Job => ({
@@ -258,7 +260,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
   }
 
   async function pump() {
-    if (running) return
+    if (running || held) return
     // The list goes from newest to oldest: the queue runs in the order the jobs arrived.
     const next = jobs.findLast((j) => j.state === 'queued')
     if (!next) return
@@ -337,5 +339,16 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     for (let i = jobs.length - 1; i >= 0; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
   }
 
-  return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished, denyApprovals }
+  /** Runs a change that is not a job: the ones asked for meanwhile wait in the queue, and `busy` says yes. */
+  async function hold<T>(fn: () => Promise<T>): Promise<T> {
+    held++
+    try {
+      return await fn()
+    } finally {
+      held--
+      setImmediate(pump)
+    }
+  }
+
+  return { add, cancel, answer, hold, list: () => jobs.map(pub), busy: () => !!running || held > 0, clearFinished, denyApprovals }
 }

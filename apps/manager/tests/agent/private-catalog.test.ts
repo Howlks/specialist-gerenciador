@@ -36,7 +36,7 @@ function agent(own?: object) {
   const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: 1, out: '', err: '' }), killAll: () => undefined }
   const c = createController({
     ctx, here: home, settings, registry, lang: () => 'pt', version: '1.0.0', emit: (ev, data) => void events.push([ev, data]),
-    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => true, exec: exec as never,
+    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => '/trash/x', exec: exec as never,
   })
   const account = { get: () => ({}), webSent: vi.fn() }
   const rpc = createRpc({ c, ctx, settings, registry, selfUpdate: { get: () => ({}) }, account, system: {}, autoLang: () => 'pt' } as never)

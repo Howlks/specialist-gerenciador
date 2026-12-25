@@ -106,7 +106,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (38)
+### manager (39)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [Analyze in the window](manager/analyze-in-the-window.md)
@@ -144,10 +144,11 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
 - [System tips](manager/system-tips.md)
+- [Turn off, turn on and remove a Claude Code connector](manager/claude-connectors.md)
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (49)
+### core (53)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -160,6 +161,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [CLI: commands and flags](core/cli-commands.md)
 - [CLI: geo ask, other AIs with the user's own key](core/cli-geo-ask.md)
 - [CLI: install](core/cli-install.md)
+- [CLI: list, update, remove and bring back](core/cli-update-and-list.md)
 - [CLI: open and agent](core/cli-open-and-agent.md)
 - [CLI: pro](core/cli-pro.md)
 - [CLI: roll back](core/cli-rollback.md)
@@ -172,19 +174,22 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Create a skill](core/create-skill.md)
 - [Cross-project overlap](core/cross-project-overlap.md)
+- [Downloads that ask again](core/download-retry.md)
 - [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
 - [Hosted connector](core/hosted-connector.md)
+- [How a connector's command is read](core/connector-commands.md)
 - [Install plan](core/install-plan.md)
 - [Item guide in plain words](core/item-guide.md)
+- [Items of one name in the copies](core/same-name-in-copies.md)
 - [MCP connector](core/mcp-connector.md)
 - [Media: preview and creator videos](core/media.md)
 - [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Private catalog next to the public one](core/private-catalog.md)
-- [Profile requests from the terminal and the connector](core/profile-requests.md) — partial
+- [Profile requests from the terminal and the connector](core/profile-requests.md)
 - [Profile that keeps on only some of a connector's tools](core/per-tool-profile.md)
 - [Quality score by evaluation](core/eval-score.md) — partial
 - [Reference setups](core/reference-setups.md)
@@ -199,7 +204,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Targets and dependencies](core/targets-and-dependencies.md)
 - [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
-### operations (36)
+### operations (37)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -223,6 +228,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Links, submodules and Git LFS in the daily scan](operations/scan-links.md)
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
+- [No real AI in the tests](operations/no-real-ai-in-tests.md)
 - [Numbers dashboard](operations/numbers-dashboard.md)
 - [Origin of the npm packages an item runs](operations/package-provenance.md)
 - [Real journeys](operations/real-journeys.md)

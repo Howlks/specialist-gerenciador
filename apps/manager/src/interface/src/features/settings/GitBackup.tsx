@@ -149,13 +149,23 @@ function PushDetails({ plan }: { plan: GitPushView }) {
   )
 }
 
-function PullDetails({ plan, done = false }: { plan: GitPullView; done?: boolean }) {
+function PullDetails({ plan, busy, done = false }: { plan: GitPullView; busy: boolean; done?: boolean }) {
   const { t, tl, tx, lang } = useI18n()
+  const a = useActions()
+  const other = done ? 0 : plan.items.filter((i) => i.status === 'different').length
   const byId = useUi((st) => st.byId)
   return (
     <>
       {plan.risk.length > 0 && !done && <Banner tone="warn" icon="alert">{t('w.risk', plan.risk.map((id) => tx(byId[id], 'name') || id).join(', '))}</Banner>}
       <Group title={t('gb.items', plan.items.length)} items={plan.items} why={(i) => `${done && i.status === 'imported' ? t('bk.went') : tl(`bk.st.${i.status}`)}${i.error ? `: ${i.error}` : ''}`} />
+      {other > 0 && (
+        <>
+          <p>{t('bk.differentNote')}</p>
+          <Button disabled={busy} onClick={() => void a.gitDifferent()}>
+            {t('bk.different', other)}
+          </Button>
+        </>
+      )}
       <Group title={t('gb.refused', plan.refused.length)} items={plan.refused} why={(r) => t(`gb.by.${r.by}`, r.why[lang])} />
       <ConnectorsIn list={plan.connectors} />
       {plan.profiles !== 'none' && <p>{done && plan.profiles === 'written' ? t('bk.profWent') : tl(`bk.prof.${plan.profiles}`)}</p>}
@@ -198,7 +208,7 @@ export function GitModal() {
               <PathText>{plan.remote}</PathText> <span>{t('gb.branch', plan.branch)}</span>
             </p>
           )}
-          {plan && ('sent' in plan ? <PushDetails plan={answer?.ok && answer.state === 'same' ? { ...plan, privacy: 'private', files: [] } : plan} /> : <PullDetails plan={plan} done={answer?.ok === true && answer.state === 'done'} />)}
+          {plan && ('sent' in plan ? <PushDetails plan={answer?.ok && answer.state === 'same' ? { ...plan, privacy: 'private', files: [] } : plan} /> : <PullDetails plan={plan} busy={!!busy} done={answer?.ok === true && answer.state === 'done'} />)}
           {busy && (
             <div className={s.wait} role="status">
               <Spinner />

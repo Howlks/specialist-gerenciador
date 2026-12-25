@@ -39,6 +39,19 @@ npx specialist-agent pc                        # o que roda bem no seu PC
 npx specialist-agent report --file security-report.md   # relatório de segurança do que as IAs têm instalado
 ```
 
+### O que está instalado
+
+```bash
+npx specialist-agent list                      # o que cada IA tem, a versão e o que tem atualização (--json para scripts)
+npx specialist-agent update                    # o que tem versão nova
+npx specialist-agent update superpowers        # mostra o que muda e a segurança, pergunta e atualiza
+npx specialist-agent rollback superpowers      # volta para a versão de antes da atualização
+npx specialist-agent remove figma --ai cursor  # tira da IA e guarda uma cópia
+npx specialist-agent remove --undo             # traz de volta a última remoção
+```
+
+`update`, `rollback` e `remove` fazem o que a janela do gerenciador faz. Cada um mostra o plano e pergunta antes; `--dry-run` só mostra. A remoção mexe só nos itens que você disser.
+
 Antes de instalar, o terminal mostra o plano com todos os comandos e pergunta. Nada abre sozinho no navegador: as páginas de download aparecem como links.
 
 O terminal usa o idioma do computador, português ou inglês. Use `--lang pt` ou `--lang en` em qualquer comando para trocar, ou defina a variável `SA_LANG`.

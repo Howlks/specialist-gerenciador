@@ -18,14 +18,14 @@ export function createGitActions(store: Store, api: SaApi) {
     }
   }
 
-  async function run(mode: 'push' | 'pull', url: string | null, go: boolean) {
+  async function run(mode: 'push' | 'pull', url: string | null, go: boolean, different = false) {
     const mine = ++step
     const before = get().modal
     const shown = go && before?.type === 'git' ? before.answer : undefined
     if (go && !(shown?.ok && shown.state === 'plan')) return
     set({ modal: { type: 'git', mode, url, busy: go ? 'go' : 'plan', ...(shown ? { answer: shown } : {}) } })
     const plan = shown?.ok && shown.state === 'plan' ? shown.plan : null
-    const call = () => (mode === 'push' ? api.gitPush(url, plan && 'sent' in plan ? plan.sent : null) : api.gitPull(url, plan && 'mark' in plan ? plan.mark : null))
+    const call = () => (mode === 'push' ? api.gitPush(url, plan && 'sent' in plan ? plan.sent : null) : api.gitPull(url, plan && 'mark' in plan ? plan.mark : null, plan && 'mark' in plan ? plan.different : different))
     const answer = await call().catch((): GitBackupFailure => ({ ok: false, error: 'git', detail: translator(get().lang).t('err.action') }))
     // What was sent or brought shows in the section even with the view closed.
     void loadGitBackup()
@@ -38,6 +38,11 @@ export function createGitActions(store: Store, api: SaApi) {
     loadGitBackup,
     /** Asks for the plan. \`url\` null: the repository kept. */
     gitPlan: (mode: 'push' | 'pull', url: string | null) => run(mode, url, false),
+    /** The plan of the same pull with the other version of what is here too: it shows what comes before anything does. */
+    async gitDifferent() {
+      const m = get().modal
+      if (m?.type === 'git' && m.mode === 'pull' && !m.busy) await run('pull', m.url, false, true)
+    },
     /** The confirmation: only the plan on screen goes. */
     async gitGo() {
       const m = get().modal

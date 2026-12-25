@@ -60,6 +60,7 @@ function controller() {
       pending.push(a)
       return true
     },
+    statusInfo: () => null,
     ops: {
       installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
       updateSteps: () => [{ k: 'header', key: plugin.key }],
@@ -298,6 +299,7 @@ describe('window confirmation', () => {
       ['backupPlan', ['f1']],
       ['backupRestore', ['f1', 'm1']],
       ['analyze', [{ key: plugin.key }, true]],
+      ['stopAnalysis', []],
       ['settingOff', ['hook:user:a1b2c3d4:PreToolUse:0.0:11aa22bb']],
       ['settingOn', ['hook:user:a1b2c3d4:PreToolUse:0.0:11aa22bb']],
     ]

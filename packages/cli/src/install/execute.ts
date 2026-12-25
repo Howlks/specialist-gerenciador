@@ -1,13 +1,16 @@
 // Runs the install plan in the terminal, step by step, and shows the summary.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { AI_LABEL, readMcpAdd, type OtherAi } from '@specialist-agent/core/ai-recipe'
 import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
+import { MARKETPLACE_ADD, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { McpServerConfig, OS, Step } from '@specialist-agent/core/types'
-import { openController } from '../context-controller.ts'
+import { createEnv } from '@specialist-agent/manager/agent/env'
+import { claudeHas, openController } from '../context-controller.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 import { stepText } from './print.ts'
 import { say as tx } from '../lang.ts'
@@ -63,15 +66,6 @@ type Done = 'rodou' | 'pulou' | 'falhou'
 
 /** Registers an MCP server in an AI other than Claude Code: the context controller's `register` (a fake one in the tests). */
 export type Register = (ai: OtherAi, name: string, config: McpServerConfig) => { status: 'created' | 'exists' | 'stored'; file: string }
-
-/** A configuration that cannot be read says nothing: `claude` gives its own error. */
-const claudeHas = (name: string) => {
-  try {
-    return openController().hasClaudeConnector(name)
-  } catch {
-    return false
-  }
-}
 
 const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
 
@@ -161,12 +155,15 @@ function runOne(s: Step, indent: string, register: Register): Done {
   }
   say(c.dim(`${indent}$ ${stepText(s)}`))
   const lenient = s.type === 'shell' && !!s.lenient
+  // A marketplace that was not there before our install leaves with its last plugin (core/cli-update-and-list.md R11).
+  const recordMarketplaces = s.type === 'shell' && MARKETPLACE_ADD.test(s.cmd) ? watchMarketplaces(createEnv({ home: homedir() })) : null
   let r: Pick<SpawnSyncReturns<Buffer>, 'status' | 'error'>
   try {
     r = s.type === 'exec' ? spawnSync(s.file, s.args, { cwd: s.cwd, stdio: 'inherit' }) : spawnSync(s.cmd, { cwd: s.cwd, stdio: 'inherit', shell: true })
   } catch (err) {
     r = { status: null, error: err as Error }
   }
+  recordMarketplaces?.()
   if (r.error) {
     const code = (r.error as NodeJS.ErrnoException).code
     say(c.red(tx(`${indent}Não consegui rodar ${s.type === 'exec' ? s.file : 'o comando'}${code === 'ENOENT' ? ': programa não encontrado' : ''}.`, `${indent}Could not run ${s.type === 'exec' ? s.file : 'the command'}${code === 'ENOENT' ? ': program not found' : ''}.`)))

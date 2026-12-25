@@ -12,6 +12,7 @@ import { profile } from '../src/commands/profile.ts'
 import { contextTools } from '../src/mcp/context-tools.ts'
 import { prune } from '../src/mcp/tools.ts'
 import { createFakeHome, snapshot, write } from './small-home.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 /** No team policy on this computer. */
 const NO_RULES = () => ({ sources: [], byId: {} })
@@ -27,7 +28,7 @@ function home() {
   write(join(h.home, '.claude', 'settings.json'), '{ "permissions": {"deny": [ "Read(./.env)" ]} }')
   write(join(h.home, '.claude.json'), JSON.stringify({ mcpServers: { playwright: PLAYWRIGHT, postgres: { type: 'stdio', command: 'npx', args: ['-y', 'postgres-mcp'] } } }))
   write(join(h.home, '.cursor', 'mcp.json'), JSON.stringify({ mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' } } }))
-  write(join(root, 'profiles.json'), JSON.stringify({ version: 1, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools: { playwright: ['browser_navigate', 'gone'], postgres: ['query'], figma: ['get'] } } } }))
+  write(join(root, 'profiles.json'), JSON.stringify({ version: 1, router: false, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools: { playwright: ['browser_navigate', 'gone'], postgres: ['query'], figma: ['get'] } } } }))
   write(join(root, 'mcp-measurements.json'), JSON.stringify(measurementsToDisk({ [measurementKey(PLAYWRIGHT)]: { at: '2026-12-25T00:00:00.000Z', tools } })))
   const run = (lang: 'pt' | 'en', ...args: string[]) => {
     const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, SPECIALIST_LANG: '', HOME: h.home, USERPROFILE: h.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', COPILOT_HOME: '', GEMINI_CLI_HOME: '', OPENCODE_CONFIG_DIR: '', XDG_CONFIG_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
@@ -120,9 +121,9 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
   it('uninstall --all-data refuses while a profile keeps tools off: the note is the way back', () => {
     const { root, ctl } = home()
     const paths = { root } as Parameters<typeof refusesRemoveAll>[0]
-    ctl().applyProfile('shots', 'claude')
+    asShown(ctl()).applyProfile('shots', 'claude')
     expect(refusesRemoveAll(paths)).toContain('tool-filters.json')
-    ctl().restore('claude')
+    asShown(ctl()).restore('claude')
     expect(refusesRemoveAll(paths)).not.toContain('tool-filters.json')
   })
 })

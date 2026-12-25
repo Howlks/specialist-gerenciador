@@ -1,8 +1,10 @@
 // Simulated demo jobs: the steps advance on their own and the log appears little by little.
+import { STEP_TX_EN, TXT, itemSteps, planNotices, ruleCommand } from '@specialist-agent/core/plan'
+import { type LimitProblem, type Limits, NO_LIMITS_OPEN, checkEnv, checkNetwork, limitKind } from '@specialist-agent/core/sandbox'
 import { AI_LABEL, INSTALL_AIS, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi, aiRecipe, goesIntoAi } from '@specialist-agent/core/ai-recipe'
-import { planNotices, ruleCommand, STEP_TX_EN, TXT } from '@specialist-agent/core/plan'
 import { refusalText, refusedItems } from '@specialist-agent/core/policy'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
+import { connectorsOf } from '../../../../shared/limits'
 import type { PolicyFiles } from '../../../../shared/policy'
 import type { Hardware, Job, JobKind, JobStep, Lang, OS, Plan } from '../../../../shared/types'
 
@@ -51,7 +53,7 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
     .filter((id) => byId[id])
     .map((id) => {
       const m = byId[id]!
-      const status: Plan['items'][number]['status'] = ['open', 'info'].includes(m.i.t) ? 'manual' : m.os && !m.os[os] ? 'skip' : 'install'
+      const status: Plan['items'][number]['status'] = ['open', 'info', 'rulefile'].includes(m.i.t) ? 'manual' : m.os && !m.os[os] ? 'skip' : 'install'
       const there = other.get(id)
       if (there && status !== 'skip') return { id, name: nameIn(m, lang), status: 'skip' in there ? ('skip' as const) : ('install' as const), reason: 'skip' in there ? there.skip : null, why: null, ai }
       return { id, name: nameIn(m, lang), status, reason: null, why: null, ai: inAi(m) ? ai : null }
@@ -70,6 +72,30 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
   const notices = planNotices(items.map((i) => ({ m: byId[i.id]!, status: i.status })), cat, { byId }, { pc: hw.pc, torch: 'cuda' })
   const warnings = notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) }))
   return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisites[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda', ai, destinations: [...INSTALL_AIS] }
+}
+
+const NO_SANDBOX: Partial<Record<OS, { pt: string; en: string }>> = {
+  win: { pt: 'o Windows não tem uma ferramenta que aplique esses limites a um programa', en: 'Windows has no tool that applies these limits to a program' },
+  mac: { pt: 'no Mac, a ferramenta que aplicaria esses limites (sandbox-exec) foi descontinuada pela Apple', en: 'on Mac, Apple deprecated the tool that would apply these limits (sandbox-exec)' },
+}
+
+/** The limits of the connectors on the sample computer: on Linux the steps are the core's; no folder is read here. */
+export function withLimits(p: Plan, byId: Record<string, CatalogItem>, os: OS, lang: Lang, version: string, asked?: Limits): Plan {
+  const view = connectorsOf(p.items.filter((i) => i.status !== 'skip').map((i) => byId[i.id]!), p.ai ?? 'claude')
+  if (!view) return p
+  const why = view.why ?? NO_SANDBOX[os]
+  if (why || !asked) return { ...p, sandbox: { ...view, ...(why ? { why } : {}) } }
+  const folders = asked.folders.flatMap((value): LimitProblem[] => (value === '/' ? [{ code: 'root', value }] : /^(~|\/home\/voce)\/?$/.test(value) ? [{ code: 'home', value }] : /^[~/]/.test(value) ? [] : [{ code: 'missing', value }]))
+  const problems = [...checkNetwork(asked.network), ...folders, ...checkEnv(asked.env)]
+  const plans = new Map(p.items.map((i) => [i.id, itemSteps(byId[i.id]!, { os, base: p.base, home: '~', torch: p.torch, seen: new Set(), sandbox: { limits: problems.length ? NO_LIMITS_OPEN : asked, can: true, launcher: `specialist-agent@${version}` }, ...(lang === 'en' ? { tx: STEP_TX_EN } : {}) })] as const))
+  const limited = (id: string | undefined) => (id && plans.get(id)?.limits ? plans.get(id)!.steps.flatMap((s): JobStep[] => (s.type === 'mkdir' ? [{ k: 'mkdir', path: s.path, itemId: id }] : s.type === 'exec' ? [{ k: 'exec', file: s.file, args: s.args, itemId: id }] : [])) : null)
+  const out = new Set(p.items.filter((i) => limitKind(byId[i.id]!) && !view.ids.includes(i.id)).map((i) => i.id))
+  return {
+    ...p,
+    items: p.items.map((i) => (out.has(i.id) ? { ...i, status: 'skip', reason: plans.get(i.id)!.reason ?? null } : i)),
+    steps: p.steps.filter((s) => !s.itemId || !out.has(s.itemId)).flatMap((s) => (!s.itemId || !view.ids.includes(s.itemId) ? [s] : s.k === 'header' ? [s, ...limited(s.itemId)!] : [])),
+    sandbox: { ...view, limits: asked, ...(problems.length ? { problems } : {}) },
+  }
 }
 
 export function createDemoJobs(emit: Emit, lang: () => Lang) {

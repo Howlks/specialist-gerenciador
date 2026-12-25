@@ -2,6 +2,7 @@
 // (core/team-policy.md R12, R13). It only reads: it installs, enables, disables and removes nothing.
 import { homedir } from 'node:os'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { itemsBehind } from '@specialist-agent/core/connector-items'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { loadPolicy } from '@specialist-agent/core/node/policy'
@@ -60,17 +61,18 @@ export function machineSubject(ctl: ContextController, required: readonly string
   const claude = ctl.items('claude')
   const all = [...new Map([...claude, ...ctl.present().flatMap((ai) => ctl.items(ai))].map((i) => [i.id, i])).values()]
   const known = required.filter((id) => byId[id])
-  const absent = new Set(ctl.projectStatus({ items: known.map((id) => ({ id })) }).missing.map((e) => e.id))
+  const here = new Set(claude.flatMap(itemsBehind))
+  const absent = new Set(ctl.projectStatus({ items: known.map((id) => ({ id })) }).missing.map((e) => e.id).filter((id) => !here.has(id)))
   const off = (id: string) => {
-    const mine = claude.filter((i) => i.catalogId === id)
+    const mine = claude.filter((i) => itemsBehind(i).includes(id))
     return mine.length > 0 && mine.every((i) => !i.enabled || i.inLibrary)
   }
   return {
     kind: 'machine',
-    present: [...new Set(all.flatMap((i) => (i.catalogId ? [i.catalogId] : [])))].sort(),
+    present: [...new Set(all.flatMap(itemsBehind))].sort(),
     satisfied: known.filter((id) => !absent.has(id)),
     disabled: known.filter(off),
-    outsideCatalog: all.filter((i) => !i.catalogId).length,
+    outsideCatalog: all.filter((i) => !itemsBehind(i).some((id) => byId[id])).length,
   }
 }
 

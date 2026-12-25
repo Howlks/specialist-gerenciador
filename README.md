@@ -85,6 +85,7 @@ Each installed skill, agent, command, plugin and MCP connector puts its descript
 | Command | What it does |
 |---|---|
 | `specialist-agent context` | a table per AI with the token cost of each item and the always-loaded total, and where to save; `--measure` starts the MCP connectors and measures the real tools; `--tools <connector>` shows each tool of one |
+| `specialist-agent list`, `update`, `remove` | what each AI has installed and what has a newer version; the update shows what changes first, and `rollback` goes back; a removal keeps a copy, and `remove --undo` brings it back |
 | `specialist-agent library store <item>` | moves the item to `~/.specialist-agent/library` with a manifest (nothing is deleted); `library return` puts it back as it was |
 | `specialist-agent profile video` | enables only what is for video and stashes the rest (`video`, `web`, `data`, `games`, `dev`... come from the catalog themes); `profile --restore` goes back to how it was |
 | `specialist-agent project` | compares the project's `specialist.json` (the catalog skills, plugins, mods and connectors it uses, with the commit of what comes from a repository) with Claude Code: what is missing, extra or at another commit; installs what is missing after a yes; `--check` checks only the file, for CI; `--write` builds the file from what Claude Code has |

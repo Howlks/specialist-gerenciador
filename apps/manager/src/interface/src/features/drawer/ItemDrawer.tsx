@@ -7,11 +7,12 @@ import { videosToShow } from '@specialist-agent/core/media'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { type Entry, type Lang, type ScanState, canAnalyze } from '../../../../shared/types'
 import { Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
+import { BlockedNote, BlockedTag } from '../../components/Blocked'
 import { Drawer } from '../../components/Drawer'
 import { Tabs, type TabItem } from '../../components/Tabs'
 import type { TextKey } from '../../i18n'
 import { isAdvancedItem, securityLevel } from '../../lib/catalog'
-import { installedIds, isInAi, nameOf } from '../../state/derived'
+import { installedIds, isInAi, nameOf, policyIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AddressDrawer, EntryAnalysis } from '../analysis/Analysis'
 import { Videos } from '../media/Media'
@@ -66,7 +67,8 @@ function Panel({ tab, entry: e, item: m, judged, name, installed, manageEntry }:
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
-      {judged && <PolicyNote itemId={judged.id} />}
+      {e && <BlockedNote ids={policyIds(e)} />}
+      {(e || m) && <PolicyNote ids={e ? policyIds(e) : [m!.id]} />}
       {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
     </>
   )
@@ -128,7 +130,8 @@ function OpenDrawer({ target }: { target: { key: string; mark?: string } | { id:
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
           <PrivateTag of={m} />
-          <PolicyTag itemId={judged?.id} />
+          <BlockedTag ids={e ? policyIds(e) : [m!.id]} />
+          <PolicyTag ids={e ? policyIds(e) : [m!.id]} />
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />}

@@ -114,6 +114,53 @@ describe('a file list over what the agent reads from git (R28)', () => {
   })
 })
 
+describe('an instruction behind a link (R28)', { timeout: 120000 }, () => {
+  /** Commits a tree whose links are written straight in git's index, so the test is the same where links need permission. */
+  const commit = (dir: string, files: Record<string, string>, links: Record<string, string>) => {
+    git(dir, 'read-tree', '--empty')
+    const add = (mode: string, path: string, text: string) => {
+      const r = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: dir, env: ENV, encoding: 'utf8', input: text })
+      git(dir, 'update-index', '--add', '--cacheinfo', `${mode},${r.stdout.trim()},${path}`)
+    }
+    for (const [path, text] of Object.entries(files)) add('100644', path, text)
+    for (const [path, text] of Object.entries(links)) add('120000', path, text)
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'x')
+    return git(dir, 'rev-parse', 'HEAD')
+  }
+  const changes = async (one: [Record<string, string>, Record<string, string>], two: [Record<string, string>, Record<string, string>]) => {
+    const dir = tempFolder('sa-rd-link-')
+    git(dir, 'init', '-q')
+    const [from, to] = [commit(dir, ...one), commit(dir, ...two)]
+    const r = await instructionChanges({ exec: realExec(), folder: dir, url: 'file:///nada', from, to, net: false, tmpRoot: tempFolder('sa-rd-tmp-') })
+    if ('why' in r) throw new Error(r.why)
+    return r.files.map((f) => [f.path, f.status, f.before?.text ?? null, f.after?.text ?? null])
+  }
+  const link = { 'skills/a/SKILL.md': '../../text/a.txt' }
+
+  test('the text of the file it leads to, when that text changes and when the link moves', async () => {
+    expect(await changes([{ 'text/a.txt': 'old' }, link], [{ 'text/a.txt': 'new' }, link])).toEqual([['skills/a/SKILL.md → text/a.txt', 'changed', 'old', 'new']])
+    const both = { 'text/a.txt': 'old', 'text/b.txt': 'new' }
+    expect(await changes([both, link], [both, { 'skills/a/SKILL.md': '../../text/b.txt' }])).toEqual([['skills/a/SKILL.md → text/b.txt', 'changed', 'old', 'new']])
+    expect(await changes([{ 'text/a.txt': 'new', 'skills/a/SKILL.md': 'old' }, {}], [{ 'text/a.txt': 'new' }, link])).toEqual([['skills/a/SKILL.md → text/a.txt', 'changed', 'old', 'new']])
+  })
+
+  test('a folder that is a link, a link to a link, and a file already in the list by its own name', async () => {
+    const folder = { 'skills/a': '../kept', kept: 'content/a' }
+    expect(await changes([{ 'content/a/guide.md': 'old' }, folder], [{ 'content/a/guide.md': 'new' }, folder])).toEqual([['skills/a/guide.md → content/a/guide.md', 'changed', 'old', 'new']])
+    expect(await changes([{ 'CLAUDE.md': 'old' }, { 'AGENTS.md': 'CLAUDE.md' }], [{ 'CLAUDE.md': 'new' }, { 'AGENTS.md': 'CLAUDE.md' }])).toEqual([['CLAUDE.md', 'changed', 'old', 'new']])
+  })
+
+  test('a link that leaves the repository, leads nowhere or turns around shows where it points', async () => {
+    const seen = await changes([{ x: '1' }, {}], [{ x: '1' }, { 'a/SKILL.md': '/etc/passwd', 'b/SKILL.md': '../../out.md', 'c/SKILL.md': 'none.md', 'd/SKILL.md': 'SKILL.md' }])
+    expect(seen).toEqual([
+      ['a/SKILL.md → /etc/passwd', 'added', null, '/etc/passwd'],
+      ['b/SKILL.md → ../../out.md', 'added', null, '../../out.md'],
+      ['c/SKILL.md → c/none.md', 'added', null, 'none.md'],
+      ['d/SKILL.md → SKILL.md', 'added', null, 'SKILL.md'],
+    ])
+  })
+})
+
 describe('temporary folders left behind (R32)', () => {
   const age = (path: string, ms: number) => {
     const t = new Date(Date.now() - ms)

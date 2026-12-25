@@ -4,9 +4,12 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
-import { type ContextItem, MEASUREMENTS_FILE, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
-import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
+import { forgetMarketplace, lonelyMarketplace, pluginInMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
+import { type PluginOffer, pluginOffer, readPluginOffer } from '@specialist-agent/core/node/plugin-offer'
+import { type ContextItem, MEASUREMENTS_FILE, REMOVED_FOLDER, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
+import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN, type StatusInfo } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
@@ -24,6 +27,8 @@ export interface StepResult {
   why?: 'taken' | 'absent' | 'changed' | 'notRemoved' | 'notAdded' | 'invalid'
   /** Where a removed connector's configuration was kept. */
   copy?: string
+  /** The key a stored connector had in `disabled/mcp.json`, where it comes back to. */
+  slot?: string
 }
 
 /** The JSON output sometimes comes with warnings before it. Takes from the first [ or { to the end. */
@@ -225,26 +230,27 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const marketplaces = () => readJson<Record<string, { installLocation?: string; source?: { repo?: string; url?: string } }>>(join(ctx.pluginsDir, 'known_marketplaces.json'), {})
 
-  // A plugin's entry in the marketplace already updated on the computer, with the marketplace folder.
+  // A plugin's entry in the marketplace already updated on the computer.
   function marketplaceEntry(id: string) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
     if (!loc) return null
-    const plugins = readJson<{ plugins?: { name?: string; version?: string; source?: string | { sha?: string }; mcpServers?: unknown }[] } | null>(join(loc, '.claude-plugin', 'marketplace.json'), null)?.plugins || []
-    const entry = Array.isArray(plugins) ? plugins.find((p) => p && p.name === name) : null
-    return entry ? { loc, entry } : null
+    return pluginInMarketplace(loc, name!)
   }
 
-  // Newest version of a plugin, read from the marketplace already updated on the computer.
-  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
-    const found = marketplaceEntry(id)
-    if (!found) return null
-    const { loc, entry } = found
-    let version = entry.version || null
-    let sha: string | null = null
-    if (typeof entry.source === 'string') version = version || readJson<{ version?: string } | null>(join(loc, entry.source, '.claude-plugin', 'plugin.json'), null)?.version || null
-    else if (entry.source && typeof entry.source === 'object') sha = entry.source.sha || null
-    return { version, source: sha ? { sha } : {} }
+  // What the marketplace already updated on the computer offers for a plugin: the newest version, and its connectors when they are here.
+  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string }; mark: string; configs?: unknown[] | null } | null {
+    const [name = '', mkt = ''] = id.split('@')
+    const loc = marketplaces()[mkt]?.installLocation
+    const offer = loc ? pluginOffer(loc, name) : null
+    return offer && { version: offer.version, source: offer.sha ? { sha: offer.sha } : {}, mark: offer.mark, ...(offer.configs === undefined ? {} : { configs: offer.configs }) }
+  }
+
+  /** The same, with a plugin of another repository downloaded and read at the commit the marketplace pins. */
+  async function readOffer(id: string): Promise<PluginOffer | null> {
+    const [name = '', mkt = ''] = id.split('@')
+    const loc = marketplaces()[mkt]?.installLocation
+    return loc ? readPluginOffer(loc, name, async (args) => (await exec.tool('git', args, { timeout: 120_000 })).code === 0) : null
   }
 
   // What comes inside a plugin: skills, commands, agents and connectors (to link usage to the right plugin).
@@ -268,6 +274,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       commands: names('commands', '.md'),
       agents: names('agents', '.md'),
       mcp: Object.keys(mcp),
+      /** Their configurations, for the policy to judge what they run; never sent to the window. */
+      configs: Object.values(mcp) as unknown[],
     }
   }
 
@@ -350,12 +358,31 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const { r, json, v } = await pluginCli(['plugin', 'uninstall', id], [], { timeout: 120000, onData })
     const ok = pluginOk(r, json)
     blameOld(ok, v, onData)
+    // The marketplace our install brought leaves with its last plugin. One the person added has no record: it stays.
+    const alone = ok && !pluginInstalled(ctx, id) ? lonelyMarketplace(ctx, id) : null
+    if (alone && (await cli(['plugin', 'marketplace', 'remove', alone], { onData })).ok) forgetMarketplace(ctx, alone)
     return { ok, missing: r.missing, out: r.out + r.err }
+  }
+
+  const lastRecord = (id: string, scope?: string) =>
+    records(installedFile().plugins?.[id]).filter((x) => (x.scope || 'user') === (scope || 'user')).sort((a, b) => String(b.lastUpdated).localeCompare(String(a.lastUpdated)))[0]
+
+  /** What just came in, asked again by its own files: a plugin that may not run is turned off before a session loads it. Returns why. */
+  async function arrived(id: string, scope: string | undefined, stops: (offer: PluginOffer) => string[], onData?: OnData): Promise<string[]> {
+    const path = lastRecord(id, scope)?.installPath
+    const why = path ? stops({ version: null, sha: null, mark: '', configs: inventory(path, id).configs }) : []
+    if (!why.length) return why
+    const off = await setPlugin(id, false)
+    const said = [...why, off.ok ? LINES.pluginOff : LINES.pluginStaysOn]
+    for (const w of said) onData?.(`! ${w}\n`)
+    return said
   }
 
   // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
   // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
-  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string): Promise<StepResult> {
+  // `showed` is the update the window showed: `plugin update` takes no version, so a marketplace that offers something else by now stops it too.
+  // `stops`: why what the marketplace offers may not come in, asked right before it does (core/team-policy.md R23).
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string, showed?: Pick<StatusInfo, 'latest' | 'mark'> | null, stops: (offer: PluginOffer | null) => string[] = () => []): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
       const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
@@ -364,6 +391,21 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         if (MARKETPLACE_GONE.test(m.out + m.err)) onData?.(LINES.marketplaceGone(mkt) + '\n')
         return { ok: false, missing: m.missing, out: m.out + m.err }
       }
+    }
+    const offer = marketplaceLatest(id)
+    const label = offer && (offer.version || offer.source.sha?.slice(0, 7) || null)
+    if (showed?.latest) {
+      const same = offer && (showed.mark ? showed.mark === offer.mark : [offer.version, offer.source.sha?.slice(0, 7)].includes(showed.latest))
+      if (!same) {
+        const line = LINES.pluginChanged(showed.latest, offer && (label || showed.latest))
+        onData?.(line + '\n')
+        return { ok: false, out: line }
+      }
+    }
+    const why = stops(await readOffer(id))
+    if (why.length) {
+      for (const w of why) onData?.(`! ${w}\n`)
+      return { ok: false, out: why.join('\n') }
     }
     // Before 2.1.281, `plugin update` without --scope means user: a plugin installed at another scope names its own (R1).
     // A user plugin goes without the flag, so it works the same on every version.
@@ -378,6 +420,17 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     }
     const ok = pluginOk(r, json)
     blameOld(ok, v, onData)
+    if (ok) {
+      const came = lastRecord(id, scope)
+      const commit = came?.gitCommitSha
+      const what = [came?.version, commit && commit.slice(0, 7) !== came?.version ? `(${commit.slice(0, 7)})` : ''].filter(Boolean).join(' ')
+      onData?.((what ? LINES.pluginCame(what) : LINES.pluginCameUnknown) + '\n')
+      // `plugin update` may read the marketplace again: what came in has to be what was compared above.
+      const other = offer && (marketplaceLatest(id)?.mark !== offer.mark || (offer.source.sha && commit && commit !== offer.source.sha))
+      if (other) onData?.(LINES.pluginOther(label || offer.mark.slice(0, 7)) + '\n')
+      const late = await arrived(id, scope, stops, onData)
+      if (late.length) return { ok: false, out: late.join('\n') }
+    }
     return { ok, missing: r.missing, out: r.out + r.err }
   }
 
@@ -385,10 +438,12 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   const refreshMarketplaces = (mkt?: string, onData?: OnData) => cli(['plugin', 'marketplace', 'update', ...(mkt ? [mkt] : [])], { timeout: mkt ? 180000 : 300000, onData })
 
   // Disabling a skill = taking the folder out of ~/.claude/skills and keeping it with the app. Enabling = putting it back.
-  function setSkill(name: string, on: boolean): StepResult {
+  /** With `mark`, only while the folder is still the one that was clicked. */
+  function setSkill(name: string, on: boolean, mark?: string): StepResult {
     const from = on ? join(ctx.disabledSkills, name) : join(ctx.skillsDir, name)
     const to = on ? join(ctx.skillsDir, name) : join(ctx.disabledSkills, name)
     if (!isDir(from)) return { ok: false, out: 'pasta não encontrada' }
+    if (mark && folderMark(from) !== mark) return { ok: false, why: 'changed' }
     if (existsSync(to)) return { ok: false, why: 'taken', out: to }
     moveDir(from, to)
     return { ok: true, out: to }
@@ -464,12 +519,16 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out: '' }
     })
 
-  /** Keeps the configuration of a connector that is leaving in the app's trash, in the form of ~/.claude.json. It may have a secret: mode 600. */
-  function keepCopy(name: string, config: McpConfig): string {
-    const base = join(ctx.trashDir, `${new Date().toISOString().replace(/[:.]/g, '-')}-${name.replace(/[^\w.-]+/g, '-').slice(0, 60)}`)
-    let file = `${base}.mcp.json`
-    for (let n = 2; existsSync(file); n++) file = `${base}-${n}.mcp.json`
-    writeJson(file, { mcpServers: { [name]: config } }, { mode: 0o600 })
+  /** Keeps the configuration of a connector that is leaving, as the library does for the other AIs: `removed/claude/mcp/<name>-<date>.json`. */
+  function keepMcp(name: string, config: McpConfig): string {
+    const day = new Date()
+    const p = (n: number) => String(n).padStart(2, '0')
+    const stamp = `${day.getFullYear()}${p(day.getMonth() + 1)}${p(day.getDate())}-${p(day.getHours())}${p(day.getMinutes())}${p(day.getSeconds())}`
+    const base = join(ctx.data, REMOVED_FOLDER, 'claude', 'mcp', `${name.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'item'}-${stamp}`)
+    let file = `${base}.json`
+    for (let n = 2; existsSync(file); n++) file = `${base}-${n}.json`
+    // It may have a secret: mode 600 on Mac and Linux.
+    writeJson(file, config, { mode: 0o600 })
     return file
   }
 
@@ -479,13 +538,13 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       if (stored) {
         const found = stashed.find(name, mark)
         if (!found) return { ok: false, why: 'absent' }
-        const copy = keepCopy(name, found.config)
+        const copy = keepMcp(name, found.config)
         stashed.drop(found)
-        return { ok: true, out: '', copy }
+        return { ok: true, out: '', copy, slot: found.slot }
       }
       const found = liveOf(name, mark)
       if ('why' in found) return { ok: false, why: found.why }
-      const copy = keepCopy(name, found.config)
+      const copy = keepMcp(name, found.config)
       let r: StepResult | null = null
       try {
         // The command also forgets the login Claude Code keeps for the connector.
@@ -500,5 +559,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       }
     })
 
-  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, readOffer, arrived, refreshMarketplaces, setSkill, setMcp, removeMcp, markOf: stashed.markOf }
 }

@@ -38,7 +38,7 @@ function agent(text: string, { sha256, home = tempFolder('sa-newer-agent-') }: {
   const registry = createRegistry(ctx)
   const ran: string[] = []
   const no = async (...a: unknown[]) => (ran.push(JSON.stringify(a)), { code: 1, out: '', err: '' })
-  const trash = vi.fn(async (_path: string) => true)
+  const trash = vi.fn(async (path: string): Promise<string | false> => `${path}.gone`)
   const c = createController({
     ctx, here: home, settings, registry, lang: () => 'en', version: '1.0.0', emit: () => undefined, fetch: site(text, sha256), openUrl: () => undefined, trash,
     exec: { path: '', has: () => false, which: () => null, setPath: () => undefined, run: no, tool: no, killAll: () => undefined } as never,
@@ -128,7 +128,7 @@ describe('a catalog of a newer app in the agent', () => {
     const off = (await a.scan()).find((e) => e.itemId === SKILL)!
     expect([off.enabled, !!off.newer]).toEqual([false, true])
     await a.done(await a.call<Job>('remove', [now[REPO]!.key]))
-    expect(a.trash).toHaveBeenCalledWith(join(a.ctx.base, REPO_DIR), expect.anything())
+    expect(a.trash).toHaveBeenCalledWith(join(a.ctx.base, REPO_DIR))
     expect(a.registry.get().items[REPO]).toBeUndefined()
   })
 

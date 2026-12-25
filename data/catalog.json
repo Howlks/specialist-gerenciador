@@ -2752,6 +2752,15 @@
     "t": "info",
     "msg": "No terminal, rode npx ctx7@0.13.1 setup e escolha o Claude Code."
    },
+   "connector": {
+    "npm": [
+     "@upstash/context7-mcp"
+    ],
+    "urls": [
+     "https://mcp.context7.com/mcp",
+     "https://mcp.context7.com/mcp/oauth"
+    ]
+   },
    "run": "Peça para usar o Context7 quando falar de uma biblioteca.",
    "videos": [
     {
@@ -2838,6 +2847,11 @@
     "c": [
      "claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp",
      "claude plugin install chrome-devtools-mcp@chrome-devtools-plugins"
+    ]
+   },
+   "connector": {
+    "npm": [
+     "chrome-devtools-mcp"
     ]
    },
    "unpinned": 1,
@@ -3870,6 +3884,11 @@
      "claude mcp add --scope user --transport http 21st https://21st.dev/api/mcp"
     ]
    },
+   "connector": {
+    "npm": [
+     "@21st-dev/magic"
+    ]
+   },
    "run": "Entre na conta da 21st.dev quando a sua IA pedir (no Claude Code, com /mcp) e peça o componente que quer.",
    "note": "Pede uma conta da 21st.dev. As chaves do antigo Magic MCP não valem mais.",
    "access": "account",
@@ -3918,6 +3937,11 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp"
+    ]
+   },
+   "connector": {
+    "npm": [
+     "@supabase/mcp-server-supabase"
     ]
    },
    "mcp": {
@@ -3988,6 +4012,13 @@
     "c": [
      "claude plugin marketplace add ruvnet/ruflo",
      "claude plugin install ruflo-core@ruflo"
+    ]
+   },
+   "connector": {
+    "npm": [
+     "ruflo",
+     "claude-flow",
+     "@claude-flow/cli"
     ]
    },
    "unpinned": 1,
@@ -6381,6 +6412,17 @@
     "t": "info",
     "msg": "Na Unity, abra Window > Package Manager, clique em + > Add package from git URL e cole https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main. Depois, em Window > MCP for Unity, clique em Configure All Detected Clients."
    },
+   "connector": {
+    "pypi": [
+     "mcpforunityserver"
+    ],
+    "urls": [
+     "http://127.0.0.1:8080/mcp"
+    ],
+    "names": [
+     "unityMCP"
+    ]
+   },
    "run": "Com a Unity aberta, peça à sua IA: crie um cubo com Rigidbody na origem.",
    "note": "Funciona da Unity 2021.3 LTS até a 6.x. Não é da Unity Technologies.",
    "en": {
@@ -6544,6 +6586,17 @@
     "t": "info",
     "msg": "Na Godot, abra a aba AssetLib, procure Godot AI e instale. Ligue em Project > Project Settings > Plugins e, no painel Godot AI, clique em Configure ao lado do Claude Code."
    },
+   "connector": {
+    "pypi": [
+     "godot-ai"
+    ],
+    "urls": [
+     "http://127.0.0.1:8642/mcp"
+    ],
+    "names": [
+     "godot-ai"
+    ]
+   },
    "run": "Com o projeto aberto na Godot, peça à sua IA: mostre a hierarquia da cena atual.",
    "note": "Precisa da Godot 4.7 ou mais nova. Instale em cada projeto.",
    "en": {
@@ -6633,6 +6686,11 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user blender -- uvx mcp-for-blender@2.3.3"
+    ]
+   },
+   "connector": {
+    "pypi": [
+     "blender-mcp"
     ]
    },
    "mcp": {
@@ -6836,6 +6894,14 @@
     "msgWin": "Na pasta audio-studio-mcp, rode powershell -ExecutionPolicy Bypass -File install.ps1. Antes, crie uma conta grátis no Hugging Face e aceite a licença do modelo stable-audio-3-medium. No fim, rode o comando claude mcp add que ele mostrar.",
     "msgMac": "Na pasta audio-studio-mcp, rode ./install.sh. Ele baixa o modelo, de uns 6 GB. No fim, rode o comando claude mcp add que ele mostrar."
    },
+   "connector": {
+    "pypi": [
+     "audio-studio-mcp"
+    ],
+    "programs": [
+     "audio-studio-mcp"
+    ]
+   },
    "run": "Peça à sua IA uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
    "note": "O modelo usa a Stability AI Community License: uso comercial liberado para quem fatura menos de US$ 1 milhão por ano.",
    "access": "account",
@@ -6924,6 +6990,11 @@
     "c": [
      "claude plugin marketplace add with-pebbly/aseprite-ai-artist",
      "claude plugin install aseprite@aseprite-ai-artist"
+    ]
+   },
+   "connector": {
+    "npm": [
+     "@pebbly/aseprite-ai-artist"
     ]
    },
    "unpinned": 1,
@@ -7475,6 +7546,14 @@
      "claude plugin install ida-mcp@HexRaysSA"
     ]
    },
+   "connector": {
+    "pypi": [
+     "ida-mcp"
+    ],
+    "programs": [
+     "ida-mcp"
+    ]
+   },
    "unpinned": 1,
    "run": "Peça à sua IA: analise este arquivo no IDA. Para ela usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Instala sem versão fixa: a loja da Hex-Rays entrega a versão mais nova na hora, e o plugin para o IDA aberto também. Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
@@ -7707,6 +7786,18 @@
    "i": {
     "t": "info",
     "msg": "Baixe a versão mais nova em github.com/duty1g/x64dbg-mcp-server/releases, copie o conteúdo da pasta dist para a pasta do x64dbg e abra o x64dbg. Em Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e copie o token. Depois rode no terminal: claude mcp add --scope user --transport http x64dbg http://localhost:9094/ --header \"Authorization: Bearer SEU_TOKEN\" (no x32dbg, a porta é 9095)."
+   },
+   "connector": {
+    "urls": [
+     "http://localhost:9094/",
+     "http://localhost:9094/sse",
+     "http://localhost:9095/",
+     "http://localhost:9095/sse"
+    ],
+    "names": [
+     "x64dbg",
+     "x32dbg"
+    ]
    },
    "run": "Com o x64dbg aberto, peça à sua IA: carregue o programa e pare no ponto de entrada.",
    "note": "Vem aberto para a rede; troque para 127.0.0.1. Rode programas desconhecidos só numa máquina virtual e só em software seu ou com permissão; respeite licenças, termos e a lei.",
@@ -8958,6 +9049,11 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user --transport sse burp http://127.0.0.1:9876"
+    ]
+   },
+   "connector": {
+    "urls": [
+     "http://127.0.0.1:9876/mcp"
     ]
    },
    "run": "Na Burp, instale a extensão MCP Server pela BApp Store e confira na aba MCP se ela está ligada. Com a Burp aberta, peça à sua IA para revisar o histórico do proxy.",
@@ -10876,6 +10972,11 @@
      "claude mcp add --scope user --transport http microsoft-learn https://learn.microsoft.com/api/mcp"
     ]
    },
+   "connector": {
+    "urls": [
+     "https://learn.microsoft.com/api/mcp/openai-compatible"
+    ]
+   },
    "mcp": {
     "url": "https://learn.microsoft.com/api/mcp"
    },
@@ -10972,6 +11073,15 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user github -- docker run -i --rm -p 127.0.0.1:8085:8085 -e GITHUB_OAUTH_CALLBACK_PORT=8085 ghcr.io/github/github-mcp-server"
+    ]
+   },
+   "connector": {
+    "urls": [
+     "https://api.githubcopilot.com/mcp/",
+     "https://api.githubcopilot.com/mcp/insiders"
+    ],
+    "programs": [
+     "github-mcp-server"
     ]
    },
    "mcp": {
@@ -11137,6 +11247,11 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user --transport http sentry https://mcp.sentry.dev/mcp"
+    ]
+   },
+   "connector": {
+    "npm": [
+     "@sentry/mcp-server"
     ]
    },
    "mcp": {

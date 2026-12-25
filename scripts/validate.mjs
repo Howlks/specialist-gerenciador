@@ -8,9 +8,11 @@ import { fileURLToPath } from "node:url";
 import { agentFilesProblem, CODE_PREFIX_RE, equivalentsProblems, ID_RE, mcpProblems, pluginProblems, ruleFileProblem, ruleKindProblem, skillsProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
+import { connectorItemProblems } from "../packages/core/src/connector-items.ts";
+import { words } from "../packages/core/src/command-runs.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
-import { COMMIT_RE, installLines, npmPinned, words, shownTexts, unpinnedInstall, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { COMMIT_RE, installLines, npmPinned, shownTexts, unpinnedInstall, unpinnedPackages } from "../packages/core/src/pinning.ts";
 import { referenceProblems, referenceThemeProblems, staleSources } from "../packages/core/src/reference-setup.ts";
 import { coverProblems, readCovers } from "./covers.mjs";
 import { evaluationProblems } from "./evaluations.mjs";
@@ -322,6 +324,8 @@ export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo
   errors.push(...pluginProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The MCP server of the Cursor and VS Code links (site/install-with-ai.md R12): the core rule.
   errors.push(...mcpProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
+  // Every connector is recognised by what it runs, whatever its name (core/catalog-format.md R23): the core rule.
+  errors.push(...connectorItemProblems(catalog.items));
   // The items that do the same thing (manager/system-tips.md R18): the core rule.
   errors.push(...equivalentsProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The skill folders of the .zip files (site/install-with-ai.md R14): the core rule.

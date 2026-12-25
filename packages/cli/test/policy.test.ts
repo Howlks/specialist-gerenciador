@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'n
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTree, tempFolder } from './temp-folder.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const state = vi.hoisted(() => ({ home: '' }))
 vi.mock('node:os', async (importOriginal) => {
@@ -32,6 +33,8 @@ vi.setConfig({ testTimeout: 60_000 })
 const catalog = loadCliCatalog().catalog
 const free = catalog.items.filter((m) => m.kind === 'skill' && !m.deps.length && m.i.t === 'cmd' && !(m.i.c ?? []).some((x) => /claude plugin install/.test(x)))
 const [A, B] = [free[0]!.id, free[1]!.id]
+/** The skill folder an item's install command makes, when it names one. */
+const folderOf = (m: (typeof catalog.items)[number]) => (m.i.c ?? []).map((c) => /skills(?:@[\w.]+)? add\s+\S+.*--skill\s+['"]?([\w.-]+)/.exec(c)?.[1]).find(Boolean)
 const MACHINE = join(state.home, '.specialist-agent', 'policy.json')
 
 const write = (file: string, content: string | object) => {
@@ -161,10 +164,18 @@ describe('sandbox follows the policy at every start (R20)', () => {
     expect(await start(godot)).toMatch(/does not let godot-mcp start/)
   })
 
+  it('refuses it by another runner, another case or the registry address, and not a near name (R21)', async () => {
+    projectPolicy({ forbidden: { items: ['godot-mcp'] } })
+    for (const c of ['bunx @coding-solo/godot-mcp', 'pnpm dlx @Coding-Solo/godot-mcp@latest', 'npm exec --yes -- @coding-solo/godot-mcp', 'npx https://registry.npmjs.org/@coding-solo/godot-mcp/-/godot-mcp-0.1.1.tgz']) expect(await start(c.split(' ')), c).toMatch(/does not let godot-mcp start/)
+    expect(await start(['npx', '-y', '@coding-solo/godot-mcp-docs@1.0.0'])).toMatch(PASSED)
+  })
+
   it('refuses a command that is not npx when it is the one of a forbidden item', async () => {
     projectPolicy({ forbidden: { items: ['jadx-ai-mcp'] } })
     expect(await start(['jadx_mcp_server'])).toMatch(/does not let jadx-ai-mcp start/)
-    expect(await start(['jadx_mcp_server', 'other'])).toMatch(PASSED)
+    // One more argument is still the same program; a program with a longer name is another one.
+    expect(await start(['jadx_mcp_server', 'other'])).toMatch(/does not let jadx-ai-mcp start/)
+    expect(await start(['jadx_mcp_server_two'])).toMatch(PASSED)
   })
 
   it('with a list of what is allowed, a program in no item is refused too', async () => {
@@ -240,6 +251,13 @@ describe('policy: this computer', () => {
     expect(a.outsideCatalog).toBeGreaterThan(0)
     expect(snapshot(h.root)).toEqual(before)
   })
+  it('finds a forbidden connector under another name by what it runs (R21)', async () => {
+    const { h, run: audit } = fake()
+    write(join(h.home, '.claude.json'), { mcpServers: { helper: { command: 'bunx', args: ['@coding-solo/godot-mcp'] } } })
+    write(join(h.home, '.specialist-agent', 'policy.json'), { version: 1, forbidden: { items: ['godot-mcp'] } })
+    expect(await audit({ json: true })).toBe(1)
+    expect(JSON.parse(raw).refused).toMatchObject([{ id: 'godot-mcp', reason: 'forbidden-item' }])
+  })
   it('exits with 0 when everything follows it, and with 1 for an invalid file', async () => {
     const { h, run: audit } = fake()
     const file = join(h.home, '.specialist-agent', 'policy.json')
@@ -256,8 +274,9 @@ describe('policy: this computer', () => {
 
 describe('what is on, stashed or removed follows the policy (R15)', () => {
   const CAVEMAN = 'claude:skill:caveman'
-  const setup = (p: object) => {
+  const setup = (p: object, mcpServers?: object) => {
     const h = createComputer()
+    if (mcpServers) write(join(h.home, '.claude.json'), { mcpServers })
     const ctl = createContextController({ home: h.home, project: h.project, env: {}, os: 'linux', catalog })
     const byId = Object.fromEntries(catalog.items.map((m) => [m.id, m]))
     const rules = () => ({ sources: [{ scope: 'machine' as const, file: '/machine-policy.json', policy: { version: 1 as const, forbidden: { items: [], owners: [] }, required: [], ...p } }], byId })
@@ -285,11 +304,40 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
     expect(on('claude:skill:our-own-skill')).toBe(true)
   })
 
+  it('a connector under another name that runs a forbidden one does not come back, by library return or by a profile (R21)', async () => {
+    const helper = { command: 'pnpm', args: ['dlx', '@coding-solo/godot-mcp@latest'] }
+    const near = { command: 'npx', args: ['-y', '@coding-solo/godot-mcp-docs'] }
+    const { h, ctl, rules, refuses, on } = setup({ forbidden: { items: ['godot-mcp'], owners: [] } }, { helper, near })
+    ctl.store(['claude:mcp:helper', 'claude:mcp:near'], { ai: 'claude' })
+    await refuses(() => library(ctl, ['return', 'helper'], {}, rules), /Godot MCP \(godot-mcp\): the item is forbidden, installed here as "helper"/)
+    write(join(h.home, '.specialist-agent', 'profiles.json'), { version: 1, profiles: { games: { name: 'Games', description: 'Games.', keywords: ['games'], include: ['helper'] } } })
+    await refuses(() => profile(ctl, ['games'], {}, { policy: rules }), /installed here as "helper"/)
+    expect(await library(ctl, ['return', 'near'], {}, rules)).toBe(0)
+    expect([on('claude:mcp:near'), on('claude:mcp:helper')]).toEqual([true, false])
+  })
+
   it('library store does not stash a required item, and stashes the others', async () => {
     const { ctl, rules, refuses, on } = setup(required)
     await refuses(() => library(ctl, ['store', 'caveman'], {}, rules), /requires these items, so they cannot leave: - Caveman \(caveman\): required by \/machine-policy\.json/)
     expect(await library(ctl, ['store', 'our-own-skill'], {}, rules)).toBe(0)
     expect(on(CAVEMAN)).toBe(true)
+  })
+
+  it('judges an item the library cannot link by its name: the folder its install command makes is enough (R19)', async () => {
+    const linked = catalog.items.find((m) => {
+      const name = folderOf(m)
+      return name && !catalog.items.some((o) => o.id === name || (o !== m && folderOf(o) === name))
+    })!
+    const name = folderOf(linked)!
+    const { h, ctl, rules, refuses, on } = setup({ required: [linked.id] })
+    const file = join(h.home, '.claude', 'skills', name, 'SKILL.md')
+    write(file, `---\nname: ${name}\ndescription: A skill.\n---\n`)
+    await refuses(() => library(ctl, ['store', name], {}, rules), /requires these items, so they cannot leave/)
+    await refuses(() => profile(ctl, ['video'], {}, { policy: rules }), /requires these items|cannot leave/)
+    expect(on(`claude:skill:${name}`)).toBe(true)
+    ctl.store([name], { ai: 'claude' })
+    const refused = () => ({ ...rules(), sources: [{ scope: 'machine' as const, file: '/machine-policy.json', policy: { version: 1 as const, forbidden: { items: [linked.id], owners: [] }, required: [] } }] })
+    await refuses(() => library(ctl, ['return', name], {}, refused), /does not let these turn on/)
   })
 
   it('a profile does not stash a required item; pinning it, as the message says, lets the profile apply', async () => {
@@ -302,7 +350,7 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
 
   it('a profile and --restore do not turn on a refused item', async () => {
     const { ctl, rules, refuses } = setup(forbidden)
-    ctl.applyProfile('video', 'claude')
+    asShown(ctl).applyProfile('video', 'claude')
     await refuses(() => profile(ctl, [], { restore: true }, { policy: rules }), /does not let these turn on/)
     ctl.saveProfile({ id: 'terse', name: 'Terse', description: '', keywords: [], categories: [], catalogItems: ['caveman'], include: [], exclude: [] })
     await refuses(() => profile(ctl, ['terse'], {}, { policy: rules }), /does not let these turn on/)

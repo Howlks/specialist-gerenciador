@@ -32,6 +32,7 @@ import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
 import { TABLE_AIS, parseProjectManifest, type TableAi } from 'specialist-context'
 import { removeTree, tempFolder } from './temp-folder.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const TMP = tempFolder('sa-english-')
@@ -105,7 +106,7 @@ describe('the terminal in English', () => {
       ['nothing-like-this'], ['ollama'], ['catalog', '--nope'], ['catalog', '--type'], ['catalog', '--type', 'x'], ['catalog', '--yes'],
       ['catalog', '--all=1'], ['--lang', 'xx'], ['catalog', 'zzzz-not-there'], ['combos', 'zzzz'], ['install'], ['install', 'olama'],
       ['install', 'SA-broken'], ['install', 'ollama', '--ai', 'all'], ['install', 'ollama', '--ai', 'x'], ['install', 'ollama', '--os', 'win'],
-      ['install', 'ollama', '--os', 'beos', '--dry-run'], ['install', 'ollama', '--dry-run', '--vram', 'x'], ['remove'], ['agent', 'dance'], ['pc', 'x'], ['context', 'x'], ['report', 'x'],
+      ['install', 'ollama', '--os', 'beos', '--dry-run'], ['install', 'ollama', '--dry-run', '--vram', 'x'], ['remove'], ['remove', '--undo', '--ai', 'cursor'], ['list', 'x'], ['list', '--ai', 'x'], ['update', '--all', 'x'], ['update', '--ai', 'x'], ['agent', 'dance'], ['pc', 'x'], ['context', 'x'], ['report', 'x'],
       ['project', 'x'], ['project', '--check', '--write'], ['project', '--check', '--yes'], ['project', '--write', '--advanced'],
       ['library', 'dance'], ['library', 'store'], ['library', 'return'], ['library', 'list', '--project'], ['profile', '--format', 'sap'],
       ['profile', 'pin'], ['profile', 'web', 'dev'], ['profile', '--explain'], ['profile', 'web', '--explain', '--restore'], ['profile', 'pin', 'x', '--explain'], ['profile', 'web', 'dev', '--explain'], ['profile', 'import'], ['profile', 'import', 'SAP-broken'], ['profile', 'import', 'SA-broken'],
@@ -194,6 +195,12 @@ describe('the terminal in English', () => {
     inEnglish('remove --dry-run')
     await remove(ctl, ['files'], { yes: true })
     inEnglish('remove')
+    await remove(ctl, ['nothing'], { undo: true })
+    inEnglish('remove --undo of an unknown item')
+    await remove(ctl, [], { undo: true, dryRun: true })
+    await remove(ctl, [], { undo: true, yes: true })
+    await remove(ctl, [], { undo: true })
+    inEnglish('remove --undo')
     const folder = join(TMP, 'project')
     mkdirSync(folder, { recursive: true })
     const o = { folder, controller: () => ctl }
@@ -209,7 +216,7 @@ describe('the terminal in English', () => {
     inEnglish('project --check with a wrong file')
     await report({}, { home: h, cwd: folder })
     inEnglish('report')
-  })
+  }, 120_000)
 
   it('shows the analysis of a folder, its question and an address that cannot be read', async () => {
     const folder = join(TMP, 'outside')
@@ -404,7 +411,7 @@ describe('the terminal in English', () => {
     expect(await send('backup pull, an item with a risk', ['pull', url], { dryRun: true }, { catalog: marked({ level: 'risk' }) }, third)).toBe(0)
     await send('backup push, a blocked item stays', ['push'], { dryRun: true }, { catalog: marked(security) }, other)
     unread = false
-    ctl.unstore(['caveman'], { ai: 'claude' })
+    asShown(ctl).unstore(['caveman'], { ai: 'claude' })
     writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), 'More.')
     await send('backup push, an item changed and another back in the AI', ['push'], { dryRun: true })
     writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), `ghp_${'k'.repeat(36)}`)

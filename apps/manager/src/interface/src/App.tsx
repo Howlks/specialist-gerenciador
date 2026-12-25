@@ -56,14 +56,19 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
   useDocumentAttributes()
   useShortcuts()
   useEffect(() => connectEvents(store, api, a), [store, api, a])
-  // The modal closed (canceled or confirmed): the pending request that was waiting opens now.
+  // The modal closed (canceled or confirmed): the request that was waiting opens now, the pending one of the agent first.
   useEffect(
     () =>
       store.subscribe(() => {
         const s = store.get()
-        if (s.modal || !s.nextRequest || s.needWindow) return
-        store.set({ nextRequest: null })
-        a.openRequest(s.nextRequest, a.openPlan, true)
+        if (s.modal || s.needWindow) return
+        if (s.nextRequest) {
+          store.set({ nextRequest: null })
+          a.openRequest(s.nextRequest, a.openPlan, true)
+        } else if (s.nextProfile) {
+          store.set({ nextProfile: null })
+          a.openProfileRequest(s.nextProfile, a.askProfile)
+        }
       }),
     [store, a],
   )

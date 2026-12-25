@@ -51,7 +51,7 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 ## Tests
 
 - `tests/test-update.mjs` — a null field becomes null and a missing one keeps the old value (R9), a repository never seen and not found gets no entry (R8), the report and the review text (R11), a renamed repository in the REST search (R18), the weekly gain stored, unknown for a new repository, dropped for one not found and added up on a same-day rerun (R21), the gain far above the pace in the review text (R23), and `trending` in the public catalog with a hand-written one dropped (R22)
-- The format of the result is checked by `scripts/validate.mjs:240` (every repository needs stats with a star count). The Action has no test.
+- The format of the result is checked by `scripts/validate.mjs:241` (every repository needs stats with a star count). The Action has no test.
 
 ## Known failures
 

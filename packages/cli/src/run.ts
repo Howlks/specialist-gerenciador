@@ -18,6 +18,8 @@ import { cmdPolicy } from './commands/policy.ts'
 import { cmdPrivate } from './commands/private.ts'
 import { cmdProfile } from './commands/profile.ts'
 import { cmdProject } from './commands/project.ts'
+import { cmdList } from './commands/list.ts'
+import { cmdUpdate } from './commands/update.ts'
 import { cmdRemove } from './commands/remove.ts'
 import { cmdReport } from './commands/report.ts'
 import { cmdGeo } from './commands/geo.ts'
@@ -82,6 +84,10 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdCombos(rest, flags)
     case 'install':
       return cmdInstall(rest, flags)
+    case 'list':
+      return cmdList(rest, flags)
+    case 'update':
+      return cmdUpdate(rest, flags)
     case 'remove':
       return cmdRemove(rest, flags)
     case 'link':

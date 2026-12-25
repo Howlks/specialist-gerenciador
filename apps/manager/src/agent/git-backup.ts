@@ -1,11 +1,8 @@
 // The Git backup in the agent (manager/git-backup-screen.md): one send or pull at a time, never beside a job, with the
-// policy and the private catalog of this computer. Git itself runs in the thread of tools.ts.
-import { applyPull } from '@specialist-agent/core/node/git-backup'
-import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
-import { showHidden } from '@specialist-agent/core/private-catalog'
+// policy and the private catalog of this computer. Git and the import run in the thread of tools.ts.
+import { homeTilde } from '@specialist-agent/core/node/security-report'
 import type { GitBackupFailure, GitBackupInfo, GitPullResult, GitPushResult, GitSent, Lang } from '../shared/types.ts'
 import type { PolicyFiles } from '../shared/policy.ts'
-import { gitController, gitFailure } from './git-tasks.ts'
 import type { RunTool, ToolPlace } from './tools.ts'
 
 export interface GitBackupDeps {
@@ -17,6 +14,8 @@ export interface GitBackupDeps {
   tool: RunTool
   /** An install or removal job is running. */
   jobsBusy: () => boolean
+  /** Runs a change while no job starts: the ones asked for wait. */
+  holdJobs: <T>(fn: () => Promise<T>) => Promise<T>
 }
 
 const failure = (error: GitBackupFailure['error'], detail = ''): GitBackupFailure => ({ ok: false, error, detail })
@@ -50,25 +49,12 @@ export function createGitBackup(d: GitBackupDeps) {
       }),
 
     /** The plan, or the pull when `mark` is still the plan's. */
-    pull: (url: string | null, mark: string | null, lang: Lang): Promise<GitPullResult> =>
+    pull: (url: string | null, mark: string | null, different: boolean, lang: Lang): Promise<GitPullResult> =>
       exclusive(async (policies): Promise<GitPullResult> => {
         d.privateUnread()
-        const place = d.place()
-        const r = await d.tool({ tool: 'gitPull', place, lang, url, policies })
-        if (!r.ok) return r
-        const { plan, view } = r
-        if (plan.changes && mark !== view.mark) return { ok: true, state: 'plan', plan: view, ...(mark === null ? {} : { changed: true }) }
-        // A job may have started while git worked. From here on nothing pauses, so none starts in the middle.
-        if (plan.changes && d.jobsBusy()) return failure('jobs')
-        try {
-          const done = inLanguage(lang, () => applyPull(gitController(place), plan))
-          if (!plan.changes) return { ok: true, state: 'nothing', plan: view }
-          const items = done.items.map((i) => ({ id: showHidden(i.id, { exact: true }) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error, { exact: true }) } : {}) }))
-          const problem = done.profilesError || done.routerError
-          return { ok: true, state: 'done', plan: { ...view, items, profiles: done.profiles }, ...(problem ? { problem } : {}) }
-        } catch (e) {
-          return gitFailure(e, place.home)
-        }
+        const bring = () => d.tool({ tool: 'gitPull', place: d.place(), lang, url, policies, different, mark })
+        // The library is written in the other thread: no job starts from the plan to the last item.
+        return mark === null ? bring() : d.holdJobs(bring)
       }),
   }
 }

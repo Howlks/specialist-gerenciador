@@ -9,7 +9,7 @@ import { privateUnread } from '@specialist-agent/core/node/private-catalog'
 import { showHidden } from '@specialist-agent/core/private-catalog'
 import type { PolicySource } from '@specialist-agent/core/policy'
 import type { Catalog } from '@specialist-agent/core/types'
-import type { ImportStatus } from 'specialist-context'
+import type { RestoreStatus } from '@specialist-agent/core/node/drive-backup'
 import { UsageError, flagName, type Flags } from '../args.ts'
 import { USER_DIR, loadCliCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
@@ -52,9 +52,10 @@ function showKept(kept: readonly GitKept[]): void {
   for (const k of kept) say(`    ${shown(k.id)}: ${KEPT[k.reason](k)}`)
 }
 
-const STATUS: Record<ImportStatus, () => string> = {
+const STATUS: Record<RestoreStatus, () => string> = {
   imported: () => c.green(tx('entra', 'comes in')),
   exists: () => c.dim(tx('já tem aqui', 'already here')),
+  different: () => c.yellow(tx('já há outra versão aqui: a da cópia fica de fora', 'another version is already here: the one in the copy stays out')),
   aiMissing: () => c.dim(tx('esta IA não está no computador', 'this AI is not on this computer')),
   refused: () => c.yellow(tx('recusado', 'refused')),
   failed: () => c.red(tx('falhou', 'failed')),
@@ -89,6 +90,8 @@ function problem(e: GitBackupError): string[] {
       return [tx(`A cópia do repositório está estragada (${more}).`, `The copy in the repository is damaged (${more}).`)]
     case 'too-big':
       return [tx('A cópia passa de 20 MB. Tire da biblioteca o que não precisa.', 'The backup is over 20 MB. Take what you do not need out of the library.')]
+    case 'too-many':
+      return [tx('A cópia tem mais de 3.000 itens, e nada mudou. Tire o que não precisa da biblioteca do computador que envia.', 'The backup has more than 3,000 items, and nothing changed. Take what you do not need out of the library of the computer that sends it.')]
     case 'files':
       return [tx(`Não deu para ler ou gravar um arquivo (${more}).`, `Could not read or write a file (${more}).`)]
     case 'partial':
@@ -141,6 +144,7 @@ function showPull(p: PullPlan, catalog: Catalog): void {
   say(`  ${c.bold(tx('Trazer de', 'Bring from'))} ${p.remote} ${c.dim(`(${shown(p.branch)})`)}`)
   if (!p.result.items.length && !p.refused.length) say(c.dim(`    ${tx('Nenhum item.', 'No items.')}`))
   for (const i of p.result.items) say(`    ${shown(i.id) || '?'}: ${STATUS[i.status]()}${i.error ? ` (${shown(i.error)})` : ''}`)
+  if (p.result.items.some((i) => i.status === 'different')) say(c.dim(wrap(tx(`Para trazer também a outra versão, como mais um item: ${CLI} backup pull ${flagName('different')}`, `To bring the other version too, as one more item: ${CLI} backup pull ${flagName('different')}`), 4)))
   if (p.result.profiles === 'written') say(`    profiles.json: ${STATUS.imported()}`)
   if (p.result.profiles === 'kept') say(`    profiles.json: ${tx('fica o deste computador', "this computer's stays")}`)
   if (p.result.profiles === 'invalid') say(`    profiles.json: ${STATUS.refused()}`)
@@ -228,7 +232,7 @@ async function push(ctl: ContextController, url: string | undefined, flags: Flag
 async function pull(ctl: ContextController, url: string | undefined, flags: Flags, deps: BackupDeps): Promise<number> {
   const policies = deps.policies()
   const catalog = deps.catalog()
-  const plan = planPull(ctl, { catalog, policies, ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
+  const plan = planPull(ctl, { catalog, policies, different: !!flags.different, ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
   showPull(plan, catalog)
   const refused = plan.refused.length > 0 || plan.result.items.some((i) => i.status === 'refused') || plan.result.profiles === 'invalid'
   if (!plan.changes) {
@@ -273,7 +277,7 @@ export async function backup(ctl: () => ContextController, rest: string[], flags
   if (!action) throw new UsageError(first ? tx(`Ação desconhecida: ${first}. Use push, pull ou history.`, `Unknown action: ${first}. Use push, pull or history.`) : tx(`Diga a ação: ${CLI} backup push, pull ou history.`, `Give the action: ${CLI} backup push, pull or history.`))
   const extra = action === 'history' ? url : more[0]
   if (extra !== undefined) throw new UsageError(tx(`O comando backup ${action} não recebe "${extra}".`, `The command backup ${action} does not take "${extra}".`))
-  const wrong = (action === 'history' ? (['yes', 'dryRun'] as const) : (['all'] as const)).find((f) => flags[f] !== undefined)
+  const wrong = (action === 'history' ? (['yes', 'dryRun', 'different'] as const) : action === 'push' ? (['all', 'different'] as const) : (['all'] as const)).find((f) => flags[f] !== undefined)
   if (wrong) throw new UsageError(tx(`A opção ${flagName(wrong)} não serve para backup ${action}.`, `The option ${flagName(wrong)} does not work with backup ${action}.`))
   try {
     if (action === 'history') return history(ctl(), flags, deps)

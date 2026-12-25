@@ -2,16 +2,18 @@
 // In the real app the local agent answers, through the HTTP API (api/http.ts); this file is not even in the app build.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
-import { policyInfo } from '../../../../shared/policy'
+import { noUpdates, policyInfo } from '../../../../shared/policy'
+import { withRules } from '../../../../shared/rule-plan'
+import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type InstallAi, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { type Catalog, entryName } from '../../../../shared/catalog'
-import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoPluginTokens, demoSettings, demoStatuses, demoUsage } from './data'
-import { createDemoJobs, demoPlan } from './jobs'
+import { createDemoJobs, demoPlan, withLimits } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
 import { demoAnalysis } from './analysis'
@@ -25,7 +27,7 @@ import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog and a policy) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team,profile-request (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog and a policy; profile-request: the terminal asks to apply the web profile) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -56,6 +58,7 @@ export function createDemoApi(): SaApi {
   const statuses = demoStatuses(entries, settings.lastCheck || '')
   const usage = demoUsage()
   const agentFiles = demoAgentFiles(paths)
+  let trash = { items: 3, bytes: 18_400_000 }
   const hw = demoHardware(os)
   // The GPU entered in My PC on top of the sample one, as the agent does.
   const withGpu = () => (settings.reportedGpu && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.reportedGpu) } : hw)
@@ -78,7 +81,7 @@ export function createDemoApi(): SaApi {
   const claudeUpdated = () => (claudeCode = { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: { kind: 'updated', version: CLAUDE_CODE_MIN, at: claudeAt() } })
   const state = (): ScanState => {
     if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null, claudeCode }
-    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null, policy: policyInfo(policy, byId, entries, (f) => f) }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null, policy: policyInfo(policy, byId, entries, (f) => f), noUpdate: noUpdates(entries, statuses, byId, policy) }
     return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
   }
   let loading: Promise<void> | null = null
@@ -105,6 +108,13 @@ export function createDemoApi(): SaApi {
     emit('state', state())
   }
 
+  const rules = demoRules({ textOf: (id) => { const m = byId[id]; return m?.i.t === 'rulefile' ? (lang() === 'en' && m.en?.what) || m.what : null }, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) })
+  const planned = async (ids: string[], ai: InstallAi = 'claude', limits?: Limits, by?: typeof policy) => {
+    const p = withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, by), byId, os, lang(), desktopPkg.version, limits)
+    const list = p.items.filter((i) => i.status !== 'skip' && byId[i.id]!.i.t === 'rulefile').map((i) => i.id)
+    return list.length ? withRules(p, await rules.inPlan(list, ai), ai, rules.step) : p
+  }
+
   return {
     boot: async () => {
       if (phase === 'reading' && !loading) loading = firstRun()
@@ -119,15 +129,17 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy),
-    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude') => {
+    plan: async (ids, ai, limits) => planned(ids, ai, limits, policy),
+    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude', limits) => {
       mayChange({ enable: ids })
-      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai)
+      const p = await planned(ids, ai, limits)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
       const title = (en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`) + where
       return jobs.run('install', title, p.steps, ids, done(() => {
+        rules.write(p.rules ?? [], ai)
         for (const i of p.items) {
+          if (byId[i.id]!.i.t === 'rulefile') continue
           // An item that is only in another AI still gets its entry in the one it was installed in (manage-cursor-and-codex.md R17).
           if (i.status === 'skip' || entries.some((e) => e.itemId === i.id && isInAi(e, ai))) continue
           const m = byId[i.id]!
@@ -248,6 +260,7 @@ export function createDemoApi(): SaApi {
     pickFolder: async () => null,
     decode: async () => null,
     dismissRequest: async () => null,
+    dismissProfileRequest: async () => null,
     // "Na web" in the demo: keeps it only in memory, with no real file; nothing changes after an upload, so no skill shows "changed"
     webList: async () => webView(),
     webExport: async (key) => {
@@ -276,8 +289,8 @@ export function createDemoApi(): SaApi {
     updateDownload: async () => update,
     updateInstall: async () => true,
     revokeWindows: async () => 0,
-    trashInfo: async () => ({ items: 0, bytes: 0 }),
-    emptyTrash: async () => ({ items: 0, bytes: 0 }),
+    trashInfo: async () => trash,
+    emptyTrash: async () => (trash = { items: 0, bytes: 0 }),
     // The same order as the agent's (usage.md R19), over the sample: plugin prefix, files, inventory, Claude Code's own.
     agentSources: async (names) =>
       names.map((name): AgentSource => {
@@ -323,12 +336,14 @@ export function createDemoApi(): SaApi {
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...demoGit(),
     ...demoAnalysis(() => entries),
-    ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...rules.calls,
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]
       list.push(fn)
+      // The terminal's `profile web`, as the agent sends it (core/profile-requests.md R2).
+      if (ev === 'profileRequest' && scenario('profile-request')) setTimeout(() => emit('profileRequest', { profile: { id: 'web', ai: 'claude' } }), 800)
       return () => {
         const i = list.indexOf(fn)
         if (i >= 0) list.splice(i, 1)

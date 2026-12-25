@@ -2,7 +2,7 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, parse, relative, resolve } from 'node:path'
-import type { LimitProblem } from '../sandbox.ts'
+import { checkEnv, checkNetwork, type LimitProblem, type Limits } from '../sandbox.ts'
 
 /** Inside a system folder there are devices, sockets and other programs' memory: a bind there would open more than files. */
 const SYSTEM = ['/proc', '/sys', '/dev', '/run', '/etc', '/boot']
@@ -51,9 +51,18 @@ export function checkFolders(list: readonly string[], { home = homedir(), protec
     else if (SHARED.includes(path) || SYSTEM.some((s) => isInside(s, path))) bad('system')
     else if (guarded.some((g) => isInside(path, g) || isInside(g, path))) bad('protected')
     else if (path.includes(',')) bad('comma')
+    // The launcher reads the list back without the blanks around each path: it would open another folder.
+    else if (path !== path.trim()) bad('space')
     else if (!folders.includes(path)) folders.push(path)
   }
   return { folders, problems }
+}
+
+/** The three lists as they are used, and every problem at once (R5). */
+export function checkLimits(asked: Limits, rules?: FolderRules): { limits: Limits; problems: LimitProblem[] } {
+  const network = asked.network.map((x) => x.toLowerCase())
+  const { folders, problems } = checkFolders(asked.folders, rules)
+  return { limits: { network, folders, env: asked.env }, problems: [...checkNetwork(network), ...problems, ...checkEnv(asked.env)] }
 }
 
 /**

@@ -3,18 +3,23 @@ import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
-import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
-import { checkoutSteps } from '@specialist-agent/core/pinning'
+import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
+import { checkoutSteps, pinnedNpm } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
+import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import type { Removed } from '@specialist-agent/core/node/removals'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
+import { connectorItems } from '@specialist-agent/core/connector-items'
+import { type PluginOffer, offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, launchWords, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import { type Entry, type Lang, type PC, type Plan, isOtherAi } from '../shared/types.ts'
+import { afterUpdate, policyStops, updateStops } from '../shared/policy.ts'
+import { type Entry, type Lang, type PC, type Plan, type StatusInfo, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
 import type { Claude, StepResult } from './claude.ts'
@@ -25,7 +30,8 @@ import type { Log, RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
-import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
+import { aiController, installDestinations, markWith, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
+import { removedEntry } from './removed.ts'
 import type { RegistryStore } from './store.ts'
 
 // Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
@@ -73,17 +79,20 @@ export interface InstallPlan extends Omit<Plan, 'steps'> {
 
 interface OpsDeps {
   ctx: Ctx
-  claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
+  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'listMcp' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'> & Partial<Pick<Claude, 'markOf'>>
   exec: ExecLike
-  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
-  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
-  registry: Pick<RegistryStore, 'unmark'>
+  /** Where it ended up in the app's own trash; false: it did not go. */
+  trash: (path: string) => Promise<string | false>
+  registry: Pick<RegistryStore, 'get' | 'unmark'>
+  /** Each thing that left, with what `remove --undo` needs to bring it back. */
+  onRemoved?: (entry: Entry, removed: Removed) => void
+  /** The catalog's items by id, for the policy. */
+  items?: () => Record<string, CatalogItem>
   /** The context controller of the other AIs, made again for each read (tests: with a fake home). */
   controller?: () => ContextController
 }
 
-export function createOps({ ctx, claude, exec, trash, registry, controller = () => aiController(ctx) }: OpsDeps) {
+export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items = () => ({}), controller = () => aiController(ctx) }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
@@ -125,8 +134,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     })
   }
 
-  /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). */
-  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude' }: { lang: Lang; pc: PC | null; ai?: InstallAi }): InstallPlan {
+  /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). `sandbox`: the limits of the connectors. */
+  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude', sandbox }: { lang: Lang; pc: PC | null; ai?: InstallAi; sandbox?: PlanSandbox }): InstallPlan {
     const T = texts(lang)
     // An invalid policy is never ignored: the plan comes empty, with its problems (core/team-policy.md R4, R14).
     const policy = readPolicy(ctx)
@@ -146,6 +155,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       localize: (m) => localize(m as CatalogItem, lang),
       ai,
       policy: policy.sources,
+      sandbox: sandbox && { ...sandbox, registered: (name) => controller().hasClaudeConnector(name) },
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
@@ -171,6 +181,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     }
   }
 
+  const markOf = claude.markOf && markWith(claude.markOf)
+
   const fn = (label: string, run: RunStep['run'], extra: Partial<RunStep> = {}): RunStep => ({ k: 'fn', label, run, ...extra })
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
     itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, claudeDir: ctx.claudeDir, torch, seen: new Set(), has, join }).steps
@@ -178,21 +190,25 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
   /** Says in the log, in the person's language, why a connector was left as it was. */
   function connectorDone(e: Entry, r: StepResult, log: Log, T: Texts): StepResult {
     if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id), notAdded: T.connectorNotAdded(e.id), invalid: T.connectorInvalid(e.id) }[r.why])
-    if (r.copy) log(T.connectorKept(r.copy))
     return r
   }
 
-  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
+  /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
+  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
+    // One a plugin runs under another name counts too (R14).
     // Neither does one of a newer app: without its item, the update would go past the analyzed commit (core/catalog-validate-download.md R26).
-    if (isBlockedItem(m) || e.newer) return []
+    const byId = m ? { ...items(), [m.id]: m } : items()
+    if (replacedOnDisk(e) && e.source !== 'mcp') return [{ k: 'header', key: e.key, label: e.name }, fn(texts(lang).updating(e.name), async (log) => (log('! ' + texts(lang).replaced(e.name)), { ok: false }))]
+    if (e.newer || updateStops(afterUpdate(e, status), byId, { files: [], sources: [] }).length) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    const shown = status?.status === 'update' ? status : null
     if (e.source === 'plugin') {
       return [
         header,
         fn(T.updating(e.name), async (log, _job, sha) => {
-          const r = await claude.updatePlugin(e.id, log, sha, e.scope)
+          const r = await claude.updatePlugin(e.id, log, sha, e.scope, shown, (offer) => offerStops(e, offer, lang))
           if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
           return r
         }),
@@ -205,8 +221,16 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     // On a detached HEAD (a folder that followed a released commit before) a pull has no branch to merge into, and in a
     // shallow clone the detached commit may sit below the shallow line, where git cannot see it is an ancestor: fetch the
     // remote HEAD and check it out, as the released commit does.
+    const commit = /^[0-9a-f]{40}$/.test(shown?.commit ?? '') ? shown!.commit! : null
     const latest = (dir: string): RunStep[] => {
       const info = readGitInfo(dir)
+      if (commit && info?.commit && info.branch) {
+        return [
+          { k: 'exec', file: 'git', args: ['-C', dir, 'fetch', 'origin', 'HEAD'], label: T.pull },
+          { k: 'exec', file: 'git', args: ['-C', dir, 'merge', '--ff-only', commit], label: T.checkoutLatest },
+        ]
+      }
+      if (commit && info?.commit) return checkoutSteps(dir, commit, { shallow: isShallowRepository(dir) }).map((s, n) => toJobStep(s, { label: n ? T.checkoutLatest : T.pull }))
       if (!info?.commit || info.branch) return [{ k: 'exec', file: 'git', args: ['-C', dir, 'pull', '--ff-only', 'origin', 'HEAD'], label: T.pull }]
       return [
         { k: 'exec', file: 'git', args: ['-C', dir, 'fetch', ...(isShallowRepository(dir) ? ['--depth', '1'] : []), 'origin', 'HEAD'], label: T.pull },
@@ -244,9 +268,25 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       }
       return steps
     }
-    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@latest`], label: T.updating(e.name) }]
+    // The version the catalog installs, then the one the window showed.
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@${pinnedNpm(m, e.npm) ?? (/^\d[\w.+-]*$/.test(shown?.latest ?? '') ? shown!.latest : 'latest')}`], label: T.updating(e.name) }]
     if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
     return []
+  }
+
+  /** Why what a marketplace offers for a plugin may not come in: with nothing readable, a policy says no, and our review goes by what is installed. */
+  function offerStops(e: Pick<Entry, 'itemId' | 'runs'>, offer: PluginOffer | null, lang: Lang): string[] {
+    const byId = items()
+    const runs = offer ? (offerRuns(offer, Object.values(byId)) ?? null) : null
+    const policy = readPolicy(ctx)
+    return updateStops({ catalogId: e.itemId, runs: runs ?? (policy.files.length ? null : e.runs) }, byId, policy).map((r) => r[lang])
+  }
+
+  /** Why the policy does not let an entry move, by what is on the disk at that moment: the job may have waited (core/team-policy.md R21). */
+  function stopsNow(e: Entry, configs: readonly unknown[], on: boolean, lang: Lang): string[] {
+    const byId = items()
+    const ids = [...new Set([...(e.itemId ? [e.itemId] : []), ...configs.flatMap((c) => connectorItems(c, Object.values(byId), e.source === 'mcp' ? e.id : undefined))])]
+    return policyStops(on ? { enable: ids } : { leave: ids }, byId, readPolicy(ctx)).map((r) => r[lang])
   }
 
   function toggleSteps(e: Entry, on: boolean, { lang }: { lang: Lang }): RunStep[] {
@@ -255,15 +295,24 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
     // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18), and so does an agent of the user.
-    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
-    if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
+    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T, (configs) => stopsNow(e, configs, on, lang), markOf))]
+    if (e.source === 'plugin')
+      return [
+        header,
+        fn(label, async (log) => {
+          const why = on && e.path ? stopsNow(e, claude.inventory(e.path, e.id).configs, on, lang) : []
+          for (const x of why) log('! ' + x)
+          return why.length ? { ok: false } : claude.setPlugin(e.id, on, log)
+        }),
+      ]
     if (e.source === 'skill') {
       return [
         header,
         fn(label, async (log) => {
           try {
-            const r = claude.setSkill(e.id, on)
+            const r = claude.setSkill(e.id, on, e.mark)
             if (r.why === 'taken') log('! ' + T.skillTaken(e.id, r.out || ''))
+            if (r.why === 'changed') log('! ' + T.changedSinceRead(e.name, AI_LABEL.claude))
             return r
           } catch (err) {
             // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
@@ -274,7 +323,17 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
         }),
       ]
     }
-    if (e.source === 'mcp') return [header, fn(label, async (log) => connectorDone(e, await claude.setMcp(e.id, on, log, e.mark), log, T))]
+    if (e.source === 'mcp')
+      return [
+        header,
+        fn(label, async (log) => {
+          // The very one that was clicked: another of the same name may be beside it.
+          const moving = claude.listMcp().find((s) => s.name === e.id && s.enabled !== on && (!e.mark || s.mark === e.mark))
+          const why = stopsNow(e, moving ? [moving.config] : [], on, lang)
+          for (const x of why) log('! ' + x)
+          return why.length ? { ok: false } : connectorDone(e, await claude.setMcp(e.id, on, log, e.mark), log, T)
+        }),
+      ]
     if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
     return []
   }
@@ -282,35 +341,82 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
   function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
-    const forget = fn(T.unmark, async () => {
-      registry.unmark(e.itemId)
+    /** Whether it is another one there now, which stays; the log says so. */
+    const left = (log: Log) => {
+      const other = replacedOnDisk(e)
+      if (other) log('! ' + T.replaced(e.name))
+      return other
+    }
+    /** The record of what left. Without it the copy is still there, and the log said where. */
+    const keep = (removed: Removed | null, log: Log) => {
+      try {
+        if (removed) onRemoved?.(e, removed)
+      } catch {
+        log('! ' + T.removalNotRecorded)
+      }
+    }
+    const takeOut = (log: Log) => {
+      const removed = removeConnectorOf(controller(), e, log, T, markOf)
+      keep(removed, log)
+      return { ok: !!removed }
+    }
+    const unmark = (removed?: boolean) =>
+      fn(T.unmark, async (log) => {
+        const record = removed ? removedEntry(ctx, registry, e)() : null
+        registry.unmark(e.itemId)
+        keep(record, log)
+        return { ok: true }
+      })
+    const forget = unmark()
+    const toTrash = fn(T.trash, async (log) => {
+      // Another one in the place of the clicked one stays (scan-installed.md R8).
+      if (left(log)) return { ok: false }
+      const record = removedEntry(ctx, registry, e)
+      const where = await trash(e.path || '')
+      if (where === false) return { ok: false }
+      log(T.keptInOwnTrash(where))
+      keep(record(where), log)
       return { ok: true }
     })
-    const toTrash = fn(T.trash, async (log, _job, _answer, signal) => {
-      const r = await trash(e.path || '', signal)
-      // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
-      if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
-      return { ok: r !== false }
-    })
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
-    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
-    if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
-    if (e.source === 'mcp') return [header, fn(T.remove(e.name), async (log) => connectorDone(e, await claude.removeMcp(e.id, { stored: e.enabled === false, mark: e.mark }, log), log, T)), forget]
+    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), takeOut)] : e.source === 'skill' ? [header, toTrash] : []
+    if (e.source === 'plugin') {
+      const out = async (log: Log) => {
+        const record = removedEntry(ctx, registry, e)
+        const r = await claude.uninstallPlugin(e.id, log)
+        if (r.ok) keep(record(), log)
+        return r
+      }
+      return [header, fn(T.remove(e.name), out), forget]
+    }
+    if (e.source === 'mcp') {
+      const out = async (log: Log) => {
+        const record = removedEntry(ctx, registry, e)
+        const r = await claude.removeMcp(e.id, { stored: e.enabled === false, mark: e.mark }, log)
+        if (r.ok && r.copy) {
+          log(T.connectorRemoved(homeTilde(r.slot === undefined ? ctx.claudeJson : ctx.disabledMcp, ctx.home), r.copy))
+          log(T.connectorSecret(r.copy))
+          keep(record(r.copy, r.slot), log)
+        }
+        return connectorDone(e, r, log, T)
+      }
+      return [header, fn(T.remove(e.name), out), forget]
+    }
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
-      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => left(log) || (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
       return [header, ...agents, toTrash, forget]
     }
-    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, unmark(true)]
     if (e.source === 'program') {
       const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
       const open: RunStep[] = url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []
       const note = ctx.os === 'win' ? T.uninstallApp(e.name) : ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallLinux(e.name)
       return [header, ...open, { k: 'note', text: note }, forget]
     }
-    if (e.source === 'manual') return [header, forget]
+    if (e.source === 'manual') return [header, unmark(true)]
     return []
   }
 
-  return { destinations, installPlan, updateSteps, toggleSteps, removeSteps }
+  return { destinations, installPlan, updateSteps, toggleSteps, removeSteps, offerStops }
 }

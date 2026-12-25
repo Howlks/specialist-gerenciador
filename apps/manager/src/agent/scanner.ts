@@ -1,9 +1,11 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
-import { existsSync, lstatSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { type MatchIndex, buildMatchIndex, connectorItem, one, pluginItem, repoFromUrl, skillItem } from '@specialist-agent/core/catalog-links'
 import { securityLevel } from '@specialist-agent/core/catalog'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
@@ -11,21 +13,17 @@ import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/conte
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { type ContextInfo, type Entry, type Registry, isAgentEntry, isOtherAi } from '../shared/types.ts'
 import { itemAgents, looseAgentEntries } from './agent-entries.ts'
-import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { listDirs, readJson, repoFromUrl } from './files.ts'
-import { claudeItems, connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
+import { listDirs, readJson } from './files.ts'
+import { claudeItems, connectorFields, markWith, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
     .replace(/^~(?=$|[\\/])/, ctx.home)
     .replace(/%([A-Z_]+)%/gi, (_, k: string) => ctx.env[k] || ctx.env[k.toUpperCase()] || '')
     .replace(/\$\{?([A-Z_]+)\}?/g, (_, k: string) => ctx.env[k] || '')
-
-// Catalog item for a plugin "name@marketplace". If the marketplace is another one, accepts by name when there is no doubt.
-const pluginItem = (idx: MatchIndex, id: string) => one(idx.plugin.get(id)) || one(idx.pluginName.get(id.split('@')[0] || ''))
 
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }
 
@@ -43,17 +41,8 @@ export function readContextInfo(settingsJson: string): ContextInfo {
   return { model, ...contextWindowFor(model, { disable1m }) }
 }
 
-type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce' | 'costs'>>
+type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce' | 'costs' | 'markOf'>>
 
-/** The folder itself, whatever its path: turning a skill off moves it, and its mark goes along. */
-const folderMark = (dir: string) => {
-  try {
-    const { dev, ino } = lstatSync(dir, { bigint: true })
-    return `${dev}:${ino}`
-  } catch {
-    return ''
-  }
-}
 
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
@@ -99,6 +88,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         updatedAt: p.lastUpdated || null,
         description: inv?.description || null,
         ...((p.scope || 'user') === 'user' ? costs?.get(p.id) : {}),
+        ...runsOf(inv?.configs ?? [], itemId, cat.items),
         inventory: inv ? { skills: inv.skills, commands: inv.commands, agents: inv.agents, mcp: inv.mcp } : NO_INV,
         can: { toggle: true, update: mkt !== 'builtin' && mkt !== 'skills-dir', remove: mkt !== 'builtin', open: !!p.installPath },
       }
@@ -111,9 +101,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     const on = new Set(all.filter((s) => s.enabled).map((s) => s.name))
     for (const s of all) if (!s.enabled && on.has(s.name)) twins.add(s.name)
     return all.map((s) => {
-      const repo = repoFromUrl(s.git?.url)
       const bySkill = one(index(cat).skill.get(s.name))
-      const itemId = bySkill || (repo ? one(index(cat).repo.get(repo)) : null)
+      const itemId = skillItem(index(cat), s.name, s.git?.url)
       const m = itemId ? byId[itemId] : null
       return {
         // A disabled one with the name of an enabled one is another folder: its row acts on it, never on the other (R8).
@@ -143,7 +132,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     const measuredOf = connectorMeasurements(join(ctx.data, MEASUREMENTS_FILE))
     const costs = claude.costs?.('mcp')
     return claude.listMcp().map((s) => {
-      const itemId = one(index(cat).mcp.get(s.name))
+      const itemId = connectorItem(index(cat), s.name)
       const measured = measuredOf(s.config || {})
       return {
         ...(measured ? { measured } : {}),
@@ -158,6 +147,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         kind: 'mcp',
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
+        ...runsOf([s.config], itemId, cat.items, s.name),
         // A connector kept aside is not in the library's read: it has no number until it is on.
         ...(s.enabled ? costs?.get(s.name) : {}),
         can: { toggle: true, update: false, remove: true, open: false },
@@ -174,6 +164,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       // The clone of an agent item: its agents turn on and off, and they are what weighs (core/agents-in-catalog.md R4, R5).
       const agents = m?.i?.t === 'agentfile' ? itemAgents(ctx, fromClaude, m.id) : null
       return {
+        mark: folderMark(path),
         key: 'folder:' + d,
         source: 'folder',
         id: d,
@@ -201,16 +192,11 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const m = byId[itemId]!
       out.push({ key: 'program:' + itemId, source: 'program', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, can: { toggle: false, update: m.i.t === 'one' || !!extra.npm, remove: true, open: !!extra.path }, ...extra })
     }
-    for (const [cmd, ids] of index(cat).cmd) {
-      const found = exec.which(cmd)
-      if (found) push(one(ids), { path: found, command: cmd })
-    }
-    for (const m of cat.items) {
-      for (const p of m.detect?.paths?.[ctx.os] || []) {
-        const full = expand(p, ctx)
-        if (existsSync(full)) push(m.id, { path: full })
-      }
-    }
+    const commands = new Map([...index(cat).cmd].flatMap(([cmd, ids]) => {
+      const [itemId, path] = [one(ids), exec.which(cmd)]
+      return itemId && path ? [[itemId, { path, command: cmd }] as const] : []
+    }))
+    // npm first: a program found only by its command has no version, and it would neither update nor leave through npm.
     if (index(cat).npm.size && exec.has('npm')) {
       const r = await exec.tool('npm', ['ls', '-g', '--depth=0', '--json'], { timeout: 30000 })
       let deps: Record<string, { version?: string }> = {}
@@ -219,7 +205,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       } catch {
         // npm with no answer: no global program
       }
-      for (const [pkg, ids] of index(cat).npm) if (deps[pkg]) push(one(ids), { npm: pkg, version: deps[pkg]!.version || null })
+      for (const [pkg, ids] of index(cat).npm) if (deps[pkg]) push(one(ids), { npm: pkg, version: deps[pkg]!.version || null, ...commands.get(one(ids) ?? '') })
+    }
+    for (const [itemId, found] of commands) push(itemId, found)
+    for (const m of cat.items) {
+      for (const p of m.detect?.paths?.[ctx.os] || []) {
+        const full = expand(p, ctx)
+        if (existsSync(full)) push(m.id, { path: full })
+      }
     }
     return out
   }
@@ -236,13 +229,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
+    const markOf = markWith(claude.markOf)
     const inClaude = claudeItems(ctx)
-    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key))))
+    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key)), ctx.home, markOf))
     const clones = folders(cat, byId, registry, inClaude)
     const withAgents = new Set(clones.filter((e) => isAgentEntry(e) && e.enabled !== null).map((e) => e.itemId!))
     fromClaude.push(...looseAgentEntries(ctx, inClaude, withAgents))
     // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
-    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...clones]
+    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId, markOf), ...clones]
     // R10 of scan-installed.md: an item already found (Cursor and Codex included) does not become an app.
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Plan } from '@specialist-agent/core/plan'
 import type { Step } from '@specialist-agent/core/types'
+import { standIns } from '@specialist-agent/core/test/ai-stand-ins'
 import { executePlan } from '../src/install/execute.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -41,8 +42,8 @@ describe('executePlan', () => {
   it('a connector that is already in Claude Code stays as it is: no command runs and the item is done', () => {
     for (const name of ['HOME', 'USERPROFILE']) vi.stubEnv(name, folder)
     vi.stubEnv('CLAUDE_CONFIG_DIR', '')
-    // No `claude` here: a step that ran would fail.
-    for (const name of Object.keys(process.env).filter((k) => k.toUpperCase() === 'PATH')) vi.stubEnv(name, '')
+    // Only the stand-in of `claude` here: a step that ran would fail.
+    vi.stubEnv('PATH', standIns())
     writeFileSync(join(folder, '.claude.json'), JSON.stringify({ mcpServers: { playwright: { command: 'npx', args: ['mine'] } } }))
     mkdirSync(join(folder, '.claude'))
     const add = (name: string): Step => ({ type: 'shell', cmd: `claude mcp add --scope user ${name} -- npx some-package@1.0.0` })

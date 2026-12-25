@@ -36,11 +36,11 @@ R18. What the agent sends or receives knows only the public one: an install requ
 
 ## Files
 
-- `packages/core/src/private-catalog.ts:30` — `isPrivate`; `:41` — `hasHiddenChars`; `:76` — `privateUrlProblem`; `:220` — `mergePrivateCatalog` (R1, R9 to R13)
+- `packages/core/src/private-catalog.ts:31` — `isPrivate`; `:42` — `hasHiddenChars`; `:77` — `privateUrlProblem`; `:222` — `mergePrivateCatalog` (R1, R9 to R13)
 - `packages/core/src/node/private-catalog.ts:68` — `loadPrivateCatalog`; `:126` — `fetchPrivateCatalog`; `:184` — `savePrivateCatalog`; `:198` — `removePrivateCatalog` (R3 to R8); `privateUnread`, shared by both backups
 - `packages/cli/src/commands/private.ts:62` — `privateCatalog`, the command (R1 to R8)
 - `packages/cli/src/context.ts:69` — `loadCliCatalog`: `catalog`, `publicCatalog` and `privateCatalog` (R9, R14 to R16)
-- `packages/cli/src/policy.ts:48` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)
+- `packages/cli/src/policy.ts:51` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)
 - `apps/manager/src/agent/controller.ts` — `joinPrivate`, `refreshPrivate`, `accountEntries`; `apps/manager/src/interface/src/features/team/PrivateProblem.tsx:6` — `PrivateProblem`; `apps/manager/src/interface/src/components/Badges.tsx` — `PrivateTag` (R17, R18)
 
 ## Tests

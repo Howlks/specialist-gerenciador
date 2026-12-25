@@ -10,9 +10,9 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
-import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
+import { claudePaths, maskSecrets, readConfigJson } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
-import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { MAX_BACKUP_BYTES, MAX_BACKUP_ITEMS } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
 import type { PolicySource } from '../policy.ts'
@@ -20,20 +20,19 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { readRegular } from './read-regular.ts'
 import { andFolders, filesUnder, lostRecords } from './same-name.ts'
-import { BackupError, buildBackup, configFileText, createSameHere, nameKey, parseBackup, placeIn, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, configFileText, copyConfigs, createSameHere, nameKey, parseBackup, placeIn, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type Restored, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
  * `url`: an address that is not accepted; `otherUrl`: not the one kept; `config`: git-backup.json cannot be read;
  * `public`: anyone can read the repository; `notOurs`: the repository holds something else; `behind`: another computer
  * sent something, bring it first; `empty`: nothing to bring; `library`: the library manifest cannot be read; `invalid`:
- * the copy is not readable; `too-big`: above 20 MB; `files`: a file here could not be read or written; `partial`: the
+ * the copy is not readable; `too-big`: above 20 MB; `too-many`: over 3,000 items; `files`: a file here could not be read or written; `partial`: the
  * restore stopped halfway; `private`: the private catalog of this computer has a problem, so what is private is not known;
  * `git`: git refused, with its message.
  */
-export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'too-many' | 'files' | 'partial' | 'private' | 'git'
 
 export class GitBackupError extends Error {
   readonly code: GitBackupErrorCode
@@ -51,7 +50,7 @@ export interface GitRun {
 }
 
 /** Runs git with these arguments. `env` goes over the process's. */
-export type GitRunner = (args: readonly string[], options?: { input?: string; env?: Record<string, string | undefined> }) => GitRun
+export type GitRunner = (args: readonly string[], options?: { input?: string; env?: Record<string, string | undefined>; encoding?: 'utf8' | 'latin1' }) => GitRun
 
 const isWindows = process.platform === 'win32'
 
@@ -71,13 +70,13 @@ function findGit(env: Record<string, string | undefined>): string | null {
 /** The installed git, without a shell and without asking for a password in the terminal. */
 export function systemGit(base: Record<string, string | undefined> = process.env): GitRunner {
   const git = findGit(base)
-  return (args, { input, env } = {}) => {
+  return (args, { input, env, encoding = 'utf8' } = {}) => {
     if (!git) throw new GitBackupError('noGit')
     const all: Record<string, string | undefined> = { ...base, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', ...env }
     // Set when this runs inside another git command (a hook): they would point at that repository.
     for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR']) delete all[k]
     const settings = ['core.autocrlf=false', 'core.symlinks=false', 'core.longpaths=true', 'core.quotepath=false', 'core.fsmonitor=false', 'submodule.recurse=false', 'fetch.recurseSubmodules=false', 'protocol.ext.allow=never']
-    const p = spawnSync(git, [...settings.flatMap((s) => ['-c', s]), ...args], { encoding: 'utf8', env: all, windowsHide: true, maxBuffer: 256 * 1024 * 1024, timeout: 10 * 60_000, ...(input !== undefined ? { input } : { stdio: ['ignore', 'pipe', 'pipe'] as const }) })
+    const p = spawnSync(git, [...settings.flatMap((s) => ['-c', s]), ...args], { encoding, env: all, windowsHide: true, maxBuffer: 256 * 1024 * 1024, timeout: 10 * 60_000, ...(input !== undefined ? { input } : { stdio: ['ignore', 'pipe', 'pipe'] as const }) })
     if (p.error && p.status === null) throw new GitBackupError('git', p.error.message)
     return { code: p.status ?? 1, out: p.stdout ?? '', err: p.stderr ?? '' }
   }
@@ -115,6 +114,11 @@ export interface GitBackupConfig {
   seen: string | null
   /** What that commit has that was in this computer's library too: only this can go out of the repository in a send. */
   had: GitHad[]
+  /**
+   * What of it is another version of what is here, which the last pull left out by name: a send from here takes its place.
+   * Only that very version: what the repository has now must have the `hash` noted, or nothing takes its place.
+   */
+  others: GitOther[]
 }
 
 /** An item by its id and, because two may have one name, its place in the repository; a file written up to 3.66.1 has no `path`. */
@@ -122,11 +126,20 @@ export interface GitHad extends GitBackupChange {
   path?: string
 }
 
+export interface GitOther extends GitBackupChange {
+  path: string
+  /** The hash of its record and its files (`contentsOf`). */
+  hash: string
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const places = (ctl: ContextController) => {
   const root = join(ctl.environment.home, '.specialist-agent')
   return { root, clone: join(root, 'git-backup'), config: join(root, 'git-backup.json') }
 }
+
+const notes = (v: unknown): GitHad[] => recordsIn(v).map((h) => ({ ...changeOf(h), ...(typeof h.path === 'string' ? { path: h.path } : {}) }))
+const othersIn = (v: unknown): GitOther[] => recordsIn(v).flatMap((h) => (typeof h.path === 'string' && typeof h.hash === 'string' ? [{ ...changeOf(h), path: h.path, hash: h.hash }] : []))
 
 /** The repository kept, or null before the first send or pull. Reads only. */
 export function gitBackupConfig(ctl: ContextController): GitBackupConfig | null {
@@ -140,7 +153,7 @@ export function gitBackupConfig(ctl: ContextController): GitBackupConfig | null 
   }
   try {
     const c: unknown = JSON.parse(text)
-    if (isObj(c) && c.version === 1 && typeof c.remote === 'string' && typeof c.branch === 'string') return { version: 1, remote: checkRemote(c.remote), branch: c.branch, seen: typeof c.seen === 'string' ? c.seen : null, had: recordsIn(c.had).map((h) => ({ ...changeOf(h), ...(typeof h.path === 'string' ? { path: h.path } : {}) })) }
+    if (isObj(c) && c.version === 1 && typeof c.remote === 'string' && typeof c.branch === 'string') return { version: 1, remote: checkRemote(c.remote), branch: c.branch, seen: typeof c.seen === 'string' ? c.seen : null, had: notes(c.had), others: othersIn(c.others) }
   } catch {
     // Said below.
   }
@@ -291,34 +304,83 @@ function clearFiles(clone: string): void {
   for (const n of readdirSync(clone)) if (n !== '.git') removeTree(join(clone, n))
 }
 
-/** More files than this and the repository is not read. */
-const MAX_REPOSITORY_FILES = 50000
-
-/** The files of the working copy, by path with `/`. Links are never followed. */
-function filesIn(clone: string): Map<string, Buffer> {
-  const out = new Map<string, Buffer>()
-  let bytes = 0
-  const walk = (dir: string, rel: string) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (!rel && e.name === '.git') continue
-      if (e.isDirectory()) walk(join(dir, e.name), `${rel}${e.name}/`)
-      else if (e.isFile()) {
-        const data = out.size < MAX_REPOSITORY_FILES ? readRegular(join(dir, e.name), 4 * MAX_BACKUP_BYTES - bytes) : 'big'
-        if (data === 'big') throw new GitBackupError('too-big')
-        if (data === null) throw new GitBackupError('files', join(dir, e.name))
-        bytes += data.length
-        out.set(rel + e.name, data)
-      }
-    }
-  }
-  onDisk(() => walk(clone, ''))
-  return out
-}
-
 const MANIFEST = 'manifest.json'
 const PROFILES = 'profiles.json'
 const ATTRIBUTES = '.gitattributes'
 const LIBRARY = 'library/'
+
+/** More files than this and the backup is not read. */
+const MAX_BACKUP_FILES = 50000
+
+/** What the repository has. */
+interface Contents {
+  /** The files of the backup, by path with `/`. */
+  files: Map<string, Buffer>
+  /**
+   * The rest, by path: what the person keeps there besides the backup, and a submodule or a link wherever it is. None is
+   * read, and a send does not touch it.
+   */
+  rest: string[]
+}
+
+/**
+ * Reads the commit from git itself, not from the working copy: a folder does not say that a submodule or a link is there,
+ * a disk that takes no notice of case has one file for two, and thousands of files take minutes to open on Windows.
+ */
+function contentsIn({ git, clone, head }: Remote): Contents {
+  const files = new Map<string, Buffer>()
+  const rest: string[] = []
+  if (!head) return { files, rest }
+  const ask = (args: string[], options: { input?: string; encoding?: 'latin1' } = {}) => {
+    const r = git(['-C', clone, ...args], options)
+    if (r.code !== 0) throw new GitBackupError('git', said(r))
+    return r.out
+  }
+  const ours: { path: string; id: string }[] = []
+  let bytes = 0
+  for (const line of ask(['ls-tree', '-r', '-l', '-z', head]).split('\0')) {
+    const [about, path] = [line.slice(0, line.indexOf('\t')), line.slice(line.indexOf('\t') + 1)]
+    const [mode, , id, size] = about.split(/ +/)
+    if (!mode || !id) continue
+    if (!mode.startsWith('100') || !(path.startsWith(LIBRARY) || [ATTRIBUTES, MANIFEST, PROFILES].includes(path))) {
+      rest.push(path)
+      continue
+    }
+    bytes += Number(size)
+    if (!(bytes <= 4 * MAX_BACKUP_BYTES) || ours.length >= MAX_BACKUP_FILES) throw new GitBackupError('too-big')
+    ours.push({ path, id })
+  }
+  if (!ours.length) return { files, rest }
+  // Each answer: "<id> blob <size>", a line end, the bytes and a line end. latin1 is one character for each byte.
+  const out = Buffer.from(ask(['cat-file', '--batch'], { input: ours.map((o) => `${o.id}\n`).join(''), encoding: 'latin1' }), 'latin1')
+  let at = 0
+  for (const { path, id } of ours) {
+    const end = out.indexOf(10, at)
+    const [found, type, size] = out.toString('latin1', at, end).split(' ')
+    if (end < 0 || found !== id || type !== 'blob') throw new GitBackupError('git', path)
+    at = end + 1 + Number(size)
+    files.set(path, out.subarray(end + 1, at))
+    at++
+  }
+  return { files, rest }
+}
+
+/** The same path for a disk that takes no notice of case or of how an accent is written. */
+const folded = (path: string) => path.normalize('NFC').toLowerCase()
+
+/** So that git changes no byte of the backup, whoever clones the repository. */
+const AS_IT_IS = '* -text'
+const OURS_AS_IT_IS = [`${LIBRARY}** -text`, `${MANIFEST} -text`, `${PROFILES} -text`]
+
+/** The person's own `.gitattributes` with what the backup needs at the end, where it is worth more than the lines above. */
+function attributesWith(own: Buffer | undefined): Buffer {
+  // latin1: every byte of theirs comes back as it was.
+  const lines = own?.toString('latin1').split(/(?<=\n)/) ?? []
+  if (!lines.length) return Buffer.from(`${AS_IT_IS}\n`)
+  if (lines.map((l) => l.trim()).findLast((l) => l && !l.startsWith('#')) === AS_IT_IS) return own!
+  const theirs = lines.filter((l) => !OURS_AS_IT_IS.includes(l.trim())).join('')
+  return Buffer.from(`${theirs}${theirs && !theirs.endsWith('\n') ? '\n' : ''}${OURS_AS_IT_IS.join('\n')}\n`, 'latin1')
+}
 
 function manifestOf(files: ReadonlyMap<string, Buffer>): Record<string, unknown> | null {
   try {
@@ -333,13 +395,22 @@ const recordsIn = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter(is
 const recordsOf = (manifest: Record<string, unknown> | null) => recordsIn(manifest?.stored)
 const changeOf = (r: { id?: unknown; ai?: unknown }): GitBackupChange => ({ id: String(r.id), ai: String(r.ai) })
 const keyOf = (r: { id?: unknown; ai?: unknown }) => `${String(r.id)}\n${String(r.ai)}`
+/** A list in groups, each in the order of the list. */
+function byKey<T>(list: Iterable<T>, key: (x: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>()
+  for (const x of list) {
+    const same = out.get(key(x))
+    if (same) same.push(x)
+    else out.set(key(x), [x])
+  }
+  return out
+}
 /** In the order a copy has: by id, and two of one name by their place. */
 const inOrder = (a: Record<string, unknown>, b: Record<string, unknown>) => {
   const [x, y] = [a, b].map((r) => `${keyOf(r)}\n${String(r.storedPath)}`) as [string, string]
   return x < y ? -1 : x > y ? 1 : 0
 }
 const hadOf = (r: Record<string, unknown>, path = r.storedPath): GitHad => ({ ...changeOf(r), ...(typeof path === 'string' ? { path } : {}) })
-const inside = (record: Record<string, unknown>, path: string) => typeof record.storedPath === 'string' && (path === record.storedPath || path.startsWith(`${record.storedPath}/`))
 
 /**
  * Who can read the repository. An https address is asked for without any login: an answer means it is public. The usual
@@ -402,12 +473,16 @@ export interface PushPlan {
   same: boolean
   subject: string
   body: string
-  /** What `applyPush` writes. */
+  /** Every file of the backup after the send. */
   payload: ReadonlyMap<string, Buffer>
+  /** What `applyPush` changes in the repository; it touches nothing else. */
+  writes: string[]
+  leaves: string[]
   /** The commit the plan was compared with. */
   head: string | null
-  /** What the config keeps after the send: see `GitBackupConfig.had`. */
+  /** What the config keeps after the send: see `GitBackupConfig`. */
   had: GitHad[]
+  others: GitOther[]
   git: GitRunner
 }
 
@@ -434,9 +509,10 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
   const leftOut: GitLeftOut[] = [...built.leftOut]
   const libraryId = new Map(built.libraryId)
   const files = new Map<string, Buffer>()
-  files.set(ATTRIBUTES, Buffer.from('* -text\n'))
+  files.set(ATTRIBUTES, attributesWith(undefined))
+  const under = filesUnder(backup.files)
   const stored = recordsOf(backup.manifest).filter((record) => {
-    const mine = backup.files.filter((f) => inside(record, f.path) && !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
+    const mine = under(String(record.storedPath)).filter((f) => !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
     if (mine.some(([path, data]) => carriesSecret(path, data)) || carriesSecret('', Buffer.from(JSON.stringify(record)))) {
       const out: GitLeftOut = { id: built.ids.get(String(record.storedPath)) ?? String(record.id), ai: String(record.ai), reason: 'secretText' }
       leftOut.push(out)
@@ -467,21 +543,32 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
   return { files, leftOut, stripped: backup.stripped.filter((s) => !out.has(`${s.id}\n${s.ai}`)), items: stored.length, profiles, profilesPrivate, ids: built.ids, rawId: (l) => libraryId.get(l) ?? l.id }
 }
 
-/** The items of a copy as texts to compare, wherever they are in it: `files` alone, and `all` with the record without its date. */
+/**
+ * The items of a copy as texts to compare, wherever they are in it: `files` alone, and `all` with the record. Without the
+ * date and what each computer works out by itself from the files and its catalog (the description, the size, the link): a
+ * computer that brought a connector without its secret describes it in other words, and each send would swap the two.
+ */
 function contentsOf(files: ReadonlyMap<string, Buffer>): (record: Record<string, unknown>) => { files: string; all: string } {
   const under = filesUnder([...files].map(([path, data]) => ({ path, data })))
   const known = new Map<Record<string, unknown>, { files: string; all: string }>()
   return (record) => {
     const seen = known.get(record)
     if (seen) return seen
-    const { at: _at, storedPath, instructionsFile, ...others } = record
+    const { at: _at, description: _description, tags: _tags, tokens: _tokens, fullTokens: _fullTokens, catalogId: _catalogId, storedPath, instructionsFile, ...others } = record
     const base = LIBRARY + String(storedPath)
     const rest = { ...others, ...(typeof instructionsFile === 'string' ? { instructionsFile: `${instructionsFile}/`.replace(`/${base}/`, '/library/') } : {}) }
-    const mine = JSON.stringify(under(base).map((f) => [f.path.slice(base.length), createHash('sha256').update(f.data).digest('hex')]))
-    const out = { files: mine, all: `${JSON.stringify(rest)}\n${mine}` }
+    const mine = JSON.stringify(under(base).map((f) => [f.path.slice(base.length), hashOf(f.data)]))
+    const out = { files: mine, all: `${JSON.stringify(Object.entries(rest).sort(([a], [b]) => (a < b ? -1 : 1)))}\n${mine}` }
     known.set(record, out)
     return out
   }
+}
+
+const hashOf = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
+
+/** The records of the repository, with the ones an older version left out (`lostRecords`), and the files that have none. */
+function repositoryRecords(manifest: Record<string, unknown> | null, files: ReadonlyMap<string, Buffer>) {
+  return lostRecords(manifest ? (manifest.stored as unknown[]) : [], [...files.keys()].filter((p) => p.startsWith(LIBRARY)).map((p) => p.slice(LIBRARY.length)), (p) => files.get(LIBRARY + p))
 }
 
 /** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
@@ -493,8 +580,14 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
   const path = placeIn(home, place)
   if (!path) return false
   if (lever.mode === 'json') {
-    // OpenCode reads a connector in either key, whatever the one a new connector goes to.
-    if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
+    // OpenCode reads a connector in either key of its file, whatever the one a new connector goes to. The same name in its
+    // other file is another connector.
+    if (record.ai === 'opencode') {
+      const own = isObj(record.lever) && typeof record.lever.file === 'string' ? join(ctl.folder('opencode'), basename(record.lever.file)) : path
+      const file = existsSync(own) ? own : path
+      if (ctl.adapters.opencode.servers().some((s) => s.name === record.name && s.file === file)) return true
+      if (file !== path) return false
+    }
     try {
       let at: unknown = readConfigJson(path, configFileText(path))
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
@@ -508,16 +601,23 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
 }
 
 /**
- * The send with what stays of the repository in it: the records of the kept items, their files and places in the key orders,
- * the files of `loose` (the places of the library with no certain name) and the ones of `others`, which are not of the library.
- * `paths`: the place each item gets.
+ * The send with what stays of the backup in it: the records of the kept items, their files and places in the key orders, and
+ * the files of `loose` (the places of the library with no certain name). `paths`: the place each item gets.
  */
-function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<string, unknown>[], before: ReadonlyMap<string, Buffer>, loose: ReadonlyMap<string, readonly string[]>, others: readonly string[]): { files: Map<string, Buffer>; paths: Map<Record<string, unknown>, string> } {
+function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<string, unknown>[], before: ReadonlyMap<string, Buffer>, loose: ReadonlyMap<string, readonly string[]>): { files: Map<string, Buffer>; paths: Map<Record<string, unknown>, string> } {
   const paths = new Map<Record<string, unknown>, string>()
   const files = new Map(next)
   const manifest = manifestOf(next)!
   const stored = recordsOf(manifest)
   const taken = new Set(stored.map((r) => String(r.storedPath).toLowerCase()))
+  // What stays was already side by side in the repository: only what is sent moves one, and never to the place of another.
+  const theirs = new Set([...kept.map((r) => String(r.storedPath)), ...loose.keys()].map((p) => p.toLowerCase()))
+  const freePlace = (own: string, busy: (path: string) => boolean) => {
+    let path = own
+    for (let n = 2; busy(path.toLowerCase()) || (path !== own && theirs.has(path.toLowerCase())); n++) path = own.replace(/\.[^./]+$|$/, (ext) => `-${n}${ext}`)
+    if (path !== own) theirs.add(path.toLowerCase())
+    return path
+  }
   const under = filesUnder([...before].filter(([p]) => p.startsWith(LIBRARY)).map(([p, data]) => ({ path: p.slice(LIBRARY.length), data })))
   for (const r of kept) {
     if (typeof r.storedPath !== 'string') {
@@ -525,9 +625,7 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
       continue
     }
     // Two computers may have given the same place to different items.
-    let path = r.storedPath
-    for (let n = 2; taken.has(path.toLowerCase()); n++) path = r.storedPath.replace(/\.[^./]+$|$/, (ext) => `-${n}${ext}`)
-    taken.add(path.toLowerCase())
+    const path = freePlace(r.storedPath, (p) => taken.has(p))
     paths.set(r, path)
     // The record may name its instructions file inside the copy: it follows the copy.
     const from = `/${LIBRARY}${r.storedPath}`
@@ -536,11 +634,9 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
     for (const f of under(r.storedPath)) files.set(LIBRARY + path + f.path.slice(r.storedPath.length), f.data)
   }
   // A place with no record goes back as it was, or beside what took its place in this send.
-  const busy = new Set([...files.keys()].flatMap((p) => andFolders(p.toLowerCase())))
+  const busy = new Set([...next.keys()].flatMap((p) => andFolders(p.toLowerCase())))
   for (const [place, mine] of loose) {
-    let path = place
-    for (let n = 2; busy.has((LIBRARY + path).toLowerCase()); n++) path = place.replace(/\.[^./]+$|$/, (ext) => `-${n}${ext}`)
-    for (const p of andFolders((LIBRARY + path).toLowerCase())) busy.add(p)
+    const path = freePlace(place, (p) => busy.has(LIBRARY + p))
     for (const p of mine) files.set(LIBRARY + path + p.slice(place.length), before.get(LIBRARY + p)!)
   }
   stored.sort(inOrder)
@@ -554,36 +650,53 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
   }
   files.set(MANIFEST, Buffer.from(`${JSON.stringify({ ...manifest, stored, ...(Object.keys(orders).length ? { keyOrders: orders } : {}) }, null, 2)}\n`))
   if ([...files.values()].reduce((n, d) => n + d.length, 0) > MAX_BACKUP_BYTES) throw new GitBackupError('too-big')
-  for (const p of others) files.set(p, before.get(p)!)
+  if (stored.length > MAX_BACKUP_ITEMS) throw new GitBackupError('too-many')
   return { files, paths }
 }
 
 /**
- * Which item of the repository each item of this send is. One name has usually one item on each side. With more, the one
- * with the same content is the same one, then the one in the same place; what is left on both sides, in equal numbers and
- * all known here, is this computer's versions of them. Any other one is new, and nothing takes the place of it.
+ * Which item of the repository each item of this send is. Of one name, the one with the same content is the same one, then
+ * the one in the same place; what is left on both sides, in equal numbers, is this computer's versions of them. Only what
+ * was here (`known`) or is the very version a pull left out and noted (`other`) gives its place this way, and what is still
+ * left here takes the place of the noted ones, one by one. Any other one is new, and nothing takes its place.
  */
-function sameItems(sent: readonly Record<string, unknown>[], there: readonly Record<string, unknown>[], equal: (a: Record<string, unknown>, b: Record<string, unknown>) => boolean, known: (r: Record<string, unknown>) => boolean): Map<Record<string, unknown>, Record<string, unknown>> {
+function sameItems(sent: readonly Record<string, unknown>[], there: readonly Record<string, unknown>[], text: { sent: (r: Record<string, unknown>) => string[]; there: (r: Record<string, unknown>) => string }, known: (r: Record<string, unknown>) => boolean, other: (r: Record<string, unknown>) => boolean): Map<Record<string, unknown>, Record<string, unknown>> {
   const pairs = new Map<Record<string, unknown>, Record<string, unknown>>()
-  for (const key of new Set(sent.map(keyOf))) {
-    let mine = sent.filter((r) => keyOf(r) === key)
-    let theirs = there.filter((r) => keyOf(r) === key)
-    const pair = (same: (a: Record<string, unknown>, b: Record<string, unknown>) => boolean) => {
-      for (const a of mine) {
-        const b = theirs.find((x) => same(a, x))
-        if (!b) continue
+  const named = byKey(there, keyOf)
+  for (const [key, all] of byKey(sent, keyOf)) {
+    let mine = all
+    const theirs = new Set(named.get(key))
+    const pair = (find: (a: Record<string, unknown>) => Record<string, unknown> | undefined) => {
+      mine = mine.filter((a) => {
+        const b = find(a)
+        if (!b) return true
         pairs.set(a, b)
-        theirs = theirs.filter((x) => x !== b)
-      }
-      mine = mine.filter((a) => !pairs.has(a))
+        theirs.delete(b)
+        return false
+      })
     }
-    const one = mine.length === 1 && theirs.length === 1
-    pair(equal)
-    pair((a, b) => a.storedPath === b.storedPath && (one || known(b)))
-    if (one || (mine.length === theirs.length && theirs.every(known))) pair(() => true)
+    const inTurn = (list: readonly Record<string, unknown>[]) => {
+      let n = 0
+      pair(() => list[n++])
+    }
+    const texts = byKey([...theirs].reverse(), text.there)
+    pair((a) => {
+      const at = text.sent(a).find((x) => texts.get(x)?.length)
+      return at === undefined ? undefined : texts.get(at)!.pop()
+    })
+    const places = new Map([...theirs].filter((b) => known(b) || other(b)).map((b) => [b.storedPath, b]))
+    pair((a) => {
+      const b = places.get(a.storedPath)
+      return b && theirs.has(b) ? b : undefined
+    })
+    if (mine.length === theirs.size && [...theirs].every((b) => known(b) || other(b))) inTurn([...theirs])
+    inTurn([...theirs].filter(other))
   }
   return pairs
 }
+
+/** What each connector of the repository runs, by its own file there. */
+const configsIn = (files: ReadonlyMap<string, Buffer>) => copyConfigs([...files].filter(([p]) => p.startsWith(LIBRARY)).map(([p, d]) => ({ path: p.slice(LIBRARY.length), data: d.toString('base64') })))
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -601,37 +714,43 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const check = privateCheck(catalog)
   const next = payloadOf(ctl, now, check)
   const remote = openRemote(ctl, git, url, config)
-  const before = remote.head ? filesIn(remote.clone) : new Map<string, Buffer>()
+  const { files: before, rest } = contentsIn(remote)
   const old = manifestOf(before)
   if (remote.head && !old) throw new GitBackupError('notOurs', url)
   if (remote.head && remote.head !== config?.seen) throw new GitBackupError('behind')
 
-  // A file with no record is an item too, as in a pull. A place whose name is not certain goes back as it is, and so does
-  // what the person keeps in the repository besides the backup: nothing leaves it without the plan saying so.
-  const { found, lost } = lostRecords(old ? (old.stored as unknown[]) : [], [...before.keys()].filter((p) => p.startsWith(LIBRARY)).map((p) => p.slice(LIBRARY.length)), (p) => before.get(LIBRARY + p))
+  // A file with no record is an item too, as in a pull. A place whose name is not certain goes back as it is.
+  const { found, lost } = repositoryRecords(old, before)
   const was = [...recordsOf(old), ...found]
-  const others = [...before.keys()].filter((p) => !p.startsWith(LIBRARY) && ![ATTRIBUTES, MANIFEST, PROFILES].includes(p))
   const is = recordsOf(manifestOf(next.files))
   // By the place in the repository. An older version wrote the id alone, which says nothing of two items of one name.
   const had = new Set((config?.had ?? []).map((h) => `${keyOf(h)}\n${h.path ?? ''}`))
-  const wasHere = (r: Record<string, unknown>) => (had.has(`${keyOf(r)}\n`) && was.filter((x) => keyOf(x) === keyOf(r)).length === 1) || had.has(`${keyOf(r)}\n${String(r.storedPath)}`)
+  const named = byKey(was, keyOf)
+  const wasHere = (r: Record<string, unknown>) => (had.has(`${keyOf(r)}\n`) && named.get(keyOf(r))?.length === 1) || had.has(`${keyOf(r)}\n${String(r.storedPath)}`)
   const [sent, there] = [contentsOf(next.files), contentsOf(before)]
+  const noted = new Map((config?.others ?? []).map((h) => [`${keyOf(h)}\n${h.path}`, h.hash]))
+  const isOther = (r: Record<string, unknown>) => {
+    const hash = noted.get(`${keyOf(r)}\n${String(r.storedPath)}`)
+    return hash !== undefined && hash === hashOf(there(r).all)
+  }
   const noRecord = new Set(found)
-  const pairs = sameItems(is, was, (a, b) => (noRecord.has(b) ? sent(a).files === there(b).files : sent(a).all === there(b).all), wasHere)
+  const texts = { sent: (r: Record<string, unknown>) => [sent(r).all, sent(r).files], there: (r: Record<string, unknown>) => (noRecord.has(r) ? there(r).files : there(r).all) }
+  const pairs = sameItems(is, was, texts, wasHere, isOther)
   const paired = new Set(pairs.values())
   /** What does not go, by the library's id: two of one name have two reasons. */
-  const outOf = (r: Record<string, unknown>) => next.leftOut.filter((l) => l.ai === r.ai && next.rawId(l) === r.id)
-  const judge = installJudge(catalog, policies)
+  const leftOut = byKey(next.leftOut, (l) => keyOf({ id: next.rawId(l), ai: l.ai }))
+  const outOf = (r: Record<string, unknown>) => leftOut.get(keyOf(r)) ?? []
+  const judge = installJudge(catalog, policies, configsIn(before))
   const kept: GitKept[] = []
   const stay: Record<string, unknown>[] = []
   const removed: GitBackupChange[] = []
   /** Every id shown in this plan, so a second item of a name in the repository never shows with the id of another one. */
   const used = new Set([...next.ids.values(), ...next.leftOut.map((l) => l.id)])
   const why = new Map<Record<string, unknown>, GitLeftOut>()
-  for (const r of was) if (!paired.has(r)) {
-    const l = outOf(r).find((x) => ![...why.values()].includes(x)) ?? outOf(r)[0]
+  for (const [, group] of byKey(was.filter((r) => !paired.has(r)), keyOf)) group.forEach((r, n) => {
+    const l = outOf(r)[n] ?? outOf(r)[0]
     if (l) why.set(r, l)
-  }
+  })
   const numbers = new Map<string, number>()
   const givenOut = new Set<GitLeftOut>()
   const shownAs = (r: Record<string, unknown>): GitBackupChange => {
@@ -675,13 +794,15 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
       kept.push({ ...change, reason: 'notHere' })
     }
   }
-  for (const id of new Set(others.map((p) => p.split('/')[0]!))) kept.push({ id, ai: '', reason: 'notHere' })
   const shown = (r: Record<string, unknown>): GitBackupChange => ({ id: next.ids.get(String(r.storedPath)) ?? String(r.id), ai: String(r.ai) })
   const added = is.filter((r) => !pairs.has(r)).map(shown)
   const changed = is.filter((r) => pairs.has(r) && sent(r).all !== there(pairs.get(r)!).all).map(shown)
   const [p0, p1] = [before.get(PROFILES), next.files.get(PROFILES)]
   const profilesItem: GitBackupChange = { id: PROFILES, ai: '' }
-  const { files: payload, paths } = stay.length || loose.size || others.length ? withKept(next.files, stay, before, loose, others) : { files: new Map(next.files), paths: new Map<Record<string, unknown>, string>() }
+  const { files: payload, paths } = stay.length || loose.size ? withKept(next.files, stay, before, loose) : { files: new Map(next.files), paths: new Map<Record<string, unknown>, string>() }
+  // A link in the place of it, or none.
+  if (!rest.includes(ATTRIBUTES)) payload.set(ATTRIBUTES, attributesWith(before.get(ATTRIBUTES)))
+  else payload.delete(ATTRIBUTES)
   const whyProfiles = next.leftOut.find((l) => keyOf(l) === keyOf(profilesItem))?.reason
   const hadProfiles = !!config?.had.some((h) => keyOf(h) === keyOf(profilesItem))
   const keepProfiles = !!p0 && !p1 && (!!whyProfiles || !hadProfiles)
@@ -691,6 +812,13 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   }
   const list = keepProfiles ? null : !p0 && p1 ? added : p0 && !p1 ? removed : p0 && p1 && !p0.equals(p1) ? changed : null
   list?.push(profilesItem)
+  // What is not of the backup stays, unless a new file of this send needs its very place: then the plan says that it goes out.
+  const places = new Set([...payload.keys()].filter((p) => !before.has(p)).map(folded))
+  const folders = new Set([...places].flatMap(andFolders))
+  const inTheWay = rest.filter((p) => folders.has(folded(p)) || andFolders(folded(p)).some((x) => places.has(x)))
+  for (const id of inTheWay) removed.push({ id, ai: '' })
+  const gone = new Set(inTheWay)
+  for (const id of new Set(rest.filter((p) => !gone.has(p)).map((p) => (p.startsWith(LIBRARY) ? p : p.split('/')[0]!)))) kept.push({ id, ai: '', reason: 'notHere' })
   const sort = <T extends GitBackupChange>(l: T[]) => l.sort((a, b) => a.id.localeCompare(b.id) || a.ai.localeCompare(b.ai))
   for (const x of removed) if (check.entry(x.id.replace(/#\d+$/, ''))) quiet.add(x)
   const same = !!remote.head && !added.length && !removed.length && !changed.length
@@ -715,9 +843,12 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
     subject: `backup: ${count(next.items + stay.length, 'item')}, ${count(next.profiles, 'profile')}`,
     body: lines.filter((l) => !check.entry(l.id)).map((l) => `${l.sign} ${l.id}`).join('\n'),
     payload,
+    writes: [...payload].filter(([path, data]) => !before.get(path)?.equals(data)).map(([path]) => path),
+    leaves: [...inTheWay, ...[...before.keys()].filter((p) => !payload.has(p))],
     head: remote.head,
     // Where each one is in the repository after this: with nothing sent, where it was.
     had: [...is.map((r) => hadOf(r, same ? pairs.get(r)!.storedPath : r.storedPath)), ...hadStill.map(([r, x]) => (same ? x : hadOf(r, paths.get(r) ?? r.storedPath))), ...(p1 || (keepProfiles && whyProfiles) ? [profilesItem] : [])],
+    others: stay.filter(isOther).map((r) => ({ ...changeOf(r), path: same ? String(r.storedPath) : (paths.get(r) ?? String(r.storedPath)), hash: hashOf(there(r).all) })),
     git,
   }
 }
@@ -735,26 +866,29 @@ export function applyPush(ctl: ContextController, plan: PushPlan): { commit: str
     return r.out.trim()
   }
   if (plan.same) {
-    saveConfig(ctl, { version: 1, remote: plan.remote, branch, seen: head, had: plan.had })
+    saveConfig(ctl, { version: 1, remote: plan.remote, branch, seen: head, had: plan.had, others: plan.others })
     return { commit: head! }
   }
   reset(git, clone, branch, head)
   try {
     onDisk(() => {
-      clearFiles(clone)
-      for (const [path, data] of plan.payload) {
+      for (const path of plan.leaves) removeTree(join(clone, ...path.split('/')))
+      for (const path of plan.writes) {
         const p = join(clone, ...path.split('/'))
         mkdirSync(dirname(p), { recursive: true })
-        writeFileSync(p, data)
+        writeFileSync(p, plan.payload.get(path)!)
       }
     })
-    // -f: a .gitignore inside a skill, or the person's global one, would leave files out without a word.
-    run(['add', '--all', '--force', '--', '.'])
+    // One by one, never the whole folder: what is not of the backup stays as it is in the repository, a submodule and a link
+    // too. No .gitignore takes part, so none leaves a file of a skill out without a word.
+    const list = (paths: readonly string[]) => paths.map((p) => `${p}\0`).join('')
+    if (plan.leaves.length) run(['update-index', '--force-remove', '-z', '--stdin'], list(plan.leaves))
+    if (plan.writes.length) run(['update-index', '--add', '-z', '--stdin'], list(plan.writes))
     run(['commit', '--quiet', '--allow-empty', '--file', '-'], `${plan.subject}\n\n${plan.body}\n`)
     const commit = run(['rev-parse', 'HEAD'])
     const r = git(['-C', clone, 'push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`])
     if (r.code !== 0) throw new GitBackupError(/\[rejected\]|non-fast-forward|fetch first/i.test(r.err) ? 'behind' : 'git', said(r))
-    saveConfig(ctl, { version: 1, remote: plan.remote, branch, seen: commit, had: plan.had })
+    saveConfig(ctl, { version: 1, remote: plan.remote, branch, seen: commit, had: plan.had, others: plan.others })
     return { commit }
   } catch (e) {
     try {
@@ -769,8 +903,10 @@ export function applyPush(ctl: ContextController, plan: PushPlan): { commit: str
 export interface PullPlan {
   remote: string
   branch: string
-  /** What would happen to each item (`imported`: comes in; `exists` and `aiMissing`: stay out; `refused`: not safe). */
-  result: ImportResult
+  /** What would happen to each item (`imported`: comes in; `exists`, `different` and `aiMissing`: stay out; `refused`: not safe). */
+  result: Restored
+  /** The person asked for the ones that are `different` here too. */
+  different: boolean
   connectors: IncomingConnector[]
   /** What the team policy refuses and what curation blocked: it does not come in. */
   refused: RefusedRecord[]
@@ -778,6 +914,8 @@ export interface PullPlan {
   risk: CatalogItem[]
   /** Something new comes in. */
   changes: boolean
+  /** The hash of each item of the repository, by its place: what `GitBackupConfig.others` notes. */
+  hashes: ReadonlyMap<unknown, string>
   backup: LibraryBackup
   head: string
 }
@@ -788,17 +926,17 @@ const toGit = (e: unknown): never => {
 }
 
 /** What bringing the copy would do. Changes only the working copy; the copy is read as something a stranger wrote. */
-export function planPull(ctl: ContextController, { url: asked, git = systemGit(), catalog = null, policies = [] }: GitBackupOptions = {}): PullPlan {
+export function planPull(ctl: ContextController, { url: asked, git = systemGit(), catalog = null, policies = [], different = false }: GitBackupOptions & Pick<RestoreOptions, 'different'> = {}): PullPlan {
   const { url, config } = askedUrl(ctl, asked)
   const remote = openRemote(ctl, git, url, config)
   if (!remote.head) throw new GitBackupError('empty', url)
-  const files = filesIn(remote.clone)
+  const { files } = contentsIn(remote)
   const manifest = manifestOf(files)
   if (!manifest) throw new GitBackupError('notOurs', url)
   let backup: LibraryBackup
   let judged: Record<string, unknown>[]
   let refused: RefusedRecord[]
-  let result: ImportResult
+  let result: Restored
   let connectors: IncomingConnector[] = []
   try {
     // From here on the records are the ones the library read (`parseBackup`), never the ones of the file.
@@ -812,17 +950,19 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       }),
     )
     judged = recordsOf(backup.manifest)
-    const allowed = withoutRefused(backup.manifest.stored as unknown[], { catalog, policies })
+    const allowed = withoutRefused(backup.manifest.stored as unknown[], { catalog, policies, configOf: configsIn(files) })
     refused = allowed.refused
     backup.manifest = { ...backup.manifest, stored: allowed.stored }
-    result = restoreBackup(ctl, backup, { simulate: true, check: (_, incoming) => void (connectors = incoming.map(shownConnector)) })
+    result = restoreBackup(ctl, backup, { simulate: true, different, check: (_, incoming) => void (connectors = incoming.map(shownConnector)) })
   } catch (e) {
     return toGit(e)
   }
-  const judge = installJudge(catalog, policies)
+  const text = contentsOf(files)
+  const hashes = new Map([...recordsOf(manifest), ...repositoryRecords(manifest, files).found].map((r) => [r.storedPath, hashOf(text(r).all)]))
+  const judge = installJudge(catalog, policies, configsIn(files))
   const incoming = new Set(result.items.filter((i) => i.status === 'imported').map(keyOf))
   const risk = [...new Set(judged.flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
-  return { remote: url, branch: remote.branch, result, connectors, refused, risk, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
+  return { remote: url, branch: remote.branch, result, different, connectors, refused, risk, changes: incoming.size > 0 || result.profiles === 'written', hashes, backup, head: remote.head }
 }
 
 /** Stops a pull that would bring something the plan did not say: checked with the real files, before the library changes. */
@@ -836,10 +976,10 @@ function onlyPlanned(plan: PullPlan): NonNullable<RestoreOptions['check']> {
 }
 
 /** Brings the copy in after the person confirmed. Nothing here is replaced; the items wait in the library. */
-export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult {
-  let result: ImportResult
+export function applyPull(ctl: ContextController, plan: PullPlan): Restored {
+  let result: Restored
   try {
-    result = plan.changes ? restoreBackup(ctl, plan.backup, { check: onlyPlanned(plan) }) : plan.result
+    result = plan.changes ? restoreBackup(ctl, plan.backup, { different: plan.different, check: onlyPlanned(plan) }) : plan.result
   } catch (e) {
     return toGit(e)
   }
@@ -852,25 +992,30 @@ export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult 
   const libraryId = (r: Record<string, unknown>) => names?.library.get(nameKey(r)) ?? String(r.id)
   const here = new Set(ctl.library.read().stored.filter((s) => s.storedPath).map(keyOf))
   const before = old?.had ?? []
-  const times = new Map<string, number>()
-  for (const [k, id] of names?.library ?? []) {
-    const key = `${id}\n${k.split('\n')[0]}`
-    times.set(key, (times.get(key) ?? 0) + 1)
-  }
-  const status = new Map(result.items.map((i) => [keyOf(i), i.status]))
+  const beforeKeys = new Set(before.map(keyOf))
+  const beforePlaces = new Set(before.map((h) => `${keyOf(h)}\n${h.path ?? ''}`))
+  const records = recordsOf(plan.backup.manifest).map((shown) => ({ shown, r: { ...shown, id: libraryId(shown) } as Record<string, unknown> }))
+  const named = byKey(records, ({ r }) => keyOf(r))
+  const statusOf = new Map(result.items.map((i) => [keyOf(i), i.status]))
   const same = createSameHere(ctl, files)
-  const had = recordsOf(plan.backup.manifest).flatMap((shown): GitHad[] => {
-    const r: Record<string, unknown> = { ...shown, id: libraryId(shown) }
-    const twin = (times.get(keyOf(r)) ?? 0) > 1
-    // The import accepted the place of one that exists: only then is it read.
-    const inLibrary = twin ? status.get(keyOf(shown)) === 'imported' || (status.get(keyOf(shown)) === 'exists' && same(r) === 'library') : here.has(keyOf(r))
-    const was = before.some((h) => keyOf(h) === keyOf(r) && (h.path === undefined || !twin || h.path === r.storedPath))
+  const had: GitHad[] = []
+  const others: GitOther[] = []
+  for (const { shown, r } of records) {
+    const twin = named.get(keyOf(r))!.length > 1
+    const status = statusOf.get(keyOf(shown))
+    // The import accepted the place of one that exists: only then is it read. Another version of what is here is not what is here.
+    const inLibrary = status !== 'different' && (twin ? status === 'imported' || (status === 'exists' && same(r) === 'library') : here.has(keyOf(r)))
+    const was = !twin ? beforeKeys.has(keyOf(r)) : beforePlaces.has(`${keyOf(r)}\n`) || beforePlaces.has(`${keyOf(r)}\n${String(r.storedPath)}`)
     // Nor is the place of one it refused.
-    return inLibrary || (was && status.get(keyOf(shown)) !== 'refused' && inAi(ctl, r)) ? [hadOf(r)] : []
-  })
+    if (inLibrary || (was && status !== 'different' && status !== 'refused' && inAi(ctl, r))) had.push(hadOf(r))
+    else if (status === 'different' || status === 'exists') {
+      const hash = plan.hashes.get(r.storedPath)
+      if (hash) others.push({ ...changeOf(r), path: String(r.storedPath), hash })
+    }
+  }
   const profilesItem = { id: PROFILES, ai: '' }
   if (result.profiles === 'written' || (result.profiles === 'kept' && before.some((h) => keyOf(h) === keyOf(profilesItem)))) had.push(profilesItem)
-  saveConfig(ctl, { version: 1, remote: plan.remote, branch: plan.branch, ...(failed ? { seen: old?.seen ?? null, had: old?.had ?? [] } : { seen: plan.head, had }) })
+  saveConfig(ctl, { version: 1, remote: plan.remote, branch: plan.branch, ...(failed ? { seen: old?.seen ?? null, had: old?.had ?? [], others: old?.others ?? [] } : { seen: plan.head, had, others }) })
   return result
 }
 

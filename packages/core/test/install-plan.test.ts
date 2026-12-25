@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { buildPlan, itemSteps, planNotices, planWarnings, planWeight } from '../src/plan.ts'
-import { installedVersionOf } from '../src/pinning.ts'
+import { pinnedNpm } from '../src/pinning.ts'
 import type { Catalog } from '../src/types.ts'
 
 const H = '/casa/ana'
@@ -68,10 +68,10 @@ it('a program that updates itself is told with its own note, one warning per ite
   expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu' })).toContain('DEMORA: Demora muito no Windows.')
   expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu', lang: 'en' })).toContain('DEMORA: Takes long on Windows.')
   expect(planNotices([{ m: cat.items[0]!, status: 'skip' }], cat, index, { pc: null, torch: 'cpu' })).toEqual([])
-  expect(installedVersionOf(cat.items[0]!.i, 'sobe')).toBe('1.2.3')
-  expect(installedVersionOf(cat.items[0]!.i, 'sob')).toBeNull()
-  expect(installedVersionOf({ c: ['npm install -g sobe'] }, 'sobe')).toBeNull()
-  expect(installedVersionOf({ c: ['npm install -g @a/b@2.0.0-rc.1'] }, '@a/b')).toBe('2.0.0-rc.1')
+  expect(pinnedNpm(cat.items[0]!, 'sobe')).toBe('1.2.3')
+  expect(pinnedNpm(cat.items[0]!, 'sob')).toBeNull()
+  expect(pinnedNpm({ i: { c: ['npm install -g sobe'] } }, 'sobe')).toBeNull()
+  expect(pinnedNpm({ i: { c: ['npm install -g @a/b@2.0.0-rc.1'] } }, '@a/b')).toBe('2.0.0-rc.1')
 })
 it('the plan tells what installs the newest version there is: one line for all, and the own note of an item that has one (R15)', () => {
   const commit = 'a'.repeat(40)

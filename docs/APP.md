@@ -33,7 +33,7 @@ The site shows the right command for the visitor's system. The installer (the co
 | `specialist-agent` command in the terminal | `~\.specialist-agent\bin`, added to the user PATH | `~/.local/bin` | `~/.local/bin` |
 | Uninstall | **Settings > Apps** or `specialist-agent agent uninstall` | `specialist-agent agent uninstall` | `specialist-agent agent uninstall` |
 
-`uninstall` removes the agent, the shortcuts and the autostart. With `--all-data`, it also deletes the settings and the log. The skills, plugins and programs the manager installed stay where they are.
+`uninstall` removes the agent, the shortcuts and the autostart. With `--all-data`, it also deletes the settings and the log, and takes the `specialist-router` skill and the `specialist-agent` connector out of your AIs; without it, those two stay. The skills, plugins and programs the manager installed stay where they are.
 
 ## Security
 
@@ -67,20 +67,22 @@ Without the agent running (computer just turned on, agent stopped), the window i
 | Type | Disable | Enable | Remove |
 |---|---|---|---|
 | Plugin and mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
-| Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the trash |
-| MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | the same configuration goes back to `~/.claude.json` | `claude mcp remove`, with a copy of the configuration in the app's trash |
-| Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the trash |
+| Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the app's trash |
+| MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | the same configuration goes back to `~/.claude.json` | `claude mcp remove`, with a copy of the configuration kept by the app |
+| Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the app's trash |
+
+What the window or the terminal removes comes back with `specialist-agent remove --undo`, until the app's trash is emptied in Settings.
 
 ### How it knows there is an update
 
 - Plugins and mods: updates the marketplaces (`claude plugin marketplace update`) and compares the installed version with the marketplace one. Without a version, it compares the commit.
 - Skills and folders that came from GitHub: compares the local commit with the GitHub one (`git ls-remote`).
-- Programs installed by npm: `npm outdated -g`.
+- Programs installed by npm: the exact version the catalog installs, or `npm outdated -g` when it has none.
 - A project archived on GitHub becomes "Descontinuado" (Discontinued). With no changes for more than a year it becomes "Parado" (stale). These two come from the catalog, which the bot updates every week.
 
 ### Roll back, skip version and what's new
 
-- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
+- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after you confirm, in the window or in the terminal. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
 - **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
 - **What's new.** In the drawer and in each update in the **Fila** (Activity), **O que mudou** (What changed) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
@@ -159,7 +161,10 @@ To test straight from the code, before a release: `claude mcp add --scope user s
 | `specialist-agent agent start [--background]` | starts the agent in the terminal or in the background |
 | `specialist-agent agent stop` | stops the agent |
 | `specialist-agent agent setup` | creates the shortcuts, the autostart and the `specialist-agent://` links again (`--no-autostart`, `--no-desktop`, `--no-protocol`) |
-| `specialist-agent rollback <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
+| `specialist-agent rollback <id>` | shows the version from before the last update, asks and goes back to it |
+| `specialist-agent list` | what each AI has installed, the version and what has an update |
+| `specialist-agent update [items]` | shows what a newer version changes, asks and updates |
+| `specialist-agent remove <items>` | takes items out of any AI and keeps a copy; `remove --undo` brings them back |
 | `specialist-agent link <link>` | what the system runs on a `specialist-agent://` link from the site: checks it, starts the agent and opens the plan |
 | `specialist-agent agent uninstall [--all-data]` | uninstalls |
 

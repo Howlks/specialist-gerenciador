@@ -49,13 +49,22 @@ const ofRepo = (repo: string): AnalysisView => ({
   install: { policyInvalid: false, refused: [], blocked: [] },
 })
 
-export function demoAnalysis(entries: () => readonly Entry[]): Pick<SaCalls, 'analyze'> {
+export function demoAnalysis(entries: () => readonly Entry[]): Pick<SaCalls, 'analyze' | 'stopAnalysis'> {
+  let stop: (() => void) | null = null
   return {
     analyze: async (target, network) => {
-      await new Promise((r) => setTimeout(r, 600))
+      if (stop) return { ok: false, error: 'busy' }
+      // An address takes longer, as in a real one, so there is time to stop it.
+      const stopped = await new Promise<boolean>((r) => {
+        const timer = setTimeout(() => r(false), 'url' in target ? 2500 : 600)
+        stop = () => (clearTimeout(timer), r(true))
+      })
+      stop = null
+      if (stopped) return { ok: false, error: 'stopped' }
       if ('url' in target) return { ok: true, analysis: ofRepo(target.url.replace('https://github.com/', '')) }
       const e = entries().find((x) => x.key === target.key)
       return e && canAnalyze(e) ? { ok: true, analysis: ofEntry(e, network) } : { ok: false, error: 'no-files' }
     },
+    stopAnalysis: async () => (stop ? (stop(), true) : false),
   }
 }

@@ -12,21 +12,21 @@ import { SettingRow, SettingsList } from '../settings/SettingRow'
 import s from './Team.module.css'
 
 /** "Proibido" or "Exigido" on what is installed. */
-export function PolicyTag({ itemId }: { itemId: string | null | undefined }) {
+export function PolicyTag({ ids }: { ids: readonly string[] }) {
   const { t, lang } = useI18n()
   const policy = useUi((st) => st.scan.policy)
-  if (!policy || !itemId) return null
-  const why = policy.refused[itemId]
+  if (!policy) return null
+  const why = ids.map((id) => policy.refused[id]).find(Boolean)
   if (why) return <Tag tone="risk" title={t('pol.refusedTip', why[lang])}>{t('pol.refused')}</Tag>
-  return policy.required.includes(itemId) ? <Tag title={t('pol.requiredTip')}>{t('pol.required')}</Tag> : null
+  return ids.some((id) => policy.required.includes(id)) ? <Tag title={t('pol.requiredTip')}>{t('pol.required')}</Tag> : null
 }
 
 /** The same in words, in the drawer. */
-export function PolicyNote({ itemId }: { itemId: string }) {
+export function PolicyNote({ ids }: { ids: readonly string[] }) {
   const { t, lang } = useI18n()
   const policy = useUi((st) => st.scan.policy)
-  const why = policy?.refused[itemId]
-  if (!why && !policy?.required.includes(itemId)) return null
+  const why = ids.map((id) => policy?.refused[id]).find(Boolean)
+  if (!why && !ids.some((id) => policy?.required.includes(id))) return null
   return (
     <Banner tone={why ? 'warn' : 'info'} icon={why ? 'alert' : 'info'}>
       {why ? t('pol.refusedNote', why[lang]) : t('pol.requiredNote')}

@@ -3,12 +3,14 @@
 // "Detalhes".
 import type { Entry, ItemStatus, ScanState } from '../../../../shared/types'
 import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
+import { BlockedNote } from '../../components/Blocked'
 import { Tag } from '../../components/Badges'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
-import { AI_LABEL, isRefused, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
+import { AI_LABEL, canUpdate, isRefused, policyIds, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { PolicyNote } from '../team/Policy'
 import { VersionActions, hasVersionActions } from '../versions/Versions'
 import { ConnectorTools } from './ConnectorTools'
 import { webBoxClass } from '../web/WebScreen'
@@ -24,7 +26,7 @@ const INV = [
 
 /** "Visão geral": the status with the check time and, without a catalog item, its own description (R19). */
 export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: boolean }) {
-  const { t, tl, rel } = useI18n()
+  const { t, tl, rel, lang } = useI18n()
   const scan = useUi((st) => st.scan)
   const st = statusOf(scan, e)
   const info = scan.statuses[e.key]
@@ -35,7 +37,7 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
           <StatusPill entry={e} />
         </div>
         <span className={s.small}>
-          {st && info ? statusHint(info, tl, isRefused(scan, e)) : t('sd.unchecked')}
+          {st && info ? statusHint(info, tl, scan.noUpdate?.[e.key]?.[lang]) : t('sd.unchecked')}
           {info?.checkedAt ? ' · ' + t('check.last', rel(info.checkedAt)) : ''}
         </span>
       </div>
@@ -72,13 +74,19 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
   const sent = useUi((st) => st.web.find((w) => w.key === e.key))
   const web = webSummary(e, sent)
   const st = statusOf(scan, e)
-  const actions = e.can.toggle || e.can.update || e.can.remove || (!!e.path && e.can.open)
+  const refused = isRefused(scan, e)
+  const update = canUpdate(scan, e)
+  // What the policy refuses can be turned off, not on.
+  const toggle = e.can.toggle && !(refused && e.enabled === false)
+  const actions = toggle || update || e.can.remove || (!!e.path && e.can.open)
   return (
     <>
+      <BlockedNote ids={policyIds(e)} />
+      {refused && <PolicyNote ids={policyIds(e)} />}
       {actions && (
         <ActionsRow>
-          {e.can.toggle && <Button onClick={() => void a.toggle(e.key)}>{e.enabled === false ? t('a.enable') : t('a.disable')}</Button>}
-          {e.can.update && (
+          {toggle && <Button onClick={() => void a.toggle(e.key)}>{e.enabled === false ? t('a.enable') : t('a.disable')}</Button>}
+          {update && (
             <Button variant={st === 'update' ? 'pri' : undefined} icon="up" onClick={() => void a.update([e.key])}>
               {t('a.update')}
             </Button>
@@ -95,7 +103,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
           )}
         </ActionsRow>
       )}
-      <VersionActions entryKey={e.key} />
+      <VersionActions entry={e} />
       {webSkills(e) > 0 && (
         <div className={webBoxClass}>
           <h3>{t('web.drawerH')}</h3>

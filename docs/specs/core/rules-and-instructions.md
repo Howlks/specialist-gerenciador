@@ -46,24 +46,24 @@ R15. Where it goes, from each AI's official documentation (addresses in the code
 
 An AI can be chosen once the library has it (`AIS`); the other rows wait for it. A test fails when the library has an AI without a row.
 R16. The rule is written between two marks, HTML comments with its name; the first has a fingerprint of the text, the line breaks added before it and whether the file was created for it. A new file has only the front matter the AI needs and that block. In a shared file (Codex, VS Code, Gemini CLI, OpenCode) the block goes at the end, with the file's own line breaks. Installing again with another text replaces only the block; with the same text, it says so and exits with 0.
-R17. `remove` takes out the block and the line breaks that came with it: the user's text comes back byte for byte. A file created for the rule is deleted when nothing else is in it.
+R17. `remove` takes out the block and the line breaks that came with it: the user's text comes back byte for byte. A file created for the rule is deleted when nothing else is in it. `remove --undo` brings it back (`cli-update-and-list.md` R12), from the copy of R20.
 R18. It stops, exits with 1 and writes in no AI, when in any of them the file exists and did not come from this command, the block was changed by hand, its marks are incomplete or repeated, the file is a link or unreadable, or a folder of the project leads out of it. The same for an AI that is not on the computer, for Cursor without `--project` and for a Claude Code rule stored in the library (it gives the `library return`). With `--ai all`, an AI with no such file, or without the rule to remove, only stays out.
 R19. Before the change, the plan: tokens per conversation, each AI, its file, what happens to it, the whole text, and warnings when the file ends up over what the AI reads (Codex 32,768 bytes, Antigravity 24,000), when a new file hides another (OpenCode stops reading `CLAUDE.md`) and when other AIs read the same `AGENTS.md`. Confirmation as in R13. Without `--ai`, the AI is Claude Code, as in `install`.
 R20. A file that exists is copied first to `~/.specialist-agent/removed/<ai>/rules/`, never over another copy; without the copy nothing is written. The file is read again before the write: if it changed after the plan, it stays as it is and the command exits with 1.
-R21. The team policy applies (`team-policy.md` R18).
+R21. The team policy applies (`team-policy.md` R22).
 
 ## Files
 
 - `packages/core/src/node/instructions.ts` — reading, imports, `withInstructions` (what the library's inventory gains), `readInstructions` (the view) and `planUnify`/`writeUnify`; the manager's window shows them (`manager/rules-and-overlap.md`)
 - `packages/core/src/node/context-controller.ts` — the inventory of each AI goes through `withInstructions`; a changed rule asks for a new session (R11)
 - `packages/cli/src/commands/rules.ts` — the command; `packages/cli/src/help-tools.ts` — its help
-- `packages/core/src/node/rules-install.ts` — the file, the table of the AIs, the plans and the write (R14 to R20); `packages/cli/src/commands/rules-install.ts` — `install` and `remove` in the terminal (R18 to R21)
+- `packages/core/src/node/rules-install.ts` — the file, the table of the AIs, the plans, the write (R14 to R20) and `installedRules`, what this program put in each AI, which the manager's window lists (`manager/rules-and-overlap.md` R12); `packages/cli/src/commands/rules-install.ts` — `install` and `remove` in the terminal (R18 to R21)
 
 ## Tests
 
 - `packages/core/test/instructions.test.ts` — imports, hops, cycle and comments; rules with and without `paths`; the choice between `CLAUDE.md` and `AGENTS.md`; unreadable files; `.cursorrules`, the Codex warning and the other tools' files; a rule stored and returned byte for byte, found and loaded meanwhile, and left alone by a profile when it costs 0; `unify` with a file that shows up in the middle
 - `packages/cli/test/rules.test.ts` — the real program: the list in both languages, the same list with an invalid policy, exit codes, flags, and `unify` with yes, no, `--dry-run` and an existing file; `install` and `remove` in every AI, a stored rule and the policy (R18 to R21)
-- `packages/core/test/rules-install.test.ts` — each refusal of the file, the place in each AI, the user's text back byte for byte, an update between two texts, each stop, a file that changes after the plan, the copies and a link out of the project (R14 to R20)
+- `packages/core/test/rules-install.test.ts` — each refusal of the file, the place in each AI, the user's text back byte for byte, an update between two texts, each stop, a file that changes after the plan, the copies, a link out of the project and the way back (R14 to R20)
 
 ## Known failures
 

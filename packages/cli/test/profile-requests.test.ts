@@ -15,6 +15,7 @@ import { loadCliCatalog } from '../src/context.ts'
 import { createTools } from '../src/mcp/tools.ts'
 import { createFakeHome, snapshot, write } from './small-home.ts'
 import { tempFolder } from './temp-folder.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 process.env.SA_LANG = 'pt'
 const { catalog } = loadCliCatalog()
@@ -97,7 +98,7 @@ describe('profile <name> and profile --restore in the terminal (R3, R5)', () => 
     expect(s.questions).toEqual([])
     expect(s.lines.join('\n')).toContain('Confirme na janela do Specialist Agent')
     expect(s.photo()).toEqual(before)
-    s.ctl.applyProfile('video', 'claude')
+    asShown(s.ctl).applyProfile('video', 'claude')
     const applied = s.photo()
     expect(await s.run([], { restore: true }, { window: true, yes: true })).toBe(0)
     expect(s.sent.at(-1)).toEqual({ restore: { ai: 'claude' } })
@@ -185,7 +186,7 @@ describe('activate_profile and restore_profile in the connector (R4, R5)', () =>
     expect(r).toMatchObject({ profile: 'video', command: 'specialist-agent profile video --ai claude' })
     expect(r.openSessions).toBeUndefined()
     expect(s.photo()).toEqual(before)
-    s.ctl.applyProfile('video', 'claude')
+    asShown(s.ctl).applyProfile('video', 'claude')
     session(s.h.home, 5000)
     const applied = s.photo()
     const back = (await t.restore_profile!({})) as Record<string, unknown>

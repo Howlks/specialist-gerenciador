@@ -10,7 +10,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Account.module.css'
 
-const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial', 'private', 'policy']
+const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'too-many', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial', 'private', 'policy']
 
 /** The text of a backup error: the backup's own codes, or else the account's. */
 function useErrorText() {
@@ -131,7 +131,8 @@ function PlanItem({ item, done = false }: { item: RestoreItem; done?: boolean })
 
 /** "Restaurar uma cópia": the list of every copy, then the plan of the one picked, then the confirmation. */
 export function RestoreModal() {
-  const { t, tl } = useI18n()
+  const { t, tl, tx } = useI18n()
+  const byId = useUi((st) => st.byId)
   const a = useActions()
   const date = useDate()
   const errorText = useErrorText()
@@ -183,11 +184,17 @@ export function RestoreModal() {
   }
   if (plan) {
     const coming = plan.items.filter((i) => i.status === 'imported').length
+    const other = plan.items.filter((i) => i.status === 'different').length
     return (
       <Modal labelledBy="rs-h" width={620} onClose={a.closeModal}>
         <ModalHeader id="rs-h" title={t('bk.planTitle', plan.copy.computer, date(plan.copy.at))} sub={t('bk.planSub')} />
         <ModalBody>
           {m.error && <Banner tone="warn" icon="alert">{errorText(m.error)}</Banner>}
+          {plan.risk.length > 0 && (
+            <Banner tone="warn" icon="alert">
+              {t('w.risk', plan.risk.map((id) => tx(byId[id], 'name') || id).join(', '))}
+            </Banner>
+          )}
           {plan.changed && !busy && (
             <Banner tone="warn" icon="alert" alert>
               {t('gb.changed')}
@@ -200,6 +207,14 @@ export function RestoreModal() {
               ))}
             </ul>
           ) : null}
+          {other > 0 && (
+            <>
+              <p>{t('bk.differentNote')}</p>
+              <Button disabled={busy} onClick={() => void a.restoreDifferent()}>
+                {t('bk.different', other)}
+              </Button>
+            </>
+          )}
           <ConnectorsIn list={plan.connectors} />
           {!coming && <p>{t('bk.nothing')}</p>}
           <p>{tl(`bk.prof.${plan.profiles}`)}</p>

@@ -1,4 +1,4 @@
-// The Claude Code connectors that are turned off (install-update-toggle-remove.md R11), in `disabled/mcp.json`: name to
+// The Claude Code connectors that are turned off (claude-connectors.md R1), in `disabled/mcp.json`: name to
 // configuration, the format every version reads. A stored configuration is never replaced: when the name is taken by a
 // different one, the next goes to the same file as `<name>-same-name-<8 hex>`. A version older than this format shows that entry
 // as a connector with that whole name, valid for Claude Code, so it can be seen, turned on and counted before an uninstall there too.

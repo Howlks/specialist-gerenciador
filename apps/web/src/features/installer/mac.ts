@@ -2,6 +2,7 @@
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
 import { commitOf, isBlocked } from '../security/security'
+import { macAgentCheck } from './agent-check'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, quoteWithVar, shq, torch, type ScriptContext } from './common'
 
 const PRE_MAC: Record<string, string> = {
@@ -71,11 +72,11 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     const commit = commitOf(m)
     const dir = `"${i.dir}"`
     L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`, `mkdir -p "${MAC_CLAUDE_DIR}/agents"`)
-    // An agent of the same name with another text is left alone (core/agents-in-catalog.md R2).
+    // An agent that asks for something else is not copied, and one of the same name with another text is left alone (core/agents-in-catalog.md R2, R3, R10).
     for (const a of i.agents ?? []) {
       const name = a.file.split('/').pop()
       const to = `"${MAC_CLAUDE_DIR}/agents/${name}"`
-      L.push(`if [ -e ${to} ] && ! cmp -s "${i.dir}/${a.file}" ${to}; then echo "${shq(c.T.t('sw.agentKept', { x: name ?? '' }))}"; ERRO=1; else cp "${i.dir}/${a.file}" ${to}${f}; fi`)
+      L.push(`if ! { ${macAgentCheck(`"${i.dir}/${a.file}"`, a)}; }; then echo "${shq(c.T.t('sw.agentUnchecked', { x: a.name, id: m.id }))}"; ERRO=1; elif [ -e ${to} ] && ! cmp -s "${i.dir}/${a.file}" ${to}; then echo "${shq(c.T.t('sw.agentKept', { x: name ?? '' }))}"; ERRO=1; else cp "${i.dir}/${a.file}" ${to}${f}; fi`)
     }
   } else if (i.t === 'repo') {
     const commit = commitOf(m)

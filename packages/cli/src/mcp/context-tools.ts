@@ -2,8 +2,8 @@
 // and sees what a profile would enable. Local ranking: no network and no model. No tool changes the disk.
 // The controller is the specialist-context library; the tools have its names, parameters and reply keys, so the
 // library's own texts (errors, notes, `howToEnable`) name them right.
-import type { ContextController, ProfileChangeResult } from '@specialist-agent/core/node/context-controller'
-import { DEFAULT_PROFILE_IDS, type Ai } from 'specialist-context'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { DEFAULT_PROFILE_IDS, type Ai, type ChangeResult } from 'specialist-context'
 import { cacheCost } from '../cache-cost.ts'
 import { MCP_CLIENTS } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
@@ -50,10 +50,10 @@ export type ReadRules = () => ContextPolicy | { error: string; problems: string[
 
 export function contextTools(ctl: () => ContextController, ai: () => Ai | null, rules: ReadRules) {
   /** The simulated change with the command, or why the policy stops it. It sends nothing to the window: the user runs the command. */
-  const preview = (r: ProfileChangeResult, command: string, what: 'apply the profile' | 'go back', policy: ContextPolicy) => {
+  const preview = (r: ChangeResult, command: string, what: 'apply the profile' | 'go back', policy: ContextPolicy) => {
     // The terminal would refuse the command, so it is not offered (core/team-policy.md R15).
     const stopped = contextRefusals({ enable: r.enable, leave: r.store }, policy)
-    if (stopped.refused.length || stopped.required.length)
+    if (stopped.refused.length || stopped.required.length || stopped.unread.length)
       return {
         refused: stopped.refused.map((x) => ({ id: x.id, reason: x.reason, file: tilde(x.file) })),
         required: stopped.required.map((x) => ({ id: x.id, file: tilde(x.file) })),

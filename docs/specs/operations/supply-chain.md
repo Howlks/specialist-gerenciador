@@ -36,8 +36,8 @@ R18. `npm ci` runs the install scripts of the dependencies.
 R20. The catalog downloaded with `--update` is checked only against the sha256 in the site's own feed (`core/catalog-validate-download.md` R23), which does not stop whoever controls the site; the connector's `npx -y specialist-agent` does not pin a version. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one and skips that check (`packages/core/src/catalog.ts:169`, `packages/cli/src/context.ts:65`).
 
 **Other paths**
-R21. The installers accept `SA_PACKAGE`, a local `.tgz` installed without checking sha256 or address (`apps/web/public/install.sh:140-141`, `apps/web/public/install.ps1:99-100`), and `SA_SITE`, which changes the site the `/app.json` comes from (`install.sh:14`, `install.ps1:19`).
-R22. The installer always uses its own Node in `~/.specialist-agent/node`, kept while its version is the current `latest-v24.x` and otherwise downloaded again and checked against `SHASUMS256.txt` (`install.sh:102`, `install.ps1:43`). The one exception is Linux with musl, where it uses the system Node 20 or newer without checks (`install.sh:94`). `SA_NODE_PROPRIO` is no longer read (`site/installers.md` R3, R9).
+R21. The installers accept `SA_PACKAGE`, a local `.tgz` installed without checking sha256 or address (`apps/web/public/install.sh:248-249`, `apps/web/public/install.ps1:178-179`), and `SA_SITE`, which changes the site the `/app.json` comes from (`install.sh:17`, `install.ps1:19`).
+R22. The installer always uses its own Node in `~/.specialist-agent/node`, kept while its version is the current `latest-v24.x` and otherwise downloaded again and checked against `SHASUMS256.txt` (`install.sh:210`, `install.ps1:121`). The one exception is Linux with musl, where it uses the system Node 20 or newer without checks (`install.sh:202`). `SA_NODE_PROPRIO` is no longer read (`site/installers.md` R3, R9).
 R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an already released tag (format `vX.Y.Z`), only with `SA_NPM=ligado` and if the version is not on npm yet (`.github/workflows/lancar-versao.yml:31-34`, `:289`).
 
 ## Files
@@ -47,7 +47,7 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - `.github/dependabot.yml` — updates with a 7-day wait
 - `packages/cli/package.json` — `publishConfig`
 - `packages/core/package.json`, `packages/cli/package.json`, `apps/manager/package.json`, `package-lock.json` — the exact `specialist-context` version (R9a)
-- `apps/web/public/install.sh:149`, `apps/web/public/install.ps1:106` — installers and the address rule
+- `apps/web/public/install.sh:257`, `apps/web/public/install.ps1:186` — installers and the address rule
 - `apps/manager/src/agent/agent-package.ts:19` — address rule (`isPackageUrl`); `apps/manager/src/agent/update.ts:136` — sha256 check
 - `scripts/feed-app.mjs:16`, `apps/web/src/lib/config.ts:37-42` — address rule in the feed and on the site
 - `packages/cli/src/agent/paths.ts:52` — loader with version fallback

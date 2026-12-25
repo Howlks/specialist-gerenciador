@@ -32,6 +32,7 @@ export function claudeHome({ command = true, lang = 'en' as Lang } = {}) {
   const calls: string[][] = []
   const listeners = new Set<(event: SaEvent, data: unknown) => void>()
   const trashed: string[] = []
+  const removed = join(ctx.data, 'removed', 'claude', 'mcp')
   const live = (servers?: Record<string, Config>): Record<string, Config> => {
     if (servers) put(ctx.claudeJson, { other: 1, mcpServers: servers })
     return existsSync(ctx.claudeJson) ? json(ctx.claudeJson).mcpServers : {}
@@ -67,10 +68,10 @@ export function claudeHome({ command = true, lang = 'en' as Lang } = {}) {
     await vi.waitFor(() => expect(['done', 'error', 'manual']).toContain(job()?.state), { timeout: 15000 })
     return { ok: job().state === 'done', log: job().log.join('\n') }
   }
-  /** How many files have that configuration, without the copies kept before a rewrite and the app's trash. */
-  const kept = (x: Config) => walk(home).filter((f) => !f.endsWith('.sa-bak') && !f.startsWith(ctx.trashDir) && readFileSync(f, 'utf8').includes(x.url as string)).length
-  /** The configurations in the app's trash. */
-  const inTrash = () => (existsSync(ctx.trashDir) ? walk(ctx.trashDir).map((f) => json(f).mcpServers) : [])
+  /** How many files have that configuration, without the copies kept before a rewrite and the ones of what was removed. */
+  const kept = (x: Config) => walk(home).filter((f) => !f.endsWith('.sa-bak') && !f.startsWith(removed) && readFileSync(f, 'utf8').includes(x.url as string)).length
+  /** The configurations kept of what was removed. */
+  const inTrash = (): Config[] => (existsSync(removed) ? walk(removed).map(json) : [])
   /** What the window calls: every method goes through the rpc, and the events come from the controller. */
   const api = new Proxy({} as SaApi, {
     get: (_, method: string) =>
@@ -82,5 +83,5 @@ export function claudeHome({ command = true, lang = 'en' as Lang } = {}) {
           }
         : (...args: unknown[]) => call(method, args),
   })
-  return { api, call, inTrash, ctx, hook, calls, trashed, live, entries, act, kept, direct: createClaude(ctx, exec as never) }
+  return { home, api, call, inTrash, ctx, hook, calls, trashed, live, entries, act, kept, direct: createClaude(ctx, exec as never) }
 }

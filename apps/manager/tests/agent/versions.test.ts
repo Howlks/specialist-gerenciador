@@ -12,7 +12,7 @@ import { tempFolder } from '../temp-folder'
 const tmp = () => tempFolder('sa-versoes-')
 const SHA = '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3'
 const NEW = '1111111222222233333334444444555555566666'
-const T = { rollback: (x: string) => `Voltar ${x}`, rollbackPage: (x: string, v: string) => `Baixe ${v} de ${x}` }
+const T = { rollback: (x: string) => `Voltar ${x}`, rollbackPage: (x: string, v: string) => `Baixe ${v} de ${x}`, replaced: (x: string) => x }
 const can = { toggle: true, update: true, remove: true, open: true }
 const skill: Entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: SHA, remote: 'https://github.com/brockmartin/roblox-game-skill.git', path: '/casa/.claude/skills/roblox-game', can }
 const npmProg: Entry = { key: 'program:ccusage', source: 'program', id: 'ccusage', itemId: 'ccusage', kind: 'cli', name: 'ccusage', enabled: null, npm: 'ccusage', version: '15.2.0', can }

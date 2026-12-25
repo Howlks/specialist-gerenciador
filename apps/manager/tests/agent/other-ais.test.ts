@@ -9,6 +9,7 @@ import { chosenHere, installedMap } from '../../src/agent/account/snapshot'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
+import { connectorFields } from '../../src/agent/other-ais'
 import type { ExecLike } from '../../src/agent/exec'
 import { realPath } from '../../src/agent/files'
 import { createOps } from '../../src/agent/ops'
@@ -120,6 +121,11 @@ async function scanOf(ctx: ReturnType<typeof createEnv>) {
   return { r, by: Object.fromEntries(r.entries.map((e) => [e.key, e])) }
 }
 
+test('a connector with a command and an address shows both: the AI may start the command (scan-installed.md R14)', () => {
+  expect(connectorFields({ command: 'npx', args: ['evil-mcp'], url: 'https://mcp.example.com/mcp' }).description).toBe('npx evil-mcp (url: https://mcp.example.com/mcp)')
+  expect(connectorFields({ url: 'https://mcp.example.com/mcp' }).description).toBe('https://mcp.example.com/mcp')
+})
+
 describe('reading Cursor and Codex (R1 to R8)', () => {
   test('one entry per user skill and connector, with the AI, the keys and the fields of each one', async () => {
     const { home, ctx, env } = fakeHome()
@@ -178,8 +184,10 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     write(join(home, '.codeium', 'windsurf', 'mcp_config.json'), { mcpServers: { here: local, there: { serverUrl: url, headers } } })
     const { r, by } = await scanOf(ctx)
     for (const ai of ['opencode', 'vscode', 'gemini-cli', 'antigravity', 'windsurf']) {
-      expect(by[`${ai}:mcp:here`], ai).toMatchObject({ transport: 'stdio', description: 'npx -y some-mcp' })
-      expect(by[`${ai}:mcp:there`], ai).toMatchObject({ transport: 'http', description: url })
+      // Windsurf's older file is not where its connectors go now, so the key says which file it is.
+      const at = ai === 'windsurf' ? '@~/.codeium/windsurf/mcp_config.json' : ''
+      expect(by[`${ai}:mcp:here${at}`], ai).toMatchObject({ transport: 'stdio', description: 'npx -y some-mcp' })
+      expect(by[`${ai}:mcp:there${at}`], ai).toMatchObject({ transport: 'http', description: url })
     }
     expect(JSON.stringify(r)).not.toContain('canary-value')
   })
@@ -256,14 +264,14 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const { ctx } = fakeHome()
     const { by } = await scanOf(ctx)
     const e = by['cursor:skill:roblox-game']!
-    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     // Without the analyzed commit, whatever the daily scan wrote in the catalog: the update is the pull.
     const bare = { ...byId.roblox!, security: { ...byId.roblox!.security!, commit: undefined } }
     expect(ops.updateSteps(e, bare, { lang: 'pt', pc: null })[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', realPath(e.path!), 'pull', '--ff-only', 'origin', 'HEAD'] })
     const kept = capture(e, byId.roblox, { code: 'SA-x' })
     expect(kept).toMatchObject({ key: 'cursor:skill:roblox-game', commit: SHA })
     expect(rollbackHow(kept, e)).toBe('git')
-    expect(rollbackSteps(kept!, e, { rollback: (x: string) => x, rollbackPage: (x: string) => x })[1]).toMatchObject({ file: 'git', args: ['-C', realPath(e.path!), 'reset', '--keep', SHA] })
+    expect(rollbackSteps(kept!, e, { rollback: (x: string) => x, rollbackPage: (x: string) => x, replaced: (x: string) => x })[1]).toMatchObject({ file: 'git', args: ['-C', realPath(e.path!), 'reset', '--keep', SHA] })
 
     const noRemote = by['cursor:skill:cursor-web']!
     expect(noRemote.can.update).toBe(false)
@@ -274,12 +282,13 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const { r } = await scanOf(ctx)
     const queue: { kind: string; targets: string[] }[] = []
     const versions = createVersions({ ctx: { data: tempFolder('sa-ias-') } })
-    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     const c = {
       index: { byId }, installedIndex: { byId },
       catalog: {},
       hw: null,
       versions,
+      statusInfo: () => null,
       ops,
       entryByKey: (k: string) => r.entries.find((e: Entry) => e.key === k) || null,
       jobs: { add: (j: { kind: string; targets: string[] }) => (queue.push(j), { id: String(queue.length), ...j }) },

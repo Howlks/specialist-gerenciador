@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { isShallowRepository } from '@specialist-agent/core/node/git-info'
 import type { CatalogItem } from '../../src/shared/catalog'
-import type { Entry } from '../../src/shared/types'
+import type { Entry, StatusInfo } from '../../src/shared/types'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import type { RunStep } from '../../src/agent/jobs'
@@ -23,15 +23,15 @@ const git = (cwd: string, ...args: string[]) => {
 }
 
 const noExec = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: null, out: '', err: '' }), killAll() {} } as ExecLike
-const ops = () => createOps({ ctx: createEnv({ home: tempFolder('sa-ug-home-'), os: 'linux', env: {} }), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+const ops = () => createOps({ ctx: createEnv({ home: tempFolder('sa-ug-home-'), os: 'linux', env: {} }), claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
 const can = { toggle: true, update: true, remove: true, open: true }
 const item = (commit: string | null) =>
   ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, security: { level: 'ok', checks: [], findings: [], ...(commit ? { commit } : {}) } }) as unknown as CatalogItem
 const entry = (dir: string): Entry => ({ key: 'skill:projeto', source: 'skill', id: 'projeto', itemId: 'projeto', kind: 'skill', name: 'Projeto', enabled: true, commit: git(dir, 'rev-parse', 'HEAD'), remote: 'https://github.com/dono/projeto', path: dir, can })
 
 /** Plans the update of the folder and runs its git steps, as the queue would. Returns the command lines. */
-function update(dir: string, m: CatalogItem): string[] {
-  const steps = ops().updateSteps(entry(dir), m, { lang: 'pt', pc: null }).filter((s: RunStep) => s.k === 'exec')
+function update(dir: string, m: CatalogItem, status?: StatusInfo): string[] {
+  const steps = ops().updateSteps(entry(dir), m, { lang: 'pt', pc: null, status }).filter((s: RunStep) => s.k === 'exec')
   for (const s of steps) {
     const r = spawnSync(s.file!, s.args ?? [], { cwd: s.cwd, env: ENV, encoding: 'utf8' })
     if (r.status !== 0) throw new Error(`${s.file} ${(s.args ?? []).join(' ')}: ${r.stderr}`)
@@ -106,5 +106,26 @@ describe('update by the released commit and back to the remote HEAD (R6)', { tim
     const newer = push(6)
     expect(update(branch, item(null))).toEqual(['pull --ff-only origin HEAD'])
     expect([git(branch, 'rev-parse', 'HEAD'), git(branch, 'rev-parse', '--abbrev-ref', 'HEAD')]).toEqual([newer, 'main'])
+  })
+
+  test('an update goes to the commit the window showed, not to one pushed since', () => {
+    const [branch, shallow, detached] = [clone(false), clone(true), clone(true)]
+    update(detached, item(commits[1]!))
+    const seen = push(7)
+    const status: StatusInfo = { status: 'update', latest: seen.slice(0, 7), commit: seen }
+    push(8)
+    for (const dir of [branch, shallow]) {
+      expect(update(dir, item(null), status)).toEqual(['fetch origin HEAD', `merge --ff-only ${seen}`])
+      expect([git(dir, 'rev-parse', 'HEAD'), git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')]).toEqual([seen, 'main'])
+    }
+    expect(update(detached, item(null), status)).toEqual([`fetch --depth 1 origin ${seen}`, `checkout --detach ${seen}`])
+    expect(git(detached, 'rev-parse', 'HEAD')).toBe(seen)
+  })
+
+  test('an npm program goes to the version the window showed', () => {
+    const e = { ...entry(clone(true)), source: 'program', npm: 'ccusage' } as Entry
+    const args = (status?: StatusInfo) => ops().updateSteps(e, null, { lang: 'pt', pc: null, status })[1]!.args
+    expect(args({ status: 'update', latest: '2.0.0' })).toEqual(['install', '-g', 'ccusage@2.0.0'])
+    for (const s of [undefined, { status: 'current', latest: '2.0.0' }, { status: 'update', latest: '--evil' }] as const) expect(args(s)).toEqual(['install', '-g', 'ccusage@latest'])
   })
 })

@@ -7,13 +7,16 @@
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeSetup } from '@specialist-agent/core/codes'
+import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../shared/types.ts'
+import { fetchAgain, type Get } from '@specialist-agent/core/ask-again'
 import type { FetchLike } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { readJson, realPath, repoFromUrl, writeJson } from './files.ts'
+import { repoFromUrl } from '@specialist-agent/core/catalog-links'
+import { fileStamp, readJson, realPath, writeJson } from './files.ts'
 import type { RunStep } from './jobs.ts'
 
 /** How many previous versions are kept per item. */
@@ -136,10 +139,12 @@ export function rollbackHow(v: PreviousVersion | null | undefined, e: Entry | nu
 export const versionPage = (repo: string, version: string) => `https://github.com/${repo}/releases?q=${encodeURIComponent(version)}&expanded=true`
 
 /** Steps of "Voltar versão". Nothing is deleted: git goes back with --keep (refuses if there is a local change). */
-export function rollbackSteps(v: PreviousVersion, e: Entry, T: { rollback: (x: string) => string; rollbackPage: (x: string, v: string) => string }): RunStep[] {
+export function rollbackSteps(v: PreviousVersion, e: Entry, T: { rollback: (x: string) => string; rollbackPage: (x: string, v: string) => string; replaced: (x: string) => string }): RunStep[] {
   const how = rollbackHow(v, e)
   const header: RunStep = { k: 'header', key: e.key, label: e.name }
   const target = v.version || v.commit?.slice(0, 7) || ''
+  // Another folder in its place never goes back to a version of this one (scan-installed.md R8).
+  if ((how === 'git' || how === 'pip') && replacedOnDisk(e)) return [header, { k: 'fn', label: T.rollback(e.name), run: async (log) => (log('! ' + T.replaced(e.name)), { ok: false }) }]
   if (how === 'git') {
     const folder = e.source === 'skill' ? realPath(e.path || '') : e.path || ''
     const steps: RunStep[] = [header, { k: 'exec', file: 'git', args: ['-C', folder, 'reset', '--keep', v.commit!], label: T.rollback(e.name) }]
@@ -178,13 +183,25 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     const ok = d?.version === 1
     return { version: 1, previous: ok && isRecord(d.previous) ? d.previous : {}, ignored: ok && isRecord(d.ignored) ? d.ignored : {} }
   }
+  let stamp = fileStamp(file)
   let data = read()
+  /**
+   * Takes what another process of this user (the terminal, or the agent) wrote since the last read or write here. What a
+   * failed write left only in memory, and a file that cannot be read, change nothing.
+   */
+  const refresh = () => {
+    const now = fileStamp(file)
+    if (unsaved || !now || now === stamp || readJson<Partial<VersionsFile> | null>(file, null)?.version !== 1) return
+    data = read()
+    stamp = now
+  }
   // The last write failed: what is in memory is not yet on disk and disappears if the agent restarts.
   let unsaved: { file: string; error: string } | null = null
   /** Writes everything that is in memory. A write that succeeds also takes what a previous one did not write. */
   const write = (): boolean => {
     try {
       writeJson(file, data)
+      stamp = fileStamp(file)
       unsaved = null
     } catch (e) {
       unsaved = { file, error: (e as NodeJS.ErrnoException).code || (e as Error).message || String(e) }
@@ -259,6 +276,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     /** Before updating: stores the version in use of each thing and returns the plan's SA- code. */
     async beforeUpdate(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
       const code = planCode(entries, byId)
+      refresh()
       for (const e of entries) preparing.add(e.key)
       try {
         for (const e of entries) {
@@ -282,6 +300,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     all,
     /** After rolling back: the used version leaves the top of the list. */
     markUsed(key: string) {
+      refresh()
       const l = data.previous[key]
       if (!l?.length) return
       l.shift()
@@ -291,6 +310,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     ignored: () => ({ ...data.ignored }),
     /** Without being able to save, the choice does not count and the error goes up: the window does not show a mark that disappears on restart. */
     ignore(key: string, version: string | null) {
+      refresh()
       const before = data.ignored[key]
       if (version) data.ignored[key] = version
       else delete data.ignored[key]
@@ -301,6 +321,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     },
     /** The file and the error of the last write, if it failed (the stored versions are only valid until the agent restarts); otherwise null. */
     unsaved: () => unsaved,
+    refresh,
     reload() {
       data = read()
     },
@@ -338,7 +359,7 @@ export async function whatsNew(e: Entry, m: CatalogItem | null | undefined, stat
   if (f) {
     for (const url of attempts) {
       try {
-        const r = await f(url, { signal: AbortSignal.timeout(8000) })
+        const r = await fetchAgain(f as Get, { totalMs: 8000 })(url, { signal: AbortSignal.timeout(8000) })
         if (!r.ok) continue
         const j = (await r.json()) as { name?: string; tag_name?: string; body?: string; html_url?: string }
         const link = typeof j.html_url === 'string' && j.html_url.startsWith(`https://github.com/${repo}/`) ? j.html_url : `https://github.com/${repo}/releases`
