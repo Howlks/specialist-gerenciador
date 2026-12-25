@@ -18,12 +18,6 @@ on:
     types: [completed]
   workflow_dispatch:
   workflow_call:
-    inputs:
-      # Only "Release" passes it: the tag its own job created. Empty: the run's commit, or the branch as it is after a robot.
-      tag:
-        description: "Release tag to publish · Tag da versão para publicar"
-        type: string
-        required: false
     secrets:
       SA_DISCORD_WEBHOOK:
         required: false
@@ -73,18 +67,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # After a robot, the branch as it is when this job starts: the last publish of the queue always has the last data.
-          ref: ${{ inputs.tag || (github.event_name == 'workflow_run' && github.event.repository.default_branch) || '' }}
+          # The branch as it is when this job starts, never the commit of the event: a run that waited must not take off the site
+          # what another one put there meanwhile (R4b). "Run workflow" on another branch or on a tag builds that one.
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      # Data a robot saved after the release's tag may be online already: publishing the tag alone would take it off.
-      - name: Take the newest data · Pegar os dados mais novos
-        if: inputs.tag
-        env:
-          BRANCH: ${{ github.event.repository.default_branch }}
-        run: node scripts/site-changed.mjs newest "$BRANCH"
       - name: Note the commit · Anotar o commit
         id: commit
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

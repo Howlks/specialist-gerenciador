@@ -1,4 +1,4 @@
-// What "Publish site" publishes (scripts/site-changed.mjs; docs/specs/operations/site-publishing-and-maintenance.md R4a to R4c),
+// What "Publish site" publishes (scripts/site-changed.mjs; docs/specs/operations/site-publishing-and-maintenance.md R4a, R4b, R12),
 // on real git repositories in a temporary folder: a remote, a robot's clone that saves, and the clone of the run that looks.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,7 +7,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { SITE_PATHS, siteChanged, takeNewestData } from "../scripts/site-changed.mjs";
+import { SITE_PATHS, siteChanged } from "../scripts/site-changed.mjs";
+
+const YML = readFileSync(new URL("../.github/workflows/publicar-site.yml", import.meta.url), "utf8");
+/** The `ref` the job that publishes gives to its checkout, read from the workflow: the queue below obeys it. */
+const REF = /\n {2}publicar:\n[\s\S]*?uses: actions\/checkout@[^\n]*\n(?:\s+with:\n(?:\s+#[^\n]*\n)*\s+ref: ([^\n]*)\n)?/.exec(YML)[1] ?? "";
 
 const root = mkdtempSync(join(tmpdir(), "sa-site-changed-"));
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
@@ -40,6 +44,16 @@ function world() {
     git(base, "clone", "-q", "--depth=1", "--branch", ref, url, dir);
     return dir;
   };
+  const event = (sha) => ({ ref: "refs/heads/v3", sha });
+  /** The checkout of a publish of `event` that starts now. As actions/checkout does: with a `ref`, what it names now; without one, the event's commit. */
+  const start = ({ ref, sha }) => {
+    assert.ok(["", "${{ github.ref }}"].includes(REF), `a ref this test cannot read: ${REF}`);
+    if (REF) return run(ref.replace(/^refs\/(heads|tags)\//, ""));
+    const dir = run();
+    git(dir, "fetch", "-q", "--depth=1", "origin", sha);
+    git(dir, "checkout", "-q", "--detach", sha);
+    return dir;
+  };
   // What the Action leaves on gh-pages: here the site is the community data of the commit it was built from.
   const publish = (dir, message) => {
     const sha = git(dir, "rev-parse", "HEAD");
@@ -54,7 +68,8 @@ function world() {
   const online = () => git(remote, "show", "gh-pages:community.json");
   const tag = (name) => (git(work, "tag", name), git(work, "push", "-q", "origin", name));
   save({ "data/community.json": "none", "docs/a.md": "a", "apps/web/page.tsx": "1" });
-  return { save, run, publish, online, tag, head: (dir) => git(dir, "rev-parse", "HEAD") };
+  const contains = (sha, older) => git(work, "merge-base", sha, older) === older;
+  return { save, run, event, start, publish, online, tag, contains, head: (dir) => git(dir, "rev-parse", "HEAD") };
 }
 
 test("a submission that saves nothing publishes nothing, and neither does a commit the site does not read (R4a)", () => {
@@ -98,45 +113,56 @@ test("with no sure answer it publishes (R4a)", () => {
 test("two approvals close together: both publish, and whichever goes last puts both online (R4b)", () => {
   const w = world();
   w.publish(w.run());
-  w.save({ "data/community.json": "first" });
+  const first = w.event(w.save({ "data/community.json": "first" }));
   assert.equal(siteChanged(w.run()).publish, true, "the first look");
-  w.save({ "data/community.json": "first and second" });
+  const second = w.event(w.save({ "data/community.json": "first and second" }));
   // The first publish has not ended yet, so the second look still sees the old site.
   assert.equal(siteChanged(w.run()).publish, true, "the second look");
-  // Each publish checks out the branch when it starts, not the commit of its event: the order does not matter.
-  for (let i = 0; i < 2; i++) {
-    w.publish(w.run());
+  for (const event of [second, first]) {
+    w.publish(w.start(event));
     assert.equal(w.online(), "first and second");
   }
   assert.equal(siteChanged(w.run()).publish, false);
 });
 
-test("a release takes the data saved after its tag, and only that (R4c)", () => {
+test("a push that waited does not take off an approval that went online before it (R4b)", () => {
   const w = world();
-  w.tag("v1.0.0");
-  const same = w.run("v1.0.0");
-  assert.equal(takeNewestData("v3", same), false, "nothing after the tag");
-  const approved = w.save({ "data/community.json": "pack" });
   w.publish(w.run());
-  const release = w.run("v1.0.0");
-  assert.equal(takeNewestData("v3", release), true);
-  assert.equal(w.head(release), approved);
-  assert.equal(w.publish(release), approved);
-  assert.equal(w.online(), "pack", "the approval stays online after the release");
-  // A change the site does not read has no publish of its own, so it must not hold the data back.
-  w.save({ "docs/a.md": "d" });
-  assert.equal(takeNewestData("v3", w.run("v1.0.0")), true);
-  // A merge after the tag is another version: it is not published as this one, and its own push publishes it.
-  w.save({ "apps/web/page.tsx": "2" });
-  const later = w.run("v1.0.0");
-  const tag = w.head(later);
-  assert.equal(takeNewestData("v3", later), false);
-  assert.equal(w.head(later), tag);
-  assert.equal(takeNewestData("no-such-branch", later), false, "a failure keeps the tag");
+  // R1, the publish of a robot, waits; the push P1 enters the queue after it; then a robot saves the approval D2.
+  const r1 = w.event(w.save({ "data/community.json": "D1" }));
+  const p1 = w.event(w.save({ "apps/web/page.tsx": "P1" }));
+  w.save({ "data/community.json": "D1 and D2" });
+  // R1 starts and puts D2 online, so the look of D2 has nothing to publish and enters no queue.
+  w.publish(w.start(r1));
+  assert.equal(w.online(), "D1 and D2");
+  assert.equal(siteChanged(w.run()).publish, false, "the look of D2");
+  // P1 goes last: nothing would bring D2 back.
+  w.publish(w.start(p1));
+  assert.equal(w.online(), "D1 and D2");
 });
 
+test("a release behind a newer merge takes neither the merge nor an approval off the site (R4b, R12)", () => {
+  const w = world();
+  w.publish(w.run());
+  const merge = w.event(w.save({ "packages/core/a.ts": "1" }));
+  // The release pushes its version commit; its own run is still the one of the merge that started it.
+  const version = w.save({ "data/config.json": "1.1.0" }, "chore(release): v1.1.0");
+  const later = w.event(w.save({ "apps/web/page.tsx": "newer merge", "data/community.json": "approval" }));
+  w.publish(w.start(later));
+  const online = w.publish(w.start(merge));
+  assert.equal(online, later.sha);
+  assert.equal(w.online(), "approval");
+  assert.ok(w.contains(online, version), "the version the release saved is in it");
+});
+
+test("Run workflow on another branch or on a tag builds that one (R4b)", () => {
+  const w = world();
+  w.tag("v1.0.0");
+  const old = w.head(w.run("v1.0.0"));
+  w.save({ "data/community.json": "newer" });
+  assert.equal(w.head(w.start({ ref: "refs/tags/v1.0.0", sha: old })), old);
+});
 test("the paths compared are the ones whose push publishes the site (R1, R4a)", () => {
-  const yml = readFileSync(new URL("../.github/workflows/publicar-site.yml", import.meta.url), "utf8");
-  const paths = [.../\n {4}paths: \[(.*)\]/.exec(yml)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const paths = [.../\n {4}paths: \[(.*)\]/.exec(YML)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(paths, SITE_PATHS.map((p) => `${p}/**`));
 });

@@ -334,8 +334,7 @@ jobs:
     permissions:
       contents: write
       discussions: read
+    # It builds the branch, which has the version commit `lancar` pushed (docs/specs/operations/site-publishing-and-maintenance.md R12).
     uses: ./.github/workflows/publicar-site.yml
-    with:
-      tag: ${{ needs.versao.outputs.tag }}
     secrets:
       SA_DISCORD_WEBHOOK: ${{ secrets.SA_DISCORD_WEBHOOK }}

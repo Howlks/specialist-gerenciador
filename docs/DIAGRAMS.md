@@ -289,7 +289,7 @@ sequenceDiagram
         AV->>AV: sha256sum -c
         AV->>NPM: npm publish of the same file (OIDC and provenance)<br/>skips if the version already exists
     and site job
-        AV->>PS: calls publicar-site.yml on the new tag
+        AV->>PS: calls publicar-site.yml, which builds the branch
         PS->>PS: npm ci and npm run build<br/>(data.mjs generates catalog/app.json from the config, Next exports, maintenance.mjs)
         PS->>GP: deploy of apps/web/out with clean
         GP-->>PS: /app.json now carries the new version, the sha256 and the Release URL

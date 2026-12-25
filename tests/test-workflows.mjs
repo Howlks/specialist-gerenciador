@@ -349,7 +349,7 @@ test("the site is published after the showcase and the catalog only on success, 
   assert.ok(site.triggers.includes("workflow_run"));
 });
 
-test("after an issue the site is published only with something new, and nothing takes the place of a publish that waits (site-publishing-and-maintenance R4a to R4c)", () => {
+test("after an issue the site is published only with something new, and nothing takes the place of a publish that waits (site-publishing-and-maintenance R4 to R4b, R12)", () => {
   const site = byFile["publicar-site.yml"];
   const { changed, publicar } = site.jobs;
   // Whether each job runs, for one event and what the look answered ("" when it was skipped or failed).
@@ -376,12 +376,15 @@ test("after an issue the site is published only with something new, and nothing 
   assert.deepEqual(publicar.needs, ["changed"]);
   assert.deepEqual(publicar.concurrency, { group: "pages", "cancel-in-progress": "false", queue: "max" });
   assert.deepEqual(site.permissions, { contents: "write", discussions: "read" });
-  // After a robot, both read the branch as it is, not the commit of the event; a release keeps its tag, then takes the newest data.
+  // Every publish builds the branch as it is when the job starts, and the look reads it too. A release says no commit of its own.
   assert.match(changed.lines.join("\n"), /ref: \$\{\{ github\.event\.repository\.default_branch \}\}\n\s+persist-credentials: false/);
-  assert.match(publicar.lines.join("\n"), /ref: \$\{\{ inputs\.tag \|\| \(github\.event_name == 'workflow_run' && github\.event\.repository\.default_branch\) \|\| '' \}\}/);
-  assert.match(publicar.lines.join("\n"), /if: inputs\.tag\n\s+env:\n\s+BRANCH: \$\{\{ github\.event\.repository\.default_branch \}\}\n\s+run: node scripts\/site-changed\.mjs newest "\$BRANCH"/);
+  assert.match(publicar.lines.join("\n"), /\n\s+ref: \$\{\{ github\.ref \}\}\n/);
+  assert.doesNotMatch(site.text, /inputs\./);
+  const release = byFile["lancar-versao.yml"].jobs.site;
+  assert.ok(release.needs.includes("lancar"), "after the job that pushes the version");
+  assert.doesNotMatch(release.lines.join("\n"), /\n\s+with:/);
   // The commit noted is the one that is built, and the message is the one the script reads.
-  const at = ['site-changed.mjs newest "$BRANCH"', "git rev-parse HEAD", "run: npm ci", "run: npm run build", 'commit-message: "Publish the site ${{ steps.commit.outputs.sha }}"'].map((x) => site.text.indexOf(x));
+  const at = ["ref: ${{ github.ref }}", "git rev-parse HEAD", "run: npm ci", "run: npm run build", 'commit-message: "Publish the site ${{ steps.commit.outputs.sha }}"'].map((x) => site.text.indexOf(x));
   assert.ok(at[0] > 0 && at.every((x, i) => !i || x > at[i - 1]), String(at));
 });
 

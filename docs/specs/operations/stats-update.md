@@ -46,7 +46,7 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 - `scripts/update.mjs:225` — `main`, fallback through the REST search and the review file
 - `scripts/public-catalog.mjs` — `buildPublicCatalog`, `weekGain` to `trending` (R22)
 - `.github/workflows/atualizar-catalogo.yml` — Action
-- `.github/workflows/publicar-site.yml:63` — condition to publish after the Action
+- `.github/workflows/publicar-site.yml:57` — condition to publish after the Action
 
 ## Tests
 
