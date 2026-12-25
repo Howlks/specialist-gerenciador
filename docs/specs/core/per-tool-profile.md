@@ -24,7 +24,7 @@ For OpenCode and Copilot CLI, `operations/real-apps-check.md` R7 looks at what t
 ## Rules
 
 **Profile**
-R1. `tools` in a profile of `profiles.json`: connector name to the list of tools that stay on, with the names the connector announces, without `mcp__`. The person writes it by hand, with the names `context --tools` shows (R15). A value that is not a list of texts, or an empty list, counts as missing. The library reads and keeps the key; it does not use it.
+R1. `tools` in a profile of `profiles.json`: connector name to the list of tools that stay on, with the names the connector announces, without `mcp__`. The person chooses in the window (`manager/profiles-screen.md` R13) or writes it by hand, with the names `context --tools` shows (R15). A value that is not a list of texts, or an empty list, counts as missing. The library reads and keeps the key; it does not use it.
 R2. A connector in `tools`, by its id or name in any case, counts as one in the profile's `include`: it stays, or comes back from the library, even when nothing else brings it. `exclude` wins, and then `tools` says nothing about it. The recommendations of `context` do not offer to stash it.
 
 **Apply**
@@ -57,7 +57,7 @@ R19. A connector stored by hand (`library store`, the window's switch) while the
 - `packages/core/src/node/tool-filters.ts:1` — the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
 - `packages/core/src/node/context-controller.ts:304` — the profile change over the library's, with the filter around it (R2, R8, R11, R15, R16)
 - `packages/cli/src/commands/context.ts:61` — `--tools` (R15); `packages/cli/src/commands/library.ts:47` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:97` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:464` — `storedItems` (R18)
-- `apps/manager/src/agent/profiles.ts:186` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
+- `apps/manager/src/agent/profiles.ts:207` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
 
 ## Tests
 
@@ -71,7 +71,6 @@ R19. A connector stored by hand (`library store`, the window's switch) while the
 - OpenCode: an agent with its own `permission` may allow a tool again, and a project's `opencode.json` is not read for the weight.
 - The filter lives in the manager because `specialist-context` 3.0.0 does not have it. The library's own terminal and its automatic mode do not apply it, and its `profile --restore` leaves it in place; `specialist-agent profile --restore` still takes it out. When the library gets it, it takes over the note.
 - Three layouts do not come back byte for byte after any profile, with or without `tools`, because of the library: a `config.toml` that does not end in exactly one line break comes back with one; stashing a plugin leaves an empty `enabledPlugins` in a `settings.json` that had none; and up to 3.0.0 it writes that file again with its own layout (3.1.0 does not). No value of the person changes.
-- The window's job checks again the items that turn on and leave (`manager/profiles-screen.md` R16), not the tools: a list edited between the confirmation and the job applies as it is then.
 - A rule in the user's `settings.json` also reaches a project connector with the same name.
 - Codex may load less than what is counted if it starts to defer tools; the count is the full one.
 - Outside this spec: plugin and project connectors, which profiles do not change. Editing the list in the window: `manager/profiles-screen.md`. Suggesting it from the task: `advisor.md`. Carrying `tools` in a `SAP-` code: `core/shared-profiles.md`.

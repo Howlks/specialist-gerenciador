@@ -4,7 +4,7 @@ import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
 import type { ExecLike } from './exec.ts'
-import { repoFromUrl } from './files.ts'
+import { repoFromUrl } from '@specialist-agent/core/catalog-links'
 
 export const S = { OK: 'current', UPDATE: 'update', DEAD: 'discontinued', STALE: 'stale', UNKNOWN: 'unknown' } as const
 

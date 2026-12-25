@@ -211,7 +211,7 @@ export function DiscoverBody() {
           </Group>
           {hasScores(entries) && (
             <Group title={filterText('score', lang)}>
-              <div className={s.ranges}>
+              <div className={s.range}>
                 <Select label={filterText('score', lang)} value={String(f.minScore)} onChange={(v) => change({ ...f, minScore: Number(v) })} options={[...new Set([...SCORE_STEPS, f.minScore])].sort((x, y) => x - y).map((v) => ({ value: String(v), label: scoreLabel(v, lang) }))} />
               </div>
             </Group>

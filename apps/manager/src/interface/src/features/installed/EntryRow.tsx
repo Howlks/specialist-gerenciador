@@ -6,7 +6,7 @@ import { Switch } from '../../components/Switch'
 import { Row, cell } from '../../components/Table'
 import { securityLevel } from '../../lib/catalog'
 import { cx } from '../../lib/format'
-import { sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
+import { canUpdate, sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { PolicyTag } from '../team/Policy'
 
@@ -68,7 +68,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
       </div>
       {!lean && <div className={cell.uses}>{u ? u.uses ? <b>{u.uses}</b> : '0' : '—'}</div>}
       <div className={cell.acts}>
-        {statusOf(scan, e) === 'update' && e.can.update && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
+        {statusOf(scan, e) === 'update' && canUpdate(scan, e) && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
         {e.path && e.can.open && <IconButton icon="folder" label={t('a.folder')} onClick={stop(() => a.open({ path: e.path || '' }))} />}
         <IconButton icon="dots" label={t('a.details')} onClick={stop(() => a.openEntry(e.key))} />
       </div>

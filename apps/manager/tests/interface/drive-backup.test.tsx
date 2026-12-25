@@ -68,12 +68,13 @@ describe('library backup in the account card', () => {
     expect(within(plan).getByText(/já tem/)).toBeTruthy()
     expect(within(plan).getByText(/IA ausente/)).toBeTruthy()
     expect(within(plan).getByText('profiles.json: fica o deste computador.')).toBeTruthy()
+    expect(within(plan).getByText(/A análise de segurança achou risco em: Cortes de vídeo\./)).toBeTruthy()
     expect(calls).toEqual(['list', 'plan c2'])
     fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
     await waitFor(() => expect(calls).toEqual(['list', 'plan c2', `restore c2 ${'d'.repeat(64)}`]))
     // The result stays on screen until the person closes it.
     const result = await screen.findByRole('dialog', { name: /^Cópia de Notebook, .*, restaurada$/ })
-    expect(within(result).getByText('2 itens entraram na biblioteca.')).toBeTruthy()
+    expect(within(result).getByText('3 itens entraram na biblioteca.')).toBeTruthy()
     expect(within(result).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
     fireEvent.click(within(result).getByRole('button', { name: 'Fechar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -93,6 +94,7 @@ describe('library backup in the account card', () => {
           { id: 'claude:mcp:figma', ai: 'claude', status: 'failed', error: 'Não consegui ler ~/.claude.json', fields: [] },
           { id: 'cursor:skill:x', ai: 'cursor', status: 'refused', error: 'caminho fora da pasta', fields: [] },
         ],
+        risk: [],
         profiles: 'failed',
         router: [],
         problem: 'Não consegui ler ~/.specialist-agent/profiles.json',

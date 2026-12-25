@@ -20,11 +20,13 @@ const demoPlan = (id: string, done: boolean): RestoreResult => {
     items: [
       { id: 'claude:skill:remotion-video', ai: 'claude', status: 'imported', fields: [] },
       { id: 'claude:mcp:github', ai: 'claude', status: 'imported', fields: ['env.GITHUB_TOKEN'] },
+      { id: 'claude:skill:video-cuts', ai: 'claude', status: 'imported', fields: [] },
       { id: 'claude:skill:frontend-ui', ai: 'claude', status: 'exists', fields: [] },
       { id: 'codex:skill:codex-data', ai: 'codex', status: 'aiMissing', fields: [] },
     ],
     connectors: [{ id: 'claude:mcp:github', ai: 'claude', runs: 'npx -y @modelcontextprotocol/server-github', fill: ['env.GITHUB_TOKEN'] }],
     mark: 'd'.repeat(64),
+    risk: ['video-cuts'],
     profiles: 'kept',
     router: [],
   }

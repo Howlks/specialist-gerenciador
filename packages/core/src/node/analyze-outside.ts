@@ -2,7 +2,7 @@
 // to R15): the same rules as the catalog, on this computer. Nothing of what is read runs. An address is cloned without
 // checkout into a temporary folder that is deleted at the end. Nothing leaves but what the caller confirmed: the address,
 // and the name and version of each package. The result is returned and written nowhere.
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,6 +16,8 @@ export { githubAddress }
 /** The clone stops after this long (R6). */
 export const CLONE_TIMEOUT_MS = 180000
 const FACTS_TIMEOUT_MS = 15000
+/** A git that was asked to stop has this long before it is killed. */
+const STOP_MS = 3000
 const EXCERPT_MAX = 160
 
 export interface OutsideFinding {
@@ -94,23 +96,39 @@ interface GitOptions {
   protocol: string
   timeout: number
   input?: string
+  signal?: AbortSignal
 }
 
-/** Runs git without questions, without the user's saved accounts and only through `protocol`. Null when it fails or times out. */
-function git(args: readonly string[], { cwd, protocol, timeout, input }: GitOptions): Promise<Buffer | null> {
+/** Stops git and what it started: the download runs in a process of its own, which would keep the folder in use. */
+function stopGit(p: ChildProcess) {
+  if (process.platform === 'win32' && p.pid) spawn('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }).on('error', () => p.kill('SIGKILL'))
+  else p.kill('SIGTERM')
+}
+
+/** Runs git without questions, without the user's saved accounts and only through `protocol`. Null when it fails, times out or is stopped. */
+function git(args: readonly string[], { cwd, protocol, timeout, input, signal }: GitOptions): Promise<Buffer | null> {
   return new Promise((done) => {
+    if (signal?.aborted) return done(null)
     const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ALLOW_PROTOCOL: protocol, GIT_NO_LAZY_FETCH: '1' }
     const p = spawn('git', ['-c', 'credential.helper=', '-c', 'core.quotePath=false', ...args], { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
     const out: Buffer[] = []
     const finish = (value: Buffer | null) => {
       clearTimeout(timer)
+      signal?.removeEventListener('abort', stop)
       done(value)
     }
-    const timer = setTimeout(() => {
+    const kill = () => {
       p.kill('SIGKILL')
       p.stdout.destroy()
       finish(null)
-    }, timeout)
+    }
+    let timer = setTimeout(kill, timeout)
+    const stop = () => {
+      stopGit(p)
+      clearTimeout(timer)
+      timer = setTimeout(kill, STOP_MS)
+    }
+    signal?.addEventListener('abort', stop, { once: true })
     p.stdout.on('data', (d: Buffer) => void out.push(d))
     p.on('error', () => finish(null))
     p.on('close', (code) => finish(code === 0 ? Buffer.concat(out) : null))
@@ -140,14 +158,15 @@ function parseBatch(out: Buffer): Map<string, string> {
 
 /**
  * Clones the repository without checkout and reads its files as the catalog does (R6, R2 to R4). Null when it cannot be read:
- * no git, no such repository, a private one, or more than 180 s. `base` replaces https://github.com in the tests.
+ * no git, no such repository, a private one, or more than 180 s. `base` replaces https://github.com in the tests. With `signal`,
+ * git stops, the temporary folder goes away and the call throws the signal's reason.
  */
-export async function readAddress(repo: string, { base = 'https://github.com', timeout = CLONE_TIMEOUT_MS }: { base?: string; timeout?: number } = {}): Promise<OutsideReading | null> {
+export async function readAddress(repo: string, { base = 'https://github.com', timeout = CLONE_TIMEOUT_MS, signal }: { base?: string; timeout?: number; signal?: AbortSignal } = {}): Promise<OutsideReading | null> {
   const dir = mkdtempSync(join(tmpdir(), 'sa-analyze-'))
   const protocol = new URL(base).protocol.slice(0, -1)
   try {
-    if (!(await git(['clone', '--quiet', '--depth', '1', `--filter=blob:limit=${FILE_MAX_BYTES + 1}`, '--no-checkout', `${base}/${repo}`, 'r'], { cwd: dir, protocol, timeout }))) return null
-    const run = (args: readonly string[], input?: string) => git(args, { cwd: join(dir, 'r'), protocol, timeout, ...(input === undefined ? {} : { input }) })
+    if (!(await git(['clone', '--quiet', '--depth', '1', `--filter=blob:limit=${FILE_MAX_BYTES + 1}`, '--no-checkout', `${base}/${repo}`, 'r'], { cwd: dir, protocol, timeout, signal }))) return null
+    const run = (args: readonly string[], input?: string) => git(args, { cwd: join(dir, 'r'), protocol, timeout, signal, ...(input === undefined ? {} : { input }) })
     const commit = /^([0-9a-f]{40})\s*$/.exec((await run(['rev-parse', 'HEAD']))?.toString() ?? '')?.[1]
     if (!commit) return null
     const list = await run(['ls-tree', '-r', '-z', commit])
@@ -202,6 +221,7 @@ export async function readAddress(repo: string, { base = 'https://github.com', t
     } catch {
       // still held: it stays in the system's temporary folder
     }
+    signal?.throwIfAborted()
   }
 }
 
@@ -228,14 +248,22 @@ export interface FinishOptions {
   starThreshold?: number
   fetch?: typeof fetch
   now?: () => number
+  /** Stops the queries; the call throws the signal's reason. */
+  signal?: AbortSignal
 }
 
+/** The same fetch, which `signal` also stops. */
+const stoppable = (fetchImpl: typeof fetch, signal: AbortSignal): typeof fetch => (url, init) => fetchImpl(url, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, signal]) : signal })
+
 /** The result of a reading (R8 to R12, R14): the packages, the facts, the 8 checks, the layers and the label. */
-export async function finishAnalysis(read: OutsideReading, { network, starThreshold = 500, fetch: fetchImpl = globalThis.fetch, now = Date.now }: FinishOptions): Promise<OutsideAnalysis> {
+export async function finishAnalysis(read: OutsideReading, { network, starThreshold = 500, fetch: anyFetch = globalThis.fetch, now = Date.now, signal }: FinishOptions): Promise<OutsideAnalysis> {
+  signal?.throwIfAborted()
+  const fetchImpl = signal ? stoppable(anyFetch, signal) : anyFetch
   const facts = network && read.repo ? await repoFacts(read.repo, fetchImpl) : null
   const packages = network
     ? await checkPackages(read.pacotes, { query: (p) => queryPackage(p, { fetch: fetchImpl }), totalMs: PACKAGES_TOTAL_MS, now })
     : { findings: [], unanswered: read.pacotes }
+  signal?.throwIfAborted()
   const today = now()
   const date = new Date(today).toISOString().slice(0, 10)
   const i = read.command ? { t: 'cmd', c: [read.command] } : null

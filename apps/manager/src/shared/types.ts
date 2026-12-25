@@ -9,6 +9,7 @@ import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
+import type { PlanLimits } from './limits.ts'
 
 export type { CommunityFeed, InstallAi, TipsFile }
 
@@ -348,6 +349,10 @@ export interface ContextItemView {
   pinned?: boolean
   /** A plugin with hooks: every profile keeps it on. */
   hooks?: boolean
+  /** The tools of a measured connector, where the AI has a filter. `on`: the person's own files do not turn it off. */
+  tools?: { name: string; tokens: number; on: boolean }[]
+  /** The AI loads only the names of the tools, so each one weighs little. */
+  namesOnly?: boolean
 }
 
 export interface AiContextView {
@@ -361,6 +366,8 @@ export interface AiContextView {
   profile: string | null
   advice: { text: string; command?: string; savings: number }[]
   items: ContextItemView[]
+  /** A file of this AI can turn off one tool of a connector (core/per-tool-profile.md R7). */
+  toolFilter: boolean
 }
 
 /** What the editor writes of a profile. */
@@ -372,6 +379,8 @@ export interface ProfileDraft {
   categories: string[]
   include: string[]
   exclude: string[]
+  /** Connector name to the tools that stay on (core/per-tool-profile.md R1). Missing: what the profile has stays; empty: none. */
+  tools?: Record<string, string[]>
 }
 
 export interface ProfileView extends ProfileDraft {
@@ -396,6 +405,9 @@ export interface ChangeItem {
   tokens: number
 }
 
+/** Why a connector with chosen tools stays whole (core/per-tool-profile.md R3 to R7). */
+export type WholeReason = 'pinned' | 'not-manageable' | 'not-measured' | 'off' | 'no-known-tools' | 'no-filter-in-ai' | 'multiline-value' | 'ambiguous-name' | 'no-filter-in-file' | 'own-permissions'
+
 /** What applying a profile, or going back, does; read before the confirmation. */
 export interface ProfileChange {
   enable: ChangeItem[]
@@ -403,6 +415,10 @@ export interface ProfileChange {
   pinned: ChangeItem[]
   /** Connectors that keep only some tools (`on` of `total`); a `total` of 0: the connector gets back the ones a profile turned off. */
   tools?: { connector: string; on: number; total: number; off: string[] }[]
+  /** Connectors with chosen tools that stay whole, and why. */
+  whole?: { connector: string; reason: WholeReason }[]
+  /** Chosen tools the connector does not have. */
+  unknown?: { connector: string; tools: string[] }[]
   savings: number
   /** Tokens in every conversation afterwards. */
   total: number
@@ -421,7 +437,12 @@ export interface ProfileChange {
 export interface ChangeIds {
   enable: string[]
   store: string[]
+  /** What it does to the tools of each connector (toolMarks); missing: nothing. */
+  tools?: string[]
 }
+
+/** One line per connector whose tools change, to tell whether the change is still the one that was shown. */
+export const toolMarks = (tools: ProfileChange['tools']): string[] => (tools ?? []).map((x) => `${x.connector}: ${x.off.join(', ')}`)
 
 /** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
 export interface RuleView {
@@ -460,7 +481,44 @@ export interface RulesView {
   project: string | null
   /** Whether CLAUDE.md of that project reads its AGENTS.md; null: no project, or it has no AGENTS.md. */
   unify: { status: 'create' | 'uses' | 'exists' | 'unreadable'; file: string; text: string } | null
+  /** The rules installed by this program: in every conversation, or in the project of the view. */
+  installed: { name: string; ais: Ai[]; project: string | null }[]
 }
+
+/** A rule to install, from a text of the person's or from the catalog, or to take out (manager/rules-and-overlap.md R12). */
+export type RuleRequest = { ais: Ai[]; project: string | null } & ({ do: 'install'; from: { name: string; text: string } | { id: string } } | { do: 'remove'; name: string })
+
+/** What one file goes through. `file` has `~`. */
+export interface RuleTargetView {
+  ais: Ai[]
+  file: string
+  action: 'create' | 'add' | 'update' | 'same' | 'remove' | 'deleteFile'
+  over?: number
+  hides?: string
+  shared: boolean
+}
+export interface RulePlanView {
+  name: string
+  /** The whole text that goes, and what it weighs; missing when it is a removal. */
+  text?: string
+  tokens?: number
+  targets: RuleTargetView[]
+  problems: { ai: Ai; problem: 'noUserFile' | 'noProject' | 'link' | 'unreadable' | 'taken' | 'edited' | 'damaged' | 'absent'; file: string }[]
+  /** The team policy refuses it: why. */
+  stops?: { pt: string; en: string }[]
+  /** Advanced use, or the risk seal: the person marks that the warning was read. */
+  warn?: boolean
+  /** What was shown: the change runs only while the plan is still this one. */
+  mark: string
+}
+export type RuleErrorCode =
+  | 'unreadable' | 'tooBig' | 'empty' | 'name' | 'reserved' | 'scoped' | 'marks' | 'secret'
+  | 'blocked' | 'notAnalyzed' | 'network' | 'status' | 'text' | 'changed'
+  | 'stored' | 'unknown' | 'planChanged'
+export type RulePlanResult = { ok: true; plan: RulePlanView } | { ok: false; error: RuleErrorCode; detail: string }
+export type RuleApplyResult =
+  | { ok: true; done: { ais: Ai[]; file: string; copy?: string }[]; failed: { ais: Ai[]; file: string; why: string | null }[] }
+  | { ok: false; error: RuleErrorCode; detail: string }
 export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
 
 /** What is repeated between the global folder of each AI and the projects (core/cross-project-overlap.md). Paths come with `~`. */
@@ -517,6 +575,19 @@ export interface Plan {
   refused?: PlanRefusal[]
   /** The policy is invalid: its file and its problems. Nothing installs until it is fixed. */
   policyProblem?: { file: string; problems: { pt: string; en: string }[] }
+  /** With a connector in the plan: the limits it can have here (install-plan-and-advanced-use.md R24). */
+  sandbox?: PlanLimits
+  /** With a rule in the plan: its text and what happens to its file (install-plan-and-advanced-use.md R25). */
+  rules?: PlanRule[]
+}
+
+/** A catalog rule of an install plan: what `rulePlan` answers for the AI the plan goes to, in every conversation. */
+export interface PlanRule {
+  id: string
+  plan?: RulePlanView
+  /** Why there is no plan. */
+  error?: RuleErrorCode
+  detail?: string
 }
 
 /** `via`: the item that brought it in. */
@@ -905,7 +976,7 @@ export type GitPullResult =
 export const canAnalyze = (e: Pick<Entry, 'itemId' | 'source'>) => !e.itemId && ['plugin', 'skill', 'agent', 'mcp', 'folder'].includes(e.source)
 
 /** Why there is no result. `no-files`: nothing to read there (a connector by address, a folder that is gone). */
-export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable'
+export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable' | 'stopped'
 
 /** What `install` would answer here for the repository: the team policy and the items curation blocked. */
 export interface AnalysisInstall {
@@ -948,10 +1019,10 @@ export interface RestoreItem {
 
 /**
  * The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. `mark` says which plan it is;
- * `changed`: a restore was asked for another one, so nothing was done.
+ * `changed`: a restore was asked for another one, so nothing was done. `risk`: the catalog ids of what comes in and the security analysis found risk in.
  */
 export type RestoreResult =
-  | { ok: true; done: boolean; changed?: boolean; mark: string; copy: BackupCopy; items: RestoreItem[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: true; done: boolean; changed?: boolean; mark: string; copy: BackupCopy; items: RestoreItem[]; risk: string[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {

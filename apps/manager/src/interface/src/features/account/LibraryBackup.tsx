@@ -131,7 +131,8 @@ function PlanItem({ item, done = false }: { item: RestoreItem; done?: boolean })
 
 /** "Restaurar uma cópia": the list of every copy, then the plan of the one picked, then the confirmation. */
 export function RestoreModal() {
-  const { t, tl } = useI18n()
+  const { t, tl, tx } = useI18n()
+  const byId = useUi((st) => st.byId)
   const a = useActions()
   const date = useDate()
   const errorText = useErrorText()
@@ -191,6 +192,11 @@ export function RestoreModal() {
           {plan.changed && !busy && (
             <Banner tone="warn" icon="alert" alert>
               {t('gb.changed')}
+            </Banner>
+          )}
+          {plan.risk.length > 0 && (
+            <Banner tone="warn" icon="alert">
+              {t('w.risk', plan.risk.map((id) => tx(byId[id], 'name') || id).join(', '))}
             </Banner>
           )}
           {plan.items.length ? (

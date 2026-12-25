@@ -216,6 +216,23 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     const other = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { catalog: () => ({ items: [blocked], packs: [] }) as never })
     const plan = await other.call<RestoreResult>('backupPlan', [id])
     expect(plan.ok && plan.items.find((i) => i.id === 'claude:skill:remotion-video')).toMatchObject({ status: 'refused', error: 'bloqueado pela curadoria: motivo da curadoria' })
+    expect(plan.ok && plan.risk).toEqual([])
+    // Only risk: it comes in, and the plan says so. On a computer that already has it, nothing comes in to warn about.
+    const risky = () => ({ items: [{ ...item, security: { level: 'risk' } }], packs: [] }) as never
+    const third = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { catalog: risky })
+    const warned = await third.call<RestoreResult>('backupPlan', [id])
+    expect(warned.ok && [warned.risk, warned.items.find((i) => i.id === 'claude:skill:remotion-video')?.status]).toEqual([['video-skill'], 'imported'])
+    const same = await (await agent(google, sourceHome().home, 'Desktop', 'pc-desktop-3', { catalog: risky })).call<RestoreResult>('backupPlan', [id])
+    expect(same.ok && same.risk).toEqual([])
+    // The seal changed after the plan was shown: nothing is written, and the plan of now has the warning.
+    let level = 'ok'
+    const later = await agent(google, target.home, 'Desktop', 'pc-desktop-4', { catalog: () => ({ items: [{ ...item, security: { level } }], packs: [] }) as never })
+    const seen = await later.call<RestoreResult>('backupPlan', [id])
+    expect(seen.ok && seen.risk).toEqual([])
+    level = 'risk'
+    const again = await later.call<RestoreResult>('backupRestore', [id, seen.ok && seen.mark])
+    expect(again).toMatchObject({ ok: true, done: false, changed: true, risk: ['video-skill'] })
+    expect(await later.call<RestoreResult>('backupRestore', [id, again.ok && again.mark])).toMatchObject({ ok: true, done: true, risk: ['video-skill'] })
   })
 
   test('lists every copy without the key, newest first, marking this computer’s (R12)', async () => {

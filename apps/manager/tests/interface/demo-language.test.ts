@@ -13,13 +13,13 @@ async function demo(lang: 'pt' | 'en') {
   return api
 }
 
-test('a rule shows its terminal command, in the AI that was chosen', async () => {
+test('a rule comes with its file or the reason it stays out, in every AI', async () => {
   for (const lang of ['pt', 'en'] as const) {
     const api = await demo(lang)
     for (const ai of INSTALL_AIS) {
       const plan = await api.plan(['rule-comments-why'], ai)
-      const note = plan.steps.find((s) => s.k === 'note')
-      expect(note && textOf(note), `${lang} ${ai}`).toContain('rule-comments-why')
+      expect(plan.rules?.map((r) => r.id), `${lang} ${ai}`).toEqual(['rule-comments-why'])
+      expect(plan.items[0]!.status === 'install' || !!plan.rules![0]!.error || !!plan.rules![0]!.plan, `${lang} ${ai}`).toBe(true)
     }
   }
 })

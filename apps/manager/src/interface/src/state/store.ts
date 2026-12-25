@@ -1,6 +1,7 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { EMPTY_TIPS } from '@specialist-agent/core/community-tips'
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import type { SystemTip } from '@specialist-agent/core/system-tips'
 import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
@@ -56,12 +57,15 @@ export type ProfileRequest = { mode: 'apply'; ai: Ai; id: string } | { mode: 're
 /** One item to store in the library or to bring back (manager/rules-and-overlap.md R7). */
 export type MoveRequest = { mode: 'store' | 'return'; ai: Ai; id: string; name: string }
 
+/** Installing a rule of the person's or of the catalog, or taking one out (manager/rules-and-overlap.md R12). */
+export type RuleTask = { do: 'own' } | { do: 'catalog'; id: string } | { do: 'remove'; name: string; ais: Ai[]; project: string | null }
+
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 // source: it came in this window's address; the confirming call sends it for the log (log.md R11).
 type Modal =
   // ai: where the skills and connectors go (absent: Claude Code); busy: the plan for another AI is being built, with the last one still on screen.
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; busy?: boolean; request?: boolean; source?: UrlSource }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; limits?: Limits | null; busy?: boolean; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
   // A system tip to disable or remove its entry (system-tips.md R14).
@@ -78,10 +82,12 @@ type Modal =
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
   // change null: the plan is being read; failed: it did not come; busy: the confirmation is on its way.
-  | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean }
+  // asked: the terminal asked for it, in every window: an answer in one ends it in the others (core/profile-requests.md R6).
+  | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean; asked?: boolean }
   | { type: 'profileDelete'; id: string; error?: string }
   // The CLAUDE.md that reads AGENTS.md, in one project (rules-and-overlap.md R6).
   | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }
+  | { type: 'rule'; task: RuleTask }
   // The Git backup (git-backup-screen.md): the plan or the result in `answer`; busy: reading the plan, or doing what was confirmed.
   | { type: 'git'; mode: 'push' | 'pull'; url: string | null; busy?: 'plan' | 'go'; answer?: GitPushResult | GitPullResult }
   // What leaves this computer, before an analysis (analyze-in-the-window.md R4).
@@ -95,6 +101,8 @@ export type AnalysisTarget = { key: string; name: string } | { url: string; name
 /** `failed`: the call itself broke. mark: the version and commit of the entry when it was analyzed. */
 export interface AnalysisState {
   busy?: boolean
+  /** "Parar" was asked, and the analysis has not ended yet. */
+  stopping?: boolean
   result?: AnalysisResult | { ok: false; error: 'failed' }
   mark?: string
 }
@@ -203,6 +211,8 @@ export interface UiState {
   needSaved: boolean
   /** Pending request that arrived with a modal open: opens when the modal closes. */
   nextRequest: PlanRequest | null
+  /** The same, for a profile request of the terminal (core/profile-requests.md R2). */
+  nextProfile: ProfileRequest | null
 }
 
 type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -293,6 +303,7 @@ export function initialState(b: BootData): UiState {
     needWindow: false,
     needSaved: false,
     nextRequest: null,
+    nextProfile: null,
   }
 }
 

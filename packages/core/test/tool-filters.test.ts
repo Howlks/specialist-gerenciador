@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fullMcpCost, mcpNamesCost, measurementKey, measurementsToDisk, readConfigJsonc, toolCost, type McpConfig, type McpTool } from 'specialist-context'
+import { INSTALL_AIS, canFilterTools } from '../src/ais.ts'
 import { createContextController } from '../src/node/context-controller.ts'
 import { TOOL_LISTS, addDeny, addPermissions, applyEdit, denyRule, isAmbiguousConnector, openCodeDenies, openCodeTool, removeDeny, removePermissions, restoreEnabledTools, restoreToolList, setEnabledTools, setToolList, undoEdit } from '../src/node/tool-filter-text.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
@@ -486,6 +487,10 @@ describe('a filtered connector stored by hand (R19)', { timeout: 60000 }, () => 
 })
 
 describe('what stays whole in the other AIs (R5, R7)', { timeout: 60000 }, () => {
+  it('the list every screen reads is the one of the files', () => {
+    const { ctl } = setUp()
+    for (const ai of INSTALL_AIS) expect([ai, ctl().profileTools(ai) !== null]).toEqual([ai, canFilterTools(ai)])
+  })
   const whole = (ai: 'windsurf' | 'opencode' | 'vscode', file: string, content: object, name = 'playwright') => {
     const s = setUp({ tools: { [name]: ['browser_click'] } })
     write(join(s.h.home, file), content)
@@ -545,5 +550,19 @@ describe('the cost (R13, R14, R16)', { timeout: 120000 }, () => {
     expect(x!.tools!.map((t) => t.on)).toEqual([true, false, true])
     expect(ctl().connectorTools('postgres')[0]).not.toHaveProperty('tools')
     expect(() => ctl().connectorTools('nope')).toThrow(/nope/)
+  })
+
+  it('the editor gets every measured tool, of a stashed connector too, and nothing from an AI with no filter', () => {
+    const { ctl, settings } = setUp()
+    write(settings, { permissions: { deny: ['mcp__playwright__browser_click'] } })
+    const id = connector(ctl(), 'claude', 'playwright').id
+    const before = ctl().profileTools('claude')!
+    expect(before[id]!.tools.map((t) => t.on)).toEqual([true, false, true])
+    expect(before[id]!.tools.every((t) => t.tokens > 0)).toBe(true)
+    expect(Object.keys(before).some((x) => x.includes('postgres'))).toBe(false)
+    ctl().store([id], { ai: 'claude' })
+    expect(ctl().profileTools('claude')![id]!.tools.map((t) => t.name)).toEqual(before[id]!.tools.map((t) => t.name))
+    ctl().items('cursor')
+    expect(ctl().profileTools('cursor')).toBeNull()
   })
 })

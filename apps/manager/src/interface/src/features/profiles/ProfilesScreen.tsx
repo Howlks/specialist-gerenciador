@@ -188,8 +188,8 @@ function Advice({ context }: { context: AiContextView }) {
   )
 }
 
-const EMPTY: ProfileDraft = { id: '', name: '', description: '', keywords: [], categories: [], include: [], exclude: [] }
-const draftOf = ({ id, name, description, keywords, categories, include, exclude }: ProfileView): ProfileDraft => ({ id, name, description, keywords, categories, include, exclude })
+const EMPTY: ProfileDraft = { id: '', name: '', description: '', keywords: [], categories: [], include: [], exclude: [], tools: {} }
+const draftOf = ({ id, name, description, keywords, categories, include, exclude, tools }: ProfileView): ProfileDraft => ({ id, name, description, keywords, categories, include, exclude, tools })
 
 function ProfileList({ context, view, onEdit }: { context: AiContextView; view: ProfilesView; onEdit: (draft: ProfileDraft, isNew: boolean) => void }) {
   const { t, fmtNum } = useI18n()

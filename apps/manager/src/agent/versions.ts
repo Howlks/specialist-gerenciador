@@ -13,7 +13,8 @@ import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../sha
 import type { FetchLike } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { readJson, realPath, repoFromUrl, writeJson } from './files.ts'
+import { repoFromUrl } from '@specialist-agent/core/catalog-links'
+import { readJson, realPath, writeJson } from './files.ts'
 import type { RunStep } from './jobs.ts'
 
 /** How many previous versions are kept per item. */

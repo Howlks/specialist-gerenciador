@@ -7,7 +7,7 @@ import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { McpServerConfig, OS, Step } from '@specialist-agent/core/types'
-import { openController } from '../context-controller.ts'
+import { claudeHas, openController } from '../context-controller.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 import { stepText } from './print.ts'
 import { say as tx } from '../lang.ts'
@@ -63,15 +63,6 @@ type Done = 'rodou' | 'pulou' | 'falhou'
 
 /** Registers an MCP server in an AI other than Claude Code: the context controller's `register` (a fake one in the tests). */
 export type Register = (ai: OtherAi, name: string, config: McpServerConfig) => { status: 'created' | 'exists' | 'stored'; file: string }
-
-/** A configuration that cannot be read says nothing: `claude` gives its own error. */
-const claudeHas = (name: string) => {
-  try {
-    return openController().hasClaudeConnector(name)
-  } catch {
-    return false
-  }
-}
 
 const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
 

@@ -28,26 +28,32 @@ export function installJudge(catalog: Catalog | null, policies: readonly PolicyS
   }
 }
 
+/** A record that comes in although the security analysis found risk in its item. */
+export type RiskyRecord = { id: string; ai: string; item: CatalogItem }
+
 /**
- * The library records of a copy without the refused ones. The catalog item the copy gives to
+ * The library records of a copy without the refused ones; `risk`: the kept ones the plan warns about. The catalog item the copy gives to
  * one of the others becomes the one of the names it has in the AI, as for what is there now: the copy could say any.
  */
-export function withoutRefused(stored: readonly unknown[], { catalog, policies }: { catalog: Catalog | null; policies: readonly PolicySource[] }): { stored: unknown[]; refused: RefusedRecord[] } {
+export function withoutRefused(stored: readonly unknown[], { catalog, policies }: { catalog: Catalog | null; policies: readonly PolicySource[] }): { stored: unknown[]; refused: RefusedRecord[]; risk: RiskyRecord[] } {
   const refused: RefusedRecord[] = []
+  const risky: RiskyRecord[] = []
   const judge = installJudge(catalog, policies)
   const link = linkerOf(catalog)
   const kept = stored.flatMap((r) => {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return [r]
     const record = r as Record<string, unknown>
-    const { refusal } = judge(record)
+    const { refusal, risk } = judge(record)
+    const place = { id: String(record.id), ai: String(record.ai) }
     if (refusal) {
-      refused.push({ id: String(record.id), ai: String(record.ai), ...refusal })
+      refused.push({ ...place, ...refusal })
       return []
     }
+    if (risk) risky.push({ ...place, item: risk })
     const { catalogId, ...rest } = record
     if (typeof catalogId !== 'string') return [rest]
     const id = namesInAi(record).map((n) => link(n)?.id).find(Boolean)
     return [id ? { ...rest, catalogId: id } : rest]
   })
-  return { stored: kept, refused }
+  return { stored: kept, refused, risk: risky }
 }

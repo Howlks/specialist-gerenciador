@@ -36,6 +36,7 @@ import {
   type StoredItem,
   type TableAi,
 } from 'specialist-context'
+import { canFilterTools } from '../ais.ts'
 import { textsIn } from '../lang.ts'
 import {
   NEW_SETTINGS,
@@ -105,6 +106,13 @@ export interface ConnectorItem extends ContextItem {
   costPerTool?: Record<string, number>
   /** Only the names load (the tool search of Claude Code). */
   namesOnly?: boolean
+}
+
+/** What the profile editor shows of a connector (manager/profiles-screen.md R13). */
+export interface MeasuredTools {
+  /** Only the names load, so that is all each tool weighs. */
+  namesOnly: boolean
+  tools: { name: string; tokens: number; on: boolean }[]
 }
 
 interface Entry {
@@ -216,6 +224,7 @@ export function createToolFilters({ root, environment: env, now = () => new Date
   const stateFile = join(root, TOOL_FILTERS_FILE)
   /** The file that gets the filter; null: the AI has none. */
   const fileOf = (ai: Ai): string | null => {
+    if (!canFilterTools(ai)) return null
     if (ai === 'claude') return claudePaths(env).settings
     if (ai === 'codex') return codexPaths(env).config
     const inFolder = (name: string) => join(createTableAdapter(ai as TableAi, env).folder, name)
@@ -345,6 +354,11 @@ export function createToolFilters({ root, environment: env, now = () => new Date
       const own = ai === 'codex' ? new Set(codexToolLists(user, i.name)?.disabled ?? []) : isListAi(ai) ? refused(ai, i) : r.off
       return costWithout(i.name, r.m, new Set([...own, ...r.m.tools.map((x) => x.name).filter((x) => !keep.includes(x))]))
     }
+    /** Every measured tool of a connector, stored or not, with what it weighs; on: the person's own files do not turn it off. */
+    const tools = (i: ContextItem): MeasuredTools | null => {
+      const r = read(i)
+      return r && { namesOnly: r.m.namesOnly, tools: r.m.tools.map((x) => ({ name: x.name, tokens: toolTokens(i.name, r.m, x), on: !r.off.has(x.name) })) }
+    }
     /** What the person's own list of refused tools has: it goes on over the profile's list. */
     const refused = (list: ListAi, i: ContextItem): Set<string> => {
       const servers = parsed(ai, user).mcpServers
@@ -358,7 +372,7 @@ export function createToolFilters({ root, environment: env, now = () => new Date
       const lever = i.inLibrary ? stored.find((x) => x.id === i.id)?.lever : undefined
       return lever?.mode === 'json' ? lever.file : i.path
     }
-    return { user, read, after, place }
+    return { user, read, after, tools, place }
   }
   type Reader = ReturnType<typeof reader>
 

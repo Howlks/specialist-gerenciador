@@ -1,8 +1,9 @@
 // "Regras e sobreposição" (manager/rules-and-overlap.md): the reads and the CLAUDE.md of a project.
 import type { SaApi } from '../../../shared/api'
 import type { UnifyResult } from '../../../shared/types'
+import { emptyFilter } from '@specialist-agent/core/filters'
 import { translator } from '../i18n'
-import type { Store } from './store'
+import type { RuleTask, Store } from './store'
 
 export function createRulesActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
@@ -36,6 +37,9 @@ export function createRulesActions(store: Store, api: SaApi, toast: (text: strin
     loadRules,
     loadOverlap,
     askUnify: (project: string, file: string, text: string) => set({ modal: { type: 'unify', project, file, text } }),
+    askRule: (task: RuleTask) => set({ modal: { type: 'rule', task } }),
+    /** Discover with only the rules of the catalog. */
+    showCatalogRules: () => set((s) => ({ view: 'discover', drawer: null, filters: { ...s.filters, discover: { ...emptyFilter(), f: { kind: ['rule'] }, newProjects: true } } })),
     async confirmUnify() {
       const m = get().modal
       if (m?.type !== 'unify' || m.busy) return

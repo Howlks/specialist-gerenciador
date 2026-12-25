@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
-import type { AnalysisErrorCode, AnalysisView, Lang } from '../../src/shared/types'
+import type { AnalysisErrorCode, AnalysisResult, AnalysisView, Lang } from '../../src/shared/types'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { drawerTabs } from '../../src/interface/src/features/drawer/ItemDrawer'
@@ -12,11 +12,11 @@ import { en, pt } from '../../src/interface/src/i18n'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
-async function setup(lang: Lang = 'pt', analyze?: SaApi['analyze']) {
+async function setup(lang: Lang = 'pt', analyze?: SaApi['analyze'], stopAnalysis?: SaApi['stopAnalysis']) {
   const demo = createDemoApi()
   const store = createStore({ ...initialState(await demo.boot()), lang, view: 'installed' })
   const sent: unknown[][] = []
-  const api = { ...demo, analyze: async (...args: Parameters<SaApi['analyze']>) => (sent.push(args), (analyze ?? demo.analyze)(...args)) } as SaApi
+  const api = { ...demo, analyze: async (...args: Parameters<SaApi['analyze']>) => (sent.push(args), (analyze ?? demo.analyze)(...args)), ...(stopAnalysis ? { stopAnalysis } : {}) } as SaApi
   render(
     <AppProvider store={store} api={api}>
       <App initialRequest={null} />
@@ -124,12 +124,50 @@ describe('"Analisar um endereço" (R6)', () => {
   })
 
   test('each reason for no result is said in words, in both languages, and a broken call too', async () => {
-    const codes: AnalysisErrorCode[] = ['busy', 'no-files', 'address', 'needs-network', 'offline', 'unreadable']
+    const codes: AnalysisErrorCode[] = ['busy', 'no-files', 'address', 'needs-network', 'offline', 'unreadable', 'stopped']
     for (const d of [pt, en] as Record<string, unknown>[]) for (const c of [...codes, 'failed']) expect(typeof d[`ana.err.${c}`], c).toBe('string')
     const { drawer, send } = await open('pt', async () => Promise.reject(new TypeError('x')))
     await send('https://github.com/owner/repo')
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Analisar owner/repo?' })).getByRole('button', { name: 'Analisar' }))
     expect((await within(drawer).findByRole('alert')).textContent).toBe(pt['ana.err.failed'])
+  })
+})
+
+describe('stop (R10)', () => {
+  const start = async (drawer: HTMLElement) => {
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Analisar neste computador' }))
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Analisar commit-helper?' })).getByRole('button', { name: 'Analisar' }))
+  }
+
+  test('the same button stops it, asks once, and says it stopped', async () => {
+    let end = (_: AnalysisResult) => {}
+    let stops = 0
+    const { store } = await setup('pt', () => new Promise((r) => (end = r)), async () => (stops++, true))
+    store.set({ drawer: { key: 'skill:commit-helper' } })
+    const drawer = await securityOf('commit-helper', 'Segurança')
+    const button = within(drawer).getByRole('button', { name: 'Analisar neste computador' })
+    await start(drawer)
+    expect(button.textContent).toBe(pt['ana.stop'])
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(stops).toBe(1)
+    expect(button.textContent).toBe(pt['ana.stoppingShort'])
+    expect(within(drawer).getByRole('status').textContent).toBe(pt['ana.stopping'])
+    end({ ok: false, error: 'stopped' })
+    await waitFor(() => expect(button.textContent).toBe(pt['ana.button']))
+    expect(within(drawer).getByRole('status').textContent).toBe(pt['ana.err.stopped'])
+    expect(within(drawer).queryByRole('alert')).toBeNull()
+  })
+
+  test('one that runs in another window can be stopped from the answer that says so', async () => {
+    let stops = 0
+    const { store } = await setup('pt', async () => ({ ok: false, error: 'busy' }), async () => (stops++, true))
+    store.set({ drawer: { key: 'skill:commit-helper' } })
+    const drawer = await securityOf('commit-helper', 'Segurança')
+    await start(drawer)
+    fireEvent.click(within(await within(drawer).findByRole('alert')).getByRole('button', { name: pt['ana.stopOther'] }))
+    await waitFor(() => expect(within(drawer).queryByRole('alert')).toBeNull())
+    expect(stops).toBe(1)
   })
 })
 

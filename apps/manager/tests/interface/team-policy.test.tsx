@@ -11,6 +11,7 @@ import { EntryRow } from '../../src/interface/src/features/installed/EntryRow'
 import { PlanModal } from '../../src/interface/src/features/plan/PlanModal'
 import { ProfileModal } from '../../src/interface/src/features/profiles/ProfileModal'
 import { TeamSection } from '../../src/interface/src/features/team/Policy'
+import { counts } from '../../src/interface/src/state/derived'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
@@ -55,6 +56,24 @@ describe('team policy in the window', () => {
     store.set({ drawer: { key: entry.key } })
     expect(await screen.findByText(/mas a política deste computador não deixa atualizar/)).toBeTruthy()
     expect(screen.queryByText(/Clique em Atualizar/)).toBeNull()
+  })
+
+  test('a forbidden item has no way to update, roll back or turn on, and says why; it can still leave', async () => {
+    const { store, boot } = await mount('pt', <ItemDrawer />)
+    const entry = boot.state.entries.find((e) => e.itemId === 'roblox')!
+    expect(entry.can.update).toBe(true)
+    store.set((s) => ({ scan: { ...s.scan, previous: { [entry.key]: { version: '0.9.0', at: '2026-12-01T00:00:00Z' } as never }, entries: s.scan.entries.map((e) => (e.key === entry.key ? { ...e, enabled: false, can: { ...e.can, toggle: true, remove: true } } : e)) }, drawer: { key: entry.key } }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Instalar' }))
+    expect(screen.getByText(/não deixa usar este item: o item é proibido/)).toBeTruthy()
+    for (const name of ['Atualizar', 'Ativar', 'Voltar versão']) expect(screen.queryByRole('button', { name }), String(name)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Remover' })).toBeTruthy()
+    // The list and "Atualizar tudo" follow the same rule.
+    const { scan } = store.get()
+    expect(counts(scan).up - counts(scan).upAllowed).toBe(scan.entries.filter((e) => scan.statuses[e.key]?.status === 'update' && (!e.can.update || scan.policy?.refused[e.itemId ?? ''])).length)
+    cleanup()
+    await mount('pt', row(entry))
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull()
+    expect(screen.getByText('Proibido').closest('[title]')!.getAttribute('title')).toMatch(/não deixa usar: o item é proibido/)
   })
 
   test('the drawer of a required item says it cannot leave', async () => {

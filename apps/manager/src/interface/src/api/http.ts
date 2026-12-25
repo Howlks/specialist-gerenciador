@@ -4,7 +4,7 @@
 // memory and in the storage of this address (other ports and other sites cannot read it), never in a cookie.
 import { STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
 import { CALLS, EVENTS, type ClickHandoff, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
-import { CLAIM_FRAGMENT, READY_EVENT, ROUTES, WINDOW_HEADER } from '../../../shared/routes'
+import { CLAIM_FRAGMENT, PROFILE_REQUESTS, READY_EVENT, ROUTES, WINDOW_HEADER } from '../../../shared/routes'
 import type { OpenTarget } from '../../../shared/types'
 
 export type ErrorCode = 'no-agent' | 'no-session' | 'error'
@@ -186,7 +186,8 @@ export function createHttpApi(base = ''): SaApi {
 
   function connect() {
     if (source) return
-    source = new EventSource(`${base}${ROUTES.events}`)
+    // Only a window that can confirm says it shows a profile request: without the key, the terminal asks (core/profile-requests.md R2).
+    source = new EventSource(`${base}${ROUTES.events}${readKey() ? `?${PROFILE_REQUESTS}=1` : ''}`)
     // Came back after dropping (the agent restarted or updated): reloads to fetch everything again.
     source.addEventListener(READY_EVENT, () => {
       if (dropped) location.reload()

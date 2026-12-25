@@ -4,11 +4,12 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
 import { entryName } from '../shared/catalog.ts'
-import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
+import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type PlanRule, type ProfileRequest, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
@@ -21,15 +22,19 @@ import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { openSessions } from '@specialist-agent/core/node/open-sessions'
 import { type AgentPolicy, type PolicyChange, PolicyRefused, createPolicy } from './policy.ts'
 import { policyStops } from '../shared/policy.ts'
-import { type Profiles, createProfiles, readAiName, readDraft, readIds } from './profiles.ts'
+import { type Profiles, createProfiles, readAiName, readDraft, readIds, readProfileRequest } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
-import { type Rules, createRules } from './rules.ts'
+import { type Rules, createRules, readRuleRequest } from './rules.ts'
+import { planRuleGoes, withRules } from '../shared/rule-plan.ts'
 import { createAnalysis } from './analysis.ts'
 import { createGitBackup } from './git-backup.ts'
+import { checkLimits } from '@specialist-agent/core/node/sandbox'
+import { type Ready, protectedPaths, sandboxReady } from '@specialist-agent/core/node/sandbox-ready'
+import { connectorsOf, readLimitLists } from '../shared/limits.ts'
 import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -64,6 +69,10 @@ interface RpcDeps {
   github?: GitHubCountsSource
   /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
   releases?: ReleaseReader
+  /** Whether this computer applies the limits of a connector (tests: with a fake answer). */
+  sandbox?: () => Promise<Ready>
+  /** Tells every window that a profile request was answered (core/profile-requests.md R6). */
+  profileAnswered?: (request: ProfileRequest) => void
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -128,6 +137,7 @@ const analysisTarget = (v: unknown): { key: string } | { url: string } => {
   return typeof o.key === 'string' ? { key: text(o.key) } : typeof o.url === 'string' ? { url: text(o.url) } : fail('target')
 }
 const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
+const ruleRequest = (v: unknown) => readRuleRequest(v) ?? fail('rule')
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
   throw new ArgumentError(what)
@@ -177,8 +187,8 @@ export function createRpc(d: RpcDeps) {
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
-  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
-  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
+  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy })
+  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders(), policy: () => policy.read(), fetch: () => (process.env.SA_NO_NET ? undefined : ((d.fetch ?? fetch) as typeof fetch)) })
   const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
   const place = () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: c.catalog })
   const backup =
@@ -202,6 +212,32 @@ export function createRpc(d: RpcDeps) {
     const ai = INSTALL_AIS.find((x) => x === v)
     if (!ai || (ai !== 'claude' && !c.ops.destinations().includes(ai))) throw new ArgumentError('ai')
     return ai
+  }
+  /**
+   * The plan, with its catalog rules planned file by file (manager/install-plan-and-advanced-use.md R25). Their text is
+   * downloaded, so without the window key the plan only shows the command of each.
+   */
+  async function planOf(ids: string[], ai: InstallAi, asked: unknown) {
+    const p = await planWithLimits(ids, ai, asked)
+    const list = p.items.filter((i) => i.status !== 'skip' && c.index.byId[i.id]?.i?.t === 'rulefile').map((i) => i.id)
+    if (!list.length || !callScope.current?.confirmed) return p
+    const { rules: planned, step } = await rules.inPlan(list, ai, lang())
+    return withRules(p, planned, ai, step)
+  }
+  /** The plan, with what its connectors can be limited to. Only the window sends limits: a request carries ids, never a list (core/sandboxed-connector.md R17). */
+  async function planWithLimits(ids: string[], ai: InstallAi, asked: unknown): Promise<ReturnType<typeof c.ops.installPlan>> {
+    const build = (sandbox?: Parameters<typeof c.ops.installPlan>[3]['sandbox']) => c.ops.installPlan(ids, c.catalog, c.index, { ...opts(), ai, sandbox })
+    const lists = asked === undefined || asked === null ? null : (readLimitLists(asked) ?? fail('limits'))
+    const open = build()
+    const view = connectorsOf(open.items.filter((i) => i.status !== 'skip').flatMap((i) => (c.index.byId[i.id]?.i ? [c.index.byId[i.id]!] : [])), ai)
+    if (!view) return open
+    const ready = view.why ? null : await (d.sandbox ?? (() => sandboxReady(ctx.os === 'win' ? 'win32' : ctx.os === 'mac' ? 'darwin' : process.platform)))()
+    if (ready && !ready.ok) view.why = ready.why
+    if (!lists) return { ...open, sandbox: view }
+    // Asked for limits that cannot be had: the plan says why, and installs no connector open.
+    const { limits, problems } = checkLimits(lists, { home: ctx.home, protect: protectedPaths(ctx.claudeDir, ctx.home) })
+    const plan = build({ limits: problems.length ? NO_LIMITS_OPEN : limits, can: !!ready?.ok, launcher: `specialist-agent@${c.version()}` })
+    return { ...plan, sandbox: { ...view, limits, ...(problems.length ? { problems } : {}) } }
   }
   /**
    * The confirmation of a change to one entry. A pending request names catalog items, that is, the Claude Code ones: a
@@ -246,29 +282,33 @@ export function createRpc(d: RpcDeps) {
     }),
     scan: async () => (await c.rescan(), c.stateForWindow()),
     check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
-    plan: async (ids, ai) => {
-      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai: destination(ai) })
+    plan: async (ids, ai, limits) => {
+      const p = await planOf(stringList(ids), destination(ai), limits)
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead, fingerprint, from, to) => {
+    install: async (ids, warningsRead, fingerprint, from, to, limits) => {
       // Only blocked items asked for (security-phase-2 R13): nothing to install, and the agent refuses before it opens the window.
       const asked = stringList(ids)
       if (asked.length && asked.every((id) => isBlockedItem(c.index.byId[id]))) throw new ArgumentError('blocked')
       const ai = destination(to)
       // A stored request has no AI, that is, Claude Code: an install for another AI is refused without storing one.
       inWindow(ai === 'claude' ? 'install' : null, asked)
-      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai }), fingerprint)
+      const p = await samePlan(await planOf(asked, ai, limits), fingerprint)
+      if (p.sandbox?.problems?.length) fail('limits')
       // One refused item refuses the whole request (core/team-policy.md R8, R14).
       if (p.policyProblem) policy.check({})
       if (p.refused?.length) throw new PolicyRefused(policyStops({ enable: p.refused.map((r) => r.id) }, c.index.byId, policy.read()))
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
+      const written = (p.rules ?? []).filter(planRuleGoes)
+      if (!yes(warningsRead) && written.some((r) => r.plan!.warn)) throw new ArgumentError('warnings')
       const source = handled('install', stringList(ids), from)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const title = ai === 'claude' ? T().install(n) : T().installIn(n, AI_LABEL[ai])
       // `elsewhere`: what went into another AI, which is not "já tenho" in registry.json (it holds Claude Code's and the programs).
-      const elsewhere = p.items.filter((i) => i.ai && i.ai !== 'claude').map((i) => i.id)
+      // Neither is a rule: the "Regras" screen reads the ones that are in each AI.
+      const elsewhere = [...p.items.filter((i) => i.ai && i.ai !== 'claude').map((i) => i.id), ...written.map((r) => r.id)]
       return c.jobs.add({ kind: 'install', title, steps: p.steps, targets: p.items.map((i) => i.id), meta: { source, ai, elsewhere } })
     },
     update: async (keys, from) => {
@@ -414,6 +454,12 @@ export function createRpc(d: RpcDeps) {
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.publicIndex.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
+    dismissProfileRequest: async (request) => {
+      const r = readProfileRequest(request) ?? fail('profile')
+      inWindow(null)
+      d.profileAnswered?.(r)
+      return null
+    },
     // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list, with what changed since the upload
     webList: async () => c.web.list(c.entryByKey),
     webExport: async (key) => {
@@ -593,12 +639,23 @@ export function createRpc(d: RpcDeps) {
       inWindow(null)
       return (await analysis.run(target, yes(network))) ?? fail('target')
     },
+    stopAnalysis: async () => (inWindow(null), analysis.stop()),
     // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
     rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),
     unifyRules: async (project) => {
       const id = projectId(project)
       inWindow(null)
       return rules.unify(id) ?? fail('project')
+    },
+    rulePlan: async (v) => {
+      const r = ruleRequest(v)
+      inWindow(null)
+      return (await rules.plan(r)) ?? fail('project')
+    },
+    ruleApply: async (v, mark, read) => {
+      const [r, shown] = [ruleRequest(v), gitMark(mark) ?? fail('mark')]
+      inWindow(null)
+      return (await rules.apply(r, shown, yes(read))) ?? fail('project')
     },
     overlap: async () => tool({ tool: 'overlap', place: place() }),
     libraryPreview: async (id, ai, on) => profiles.movePreview(text(id, 300), aiName(ai), yes(on), lang()),
@@ -638,9 +695,9 @@ export function createRpc(d: RpcDeps) {
 }
 
 /** What a plan runs, as the window shows it: SHA-256 of the steps without `run` and of each item with its status. */
-export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[]; ai?: string }): Promise<string> {
+export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[]; ai?: string; rules?: readonly PlanRule[] }): Promise<string> {
   const steps = p.steps.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'run')))
-  const data = new TextEncoder().encode(JSON.stringify({ ai: p.ai ?? 'claude', steps, items: p.items.map((i) => [i.id, i.status]) }))
+  const data = new TextEncoder().encode(JSON.stringify({ ai: p.ai ?? 'claude', steps, items: p.items.map((i) => [i.id, i.status]), ...(p.rules ? { rules: p.rules.map((r) => [r.id, r.plan?.mark ?? r.error]) } : {}) }))
   return Buffer.from(await crypto.subtle.digest('SHA-256', data)).toString('hex')
 }
 

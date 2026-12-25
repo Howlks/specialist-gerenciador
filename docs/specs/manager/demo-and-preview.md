@@ -21,7 +21,7 @@ R10. Without `--install`, if an installed agent is already up, that one answers:
 R11. In the demo, URL requests (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) work as in the app.
 R12. In the demo, the version shown is the one in `apps/manager/package.json`.
 R13. Sample installed items that point to an item outside the real catalog are dropped; those without a catalog item stay.
-R14. The demo writes its texts in the language of the window, also after the language changes in the settings: the plan, the jobs and the default profiles. A rule in the plan shows its terminal command for the chosen AI, as the agent does.
+R14. The demo writes its texts in the language of the window, also after the language changes in the settings: the plan, the jobs and the default profiles. A rule in the plan shows its file and its text, or why it stays out, as in the agent (`install-plan-and-advanced-use.md` R25).
 
 ## Files
 
