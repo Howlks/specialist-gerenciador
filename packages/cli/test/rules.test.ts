@@ -10,7 +10,7 @@ import { unify } from '../src/commands/rules.ts'
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 function run(f: ReturnType<typeof createFakeHome>, args: string[], lang = 'en') {
-  const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', COPILOT_HOME: '', GEMINI_CLI_HOME: '', OPENCODE_CONFIG_DIR: '', XDG_CONFIG_HOME: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, timeout: 60000 })
   return { code: p.status, out: p.stdout, all: p.stdout + p.stderr }
 }

@@ -29,7 +29,7 @@ function home() {
   write(join(root, 'profiles.json'), JSON.stringify({ version: 1, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools: { playwright: ['browser_navigate', 'gone'], postgres: ['query'], figma: ['get'] } } } }))
   write(join(root, 'mcp-measurements.json'), JSON.stringify(measurementsToDisk({ [measurementKey(PLAYWRIGHT)]: { at: '2026-12-25T00:00:00.000Z', tools } })))
   const run = (lang: 'pt' | 'en', ...args: string[]) => {
-    const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, SPECIALIST_LANG: '', HOME: h.home, USERPROFILE: h.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
+    const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, SPECIALIST_LANG: '', HOME: h.home, USERPROFILE: h.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', COPILOT_HOME: '', GEMINI_CLI_HOME: '', OPENCODE_CONFIG_DIR: '', XDG_CONFIG_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
     const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: h.project, timeout: 60000 })
     return { code: p.status, out: p.stdout + p.stderr, flat: (p.stdout + p.stderr).replace(/\s+/g, ' ') }
   }
