@@ -7,17 +7,17 @@ import { InstructionsError, planUnify, readInstructions, writeUnify, type Instru
 import { KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
-import { say } from '../lang.ts'
-import { CLI, ask, c, fail, isInteractive, isYes, say as print, tilde, wrap } from '../ui.ts'
+import { say as tx } from '../lang.ts'
+import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
 
 const STATE: Record<InstructionState, () => string> = {
-  on: () => say('ligado', 'on'),
-  always: () => c.dim(say('sempre', 'always')),
-  project: () => c.dim(say('projeto', 'project')),
-  onDemand: () => c.dim(say('sob demanda', 'on demand')),
-  library: () => c.cyan(say('biblioteca', 'library')),
-  off: () => c.dim(say('desligado', 'off')),
-  unreadable: () => c.yellow(say('ilegível', 'unreadable')),
+  on: () => tx('ligado', 'on'),
+  always: () => c.dim(tx('sempre', 'always')),
+  project: () => c.dim(tx('projeto', 'project')),
+  onDemand: () => c.dim(tx('sob demanda', 'on demand')),
+  library: () => c.cyan(tx('biblioteca', 'library')),
+  off: () => c.dim(tx('desligado', 'off')),
+  unreadable: () => c.yellow(tx('ilegível', 'unreadable')),
 }
 
 /** An instruction file by its path; a rule by the id `library store` takes, without the AI and the kind. */
@@ -31,42 +31,42 @@ const short = (f: InstructionFile) => {
 
 function showFile(f: InstructionFile): void {
   const tokens = f.state === 'library' ? c.dim(`(${formatTokens(f.cost)})`.padStart(8)) : formatTokens(f.tokens).padStart(8)
-  const kind = f.kind === 'rule' ? say('regra', 'rule') : say('instruções', 'instructions')
-  print(`    ${tokens}  ${kind.padEnd(14)}${short(f).padEnd(38)}  ${STATE[f.state]()}`)
-  if (f.state === 'unreadable' && f.reason) print(c.yellow(`              ${f.reason}`))
+  const kind = f.kind === 'rule' ? tx('regra', 'rule') : tx('instruções', 'instructions')
+  say(`    ${tokens}  ${kind.padEnd(14)}${short(f).padEnd(38)}  ${STATE[f.state]()}`)
+  if (f.state === 'unreadable' && f.reason) say(c.yellow(`              ${f.reason}`))
   for (const i of f.imports) {
-    const what = i.state === 'ok' ? `~${formatTokens(i.tokens)} tokens` : i.state === 'missing' ? c.yellow(say('faltando', 'missing')) : c.yellow(say('ilegível', 'unreadable'))
-    print(c.dim(`              @ ${tilde(i.path)}: `) + what)
+    const what = i.state === 'ok' ? `~${formatTokens(i.tokens)} tokens` : i.state === 'missing' ? c.yellow(tx('faltando', 'missing')) : c.yellow(tx('ilegível', 'unreadable'))
+    say(c.dim(`              @ ${tilde(i.path)}: `) + what)
   }
-  if (f.truncated) print(c.yellow(`              ${say('passa de 32 KB: o Codex só lê o começo', 'over 32 KB: Codex reads only the beginning')}`))
+  if (f.truncated) say(c.yellow(`              ${tx('passa de 32 KB: o Codex só lê o começo', 'over 32 KB: Codex reads only the beginning')}`))
 }
 
 function list(ctl: ContextController, flags: Flags): number {
   const asked = readAi(flagText(flags, 'ai'))
   const ais: Ai[] = asked && asked !== 'all' ? [asked] : ctl.present()
-  if (!ais.length) print(`  ${say(`Não achei ${aiNames('nem')} neste computador.`, 'No supported AI was found on this computer.')}`)
+  if (!ais.length) say(`  ${tx(`Não achei ${aiNames('nem')} neste computador.`, 'No supported AI was found on this computer.')}`)
   const view = readInstructions(ctl, ais)
   if (ais.length) {
-    print()
-    print(`  ${c.bold(say('Instruções e regras que as IAs leem', 'Instructions and rules the AIs read'))} ${c.dim(say('(estimativa: ~4 caracteres por token)', '(estimate: ~4 characters per token)'))}`)
+    say()
+    say(`  ${c.bold(tx('Instruções e regras que as IAs leem', 'Instructions and rules the AIs read'))} ${c.dim(tx('(estimativa: ~4 caracteres por token)', '(estimate: ~4 characters per token)'))}`)
   }
   for (const r of view.ais) {
-    print()
-    print(`  ${c.bold(r.name)}`)
-    if (r.files.length) print(c.dim(`    ${'tokens'.padStart(8)}  ${say('tipo', 'kind').padEnd(14)}${'item'.padEnd(40)}${say('estado', 'state')}`))
-    else print(c.dim(`    ${say('Nenhum arquivo de instruções.', 'No instruction file.')}`))
+    say()
+    say(`  ${c.bold(r.name)}`)
+    if (r.files.length) say(c.dim(`    ${'tokens'.padStart(8)}  ${tx('tipo', 'kind').padEnd(14)}${'item'.padEnd(40)}${tx('estado', 'state')}`))
+    else say(c.dim(`    ${tx('Nenhum arquivo de instruções.', 'No instruction file.')}`))
     r.files.forEach(showFile)
-    print(`    ${say('Instruções e regras sempre carregadas', 'Instructions and rules always loaded')}: ${c.bold(`~${formatTokens(r.total)} tokens`)}`)
+    say(`    ${tx('Instruções e regras sempre carregadas', 'Instructions and rules always loaded')}: ${c.bold(`~${formatTokens(r.total)} tokens`)}`)
   }
   if (view.others.length) {
-    print()
-    print(`  ${c.bold(say('Outros arquivos de instruções', 'Other instruction files'))} ${c.dim(say('(nenhuma das IAs acima lê)', '(read by none of the AIs above)'))}`)
-    for (const o of view.others) print(`    ${o.unreadable ? c.yellow(say('ilegível', 'unreadable').padStart(8)) : formatTokens(o.tokens).padStart(8)}  ${tilde(o.path)}`)
+    say()
+    say(`  ${c.bold(tx('Outros arquivos de instruções', 'Other instruction files'))} ${c.dim(tx('(nenhuma das IAs acima lê)', '(read by none of the AIs above)'))}`)
+    for (const o of view.others) say(`    ${o.unreadable ? c.yellow(tx('ilegível', 'unreadable').padStart(8)) : formatTokens(o.tokens).padStart(8)}  ${tilde(o.path)}`)
   }
-  print()
-  if (view.ais.some((r) => r.files.some((f) => f.manageable))) print(c.dim(`  ${say('Guardar ou devolver uma regra sua', 'Store or return a rule of yours')}: ${CLI} library store <id>  |  ${CLI} library return <id>`))
-  print(c.dim(`  ${say('Fazer o CLAUDE.md ler o AGENTS.md', 'Make CLAUDE.md read AGENTS.md')}: ${CLI} rules unify`))
-  print()
+  say()
+  if (view.ais.some((r) => r.files.some((f) => f.manageable))) say(c.dim(`  ${tx('Guardar ou devolver uma regra sua', 'Store or return a rule of yours')}: ${CLI} library store <id>  |  ${CLI} library return <id>`))
+  say(c.dim(`  ${tx('Fazer o CLAUDE.md ler o AGENTS.md', 'Make CLAUDE.md read AGENTS.md')}: ${CLI} rules unify`))
+  say()
   return 0
 }
 
@@ -78,46 +78,46 @@ export interface UnifyDeps {
 }
 
 export async function unify(flags: Flags, { folder, home, confirm }: UnifyDeps): Promise<number> {
-  const nothing = say('Nada mudou.', 'Nothing changed.')
+  const nothing = tx('Nada mudou.', 'Nothing changed.')
   try {
     const plan = planUnify(folder, home)
     if (plan.status === 'uses') {
-      print(`  ${say(`${tilde(plan.file)} já lê o AGENTS.md. ${nothing}`, `${tilde(plan.file)} already reads AGENTS.md. ${nothing}`)}`)
+      say(`  ${tx(`${tilde(plan.file)} já lê o AGENTS.md. ${nothing}`, `${tilde(plan.file)} already reads AGENTS.md. ${nothing}`)}`)
       return 0
     }
     if (plan.status === 'exists') {
-      print(wrap(say(`${tilde(plan.file)} já existe e não foi alterado. Para ele ler o AGENTS.md, coloque esta linha nele:`, `${tilde(plan.file)} already exists and was not changed. To make it read AGENTS.md, add this line to it:`), 2))
-      print(`    ${c.bold(plan.text.trim())}`)
+      say(wrap(tx(`${tilde(plan.file)} já existe e não foi alterado. Para ele ler o AGENTS.md, coloque esta linha nele:`, `${tilde(plan.file)} already exists and was not changed. To make it read AGENTS.md, add this line to it:`), 2))
+      say(`    ${c.bold(plan.text.trim())}`)
       return 0
     }
-    print()
-    print(`  ${c.bold(say('Vai criar', 'Will create'))} ${tilde(plan.file)} ${say('com', 'with')}:`)
-    print(`    ${plan.text.trim()}`)
-    print(wrap(c.dim(say('O Claude Code 2.1.277 ou mais novo já lê o AGENTS.md sozinho quando não há CLAUDE.md nem CLAUDE.local.md. Este arquivo serve para versões antigas, para quem tem CLAUDE.local.md e para juntar instruções só do Claude Code.', 'Claude Code 2.1.277 or newer already reads AGENTS.md by itself when there is no CLAUDE.md or CLAUDE.local.md. This file is for older versions, for when you have a CLAUDE.local.md, and for adding instructions only for Claude Code.')), 2))
+    say()
+    say(`  ${c.bold(tx('Vai criar', 'Will create'))} ${tilde(plan.file)} ${tx('com', 'with')}:`)
+    say(`    ${plan.text.trim()}`)
+    say(wrap(c.dim(tx('O Claude Code 2.1.277 ou mais novo já lê o AGENTS.md sozinho quando não há CLAUDE.md nem CLAUDE.local.md. Este arquivo serve para versões antigas, para quem tem CLAUDE.local.md e para juntar instruções só do Claude Code.', 'Claude Code 2.1.277 or newer already reads AGENTS.md by itself when there is no CLAUDE.md or CLAUDE.local.md. This file is for older versions, for when you have a CLAUDE.local.md, and for adding instructions only for Claude Code.')), 2))
     if (flags.dryRun) {
-      print(`  ${say(`Simulação. ${nothing}`, `Dry run. ${nothing}`)}`)
+      say(`  ${tx(`Simulação. ${nothing}`, `Dry run. ${nothing}`)}`)
       return 0
     }
     if (!flags.yes) {
       if (!confirm) {
-        fail(`  ${say(`Sem um terminal para perguntar, use ${flagName('yes')}. ${nothing}`, `With no terminal to ask in, use ${flagName('yes')}. ${nothing}`)}`)
+        fail(`  ${tx(`Sem um terminal para perguntar, use ${flagName('yes')}. ${nothing}`, `With no terminal to ask in, use ${flagName('yes')}. ${nothing}`)}`)
         return 1
       }
-      if (!(await confirm(`  ${say('Criar agora? [s/N]', 'Create it now? [y/N]')} `))) {
-        print(`  ${say(`Cancelado. ${nothing}`, `Canceled. ${nothing}`)}`)
+      if (!(await confirm(`  ${tx('Criar agora? [s/N]', 'Create it now? [y/N]')} `))) {
+        say(`  ${tx(`Cancelado. ${nothing}`, `Canceled. ${nothing}`)}`)
         return 0
       }
     }
     writeUnify(plan)
-    print(c.green(`  ✓ ${say(`Criado: ${tilde(plan.file)}. Vale numa sessão nova do Claude Code.`, `Created: ${tilde(plan.file)}. It applies in a new Claude Code session.`)}`))
+    say(c.green(`  ✓ ${tx(`Criado: ${tilde(plan.file)}. Vale numa sessão nova do Claude Code.`, `Created: ${tilde(plan.file)}. It applies in a new Claude Code session.`)}`))
     return 0
   } catch (e) {
     if (!(e instanceof InstructionsError)) throw e
     const why = {
-      noAgents: say('Não há AGENTS.md com texto nesta pasta.', 'There is no AGENTS.md with text in this folder.'),
-      unreadable: say(`Não deu para ler o AGENTS.md (${e.message}).`, `Could not read AGENTS.md (${e.message}).`),
-      exists: say('Apareceu um CLAUDE.md agora; ele ficou como estava.', 'A CLAUDE.md showed up just now; it was left as it is.'),
-      write: say(`Não deu para criar o CLAUDE.md (${e.message}).`, `Could not create CLAUDE.md (${e.message}).`),
+      noAgents: tx('Não há AGENTS.md com texto nesta pasta.', 'There is no AGENTS.md with text in this folder.'),
+      unreadable: tx(`Não deu para ler o AGENTS.md (${e.message}).`, `Could not read AGENTS.md (${e.message}).`),
+      exists: tx('Apareceu um CLAUDE.md agora; ele ficou como estava.', 'A CLAUDE.md showed up just now; it was left as it is.'),
+      write: tx(`Não deu para criar o CLAUDE.md (${e.message}).`, `Could not create CLAUDE.md (${e.message}).`),
     }[e.code]
     fail(`  ${why} ${nothing}`)
     return 1
@@ -127,10 +127,10 @@ export async function unify(flags: Flags, { folder, home, confirm }: UnifyDeps):
 export async function rules(ctl: () => ContextController, rest: string[], flags: Flags, deps: UnifyDeps): Promise<number> {
   const [first, ...more] = rest
   const action = (first ?? 'list').toLowerCase()
-  if (action !== 'list' && action !== 'unify') throw new UsageError(say(`Ação desconhecida: ${first}. Use list ou unify.`, `Unknown action: ${first}. Use list or unify.`))
-  if (more.length) throw new UsageError(say(`O comando rules ${action} não recebe "${more[0]}".`, `The command rules ${action} does not take "${more[0]}".`))
+  if (action !== 'list' && action !== 'unify') throw new UsageError(tx(`Ação desconhecida: ${first}. Use list ou unify.`, `Unknown action: ${first}. Use list or unify.`))
+  if (more.length) throw new UsageError(tx(`O comando rules ${action} não recebe "${more[0]}".`, `The command rules ${action} does not take "${more[0]}".`))
   const wrong = (action === 'list' ? (['yes', 'dryRun'] as const) : (['ai'] as const)).find((f) => flags[f] !== undefined)
-  if (wrong) throw new UsageError(say(`A opção ${flagName(wrong)} não serve para rules ${action}.`, `The option ${flagName(wrong)} does not work with rules ${action}.`))
+  if (wrong) throw new UsageError(tx(`A opção ${flagName(wrong)} não serve para rules ${action}.`, `The option ${flagName(wrong)} does not work with rules ${action}.`))
   return action === 'list' ? list(ctl(), flags) : unify(flags, deps)
 }
 

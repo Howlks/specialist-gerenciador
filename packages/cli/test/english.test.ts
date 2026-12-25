@@ -8,20 +8,29 @@ import { indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
 import { verdict } from '@specialist-agent/core/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { analyzeOverlap } from '@specialist-agent/core/node/overlap'
+import { systemGit } from '@specialist-agent/core/node/git-backup'
+import type { PolicySource } from '@specialist-agent/core/policy'
 import { COMMANDS } from '../src/args.ts'
 import { analyze } from '../src/commands/analyze.ts'
+import { backup } from '../src/commands/backup.ts'
 import { context } from '../src/commands/context.ts'
 import { library } from '../src/commands/library.ts'
+import { showOverlap } from '../src/commands/overlap.ts'
+import { policy } from '../src/commands/policy.ts'
+import { privateCatalog } from '../src/commands/private.ts'
 import { profile } from '../src/commands/profile.ts'
 import { project } from '../src/commands/project.ts'
 import { remove } from '../src/commands/remove.ts'
 import { report } from '../src/commands/report.ts'
+import { rules } from '../src/commands/rules.ts'
 import { executePlan } from '../src/install/execute.ts'
 import { loadCliCatalog } from '../src/context.ts'
+import { stopContextChange } from '../src/policy.ts'
 import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
 import { parseProjectManifest } from 'specialist-context'
-import { tempFolder } from './temp-folder.ts'
+import { removeTree, tempFolder } from './temp-folder.ts'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const TMP = tempFolder('sa-english-')
@@ -101,6 +110,10 @@ describe('the terminal in English', () => {
       ['report', '--overwrite'], ['report', '--file', 'a.md', '--json'], ['skill', 'dance'], ['skill', 'create', 'a', 'b'], ['skill', 'create', 'a', '--ai', 'claude'],
       ['skill', 'create', 'a', '--project'], ['skill', 'create'], ['skill', 'create', '--from', 'missing.json'], ['skill', 'validate'], ['skill', 'validate', 'missing'], ['skill', 'publish'],
       ['analyze'], ['analyze', 'missing'], ['analyze', 'http://github.com/a/b'], ['analyze', 'https://github.com/a/b', '--offline'], ['analyze', '.', '--nope'],
+      ['rules', 'dance'], ['rules', 'list', 'x'], ['rules', 'list', '--yes'], ['rules', 'unify', '--ai', 'claude'], ['overlap', 'x'], ['overlap', '--folder'], ['overlap', '--folder', 'missing'],
+      ['backup'], ['backup', 'dance'], ['backup', 'push', 'a', 'b'], ['backup', 'push', '--all'], ['backup', 'history', 'x'], ['backup', 'history', '--yes'],
+      ['private', 'dance'], ['private', 'add'], ['private', 'add', 'http://x'], ['private', 'add', 'https://ana:pw@example.test/x'], ['private', 'add', 'https://example.test/x', 'y'], ['private', '--connector'], ['private', 'update', '--yes'],
+      ['policy', 'x'], ['project', '--json'],
     ]
     for (const args of wrong) {
       await run(args)
@@ -203,6 +216,127 @@ describe('the terminal in English', () => {
     expect(await analyze(['https://github.com/owner/repo'], {}, { ...deps, interactive: false })).toBe(1)
     inEnglish('analyze an address without a terminal')
   })
+
+  it('shows the rules, the overlap, the backup, the private catalog and the policy', async () => {
+    useManagerLanguage(process.env, 'en')
+    const h = home('team')
+    const folder = join(TMP, 'team-project')
+    const put = (file: string, content: unknown) => {
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content))
+    }
+    const skill = (name: string, description: string) => `---\nname: ${name}\ndescription: ${description}\n---\n\nText.\n`
+    put(join(folder, '.git', 'HEAD'), 'x')
+    const { publicCatalog: catalog } = loadCliCatalog()
+    const ctl = createContextController({ home: h, project: folder, catalog, env: {} })
+
+    const answer = (yes: boolean) => ({ folder, home: h, confirm: async (q: string) => (shown.push(q), yes) })
+    await rules(() => ctl, ['unify'], {}, answer(true))
+    inEnglish('rules unify without AGENTS.md')
+    put(join(folder, 'AGENTS.md'), '# Project\n\nRun the tests.\n')
+    await rules(() => ctl, ['unify'], { dryRun: true }, answer(true))
+    inEnglish('rules unify --dry-run')
+    await rules(() => ctl, ['unify'], {}, answer(false))
+    inEnglish('rules unify, no')
+    await rules(() => ctl, ['unify'], {}, { ...answer(true), confirm: null })
+    inEnglish('rules unify without a terminal')
+    await rules(() => ctl, ['unify'], {}, answer(true))
+    await rules(() => ctl, ['unify'], {}, answer(true))
+    inEnglish('rules unify')
+    put(join(folder, 'CLAUDE.md'), 'Mine. @missing.md\n')
+    await rules(() => ctl, ['unify'], {}, answer(true))
+    put(join(h, '.claude', 'rules', 'style.md'), 'Short sentences.\n')
+    mkdirSync(join(h, '.claude', 'rules', 'folder.md'))
+    put(join(h, '.codex', 'AGENTS.md'), 'x'.repeat(40_000))
+    put(join(folder, 'GEMINI.md'), 'Text.\n')
+    put(join(folder, '.cursorrules'), 'Text.\n')
+    await rules(() => ctl, [], {}, answer(true))
+    inEnglish('rules')
+
+    const nine = 'Writes long meeting notes about sales, support, hiring and money'
+    put(join(h, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', nine))
+    put(join(h, '.claude', 'skills', 'twin', 'SKILL.md'), skill('twin', `${nine} now`))
+    put(join(folder, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', nine))
+    put(join(folder, '.claude', 'skills', 'notes', 'SKILL.md'), skill('notes', 'Other.'))
+    const machine = join(h, '.specialist-agent', 'policy.json')
+    const overlap = (what: string) => {
+      showOverlap(analyzeOverlap({ home: h, project: folder, env: {}, catalog: () => catalog }))
+      return inEnglish(what)
+    }
+    expect(overlap('overlap')).toContain('Keep the global one')
+    put(machine, { version: 1, required: ['caveman'] })
+    expect(overlap('overlap with a policy')).toContain('The team policy requires caveman')
+    put(machine, '{ broken')
+    expect(overlap('overlap with an invalid policy')).toContain('The policy has problems')
+
+    const check = (o = {}) => policy(o, { home: h, folder, catalog, controller: () => ctl })
+    await check()
+    inEnglish('policy, invalid file')
+    put(machine, { version: 1, allow: {}, required: ['x', 'x'], forbidden: { items: 'a', owners: ['-'] } })
+    await check()
+    inEnglish('policy, wrong fields')
+    put(machine, { version: 1, forbidden: { items: ['caveman'] }, allowed: { items: ['caveman'] }, required: ['ollama', 'context7', 'not-there'] })
+    await check()
+    inEnglish('policy')
+    await check({ json: true })
+    removeTree(machine)
+    await check()
+    inEnglish('no policy')
+    const one = (p: object): PolicySource[] => [{ scope: 'machine', file: machine, policy: { version: 1, forbidden: { items: [], owners: [] }, required: [], ...p } }]
+    const { byId } = indexCatalog(catalog)
+    const item = { id: 'claude:skill:caveman', name: 'caveman', catalogId: 'caveman' }
+    stopContextChange({ enable: [item] }, { sources: one({ forbidden: { items: ['caveman'], owners: [] } }), byId })
+    stopContextChange({ leave: [item] }, { sources: one({ required: ['caveman'] }), byId }, { pinHint: true })
+    inEnglish('a change the policy stops')
+
+    const root = join(h, '.specialist-agent')
+    const own = (args: string[], o = {}) => privateCatalog(args, {}, { root, catalog, interactive: true, ask: async (q) => (shown.push(q), 'n'), ...o })
+    await own([])
+    await own(['remove'])
+    await own(['add', 'https://example.test/acme/catalog'])
+    await own(['add', 'https://example.test/acme/catalog'], { interactive: false })
+    inEnglish('private')
+    put(join(root, 'private-catalog', 'config.json'), { version: 1, url: 'https://example.test/acme/catalog', commit: '', connector: true })
+    put(join(root, 'private-catalog', 'catalog.json'), { version: 2, items: [{ id: 'A b' }], extra: 1 })
+    await own([])
+    await own(['remove'])
+    inEnglish('private with problems')
+
+    writeFileSync(join(TMP, 'gitconfig'), '[user]\n\tname = Ana\n\temail = ana@example.com\n')
+    const git = systemGit({ ...process.env, GIT_CONFIG_GLOBAL: join(TMP, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' })
+    const joined = { ...catalog, items: [...catalog.items, { ...byId.caveman!, id: 'twin', name: 'Twin', private: true, i: { t: 'skilldir', dir: 'twin' } }] } as typeof catalog
+    let sources: PolicySource[] = []
+    let unread = false
+    const deps = { git, catalog: () => joined, privateUnread: () => unread, policies: () => sources, confirm: async (q: string) => (shown.push(q), true) }
+    const send = async (what: string, args: string[], flags = {}, o = {}, at = ctl) => {
+      const code = await backup(() => at, args, flags, { ...deps, ...o })
+      inEnglish(what)
+      return code
+    }
+    const url = join(TMP, 'copy.git')
+    git(['init', '--bare', '--quiet', '-b', 'main', url])
+    await send('backup history, none', ['history'])
+    await send('backup push without an address', ['push'])
+    await send('backup push, wrong address', ['push', 'http://x'])
+    await send('backup pull, empty', ['pull', url])
+    put(join(root, 'profiles.json'), { version: 1, pinned: ['twin'], profiles: { mine: { name: 'Mine' } } })
+    put(join(h, '.claude', 'skills', 'secret', 'SKILL.md'), skill('secret', 'Uses an API.'))
+    put(join(h, '.claude', 'skills', 'secret', '.env'), 'A=1')
+    ctl.store(['caveman', 'twin', 'secret', 'claude:skill:notes'], { ai: 'claude' })
+    await send('backup push --dry-run', ['push', url], { dryRun: true })
+    await send('backup push without a terminal', ['push', url], {}, { confirm: null })
+    await send('backup push, no', ['push', url], {}, { confirm: async () => false })
+    expect(await send('backup push', ['push', url])).toBe(0)
+    await send('backup push, nothing new', ['push'])
+    await send('backup push, another address', ['push', join(TMP, 'other.git')])
+    unread = true
+    await send('backup push, unreadable private catalog', ['push'])
+    await send('backup history', ['history'])
+    const other = createContextController({ home: home('second'), project: null, catalog, env: {} })
+    sources = one({ forbidden: { items: ['caveman'], owners: [] } })
+    expect(await send('backup pull with a policy', ['pull', url], {}, {}, other)).toBe(1)
+    await send('backup pull, nothing new', ['pull'], {}, {}, other)
+  }, 240_000)
 
   it('answers the connector in English', async () => {
     const tools = createTools({ catalog: loadCliCatalog().catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false, controller: () => controller(home('connector')), ai: () => 'claude', request: async () => 'not-started' })

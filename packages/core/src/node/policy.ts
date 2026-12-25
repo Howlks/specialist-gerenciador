@@ -48,7 +48,7 @@ function read(scope: PolicyScope, file: string): { audit: PolicyFileAudit; sourc
     if (statSync(file).size > MAX_POLICY_BYTES) return unreadable('EFBIG')
     bytes = readFileSync(file)
   } catch (err) {
-    return unreadable((err as NodeJS.ErrnoException).code ?? 'erro')
+    return unreadable((err as NodeJS.ErrnoException).code ?? 'error')
   }
   const { policy, problems } = parsePolicy(bytes.toString('utf8'))
   return { audit: { scope, file, sha256: createHash('sha256').update(bytes).digest('hex'), valid: !!policy, problems }, source: policy ? { scope, file, policy } : null }

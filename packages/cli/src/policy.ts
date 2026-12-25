@@ -9,8 +9,8 @@ import type { CatalogIndex, CatalogItem } from '@specialist-agent/core/types'
 import type { ContextItem } from 'specialist-context'
 import { USER_DIR } from './context.ts'
 import { cliCatalogOrNull } from './context-controller.ts'
-import { say } from './lang.ts'
-import { c, fail, say as print, tilde, wrap } from './ui.ts'
+import { say as tx } from './lang.ts'
+import { c, fail, say, tilde, wrap } from './ui.ts'
 
 /** The policies of the open project and of this machine. Throws `PolicyError` when a file is there and is not valid. */
 export const cliPolicy = (folder: string = process.cwd()): PolicySource[] => requirePolicy({ home: homedir(), root: USER_DIR, project: folder })
@@ -18,24 +18,24 @@ export const cliPolicy = (folder: string = process.cwd()): PolicySource[] => req
 /** One refused item: name, id, reason, what pulled it in and the file that decided. */
 export function refusalLine(r: RefusedItem, byId: Record<string, CatalogItem | undefined>): string {
   const why = refusalText(r)
-  const via = r.via ? say(`, vem junto com ${r.via}`, `, comes with ${r.via}`) : ''
-  return `${byId[r.id]?.name ?? r.id} (${r.id}): ${say(why.pt, why.en)}${via} [${tilde(r.file)}]`
+  const via = r.via ? tx(`, vem junto com ${r.via}`, `, comes with ${r.via}`) : ''
+  return `${byId[r.id]?.name ?? r.id} (${r.id}): ${tx(why.pt, why.en)}${via} [${tilde(r.file)}]`
 }
 
 /** The whole request stops: nothing is installed, not even the items the policy allows. */
 export function printRefused(refused: readonly RefusedItem[], byId: Record<string, CatalogItem | undefined>): void {
-  print()
-  fail('  ' + say('Recusados pela política:', 'Refused by the policy:'))
-  for (const r of refused) print(wrap('- ' + refusalLine(r, byId), 4))
-  print('  ' + say('Nada foi instalado.', 'Nothing was installed.'))
+  say()
+  fail('  ' + tx('Recusados pela política:', 'Refused by the policy:'))
+  for (const r of refused) say(wrap('- ' + refusalLine(r, byId), 4))
+  say('  ' + tx('Nada foi instalado.', 'Nothing was installed.'))
 }
 
 /** An invalid policy is never ignored: the path and every problem. */
 export function printPolicyError(err: PolicyError): void {
-  fail('  ' + say('A política tem problemas, e nada instala nem muda até ela ser corrigida:', 'The policy has problems, and nothing installs or changes until it is fixed:'))
+  fail('  ' + tx('A política tem problemas, e nada instala nem muda até ela ser corrigida:', 'The policy has problems, and nothing installs or changes until it is fixed:'))
   for (const f of err.files) {
-    print('    ' + tilde(f.file))
-    for (const p of f.problems) print(c.dim(wrap('- ' + say(p.pt, p.en), 6)))
+    say('    ' + tilde(f.file))
+    for (const p of f.problems) say(c.dim(wrap('- ' + tx(p.pt, p.en), 6)))
   }
 }
 
@@ -52,8 +52,8 @@ export function stopBeforeManager(ids: readonly string[], index: Pick<CatalogInd
   }
   const own = all.ids.filter((id) => isPrivate(index.byId[id]))
   if (!own.length) return false
-  fail('  ' + say(`O gerenciador ainda não mostra itens do catálogo privado: ${own.join(', ')}.`, `The manager does not show private catalog items yet: ${own.join(', ')}.`))
-  print('  ' + say('Instale pelo terminal:', 'Install from the terminal:') + ` specialist-agent install ${ids.join(' ')}`)
+  fail('  ' + tx(`O gerenciador ainda não mostra itens do catálogo privado: ${own.join(', ')}.`, `The manager does not show private catalog items yet: ${own.join(', ')}.`))
+  say('  ' + tx('Instale pelo terminal:', 'Install from the terminal:') + ` specialist-agent install ${ids.join(' ')}`)
   return true
 }
 
@@ -85,20 +85,20 @@ export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly
 export function stopContextChange(change: Parameters<typeof contextRefusals>[0], policy: ContextPolicy, { pinHint = false } = {}): boolean {
   const { refused, required } = contextRefusals(change, policy)
   if (!refused.length && !required.length) return false
-  print()
+  say()
   if (refused.length) {
-    fail('  ' + say('A política não deixa ligar:', 'The policy does not let these turn on:'))
-    for (const r of refused) print(wrap('- ' + refusalLine(r, policy.byId), 4))
+    fail('  ' + tx('A política não deixa ligar:', 'The policy does not let these turn on:'))
+    for (const r of refused) say(wrap('- ' + refusalLine(r, policy.byId), 4))
   }
   if (required.length) {
-    fail('  ' + say('A política exige estes itens, e eles não podem sair:', 'The policy requires these items, so they cannot leave:'))
-    for (const r of required) print(wrap(`- ${policy.byId[r.id]?.name ?? r.id} (${r.id}): ${say('exigido por', 'required by')} ${tilde(r.file)}`, 4))
+    fail('  ' + tx('A política exige estes itens, e eles não podem sair:', 'The policy requires these items, so they cannot leave:'))
+    for (const r of required) say(wrap(`- ${policy.byId[r.id]?.name ?? r.id} (${r.id}): ${tx('exigido por', 'required by')} ${tilde(r.file)}`, 4))
     if (pinHint) {
       const held = new Set(required.map((r) => r.id))
       const pins = [...new Set((change.leave ?? []).filter((i) => i.catalogId && held.has(i.catalogId)).map((i) => i.id))]
-      print(wrap(say('Para o perfil deixar esses itens ligados', 'To have the profile keep them on') + `: specialist-agent profile pin ${pins.join(' ')}`, 2))
+      say(wrap(tx('Para o perfil deixar esses itens ligados', 'To have the profile keep them on') + `: specialist-agent profile pin ${pins.join(' ')}`, 2))
     }
   }
-  print('  ' + say('Nada mudou.', 'Nothing changed.'))
+  say('  ' + tx('Nada mudou.', 'Nothing changed.'))
   return true
 }
