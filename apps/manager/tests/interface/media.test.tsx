@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import type { Preview as PreviewData } from '@specialist-agent/core/media'
 import { SITE_ORIGIN } from '../../src/shared/site'
 import { App } from '../../src/interface/src/App'
-import { Preview } from '../../src/interface/src/features/media/Media'
+import { Preview, Score } from '../../src/interface/src/features/media/Media'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
@@ -78,6 +78,25 @@ describe('preview and videos in the manager', () => {
     box = show(preview('/previas/n8n/antes.webp', '/previas/n8n/depois.webp', '//evil.com/c.mp4'))
     expect(box.querySelectorAll('img').length).toBe(2)
     expect(box.querySelector('video')).toBeNull()
+  })
+
+  test('measured score: the section shows with a measurement and hides without one (core/eval-score.md R15)', async () => {
+    const api = createDemoApi()
+    const boot = await api.boot()
+    const store = createStore({ ...initialState(boot), lang: 'pt' })
+    const item = boot.catalog.items.find((m) => m.kind === 'skill')!
+    const evaluation = { ...{ task: 'Crie uma página de preços com três planos.', taskEn: 'Build a pricing page with three plans.', model: 'test-model', evaluatedOn: '2026-12-20', commit: 'a'.repeat(40), runs: 10, without: { success: 55, tokens: 12000 }, with: { success: 90, tokens: 9000 } }, gain: 35 }
+    const show = (m: typeof item) =>
+      render(
+        <AppProvider store={store} api={api}>
+          <Score item={m} />
+        </AppProvider>,
+      ).container
+    expect(show({ ...item, evaluation: undefined }).textContent).toBe('')
+    cleanup()
+    const text = show({ ...item, evaluation, security: undefined }).textContent
+    expect(text).toMatch(/Nota medida.*\+35 pontos · −25% de tokens.*10 rodadas, test-model, 20\/12\/2026/)
+    expect(text).not.toContain('mudou depois')
   })
 
   test('packs: preview and videos of the items inside "Prévia e vídeos"', async () => {

@@ -2,7 +2,9 @@
 // (never from another address), and the YouTube or Instagram player only loads after the click, without playing on its own.
 // The YouTube thumbnail only shows with the feed switch `app.videoThumbnails` on; off, the card is our own text card.
 import { useState } from 'react'
+import { evaluationView } from '@specialist-agent/core/evaluation'
 import { PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform, videoPlayer, videoThumbnail, type Preview as PreviewData, type CreatorVideo } from '@specialist-agent/core/media'
+import type { CatalogItem } from '../../../../shared/catalog'
 import { SITE_ORIGIN, videoThumbnailsOn } from '../../../../shared/site'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
@@ -52,6 +54,41 @@ export function Preview({ preview, summary }: { preview?: PreviewData; summary: 
           </>
         )}
       </p>
+    </div>
+  )
+}
+
+/** The measured score (core/eval-score.md R12), the site's section. Without a measurement, nothing shows. */
+export function Score({ item }: { item: CatalogItem }) {
+  const v = evaluationView(item, useI18n().lang)
+  if (!v) return null
+  return (
+    <div className={s.section}>
+      <h3>{v.title}</h3>
+      <p className={s.note}>{v.task}</p>
+      <table className={s.score}>
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">{v.columns.success}</th>
+            <th scope="col">{v.columns.tokens}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {v.rows.map((r) => (
+            <tr key={r.id}>
+              <th scope="row">{r.label}</th>
+              <td>{r.success}</td>
+              <td>{r.tokens}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={s.gain}>
+        <b>{v.gain}</b> · {v.tokenChange}
+      </p>
+      {v.stale && <p className={s.note}>{v.stale}</p>}
+      <p className={s.credit}>{v.source}</p>
     </div>
   )
 }

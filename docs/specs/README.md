@@ -44,8 +44,8 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](core/hosted-connector.md) (done, not published), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
-3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](core/per-tool-profile.md) (done), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](core/analyze-outside-item.md), [Git backup](core/git-backup.md) (done) and [cache cost warning](manager/cache-cost-warning.md).
-4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](core/private-catalog.md) (done), [team policy](core/team-policy.md) (done), [rules and instructions](core/rules-and-instructions.md) (done), [rules in the catalog](core/rules-in-catalog.md) (done), [cross-project overlap](core/cross-project-overlap.md) (done) and [eval score](planned/eval-score.md).
+3. **Profiles and community:** [advisor](core/advisor.md) and [context budget](core/context-budget.md) (done), [per-tool profile](core/per-tool-profile.md) (done), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](core/analyze-outside-item.md), [Git backup](core/git-backup.md) (done) and [cache cost warning](manager/cache-cost-warning.md).
+4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](core/private-catalog.md) (done), [team policy](core/team-policy.md) (done), [rules and instructions](core/rules-and-instructions.md) (done), [rules in the catalog](core/rules-in-catalog.md) (done), [cross-project overlap](core/cross-project-overlap.md) (done) and [eval score](core/eval-score.md) (done, except the paid runner).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](core/sandboxed-connector.md) (done on Linux) and [submit by URL](operations/submit-by-url.md) (done).
 
 Alongside the stages: [English names](planned/english-names.md), one slice per PR, in its own order, with no compatibility (P1 to P3 and slice 1 are done).
@@ -146,7 +146,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (47)
+### core (49)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -163,6 +163,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [CLI: pro](core/cli-pro.md)
 - [CLI: roll back](core/cli-rollback.md)
 - [Connector tools](core/connector-tools.md)
+- [Context budget](core/context-budget.md)
 - [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
 - [Controller: cost measurement](core/controller-cost-measurement.md) — partial
 - [Controller: library](core/controller-library.md) — partial
@@ -184,6 +185,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Private catalog next to the public one](core/private-catalog.md)
 - [Profile requests from the terminal and the connector](core/profile-requests.md)
 - [Profile that keeps on only some of a connector's tools](core/per-tool-profile.md)
+- [Quality score by evaluation](core/eval-score.md) — partial
 - [Reference setups](core/reference-setups.md)
 - [Rules and instruction files](core/rules-and-instructions.md)
 - [Rules in the catalog](core/rules-in-catalog.md)
@@ -232,11 +234,9 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (6)
+### planned (4)
 
-- [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
-- [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature, the SBOM as a file of its own in the Release and a signature of the catalog itself.

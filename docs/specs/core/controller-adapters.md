@@ -21,9 +21,9 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:245` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:121` — `ROUTERS`, the library's adapter and the manager's router per AI; `:78` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:148` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
+- `packages/core/src/node/context-controller.ts:246` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:122` — `ROUTERS`, the library's adapter and the manager's router per AI; `:79` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:149` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
@@ -31,7 +31,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:389` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:438` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:60` — a store written by 3.2.0 is not read (R5)
 - `packages/core/test/hooks-and-permissions.test.ts` — a project item id with the `project` segment (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6); `packages/cli/test/english.test.ts`, in English

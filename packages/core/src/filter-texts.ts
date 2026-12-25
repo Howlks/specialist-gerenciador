@@ -78,6 +78,7 @@ const ORDER_LABELS: Record<SortOrder, Pair> = {
   name: ['Nome (A a Z)', 'Name (A to Z)'],
   contrib: ['Mais contribuidores', 'Most contributors'],
   newest: ['Mais novos', 'Newest'],
+  score: ['Maior nota', 'Highest score'],
 }
 
 const TEXTS = {
@@ -96,6 +97,7 @@ const TEXTS = {
   any: ['Qualquer', 'Any'],
   contrib: ['Contribuidores', 'Contributors'],
   days: ['Atualizado', 'Updated'],
+  score: ['Nota medida', 'Measured score'],
   anyTime: ['Qualquer data', 'Any time'],
   more: ['Mais filtros', 'More filters'],
   none: ['Nada com esses filtros.', 'Nothing matches these filters.'],
@@ -122,6 +124,12 @@ export function daysLabel(d: number, lang: Lang): string {
   if (!d) return filterText('anyTime', lang)
   if (d === 365) return lang === 'en' ? 'Last year' : 'Último ano'
   return lang === 'en' ? `Last ${d} days` : `Últimos ${d} dias`
+}
+
+/** "+10 pontos ou mais": the least gain of a measured skill. */
+export function scoreLabel(n: number, lang: Lang): string {
+  if (!n) return filterText('any', lang)
+  return lang === 'en' ? `+${n} points or more` : `+${n} pontos ou mais`
 }
 
 /** Every value with its own name has Portuguese and English (the test checks). */

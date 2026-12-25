@@ -13,6 +13,7 @@ import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../
 import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
 import { referenceProblems, referenceThemeProblems, staleSources } from "../packages/core/src/reference-setup.ts";
 import { coverProblems, readCovers } from "./covers.mjs";
+import { evaluationProblems } from "./evaluations.mjs";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -289,6 +290,7 @@ export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo
     const sentences = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.powers !== undefined && !sentences(item.powers)) errors.push(`${where}: "powers" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.powers !== undefined && !sentences(item.en.powers)) errors.push(`${where}: "en.powers" precisa ter de 2 a 4 frases curtas`);
+    if (item.evaluation !== undefined) errors.push(`${where}: "evaluation" não se escreve à mão: a nota vem de data/evaluations.json`);
     if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, title, creator, channel e checked)`);
     errors.push(...validateVideos(item.videos, where), ...validateVideoQuery(item.videoQuery, where), ...validatePreview(item.preview, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];
@@ -324,6 +326,7 @@ export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalog.themes && !catalog.themes[p.theme]) errors.push(`pack ${p.id}: tema desconhecido "${p.theme}"`);
     if (p.network !== undefined) errors.push(`pack ${p.id}: "network" vale só para itens`);
+    if (p.evaluation !== undefined) errors.push(`pack ${p.id}: "evaluation" vale só para skills, e vem de data/evaluations.json`);
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
     if (p.cover !== undefined) errors.push(`pack ${p.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`);
@@ -341,6 +344,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
   const errors = validateCatalog({ catalog: read("data/catalog.json"), stats: read("data/stats.json"), covers: readCovers() });
+  if (existsSync(join(ROOT, "data/evaluations.json"))) errors.push(...evaluationProblems(read("data/evaluations.json"), read("data/catalog.json").items));
   if (errors.length) {
     console.error(`Catálogo com ${errors.length} problema(s):\n- ` + errors.join("\n- "));
     process.exit(1);

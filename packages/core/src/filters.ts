@@ -3,6 +3,7 @@
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
 import { recipeAis } from './ai-recipe.ts'
 import { INSTALL_AIS, OTHER_AIS, aisNamedIn } from './ais.ts'
+import { evaluationOf } from './evaluation.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
 import { readState } from './security-reading.ts'
@@ -90,11 +91,14 @@ export const ACCESS_TYPES = ['free', 'claude', 'account', 'key', 'paid'] as cons
 /** Download size: up to 10 MB, up to 100 MB, up to 1 GB and over 1 GB. */
 export const SIZES = ['upto10', 'upto100', 'upto1g', 'over1g'] as const
 export const STATUSES = ['installed', 'not-installed', 'update'] as const
-export const SORT_ORDERS = ['relevance', 'stars', 'trending', 'updated', 'size', 'name', 'contrib', 'newest'] as const
+export const SORT_ORDERS = ['relevance', 'stars', 'trending', 'updated', 'size', 'name', 'contrib', 'newest', 'score'] as const
 /** Updated in the last N days. */
 export const DAY_STEPS = [0, 7, 30, 90, 180, 365] as const
 export const STAR_STEPS = [0, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
 export const CONTRIB_STEPS = [0, 5, 20, 50, 100, 300] as const
+
+/** The least gain of a measured skill, in points (eval-score.md R11). */
+export const SCORE_STEPS = [0, 10, 25, 50] as const
 
 export type SortOrder = (typeof SORT_ORDERS)[number]
 
@@ -134,6 +138,8 @@ export interface Attributes {
   contributors: number
   /** Stars gained in the last weekly stats run (the catalog's `trending`), or null if it cannot be known. */
   trending: number | null
+  /** Gain of the measured skill, in points (`evaluation`), or null without a measurement; always null for a pack. */
+  score: number | null
   /** Last push (ms), 0 if not provided. */
   push: number
   /** Repository creation (ms), 0 if not provided. */
@@ -281,6 +287,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
     stars: gh.stars || 0,
     contributors: gh.contributors || 0,
     trending: Number.isInteger(m.trending) ? (m.trending as number) : null,
+    score: evaluationOf(m)?.gain ?? null,
     push: toTime(gh.push),
     created: toTime(gh.created),
     sizeMb,
@@ -328,6 +335,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
     stars: items.reduce((n, a) => n + a.stars, 0),
     contributors: items.reduce((n, a) => n + a.contributors, 0),
     trending: items.some((a) => a.trending != null) ? items.reduce((n, a) => n + (a.trending ?? 0), 0) : null,
+    score: null,
     push: Math.max(0, ...items.map((a) => a.push)),
     created: Math.max(0, ...items.map((a) => a.created)),
     sizeMb,
@@ -532,6 +540,8 @@ export interface Filter {
   minStars: number
   maxStars: number
   contrib: number
+  /** Only skills measured with at least this gain, in points (0 = any item, measured or not). */
+  minScore: number
   /** Updated in the last N days (0 = any date). */
   days: number
   /** Only what runs on this PC (memory, GPU and disk). */
@@ -543,7 +553,7 @@ export interface Filter {
   order: SortOrder
 }
 
-export const emptyFilter = (): Filter => ({ q: '', f: {}, minStars: 0, maxStars: 0, contrib: 0, days: 0, fits: false, newProjects: false, funding: false, order: 'relevance' })
+export const emptyFilter = (): Filter => ({ q: '', f: {}, minStars: 0, maxStars: 0, contrib: 0, minScore: 0, days: 0, fits: false, newProjects: false, funding: false, order: 'relevance' })
 
 export interface FilterContext {
   now: number
@@ -557,7 +567,7 @@ export interface FilterContext {
   lang?: 'pt' | 'en'
 }
 
-type Rule = Facet | 'q' | 'stars' | 'contrib' | 'days' | 'fits' | 'newProjects' | 'funding'
+type Rule = Facet | 'q' | 'stars' | 'contrib' | 'score' | 'days' | 'fits' | 'newProjects' | 'funding'
 
 /** Status of an entry: installed (all items), update (some has an update) or not-installed. */
 function statusOf(e: Entry, c: FilterContext): string[] {
@@ -580,6 +590,7 @@ function failedRules(e: Entry, f: Filter, c: FilterContext, points: number): Rul
   }
   if ((f.minStars && a.stars < f.minStars) || (f.maxStars && a.stars > f.maxStars)) out.push('stars')
   if (f.contrib && a.contributors < f.contrib) out.push('contrib')
+  if (f.minScore && (a.score === null || a.score < f.minScore)) out.push('score')
   if (f.days && (!a.push || c.now - a.push > f.days * 864e5)) out.push('days')
   if (f.fits && c.doesNotFit && e.items.some((id) => c.doesNotFit!(id))) out.push('fits')
   if (!f.newProjects && c.starThreshold && !e.pack && a.stars < c.starThreshold) out.push('newProjects')
@@ -612,6 +623,7 @@ const comparator = (order: SortOrder, points: Map<string, number>, c: FilterCont
   const byStars = (a: Entry, b: Entry) => b.attrs.stars - a.attrs.stars
   // Unknown weekly gain goes to the end, like an unknown size.
   const gain = (e: Entry) => e.attrs.trending ?? -Infinity
+  const score = (e: Entry) => e.attrs.score ?? -Infinity
   const table: Record<SortOrder, (a: Entry, b: Entry) => number> = {
     relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
     stars: byStars,
@@ -621,6 +633,7 @@ const comparator = (order: SortOrder, points: Map<string, number>, c: FilterCont
     name: (a, b) => name(a).localeCompare(name(b), en ? 'en' : 'pt-BR'),
     contrib: (a, b) => b.attrs.contributors - a.attrs.contributors || byStars(a, b),
     newest: (a, b) => b.attrs.created - a.attrs.created || byStars(a, b),
+    score: (a, b) => (score(a) === score(b) ? 0 : score(b) > score(a) ? 1 : -1) || byStars(a, b),
   }
   return table[order] || table.relevance
 }
@@ -662,8 +675,15 @@ export function filterEntries(entries: readonly Entry[], f: Filter, c: FilterCon
 /** How many filters are on (the search and the sort do not count). */
 export function activeFilterCount(f: Filter): number {
   const groups = FACETS.reduce((n, k) => n + (f.f[k]?.length || 0), 0)
-  return groups + (f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0) + (f.days ? 1 : 0) + (f.fits ? 1 : 0) + (f.newProjects ? 1 : 0) + (f.funding ? 1 : 0)
+  return groups + (f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0) + (f.minScore ? 1 : 0) + (f.days ? 1 : 0) + (f.fits ? 1 : 0) + (f.newProjects ? 1 : 0) + (f.funding ? 1 : 0)
 }
+
+/** Some skill was measured: only then do the score filter and its order show (eval-score.md R11). */
+export const hasScores = (entries: readonly Entry[]): boolean => entries.some((e) => e.attrs.score !== null)
+
+/** The orders a screen offers: the score's only with a measured skill, or when a link already asks for it. */
+export const sortOrders = (entries: readonly Entry[], current?: SortOrder): SortOrder[] =>
+  SORT_ORDERS.filter((o) => o !== 'score' || current === 'score' || hasScores(entries))
 
 /** Values of a group that exist in the catalog, in display order. */
 export function facetValues(k: Facet, entries: readonly Entry[], cat?: { kinds?: object; categories?: object; environments?: object }): string[] {
@@ -692,12 +712,13 @@ const URL_VALUE = /^[\w.+#?-]{1,40}$/
 /** Filter for the URL: only what differs from the default, values separated by commas. */
 export function toParams(f: Filter, base?: URLSearchParams): URLSearchParams {
   const p = new URLSearchParams(base)
-  for (const k of ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)]) p.delete(k)
+  for (const k of ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'score', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)]) p.delete(k)
   if (f.q.trim()) p.set('q', f.q.trim())
   for (const k of FACETS) if (f.f[k]?.length) p.set(URL_KEYS[k], f.f[k]!.join(','))
   if (f.minStars) p.set('min-stars', String(f.minStars))
   if (f.maxStars) p.set('max-stars', String(f.maxStars))
   if (f.contrib) p.set('contrib', String(f.contrib))
+  if (f.minScore) p.set('score', String(f.minScore))
   if (f.days) p.set('days', String(f.days))
   if (f.fits) p.set('fits', '1')
   if (f.newProjects) p.set('new', '1')
@@ -724,6 +745,7 @@ export function fromParams(p: URLSearchParams): Filter {
   f.minStars = num('min-stars', 10_000_000)
   f.maxStars = num('max-stars', 10_000_000)
   f.contrib = num('contrib', 100_000)
+  f.minScore = num('score', 100)
   f.days = num('days', 3650)
   f.fits = p.get('fits') === '1'
   f.newProjects = p.get('new') === '1'
@@ -734,7 +756,7 @@ export function fromParams(p: URLSearchParams): Filter {
 }
 
 /** The URL has some filter (to know whether it rules or the saved filter applies). */
-export const hasFilterInUrl = (p: URLSearchParams) => ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)].some((k) => p.has(k))
+export const hasFilterInUrl = (p: URLSearchParams) => ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'score', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)].some((k) => p.has(k))
 
 /** Turns a value in a group on or off. */
 export function toggle(f: Filter, k: Facet, v: string): Filter {

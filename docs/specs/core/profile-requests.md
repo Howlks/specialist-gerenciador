@@ -17,7 +17,7 @@ R3. In the terminal, the team policy is checked first (`core/team-policy.md` R15
 - Without an interactive terminal, nothing changes and it exits with 1.
 - After the yes, the change is computed again: if the items are not the ones shown, nothing changes and it exits with 1.
 - `--restore` with no active profile asks nothing.
-R4. In the connector, `activate_profile` and `restore_profile` (no parameters) simulate the change in the client's AI and return `enabled`, `stored`, `savings`, `restart`, `command` and `notice`. `restore_profile` adds `active`: `false`, with only a `notice`, when no profile is active. They never change the disk and never send the request: a request the AI could send on its own would open a confirmation the user did not ask for. The user runs `command`, and R3 applies.
+R4. In the connector, `activate_profile` and `restore_profile` (no parameters) simulate the change in the client's AI and return `enabled`, `stored`, `savings`, `restart`, `command` and `notice`. `restore_profile` adds `active`: `false`, with only a `notice`, when no profile is active, and otherwise `profile`, the active one. They never change the disk and never send the request: a request the AI could send on its own would open a confirmation the user did not ask for. The user runs `command`, and R3 applies.
 R5. The plan the terminal prints, and the answer of both tools, carry the warning of `manager/cache-cost-warning.md` when the change costs open Claude Code sessions their cache (R6 there): the terminal in the window's words, the tools as `openSessions` (`count`, `tokens`), with a `notice` that asks the AI to say it first.
 
 ## Files

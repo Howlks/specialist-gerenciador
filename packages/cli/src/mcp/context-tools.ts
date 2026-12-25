@@ -116,7 +116,7 @@ export function contextTools(ctl: () => ContextController, ai: () => Ai | null, 
         if ('error' in policy) return policy
         const r = ctl().restore(who, { simulate: true })
         if (!r) return { active: false, notice: 'No task profile is active in this AI: there is nothing to go back to.' }
-        return { active: true, ...preview(r, `specialist-agent profile --restore --ai ${who}`, 'go back', policy) }
+        return { active: true, profile: ctl().library.read().profiles[who]?.active ?? null, ...preview(r, `specialist-agent profile --restore --ai ${who}`, 'go back', policy) }
       } catch (e) {
         return { error: e instanceof Error ? e.message : String(e) }
       }

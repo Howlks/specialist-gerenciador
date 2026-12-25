@@ -4,7 +4,7 @@
 
 ## What it does
 
-For a task the user describes, or without one for the open project, the connector's `recommend` tool says what to turn on from the library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. It only suggests: the AI explains and asks, and the user runs the command or confirms in the manager. The context ceiling and the question in the terminal are still in `planned/advisor.md`.
+For a task the user describes, or without one for the open project, the connector's `recommend` tool says what to turn on from the library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. It only suggests: the AI explains and asks, and the user runs the command or confirms in the manager. The context ceiling is in `context-budget.md` and the question in the terminal in `profile-requests.md`.
 
 ## Rules
 
@@ -33,5 +33,5 @@ R9. With an empty `task`, only the `package.json` of the open project counts: ea
 ## Known failures
 
 - The match is by words and synonyms, the same as `search_catalog`: a task the catalog has no word for finds nothing in either.
-- The router written in each AI does not cite `recommend`; the AI finds it in the tool list (`core/controller-router-and-suggestion.md`).
+- A router written by an older version does not cite `recommend` until the library writes it again; the AI finds the tool in the list.
 - Most catalog items have no token estimate yet (`operations/catalog-security.md` R28): `tokens` is `null`.

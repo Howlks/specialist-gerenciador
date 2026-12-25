@@ -340,6 +340,61 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
   })
 })
 
+describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }, () => {
+  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude', env: Record<string, string> = {}) => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env, os: 'linux', catalog })
+    const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => client, policy: () => [] })
+    return { fakeHome, ctl, tools }
+  }
+
+  it('shows the total and the ceiling, proposes what to stash above it, and changes nothing; the commands do what they say', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    ctl.pin(['caveman'])
+    const within: any = await tools.context_status!({})
+    expect(within).toMatchObject({ ai: 'claude', budget: { tokens: 10_000, source: 'default' }, proposal: null, profile: null, beforeProfile: null, usageDays: null })
+    expect(within.total).toBe(ctl.context(['claude'])[0]!.total)
+    ctl.setBudget('claude', 20)
+    const before = snapshot(fakeHome.root)
+    const over: any = await tools.context_status!({})
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    expect(over.budget).toEqual({ tokens: 20, source: 'profiles' })
+    const names = over.proposal.items.map((i: any) => i.name)
+    expect(names).toContain('frontend-ui')
+    for (const name of ['caveman', 'hooky@mkt', 'proj-skill', 'specialist-agent']) expect(names).not.toContain(name)
+    expect(over.notice).toMatch(/Nothing was changed.*no usage data/)
+    expect(over.proposal.command).toMatch(/^specialist-agent library store .+ --ai claude$/)
+    const ids = over.proposal.items.map((i: any) => i.id)
+    ctl.store(ids, { ai: 'claude' })
+    const after = ctl.context(['claude'])[0]!
+    expect(after.items.filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
+  })
+
+  it('restore_profile previews going back, with the command, and the total before the profile agrees', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    const start = ctl.context(['claude'])[0]!.total
+    expect(await tools.restore_profile!({})).toMatchObject({ active: false })
+    ctl.applyProfile('video', 'claude')
+    const before = snapshot(fakeHome.root)
+    const r: any = await tools.restore_profile!({})
+    expect(r).toMatchObject({ active: true, profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
+    expect(r.enabled).toContain('claude:skill:frontend-ui')
+    const status: any = await tools.context_status!({})
+    expect(status.profile).toBe('video')
+    expect(status.beforeProfile).toBe(status.total - r.savings)
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    ctl.restore('claude')
+    expect(ctl.context(['claude'])[0]!.total).toBe(start)
+  })
+
+  it('tool search off is said; an unknown client is an error', async () => {
+    expect(await setup('claude', { ENABLE_TOOL_SEARCH: 'false' }).tools.context_status!({})).toMatchObject({ toolSearch: expect.stringMatching(/^ENABLE_TOOL_SEARCH=false/) })
+    expect((await setup().tools.context_status!({}) as any).toolSearch).toBeNull()
+    const { tools } = setup(null)
+    expect(await tools.context_status!({})).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
+  })
+})
+
 describe("the manager's router and connector over the library", { timeout: 30000 }, () => {
   const routerFile = (home: string, ...where: string[]) => join(home, ...where, 'specialist-router', 'SKILL.md')
 

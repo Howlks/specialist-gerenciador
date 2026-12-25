@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addedDay } from "./added.mjs";
 import { coverNames, coverOf } from "./covers.mjs";
+import { evaluationField } from "./evaluations.mjs";
 import { buildSecurity, itemProvenance, ruleContent, sealContent, shouldScan } from "./security-rules.mjs";
 import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
 import { listedToolsTokens } from "../packages/core/src/node/connector-tools.ts";
@@ -40,15 +41,17 @@ function gateRisk(item) {
 }
 
 // `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
+// `evaluations` is data/evaluations.json, already checked (core/eval-score.md R5); without it, no item has a score.
 // `added` is data/added.json; an id it does not have yet takes `today` (catalog-added-date R6).
-export function buildPublicCatalog({ catalog, stats, config, security = readIfExists("security.json", { repos: {} }), review = readIfExists("security-review.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
+export function buildPublicCatalog({ catalog, stats, config, security = readIfExists("security.json", { repos: {} }), review = readIfExists("security-review.json", {}), covers, evaluations, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
   const limite = config.curation?.starThreshold ?? 500;
   const perRepo = new Map();
   for (const m of catalog.items) perRepo.set(m.repo, (perRepo.get(m.repo) || 0) + 1);
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
-  const items = catalog.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
+  const items = catalog.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, evaluation: _handEvaluation, ...item }) => {
+    const evaluation = evaluationField(evaluations, item.id);
     const s = stats.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, security.repos?.[item.repo]?.tokens) : undefined;
     return gateRisk({
@@ -56,6 +59,7 @@ export function buildPublicCatalog({ catalog, stats, config, security = readIfEx
       ...(tok !== undefined ? { tok } : {}),
       ...(Array.isArray(item.tools) && item.tools.length ? { toolsTok: listedToolsTokens(item.tools) } : {}),
       ...(Number.isInteger(s.weekGain) ? { trending: s.weekGain } : {}),
+      ...(evaluation ? { evaluation } : {}),
       added: addedDay(added, "items", item.id, today),
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],

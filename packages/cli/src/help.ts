@@ -218,6 +218,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say(tx('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile) e o que voltaria sem ele (restore_profile).', '  Also finds and loads the skills stored in the library (find_skills, load_skill) and shows what a profile would turn on (activate_profile) and what would come back without it (restore_profile).'))
     say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
+    say(tx('  Mostra quanto pesa em cada conversa e o que guardar para caber no limite (context_status).', '  Shows what loads in every conversation and what to store to fit the ceiling (context_status).'))
   },
   context() {
     say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--tools <conector>] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--tools <connector>] [--all]`))}`)

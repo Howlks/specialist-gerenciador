@@ -1,6 +1,12 @@
 .section{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .clip{width:100%;border-radius:var(--r-md);border:1px solid var(--line);background:var(--panel)}
 .credit{font-size:var(--fs-xs);color:var(--muted);margin:0}
+.score{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.score th,.score td{padding:var(--s2) 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.score :is(th,td):first-child{text-align:left}
+.score th{font-weight:600}
+.score thead th{color:var(--muted);font-size:var(--fs-xs)}
+.gain{margin:0;font-size:var(--fs-sm)}
 
 /* Creator videos: the platform thumbnail with the play button in the middle; title and channel under it. */
 .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--s5) var(--s4)}

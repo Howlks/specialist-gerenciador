@@ -1,5 +1,6 @@
 // Types of the public catalog (catalog/catalog.json), the same one the site, the app and the terminal read.
 import type { ConnectorTool, ToolsSource } from './connector-tools.ts'
+import type { Evaluation } from './evaluation.ts'
 
 export type { ConnectorTool, ToolsSource }
 
@@ -103,6 +104,8 @@ export interface CatalogItem {
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number
+  /** The measured score, written by the build from `data/evaluations.json` (core/eval-score.md R5); read it with `evaluationOf`. */
+  evaluation?: Evaluation
   /** The day the item entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
   added?: string
   /** The author claim, `{ login, since, reviewedAt? }` (operations/author-claim.md R6); the site shows the mark with `reviewedAt`. */
