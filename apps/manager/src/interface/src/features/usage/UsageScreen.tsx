@@ -4,10 +4,11 @@ import { Button } from '../../components/Button'
 import { Card, Empty, Note, SectionHeader, Tile, Tiles } from '../../components/Blocks'
 import { Segmented } from '../../components/Segmented'
 import { lastDays } from '../../lib/format'
-import { idleEligible, isOtherAi, nameOf, usageOf } from '../../state/derived'
+import { idleEligible, isInClaude, nameOf, usageOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import { AgentList } from './AgentList'
+import { AiWeight } from './AiWeight'
 import { ContextShare } from './ContextShare'
 import { IdleList } from './IdleList'
 import { Sparkline, UsageBars } from './UsageBars'
@@ -52,9 +53,12 @@ export function UsageBody() {
   const error = useUi((s) => s.usageError)
   if (!tt && error)
     return (
-      <Empty title={t('u.error')}>
-        <p>{t('u.errorSub')}</p>
-      </Empty>
+      <>
+        <Empty title={t('u.error')}>
+          <p>{t('u.errorSub')}</p>
+        </Empty>
+        <AiWeight />
+      </>
     )
   if (!tt)
     return (
@@ -64,13 +68,16 @@ export function UsageBody() {
     )
   if (!tt.files)
     return (
-      <Empty title={t('u.none')}>
-        <p>{t('u.noneSub')}</p>
-      </Empty>
+      <>
+        <Empty title={t('u.none')}>
+          <p>{t('u.noneSub')}</p>
+        </Empty>
+        <AiWeight />
+      </>
     )
   const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('kinds', k))
   // Cursor and Codex have no usage history here (manager-across-ais.md R10): they stay out of the lines.
-  const rows = entries.filter((e) => ['plugin', 'skill', 'mcp'].includes(e.source) && !isOtherAi(e)).map((e) => ({ e, u: usageOf(e, tt, entries) || { uses: 0, last: null } }))
+  const rows = entries.filter(isInClaude).map((e) => ({ e, u: usageOf(e, tt, entries) || { uses: 0, last: null } }))
   const used = rows.filter((r) => r.u.uses).sort((x, y) => y.u.uses - x.u.uses)
   const idle = rows.filter((r) => !r.u.uses && idleEligible(r.e))
   const agents = Object.entries(tt.count).filter(([k]) => k.startsWith('agent:')).sort((x, y) => y[1] - x[1]).slice(0, 8)
@@ -95,6 +102,7 @@ export function UsageBody() {
         </Empty>
       )}
       <IdleList idle={idle} kindLabel={kindLabel} />
+      <AiWeight />
       {agents.length > 0 && (
         <>
           <SectionHeader title={t('u.agentsTitle')} sub={t('u.agentsSub')} />

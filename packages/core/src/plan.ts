@@ -56,8 +56,8 @@ export const TXT = {
   opened: (name: string) => `Abri a página do ${name}. `,
   openHint: 'Baixe e instale por lá.',
   /** The copy of the agents, each with what its header asks for (core/agents-in-catalog.md R3). */
-  agents: (list: readonly AgentFile[]) =>
-    `Copiar para ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'todas as ferramentas, inclusive o terminal'}${a.model ? `; modelo ${a.model}` : ''})`).join('; ')}`,
+  agents: (list: readonly AgentFile[], folder = '~/.claude/agents') =>
+    `Copiar para ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'todas as ferramentas, inclusive o terminal'}${a.model ? `; modelo ${a.model}` : ''})`).join('; ')}`,
   ...RECIPE_TXT,
 }
 export type PlanTexts = typeof TXT
@@ -68,8 +68,8 @@ export const STEP_TX_EN: PlanTexts = {
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `I opened the ${name} page. `,
   openHint: 'Download and install it from there.',
-  agents: (list) =>
-    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
+  agents: (list, folder = '~/.claude/agents') =>
+    `Copy to ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
   ...RECIPE_TXT_EN,
 }
 
@@ -77,6 +77,8 @@ export interface StepContext {
   os: OS
   base: string
   home: string
+  /** Claude Code's folder when `CLAUDE_CONFIG_DIR` moves it (default `~/.claude`). */
+  claudeDir?: string
   torch: string
   seen: Set<string>
   has?: (cmd: string) => boolean
@@ -104,6 +106,8 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const T = { ...TXT, ...(ctx.tx || {}) }
   const has = ctx.has || (() => false)
   const join = ctx.join || simpleJoin
+  const usual = join(home, '.claude')
+  const claudeDir = ctx.claudeDir || usual
   const i = m.i
   const steps: Step[] = []
   const ai = AI_KINDS.includes(m.kind) || m.kind === 'agent' ? ctx.ai || 'claude' : null
@@ -174,7 +178,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       break
     }
     case 'skilldir': {
-      const dest = join(home, '.claude', 'skills', i.dir!)
+      const dest = join(claudeDir, 'skills', i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
       steps.push(...checkout(dest))
       break
@@ -183,7 +187,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       const from = join(base, i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, from], cwd: base, unlessExists: from, cloneOf: i.url! })
       steps.push(...checkout(from))
-      steps.push({ type: 'agents', home, item: m.id, from, agents: i.agents!, label: T.agents(i.agents!) })
+      steps.push({ type: 'agents', home, claudeDir, item: m.id, from, agents: i.agents!, label: T.agents(i.agents!, claudeDir === usual ? undefined : join(claudeDir, 'agents')) })
       break
     }
   }
@@ -285,8 +289,9 @@ export interface PlanOptions {
   lang?: CoreLang
   /** Folder where the programs live (e.g.: ~/SpecialistAgent). */
   base: string
-  /** Home folder (the skills go in ~/.claude/skills). */
   home: string
+  /** Claude Code's folder, for its skills and agents, when `CLAUDE_CONFIG_DIR` moves it (default `~/.claude`). */
+  claudeDir?: string
   pc?: Partial<PC> | null
   has?: (cmd: string) => boolean
   /** true = has it, false = missing, null = cannot check. */
@@ -339,7 +344,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     .map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
-      ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, torch, seen, has, tx, join: opts.join, ai }),
+      ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, claudeDir: opts.claudeDir, torch, seen, has, tx, join: opts.join, ai }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or

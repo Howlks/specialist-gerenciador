@@ -28,7 +28,7 @@ import {
   type Seal,
 } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
-import { defaultBase } from '../context.ts'
+import { claudeDir, defaultBase } from '../context.ts'
 import { readAi } from '../context-controller.ts'
 import { executePlan, type Summary } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
@@ -202,6 +202,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
       pc: null,
       base: defaultBase(home),
       home,
+      claudeDir: claudeDir(home),
       join,
       lang: langOf(),
       has: deps.has ?? ((cmd) => commandExists(cmd, os)),

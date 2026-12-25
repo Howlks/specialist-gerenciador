@@ -16,13 +16,13 @@ R5. `store` and `return` need a target or `--all`; without one, it is a usage er
 R6. `--project` works only with `library router` (a Cursor project rule, `controller-router-and-suggestion.md` R5); with any other action it is a usage error.
 R7. Exit 1 when some item gave an error.
 R8. The manager's own files use the library's file operations, with the same rules as R1: `remove` (delete and check), `copyTree`, `writeText` (temporary file, `fsync`, rename, a check of the text read before), `readConfigJson` and `move` (to another disk, with `SourceLeftError` when only the source stayed). That covers the agent's installation, update, vault and web data.
-R9. The library also writes a server registration of the person's (`register`: only that key, never in the manifest's `created`) and removes one with a copy in `~/.specialist-agent/removed` first (`removeConnector`), and `store`/`unstore` take `noRouter`. The manager wraps the first two so its own `specialist-agent` connector is refused; the rules are in `planned/manage-cursor-and-codex.md` R5, R8 and R13.
+R9. The library also writes a server registration of the person's (`register`: only that key, never in the manifest's `created`) and removes one with a copy in `~/.specialist-agent/removed` first (`removeConnector`), and `store`/`unstore` take `noRouter`. The manager wraps the first two so its own `specialist-agent` connector is refused; the rules are in `manager/manage-cursor-and-codex.md` R5, R8 and R13.
 
 ## Files
 
 - `packages/cli/src/commands/library.ts:63` — `library`; `:53` — `LIBRARY_ACTIONS`; `:16` — `showChange`, the result of a change
 - `packages/cli/src/context-controller.ts:42` — `readAi` (R4)
-- `packages/core/src/node/context-controller.ts:262` — `store`; `:263` — `unstore`; both give the router lines with the manager's names
+- `packages/core/src/node/context-controller.ts:271` — `store`; `:272` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
 - `packages/cli/src/agent/installation.ts:78` — `copyPackage`; `:503` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/remove.ts)

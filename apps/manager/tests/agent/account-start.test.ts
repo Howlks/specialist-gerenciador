@@ -156,6 +156,9 @@ describe('account at start (R18)', () => {
     expect(DEFAULT_SETTINGS.accountHintClosed).toBe(false)
     expect(validSettings({ accountHintClosed: true })).toEqual({ accountHintClosed: true })
     expect(validSettings({ accountHintClosed: 'sim' })).toEqual({})
+    // The dismissed tips are a list of up to 200 ids (system-tips.md R16).
+    expect(validSettings({ dismissedTips: ['unused:mcp:a'] })).toEqual({ dismissedTips: ['unused:mcp:a'] })
+    expect(validSettings({ dismissedTips: Array(201).fill('a') })).toEqual({})
   })
 })
 

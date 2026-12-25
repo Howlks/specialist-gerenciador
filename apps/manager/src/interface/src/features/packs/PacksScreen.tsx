@@ -13,6 +13,7 @@ import { packVideos } from '@specialist-agent/core/media'
 import { referenceOfPack } from '@specialist-agent/core/reference-setup'
 import { Preview, Videos } from '../media/Media'
 import m from '../media/Media.module.css'
+import { DestinationNote } from '../plan/Destination'
 import { TopBar } from '../shell/TopBar'
 import s from './Packs.module.css'
 
@@ -126,8 +127,9 @@ export function PacksBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const entries = useUi((st) => st.scan.entries)
+  const destination = useUi((st) => st.destination)
   const stored = useUi((st) => st.filters.packs.theme)
-  const have = useMemo(() => installedIds(entries), [entries])
+  const have = useMemo(() => installedIds(entries, destination), [entries, destination])
   const all = catalog.packs
   const count = (x: string) => all.filter((p) => p.theme === x).length
   const themes = Object.keys(catalog.themes || {}).filter(count)
@@ -137,6 +139,7 @@ export function PacksBody() {
   if (!all.length) return <Empty title={t('packs.none')} />
   return (
     <>
+      <DestinationNote />
       <Chips label={t('f.byTheme')}>
         <Chip pressed={theme === 'all'} count={all.length} onClick={() => a.setFilter('packs', { theme: 'all' })}>
           {t('f.all')}

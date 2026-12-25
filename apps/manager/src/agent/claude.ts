@@ -4,7 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
-import { type ContextItem, createClaudeAdapter, pluginServers, skillsIn } from 'specialist-context'
+import { type ContextItem, MEASUREMENTS_FILE, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
 import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
@@ -177,7 +177,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   // Inside `readOnce` (one scan) the adapter's inventory is read once and shared by plugins and skills; outside it,
   // every call reads again, so nothing stale is kept between scans.
   let held: { items?: ContextItem[] } | null = null
-  const items = () => (held ? (held.items ??= adapter().inventory({})) : adapter().inventory({}))
+  // The measurements of `context --measure` are only read: a connector without one costs the library's estimate.
+  const readItems = () => adapter().inventory(readMeasurements(join(ctx.data, MEASUREMENTS_FILE)))
+  const items = () => (held ? (held.items ??= readItems()) : readItems())
   const loaded = (kind: ContextItem['kind']) => items().filter((i) => i.kind === kind && i.scope === 'user')
   async function readOnce<T>(fn: () => Promise<T>): Promise<T> {
     held = {}
@@ -197,6 +199,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { id: p.name, version: rec?.version, scope: p.scope, enabled: p.enabled, installPath: p.path, installedAt: rec?.installedAt, lastUpdated: rec?.lastUpdated }
     })
   }
+
+  /** What each plugin or connector puts in every conversation while enabled, by name: the library's cost, the number `specialist-agent context` shows. */
+  const costs = (kind: 'plugin' | 'mcp') => new Map(loaded(kind).map((i) => [i.name, { tokens: i.cost ?? i.tokens, ...(i.estimated ? { tokensEstimated: true } : {}) }] as const))
 
   async function listPlugins() {
     const r = await cli(['plugin', 'list', '--json'], { json: true, timeout: 45000 })
@@ -435,5 +440,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out }
     })
 
-  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }

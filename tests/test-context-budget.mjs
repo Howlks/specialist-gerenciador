@@ -25,7 +25,6 @@ const LISTED = {
   "docs/specs/operations/catalog-security.md": 36649,
   "docs/specs/planned/analyze-outside-item.md": 19192,
   "docs/specs/planned/english-names.md": 19902,
-  "docs/specs/planned/manage-cursor-and-codex.md": 16745,
   "docs/specs/planned/rules-and-instructions.md": 16731,
   "docs/specs/site/home-page.md": 17583,
 };

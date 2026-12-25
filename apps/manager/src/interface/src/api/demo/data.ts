@@ -33,11 +33,14 @@ export const demoSettings = (): Settings => ({ lang: 'auto', theme: 'auto', base
 const ago = (d: number) => new Date(Date.now() - d * DAY).toISOString()
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }
 
+/** What a sample plugin weighs: the same number in the list, the drawer and the tips. */
+export const demoPluginTokens = (skills = 0) => (skills ? 180 + skills * 95 : 0)
+
 export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Paths & { sep: string }): Entry[] {
   const { sep, home } = paths
   const P = (id: string, item: string, o: Partial<Entry>): Entry => ({
     key: 'plugin:' + id, source: 'plugin', id, ai: 'claude', itemId: item, kind: byId[item]?.kind || 'plugin', name: byId[item]?.name || id, enabled: true, scope: 'user',
-    marketplace: id.split('@')[1], path: paths.claudeDir + sep + 'plugins' + sep + 'cache' + sep + id.split('@')[1], can: { toggle: true, update: true, remove: true, open: true }, inventory: NO_INV, ...o,
+    marketplace: id.split('@')[1], path: paths.claudeDir + sep + 'plugins' + sep + 'cache' + sep + id.split('@')[1], can: { toggle: true, update: true, remove: true, open: true }, inventory: NO_INV, tokens: demoPluginTokens(o.inventory?.skills.length), ...o,
   })
   const anth = byId['anthropic-skills']?.name || 'Anthropic'
   const list: Entry[] = [
@@ -52,12 +55,15 @@ export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Pa
     { key: 'skill:emil-design-eng', source: 'skill', id: 'emil-design-eng', ai: 'claude', itemId: 'emil', kind: 'skill', name: byId.emil?.name || 'emil-design-eng', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'emil-design-eng', tokens: 64, can: { toggle: true, update: false, remove: true, open: true } },
     { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', ai: 'claude', itemId: 'roblox', kind: 'skill', name: byId.roblox?.name || 'roblox-game', enabled: true, commit: DEMO_IN_USE, remote: 'https://github.com/brockmartin/roblox-game-skill', path: paths.claudeDir + sep + 'skills' + sep + 'roblox-game', tokens: 58, can: { toggle: true, update: true, remove: true, open: true } },
     { key: 'skill:commit-helper', source: 'skill', id: 'commit-helper', ai: 'claude', itemId: null, kind: 'skill', name: 'commit-helper', description: 'Writes commit messages in the team style.', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'commit-helper', tokens: 41, can: { toggle: true, update: false, remove: true, open: true } },
-    { key: 'mcp:playwright', source: 'mcp', id: 'playwright', ai: 'claude', itemId: 'playwright-mcp', kind: 'mcp', name: byId['playwright-mcp']?.name || 'Playwright', enabled: true, version: 'latest', transport: 'stdio', description: 'npx @playwright/mcp@latest', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
-    { key: 'mcp:supabase', source: 'mcp', id: 'supabase', ai: 'claude', itemId: 'supabase-mcp', kind: 'mcp', name: byId['supabase-mcp']?.name || 'Supabase', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
-    // Cursor and Codex (manager-across-ais.md): read-only, a skill with a remote still updates.
-    { key: 'cursor:skill:threejs-game', source: 'skill', id: 'threejs-game', ai: 'cursor', itemId: 'threejs-game', kind: 'skill', name: byId['threejs-game']?.name || 'threejs-game', enabled: true, commit: '4b8e2d1', remote: 'https://github.com/majidmanzarpour/threejs-game-skills', path: home + sep + '.cursor' + sep + 'skills' + sep + 'threejs-game', scope: 'user', tokens: 52, can: { toggle: false, update: true, remove: false, open: true } },
-    { key: 'cursor:mcp:chrome-devtools', source: 'mcp', id: 'chrome-devtools', ai: 'cursor', itemId: 'chrome-devtools', kind: 'mcp', name: byId['chrome-devtools']?.name || 'Chrome DevTools', enabled: true, version: 'latest', transport: 'stdio', description: 'npx chrome-devtools-mcp@latest', alwaysLatest: true, scope: 'user', can: { toggle: false, update: false, remove: false, open: false } },
-    { key: 'codex:skill:ctf-skills', source: 'skill', id: 'ctf-skills', ai: 'codex', itemId: 'ctf-skills', kind: 'skill', name: byId['ctf-skills']?.name || 'ctf-skills', enabled: true, path: home + sep + '.agents' + sep + 'skills' + sep + 'ctf-skills', scope: 'user', tokens: 47, can: { toggle: false, update: false, remove: false, open: true } },
+    // Agents (core/agents-in-catalog.md): one of the user's, used, and a catalog item never called.
+    { key: 'agent:db-migrator', source: 'agent', id: 'db-migrator', ai: 'claude', itemId: null, kind: 'agent', name: 'db-migrator', description: 'Plans and checks database migrations.', enabled: true, scope: 'user', path: paths.claudeDir + sep + 'agents' + sep + 'db-migrator.md', tokens: 38, can: { toggle: true, update: false, remove: true, open: false } },
+    { key: 'folder:agency-code-agents', source: 'folder', id: 'agency-code-agents', ai: 'claude', itemId: 'agency-code-agents', kind: 'agent', name: byId['agency-code-agents']?.name || 'agency-code-agents', enabled: true, installedAt: ago(30), remote: 'https://github.com/msitarzewski/agency-agents', path: paths.base + sep + 'agency-code-agents', inventory: { ...NO_INV, agents: (byId['agency-code-agents']?.i.agents || []).map((a) => a.name) }, tokens: 170, can: { toggle: true, update: true, remove: true, open: true } },
+    { key: 'mcp:playwright', source: 'mcp', id: 'playwright', ai: 'claude', itemId: 'playwright-mcp', kind: 'mcp', name: byId['playwright-mcp']?.name || 'Playwright', enabled: true, version: 'latest', transport: 'stdio', description: 'npx @playwright/mcp@latest', alwaysLatest: true, tokens: 9000, tokensEstimated: true, can: { toggle: true, update: false, remove: true, open: false } },
+    { key: 'mcp:supabase', source: 'mcp', id: 'supabase', ai: 'claude', itemId: 'supabase-mcp', kind: 'mcp', name: byId['supabase-mcp']?.name || 'Supabase', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', alwaysLatest: true, tokens: 9000, tokensEstimated: true, can: { toggle: true, update: false, remove: true, open: false } },
+    // Cursor and Codex (manage-cursor-and-codex.md): the skill of ~/.agents/skills counts in both.
+    { key: 'cursor:skill:threejs-game', source: 'skill', id: 'threejs-game', ai: 'cursor', itemId: 'threejs-game', kind: 'skill', name: byId['threejs-game']?.name || 'threejs-game', enabled: true, commit: '4b8e2d1', remote: 'https://github.com/majidmanzarpour/threejs-game-skills', path: home + sep + '.cursor' + sep + 'skills' + sep + 'threejs-game', scope: 'user', tokens: 52, can: { toggle: true, update: true, remove: true, open: true } },
+    { key: 'cursor:mcp:chrome-devtools', source: 'mcp', id: 'chrome-devtools', ai: 'cursor', itemId: 'chrome-devtools', kind: 'mcp', name: byId['chrome-devtools']?.name || 'Chrome DevTools', enabled: true, version: 'latest', transport: 'stdio', description: 'npx chrome-devtools-mcp@latest', alwaysLatest: true, scope: 'user', tokens: 9000, tokensEstimated: true, can: { toggle: true, update: false, remove: true, open: false } },
+    { key: 'codex:skill:ctf-skills', source: 'skill', id: 'ctf-skills', ai: 'codex', itemId: 'ctf-skills', kind: 'skill', name: byId['ctf-skills']?.name || 'ctf-skills', enabled: true, path: home + sep + '.agents' + sep + 'skills' + sep + 'ctf-skills', scope: 'user', tokens: 47, alsoIn: ['cursor'], can: { toggle: true, update: false, remove: true, open: true } },
     { key: 'folder:open-webui', source: 'folder', id: 'open-webui', itemId: 'open-webui', kind: 'app', name: byId['open-webui']?.name || 'Open WebUI', enabled: null, path: paths.base + sep + 'open-webui', venv: true, can: { toggle: false, update: true, remove: true, open: true } },
     { key: 'program:ollama', source: 'program', id: 'ollama', itemId: 'ollama', kind: 'app', name: byId.ollama?.name || 'Ollama', enabled: null, path: os === 'win' ? 'C:\\Users\\voce\\AppData\\Local\\Programs\\Ollama\\ollama.exe' : '/usr/local/bin/ollama', can: { toggle: false, update: true, remove: false, open: true } },
     { key: 'program:yt-dlp', source: 'program', id: 'yt-dlp', itemId: 'yt-dlp', kind: 'cli', name: byId['yt-dlp']?.name || 'yt-dlp', enabled: null, version: '2026.10.22', can: { toggle: false, update: true, remove: false, open: false } },
@@ -71,6 +77,7 @@ export function demoStatuses(entries: Entry[], checkedAt: string): Record<string
     'plugin:claude-hud@claude-hud': { status: 'update', latest: '0.14.2', checkedAt },
     'skill:roblox-game': { status: 'update', latest: DEMO_RELEASED.slice(0, 7), checkedAt },
     'skill:commit-helper': { status: 'unknown', checkedAt },
+    'agent:db-migrator': { status: 'unknown', checkedAt },
     'folder:open-webui': { status: 'update', latest: '0.7.4', checkedAt },
     'program:ollama': { status: 'unknown', checkedAt },
   }
@@ -109,15 +116,20 @@ export function demoUsage(now = Date.now()): UsageByDays {
     const count: Record<string, number> = {}
     const last: Record<string, string> = {}
     const perDay: Record<string, number> = {}
+    const perFolder: Record<string, Record<string, number>> = {}
     for (const [d, keys] of Object.entries(events)) {
       for (const [k, n] of Object.entries(keys)) {
         if (!last[k] || d > last[k]) last[k] = d
         if (d < from) continue
         count[k] = (count[k] || 0) + n
         perDay[d] = (perDay[d] || 0) + n
+        // One plugin is only used in one project, for the scope tip (system-tips.md R7).
+        const folder = k === 'skill:ui-ux-pro-max' ? 'loja' : (['loja', 'blog', 'api'] as const)[d.charCodeAt(9) % 3]!
+        const by = (perFolder[k] ||= {})
+        by[folder] = (by[folder] || 0) + n
       }
     }
-    return { days, from, count, last, perDay, files: 38, updatedAt: new Date(now).toISOString() }
+    return { days, from, count, last, perDay, files: 38, folders: 3, perFolder, updatedAt: new Date(now).toISOString() }
   }
   return { 7: totals(7), 30: totals(30), 90: totals(90) }
 }

@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { catalogUrl, downloadCatalog, CatalogError, feedUrl, localizeCatalog } from '@specialist-agent/core/catalog'
 import { loadCatalog, saveCache, type LoadedCatalog } from '@specialist-agent/core/node/catalog'
+import { currentOS } from '@specialist-agent/core/hardware'
 import { BASE_DIR_NAME } from '@specialist-agent/core/plan'
+import { claudePaths } from 'specialist-context'
 import type { Flags } from './args.ts'
 import { langOf, say as tx } from './lang.ts'
 import { c, fmtDate, say, tilde, wrap } from './ui.ts'
@@ -19,6 +21,9 @@ const CACHE_PATH = join(USER_DIR, 'catalog.json')
 
 /** Folder where the programs live: ~/SpecialistAgent. */
 export const defaultBase = (home: string = homedir()) => join(home, BASE_DIR_NAME)
+
+/** Claude Code's folder, as the context controller finds it: `CLAUDE_CONFIG_DIR` when set, otherwise ~/.claude. */
+export const claudeDir = (home: string = homedir()) => claudePaths({ home, project: null, env: process.env, os: currentOS(process.platform) }).dir
 
 /** dist folder of the package in use: the threads, the catalog, the icons and the manager window. */
 export const DIST = HERE

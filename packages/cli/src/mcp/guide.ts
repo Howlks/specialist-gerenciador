@@ -7,7 +7,7 @@ import { guideText, neverChecked } from '@specialist-agent/core/guide-texts'
 import type { PlannedItem } from '@specialist-agent/core/plan'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import type { CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
-import { defaultBase } from '../context.ts'
+import { claudeDir, defaultBase } from '../context.ts'
 
 type Lang = 'pt' | 'en'
 
@@ -23,7 +23,7 @@ function changes(g: ItemGuide, lang: Lang) {
   return { summary: t.intro, changes: t.changes.map((c) => (c.detail ? { text: c.text, detail: c.detail } : { text: c.text })), asksFor: t.notes }
 }
 
-const guideOf = (m: CatalogItem, os: OS, lang: Lang, plan?: PlannedItem) => itemGuide(m, { os, base: defaultBase(), home: homedir(), join, lang, plan })
+const guideOf = (m: CatalogItem, os: OS, lang: Lang, plan?: PlannedItem) => itemGuide(m, { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join, lang, plan })
 
 /** The `guide` of `get_item`. */
 export function guideOfItem(m: CatalogItem, index: CatalogIndex, os: OS, lang: Lang) {

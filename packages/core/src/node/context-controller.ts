@@ -189,6 +189,15 @@ export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapt
 }
 
 /**
+ * The library links an item to the catalog by name, and an agent item's agents have their own names: they go in as names
+ * to detect, so a profile takes them by the item's categories (core/agents-in-catalog.md R14).
+ */
+function withAgentNames(catalog: Catalog | null | undefined): Catalog | null | undefined {
+  if (!catalog?.items?.some((m) => m.i?.t === 'agentfile')) return catalog
+  return { ...catalog, items: catalog.items.map((m) => (m.i?.t === 'agentfile' ? { ...m, detect: { ...(m.detect as object | undefined), skills: (m.i.agents ?? []).map((a) => a.name) } } : m)) }
+}
+
+/**
  * The library's controller with the manager's router and connector in each AI. The connector is left out of `servers()`,
  * so measuring never starts it, and `recommendations` also says when it runs without --compact.
  */
@@ -203,7 +212,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>
-  const ctl = createController({ ...options, catalog: options.catalog as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
+  const ctl = createController({ ...options, catalog: withAgentNames(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
 
   /** The manager's connector is on and its command has no --compact. */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {

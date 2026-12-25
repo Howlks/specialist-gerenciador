@@ -1,4 +1,5 @@
 // Simulated demo jobs: the steps advance on their own and the log appears little by little.
+import { AI_KINDS, AI_LABEL, INSTALL_AIS, RECIPE_TXT, type InstallAi, aiRecipe } from '@specialist-agent/core/ai-recipe'
 import { planNotices } from '@specialist-agent/core/plan'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { Hardware, Job, JobKind, JobStep, Lang, OS, Plan } from '../../../../shared/types'
@@ -19,24 +20,55 @@ function stepsFor(m: CatalogItem, os: OS, lang: Lang): JobStep[] {
   return [{ k: 'note', text: msg }]
 }
 
-export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, CatalogItem>, os: OS, lang: Lang, base: string, hw: Hardware): Plan {
+const RECIPE_EN = {
+  noRecipe: (ai: string) => `No recipe for ${ai}`,
+  claudeOnly: (ai: string) => `No recipe for ${ai}: Claude Code only`,
+  sharedSkills: (folder: string) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
+}
+
+/** The steps in another AI, by the same recipe the agent uses, or the reason there is none. */
+function otherAiSteps(m: CatalogItem, ai: Exclude<InstallAi, 'claude'>, os: OS, lang: Lang, base: string): { steps: JobStep[] } | { skip: string } {
+  const r = aiRecipe(m, ai, { os, base, home: '~', join: (...p) => p.join('/'), shell: (cmd) => ({ type: 'shell', cmd }), tx: lang === 'en' ? RECIPE_EN : RECIPE_TXT })
+  if ('skip' in r) return r
+  return {
+    steps: r.steps.map((s): JobStep => {
+      if (s.type === 'shell') return { k: 'shell', cmd: s.cmd }
+      if (s.type === 'exec') return { k: 'exec', file: s.file, args: s.args }
+      if (s.type === 'mcp') {
+        const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].join(' ')
+        return { k: 'fn', label: lang === 'en' ? `Register the ${s.name} connector in ${AI_LABEL[ai]}: ${launch}` : `Registrar o conector ${s.name} no ${AI_LABEL[ai]}: ${launch}` }
+      }
+      return { k: 'fn', label: 'text' in s ? s.text : '' }
+    }),
+  }
+}
+
+export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, CatalogItem>, os: OS, lang: Lang, base: string, hw: Hardware, ai: InstallAi = 'claude'): Plan {
+  const inAi = (m: CatalogItem) => AI_KINDS.includes(m.kind)
+  const other = new Map(ai === 'claude' ? [] : ids.flatMap((id) => (byId[id] && inAi(byId[id]!) ? [[id, otherAiSteps(byId[id]!, ai, os, lang, base)] as const] : [])))
   const items = ids
     .filter((id) => byId[id])
     .map((id) => {
       const m = byId[id]!
       const status: Plan['items'][number]['status'] = ['open', 'info'].includes(m.i.t) ? 'manual' : m.os && !m.os[os] ? 'skip' : 'install'
-      return { id, name: m.name, status, reason: null, why: null }
+      const there = other.get(id)
+      if (there && status !== 'skip') return { id, name: m.name, status: 'skip' in there ? ('skip' as const) : ('install' as const), reason: 'skip' in there ? there.skip : null, why: null, ai }
+      return { id, name: m.name, status, reason: null, why: null, ai: inAi(m) ? ai : null }
     })
   const need = new Set<string>()
-  items.forEach((i) => (byId[i.id]!.need || []).forEach((x) => need.add(x)))
+  items.filter((i) => i.status !== 'skip').forEach((i) => (byId[i.id]!.need || []).filter((x) => x !== 'claude' || !other.has(i.id)).forEach((x) => need.add(x)))
+  const stepsIn = (id: string) => {
+    const there = other.get(id)
+    return there && 'steps' in there ? there.steps : stepsFor(byId[id]!, os, lang)
+  }
   const steps: JobStep[] = [{ k: 'mkdir', path: base }]
   for (const i of items.filter((x) => x.status !== 'skip')) {
-    steps.push({ k: 'header', itemId: i.id, label: byId[i.id]!.name }, ...stepsFor(byId[i.id]!, os, lang).map((st) => ({ ...st, itemId: i.id })))
+    steps.push({ k: 'header', itemId: i.id, label: byId[i.id]!.name }, ...stepsIn(i.id).map((st) => ({ ...st, itemId: i.id })))
   }
   // The warnings come from the same core calculation the agent uses.
   const notices = planNotices(items.map((i) => ({ m: byId[i.id]!, status: i.status })), cat, { byId }, { pc: hw.pc, torch: 'cuda' })
   const warnings = notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) }))
-  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisites[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda' }
+  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisites[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda', ai, destinations: [...INSTALL_AIS] }
 }
 
 export function createDemoJobs(emit: Emit, lang: Lang) {

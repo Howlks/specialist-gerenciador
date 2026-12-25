@@ -90,7 +90,7 @@ describe('Da comunidade (R5 to R7)', () => {
   test('"Instalar o que falta" opens the usual plan with only the missing items and installs nothing by itself', async () => {
     const { store, install } = await mount()
     await toDiscover()
-    const have = installedIds(store.get().scan.entries)
+    const have = installedIds(store.get().scan.entries, 'claude')
     const missing = demoCommunity().packs[0]!.items.filter((id) => !have.has(id))
     expect(missing.length).toBeGreaterThan(0)
     expect(missing.length).toBeLessThan(4)
@@ -138,7 +138,7 @@ describe('Em alta esta semana (R8, R9)', () => {
       .map(([id]) => byId[id]!.name)
     expect(titles).toEqual(top)
     expect(within(box).getByText('+1,8 mil estrelas na semana')).toBeTruthy()
-    const have = installedIds(store.get().scan.entries)
+    const have = installedIds(store.get().scan.entries, 'claude')
     const first = Object.entries(DEMO_TRENDING)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)

@@ -1,6 +1,6 @@
 // Cursor and Codex in Installed (manager-across-ais.md): the scan reads their skills and connectors through the
-// specialist-context adapters on a fake home, without writing anything; a git skill updates and rolls back; enabling
-// and removing are refused. Nothing here touches the real ~/.cursor, ~/.codex, ~/.claude or ~/.specialist-agent.
+// context controller on a fake home, without writing anything; a git skill updates and rolls back. What changes them is
+// in manage-other-ais.test.ts. Nothing here touches the real ~/.cursor, ~/.codex, ~/.claude or ~/.specialist-agent.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { createCodexAdapter, createCursorAdapter } from 'specialist-context'
@@ -144,7 +144,7 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     const cursorItems = createCursorAdapter({ home, project: null, env, os: 'linux' }).inventory({})
     expect(roblox.tokens).toBe(cursorItems.find((i) => i.id === 'cursor:skill:roblox-game')!.cost)
     expect(by['cursor:mcp:playwright']).toMatchObject({ source: 'mcp', ai: 'cursor', itemId: 'playwright-mcp', enabled: true, version: 'latest', transport: 'stdio', alwaysLatest: true, description: 'npx @playwright/mcp@latest' })
-    expect(by['cursor:mcp:playwright']!.tokens).toBeUndefined()
+    expect(by['cursor:mcp:playwright']).toMatchObject({ tokens: cursorItems.find((i) => i.id === 'cursor:mcp:playwright')!.cost, tokensEstimated: true })
     expect(by['cursor:mcp:figma']).toMatchObject({ enabled: false, transport: 'http', alwaysLatest: true })
     // R8: Codex in its CODEX_HOME; `enabled = false` and [[skills.config]] come out disabled.
     expect(by['codex:mcp:blender']).toMatchObject({ ai: 'codex', enabled: false, description: 'uvx blender-mcp' })
@@ -152,10 +152,15 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     const codexItems = createCodexAdapter({ home, project: null, env, os: 'linux' }).inventory({})
     expect(by['codex:skill:codex-off']!.tokens).toBe(codexItems.find((i) => i.id === 'codex:skill:codex-off')!.cost)
     expect(by['codex:skill:codex-off']!.tokens).toBeGreaterThan(0)
-    // R7: read-only; only a skill with a remote updates.
-    expect(roblox.can).toEqual({ toggle: false, update: true, remove: false, open: true })
-    expect(by['cursor:skill:cursor-web']!.can).toEqual({ toggle: false, update: false, remove: false, open: true })
-    expect(by['cursor:mcp:playwright']!.can).toEqual({ toggle: false, update: false, remove: false, open: false })
+    // R7: only a skill with a remote updates; what the user turned off by hand is not ours to turn on.
+    expect(roblox.can).toEqual({ toggle: true, update: true, remove: true, open: true })
+    expect(by['cursor:skill:cursor-web']!.can).toEqual({ toggle: true, update: false, remove: true, open: true })
+    expect(by['cursor:mcp:playwright']!.can).toEqual({ toggle: true, update: false, remove: true, open: false })
+    expect(by['cursor:mcp:figma']!.can).toMatchObject({ toggle: false, remove: true })
+    expect(by['codex:skill:codex-off']!.can.toggle).toBe(false)
+    // R4: the folder both read says so.
+    expect(by['codex:skill:codex-data']!.alsoIn).toEqual(['cursor'])
+    expect(roblox.alsoIn).toBeUndefined()
     // R2: the scan only reads.
     expect(files(home)).toEqual(before)
   })
@@ -227,7 +232,7 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
   })
 })
 
-describe('update and roll back a Cursor skill, never enable or remove (R7)', () => {
+describe('update and roll back a Cursor skill (R7)', () => {
   test('the update is the pull in the real folder and the version is kept; the rollback is reset --keep', async () => {
     const { ctx } = fakeHome()
     const { by } = await scanOf(ctx)
@@ -240,14 +245,12 @@ describe('update and roll back a Cursor skill, never enable or remove (R7)', () 
     expect(kept).toMatchObject({ key: 'cursor:skill:roblox-game', commit: SHA })
     expect(rollbackHow(kept, e)).toBe('git')
     expect(rollbackSteps(kept!, e, { rollback: (x: string) => x, rollbackPage: (x: string) => x })[1]).toMatchObject({ file: 'git', args: ['-C', realPath(e.path!), 'reset', '--keep', SHA] })
-    // No step touches Claude Code for these entries.
-    expect(ops.toggleSteps(by['codex:skill:codex-data']!, false, { lang: 'pt' })).toEqual([])
-    expect(ops.removeSteps(by['cursor:mcp:playwright']!, { lang: 'pt' })).toEqual([])
+
     const noRemote = by['cursor:skill:cursor-web']!
     expect(noRemote.can.update).toBe(false)
   })
 
-  test('the window: toggle and remove return null and queue nothing; update queues the pull', async () => {
+  test('the window: update queues the pull of the skill with a remote only', async () => {
     const { ctx } = fakeHome()
     const { r } = await scanOf(ctx)
     const queue: { kind: string; targets: string[] }[] = []
@@ -267,10 +270,8 @@ describe('update and roll back a Cursor skill, never enable or remove (R7)', () 
     }
     const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     const window = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<unknown>
-    expect(await window('toggle', 'cursor:mcp:playwright', false)).toBeNull()
-    expect(await window('toggle', 'codex:skill:codex-data', false)).toBeNull()
-    expect(await window('remove', 'cursor:mcp:playwright')).toBeNull()
-    expect(await window('remove', 'codex:skill:codex-data')).toBeNull()
+    // Turned off by hand in Codex: nothing to turn on, so nothing in the queue.
+    expect(await window('toggle', 'codex:skill:codex-off', true)).toBeNull()
     expect(queue).toEqual([])
     await window('update', ['cursor:skill:roblox-game', 'cursor:skill:cursor-web'])
     expect(queue).toHaveLength(1)

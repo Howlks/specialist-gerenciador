@@ -1,7 +1,7 @@
 // Usage of skills, plugins, connectors and agents, read from the local Claude Code history (~/.claude/projects).
 // Nothing leaves the computer. Reads only what was added since the last time.
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import type { UsageTotals } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
@@ -208,17 +208,27 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     const count: Record<string, number> = {}
     const last: Record<string, string> = {}
     const perDay: Record<string, number> = {}
-    for (const rec of Object.values(data.files)) {
+    // The projects: the first folder under `projects`, as Claude Code writes it (system-tips.md R10).
+    const active = new Set<string>()
+    const perFolder: Record<string, Record<string, number>> = {}
+    const folderNames: Record<string, string> = {}
+    for (const [path, rec] of Object.entries(data.files)) {
+      const folder = relative(ctx.projectsDir, path).split(/[\\/]/)[0] || ''
+      const name = rec.cwd?.split(/[\\/]/).filter(Boolean).at(-1)
+      if (name) folderNames[folder] ||= name
       for (const [day, keys] of Object.entries(rec.days)) {
         for (const [k, n] of Object.entries(keys)) {
           if (!last[k] || day > last[k]) last[k] = day
           if (day < from) continue
           count[k] = (count[k] || 0) + n
+          active.add(folder)
+          const by = (perFolder[k] ||= {})
+          by[folder] = (by[folder] || 0) + n
           perDay[day] = (perDay[day] || 0) + n
         }
       }
     }
-    return { days, from, count, last, perDay, updatedAt: data.updatedAt || null, files: Object.keys(data.files).length }
+    return { days, from, count, last, perDay, updatedAt: data.updatedAt || null, files: Object.keys(data.files).length, folders: active.size, perFolder, folderNames }
   }
 
   /** The folders where each agent was called, by name without `agent:`, over the whole index (usage.md R23). Stays in the agent. */

@@ -1,7 +1,7 @@
 // Remove and disable requests that arrive from the site (specialist-agent:// links), roll back and skip version:
 // the window shows what will change and only calls the agent after the click on confirm.
 import type { SaApi, UrlSource } from '../../../shared/api'
-import type { Entry, Job, PlanRequest, RequestAction, RequestOrigin } from '../../../shared/types'
+import { type Entry, type Job, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi } from '../../../shared/types'
 import { translator } from '../i18n'
 import { withNotify } from '../lib/notify'
 import type { Store, UiState } from './store'
@@ -15,10 +15,13 @@ const CAN: Record<BulkAction, (e: Entry) => boolean> = {
   update: (e) => e.can.update,
 }
 
-/** What is installed on this computer and can receive the action, for the requested catalog items. */
+/**
+ * What is installed on this computer and can receive the action, for the requested catalog items. A request names no AI,
+ * that is, Claude Code: it never switches or removes another AI's item (manage-cursor-and-codex.md R15).
+ */
 export function entriesForRequest(entries: readonly Entry[], ids: readonly string[], action: BulkAction): Entry[] {
   const wanted = new Set(ids)
-  return entries.filter((e) => !!e.itemId && wanted.has(e.itemId) && CAN[action](e))
+  return entries.filter((e) => !!e.itemId && wanted.has(e.itemId) && (action === 'update' || !isOtherAi(e)) && CAN[action](e))
 }
 
 /** The ids outside the catalog in the warning: up to 5 names. */

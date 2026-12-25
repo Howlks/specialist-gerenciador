@@ -1,3 +1,4 @@
+.destination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; font-weight: 600 }
 .items { display: grid; gap: 6px }
 .items > div { display: flex; gap: 8px; align-items: center; font-size: 13px }
 .items small { color: var(--faint) }

@@ -2,11 +2,12 @@
 import { isAbsolute } from 'node:path'
 import { isContextWindow } from '@specialist-agent/core/context-window'
 import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
+import { validDismissedTips } from '@specialist-agent/core/system-tips'
 import type { Registry, Settings } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
-export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, reportedGpu: null, contextWindow: null, accountHintClosed: false }
+export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, reportedGpu: null, contextWindow: null, accountHintClosed: false, dismissedTips: [] }
 
 /** The value each setting accepts. Applies to the file, to the window and to the agent itself. */
 export const VALID_SETTING: Record<keyof Settings, (v: unknown) => boolean> = {
@@ -22,6 +23,7 @@ export const VALID_SETTING: Record<keyof Settings, (v: unknown) => boolean> = {
   // null follows the model's window; otherwise one of the windows of the table (usage.md R27).
   contextWindow: (v) => v === null || isContextWindow(v),
   accountHintClosed: (v) => typeof v === 'boolean',
+  dismissedTips: validDismissedTips,
 }
 
 /** GPU entered in My PC: only `gpu` and `vram`, with the values that the terminal's --gpu and --vram accept. */

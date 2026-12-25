@@ -135,7 +135,7 @@ describe('drawer tabs', () => {
     // An MCP server with no action at all (a skill would still have "Na web").
     const bare = { key: 'mcp:x', source: 'mcp', id: 'x', itemId: null, kind: 'mcp', name: 'x', enabled: null, can: { toggle: false, update: false, remove: false, open: false } } as const
     expect(ids({ entry: { ...bare }, item: null, lang: 'pt', scan })).toEqual(['overview', 'details'])
-    expect(ids({ entry: { ...bare, path: '/tmp/x' }, item: null, lang: 'pt', scan })).toEqual(['overview', 'install', 'details'])
+    expect(ids({ entry: { ...bare, path: '/tmp/x', can: { ...bare.can, open: true } }, item: null, lang: 'pt', scan })).toEqual(['overview', 'install', 'details'])
   })
 })
 

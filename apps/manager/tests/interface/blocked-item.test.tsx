@@ -76,7 +76,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
       'pt',
       (b) => {
         // A pack with at least two items missing on the demo computer: the first missing one is blocked.
-        const have = installedIds(initialState(b).scan.entries)
+        const have = installedIds(initialState(b).scan.entries, 'claude')
         pack = b.catalog.packs.find((p) => p.mods.filter((id) => !have.has(id)).length >= 2)!
         const missing = pack.mods.filter((id) => !have.has(id))
         blocked = block(b.catalog.items.find((m) => m.id === missing[0])! as CatalogItem)
@@ -96,7 +96,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
     await mount(
       'en',
       (b) => {
-        const have = installedIds(initialState(b).scan.entries)
+        const have = installedIds(initialState(b).scan.entries, 'claude')
         pack = b.catalog.packs.find((p) => p.mods.some((id) => !have.has(id)))!
         for (const id of pack.mods) block(b.catalog.items.find((m) => m.id === id)! as CatalogItem)
       },
@@ -138,7 +138,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
     const { store } = await mount(
       'pt',
       (b) => {
-        const have = installedIds(initialState(b).scan.entries)
+        const have = installedIds(initialState(b).scan.entries, 'claude')
         ids = b.catalog.items.filter((m) => !have.has(m.id)).slice(0, 3).map((m) => m.id)
         block(b.catalog.items.find((m) => m.id === ids[0])! as CatalogItem)
         Object.assign(b.account, { user: { email: 'voce@exemplo.com', name: 'Você' }, chosen: ids })

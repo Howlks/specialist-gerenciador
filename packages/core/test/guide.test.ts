@@ -50,7 +50,7 @@ describe('what changes on the computer', () => {
 
   it('agents: which ones are copied and what each may use, in words', () => {
     const agents = [{ file: 'a.md', name: 'rev', tools: ['Read', 'Grep'] }, { file: 'b.md', name: 'dev' }]
-    const effect = (list: typeof agents) => stepEffect({ type: 'agents', home: '/h', item: 'x', from: '/b/x', agents: list, label: 'l' })!
+    const effect = (list: typeof agents) => stepEffect({ type: 'agents', home: '/h', claudeDir: '/h/.claude', item: 'x', from: '/b/x', agents: list, label: 'l' })!
     expect(effect(agents)).toEqual({ kind: 'agents', agents: [{ name: 'rev', tools: ['Read', 'Grep'] }, { name: 'dev', tools: null }] })
     const real = DATA.items.filter((m) => m.kind === 'agent')
     expect(real.length).toBeGreaterThan(0)

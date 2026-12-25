@@ -3,9 +3,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { isBlockedItem } from '@specialist-agent/core/filters'
+import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import type { BootData, Entry, Lang, OpenTarget, RequestAction, RequestOrigin, Settings } from '../shared/types.ts'
+import { type BootData, type Entry, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
@@ -15,6 +16,8 @@ import { type Ctx, createEnv } from './env.ts'
 import { canWriteIn, inOperation } from './files.ts'
 import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
+import { openSessions } from '@specialist-agent/core/node/open-sessions'
+import { type Profiles, createProfiles, readAiName, readDraft, readIds } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
@@ -43,6 +46,7 @@ interface RpcDeps {
   backup?: DriveBackup
   /** The hooks and permissions tab (tests: with a fake managed policy). */
   hooks?: Hooks
+  profiles?: Profiles
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
   github?: GitHubCountsSource
   /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
@@ -92,6 +96,9 @@ const settingId = (v: unknown): string => {
 /** The answers and the targets of "Criar", by their strict shape (manager/create-skill-screen.md R4): anything else is a 400. */
 const skillAnswers = (v: unknown) => readSkillAnswers(v) ?? fail('answers')
 const skillTo = (v: unknown) => readSkillTo(v) ?? fail('to')
+const aiName = (v: unknown) => readAiName(v) ?? fail('ai')
+const draft = (v: unknown) => readDraft(v) ?? fail('profile')
+const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
   throw new ArgumentError(what)
 }
@@ -105,7 +112,7 @@ const FROM_URL: readonly JobSource[] = ['site', 'terminal', 'link']
 export const windowSource = (v: unknown): JobSource => (FROM_URL.includes(v as JobSource) ? (v as JobSource) : 'window')
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
-const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'reportedGpu', 'contextWindow', 'accountHintClosed']
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'reportedGpu', 'contextWindow', 'accountHintClosed', 'dismissedTips']
 
 /** Lets through only known settings with valid values. */
 export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)
@@ -137,6 +144,7 @@ export function createRpc(d: RpcDeps) {
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
+  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog })
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
@@ -149,6 +157,25 @@ export function createRpc(d: RpcDeps) {
     if (callScope.current?.confirmed) return
     const stored = !!action && ids.length > 0 && c.handleRequest(ids, 'link', action) === true
     throw new NeedsConfirmation(stored)
+  }
+  /** The AI an install goes to: one of the vocabulary and on this computer, else a 400 (manage-cursor-and-codex.md R15). */
+  function destination(v: unknown): InstallAi {
+    if (v === undefined || v === null) return 'claude'
+    const ai = INSTALL_AIS.find((x) => x === v)
+    if (!ai || (ai !== 'claude' && !c.ops.destinations().includes(ai))) throw new ArgumentError('ai')
+    return ai
+  }
+  /**
+   * The confirmation of a change to one entry. A pending request names catalog items, that is, the Claude Code ones: a
+   * change to another AI's entry stores none and answers none, or it would come back as a change in Claude Code.
+   */
+  function changeOf(e: Entry, action: RequestAction, from: unknown): JobSource {
+    if (isOtherAi(e)) {
+      inWindow(null)
+      return windowSource(from)
+    }
+    inWindow(action, itemsOf([e.key]))
+    return handled(action, itemsOf([e.key]), from)
   }
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
   /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
@@ -177,22 +204,27 @@ export function createRpc(d: RpcDeps) {
     }),
     scan: async () => (await c.rescan(), c.stateForWindow()),
     check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
-    plan: async (ids) => {
-      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
+    plan: async (ids, ai) => {
+      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai: destination(ai) })
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead, fingerprint, from) => {
+    install: async (ids, warningsRead, fingerprint, from, to) => {
       // Only blocked items asked for (security-phase-2 R13): nothing to install, and the agent refuses before it opens the window.
       const asked = stringList(ids)
       if (asked.length && asked.every((id) => isBlockedItem(c.index.byId[id]))) throw new ArgumentError('blocked')
-      inWindow('install', asked)
-      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), fingerprint)
+      const ai = destination(to)
+      // A stored request has no AI, that is, Claude Code: an install for another AI is refused without storing one.
+      inWindow(ai === 'claude' ? 'install' : null, asked)
+      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai }), fingerprint)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
       const source = handled('install', stringList(ids), from)
       const n = p.items.filter((i) => i.status !== 'skip').length
-      return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { source } })
+      const title = ai === 'claude' ? T().install(n) : T().installIn(n, AI_LABEL[ai])
+      // `elsewhere`: what went into another AI, which is not "já tenho" in registry.json (it holds Claude Code's and the programs).
+      const elsewhere = p.items.filter((i) => i.ai && i.ai !== 'claude').map((i) => i.id)
+      return c.jobs.add({ kind: 'install', title, steps: p.steps, targets: p.items.map((i) => i.id), meta: { source, ai, elsewhere } })
     },
     update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
@@ -212,16 +244,14 @@ export function createRpc(d: RpcDeps) {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
-      inWindow(enable ? 'enable' : 'disable', itemsOf([e.key]))
-      const source = handled(enable ? 'enable' : 'disable', itemsOf([e.key]), from)
+      const source = changeOf(e, enable ? 'enable' : 'disable', from)
       const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
       return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
     },
     remove: async (key, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
-      inWindow('remove', itemsOf([e.key]))
-      const source = handled('remove', itemsOf([e.key]), from)
+      const source = changeOf(e, 'remove', from)
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
     },
     rollback: async (key, from) => {
@@ -455,7 +485,46 @@ export function createRpc(d: RpcDeps) {
       inWindow(null)
       return skills.keepProject(await d.system.pickFolder(ctx.home, T().pickSkillProject))
     },
-  }
+    // "Perfis" (profiles-screen.md): reading and the previews are free; every write, and the two jobs, only with the key (R19).
+    // A wrong shape is a 400 with or without it.
+    profiles: async () => profiles.view(lang()),
+    profilePreview: async (target, ai) => profiles.preview(typeof target === 'string' ? text(target, 32) : draft(target), aiName(ai), lang()),
+    restorePreview: async (ai) => profiles.restorePreview(aiName(ai), lang()),
+    profileSave: async (v, isNew) => {
+      const p = draft(v)
+      inWindow(null)
+      return profiles.save(p, yes(isNew), lang())
+    },
+    profileDelete: async (id) => {
+      const p = text(id, 32)
+      inWindow(null)
+      return profiles.remove(p, lang())
+    },
+    profilePin: async (name, on) => {
+      const n = text(name, 200).trim() || fail('name')
+      inWindow(null)
+      return profiles.pin(n, yes(on), lang())
+    },
+    budgetSave: async (v, tokens) => {
+      const ai = aiName(v)
+      if (tokens !== null && !(Number.isSafeInteger(tokens) && tokens > 0)) throw new ArgumentError('budget')
+      inWindow(null)
+      return profiles.budget(ai, tokens, lang())
+    },
+    profileApply: async (id, v, shown) => {
+      const [p, ai, plan] = [text(id, 32), aiName(v), shownIds(shown)]
+      inWindow(null)
+      const job = profiles.applyJob(p, ai, plan, lang())
+      return job && c.jobs.add({ kind: 'profile', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
+    },
+    profileRestore: async (v, shown) => {
+      const [ai, plan] = [aiName(v), shownIds(shown)]
+      inWindow(null)
+      const job = profiles.restoreJob(ai, plan, lang())
+      return job && c.jobs.add({ kind: 'restore', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
+    },
+    // The size of the open Claude Code sessions, for the cache warning: reads only, no path and no message text (cache-cost-warning.md R7).
+    sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),  }
 
   const methods = new Set(Object.keys(handlers))
 
@@ -485,9 +554,9 @@ export function createRpc(d: RpcDeps) {
 }
 
 /** What a plan runs, as the window shows it: SHA-256 of the steps without `run` and of each item with its status. */
-export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[] }): Promise<string> {
+export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[]; ai?: string }): Promise<string> {
   const steps = p.steps.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'run')))
-  const data = new TextEncoder().encode(JSON.stringify({ steps, items: p.items.map((i) => [i.id, i.status]) }))
+  const data = new TextEncoder().encode(JSON.stringify({ ai: p.ai ?? 'claude', steps, items: p.items.map((i) => [i.id, i.status]) }))
   return Buffer.from(await crypto.subtle.digest('SHA-256', data)).toString('hex')
 }
 

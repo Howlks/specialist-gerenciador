@@ -21,6 +21,7 @@ export function IdleList({ idle, kindLabel }: Props) {
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
   const details = useUi((s) => s.details)
+  const home = useUi((s) => s.paths.home)
   // A plugin only has a number through `claude plugin details`: fetches without waiting for the drawer to open.
   const noNumber = idle.filter((r) => r.e.source === 'plugin' && !r.e.tokens).map((r) => r.e.key)
   const prompt = noNumber.join('\n')
@@ -57,7 +58,7 @@ export function IdleList({ idle, kindLabel }: Props) {
                   </div>
                   <div className={cell.nm}>
                     <b>{name}</b>
-                    <small>{sourceLine(e, t)}</small>
+                    <small>{sourceLine(e, t, home)}</small>
                   </div>
                   <div>
                     <Kind kind={e.kind} label={kindLabel(e.kind)} />

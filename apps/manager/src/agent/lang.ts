@@ -73,6 +73,20 @@ const PT = {
   settingChanged: 'Isto mudou desde a última leitura. Abra a aba de novo e confira antes de mudar.',
   settingFailed: (file: string, why: string) => `Não consegui mudar ${file} (${why}). Não mudei nada nele.`,
   settingWhy: 'o arquivo não pôde ser lido, ou mudou desde a leitura',
+  installIn: (n: number, ai: string) => (n === 1 ? `Instalar 1 item no ${ai}` : `Instalar ${n} itens no ${ai}`),
+  register: (x: string, ai: string, launch: string) => `Registrar o conector ${x} no ${ai}: ${launch}`,
+  registered: (x: string, file: string) => `Registrei ${x} em ${file}. O resto do arquivo ficou igual.`,
+  registeredExists: (x: string, file: string) => `${x} já existe em ${file}: não mexi.`,
+  registeredStored: (x: string, ai: string) => `${x} está desativado e guardado para o ${ai}: não mexi. Para usar, ative em Instalados.`,
+  connectorRemoved: (file: string, copy: string) => `Tirei de ${file}. Guardei uma cópia da configuração em ${copy}.`,
+  changedSinceRead: (x: string, ai: string) => `${x} mudou no ${ai} desde a última leitura. Confira a lista e tente de novo.`,
+  newSession: (ai: string) => `Vale numa sessão nova do ${ai}.`,
+  profileApply: (x: string, ai: string) => `Aplicar o perfil ${x} no ${ai}`,
+  profileRestore: (ai: string) => `Voltar o ${ai} ao estado de antes dos perfis`,
+  profileChanged: 'O que está instalado mudou desde que você viu o plano. Não mudei nada: abra o perfil de novo e confira.',
+  profileOn: (l: string) => `Ligados: ${l}`,
+  profileOff: (l: string) => `Guardados: ${l}`,
+  profileSavings: (n: number) => (n > 0 ? `~${n} tokens a menos em toda conversa.` : n < 0 ? `~${-n} tokens a mais em toda conversa.` : 'O peso de cada conversa ficou igual.'),
 }
 
 export type Texts = typeof PT
@@ -127,6 +141,20 @@ const EN: Texts = {
   settingChanged: 'This changed since the last read. Open the tab again and check before changing it.',
   settingFailed: (file, why) => `Could not change ${file} (${why}). I changed nothing in it.`,
   settingWhy: 'the file could not be read, or it changed since the read',
+  installIn: (n, ai) => (n === 1 ? `Install 1 item in ${ai}` : `Install ${n} items in ${ai}`),
+  register: (x, ai, launch) => `Register the ${x} connector in ${ai}: ${launch}`,
+  registered: (x, file) => `Registered ${x} in ${file}. The rest of the file stayed the same.`,
+  registeredExists: (x, file) => `${x} already exists in ${file}: left as it is.`,
+  registeredStored: (x, ai) => `${x} is disabled and stashed for ${ai}: left as it is. To use it, enable it in Installed.`,
+  connectorRemoved: (file, copy) => `Took it out of ${file}. A copy of its configuration is in ${copy}.`,
+  changedSinceRead: (x, ai) => `${x} changed in ${ai} since the last read. Check the list and try again.`,
+  newSession: (ai) => `It counts in a new ${ai} session.`,
+  profileApply: (x, ai) => `Apply the ${x} profile in ${ai}`,
+  profileRestore: (ai) => `Take ${ai} back to how it was before the profiles`,
+  profileChanged: 'What is installed changed since you saw the plan. I changed nothing: open the profile again and check.',
+  profileOn: (l) => `Enabled: ${l}`,
+  profileOff: (l) => `Stashed: ${l}`,
+  profileSavings: (n) => (n > 0 ? `~${n} fewer tokens in every conversation.` : n < 0 ? `~${-n} more tokens in every conversation.` : 'Each conversation weighs the same.'),
 }
 
 // Texts of the core install steps, in English (the core uses Portuguese by default).

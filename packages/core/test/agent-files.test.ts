@@ -4,8 +4,10 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { agentFilesProblem, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository, itemAttributes } from '../src/filters.ts'
-import { agentsEnabled, installAgents, readAgentHeader, removeAgents, setAgents } from '../src/node/agent-files.ts'
-import { itemSteps } from '../src/plan.ts'
+import { agentFolders, agentOwners, agentsEnabled, installAgents, readAgentHeader, removeAgents, setAgents } from '../src/node/agent-files.ts'
+import { createContextController } from '../src/node/context-controller.ts'
+import { claudePaths } from 'specialist-context'
+import { itemSteps, STEP_TX_EN } from '../src/plan.ts'
 import type { AgentFile, CatalogItem } from '../src/types.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -17,13 +19,16 @@ const put = (path: string, text: string) => {
 }
 const agent = (name: string, extra = '') => `---\nname: ${name}\ndescription: Does it.\n${extra}---\n\nBody of ${name}.\n`
 
-function home() {
+/** A fake home; `moved` sets CLAUDE_CONFIG_DIR to a folder outside its ~/.claude. */
+function home(moved = false) {
   const h = join(TMP, `h${++n}`)
+  const env = moved ? { CLAUDE_CONFIG_DIR: join(h, 'config', 'claude') } : {}
+  const claudeDir = claudePaths({ home: h, project: null, env, os: 'linux' }).dir
   const from = join(h, 'SpecialistAgent', 'crew')
   put(join(from, 'eng', 'reviewer.md'), agent('Reviewer'))
   put(join(from, 'eng', 'notes.md'), agent('Notes', 'tools: Read, Write\nmodel: haiku\n'))
   const agents: AgentFile[] = [{ file: 'eng/reviewer.md', name: 'Reviewer' }, { file: 'eng/notes.md', name: 'Notes', tools: ['Read', 'Write'], model: 'haiku' }]
-  return { h, from, agents, on: (f: string) => join(h, '.claude', 'agents', f), off: (f: string) => join(h, '.specialist-agent', 'disabled', 'agents', f), step: { home: h, item: 'crew', from, agents } }
+  return { h, env, from, agents, on: (f: string) => join(h, ...(moved ? ['config', 'claude'] : ['.claude']), 'agents', f), off: (f: string) => join(h, '.specialist-agent', 'disabled', 'agents', f), place: { home: h, claudeDir }, step: { home: h, claudeDir, item: 'crew', from, agents } }
 }
 
 const item = { id: 'crew', name: 'Crew', repo: 'owner/crew', kind: 'agent', env: ['ccpc'], cats: ['code'], os: { win: 1, mac: 1, linux: 1 }, deps: [], need: [], req: {}, gh: { stars: 1000 }, i: { t: 'agentfile', url: 'https://github.com/owner/crew', dir: 'crew', agents: [{ file: 'eng/reviewer.md', name: 'Reviewer' }, { file: 'eng/notes.md', name: 'Notes', tools: ['Read', 'Write'], model: 'haiku' }] } } as unknown as CatalogItem
@@ -56,6 +61,16 @@ describe('the plan (R2, R3, R8)', () => {
     expect(plan.steps[1]!.label).toContain('Notes (Read, Write; modelo haiku)')
   })
 
+  it('names the folder the agents go to, and a skill goes to the same one, with CLAUDE_CONFIG_DIR set or not', () => {
+    const agents = (claudeDir?: string, tx?: typeof STEP_TX_EN) => itemSteps(item, { ...ctx, seen: new Set(), claudeDir, tx }).steps[1]!
+    for (const usual of [undefined, '', '/h/.claude']) expect(agents(usual)).toMatchObject({ claudeDir: '/h/.claude', label: expect.stringMatching(/^Copiar para ~\/\.claude\/agents: /) })
+    expect(agents('/cfg')).toMatchObject({ claudeDir: '/cfg', label: expect.stringMatching(/^Copiar para \/cfg\/agents: /) })
+    expect(agents('/cfg', STEP_TX_EN).label).toMatch(/^Copy to \/cfg\/agents: /)
+    const skill = { ...item, kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/owner/crew', dir: 'crew' } } as unknown as CatalogItem
+    expect(itemSteps(skill, { ...ctx, claudeDir: '/cfg' }).steps[0]).toMatchObject({ unlessExists: '/cfg/skills/crew' })
+    expect(itemSteps(skill, ctx).steps[0]).toMatchObject({ unlessExists: '/h/.claude/skills/crew' })
+  })
+
   it('takes a fresh clone to the analyzed commit', () => {
     const plan = itemSteps({ ...item, security: { commit: 'a'.repeat(40) } } as CatalogItem, { ...ctx, pinCommits: true })
     expect(plan.steps.map((s) => s.type)).toEqual(['exec', 'exec', 'exec', 'agents'])
@@ -71,6 +86,27 @@ describe('the plan (R2, R3, R8)', () => {
   })
 })
 
+describe('what the manager and the profiles read (R5, R14)', () => {
+  it('says which item each file came from, and nothing when the marks cannot be read', () => {
+    const t = home()
+    expect(agentOwners(t.h).size).toBe(0)
+    installAgents(t.step)
+    expect([...agentOwners(t.h)].sort()).toEqual([['notes.md', 'crew'], ['reviewer.md', 'crew']])
+    expect(agentFolders(t.place)).toEqual({ on: dirname(t.on('a.md')), off: dirname(t.off('a.md')) })
+    put(join(t.h, '.specialist-agent', 'agents.json'), 'not json')
+    expect(agentOwners(t.h).size).toBe(0)
+  })
+
+  it.each([false, true])('the context controller links the agents to the item, so a profile takes them by category (CLAUDE_CONFIG_DIR set: %s)', (moved) => {
+    const t = home(moved)
+    installAgents(t.step)
+    put(t.on('mine.md'), agent('Mine'))
+    const catalog = { version: 1, categories: { code: 'Código' }, kinds: {}, environments: {}, prerequisites: {}, items: [item], packs: [] } as never
+    const items = createContextController({ home: t.h, project: null, env: t.env, os: 'linux', catalog }).items('claude')
+    expect(items.filter((i) => i.kind === 'agent').map((i) => [i.name, i.catalogId, i.tags.includes('code')]).sort()).toEqual([['Mine', undefined, false], ['Notes', 'crew', true], ['Reviewer', 'crew', true]])
+  })
+})
+
 describe('the header', () => {
   it('reads the forms of tools and the missing header', () => {
     expect(readAgentHeader(agent('A'))).toEqual({ name: 'A' })
@@ -81,62 +117,64 @@ describe('the header', () => {
   })
 })
 
-describe('the files (R2, R4)', () => {
+describe.each([false, true])('the files (R2, R4), CLAUDE_CONFIG_DIR set: %s', (moved) => {
   it('installs, disables, enables and removes', () => {
-    const t = home()
-    expect(agentsEnabled(t.h, 'crew')).toBeNull()
+    const t = home(moved)
+    expect(agentsEnabled(t.place, 'crew')).toBeNull()
     expect(installAgents(t.step)).toHaveLength(2)
     expect(readFileSync(t.on('reviewer.md'), 'utf8')).toBe(agent('Reviewer'))
-    expect(agentsEnabled(t.h, 'crew')).toBe(true)
-    setAgents(t.h, 'crew', false)
-    expect([existsSync(t.on('reviewer.md')), existsSync(t.off('reviewer.md')), agentsEnabled(t.h, 'crew')]).toEqual([false, true, false])
-    setAgents(t.h, 'crew', true)
-    expect(agentsEnabled(t.h, 'crew')).toBe(true)
-    expect(removeAgents(t.h, 'crew').removed).toHaveLength(2)
-    expect([existsSync(t.on('reviewer.md')), existsSync(t.on('notes.md')), agentsEnabled(t.h, 'crew')]).toEqual([false, false, null])
+    expect(agentsEnabled(t.place, 'crew')).toBe(true)
+    setAgents(t.place, 'crew', false)
+    expect([existsSync(t.on('reviewer.md')), existsSync(t.off('reviewer.md')), agentsEnabled(t.place, 'crew')]).toEqual([false, true, false])
+    setAgents(t.place, 'crew', true)
+    expect(agentsEnabled(t.place, 'crew')).toBe(true)
+    expect(removeAgents(t.place, 'crew').removed).toHaveLength(2)
+    expect([existsSync(t.on('reviewer.md')), existsSync(t.on('notes.md')), agentsEnabled(t.place, 'crew')]).toEqual([false, false, null])
+    // With the folder moved, ~/.claude is never touched.
+    if (moved) expect(existsSync(join(t.h, '.claude'))).toBe(false)
   })
 
   it('a file of the user with the same name stops it before anything is written, and is never deleted', () => {
-    const t = home()
+    const t = home(moved)
     put(t.on('notes.md'), 'mine')
     expect(() => installAgents(t.step)).toThrow(/não veio daqui/)
     expect(existsSync(t.on('reviewer.md'))).toBe(false)
-    removeAgents(t.h, 'crew')
+    removeAgents(t.place, 'crew')
     expect(readFileSync(t.on('notes.md'), 'utf8')).toBe('mine')
   })
 
   it('the same text the user already had stays the user\'s', () => {
-    const t = home()
+    const t = home(moved)
     put(t.on('reviewer.md'), agent('Reviewer'))
     expect(installAgents(t.step)).toEqual([t.on('notes.md')])
-    removeAgents(t.h, 'crew')
+    removeAgents(t.place, 'crew')
     expect(existsSync(t.on('reviewer.md'))).toBe(true)
   })
 
   it('an agent the user edited is neither replaced nor deleted', () => {
-    const t = home()
+    const t = home(moved)
     installAgents(t.step)
     writeFileSync(t.on('reviewer.md'), 'edited')
     expect(() => installAgents(t.step)).toThrow(/editado/)
-    expect(removeAgents(t.h, 'crew').kept).toEqual([t.on('reviewer.md')])
+    expect(removeAgents(t.place, 'crew').kept).toEqual([t.on('reviewer.md')])
     expect(readFileSync(t.on('reviewer.md'), 'utf8')).toBe('edited')
   })
 
   it('an update replaces the text and keeps a disabled agent disabled; an install enables it', () => {
-    const t = home()
+    const t = home(moved)
     installAgents(t.step)
-    setAgents(t.h, 'crew', false)
+    setAgents(t.place, 'crew', false)
     const next = agent('Reviewer') + 'More.\n'
     writeFileSync(join(t.from, 'eng', 'reviewer.md'), next)
     installAgents({ ...t.step, keepDisabled: true })
-    expect([readFileSync(t.off('reviewer.md'), 'utf8'), agentsEnabled(t.h, 'crew')]).toEqual([next, false])
+    expect([readFileSync(t.off('reviewer.md'), 'utf8'), agentsEnabled(t.place, 'crew')]).toEqual([next, false])
     installAgents(t.step)
-    expect([existsSync(t.off('reviewer.md')), agentsEnabled(t.h, 'crew')]).toEqual([false, true])
+    expect([existsSync(t.off('reviewer.md')), agentsEnabled(t.place, 'crew')]).toEqual([false, true])
   })
 
   it('an agent that asks for more than the plan showed is not copied (R3)', () => {
     for (const extra of ['tools: Read, Write, Bash\nmodel: haiku\n', 'tools: Read, Write\nmodel: opus\n', 'model: haiku\n']) {
-      const t = home()
+      const t = home(moved)
       writeFileSync(join(t.from, 'eng', 'notes.md'), agent('Notes', extra))
       expect(() => installAgents(t.step), extra).toThrow(/mudou o que pede/)
       expect(existsSync(t.on('reviewer.md'))).toBe(false)
@@ -144,11 +182,11 @@ describe('the files (R2, R4)', () => {
   })
 
   it('a missing file in the repository and an unreadable list stop it', () => {
-    const t = home()
+    const t = home(moved)
     expect(() => installAgents({ ...t.step, agents: [{ file: 'eng/gone.md', name: 'Gone' }] })).toThrow(/não está mais/)
     installAgents(t.step)
     writeFileSync(join(t.h, '.specialist-agent', 'agents.json'), '{')
-    expect(() => removeAgents(t.h, 'crew')).toThrow(/Não consegui ler/)
+    expect(() => removeAgents(t.place, 'crew')).toThrow(/Não consegui ler/)
     expect(existsSync(t.on('reviewer.md'))).toBe(true)
   })
 })

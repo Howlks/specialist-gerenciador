@@ -25,7 +25,7 @@ R14. Row actions: update (if there is an update and `can.update`), open the fold
 R15. A busy item (job in the queue or recent click) shows the indicator and does not accept another enable/disable. The click leaves the busy state when a job event with that item arrives, or at once, if the call comes back without a job (403 `confirm` or `null`).
 R16. An item with the `risk` seal carries the mark on the row. A disabled item carries "desativado" (disabled). A long name is cut with an ellipsis, in either language, but the marks and the busy indicator stay visible after it, and the full name goes in the name's `title`.
 R17. A catalog item with several plugins shows `<nome> · <plugin>`.
-R18. Tip in the footer with 3 or more items unused in 30 days.
+R18. Below the list, the first system tips (`system-tips.md` R12).
 R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with a fixed list of popular items, also only those not archived and that run on the PC, under the label "Escolhas da curadoria" (Curated picks): it is a hand-made list, not an install count (that one is `planned/install-ranking.md`).
 R20. There is no bulk selection in the table.
 R21. "Atualizar tudo (n)" (Update all (n)) shows with 1 or more items in the `update` status that have `can.update`, and `n` counts only those; with none, the button does not show, like the row's "Atualizar" (Update). The click sends those to the queue, without a modal, and opens the Fila (Activity) screen when the job is created. A single item's "Atualizar" (Update) only shows "Na fila" (Queued) when the job is created. With no job (403 `confirm` or no step), the screen stays where it was.
@@ -46,7 +46,7 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:153` and `:163` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:140` and `:150` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:28` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
@@ -56,12 +56,12 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:191` — `tabOf`; `:194` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:84` — `installed` (filters and open tab); `:116` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:397` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:223` — `tabOf`; `:226` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:98` — `installed` (filters and open tab); `:130` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:519` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:59` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:197` — `update`; `:211` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:60` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:229` — `update`; `:243` — `toggle` in the agent
 
 ## Tests
 

@@ -51,7 +51,7 @@ R28. "Copiar" (Copy), anywhere in the window, says "Copiado" (Copied) only when 
 - `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `AgentConnection.tsx` (banner), `SideFoot.tsx` (footer)
 - `apps/manager/src/interface/src/features/shell/Sidebar.tsx:50` — the narrow menu row scrolled to the current screen (R26)
 - `apps/manager/src/interface/src/components/Blocks.module.css` — the section title in a narrow window (R27)
-- `apps/manager/src/interface/src/state/actions.ts:276` — `copy`, "Copiado" only when it went (R28)
+- `apps/manager/src/interface/src/state/actions.ts:398` — `copy`, "Copiado" only when it went (R28)
 
 ## Tests
 

@@ -102,6 +102,8 @@ export interface GuideOptions {
   /** Folder where the programs live (e.g.: ~/SpecialistAgent). */
   base: string
   home: string
+  /** Claude Code's folder when `CLAUDE_CONFIG_DIR` moves it (default `~/.claude`). */
+  claudeDir?: string
   join?: JoinPath
   /** The AI the `skill`, `mcp`, `plugin` and `mod` items go into (default `claude`). */
   ai?: InstallAi
@@ -225,7 +227,7 @@ export function itemGuide(m: CatalogItem, opts: GuideOptions): ItemGuide {
   // {TORCH} stays as it is: the plan is what chooses the PyTorch version.
   const plan =
     opts.plan ??
-    itemSteps(localize(m, lang), { os: opts.os, base: opts.base, home: opts.home, torch: '{TORCH}', seen: new Set(), join: opts.join, ai: opts.ai, tx: { ...planTexts(lang), openHint: '' } })
+    itemSteps(localize(m, lang), { os: opts.os, base: opts.base, home: opts.home, claudeDir: opts.claudeDir, torch: '{TORCH}', seen: new Set(), join: opts.join, ai: opts.ai, tx: { ...planTexts(lang), openHint: '' } })
   const skip = plan.status === 'skip'
   return {
     kind: m.kind,

@@ -1,4 +1,4 @@
-// install --ai (planned/manage-cursor-and-codex.md R13, R16): the real terminal with a fake home folder. Only connector
+// install --ai (manager/manage-cursor-and-codex.md R13, R16): the real terminal with a fake home folder. Only connector
 // items with an address run with --yes here: their plan has a single step, which writes the AI's file in the fake home.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'

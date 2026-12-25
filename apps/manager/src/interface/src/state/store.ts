@@ -1,6 +1,7 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { EMPTY_TIPS } from '@specialist-agent/core/community-tips'
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
+import type { SystemTip } from '@specialist-agent/core/system-tips'
 import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
@@ -16,9 +17,13 @@ import type {
   Hardware,
   HooksView,
   HookView,
+  Ai,
+  InstallAi,
   StashedView,
   PermissionView,
   Job,
+  ProfileChange,
+  ProfilesView,
   Lang,
   OS,
   Paths,
@@ -36,15 +41,21 @@ import type {
   WebRecord,
 } from '../../../shared/types'
 
-export type View = 'installed' | 'web' | 'discover' | 'packs' | 'create' | 'usage' | 'activity' | 'pc' | 'settings'
+export type View = 'installed' | 'web' | 'discover' | 'packs' | 'profiles' | 'create' | 'usage' | 'tips' | 'activity' | 'pc' | 'settings'
+
+/** A profile to apply (id), or going back to the state before the profiles, in one AI (manager/profiles-screen.md R15, R17). */
+export type ProfileRequest = { mode: 'apply' | 'restore'; ai: Ai; id?: string }
 
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 // source: it came in this window's address; the confirming call sends it for the log (log.md R11).
 type Modal =
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; request?: boolean; source?: UrlSource }
+  // ai: where the skills and connectors go (absent: Claude Code); busy: the plan for another AI is being built, with the last one still on screen.
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; busy?: boolean; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
+  // A system tip to disable or remove its entry (system-tips.md R14).
+  | { type: 'tip'; tip: SystemTip }
   | { type: 'rollback'; key: string; request?: boolean; source?: UrlSource }
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }
@@ -56,6 +67,9 @@ type Modal =
   | { type: 'claudeUpdateAdmin' }
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
+  // change null: the plan is being read; failed: it did not come; busy: the confirmation is on its way.
+  | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean }
+  | { type: 'profileDelete'; id: string; error?: string }
   // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
   | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
@@ -115,6 +129,8 @@ export interface UiState {
   /** "Ver a lista agora" in the first check: the list shows until this check ends. */
   checkPanelHidden: boolean
   filters: Filters
+  /** Where an install from this window goes, picked in the plan; kept only while the window is open (manage-cursor-and-codex.md R17). */
+  destination: InstallAi
   drawer: DrawerTarget | null
   modal: Modal | null
   /** Jobs that the user opened or closed in the Queue. */
@@ -133,6 +149,10 @@ export interface UiState {
   hooks: HooksView | null
   /** The last read of the hooks did not answer. */
   hooksError: boolean
+  /** What each AI loads and the profiles (profiles-screen.md R2, R6); null until the first answer. */
+  profiles: ProfilesView | null
+  /** The last read of the profiles did not answer. */
+  profilesError: boolean
   /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
@@ -205,6 +225,7 @@ export function initialState(b: BootData): UiState {
     progress: {},
     checkPanelHidden: false,
     filters: { installed: { status: 'all', type: 'all', q: '', tab: null, ai: 'all' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
+    destination: 'claude',
     drawer: null,
     modal: null,
     openJobs: new Set(),
@@ -216,6 +237,8 @@ export function initialState(b: BootData): UiState {
     agentSources: {},
     hooks: null,
     hooksError: false,
+    profiles: null,
+    profilesError: false,
     pending: new Set(),
     toasts: [],
     update: b.update,

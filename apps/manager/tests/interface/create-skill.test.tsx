@@ -117,10 +117,10 @@ describe('Criar screen', () => {
 
   test('no AI present: it says so and cannot save (R3)', async () => {
     const { saved } = await setup('pt', { skillPreview: async () => preview({ present: [] }) })
-    expect(await screen.findByText(/Não achei Claude Code, Cursor nem Codex neste computador/)).toBeTruthy()
+    expect(await screen.findByText(/Não achei neste computador nenhuma das IAs/)).toBeTruthy()
     const save = screen.getByRole('button', { name: 'Criar skill' }) as HTMLButtonElement
     expect(save.disabled).toBe(true)
-    expect(screen.getByText(/Sem Claude Code, Cursor ou Codex neste computador/)).toBeTruthy()
+    expect(screen.getByText(/Sem uma das IAs que o gerenciador atende neste computador/)).toBeTruthy()
     fireEvent.click(save)
     expect(saved).toEqual([])
   })

@@ -18,6 +18,7 @@ import { VerdictBadge } from '../../components/VerdictBadge'
 import { useJudge } from '../../hooks/useVerdict'
 import { blockedReason, isAdvancedItem, isNewItem } from '../../lib/catalog'
 import { installedIds, statusOf } from '../../state/derived'
+import { DestinationNote } from '../plan/Destination'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { DISCOVER_HASH } from '../../state/store'
 import { TopBar } from '../shell/TopBar'
@@ -110,6 +111,7 @@ export function DiscoverBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const scan = useUi((st) => st.scan)
+  const destination = useUi((st) => st.destination)
   const disk = useUi((st) => st.hw?.freeDisk ?? null)
   const f = useUi((st) => st.filters.discover)
   const judge = useJudge()
@@ -121,7 +123,7 @@ export function DiscoverBody() {
   const byId = useUi((st) => st.byId)
   const ctx = useMemo<FilterContext>(() => {
     const attrs = new Map(entries.map((e) => [e.id, e.attrs]))
-    const have = installedIds(scan.entries)
+    const have = installedIds(scan.entries, destination)
     const update = new Set(scan.entries.filter((e) => e.itemId && statusOf(scan, e) === 'update').map((e) => e.itemId!))
     return {
       now: Date.parse(catalog.updatedAt) || Date.now(),
@@ -132,9 +134,9 @@ export function DiscoverBody() {
       },
       status: (id) => (update.has(id) ? 'update' : have.has(id) ? 'installed' : null),
     }
-  }, [entries, scan, catalog.updatedAt, lang, byId, judge, disk])
+  }, [entries, scan, destination, catalog.updatedAt, lang, byId, judge, disk])
   const r = useMemo(() => filterEntries(entries, f, ctx), [entries, f, ctx])
-  const have = useMemo(() => installedIds(scan.entries), [scan.entries])
+  const have = useMemo(() => installedIds(scan.entries, destination), [scan.entries, destination])
   const n = activeFilterCount(f)
   const filtered = n > 0 || !!f.q
   const search = useRef<HTMLInputElement>(null)
@@ -164,6 +166,7 @@ export function DiscoverBody() {
   const toNumber = (v: number) => (v ? fmtNum(v) : filterText('any', lang))
   return (
     <>
+      <DestinationNote />
       <Toolbar>
         <SearchField grow inputRef={search} label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />
         <Select label={filterText('order', lang)} value={f.order} onChange={(order) => change({ ...f, order: order as SortOrder })} options={SORT_ORDERS.map((o) => ({ value: o, label: orderLabel(o, lang) }))} />

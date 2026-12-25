@@ -5,6 +5,7 @@ import { Spinner } from '../../components/Badges'
 import { cx } from '../../lib/format'
 import { activeJobs, counts } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { useSystemTips } from '../../state/system-tips'
 import type { View } from '../../state/store'
 import { SideFoot } from './SideFoot'
 import s from './Sidebar.module.css'
@@ -14,12 +15,19 @@ const NAV: [View, IconName][] = [
   ['web', 'globe'],
   ['discover', 'compass'],
   ['packs', 'layers'],
+  ['profiles', 'user'],
   ['create', 'spark'],
   ['usage', 'chart'],
+  ['tips', 'bulb'],
   ['activity', 'queue'],
   ['pc', 'cpu'],
   ['settings', 'gear'],
 ]
+
+function TipsBadge() {
+  const { tips } = useSystemTips()
+  return tips.length ? <span className={s.badge}>{tips.length}</span> : null
+}
 
 function NavBadge({ view }: { view: View }) {
   const { t } = useI18n()
@@ -35,6 +43,7 @@ function NavBadge({ view }: { view: View }) {
       )
     return <span className={s.badge}>{n.all}</span>
   }
+  if (view === 'tips') return <TipsBadge />
   const busy = view === 'activity' ? activeJobs(jobs) : 0
   if (!busy) return null
   return (
