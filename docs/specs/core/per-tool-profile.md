@@ -55,8 +55,8 @@ R18. `agent uninstall --all-data` refuses while `tool-filters.json` has a filter
 - `packages/core/src/node/tool-filter-text.ts:1` — the cuts in each file (R5 to R6c, R10)
 - `packages/core/src/node/tool-filters.ts:1` — the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
 - `packages/core/src/node/context-controller.ts:304` — the profile change over the library's, with the filter around it (R2, R8, R11, R15, R16)
-- `packages/cli/src/commands/context.ts:61` — `--tools` (R15); `packages/cli/src/commands/library.ts:47` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:64` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:446` — `storedItems` (R18)
-- `apps/manager/src/agent/profiles.ts:175` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
+- `packages/cli/src/commands/context.ts:61` — `--tools` (R15); `packages/cli/src/commands/library.ts:47` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:97` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:446` — `storedItems` (R18)
+- `apps/manager/src/agent/profiles.ts:186` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
 
 ## Tests
 
@@ -73,4 +73,4 @@ R18. `agent uninstall --all-data` refuses while `tool-filters.json` has a filter
 - The window's job checks again the items that turn on and leave (`manager/profiles-screen.md` R16), not the tools: a list edited between the confirmation and the job applies as it is then.
 - A rule in the user's `settings.json` also reaches a project connector with the same name.
 - Codex may load less than what is counted if it starts to defer tools; the count is the full one.
-- Outside this spec: plugin and project connectors, which profiles do not change. Editing the list in the window: `manager/profiles-screen.md`. Suggesting it from the task: `planned/advisor.md`. Carrying `tools` in a `SAP-` code: `core/shared-profiles.md`.
+- Outside this spec: plugin and project connectors, which profiles do not change. Editing the list in the window: `manager/profiles-screen.md`. Suggesting it from the task: `advisor.md`. Carrying `tools` in a `SAP-` code: `core/shared-profiles.md`.

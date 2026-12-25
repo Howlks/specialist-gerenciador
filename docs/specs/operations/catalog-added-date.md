@@ -22,7 +22,7 @@ R9. The item's security tab (drawer and page) and the pack page show "No catálo
 
 - `scripts/added.mjs:21` — `nextAdded`; `:31` — `addedDay`; `:47` — `readStored`; `:56` — `seedFromHistory`; `:85` — `run` (R2 to R5, R7)
 - `data/added.json` — the days
-- `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R6)
+- `scripts/public-catalog.mjs:46` — `buildPublicCatalog` (R6)
 - `packages/core/src/types.ts` and `apps/web/src/lib/catalog/types.ts` — `added` on items and packs
 - `.github/workflows/atualizar-catalogo.yml` and `.github/workflows/seguranca.yml` — where it runs (R8)
 - `apps/web/src/features/drawer/Trust.tsx:41` and `apps/web/src/features/packs/PackPage.tsx:227` — the line (R9)

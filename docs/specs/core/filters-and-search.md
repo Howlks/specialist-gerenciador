@@ -10,14 +10,14 @@ Computes the attributes of each item and pack, filters, counts, sorts and reads 
 
 R1. There are 15 filter groups (`FACETS`): `kind`, `target`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`.
 R2. Fixed values: `target` (`claude-code`, `claude-app`, every AI of `OTHER_AIS`, `chatgpt`, `other`, R23), `use` (10 values), `security` (`ok`, `warning`, `risk`), `access` (`free`, `claude`, `account`, `key`, `paid`), `size` (`upto10`, `upto100`, `upto1g`, `over1g`), `status` (`installed`, `not-installed`, `update`).
-R3. Outside the groups: minimum and maximum stars, contributors, days since the last change, "cabe no meu PC" ("Runs on my PC"), "mostrar novos" ("Show new projects") and "aceita apoio" ("Accepts donations").
-R4. There are 8 sort orders: `relevance`, `stars`, `trending`, `updated`, `size`, `name`, `contrib`, `newest`. `trending` ("Em alta na semana", Trending this week) sorts by the stars gained in the last weekly stats run, the item's `trending` ([catalog-format.md](catalog-format.md) R22). Because the list lives here, the site's Explore and Packs and the window's Discover offer it with no change of their own.
+R3. Outside the groups: minimum and maximum stars, contributors, days since the last change, "cabe no meu PC" ("Runs on my PC"), "mostrar novos" ("Show new projects"), "aceita apoio" ("Accepts donations") and the least gain of a measured skill (`minScore`, [eval-score.md](eval-score.md) R8).
+R4. There are 9 sort orders: `relevance`, `stars`, `trending`, `updated`, `size`, `name`, `contrib`, `newest`, `score` ([eval-score.md](eval-score.md) R10). `trending` ("Em alta na semana", Trending this week) sorts by the stars gained in the last weekly stats run, the item's `trending` ([catalog-format.md](catalog-format.md) R22). Because the list lives here, the site's Explore and Packs and the window's Discover offer it with no change of their own; `score` only shows with a measured skill (`sortOrders`).
 R5. An item's attributes come from `env`, `kind`, `cats`, `os`, `req`, `gh`, `security`, `models`, `videos`, `preview`, from the install commands (`i.c`) and from the packs of the `reverse` theme. `uses` and `targets` add only valid values. `access` replaces the deduction only with a value of `ACCESS_TYPES`. `offline` (1, `true`, 0, `false`) replaces the network. `disk` in GB, times 1024, replaces the size.
 R6. An MCP connector counts as every AI of `OTHER_AIS`, or, on the old SSE transport, as each one with an install recipe; a skill, as each one with an install recipe (`recipeAis`, [cli-install.md](cli-install.md)); a plugin, mod or agent, as none. A connector gets `chatgpt` only when the commands match `/--transport (http|sse) \S+ https:\/\//`: a single word between the transport and the https address.
 R6a. Pack: kinds, uses and licenses add up; system and GPU are what every item accepts; security and access take the worst item.
 R7. The search ignores accents and case. A term with fewer than 4 letters does not accept typos. From 4 to 7 letters it accepts edit distance 1; with 8 letters or more, 2. The typo applies to the whole word or to its start.
 R8. `filterEntries` returns the results and the counts. The count of a value is how many entries show when only that value is checked in the group, with the other filters kept.
-R9. `toParams` and `fromParams` take the filter to the address and back. `hasFilterInUrl` says whether the address has a filter. Each group goes under its own name, except `target`, which goes as `ai`; the other parameters are `q`, `order`, `min-stars`, `max-stars`, `contrib`, `days`, `fits`, `new` and `funding`.
+R9. `toParams` and `fromParams` take the filter to the address and back. `hasFilterInUrl` says whether the address has a filter. Each group goes under its own name, except `target`, which goes as `ai`; the other parameters are `q`, `order`, `min-stars`, `max-stars`, `contrib`, `score`, `days`, `fits`, `new` and `funding`.
 R10. The terminal and the MCP connector use only the scorer (`createScorer`), as a second attempt after the exact search.
 R11. Deduction: the use comes from `cats` through the `CATEGORY_USES` table; `local` when the item has `models`; `security` when the item only appears in packs of the `reverse` theme. The GPU inherits that of the `req.from` item. The repository size only counts when the item has no `models` and the install downloads the repository itself. The reviewed `security` level applies before the automatic level.
 R12. Pack: the network is `online` if any item is. Stars and contributors add up; the weekly gain is the sum of the items' known gains, and unknown when no item has one; last push and creation take the highest value. The size only adds up when every size is known. Support applies if any item accepts it. The pack's own videos and preview go into `media`.
@@ -25,7 +25,7 @@ R13. Every search word must match in some field or through a synonym (R21). Weig
 R14. Status: without the `status` function in the context, any status filter empties the list. An item with an update counts as `update` and `installed`. A pack is only `installed` if every item is.
 R15. Without "mostrar novos" ("Show new projects"), an item with fewer stars than the context's `starThreshold` (the catalog's) stays hidden; a pack never does. "Cabe no meu PC" ("Runs on my PC") does not filter when the context does not bring `doesNotFit`. The days filter removes an entry without a push date.
 R16. Order: unknown size and unknown weekly gain go to the end; ties are broken by stars (so, with no `trending` in the catalog, the `trending` order is the `stars` order); the order by name follows the language (`pt-BR` or `en`).
-R17. `fromParams` cuts `q` at 120 characters, each value at 40 characters and each group at 40 values. In a fixed group, it accepts only the values of the list and `?`. Limits: stars 10,000,000, contributors 100,000, days 3650.
+R17. `fromParams` cuts `q` at 120 characters, each value at 40 characters and each group at 40 values. In a fixed group, it accepts only the values of the list and `?`. Limits: stars 10,000,000, contributors 100,000, score 100, days 3650.
 R18. `facetValues` gives the fixed values in list order, with `?` at the end if some entry has it; license and language go from most to least common. `activeFilterCount` does not count search or order. `notEnoughDisk` is only true with known size and free space.
 R19. `scripts/validate.mjs` rejects in the catalog `uses`, `targets` and `access` outside `USES`, `TARGETS` and `ACCESS_TYPES`.
 R20. The site does not offer the `status` value `update`, because it does not know the installed versions; it drops the value from the link and the saved filter (site [explore-and-filters.md](../site/explore-and-filters.md) R25). Only the manager reports updates.
@@ -36,15 +36,15 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 
 ## Files
 
-- `packages/core/src/filters.ts:102` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:223` — `itemAttributes`; `:294` — `packAttributes`
-- `packages/core/src/filters.ts:369` — `matchScore` and `createScorer` (`:410`)
-- `packages/core/src/filters.ts:396` — `synonymScore`, a word's synonym value (R21); `:510` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:106` — `FACETS` and fixed values
+- `packages/core/src/filters.ts:229` — `itemAttributes`; `:301` — `packAttributes`
+- `packages/core/src/filters.ts:377` — `matchScore` and `createScorer` (`:418`)
+- `packages/core/src/filters.ts:404` — `synonymScore`, a word's synonym value (R21); `:518` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:559` and `:569` — `statusOf` and `failedRules`; `:625` — `filterEntries`
-- `packages/core/src/filters.ts:689` — `toParams`; `:706` — `fromParams`
-- `packages/core/src/filters.ts:665` — `facetValues`
-- `packages/core/src/catalog.ts:557` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filters.ts:569` and `:579` — `statusOf` and `failedRules`; `:638` — `filterEntries`
+- `packages/core/src/filters.ts:709` — `toParams`; `:727` — `fromParams`
+- `packages/core/src/filters.ts:685` — `facetValues`
+- `packages/core/src/catalog.ts:575` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)

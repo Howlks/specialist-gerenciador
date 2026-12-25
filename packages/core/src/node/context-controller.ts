@@ -54,7 +54,7 @@ export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 export const MANAGER_CLI = 'specialist-agent'
 
 // The router's description is what stays in the context all the time: it must be short.
-export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call find_skills (specialist-agent MCP).'
+export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call find_skills, or recommend for what to turn on or install (specialist-agent MCP).'
 
 const ROUTER_BODY = `# Specialist Agent: router
 
@@ -63,6 +63,7 @@ The user's skills, agents and MCP servers that are not needed every day stay in 
 1. Before work in a new area, call the MCP tool \`find_skills\` with the task in a few words.
 2. If an item fits, call \`load_skill\` with its id and follow the instructions it returns.
 3. If the task needs several items of one area, call \`activate_profile\` with the suggested profile: it changes nothing, it shows what the profile would turn on and the command the user runs in a terminal to apply it (MCP servers come back in a new session).
+4. If nothing stored fits, or the user asks what they need for a task, call \`recommend\` with the task: it says what to turn on, stash or install, and changes nothing. Explain it and ask the user first.
 
 Skip this for simple questions.
 `

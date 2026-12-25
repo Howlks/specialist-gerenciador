@@ -1,6 +1,7 @@
 // Types of the public catalog (catalog/catalog.json), the same file the CLI and the app use.
 import type { ItemClaim } from '@specialist-agent/core/claim'
 import type { ConnectorTool, ToolsSource } from '@specialist-agent/core/connector-tools'
+import type { Evaluation } from '@specialist-agent/core/evaluation'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 import type { AgentFile, PackSource } from '@specialist-agent/core/types'
 
@@ -9,7 +10,11 @@ export type Environment = 'chat' | 'ccweb' | 'ccpc' | 'app'
 export type OperatingSystem = 'win' | 'mac' | 'linux'
 
 export interface Installation {
-  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+  t: 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile' | 'rulefile'
+  /** rulefile: the file of the rule, its commit and its hash. */
+  file?: string
+  commit?: string
+  sha256?: string
   agents?: AgentFile[]
   c?: string[]
   url?: string
@@ -147,6 +152,8 @@ export interface Item {
   claim?: ItemClaim
   /** Stars gained in the last weekly stats run (catalog-format R22); absent when unknown, can be 0 or negative. */
   trending?: number
+  /** The measured score (core/eval-score.md R5); read it with evaluationView from @specialist-agent/core/evaluation. */
+  evaluation?: Evaluation
   /** The day the item entered the catalog (operations/catalog-added-date.md R6). */
   added?: string
   /** Filter fields the catalog provides beyond what can be inferred. */

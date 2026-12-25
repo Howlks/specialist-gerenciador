@@ -114,6 +114,8 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     if (advice.length === MAX_INSTALL) break
     if (installed.has(m.id.toLowerCase()) || isBlockedItem(m) || securityLevel(m) === 'risk' || isAdvancedItem(m, cat.packs)) continue
     // A plugin, a skill, a connector or an agent must work in this AI; a program runs next to any of them.
+    // A rule installs with a command of its own, after the person reads the whole text (core/rules-in-catalog.md R2).
+    if (m.kind === 'rule') continue
     const insideAi = goesIntoAi(m.kind)
     if (insideAi && !itemAttributes(m, cat).target.includes(targetOf(ai))) continue
     // Only what has an install for this system and this AI.
@@ -127,7 +129,7 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
   return advice
 }
 /** Ids that go into a command line as they are, in any terminal. An item with another id is only counted. */
-const PLAIN_ID = /^[\w:@.#/+-]+$/
+export const PLAIN_ID = /^[\w:@.#/+-]+$/
 
 function change(items: readonly ContextItem[], reason: string, ai: Ai, action: 'return' | 'store'): AdvisedChange | null {
   const weight = (i: ContextItem) => i.cost ?? i.tokens
@@ -146,7 +148,7 @@ function change(items: readonly ContextItem[], reason: string, ai: Ai, action: '
 }
 
 /** A connector whose tools the AI only lists by name: stashing it saves next to nothing. */
-const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens === 'number' && i.tokens < i.fullTokens
+export const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens === 'number' && i.tokens < i.fullTokens
 
 /** What to turn on, stash and install for the task, or without one what to turn on and stash for the open project. Without a profile that fits, nothing is turned on or stashed. */
 export function recommend(ctl: AdvisorController, task: string, options: RecommendOptions): Recommendation {

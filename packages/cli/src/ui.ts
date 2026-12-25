@@ -31,7 +31,7 @@ export const say = (line = '') => console.log(line)
 export const fail = (line: string) => console.error(c.red(line))
 
 /** The locale of numbers and dates. English dates show the month's name: 03/04 reads differently in each country. */
-const locale = () => (langOf() === 'pt' ? 'pt-BR' : 'en-US')
+export const locale = () => (langOf() === 'pt' ? 'pt-BR' : 'en-US')
 
 export const fmtStars = (n: unknown) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n) || 0)
 

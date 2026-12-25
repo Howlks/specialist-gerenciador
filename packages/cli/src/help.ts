@@ -116,7 +116,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(tx('  Lista os projetos, dos mais estrelados para os menos. Com um id, mostra tudo sobre ele.', '  Lists the projects, most starred first. With an id, shows everything about it.'))
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
-    row(tx('--type <tipo>', '--type <type>'), cat ? Object.keys(cat.kinds).join(', ') : 'plugin, mod, skill, mcp, app, lib, cli')
+    row(tx('--type <tipo>', '--type <type>'), cat ? Object.keys(cat.kinds).join(', ') : 'plugin, mod, skill, agent, rule, mcp, app, lib, cli')
     row('--category <cat>', cat ? Object.keys(cat.categories).slice(0, 8).join(', ') + '...' : 'voz, video, img, codigo...')
     row(tx('--where <lugar>', '--where <place>'), cat ? Object.keys(cat.environments).join(', ') : 'chat, ccweb, ccpc, app')
     row('--all', tx(`inclui os projetos novos, com menos de ${cat ? cat.starThreshold : 500} estrelas`, `includes new projects, with fewer than ${cat ? cat.starThreshold : 500} stars`))
@@ -219,8 +219,9 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold(tx('Opções', 'Options')))
     row('--compact', tx('descrições e respostas curtas: gasta menos tokens', 'short descriptions and replies: uses fewer tokens'))
     say()
-    say(tx('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile).', '  Also finds and loads the skills stored in the library (find_skills, load_skill) and shows what a profile would turn on (activate_profile).'))
+    say(tx('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile) e o que voltaria sem ele (restore_profile).', '  Also finds and loads the skills stored in the library (find_skills, load_skill) and shows what a profile would turn on (activate_profile) and what would come back without it (restore_profile).'))
     say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
+    say(tx('  Mostra quanto pesa em cada conversa e o que guardar para caber no limite (context_status).', '  Shows what loads in every conversation and what to store to fit the ceiling (context_status).'))
   },
   context() {
     say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--tools <conector>] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--tools <connector>] [--all]`))}`)
@@ -268,6 +269,8 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(tx(`    ${CLI} profile pin caveman         fica ligado em todos os perfis`, `    ${CLI} profile pin caveman         stays on in every profile`))
     say(tx(`    ${CLI} profile unpin caveman       volta a seguir o perfil`, `    ${CLI} profile unpin caveman       follows the profile again`))
     say(tx(`    ${CLI} profile --restore           volta ao que era antes dos perfis`, `    ${CLI} profile --restore           goes back to how it was before the profiles`))
+    say()
+    say(c.dim(tx('  Antes de mudar, pede para confirmar: na janela do Specialist Agent, se ela estiver aberta, ou aqui. Sem --yes.', '  Before changing, it asks you to confirm: in the Specialist Agent window, if it is open, or here. No --yes.')))
     say()
     say('  ' + c.bold(tx('Compartilhar um perfil (só no Claude Code)', 'Share a profile (Claude Code only)')))
     say(tx(`    ${CLI} profile export video        mostra o código SAP- do perfil (--format sa: só a lista de itens)`, `    ${CLI} profile export video        shows the profile's SAP- code (--format sa: only the list of items)`))

@@ -12,7 +12,7 @@ R1. Source: `.jsonl` files in `<pasta do Claude>/projects`, up to 4 folder level
 R2. Incremental read: only the new bytes of each file, in 4 MB blocks. A file that shrank is read from scratch. Lines are split on bytes: a multi-byte character on the boundary of two blocks arrives whole, and the saved offset is the start of the last unfinished line.
 R3. Events counted: `skill:<nome>` (`Skill` tool), `agent:<tipo>` (`Task` and `Agent` tools), `mcp:<servidor>` (`mcp__…` tools), `plugin:<plugin>_<servidor>` (plugin connector, `mcp__plugin_<plugin>_<servidor>__…`: everything after `plugin_`, with `_` in the names) and `cmd:<nome>` (`<command-name>` in a user message).
 R4. The day of each event is the local day.
-R5. The index lives in `~/.specialist-agent/usage.json`, by file and by day, with the folder where each file ran (R23). Days older than 400 days are deleted. The record of a deleted transcript stays while it has usage days, so usage does not vanish when Claude Code deletes old histories; with no day left, it leaves the index and stops counting as a file. An index of another version or format (`version` other than 2, Portuguese keys) starts empty, with no migration: each transcript that still exists is read again, and a deleted one loses its days.
+R5. The index lives in `~/.specialist-agent/usage.json`, by file and by day, with the folder where each file ran (R23). Days older than 400 days are deleted. The record of a deleted transcript stays while it has usage days, so usage does not vanish when Claude Code deletes old histories; with no day left, it leaves the index and stops counting as a file. An index of another version or format (`version` other than 2, Portuguese keys) starts empty, with no migration (the format is in `packages/core/src/usage-index.ts`, which the connector also reads, `core/context-budget.md` R6): each transcript that still exists is read again, and a deleted one loses its days.
 R6. The read runs in a separate thread and sends the progress (`feito/total`) at most every 250 ms, plus the last one.
 R7. The result carries three windows: 7, 30 and 90 days. Each one has a count per key, a total per day the number of files in the index and the uses by project folder (`system-tips.md` R10). The last usage day of each key looks at the whole index, not only the window.
 R8. Reads on agent start, when opening the Usage screen with no data loaded and when the user clicks "Atualizar" (Update). A read request in the middle of another one waits for the same thread: two never run at the same time. A read with no answer (the thread threw, or the call failed or came back empty) keeps the data the screen already had and releases the button; with no data, the screen shows "Não deu para ler o histórico do Claude Code" (Could not read Claude Code's history) in place of "lendo" (reading). The agent signals the end of a read without a result in a last progress with `error`, so a read the window did not ask for (the one at start) also releases the button, even after the thread has sent progress. The agent answers only when the thread has exited, so that last progress comes after every progress the thread sent.
@@ -41,7 +41,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 ## Files
 
 - `apps/manager/src/agent/usage.ts:32` — which events count
-- `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:162` — incremental read; `:155` — `usable`, another version starts empty (R5)
+- `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:162` — incremental read; `:140` — `usable`, another version starts empty (R5)
 - `apps/manager/src/agent/usage.ts:214` — totals per window
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
 - `apps/manager/src/agent/controller.ts:298` — `refreshUsage`, one read at a time
@@ -53,7 +53,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:518` — `loadTokens` (R13); `:133` — `loadAgentSources`; `:582` — `removeAgent`, with the line id (R21)
 - `apps/manager/src/agent/agent-sources.ts:114` — `resolveAgents`, the order of R19; `:23` — `agentFiles`; `:54` — `projectFolders`; `:11` — `BUILTIN_AGENTS`; `:144` — `also` (R19)
-- `apps/manager/src/agent/usage.ts:75` — `headCwd` and `:235` — `agentFolders`, the folder of each transcript; `:248` — `projectFolders`, every folder once, for the hooks tab (R23)
+- `apps/manager/src/agent/usage.ts:76` — `headCwd` and `:217` — `agentFolders`, the folder of each transcript; `:230` — `projectFolders`, every folder once, for the hooks tab (R23)
 - `apps/manager/src/agent/controller.ts:431` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22); `:99` — one line per project of `also` (R21)

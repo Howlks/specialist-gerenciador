@@ -15,7 +15,7 @@ R2. `can` of the `cursor` and `codex` entries (changes R7 there): `toggle` true 
 **Enabling and disabling**
 R3. `toggleSteps` and `removeSteps` (`apps/manager/src/agent/ops.ts:127`, `:151`) choose by the entry's `ai`. With `ai` `cursor` or `codex`, no step touches `~/.claude`, `~/.claude.json` or `~/.specialist-agent/disabled`. Disabling is a step that calls the controller's `store` and enabling is one that calls `unstore`; a non-empty `errors` fails the step with the library's message. The steps say "vale numa sessão nova do <IA>" when `restartNeeded` is true.
 R4. What changes on disk, per type: skill, the folder goes to `~/.specialist-agent/library/<ai>/skill/` and comes back to where it was (an occupied destination fails and the stashed one stays); Cursor connector, the configuration goes to `library/cursor/mcp/<name>.json` and the key leaves `~/.cursor/mcp.json` (only that key), and comes back in the same position; Codex connector, the table stays in `config.toml` and gains `enabled = false`, and enabling restores the previous value (`core/controller-library.md`).
-R5. The window's enable/disable does not create or remove the router and the Specialist Agent connector: it passes the library's `noRouter: true` to `store` and `unstore` (not the `router: false` of `profiles.json`, which belongs to `advisor.md` R2). The terminal never passes it, with what `advisor.md` R2 says.
+R5. The window's enable/disable does not create or remove the router and the Specialist Agent connector: it passes the library's `noRouter: true` to `store` and `unstore`. The terminal never passes it (`core/controller-router-and-suggestion.md` R4).
 R6. The terminal gets no command to enable and disable: `library store` and `return` with `--ai` apply, and they already have `--dry-run` (`core/controller-library.md` R5). The `context` id and the window key are the same `<ai>:<kind>:<name>`.
 
 **Removing**
@@ -44,9 +44,9 @@ R21. `core/controller-adapters.md` R9 owns the AI vocabulary: the others cite it
 ## Files
 
 - `packages/core/src/ai-recipe.ts:152` — `aiRecipe`, the skill and connector recipe per AI; `:105` — `readMcpAdd` (R11, R12)
-- `packages/core/src/plan.ts:151`, `:413` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:206` — `Step` with `mcp` (R10, R12, R14)
+- `packages/core/src/plan.ts:156`, `:421` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:213` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:73` — `planRemoval`; `:138` — `runRemoval` (R9)
-- `packages/core/src/node/context-controller.ts:497-505` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
+- `packages/core/src/node/context-controller.ts:498-506` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:72` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:70` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:16` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/agent/other-ais.ts` — `otherAiEntries`, `installDestinations`, `switchItem`, `removeConnectorOf`, `registerIn` (R1 to R5, R7, R13, R18)

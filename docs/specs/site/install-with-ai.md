@@ -21,6 +21,7 @@ R4. With `ia` empty the box asks "Qual IA você usa?" ("Which AI do you use?") w
 | `gerenciador` | any item | the one-click links of R3 |
 | `claude` | offerable (R8) with `plugin` (R7), with `app.marketplaceOpen` (R11) | `claude plugin marketplace add Howlks/specialist-gerenciador`, then `claude plugin install <plugin.name>@specialist-agent` |
 | `claude` | `kind` `plugin`, `mod`, `skill` or `mcp`, with `ccpc` in `env`, `i.t` `cmd` and at least one command in `i.c` | the commands of `i.c`, in order |
+| all but the chats | a `rule` | `ruleCommand` (`core/rules-in-catalog.md` R2) |
 | `claude-web` | `chat` equal to `builtin` | "Já vem no Claude" |
 | `cursor`, `vscode` | offerable (R8) with `mcp` (R12) | the item's link (R13) |
 | `claude-web` | offerable (R8) with `chat` in `env` and a `.zip` in the index (R16) | each `.zip`, then the upload steps: Customize > Skills, upload |
@@ -45,12 +46,12 @@ R17. The address row shows the whole address with the copy button and says to ad
 
 ## Files
 
-- `packages/core/src/web-install.ts:13` — `WEB_AIS`; `:19` — `readAI` (R1); `:24` — `aiChoices`; `:29` — `effectiveAI` (R3); `:60` — `isOfferable` (R8); `:143` — `cursorLink`, `:147` — `vscodeLink` (R13); `:167` — `webPath` (R4); `:200` — `webPlan` (R5); `:247` — `buildMarketplace` (R9)
-- `packages/core/src/catalog.ts:102` — `pluginProblem`, `:113` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
-- `packages/core/src/catalog.ts:136` — `mcpProblem`, `:156` — `readMcpField`, `:163` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
-- `packages/core/src/catalog.ts:198` — `skillsProblems` (R14); `scripts/validate.mjs:304`
-- `packages/core/src/web-install.ts:123` — `readSkillIndex` (R16)
-- `scripts/zip-skills.mjs:168` — `zipSkills` (R15); `scripts/security-rules.mjs:532` — `scanReads`; `.github/workflows/publicar-site.yml:66`
+- `packages/core/src/web-install.ts:14` — `WEB_AIS`; `:20` — `readAI` (R1); `:25` — `aiChoices`; `:30` — `effectiveAI` (R3); `:61` — `isOfferable` (R8); `:144` — `cursorLink`, `:148` — `vscodeLink` (R13); `:168` — `webPath` (R4); `:202` — `webPlan` (R5); `:249` — `buildMarketplace` (R9)
+- `packages/core/src/catalog.ts:120` — `pluginProblem`, `:131` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
+- `packages/core/src/catalog.ts:154` — `mcpProblem`, `:174` — `readMcpField`, `:181` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
+- `packages/core/src/catalog.ts:216` — `skillsProblems` (R14); `scripts/validate.mjs:304`
+- `packages/core/src/web-install.ts:124` — `readSkillIndex` (R16)
+- `scripts/zip-skills.mjs:168` — `zipSkills` (R15); `scripts/security-rules.mjs:534` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
 - `data/config.json` and `apps/web/src/lib/config.ts:98` — `app.marketplaceOpen` (R11)

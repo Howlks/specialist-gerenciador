@@ -69,7 +69,7 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   else if (i.t === 'open') {
     const msg = message(m, '', c.T)
     L.push(`Write-Host "${psQuote(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}" -ForegroundColor Yellow`, `$links += "${n}: ${psQuote(i.win || '')}"`)
-  } else if (i.t === 'info') L.push(`Write-Host "${psQuote(message(m, '', c.T))}" -ForegroundColor Yellow`)
+  } else if (i.t === 'info' || i.t === 'rulefile') L.push(`Write-Host "${psQuote(message(m, '', c.T))}" -ForegroundColor Yellow`)
   else if (i.t === 'pip') L.push(`New-Item -ItemType Directory -Force -Path "${i.dir}" | Out-Null`, `Set-Location "${i.dir}"`, `uv venv --python 3.11 --allow-existing${chk}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${chk}`)
   else if (i.t === 'skilldir') {
     const commit = commitOf(m)

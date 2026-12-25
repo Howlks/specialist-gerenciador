@@ -61,7 +61,7 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   else if (i.t === 'open') {
     const msg = message(m, '', c.T)
     L.push(`echo "${shq(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}"`, `LINKS+=("${n}: ${shq(i.mac || '')}")`)
-  } else if (i.t === 'info') L.push(`echo "${shq(message(m, '', c.T))}"`)
+  } else if (i.t === 'info' || i.t === 'rulefile') L.push(`echo "${shq(message(m, '', c.T))}"`)
   else if (i.t === 'pip') L.push(`mkdir -p "${i.dir}" && cd "${i.dir}"${f}`, `uv venv --python 3.11 --allow-existing${f}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${f}`)
   else if (i.t === 'skilldir') {
     const commit = commitOf(m)

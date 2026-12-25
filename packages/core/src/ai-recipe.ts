@@ -204,9 +204,11 @@ export const recipeAis = (m: { id: string; kind: string; i: object }): OtherAi[]
 
 /**
  * The AIs other than Claude Code an item works in. A connector is an open protocol: every one of them, also with a manual
- * install; one only on the old SSE transport, the ones that take it. A skill: where there is a recipe.
+ * install; one only on the old SSE transport, the ones that take it. A skill: where there is a recipe. A rule: all of them,
+ * since `rules install` knows where each one reads rules (core/rules-in-catalog.md R3).
  */
 export function worksInAis(m: { id: string; kind: string; i: { c?: readonly string[] } }): readonly OtherAi[] {
   if (m.kind === 'mcp') return m.i.c?.some((c) => /--transport sse /.test(c)) ? recipeAis(m) : OTHER_AIS
+  if (m.kind === 'rule') return OTHER_AIS
   return m.kind === 'skill' ? recipeAis(m) : []
 }

@@ -27,7 +27,7 @@ R12. Every text of the tab, the confirmations and the job lines is in Portuguese
 - `packages/core/src/hooks-view.ts:88` — `hookOwner`, the plugin, skill or subagent that switches a hook off (R5); `:100` — `hasHooksView` (R11)
 - `apps/manager/src/agent/hooks.ts:47` — `createHooks`: the read with the project folders of the usage index, and the switch-off and switch-on jobs (R1, R6, R7, R8)
 - `apps/manager/src/agent/rpc.ts:373` — the `hooksAndPermissions`, `settingOff` and `settingOn` calls (R2, R6, R7)
-- `apps/manager/src/agent/usage.ts:248` — `projectFolders`, the folders of the usage index (R1)
+- `apps/manager/src/agent/usage.ts:230` — `projectFolders`, the folders of the usage index (R1)
 - `apps/manager/src/interface/src/features/installed/HooksPanel.tsx:225` — `HooksPanel`, the tab (R3 to R5, R7, R8); `:299` — `SettingModal`, the confirmations (R6, R7)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:62` — the tab in the tab bar and the read on each scan (R9, R11)
 - `apps/manager/src/interface/src/state/events.ts:29` — the read again after a job and a usage read (R9)

@@ -1815,7 +1815,7 @@
    "size": 2751
   },
   "github/awesome-copilot": {
-   "stars": 42401,
+   "stars": 42411,
    "contributors": 658,
    "funding": false,
    "license": "MIT",
@@ -1963,6 +1963,16 @@
    "created": "2023-04-21",
    "language": "JavaScript",
    "size": 6550
+  },
+  "PatrickJS/awesome-cursorrules": {
+   "stars": 41275,
+   "contributors": 87,
+   "funding": true,
+   "license": "CC0-1.0",
+   "push": "2026-05-30",
+   "created": "2024-09-16",
+   "language": "JavaScript",
+   "size": 2938
   }
  }
 }

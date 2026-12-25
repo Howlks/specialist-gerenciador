@@ -66,20 +66,20 @@ export const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
 export const CATALOG_TOOLS = [
   {
     name: 'search_catalog',
-    short: 'Find packs and projects (plugins, skills, MCP, apps) in the Specialist Agent catalog for a request, in English or Portuguese.',
-    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for AI coding agents and local AI (plugins, mods, skills, MCP connectors, desktop apps), and its ready-made packs. Use it when the user wants a new capability (video, voice, games, design, reverse engineering...): pass what they want to make, in their own words, in English or Portuguese. Returns the best packs (install one with "pack:<id>") and the best projects, most relevant first, with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs a pinned version (the analyzed commit or an exact package version), analyzed may install a newer version, not-analyzed means the code was not read, blocked means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What the user wants to make, or words, e.g. "an app with a database for my orders", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
+    short: 'Find catalog packs and projects (plugins, skills, MCP, apps) for a request.',
+    description: 'Search the Specialist Agent catalog: ready-made packs and GitHub projects for AI coding agents and local AI (plugins, mods, skills, MCP connectors, desktop apps), each with an automatic security analysis. Use it when the user wants a new capability (video, voice, games, design, reverse engineering...): pass what they want to make, in their own words, in English or Portuguese. Returns packs (install one with "pack:<id>") and projects, best first, with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs the analyzed commit or an exact package version, analyzed may install a newer one, not-analyzed means the code was not read, blocked means curation blocked it. With advancedUse: true, the user must read the risk warning (get_item) before installing.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What the user wants to make, e.g. "an app with a database for my orders"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'agent', 'rule', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
     name: 'get_item',
-    short: 'One catalog item, with a guide to explain it before installing and its risk warning when advancedUse.',
-    description: "Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis, the packs it belongs to, the tools its author lists for an MCP connector, and the guide in plain words. Before you offer to install it, explain with the guide: what the item is and how it works, what changes on the computer, one change at a time, and what the analysis read and did not read (say it when the code was not read).",
+    short: 'One catalog item: the guide to explain before installing, and its advancedUse risk.',
+    description: "One catalog item in full: use, requirements, whether it runs on this PC, security analysis, packs, an MCP connector's tools, and the guide in plain words. Before you offer to install it, explain with the guide: what it is and how it works, what changes on the computer, one change at a time, and what the analysis read and did not read (say it when the code was not read).",
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'list_packs',
-    short: 'List ready-made packs, optionally by theme.',
-    description: 'List the ready-made packs (combos of items), optionally by theme: terminal, games, design, media (video/voice/image), dev, local, reverse (reverse engineering).',
+    short: 'List ready-made packs.',
+    description: 'List the ready-made packs, optionally by theme: terminal, games, design, media, dev, local, reverse (reverse engineering).',
     inputSchema: { type: 'object', properties: { theme: { type: 'string' } } },
   },
 ]

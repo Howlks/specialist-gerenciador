@@ -9,6 +9,7 @@ import { itemById, packById, ITEMS, PACKS } from '@/lib/catalog'
 import { CSP_SITE } from '@/lib/csp'
 import { VideoCard, Videos } from '@/features/media/VideoCard'
 import { Preview } from '@/features/media/Preview'
+import { Score } from '@/features/media/Score'
 import { PackCard } from '@/features/packs/PackCard'
 import { Providers } from './support'
 
@@ -184,6 +185,25 @@ describe('preview on screen', () => {
     expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
     expect([...container.querySelectorAll('details h4')].map((h) => h.textContent)).toEqual(['Prévia: o mesmo pedido sem e com ele', 'Vídeos de quem usa'])
+  })
+})
+
+describe('measured score (core/eval-score.md R12 to R17)', () => {
+  const item = ITEMS.find((m) => m.kind === 'skill')!
+  const evaluation = { ...{ task: 'Crie uma página de preços com três planos.', taskEn: 'Build a pricing page with three plans.', model: 'test-model', evaluatedOn: '2026-12-20', commit: 'a'.repeat(40), runs: 10, without: { success: 55, tokens: 12000 }, with: { success: 90, tokens: 9000 } }, gain: 35 }
+  it('shows the task, both sides, the gain and the source, and warns when the skill changed', () => {
+    render(<Providers><Score item={{ ...item, evaluation, security: { commit: 'b'.repeat(40) } }} id="score" /></Providers>)
+    const section = screen.getByRole('region', { name: 'Nota medida' })
+    expect(section.textContent).toContain('Crie uma página de preços com três planos.')
+    expect(screen.getByRole('row', { name: 'Sem a skill 55% 12.000' })).toBeTruthy()
+    expect(screen.getByRole('row', { name: 'Com a skill 90% 9.000' })).toBeTruthy()
+    expect(section.textContent).toMatch(/\+35 pontos · −25% de tokens/)
+    expect(section.textContent).toContain('10 rodadas, test-model, 20/12/2026')
+    expect(section.textContent).toContain('A skill mudou depois desta medida.')
+  })
+  it('without a measurement nothing shows', () => {
+    const { container } = render(<Providers><Score item={{ ...item, evaluation: undefined }} id="score" /></Providers>)
+    expect(container.querySelector('section')).toBeNull()
   })
 })
 
