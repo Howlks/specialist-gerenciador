@@ -1,8 +1,8 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
 // profile --restore goes back to the state before the first profile. The profiles are specialist-context's. Nothing changes
 // before the user confirms, in the open window or here (core/profile-requests.md R3).
-import type { ContextController, ProfileChangeResult } from '@specialist-agent/core/node/context-controller'
-import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai, type ChangeResult } from 'specialist-context'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { ProfileRequest } from '@specialist-agent/manager/shared/types'
@@ -71,10 +71,10 @@ export interface ProfileConfirm {
 /** Nobody to ask: nothing changes. */
 const NOBODY: ProfileConfirm = { confirm: null, inWindow: async () => false }
 
-const changeIds = (list: readonly ProfileChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
+const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
 
 /** Shows the change, asks and applies it. `run` gives null for an AI with nothing to go back to; null: no AI had anything. */
-async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ProfileChangeResult | null, request: (ai: Ai) => ProfileRequest): Promise<{ code: number; changed: boolean } | null> {
+async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ChangeResult | null, request: (ai: Ai) => ProfileRequest): Promise<{ code: number; changed: boolean } | null> {
   const plan = () => ais.flatMap((ai) => run(ai, true) ?? [])
   const shown = plan()
   if (!shown.length) return null
@@ -133,7 +133,7 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     say()
     return 0
   }
-  const stops = (preview: (ai: Ai) => Pick<ProfileChangeResult, 'enable' | 'store'> | null) => {
+  const stops = (preview: (ai: Ai) => Pick<ChangeResult, 'enable' | 'store'> | null) => {
     const policy = (share.policy ?? contextPolicy)()
     if (!policy.sources.length) return false
     const changes = askedAis(ctl, flags).flatMap((ai) => preview(ai) ?? [])

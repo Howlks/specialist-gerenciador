@@ -5,9 +5,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
-import { type ContextController, type ProfileChangeResult, createContextController, pinMatch, withFilterFile } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
-import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
+import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId, pinMatch } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -81,7 +81,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
   const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
   const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
   /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
-  const stopsOf = (r: ProfileChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
+  const stopsOf = (r: ChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
   const controller = (): ContextController => createContextController({ home: ctx.home, project: null, env: ctx.env, os: ctx.os, catalog: catalog() })
   const profilesFile = () => join(ctx.home, HOME_FOLDER, PROFILES_FILE)
   const tilde = (p: string) => homeTilde(p, ctx.home)
@@ -183,7 +183,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     return { ...d, catalogItems: now?.catalogItems ?? [], ...(now?.tools ? { tools: now.tools } : {}) }
   }
 
-  function change(ctl: ContextController, r: ProfileChangeResult): ProfileChange {
+  function change(ctl: ContextController, r: ChangeResult): ProfileChange {
     const total = ctl.context([r.ai])[0]?.total ?? 0
     const stops = stopsOf(r)
     const cat = catalog()
@@ -198,7 +198,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
       total: total - r.savings,
       budget: ctl.profilesConfig().budget?.[r.ai] ?? null,
       restart: r.restartNeeded,
-      files: withFilterFile(filesThatChange(r, ctl.library.folder), r).map(tilde),
+      files: filesThatChange(r, ctl.library.folder).map(tilde),
       security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
       ...(stops.length ? { stops } : {}),
     }
@@ -224,7 +224,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
   }
 
   /** One item to the library, or back with `on` (manager/rules-and-overlap.md R7). null: it is not there to move. */
-  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, simulate: boolean): ProfileChangeResult | null {
+  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, simulate: boolean): ChangeResult | null {
     if (!ctl.present().includes(ai) || !ctl.items(ai).some((i) => i.id === id && (on ? i.inLibrary : i.manageable && i.enabled && !i.inLibrary))) return null
     return (on ? ctl.unstore([id], { ai, simulate }) : ctl.store([id], { ai, simulate }))[0] ?? null
   }
@@ -267,7 +267,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
   const budget = (ai: Ai, tokens: number | null, lang: Lang) => write(lang, (ctl) => void ctl.setBudget(ai, tokens))
 
   /** Runs the change if it is still the one the window showed (R16); the library's own words go to the log when an item fails. */
-  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ProfileChangeResult | null): RunStep {
+  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ChangeResult | null): RunStep {
     const T = texts(lang)
     return {
       k: 'fn',
@@ -298,7 +298,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
   }
 
   /** Before a job: the policy's 403 with the reasons. */
-  function refuse(r: ProfileChangeResult): void {
+  function refuse(r: ChangeResult): void {
     const stops = stopsOf(r)
     if (stops.length) throw new PolicyRefused(stops)
   }

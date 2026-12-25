@@ -4,7 +4,7 @@
 
 ## What it does
 
-Installed has a "Hooks e permissões" (Hooks and permissions) tab: each Claude Code hook and permission rule with where it comes from, the risky ones flagged, and a safe switch-off. Switching off takes the entry out of its settings file into the library's stash; switching on puts it back, byte for byte when the file did not change. The read, the stash and the restore are the `specialist-context` library's ([controller doc, "Hooks and permissions"](https://github.com/Howlks/specialist-agent/blob/v3.1.0/docs/areas/controller.md#hooks-and-permissions-claude-code-for-the-manager), pinned at `3.1.0`); `packages/core` shapes them for the window and the agent runs each change as a queue job confirmed in the window.
+Installed has a "Hooks e permissões" (Hooks and permissions) tab: each Claude Code hook and permission rule with where it comes from, the risky ones flagged, and a safe switch-off. Switching off takes the entry out of its settings file into the library's stash; switching on puts it back, byte for byte when the file did not change. The read, the stash and the restore are the `specialist-context` library's ([controller doc, "Hooks and permissions"](https://github.com/Howlks/specialist-agent/blob/v3.2.0/docs/areas/controller.md#hooks-and-permissions-claude-code-for-the-manager), pinned at `3.2.0`); `packages/core` shapes them for the window and the agent runs each change as a queue job confirmed in the window.
 
 ## Rules
 

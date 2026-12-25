@@ -2,11 +2,11 @@
 // to fit. It only reads: no network, no disk change. The numbers are the inventory's, the library's own estimate.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROJECT_MANIFEST_FILE, type Ai, type ContextItem } from 'specialist-context'
+import { PROJECT_MANIFEST_FILE, pinMatch, type Ai, type ContextItem } from 'specialist-context'
 import { heldItems, type PolicySource } from '../policy.ts'
 import type { CatalogItem } from '../types.ts'
 import { USAGE_INDEX_FILE, readUsageIndex, usesOfItem, usesSince } from '../usage-index.ts'
-import { pinMatch, type ContextController } from './context-controller.ts'
+import type { ContextController } from './context-controller.ts'
 import { PLAIN_ID, namesOnly } from './recommend.ts'
 
 export type BudgetController = Pick<ContextController, 'context' | 'profilesConfig' | 'restore' | 'recommendations' | 'environment' | 'root'>

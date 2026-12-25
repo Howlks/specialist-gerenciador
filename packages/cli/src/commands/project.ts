@@ -10,7 +10,7 @@ import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -18,6 +18,7 @@ import {
   analyzedCommit,
   checkProjectManifest,
   parseProjectManifest,
+  pinMatch,
   projectManifestText,
   projectProfile,
   readTextStrict,

@@ -33,7 +33,7 @@ O site mostra o comando certo para o sistema de quem visita. O instalador (o có
 | Comando `specialist-agent` no terminal | `~\.specialist-agent\bin`, somado ao PATH do usuário | `~/.local/bin` | `~/.local/bin` |
 | Desinstalar | **Configurações > Aplicativos** ou `specialist-agent agent uninstall` | `specialist-agent agent uninstall` | `specialist-agent agent uninstall` |
 
-O `uninstall` tira o agente, os atalhos e o início automático. Com `--all-data`, ele também apaga os ajustes e o log. As skills, plugins e programas que o gerenciador instalou ficam onde estão.
+O `uninstall` tira o agente, os atalhos e o início automático. Com `--all-data`, ele também apaga os ajustes e o log, e tira das suas IAs a skill `specialist-router` e o conector `specialist-agent`; sem ele, os dois ficam. As skills, plugins e programas que o gerenciador instalou ficam onde estão.
 
 ## Segurança
 

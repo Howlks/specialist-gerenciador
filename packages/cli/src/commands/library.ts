@@ -1,8 +1,8 @@
 // specialist-agent library: stashes items outside the context (~/.specialist-agent/library) and restores them when you want.
 // Nothing is deleted: each item goes with its way back in the manifest. The library is specialist-context's.
-import type { ContextController, ProfileChangeResult } from '@specialist-agent/core/node/context-controller'
-import type { WholeConnector } from '@specialist-agent/core/node/tool-filters'
-import { AI_NAME, formatTokens, type Ai, type ContextItem } from 'specialist-context'
+import { join } from 'node:path'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { AI_NAME, PROFILES_FILE, formatTokens, type Ai, type ChangeResult, type ContextItem, type WholeConnector } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
@@ -31,7 +31,7 @@ export function wholeReason({ reason }: Pick<WholeConnector, 'reason'>, ai: Ai):
 }
 
 /** The tools of each connector: what leaves, what stays whole and why (per-tool-profile.md R16). */
-function showToolFilters(r: ProfileChangeResult): void {
+function showToolFilters(r: ChangeResult): void {
   const f = r.toolFilters
   if (!f) return
   for (const x of f.filtered) {
@@ -43,8 +43,15 @@ function showToolFilters(r: ProfileChangeResult): void {
   for (const x of f.whole) say(c.dim(wrap(`${tx(`${x.connector} fica inteiro`, `${x.connector} stays whole`)} (${x.estimated ? '~' : ''}${formatTokens(x.tokens)} tokens): ${wholeReason(x, r.ai)}`, 4)))
 }
 
+/** A router line of a change: what was created, `- <path>` what left and `= <path>` what the person changed, which stays. */
+export function routerLine(x: string): string {
+  if (x.startsWith('- ')) return tx('tirei ', 'removed ') + tilde(x.slice(2))
+  if (x.startsWith('= ')) return tx(`${tilde(x.slice(2))} foi mudado por você e ficou no lugar`, `${tilde(x.slice(2))} was changed by you and stayed in place`)
+  return tilde(x)
+}
+
 /** Shows what changed (or would change, with --dry-run). */
-export function showChange(r: ProfileChangeResult): void {
+export function showChange(r: ChangeResult): void {
   const title = r.profile ? tx(`Perfil ${c.bold(r.profile)} no ${AI_NAME[r.ai]}`, `Profile ${c.bold(r.profile)} in ${AI_NAME[r.ai]}`) : AI_NAME[r.ai]
   say()
   say(`  ${title}${r.simulated ? c.dim(tx('  (simulação: nada mudou)', '  (simulation: nothing changed)')) : ''}`)
@@ -55,7 +62,7 @@ export function showChange(r: ProfileChangeResult): void {
   const tools = !!r.toolFilters && (r.toolFilters.filtered.length > 0 || r.toolFilters.released.length > 0)
   if (!r.enable.length && !r.store.length && !tools) say(c.dim(tx('    Nada a mudar.', '    Nothing to change.')))
   for (const e of r.errors) say(c.yellow(`    ! ${e.id}: ${e.error}`))
-  for (const x of r.router) say(c.dim(`    ${tx('roteador', 'router')}: ${x.startsWith('- ') ? tx('tirei ', 'removed ') + tilde(x.slice(2)) : tilde(x)}`))
+  for (const x of r.router) say(c.dim(`    ${tx('roteador', 'router')}: ${routerLine(x)}`))
   if (r.savings) say(tx(`    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} tokens a menos`) : `~${formatTokens(-r.savings)} tokens a mais`} por conversa.`, `    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} fewer tokens`) : `~${formatTokens(-r.savings)} more tokens`} per conversation.`))
   if (r.restartNeeded && !r.simulated && (r.enable.length || r.store.length || tools)) say(c.dim(tx(`    Conectores MCP, plugins e agentes mudam numa sessão nova do ${AI_NAME[r.ai]}.`, `    MCP connectors, plugins and agents change in a new ${AI_NAME[r.ai]} session.`)))
 }
@@ -103,6 +110,11 @@ export async function library(ctl: ContextController, rest: string[], flags: Fla
   const ais = asked && asked !== 'all' ? [asked] : ctl.present()
   if (action === 'list') return list(ctl, ais)
   if (action === 'router') {
+    if (ctl.profilesConfig().router === false) {
+      const file = tilde(join(ctl.root, PROFILES_FILE))
+      say(c.dim(tx(`  O roteador está desligado: ${file} tem "router": false. Não criei nada. O que foi criado antes sai na próxima mudança da biblioteca ou do perfil.`, `  The router is off: ${file} has "router": false. Nothing was created. What was created before leaves at the next change of the library or the profile.`)))
+      return 0
+    }
     for (const ai of ais) {
       const created = ctl.ensureRouter(ai, { project: !!flags.project, simulate: !!flags.dryRun })
       say(created.length ? `  ${AI_NAME[ai]}: ${created.map(tilde).join(', ')}${flags.dryRun ? c.dim(tx('  (simulação: nada mudou)', '  (dry run: nothing changed)')) : ''}` : c.dim(tx(`  ${AI_NAME[ai]}: o roteador já estava lá.`, `  ${AI_NAME[ai]}: the router was already there.`)))

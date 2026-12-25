@@ -70,14 +70,14 @@ R24. A line of the terminal (`say`, `fail`, a question, the error of `main.ts`) 
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
-- `packages/cli/src/commands/library.ts:100` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:108` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
 
 - `packages/cli/test/cli.test.ts:192` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:60` — `checkFlags`; the test after it — the values of `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/controller.test.ts:61` — `checkFlags`; the test after it — the values of `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)

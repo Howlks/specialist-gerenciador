@@ -7,7 +7,7 @@ import { startAgent } from '@specialist-agent/manager/agent'
 import { PORT_RANGE, DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 import { type Flags, UsageError, lookUp } from '../args.ts'
 import { LOADER, agentPaths } from '../agent/paths.ts'
-import { PartialRemovalError, WARNING_PREFIX, configure, markVersion, refusesRemoveAll, remove, folderVersion } from '../agent/installation.ts'
+import { PartialRemovalError, WARNING_PREFIX, configure, markVersion, refusesRemoveAll, remove, routerStays, folderVersion } from '../agent/installation.ts'
 import { agentFromStatePatiently, agentWithoutState, shutDown, waitForAgent, startInBackground } from '../agent/process.ts'
 import { DIST, packageVersion } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
@@ -147,6 +147,8 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
   say(c.green(tx(`  ✓ ${BRAND} removido deste computador.`, `  ✓ ${BRAND} removed from this computer.`)))
   done.forEach((f) => say(f.startsWith(WARNING_PREFIX) ? c.yellow('    ! ' + f.slice(WARNING_PREFIX.length)) : c.dim('    · ' + f)))
   const removed = done.some((f) => f.includes(tx(': tirei ', ': removed ')))
-  say(c.dim(flags.allData ? tx(`  O que ele instalou (skills, plugins, conectores e programas) continua no lugar${removed ? '; só o conector e a skill do roteador do próprio Specialist Agent saíram das suas IAs.' : '.'}`, `  What it installed (skills, plugins, connectors and programs) stays in place${removed ? "; only Specialist Agent's own connector and router skill left your AIs." : '.'}`) : tx('  O que ele instalou (skills, plugins, conectores e programas) continua no lugar, e o conector do Specialist Agent segue nas suas IAs (uninstall --all-data tira).', '  What it installed (skills, plugins, connectors and programs) stays in place, and the Specialist Agent connector stays in your AIs (uninstall --all-data removes it).')))
+  say(c.dim(!flags.allData ? tx('  O que ele instalou (skills, plugins, conectores e programas) continua no lugar.', '  What it installed (skills, plugins, connectors and programs) stays in place.') : tx(`  O que ele instalou (skills, plugins, conectores e programas) continua no lugar${removed ? '; só o conector e a skill do roteador do próprio Specialist Agent saíram das suas IAs.' : '.'}`, `  What it installed (skills, plugins, connectors and programs) stays in place${removed ? "; only Specialist Agent's own connector and router skill left your AIs." : '.'}`)))
+  const stays = flags.allData ? null : routerStays(paths, os)
+  if (stays) say(c.dim(`  ${stays}`))
   return 0
 }
