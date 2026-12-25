@@ -185,7 +185,10 @@ describe('install.ps1', () => {
   })
 
   it('native output goes to the host, so it does not pollute the result of Install-SpecialistAgent', () => {
-    expect(ps).toContain('& tar.exe -xzf $pacote -C $pkg | Out-Host')
+    expect(ps).toContain('& $tar -xzf $pacote -C $pkg | Out-Host')
+    // Windows' own, by its path: the tar Git puts in front in the PATH does not open C:\\...
+    expect(ps).toContain("$tar = Join-Path $env:SystemRoot 'System32\\tar.exe'")
+    expect(ps).not.toMatch(/& tar(\.exe)?\b/)
     expect(ps).toContain("@configurar | Out-Host")
     expect(ps).toContain('@abrir | Out-Host')
     expect([...ps.matchAll(/^\s*return\b(.*)$/gm)].map((m) => m[1]!.trim()).every((v) => v === '$false' || v === '$true')).toBe(true)
