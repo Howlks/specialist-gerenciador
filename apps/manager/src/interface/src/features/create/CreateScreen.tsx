@@ -2,6 +2,7 @@
 // format check and the security read, the AIs' folders and "Criar skill". Every check and every write is the agent's,
 // through the same core functions as the terminal: this screen only asks and shows what the agent answers.
 import { useEffect, useId, useRef, useState } from 'react'
+import { AI_NAME } from 'specialist-context/browser'
 import type { Ai, SkillAnswers, SkillCreateResult, SkillPreview, SkillProject, SkillTo } from '../../../../shared/types'
 import { Spinner, Tag } from '../../components/Badges'
 import { Banner, Note, PathText } from '../../components/Blocks'
@@ -10,7 +11,6 @@ import { useApi, useI18n } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import s from './Create.module.css'
 
-const AI_NAME: Record<Ai, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
 type Field = 'name' | 'description' | 'steps' | 'examples'
 
 /** One item per line; blank lines are dropped (R1). */

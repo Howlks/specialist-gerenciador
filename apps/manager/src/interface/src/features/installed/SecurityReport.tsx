@@ -8,10 +8,11 @@ import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n } from '../../state/context'
+import { AI_LABEL } from '../../state/derived'
 import type { ReportHook, ReportItem, ReportPermission, ReportSignal, SecurityReport } from '../../../../shared/types'
 import s from './SecurityReport.module.css'
 
-const AI_NAME: Record<string, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+const AI_NAME: Record<string, string> = AI_LABEL
 
 type I18n = ReturnType<typeof useI18n>
 
