@@ -137,13 +137,33 @@
    ]
   },
   {
-   "id": "release:3.66.1",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.66.1",
-   "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.66.1 · Manager release: Specialist Agent 3.60.0 to 3.66.1",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.66.1. A análise de segurança agora segue os atalhos (links) dentro dos repositórios. Quando ela não consegue ler alguma instrução de um item, ele aparece como \"Revise antes\", com o motivo, e não como analisado. Programas que se atualizam sozinhos avisam antes de instalar: a versão que chega depois não passa pela nossa análise. O aviso diz como desligar isso. O conector comfyui-mcp não instala mais o painel dele no ComfyUI nem se atualiza por conta própria. Se você já tinha instalado, remova e instale de novo para valer. Um programa instalado numa versão diferente da que analisamos agora aparece como \"Versão não analisada\". Skills e conectores instalam em oito IAs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode. Plugins e agentes, só no Claude Code. Um perfil pode deixar ligadas só algumas ferramentas de um conector também no Antigravity, no VS Code, no Gemini CLI e no OpenCode. A IA só pode pedir a troca de perfil: quem confirma é você. O catálogo tem regras, os textos curtos que a IA lê em toda conversa. Elas instalam pelo terminal, e você pode usar as suas. A cópia da biblioteca num repositório Git ou no Drive agora vale para as cinco IAs novas e deixa de fora os valores secretos dos conectores de todas elas. Antes de trazer uma cópia, você vê o que cada conector roda.\n\nManager release: Specialist Agent 3.60.0 to 3.66.1. The security analysis now follows the shortcuts (links) inside the repositories. When it cannot read some instruction of an item, the item shows as \"Review first\", with the reason, and not as analyzed. Programs that update themselves say so before the install: the version that arrives later does not go through our analysis. The notice says how to turn that off. The comfyui-mcp connector no longer installs its panel in ComfyUI nor updates itself. If you already had it, remove it and install it again for this to work. A program installed at a version other than the one we analyzed now shows as \"Version not analyzed\". Skills and connectors install in eight AIs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode. Plugins and agents, only in Claude Code. A profile can keep on only some of a connector's tools in Antigravity, VS Code, Gemini CLI and OpenCode too. The AI can only ask to change the profile: you are the one who confirms. The catalog has rules, the short texts the AI reads in every conversation. They install from the terminal, and you can use your own. The backup of the library in a Git repository or in Drive now covers the five new AIs and leaves out the secret values of the connectors of all of them. Before you bring a copy in, you see what each connector runs.",
+   "id": "change:2026-12-25:updated:ecc:seal,version",
+   "url": "https://specialistagent.com.br/items/ecc",
+   "title": "Selo mudou: ECC · Seal changed: ECC",
+   "content_text": "Selo mudou: ECC. De Analisado para Revise antes\n\nSeal changed: ECC. From Analyzed to Review first",
    "date_published": "2026-12-25T12:00:00Z",
    "tags": [
-    "app"
+    "item"
+   ]
+  },
+  {
+   "id": "change:2026-12-25:updated:gpt-sovits:seal,version",
+   "url": "https://specialistagent.com.br/items/gpt-sovits",
+   "title": "Selo mudou: GPT-SoVITS · Seal changed: GPT-SoVITS",
+   "content_text": "Selo mudou: GPT-SoVITS. De Revise antes para Analisado\n\nSeal changed: GPT-SoVITS. From Review first to Analyzed",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "change:2026-12-25:updated:magic-21st:name",
+   "url": "https://specialistagent.com.br/items/magic-21st",
+   "title": "Mudou: 21st MCP · Changed: 21st MCP",
+   "content_text": "Mudou: 21st MCP. Nome de 21st Magic para 21st MCP\n\nChanged: 21st MCP. Name from 21st Magic to 21st MCP",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
    ]
   },
   {
@@ -481,26 +501,6 @@
    "url": "https://specialistagent.com.br/packs/google-antigravity-start",
    "title": "Pack novo: Começar com o Antigravity · New pack: Start with Antigravity",
    "content_text": "Pack novo: Começar com o Antigravity.\n\nNew pack: Start with Antigravity.",
-   "date_published": "2026-12-24T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:mobile-apps",
-   "url": "https://specialistagent.com.br/packs/mobile-apps",
-   "title": "Pack novo: Apps de celular · New pack: Mobile apps",
-   "content_text": "Pack novo: Apps de celular.\n\nNew pack: Mobile apps.",
-   "date_published": "2026-12-24T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:documents-and-notes",
-   "url": "https://specialistagent.com.br/packs/documents-and-notes",
-   "title": "Pack novo: Documentos e anotações · New pack: Documents and notes",
-   "content_text": "Pack novo: Documentos e anotações.\n\nNew pack: Documents and notes.",
    "date_published": "2026-12-24T12:00:00Z",
    "tags": [
     "pack"
