@@ -36,6 +36,7 @@ R10. No Action runs it: a person does, once per quarter.
 
 ## Known failures
 
+- The 2026-Q4 numbers come from a full reading with the rules 5 on 2026-12-25, made apart: `data/security.json` still has the daily readings, made with the rules 4 until the next run. Counting again before that run gives other numbers, and the command warns.
 - The 2026-Q4 report is a draft: its summary is written and waits for the owner's review, who then changes `published`.
 - A new `RULES_VERSION` changes the numbers without the projects having changed. The page says so, but does not separate the two causes.
 - `data/security.json` keeps only today's state: a quarter not counted in time cannot be counted later.

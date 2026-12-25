@@ -4,36 +4,36 @@
   {
    "quarter": "2026-Q4",
    "published": false,
-   "summary": "Este é o primeiro relatório. Dos 152 projetos do catálogo, 144 tiveram o código lido: 55 por inteiro e 89 em parte. Os outros 8 não tiveram nenhum código lido. Depois da revisão de uma pessoa, que mudou 9 resultados, 131 projetos ficaram sem alerta, 21 ficaram com pontos de atenção e nenhum ficou no nível de risco. O aviso mais comum foi o de projeto novo, em 13 deles. A leitura também achou 30 projetos que rodam um script por conta própria durante a instalação e 20 que trazem programas já compilados, que ela não consegue ler. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
-   "summaryEn": "This is the first report. Of the 152 projects in the catalog, 144 had their code read: 55 in full and 89 in part. The other 8 had no code read. After a person's review, which changed 9 results, 131 projects had no alert, 21 had points to check and none stayed at the risk level. The most common warning was for a new project, in 13 of them. The reading also found 30 projects that run a script on their own during installation and 20 that ship compiled programs, which it cannot read. That does not mean they are dangerous: it is what to look at before installing.",
-   "dataDate": "2026-12-24",
-   "rulesVersion": 4,
-   "items": 152,
+   "summary": "Este é o primeiro relatório. Dos 184 projetos do catálogo, 172 tiveram o código lido: 71 por inteiro e 101 em parte. Os outros 12 contam como não lidos: 10 são grandes demais para a análise e 2 não têm nenhum arquivo que ela leia.\n\nA leitura automática marcou 7 projetos com risco, todos por código escondido que é executado. Depois da revisão da curadoria, os 7 ficaram em atenção. O motivo registrado: em 6 deles, que são skills feitas pela própria equipe deste catálogo, o alerta vem do arquivo com os padrões que a análise procura, e a instalação não copia esse arquivo. No outro, o programa codifica um teste de conexão que está escrito em texto aberto no mesmo arquivo.\n\nAo todo, a revisão mudou 9 resultados: 158 projetos ficaram sem alerta, 26 com pontos de atenção e nenhum no nível de risco.\n\nO aviso mais comum foi o de projeto novo, em 12 deles. A leitura também achou 37 projetos que rodam um script por conta própria durante a instalação e 21 que trazem programas já compilados, que ela não consegue ler. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
+   "summaryEn": "This is the first report. Of the 184 projects in the catalog, 172 had their code read: 71 in full and 101 in part. The other 12 count as not read: 10 are too large for the analysis and 2 have no file that it reads.\n\nThe automatic reading put 7 projects at the risk level, all for hidden code that gets executed. After the curation's review, all 7 ended up at caution. The recorded reason: in 6 of them, which are skills made by this catalog's own team, the alert comes from the file with the patterns the analysis looks for, and the install does not copy that file. In the other one, the program encodes a connection check that is written in plain text in the same file.\n\nIn all, the review changed 9 results: 158 projects had no alert, 26 had points to check and none stayed at the risk level.\n\nThe most common warning was for a new project, in 12 of them. The reading also found 37 projects that run a script on their own during installation and 21 that ship compiled programs, which it cannot read. That does not mean they are dangerous: it is what to look at before installing.",
+   "dataDate": "2026-12-25",
+   "rulesVersion": 5,
+   "items": 184,
    "kinds": [
     {
      "kind": "app",
-     "items": 45,
+     "items": 47,
      "read": 40
     },
     {
      "kind": "cli",
-     "items": 25,
+     "items": 32,
+     "read": 30
+    },
+    {
+     "kind": "skill",
+     "items": 31,
+     "read": 31
+    },
+    {
+     "kind": "mcp",
+     "items": 26,
      "read": 25
     },
     {
      "kind": "plugin",
-     "items": 22,
-     "read": 20
-    },
-    {
-     "kind": "mcp",
-     "items": 20,
-     "read": 19
-    },
-    {
-     "kind": "skill",
-     "items": 19,
-     "read": 19
+     "items": 24,
+     "read": 22
     },
     {
      "kind": "lib",
@@ -44,19 +44,25 @@
      "kind": "mod",
      "items": 8,
      "read": 8
+    },
+    {
+     "kind": "agent",
+     "items": 3,
+     "read": 3
     }
    ],
    "coverage": {
-    "full": 55,
-    "partial": 89,
-    "none": 8
+    "full": 71,
+    "partial": 101,
+    "none": 12
    },
    "levels": {
-    "ok": 131,
-    "warning": 21,
+    "ok": 158,
+    "warning": 26,
     "risk": 0
    },
    "reviewed": 9,
+   "loweredFromRisk": 7,
    "findings": [
     {
      "id": "ofuscado",
@@ -66,12 +72,17 @@
     {
      "id": "novo",
      "level": "warning",
-     "items": 13
+     "items": 12
     },
     {
      "id": "credenciais",
      "level": "warning",
-     "items": 8
+     "items": 10
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "items": 5
     },
     {
      "id": "parado",
@@ -79,7 +90,7 @@
      "items": 4
     },
     {
-     "id": "baixa-e-executa",
+     "id": "sem-licenca",
      "level": "warning",
      "items": 3
     },
@@ -89,54 +100,54 @@
      "items": 2
     },
     {
-     "id": "sem-licenca",
+     "id": "script-internet",
      "level": "warning",
      "items": 2
     },
     {
      "id": "pos-instalacao",
      "level": "info",
-     "items": 30
+     "items": 37
     },
     {
      "id": "hooks",
      "level": "info",
-     "items": 28
+     "items": 29
     },
     {
      "id": "binario",
      "level": "info",
-     "items": 20
-    },
-    {
-     "id": "comando-ao-carregar",
-     "level": "info",
-     "items": 8
+     "items": 21
     },
     {
      "id": "telemetria",
      "level": "info",
-     "items": 8
+     "items": 12
+    },
+    {
+     "id": "comando-ao-carregar",
+     "level": "info",
+     "items": 11
     },
     {
      "id": "baixa-e-executa",
      "level": "info",
-     "items": 7
-    },
-    {
-     "id": "script-internet",
-     "level": "info",
-     "items": 6
-    },
-    {
-     "id": "pacote-recente",
-     "level": "info",
-     "items": 5
+     "items": 9
     },
     {
      "id": "sem-licenca",
      "level": "info",
-     "items": 4
+     "items": 8
+    },
+    {
+     "id": "script-internet",
+     "level": "info",
+     "items": 7
+    },
+    {
+     "id": "pacote-recente",
+     "level": "info",
+     "items": 3
     },
     {
      "id": "nao-comercial",
@@ -145,18 +156,24 @@
     }
    ],
    "packages": {
-    "items": 26,
-    "flagged": 5
+    "items": 38,
+    "flagged": 3
    },
    "changes": null,
    "seals": {
     "ace-step": "ok",
     "addy-skills": "ok",
+    "agency-code-agents": "ok",
+    "agency-design-agents": "ok",
+    "agency-product-agents": "ok",
+    "agent-browser": "ok",
     "agent-office": "warning",
     "agents": "ok",
     "ai-town": "ok",
     "android-re": "ok",
+    "android-skills": "warning",
     "anthropic-skills": "warning",
+    "antigravity-cli": "ok",
     "antislop": "warning",
     "anythingllm": "ok",
     "aoe": "ok",
@@ -165,6 +182,7 @@
     "aseprite-ai": "ok",
     "audio-studio": "ok",
     "auto-editor": "ok",
+    "awesome-copilot": "warning",
     "binwalk": "ok",
     "blast-radius": "ok",
     "blender": "ok",
@@ -183,6 +201,7 @@
     "ccstatusline": "ok",
     "ccusage": "ok",
     "chatterbox": "ok",
+    "cherry-studio": "ok",
     "chrome-devtools": "ok",
     "claude-code": "ok",
     "claude-hud": "ok",
@@ -192,37 +211,51 @@
     "claude-skins": "warning",
     "claude-squad": "ok",
     "clawd-on-desk": "warning",
+    "cline": "ok",
     "cloudcli": "ok",
+    "codex-cli": "warning",
+    "codex-in-claude": "ok",
     "comfyui": "ok",
     "comfyui-mcp": "ok",
     "context7": "ok",
+    "copilot-cli": "warning",
     "ctf-skills": "ok",
     "customer-replies": "warning",
     "detect-it-easy": "ok",
     "dify": "ok",
+    "drawio-mcp": "ok",
     "duix-avatar": "ok",
     "dyad": "ok",
     "ecc": "ok",
     "emil": "ok",
+    "excel-mcp": "ok",
     "expo": "ok",
     "f5-tts": "ok",
+    "figma-mcp": "ok",
     "filetree": "ok",
     "fish-speech": "ok",
     "floorplan": "ok",
+    "flutter-skills": "ok",
     "fooocus": "warning",
     "framepack": "warning",
     "frida": "ok",
     "frontend-design": "ok",
     "game-studios": "ok",
     "gamedev-skills": "ok",
+    "gemini-skills": "ok",
     "geo-seo-claude": "ok",
     "ghidra": "ok",
     "ghidra-mcp": "ok",
+    "github-mcp": "ok",
     "godot": "ok",
     "godot-ai": "ok",
     "godot-mcp": "ok",
-    "gpt-sovits": "warning",
+    "goose": "ok",
+    "gpt-sovits": "ok",
     "graphify": "ok",
+    "gsap-skills": "ok",
+    "humanizer": "ok",
+    "hyperframes": "warning",
     "ida-mcp": "ok",
     "img2threejs": "ok",
     "imhex": "ok",
@@ -236,7 +269,11 @@
     "ltx-desktop": "ok",
     "ltx2": "ok",
     "magic-21st": "ok",
+    "marketing-skills": "ok",
     "marketplace-listing": "warning",
+    "markitdown": "ok",
+    "matt-pocock-skills": "ok",
+    "microsoft-learn": "ok",
     "mitmproxy": "ok",
     "mitmproxy2swagger": "ok",
     "mobile-mcp": "ok",
@@ -245,13 +282,16 @@
     "musetalk": "ok",
     "n8n": "ok",
     "objection": "ok",
+    "obsidian-skills": "ok",
     "ollama": "ok",
     "omc": "ok",
     "omnivoice": "ok",
     "open-design": "ok",
     "open-dubbing": "warning",
     "open-webui": "ok",
+    "opencode": "ok",
     "openhands": "ok",
+    "openspec": "ok",
     "phaser": "ok",
     "pixel-agents": "ok",
     "playwright-mcp": "ok",
@@ -270,10 +310,12 @@
     "rtvc": "ok",
     "ruflo": "ok",
     "savvy-progress": "warning",
+    "sentry-mcp": "ok",
     "skills-cli": "ok",
     "spec-kit": "ok",
     "stability-matrix": "ok",
     "supabase-mcp": "ok",
+    "supabase-skills": "ok",
     "superclaude": "ok",
     "superpowers": "ok",
     "task-master": "ok",
@@ -287,6 +329,7 @@
     "unreal": "ok",
     "upscayl": "ok",
     "uvr": "ok",
+    "vercel-skills": "warning",
     "video-cuts": "warning",
     "videolingo": "ok",
     "voice-pro": "ok",
