@@ -211,10 +211,18 @@ export function lineStates(i: Partial<InstallSpec> | null | undefined): { line: 
   ]
 }
 
-/** The install lines that bring whatever is newest that day, and the clone of a repository other than the item's. */
+/** The kinds of install `unpinnedInstall` knows how to read. */
+const KINDS = new Set(['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir', 'agentfile'])
+
+/**
+ * The install lines that bring whatever is newest that day, and the clone of a repository other than the item's. A kind of
+ * install this does not know counts, unless it names a full `commit` of its own.
+ */
 export function unpinnedInstall(m: { repo?: unknown; i?: Partial<InstallSpec> | null }): string[] {
   const other = clonesRepo(m.i as InstallSpec) && !(typeof m.i?.url === 'string' && typeof m.repo === 'string' && sameGitHub(m.i.url, m.repo))
-  return [...(other ? [`git clone ${m.i?.url}`] : []), ...lineStates(m.i).filter((x) => x.state === 'unpinned').map((x) => x.line)]
+  const kind = String(m.i?.t)
+  const unknown = !KINDS.has(kind) && !COMMIT_RE.test(String((m.i as { commit?: unknown } | null | undefined)?.commit))
+  return [...(unknown ? [kind] : []), ...(other ? [`git clone ${m.i?.url}`] : []), ...lineStates(m.i).filter((x) => x.state === 'unpinned').map((x) => x.line)]
 }
 
 /** The install brings the newest version there is that day: an unfixed line, or a clone without an analyzed commit to go to. */

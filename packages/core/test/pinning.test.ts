@@ -221,6 +221,12 @@ describe('an install without a fixed version says so (catalog-validation R19)', 
     expect(unpinnedInstall({ repo: 'outro/projeto', i })).toEqual([])
   })
 
+  it('a kind of install nobody taught here counts too, unless it names a full commit', () => {
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md' } as never })).toEqual(['novo'])
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md', commit: 'main' } as never })).toEqual(['novo'])
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md', commit: COMMIT } as never })).toEqual([])
+  })
+
   it('the build refuses an undeclared one, a needless declaration, another value and a note missing in a language', () => {
     const errors = (m: Record<string, unknown>) => validatePinning(m, 'item x').join()
     const loose = { t: 'cmd', c: ['npm install -g foo'] }
