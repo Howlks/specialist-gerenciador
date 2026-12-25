@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { JOURNEY_NAMES, differences, environmentFor, filesOf, quote, summary } from "../scripts/check-journeys.mjs";
+import { JOURNEY_NAMES, differences, environmentFor, filesOf, portOf, quote, summary } from "../scripts/check-journeys.mjs";
 
 test("the journeys refuse to run outside CI (R1)", () => {
   const script = fileURLToPath(new URL("../scripts/check-journeys.mjs", import.meta.url));
@@ -28,6 +28,11 @@ test("a word of a shell line is quoted, and one the shell would read is refused 
   assert.equal(quote("C:\\Users\\José da Conceição", true), '"C:\\Users\\José da Conceição"');
   assert.equal(quote("it's", false), `'it'\\''s'`);
   for (const bad of ['a"b', "a`b", "$HOME", "%PATH%", "a\nb"]) assert.throws(() => quote(bad, true));
+});
+
+test("the port of agent.json goes into an address only when it is a port", () => {
+  assert.equal(portOf({ port: 47821 }), 47821);
+  for (const port of [undefined, 0, 70000, 1.5, "1@evil.example"]) assert.throws(() => portOf({ port }));
 });
 
 test("a file that came, left or changed is a difference; the manager's own copy is not (R4)", () => {
