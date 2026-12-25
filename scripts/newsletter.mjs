@@ -2,16 +2,18 @@
 // The newsletter draft of the week (docs/specs/operations/weekly-newsletter.md R1 to R7 and R14): what changed between
 // the public catalog of an older commit and today's, as fixed-template text. No AI and no network. The older commit is
 // the one the draft before names or, without one, the last commit made at least 7 days ago.
-// A person reviews the file, completes it and sets `published: true`; nothing here publishes.
+// A person reviews the file, completes it and sets `published: true`; nothing here publishes, and a file a person
+// changed or published is never written again.
 // The Action "Weekly newsletter" runs it every Friday (R8).
 //
 // Usage:
-//   node scripts/newsletter.mjs   writes data/newsletter/<week>.md, or rewrites its three generated sections
+//   node scripts/newsletter.mjs   writes data/newsletter/<week>.md, unless a person worked on it
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NEWSLETTER_WEEK_RE, newsletterWithCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
+import { NEWSLETTER_WEEK_RE, newsletterWithCommit, newsletterWithRobot, readNewsletter } from "../packages/core/src/newsletter.ts";
 import { compareCatalogs } from "./changes.mjs";
 import { isMain } from "./is-main.mjs";
 import { isoWeek } from "./numbers.mjs";
@@ -26,7 +28,7 @@ const PATHS = FILES.map((file) => `data/${file}`);
 const DAY = 86_400_000;
 /** How many repositories "Em alta" lists. */
 const RISING = 8;
-/** The generated sections, in their order. Any other `## ` heading is the person's. */
+/** The generated sections, in their order. */
 const HEADINGS = ["## Segurança", "## O que mudou", "## Em alta"];
 /** The findings that are news, the ones a visitor is warned about, and which one is worse. */
 const RANK = { warning: 1, risk: 2 };
@@ -118,32 +120,27 @@ export function sections(diff, site) {
   return `${[HEADINGS[0], "", ...security, "", HEADINGS[1], "", ...changed, "", HEADINGS[2], "", ...rising].join("\n")}\n`;
 }
 
+/** The text as the script compares it: no byte order mark, `\n` line ends. */
+const clean = (text) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).replace(/\r\n/g, "\n");
+/** The mark of a text: the start of the SHA-256 of all of it but the mark's own line. */
+const markOf = (text) => createHash("sha256").update(newsletterWithRobot(clean(text), "")).digest("hex").slice(0, 16);
+/** The text with its mark in the header, as the last line. */
+export const marked = (text) => newsletterWithRobot(clean(text), markOf(text));
+
 /**
- * The file of a week. Without one, or with an empty one: the header and the sections. With one: every generated
- * section, wherever it is, goes away up to the next `## ` heading, and the new ones go where the first one was (at the
- * end when there was none); the header and the rest stay (R7). Null when the header says the file is published: it is
- * not rewritten. Throws when the header does not say `published: false`: such a file is not touched either.
+ * The file of a week: the header and the sections. Null when the file is there and is not the script's to write (R7):
+ * it is published, or it is not, byte for byte but for line ends, what the script wrote (no mark, or a mark that is not
+ * the one of the text), so a person worked on it. Throws when the header does not say if it is published: such a file
+ * is not touched either.
  */
 export function draft(existing, week, generated) {
-  if (existing == null || !existing.trim()) return `---\nweek: ${week}\ntitle:\ntitleEn:\npublished: false\n---\n\n${generated}`;
-  const text = (existing.charCodeAt(0) === 0xfeff ? existing.slice(1) : existing).replace(/\r\n/g, "\n");
-  // The same reading of `published` as the data build of the site, so both agree on what is published (R11).
-  const { published } = readNewsletter(existing);
-  if (published === true) return null;
-  if (published !== false) throw new Error("has no header with `published: false`");
-  const kept = [];
-  let at = -1;
-  let generatedPart = false;
-  for (const line of text.split("\n")) {
-    if (line.startsWith("## ")) {
-      generatedPart = HEADINGS.includes(line.trimEnd());
-      if (generatedPart && at === -1) at = kept.length;
-    }
-    if (!generatedPart) kept.push(line);
+  if (existing != null && existing.trim()) {
+    // The same reading of `published` as the data build of the site, so both agree on what is published (R11).
+    const { published, robot } = readNewsletter(existing);
+    if (published === null) throw new Error("has no header with `published: false`");
+    if (published || robot !== markOf(existing)) return null;
   }
-  if (at === -1) return `${text.trimEnd()}\n\n${generated}`;
-  const after = kept.slice(at).join("\n");
-  return `${kept.slice(0, at).join("\n")}${at ? "\n" : ""}${generated}${after ? `\n${after}` : ""}`;
+  return `---\nweek: ${week}\ntitle:\ntitleEn:\npublished: false\n---\n\n${generated}`;
 }
 
 /**
@@ -274,7 +271,7 @@ function namesAt(git, commit) {
   return names;
 }
 
-/** Exit code: 0 the draft is written, or it is published and was left alone; 1 nothing was written, with the reason. */
+/** Exit code: 0 the draft is written, or it is a person's and was left alone; 1 nothing was written, with the reason. */
 export function main({ root = ROOT, now = new Date(), out = console.log, git = gitIn(root) } = {}) {
   const week = isoWeek(now);
   const name = `${FOLDER}/${week}.md`;
@@ -308,19 +305,20 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
     const short = commit.slice(0, 9);
     const diff = compare(load((file) => git(["show", `${commit}:./${at.get(`data/${file}`) ?? `data/${file}`}`]), `the commit ${short}`), today);
     const path = join(root, name);
+    const existing = textOf(path);
     let text;
     try {
-      text = draft(textOf(path), week, sections(diff, site));
+      text = draft(existing, week, sections(diff, site));
     } catch (e) {
       throw new Error(`${name} ${e.message}`);
     }
     if (text === null) {
-      out(`newsletter: ${name} is published. Nothing written.`);
+      out(`newsletter: ${name} ${readNewsletter(existing).published ? "is published" : "has the work of a person"}. Nothing written.`);
       return 0;
     }
     const made = git(["show", "-s", "--format=%cs", commit]).trim();
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, newsletterWithCommit(text, mine));
+    writeFileSync(path, marked(newsletterWithCommit(text, mine)));
     const changes = diff.itemsIn.length + diff.itemsOut.length + diff.packsIn.length + diff.packsOut.length + diff.archived.length;
     const from = !last ? "" : named ? `, the one ${last.name} names` : `. ${last.name} names no commit of this branch's own line: this is the last one made at least 7 days ago`;
     out(`newsletter: ${week} written to ${name} (security ${diff.seals.length + diff.findings.length}, changes ${changes}, rising ${diff.rising.length}), against the commit ${short} of ${made}${from}.`);
