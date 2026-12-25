@@ -95,6 +95,8 @@ export interface CatalogItem {
   selfUpdate?: number | boolean
   /** Something comes without a fixed version, in the install or later: `note` says what and when (core/install-plan.md R15). */
   unpinnedNote?: number | boolean
+  /** The install itself needs a warning first, such as a very long wait: the plan shows `note` (core/install-plan.md R15). */
+  installNote?: number | boolean
   os: Record<OS, number | boolean>
   deps: string[]
   need: string[]
