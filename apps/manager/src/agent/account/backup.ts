@@ -3,13 +3,23 @@
 // of packages/core; the Drive requests are packages/sync's.
 import { byNewest, copiesToPrune } from '@specialist-agent/core/backup/copies'
 import { privateCheck } from '@specialist-agent/core/backup/private'
+import { withoutRefused, type RefusedRecord } from '@specialist-agent/core/backup/refused'
+import { blockedNote } from '@specialist-agent/core/filters'
+import { refusalText } from '@specialist-agent/core/policy'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { BackupEntry, BackupStore } from '@specialist-agent/sync/drive'
 import type { AccountErrorCode, BackupCopy, BackupErrorCode, BackupList, BackupResult, Lang, RestoreResult } from '../../shared/types.ts'
+import type { PolicyFiles } from '../../shared/policy.ts'
 import type { Ctx } from '../env.ts'
+
+/** Why an item of the copy does not come in (R13a). */
+function refusedWhy(x: RefusedRecord, lang: Lang): string {
+  if ('policy' in x) return (lang === 'en' ? 'team policy, ' : 'política da equipe, ') + refusalText(x.policy)[lang]
+  return [lang === 'en' ? 'blocked by curation' : 'bloqueado pela curadoria', blockedNote(x.blocked, lang)].filter(Boolean).join(': ')
+}
 
 export interface DriveBackupDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
@@ -17,6 +27,8 @@ export interface DriveBackupDeps {
   catalog: () => Catalog | null
   /** The private catalog is on this computer and cannot be used: what is private is not known. */
   privateUnread: () => boolean
+  /** The team policy of this computer: what it refuses does not come back (R13a). */
+  policy?: () => PolicyFiles
   /** The signed-in account's copies in Drive; null when signed out. */
   store: () => BackupStore | null
   /** This computer: its fixed id and its name. */
@@ -120,6 +132,10 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const text = await store.download(id)
       if (text === null) return { ok: false as const, error: 'missing' as const }
       const backup = parseBackup(text)
+      const policy = d.policy?.() ?? { files: [], sources: [] }
+      if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
+      const { stored, refused } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
+      if (refused.length) backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
       // The import itself runs without a pause, so no job starts in the middle of it.
@@ -131,7 +147,10 @@ export function createDriveBackup(d: DriveBackupDeps) {
         ok: true as const,
         done: !simulate,
         copy,
-        items: r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
+        items: [
+          ...r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
+          ...refused.map((x) => ({ id: x.id, ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
+        ],
         profiles: r.profiles,
         router: r.router,
         ...(r.profilesError || r.routerError ? { problem: r.profilesError || r.routerError } : {}),

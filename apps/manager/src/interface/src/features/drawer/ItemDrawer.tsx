@@ -17,6 +17,7 @@ import { Videos } from '../media/Media'
 import { CatalogFacts, CatalogInstall, CatalogOverview } from './CatalogDetails'
 import { EntryFacts, EntryInstall, EntryOverview, hasEntryInstallPart } from './EntryDetails'
 import { SecuritySection } from './SecuritySection'
+import { PolicyNote, PolicyTag } from '../team/Policy'
 
 export type DrawerTab = 'overview' | 'install' | 'videos' | 'security' | 'details'
 
@@ -63,6 +64,7 @@ function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: Drawer
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
+      {m && <PolicyNote itemId={m.id} />}
       {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
     </>
   )
@@ -109,6 +111,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
           <PrivateTag of={m} />
+          <PolicyTag itemId={m?.id} />
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />}

@@ -18,6 +18,8 @@ import { canWriteIn, inOperation } from './files.ts'
 import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { openSessions } from '@specialist-agent/core/node/open-sessions'
+import { type AgentPolicy, type PolicyChange, PolicyRefused, createPolicy } from './policy.ts'
+import { policyStops } from '../shared/policy.ts'
 import { type Profiles, createProfiles, readAiName, readDraft, readIds } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
@@ -48,6 +50,8 @@ interface RpcDeps {
   /** The hooks and permissions tab (tests: with a fake managed policy). */
   hooks?: Hooks
   profiles?: Profiles
+  /** The team policy of this computer. Without it, the one of `ctx`. */
+  policy?: AgentPolicy
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
   github?: GitHubCountsSource
   /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
@@ -145,10 +149,11 @@ export function createRpc(d: RpcDeps) {
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
-  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog })
+  const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
+  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
   const backup =
     d.backup ??
-    createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+    createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
   const skills = createSkillMaker(ctx)
@@ -170,14 +175,18 @@ export function createRpc(d: RpcDeps) {
    * The confirmation of a change to one entry. A pending request names catalog items, that is, the Claude Code ones: a
    * change to another AI's entry stores none and answers none, or it would come back as a change in Claude Code.
    */
-  function changeOf(e: Entry, action: RequestAction, from: unknown): JobSource {
+  function changeOf(e: Entry, action: RequestAction, from: unknown, change: PolicyChange): JobSource {
     if (isOtherAi(e)) {
       inWindow(null)
+      policy.check(change)
       return windowSource(from)
     }
     inWindow(action, itemsOf([e.key]))
+    policy.check(change)
     return handled(action, itemsOf([e.key]), from)
   }
+  /** The catalog item of an entry: the policy judges only what is linked to the catalog. */
+  const linked = (e: Entry) => (e.itemId ? [e.itemId] : [])
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
   /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
   const pluginDetails = new Map<string, ReturnType<Controller['claude']['details']>>()
@@ -217,6 +226,9 @@ export function createRpc(d: RpcDeps) {
       // A stored request has no AI, that is, Claude Code: an install for another AI is refused without storing one.
       inWindow(ai === 'claude' ? 'install' : null, asked)
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai }), fingerprint)
+      // One refused item refuses the whole request (core/team-policy.md R8, R14).
+      if (p.policyProblem) policy.check({})
+      if (p.refused?.length) throw new PolicyRefused(policyStops({ enable: p.refused.map((r) => r.id) }, c.index.byId, policy.read()))
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
@@ -229,6 +241,7 @@ export function createRpc(d: RpcDeps) {
     },
     update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
+      policy.check({ enable: itemsOf(stringList(keys)) })
       const source = handled('update', itemsOf(stringList(keys)), from)
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)
@@ -245,14 +258,14 @@ export function createRpc(d: RpcDeps) {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
-      const source = changeOf(e, enable ? 'enable' : 'disable', from)
+      const source = changeOf(e, enable ? 'enable' : 'disable', from, enable ? { enable: linked(e) } : { leave: linked(e) })
       const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
       return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
     },
     remove: async (key, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
-      const source = changeOf(e, 'remove', from)
+      const source = changeOf(e, 'remove', from, { leave: linked(e) })
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
     },
     rollback: async (key, from) => {
@@ -260,6 +273,7 @@ export function createRpc(d: RpcDeps) {
       const v = e ? c.versions.previous(e.key) : null
       if (!e || !v) return null
       inWindow('rollback', [e.key])
+      policy.check({ enable: linked(e) })
       const source = handled('rollback', [e.key], from)
       const steps = rollbackSteps(v, e, T())
       if (!steps.length) return null

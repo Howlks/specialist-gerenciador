@@ -32,13 +32,13 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:397` — `ROUTES.request` (the `/api/request` path)
+- `apps/manager/src/agent/server.ts:431` — `ROUTES.request` (the `/api/request` path)
 - `apps/manager/src/agent/start.ts:200` — `onRequest`: `/api/request` becomes a request with source `app`
-- `apps/manager/src/agent/controller.ts:306` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
-- `apps/manager/src/agent/rpc.ts:157` — `inWindow`; `:366` and `:370` — `decode` and `dismissRequest`; `:540` — `handled` (R16)
+- `apps/manager/src/agent/controller.ts:311` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
+- `apps/manager/src/agent/rpc.ts:162` — `inWindow`; `:380` and `:384` — `decode` and `dismissRequest`; `:554` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:19` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
-- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:89` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:117` — `jobAdded`, the new job closes the modal of the replaced request; `:49` — `withoutHandled` (R20); `:163` — `confirmBulk`
-- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:369` — `confirmPlan` closes only its own plan (R20)
+- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:97` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:125` — `jobAdded`, the new job closes the modal of the replaced request; `:57` — `withoutHandled` (R20); `:171` — `confirmBulk`
+- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:375` — `confirmPlan` closes only its own plan (R20)
 - `apps/manager/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
 
 ## Tests

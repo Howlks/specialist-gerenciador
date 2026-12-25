@@ -12,10 +12,9 @@ import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
-import { linkerOf, namesOf, privateCheck, type PrivateCheck } from '../backup/private.ts'
-import { indexCatalog, securityLevel } from '../catalog.ts'
-import { isBlockedItem } from '../filters.ts'
-import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
+import { privateCheck, type PrivateCheck } from '../backup/private.ts'
+import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
+import type { PolicySource } from '../policy.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
@@ -432,25 +431,6 @@ function content(record: Record<string, unknown>, files: ReadonlyMap<string, Buf
   return JSON.stringify([rest, mine.sort(([a], [b]) => (a! < b! ? -1 : 1))])
 }
 
-/** Why an item of a copy does not come in: a policy refuses it, or curation blocked it. */
-type Refusal = { policy: RefusedItem } | { blocked: CatalogItem }
-
-/**
- * An item of a copy by the rules of an install (core/install-plan.md): judged by the id the record gives and by the one
- * its name has in this computer's catalog. `risk` is the item the security analysis found risk in.
- */
-function installJudge(catalog: Catalog | null, policies: readonly PolicySource[]): (record: Record<string, unknown>) => { refusal: Refusal | null; risk: CatalogItem | null } {
-  const byId = catalog ? indexCatalog(catalog).byId : {}
-  const link = linkerOf(catalog)
-  return (r) => {
-    const ids = [...new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? [])])]
-    const items = ids.flatMap((id) => (Object.hasOwn(byId, id) && byId[id] ? [byId[id]] : []))
-    const policy = refusedItems(ids, byId, policies)[0]
-    const blocked = items.find(isBlockedItem)
-    return { refusal: policy ? { policy } : blocked ? { blocked } : null, risk: items.find((m) => securityLevel(m) === 'risk') ?? null }
-  }
-}
-
 /** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
 function inAi(ctl: ContextController, record: Record<string, unknown>): boolean {
   const lever = isObj(record.lever) ? record.lever : {}
@@ -649,7 +629,7 @@ export interface PullPlan {
   result: ImportResult
   connectors: IncomingConnector[]
   /** What the team policy refuses and what curation blocked: it does not come in. */
-  refused: (GitBackupChange & Refusal)[]
+  refused: RefusedRecord[]
   /** What comes in and the security analysis found risk in. */
   risk: CatalogItem[]
   /** Something new comes in. */
@@ -671,14 +651,8 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
   const files = filesIn(remote.clone)
   const whole = manifestOf(files)
   if (!whole) throw new GitBackupError('notOurs', url)
-  const refused: PullPlan['refused'] = []
+  const { stored, refused } = withoutRefused(whole.stored as unknown[], { catalog, policies })
   const judge = installJudge(catalog, policies)
-  const stored = (whole.stored as unknown[]).filter((r) => {
-    if (!isObj(r)) return true
-    const { refusal } = judge(r)
-    if (refusal) refused.push({ ...changeOf(r), ...refusal })
-    return !refusal
-  })
   const manifest = { ...whole, stored }
   let backup: LibraryBackup
   let result: ImportResult

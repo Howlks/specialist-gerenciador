@@ -364,6 +364,8 @@ export function createLocalServer(o: ServerOptions) {
         // A change without the window key: the request became pending for the real window to confirm.
         // "stored" says whether the request really was stored (the window only promises that when it is true).
         if (errorText(e) === 'confirm') return reply(403, { ok: false, error: 'confirm', stored: (e as { stored?: unknown }).stored === true })
+        // The team policy of this computer does not let it happen: why, in both languages, with no path (core/team-policy.md R14).
+        if (e instanceof Error && e.name === 'PolicyRefused') return reply(403, { ok: false, error: 'policy', reasons: (e as { reasons?: unknown }).reasons })
         // An advanced-use plan without the read-the-warnings check: nothing was created.
         if (errorText(e) === 'warnings') return reply(400, { ok: false, error: 'warnings' })
         // An invalid argument is the caller's error, not the agent's.

@@ -346,7 +346,7 @@ describe('context of each call (#130)', () => {
       return ''
     }
     const settings = { get: () => ({ lang: 'auto' }) }
-    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: (ctx?: { languages: string[] }) => (ctx?.languages[0] === 'en' ? 'en' : 'pt') } as never)
+    const rpc = createRpc({ c, ctx: { home: '/casa' }, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: (ctx?: { languages: string[] }) => (ctx?.languages[0] === 'en' ? 'en' : 'pt') } as never)
     const call = (language: string) => rpc.call('update', [[plugin.key]], { languages: [language], confirmed: true })
     const a = call('en')
     await new Promise((r) => setTimeout(r, 10))

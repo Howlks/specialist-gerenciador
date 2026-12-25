@@ -1,9 +1,25 @@
 // The sample of a team for the demo (`?scenario=team`): a private catalog with one skill and one pack that mixes it with a
-// public item. The address is a reserved example domain: nothing here exists.
-import type { Catalog } from '../../../../shared/catalog'
+// public item, and a policy that requires them and forbids another one. The address is a reserved example domain: nothing here exists.
+import type { PolicyFiles } from '../../../../shared/policy'
+import { policyStops } from '../../../../shared/policy'
+import { AgentError } from '../http'
+import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { PrivateCatalogInfo } from '../../../../shared/types'
 
 export const DEMO_PRIVATE: PrivateCatalogInfo = { url: 'https://git.example.com/time/catalogo', items: 1, packs: 1, problems: [] }
+
+const FILE = '~/.specialist-agent/policy.json'
+export const DEMO_POLICY: PolicyFiles = {
+  files: [{ scope: 'machine', file: FILE, sha256: null, valid: true, problems: [] }],
+  sources: [{ scope: 'machine', file: FILE, policy: { version: 1, forbidden: { items: ['roblox', 'ida-mcp'], owners: [] }, required: ['superpowers', 'time-revisao'] } }],
+}
+export const NO_POLICY: PolicyFiles = { files: [], sources: [] }
+
+/** Refuses a change as the agent does. */
+export function demoPolicyCheck(change: Parameters<typeof policyStops>[0], byId: Record<string, CatalogItem | undefined>, policy: PolicyFiles): void {
+  const reasons = policyStops(change, byId, policy)
+  if (reasons.length) throw new AgentError('error', 'policy', reasons)
+}
 
 export function addDemoPrivate(cat: Catalog): void {
   const item = {

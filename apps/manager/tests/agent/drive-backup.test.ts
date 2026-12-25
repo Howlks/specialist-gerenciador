@@ -187,6 +187,31 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(file!.body).not.toMatch(/remotion-video|acme/i)
   })
 
+  test('what the team policy refuses does not come back, and an invalid policy stops the restore (R13a)', async () => {
+    const google = fakeGoogle()
+    await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')
+    const [[id]] = google.backups()
+    const target = createFakeHome()
+    removeTree(join(target.home, '.claude', 'skills', 'remotion-video'))
+    const item = { id: 'video-skill', name: 'Video skill', kind: 'skill', repo: 'acme/video', i: { t: 'skilldir', url: 'https://github.com/acme/video', dir: 'remotion-video' } }
+    const source = { scope: 'machine' as const, file: 'policy.json', policy: { version: 1 as const, forbidden: { items: ['video-skill'], owners: [] }, required: [] } }
+    let valid = true
+    const policy = () => ({ files: [{ scope: 'machine' as const, file: 'policy.json', sha256: null, valid, problems: [] }], sources: valid ? [source] : [] })
+    const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { catalog: () => ({ items: [item], packs: [] }) as never, policy })
+    const r = await call<RestoreResult>('backupRestore', [id])
+    expect(r.ok && r.items.find((i) => i.id === 'claude:skill:remotion-video')).toMatchObject({ status: 'refused', error: 'política da equipe, o item é proibido' })
+    const stored = createContextController({ home: target.home, project: null, env: target.env, catalog: null }).library.read().stored.map((x) => x.id)
+    expect(stored).toContain('claude:mcp:github')
+    expect(stored).not.toContain('claude:skill:remotion-video')
+    valid = false
+    expect(await call<RestoreResult>('backupPlan', [id])).toMatchObject({ ok: false, error: 'policy' })
+    // With no policy, an item curation blocked stays out too, with its note.
+    const blocked = { ...item, security: { reviewed: { level: 'risk', blocked: true, note: 'motivo da curadoria', noteEn: 'curation reason' } } }
+    const other = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { catalog: () => ({ items: [blocked], packs: [] }) as never })
+    const plan = await other.call<RestoreResult>('backupPlan', [id])
+    expect(plan.ok && plan.items.find((i) => i.id === 'claude:skill:remotion-video')).toMatchObject({ status: 'refused', error: 'bloqueado pela curadoria: motivo da curadoria' })
+  })
+
   test('lists every copy without the key, newest first, marking this computer’s (R12)', async () => {
     const google = fakeGoogle()
     google.put('pc-outro', '2026-11-02T10:00:00.000Z')

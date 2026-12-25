@@ -102,7 +102,7 @@ describe('buildBackup', () => {
     for (const r of manifest.stored) if (r.id === 'claude:skill:remotion-video') r.catalogId = 'acme-gone'
     write(ctl.library.file, manifest)
     const built = buildBackup(ctl, { computer: COMPUTER, check: privateCheck({ items: [], packs: [] } as never), now: NOW })
-    expect(built.leftOut).toEqual(expect.arrayContaining([{ id: 'claude:skill:remotion-video', ai: 'claude', reason: 'private' }, { id: 'profiles.json', ai: '', reason: 'unreadable' }]))
+    expect(built.leftOut).toEqual(expect.arrayContaining([{ id: 'claude:skill:remotion-video', ai: 'claude', reason: 'unknown' }, { id: 'profiles.json', ai: '', reason: 'unreadable' }]))
     expect(built.backup.profiles).toBeNull()
     expect(built.text).not.toContain('acme')
   }, FAKE_HOME_MS)

@@ -9,7 +9,7 @@ import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
 import { busyKeys, cacheKind, idleEntries, statusOf } from './derived'
-import { outsideList, withoutHandled } from './request-actions'
+import { failureText, outsideList, withoutHandled } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
 
@@ -22,16 +22,17 @@ export function createActions(store: Store, api: SaApi) {
   /** Before starting a job (on a click): requests the permission for browser notifications, if enabled in the settings. */
   const withNotify = () => requestIfEnabled(get().settings.notify)
 
+  /** A long text (the policy's reasons) stays long enough to be read. */
   function toast(text: string) {
     const id = ++toastSeq
     set((s) => ({ toasts: [...s.toasts, { id, text }] }))
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 4200)
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), Math.max(4200, text.length * 60))
   }
 
   /** The call to the agent failed (dropped or errored): warns and carries on as if nothing came in (null), with no loose rejection. */
   const orWarning = <T,>(p: Promise<T>): Promise<T | null> =>
-    p.catch(() => {
-      toast(tr()('err.action'))
+    p.catch((e: unknown) => {
+      toast(failureText(e, get().lang))
       return null
     })
 
@@ -266,7 +267,10 @@ export function createActions(store: Store, api: SaApi) {
     async updateAll() {
       withNotify()
       const s = get()
-      const job = await orWarning(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && e.can.update).map((e) => e.key)))
+      const list = s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && e.can.update)
+      // One refused item would stop all of them: they stay out, unless there is nothing else, and then the agent says why.
+      const allowed = list.filter((e) => !s.scan.policy?.refused[e.itemId ?? ''])
+      const job = await orWarning(api.update((allowed.length ? allowed : list).map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },
@@ -276,7 +280,9 @@ export function createActions(store: Store, api: SaApi) {
     async disableIdle() {
       const s = get()
       const busyIds = busyKeys(s.jobs, s.pending)
-      const targets = idleEntries(s.scan.entries, s.usage?.[s.usageDays]).map((e) => e.key).filter((k) => !busyIds.has(k))
+      const targets = idleEntries(s.scan.entries, s.usage?.[s.usageDays])
+        .filter((e) => !busyIds.has(e.key) && !s.scan.policy?.required.includes(e.itemId ?? ''))
+        .map((e) => e.key)
       if (!targets.length) return
       withNotify()
       set((st) => ({ pending: targets.reduce((p, k) => toggled(p, k, true), st.pending) }))

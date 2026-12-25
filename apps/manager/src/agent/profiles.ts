@@ -12,6 +12,7 @@ import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import type { RunStep } from './jobs.ts'
+import { type AgentPolicy, PolicyRefused, createPolicy } from './policy.ts'
 import { texts } from './lang.ts'
 
 const MAX_ADVICE = 8
@@ -59,9 +60,17 @@ const ids = (r: { enable: readonly { id: string }[]; store: readonly { id: strin
 export interface ProfilesDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
   catalog: () => Catalog | null
+  /** The team policy of this computer (core/team-policy.md R15). Without it, the one of `ctx`. */
+  policy?: AgentPolicy
+  /** The scan's link of a thing to the catalog, which finds more than the context controller's: by the command that installed it, too. */
+  itemOf?: (contextId: string) => string | null | undefined
 }
 
-export function createProfiles({ ctx, catalog }: ProfilesDeps) {
+export function createProfiles({ ctx, catalog, policy: given, itemOf }: ProfilesDeps) {
+  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
+  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
+  /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
+  const stopsOf = (r: ChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
   const controller = (): ContextController => createContextController({ home: ctx.home, project: null, env: ctx.env, os: ctx.os, catalog: catalog() })
   const profilesFile = () => join(ctx.home, HOME_FOLDER, PROFILES_FILE)
   const tilde = (p: string) => homeTilde(p, ctx.home)
@@ -165,6 +174,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
 
   function change(ctl: ContextController, r: ChangeResult): ProfileChange {
     const total = ctl.context([r.ai])[0]?.total ?? 0
+    const stops = stopsOf(r)
     const cat = catalog()
     return {
       enable: r.enable.map(changeItem),
@@ -176,6 +186,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
       restart: r.restartNeeded,
       files: filesThatChange(r, ctl.library.folder).map(tilde),
       security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
+      ...(stops.length ? { stops } : {}),
     }
   }
 
@@ -241,6 +252,12 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
             log('! ' + T.profileChanged)
             return { ok: false }
           }
+          // The policy may have changed while the job waited.
+          const stops = stopsOf(plan)
+          if (stops.length) {
+            for (const s of stops) log('! ' + s[lang])
+            return { ok: false }
+          }
           const r = run(ctl, false)!
           if (r.enable.length) log(T.profileOn(r.enable.map((i) => i.name).join(', ')))
           if (r.store.length) log(T.profileOff(r.store.map((i) => i.name).join(', ')))
@@ -252,12 +269,19 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     }
   }
 
+  /** Before a job: the policy's 403 with the reasons. */
+  function refuse(r: ChangeResult): void {
+    const stops = stopsOf(r)
+    if (stops.length) throw new PolicyRefused(stops)
+  }
+
   /** The job that applies the profile (R16); null: no such profile, or the AI is not on this computer. */
   function applyJob(id: string, ai: Ai, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
     return inLanguage(lang, () => {
       const ctl = controller()
       const p = ctl.profiles().find((x) => x.id === id)
       if (!p || !ctl.present().includes(ai)) return null
+      refuse(ctl.applyProfile(id, ai, { simulate: true }))
       const title = texts(lang).profileApply(p.name, AI_LABEL[ai])
       const target = `profile:${ai}`
       return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.applyProfile(id, ai, { simulate }))] }
@@ -266,7 +290,10 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
 
   /** The job that goes back to the state before the first profile (R17); null with no active profile in the AI. */
   function restoreJob(ai: Ai, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
-    if (!controller().library.read().profiles[ai]) return null
+    const ctl = controller()
+    if (!ctl.library.read().profiles[ai]) return null
+    const plan = inLanguage(lang, () => ctl.restore(ai, { simulate: true }))
+    if (plan) refuse(plan)
     const title = texts(lang).profileRestore(AI_LABEL[ai])
     const target = `profile:${ai}`
     return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }

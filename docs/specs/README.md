@@ -184,7 +184,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [specialist-agent:// links](core/specialist-agent-links.md)
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
-- [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md) — partial
+- [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
 ### operations (32)
 

@@ -7,6 +7,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { AI_LABEL } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import type { ProfileRequest } from '../../state/store'
+import { Reasons } from '../team/Policy'
 import { CacheWarning } from './CacheWarning'
 import { Loading } from './parts'
 import s from './Profiles.module.css'
@@ -31,13 +32,20 @@ function ItemList({ title, items, empty }: { title: string; items: ChangeItem[];
   )
 }
 
-function Parts({ change, ai }: { change: ProfileChange; ai: ProfileRequest['ai'] }) {
+function Parts({ change, ai, apply }: { change: ProfileChange; ai: ProfileRequest['ai']; apply: boolean }) {
   const { t, fmtNum } = useI18n()
   const flagged = change.security?.flagged ?? []
   const unread = change.security?.counts.none ?? 0
   const nothing = !change.enable.length && !change.store.length
   return (
     <div className={s.parts}>
+      {!!change.stops?.length && (
+        <Banner icon="alert" tone="bad" alert>
+          {t('pol.stops')}
+          <Reasons list={change.stops} />
+          {apply && t('pol.pinHint')}
+        </Banner>
+      )}
       <p className={s.sum}>
         {nothing ? t('pf.m.nothing') : change.savings > 0 ? t('pf.m.saves', fmtNum(change.savings), fmtNum(change.total)) : change.savings < 0 ? t('pf.m.adds', fmtNum(-change.savings), fmtNum(change.total)) : t('pf.m.same', fmtNum(change.total))}
       </p>
@@ -88,14 +96,14 @@ export function ProfileModal({ request, change, failed, busy }: { request: Profi
             {t('pf.m.failed')}
           </Banner>
         ) : change ? (
-          <Parts change={change} ai={request.ai} />
+          <Parts change={change} ai={request.ai} apply={apply} />
         ) : (
           <Loading>{t('pf.m.loading')}</Loading>
         )}
       </ModalBody>
       <ModalFooter legal={change && !failed ? t(apply ? 'pf.m.canGoBack' : 'pf.m.backNote') : undefined}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="pri" disabled={!change || failed || busy} aria-busy={busy || undefined} onClick={() => void a.confirmProfile()}>
+        <Button variant="pri" disabled={!change || !!change.stops?.length || failed || busy} aria-busy={busy || undefined} onClick={() => void a.confirmProfile()}>
           {t(apply ? 'pf.m.apply' : 'pf.m.back')}
         </Button>
       </ModalFooter>

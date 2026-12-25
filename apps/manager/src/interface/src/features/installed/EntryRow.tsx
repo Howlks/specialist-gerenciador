@@ -8,6 +8,7 @@ import { securityLevel } from '../../lib/catalog'
 import { cx } from '../../lib/format'
 import { sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { PolicyTag } from '../team/Policy'
 
 interface Props {
   entry: Entry
@@ -46,6 +47,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
             </Tag>
           )}
           <PrivateTag of={item} />
+          <PolicyTag itemId={e.itemId} />
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (
             <span style={{ color: 'var(--info)', display: 'inline-flex' }}>

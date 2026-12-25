@@ -37,12 +37,12 @@ R23. Each row button carries what it acts on for the screen reader, as "`<ação
 - `apps/manager/src/agent/web.ts:18` — folder, exclusions and limit
 - `apps/manager/src/agent/web.ts:50` — `contentHash` (R18); `:71` — `fileState` (R20)
 - `apps/manager/src/agent/web.ts:129` — `upToDate`, with the top folder; `:59` — `validSkillName`; `:62` — `zipRoot`, the top folder (R3); `:166` — the entries under it
-- `apps/manager/src/interface/src/api/http.ts:100` — `openOnClick`, the tab and the copy started on the click (R10, R21)
+- `apps/manager/src/interface/src/api/http.ts:103` — `openOnClick`, the tab and the copy started on the click (R10, R21)
 - `apps/manager/src/agent/web.ts:219` — `list` with the state; `:228` — `markSent`; `:245` — `forget`, per skill
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
-- `apps/manager/src/interface/src/state/actions.ts:408` — `webSend` (R10); `:438` — `webSendMany` (R21); `:471` — `webMarkSent`
+- `apps/manager/src/interface/src/state/actions.ts:414` — `webSend` (R10); `:444` — `webSendMany` (R21); `:477` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
 - `apps/manager/src/interface/src/features/web/rows.ts:34` — `webRows`, one row per skill; `:55` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors

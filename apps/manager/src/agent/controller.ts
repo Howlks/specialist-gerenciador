@@ -5,10 +5,12 @@ import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import { privateCheck } from '@specialist-agent/core/backup/private'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-agent/core/node/private-catalog'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
+import { policyInfo } from '../shared/policy.ts'
 import type { Entry, Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, PrivateCatalogInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
@@ -22,6 +24,7 @@ import { createJobs } from './jobs.ts'
 import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
+import { readPolicy } from './policy.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { S, createUpdater, readStatuses } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
@@ -162,6 +165,8 @@ export function createController(d: Deps) {
     lastCheck: settings.get().lastCheck,
     claudeCode: claudeCode.state(),
     privateCatalog,
+    // Read on each state: the file may have changed on the disk (core/team-policy.md R1, R14).
+    policy: policyInfo(readPolicy(ctx), index.byId, lastScan?.entries || [], (file) => homeTilde(file, ctx.home)),
   })
   const pushState = () => send('state', stateForWindow())
 

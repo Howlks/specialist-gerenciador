@@ -238,6 +238,25 @@ export interface ScanState {
   context?: ContextInfo
   /** The private catalog of this computer (core/private-catalog.md R17); null without one, absent in an older agent. */
   privateCatalog?: PrivateCatalogInfo | null
+  /** The team policy of this computer (core/team-policy.md R14); null without one, absent in an older agent. */
+  policy?: PolicyInfo | null
+}
+
+/** The machine's policy over what is installed. With `problems` it is invalid: nothing installs or changes. */
+export interface PolicyInfo {
+  /** The file, with `~`. */
+  file: string
+  problems: { pt: string; en: string }[]
+  /** Installed and refused: the reason, by catalog id. */
+  refused: Record<string, { pt: string; en: string }>
+  /** What it requires, by catalog id. */
+  required: string[]
+  /** Required and not in Claude Code. */
+  missing: string[]
+  /** Required and switched off. */
+  off: string[]
+  /** It has a list of allowed items: everything else is refused. */
+  onlyAllowed: boolean
 }
 
 /** Where the private catalog comes from, how much of it joined, and why it was left out (up to 5 problems). `url` null: its configuration cannot be read. */
@@ -391,6 +410,8 @@ export interface ProfileChange {
   files: string[]
   /** The seals of what it enables; null without a catalog. */
   security: { counts: Record<string, number>; flagged: { id: string; name: string; seal: 'warning' | 'risk' }[] } | null
+  /** Why the team policy does not let it happen (core/team-policy.md R15): it cannot be confirmed. */
+  stops?: { pt: string; en: string }[]
 }
 
 /** The ids the window showed in the confirmation: the job changes only those. */
@@ -439,6 +460,18 @@ export interface Plan {
   /** Where the skills and connectors go, and the AIs on this computer they could go to (manage-cursor-and-codex.md R15). */
   ai?: InstallAi
   destinations?: InstallAi[]
+  /** What the team policy refuses (core/team-policy.md R8, R14): with any, the plan has no items and does not install. */
+  refused?: PlanRefusal[]
+  /** The policy is invalid: its file and its problems. Nothing installs until it is fixed. */
+  policyProblem?: { file: string; problems: { pt: string; en: string }[] }
+}
+
+/** `via`: the item that brought it in. */
+export interface PlanRefusal {
+  id: string
+  name: string
+  why: { pt: string; en: string }
+  via: string | null
 }
 
 /** The computer as the core detection returns it. */
@@ -690,10 +723,11 @@ export interface AccountState {
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
  * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
  * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
- * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in) and
- * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent).
+ * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in),
+ * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent) and
+ * `policy` (the team policy of this computer is invalid; nothing was restored).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {

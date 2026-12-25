@@ -8,6 +8,8 @@ import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import { homeTilde } from '@specialist-agent/core/node/security-report'
+import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
@@ -22,6 +24,7 @@ import { realPath } from './files.ts'
 import type { RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
+import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
 import type { RegistryStore } from './store.ts'
 
@@ -114,7 +117,10 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
   /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). */
   function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude' }: { lang: Lang; pc: PC | null; ai?: InstallAi }): InstallPlan {
     const T = texts(lang)
-    const plan = buildPlan(ids, cat, index, {
+    // An invalid policy is never ignored: the plan comes empty, with its problems (core/team-policy.md R4, R14).
+    const policy = readPolicy(ctx)
+    const bad = policy.files.find((f) => !f.valid)
+    const plan = buildPlan(bad ? [] : ids, cat, index, {
       os: ctx.os,
       pc,
       base: ctx.base,
@@ -128,6 +134,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       prereqTx: lang === 'en' ? PRE_TX_EN : undefined,
       localize: (m) => localize(m as CatalogItem, lang),
       ai,
+      policy: policy.sources,
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
@@ -148,6 +155,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       base: plan.base,
       ai,
       destinations: destinations(),
+      ...(plan.refused.length ? { refused: plan.refused.map((r) => ({ id: r.id, name: index.byId[r.id]?.name ?? r.id, why: refusalText(r), via: r.via })) } : {}),
+      ...(bad ? { policyProblem: { file: homeTilde(bad.file, ctx.home), problems: bad.problems.slice(0, 5) } } : {}),
     }
   }
 

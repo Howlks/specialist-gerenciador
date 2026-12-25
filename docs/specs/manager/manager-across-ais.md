@@ -31,7 +31,7 @@ R11. "Na web" (`manager/on-the-web.md`) takes Claude Code's skills and connector
 - `apps/manager/src/shared/types.ts:57` — `Entry` with `ai` (R3); `:99` — `isOtherAi`, shared by the agent and the window
 - `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` and `:64` — `chosenHere`, without Cursor and Codex (R6)
 - `apps/manager/src/agent/web.ts:116` — `skillDirs`, no `.zip` for them; `apps/manager/src/interface/src/features/web/rows.ts:26` — `skillNames`, no row; `apps/manager/src/interface/src/features/web/WebScreen.tsx:216` — the connector list (R11)
-- `apps/manager/src/agent/ops.ts:224` — `toggleSteps` and `:252` — `removeSteps`, no step for these entries (R7)
+- `apps/manager/src/agent/ops.ts:233` — `toggleSteps` and `:261` — `removeSteps`, no step for these entries (R7)
 - `apps/manager/src/interface/src/state/derived.ts:17` — `isOtherAi`; `:33` — `installedIds` (R6); `:75` — `usageOf`, `:117` — `idleEligible` and `:126` — `weighsOnContext` (R10); `:187` — `sourceLine` and `:167` — `tildePath` (R9); `:223` — `tabOf` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:73` — lines of the Usage screen (R10)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:45` — `EntryTable`, chip row and filter by AI, and `apps/manager/src/interface/src/state/store.ts:96` — `Filters` (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:137` and `apps/manager/src/interface/src/i18n/en/base.ts:138`
