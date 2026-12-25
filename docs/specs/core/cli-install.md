@@ -17,12 +17,12 @@ R6. The hardware is detected only when some item depends on a GPU or uses `{TORC
 R7. The plan is always printed before any question. With an item the policy refuses, there is no plan: the refused items come out and it exits with 1, also with `--dry-run` (`team-policy.md` R9).
 R8. Advanced use: the warning comes before the question. `--yes` alone is rejected with exit 1; it needs `--yes --advanced`.
 R9. `--dry-run`: prints the plan and exits with 0, without installing.
-R10. Without `--yes`, it asks `[s/N]` (`[y/N]` in English). Any answer other than yes cancels with exit 0. With `--sandbox`, the limits show before it (`sandboxed-connector.md` R15).
+R10. Without `--yes`, it asks `[s/N]` (`[y/N]` in English). Any answer other than yes cancels with exit 0; no answer because there is no terminal and nothing piped in names `--yes` and exits with 1, as in `remove` and `project --write`. With `--sandbox`, the limits show before it (`sandboxed-connector.md` R15).
 R11. Execution: creates the base folder, runs the prerequisite steps, rereads the PATH, runs the steps of each item.
 R12. A step with an error stops the item; the next items go on.
 R13. An `open` step does not open the browser: it prints the link.
 R14. An `exec` step with `unlessExists` is skipped when the folder already exists and, with `cloneOf`, is a clone of that address ("Vou usar ela como está, sem atualizar"). A folder that exists and is not a clone of that address makes the item fail, without touching it (`core/install-plan.md` R24).
-R15. A `shell` step runs with `shell: true`; an `exec` step runs without a shell. The output goes straight to the terminal.
+R15. A `shell` step runs with `shell: true`; an `exec` step runs without a shell. The output goes straight to the terminal. A `claude mcp add` of a name the user already has in Claude Code does not run: the connector stays as it is and the item is done, in the window too.
 R16. Final summary: ready, manual, skipped and with a problem. Exit 1 when some item failed.
 R17. Everything runs as a regular user. `sudo` only appears in the Linux system packages.
 R18. A plan with no active item (everything skipped on the system): prints `Nada para instalar no <sistema>` and exits with 0, before `--dry-run` and the question.
@@ -50,11 +50,11 @@ R35. The plan shows the weight in the conversation: `~<n> tokens` after each act
 - `packages/cli/src/commands/install.ts:72` — `cmdInstall`
 - `packages/cli/src/commands/install.ts:28` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/install.ts:59` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:179` — `executePlan`
-- `packages/cli/src/install/execute.ts:91` — `runStep` (with `afterClone`, R31); `:107` — `runOne`; `:48` — `createFolder`
+- `packages/cli/src/install/execute.ts:194` — `executePlan`
+- `packages/cli/src/install/execute.ts:100` — `runStep` (with `afterClone`, R31); `:116` — `runOne`; `:48` — `createFolder`
 - `packages/cli/src/install/execute.ts:18` and `:28` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
-- `packages/cli/src/install/execute.ts:70` — `registerServer`, the `mcp` step (R33)
+- `packages/cli/src/install/execute.ts:79` — `registerServer`, the `mcp` step (R33)
 
 ## Tests
 

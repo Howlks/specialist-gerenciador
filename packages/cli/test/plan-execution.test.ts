@@ -38,6 +38,20 @@ function impossiblePath(): string {
 const node = (code: string): Step => ({ type: 'exec', file: process.execPath, args: ['-e', code] })
 
 describe('executePlan', () => {
+  it('a connector that is already in Claude Code stays as it is: no command runs and the item is done', () => {
+    for (const name of ['HOME', 'USERPROFILE']) vi.stubEnv(name, folder)
+    vi.stubEnv('CLAUDE_CONFIG_DIR', '')
+    // No `claude` here: a step that ran would fail.
+    for (const name of Object.keys(process.env).filter((k) => k.toUpperCase() === 'PATH')) vi.stubEnv(name, '')
+    writeFileSync(join(folder, '.claude.json'), JSON.stringify({ mcpServers: { playwright: { command: 'npx', args: ['mine'] } } }))
+    mkdirSync(join(folder, '.claude'))
+    const add = (name: string): Step => ({ type: 'shell', cmd: `claude mcp add --scope user ${name} -- npx some-package@1.0.0` })
+    const r = executePlan(plan(join(folder, 'base'), [item('a', [add('playwright')]), item('b', [add('other')])]))
+    vi.unstubAllEnvs()
+    expect([r.ok.map((x) => x.m.id), r.failed.map((x) => x.m.id)]).toEqual([['a'], ['b']])
+    expect(lines.join('\n')).toContain('playwright já está no Claude Code: não mexi.')
+  })
+
   it('a failing mkdir step stops only that item: the next ones run and the summary is printed', () => {
     const r = executePlan(plan(join(folder, 'base'), [item('a', [{ type: 'mkdir', path: impossiblePath() }]), item('b', [{ type: 'mkdir', path: join(folder, 'base', 'b') }])]))
     expect(r.failed.map((it) => it.m.id)).toEqual(['a'])

@@ -147,6 +147,14 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
     expect(readFileSync(mimeappsLinux(c), 'utf8')).toBe('[Default Applications]\ntext/html=firefox.desktop\n')
   })
 
+  it('remove deletes the mimeapps.list xdg-mime created, which has nothing else', () => {
+    const c = agentPaths('linux', tmp())
+    mkdirSync(dirname(mimeappsLinux(c)), { recursive: true })
+    writeFileSync(mimeappsLinux(c), '\n[Default Applications]\nx-scheme-handler/specialist-agent=specialist-agent-link.desktop\n')
+    remove({ os: 'linux', c, all: false, run: fake().run })
+    expect(existsSync(mimeappsLinux(c))).toBe(false)
+  })
+
   it('with --no-protocol, it does not register', () => {
     const c = agentPaths('linux', tmp())
     const { run, calls } = fake()

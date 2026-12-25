@@ -19,7 +19,7 @@ import { cliPolicy, printRefused } from '../policy.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { readLimits } from '../sandbox/limits.ts'
 import { sandboxReady } from '../sandbox/ready.ts'
-import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
 
 type CatalogIndex = ReturnType<typeof indexCatalog>
@@ -186,7 +186,12 @@ export async function confirmAndRun(plan: Plan, advanced: boolean, flags: Flags)
   }
   if (!flags.yes) {
     say()
-    if (!isYes(await ask(advanced ? tx('  Leu os avisos de uso avançado e quer instalar agora? [s/N] ', '  Did you read the advanced use warnings and want to install now? [y/N] ') : tx('  Instalar agora? [s/N] ', '  Install now? [y/N] ')))) {
+    const answer = await ask(advanced ? tx('  Leu os avisos de uso avançado e quer instalar agora? [s/N] ', '  Did you read the advanced use warnings and want to install now? [y/N] ') : tx('  Instalar agora? [s/N] ', '  Install now? [y/N] '))
+    if (nobodyAnswered(answer)) {
+      fail('  ' + noTerminalText(tx('Nada foi instalado.', 'Nothing was installed.')))
+      return { code: 1, ran: false }
+    }
+    if (!isYes(answer)) {
       say(tx('  Cancelado. Nada foi instalado.', '  Canceled. Nothing was installed.'))
       return { code: 0, ran: false }
     }

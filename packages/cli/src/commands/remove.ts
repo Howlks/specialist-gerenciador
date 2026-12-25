@@ -8,7 +8,7 @@ import { AI_NAME } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
 
 const KIND_TEXT = { skill: 'skill', get mcp() { return tx('conector', 'connector') } }
@@ -40,7 +40,12 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
   }
   if (!flags.yes) {
     say()
-    if (!isYes(await ask(tx('  Remover agora? [s/N] ', '  Remove now? [y/N] ')))) {
+    const answer = await ask(tx('  Remover agora? [s/N] ', '  Remove now? [y/N] '))
+    if (nobodyAnswered(answer)) {
+      fail('  ' + noTerminalText(tx('Nada foi removido.', 'Nothing was removed.')))
+      return 1
+    }
+    if (!isYes(answer)) {
       say(tx('  Cancelado. Nada foi removido.', '  Canceled. Nothing was removed.'))
       return 0
     }
