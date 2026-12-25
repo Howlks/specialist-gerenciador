@@ -4,11 +4,11 @@
 
 ## What it does
 
-A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `3.2.1`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. Both show what changes and ask before writing. The MCP tools only show what would change.
+A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `3.2.2`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. Both show what changes and ask before writing. The MCP tools only show what would change.
 
 ## Rules
 
-R1. What a profile is, which items belong to it and what applying and restoring do are the library's rules: [Controller, "Profiles"](https://github.com/Howlks/specialist-agent/blob/v3.2.1/docs/areas/controller.md#profiles). That covers the default profiles (`video`, `web`, `data`, `games`, `dev`, `terminal`, `local`, `reverse`), `profiles.json` and the user's profiles in it, the order in which an item matches, the link with the catalog, the pinned items and plugins with hooks, the state before the first profile, the `#2` suffix and an unreadable `profiles.json`.
+R1. What a profile is, which items belong to it and what applying and restoring do are the library's rules: [Controller, "Profiles"](https://github.com/Howlks/specialist-agent/blob/v3.2.2/docs/areas/controller.md#profiles). That covers the default profiles (`video`, `web`, `data`, `games`, `dev`, `terminal`, `local`, `reverse`), `profiles.json` and the user's profiles in it, the order in which an item matches, the link with the catalog, the pinned items and plugins with hooks, the state before the first profile, the `#2` suffix and an unreadable `profiles.json`.
 R2. The manager passes its own catalog to the library, so the default profiles take the items of the packs of their theme and installed items get the catalog's tags.
 R3. `profile` without a name lists the profiles, the active one in each AI, the pinned items and the commands. `profile <name>` applies it after the user confirms, in the window or in the terminal, and so does `--restore` (`profile-requests.md` R3); `--dry-run` shows the plan without touching anything. One profile at a time: a second name is a usage error.
 R4. `--ai` not given: Claude Code, or the first AI present. `--ai all` applies to all of them (`controller-library.md` R4).
