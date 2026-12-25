@@ -16,6 +16,7 @@ export const scripts = {
   "sw.docker": ["Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o PC.", "Open Docker Desktop once before using it. It may ask you to restart the PC."],
   "sw.claude": ["Instalando o Claude Code...", "Installing Claude Code..."],
   "sw.agentKept": ["Ja existe outro agente {x} na pasta de agentes do Claude Code. Nao mexi nele.", "There is already another agent {x} in the Claude Code agents folder. It was left alone."],
+  "sw.agentUnchecked": ["Nao copiei o agente {x}: ele mudou o que pede, ou o script nao conseguiu conferir. O app confere e instala: npx specialist-agent install {id}", "The agent {x} was not copied: it changed what it asks for, or the script could not check it. The app checks and installs it: npx specialist-agent install {id}"],
   "sw.noOs": ["{x} nao tem versao para {os}. Pulado.", "{x} has no {os} version. Skipped."],
   "sw.blocked": ["{x} foi bloqueado pela curadoria. Pulado.", "{x} is blocked by curation. Skipped."],
   "sw.getLink": ["{x} se instala pela pagina oficial. O link esta no resumo, no final.", "{x} installs from its official page. The link is in the summary at the end."],

@@ -2,6 +2,7 @@
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
 import { commitOf, isBlocked } from '../security/security'
+import { winAgentCheck } from './agent-check'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, quoteWithVar, torch, winMcp, type ScriptContext } from './common'
 
 function prerequisite(n: string, c: ScriptContext): string {
@@ -78,13 +79,13 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     const commit = commitOf(m)
     const dir = `"${i.dir}"`
     L.push(commit ? winPinnedClone(i.url ?? '', dir, commit) : `if (-not (Test-Path ${dir})) { git clone --depth 1 ${i.url} ${dir}${chk} } else { ${winGitUpdate(dir)} }`, `New-Item -ItemType Directory -Force -Path (Join-Path ${WIN_CLAUDE_DIR} "agents") | Out-Null`)
-    // An agent of the same name with another text is left alone (core/agents-in-catalog.md R2).
+    // An agent that asks for something else is not copied, and one of the same name with another text is left alone (core/agents-in-catalog.md R2, R3, R10).
     for (const a of i.agents ?? []) {
       const name = a.file.split('/').pop()
       const from = `"${i.dir}/${a.file}"`
       L.push(
         `$destino = Join-Path ${WIN_CLAUDE_DIR} "agents\\${name}"`,
-        `if (-not (Test-Path ${from})) { $erro = $true } elseif ((Test-Path $destino) -and ((Get-FileHash ${from}).Hash -ne (Get-FileHash $destino).Hash)) { Write-Host "${psQuote(c.T.t('sw.agentKept', { x: name ?? '' }))}" -ForegroundColor Yellow; $erro = $true } else { Copy-Item ${from} $destino }`,
+        `if (-not (Test-Path ${from})) { $erro = $true } elseif (-not (${winAgentCheck(from, a)})) { Write-Host "${psQuote(c.T.t('sw.agentUnchecked', { x: a.name, id: m.id }))}" -ForegroundColor Yellow; $erro = $true } elseif ((Test-Path $destino) -and ((Get-FileHash ${from}).Hash -ne (Get-FileHash $destino).Hash)) { Write-Host "${psQuote(c.T.t('sw.agentKept', { x: name ?? '' }))}" -ForegroundColor Yellow; $erro = $true } else { Copy-Item ${from} $destino }`,
       )
     }
   } else if (i.t === 'repo') {
