@@ -36,8 +36,8 @@ R10. No Action runs it: a person does, once per quarter.
 
 ## Known failures
 
-- The 2026-Q4 numbers come from a full reading with the rules 5 on 2026-12-25, made apart: `data/security.json` still has the daily readings, made with the rules 4 until the next run. Counting again before that run gives other numbers, and the command warns.
-- The 2026-Q4 report is a draft: its summary is written and waits for the owner's review, who then changes `published`.
+- The 2026-Q4 report is a draft counted from the data of 3.66.0 on 2026-12-25, before the quarter ended. Most readings there are of the rules 4, so the report says 4 and the command warns. Count again after the last reading of 2026-12-31, correct the numbers of both summaries by hand (R6 keeps the text) and only then change `published`.
+- A project whose code was not read can still count as "Analisado": the level comes from the other checks. The summary says how many.
 - A new `RULES_VERSION` changes the numbers without the projects having changed. The page says so, but does not separate the two causes.
 - `data/security.json` keeps only today's state: a quarter not counted in time cannot be counted later.
 - Outside this spec: a report of the user's machine (`core/security-report.md`); charts.
