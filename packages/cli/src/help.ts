@@ -220,13 +220,14 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
   },
   context() {
-    say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--all]`))}`)
+    say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--tools <conector>] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--tools <connector>] [--all]`))}`)
     say(tx(`  Mostra, para cada IA (${aiNames('e')}), o que carrega em toda conversa (descrições de skills, agentes,`, `  Shows, for each AI (${aiNames('e')}), what loads in every conversation (descriptions of skills, agents,`))
     say(tx('  comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.', '  commands, plugins, rules, instructions and MCP tools) and its cost in tokens. Says where to save.'))
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
     row(tx('--ai <ia>', '--ai <ai>'), tx(`${aiValues()} (padrão: as que estão no computador)`, `${aiValues()} (default: the ones on this computer)`))
     row('--measure', tx('liga cada conector MCP do usuário e mede as ferramentas de verdade', "starts each of the user's MCP connectors and measures the real tools"))
+    row(tx('--tools <conector>', '--tools <connector>'), tx('mostra cada ferramenta do conector, quanto pesa e se está ligada', 'shows each tool of the connector, its weight and whether it is on'))
     row('--all', tx('mostra todos os itens, também os sem custo', 'shows every item, also the ones with no cost'))
   },
   library() {

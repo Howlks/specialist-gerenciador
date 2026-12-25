@@ -69,7 +69,7 @@ Cada skill, agente, comando, plugin e conector MCP instalado põe a sua descriç
 
 | Comando | O que faz |
 |---|---|
-| `specialist-agent context` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--measure` liga os conectores MCP e mede as ferramentas reais |
+| `specialist-agent context` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--measure` liga os conectores MCP e mede as ferramentas reais; `--tools <conector>` mostra cada ferramenta de um deles |
 | `specialist-agent library store <item>` | move o item para `~/.specialist-agent/library` com um manifesto (nada é apagado); `library return` devolve o item como estava |
 | `specialist-agent profile video` | liga só o que é de vídeo e guarda o resto (`video`, `web`, `data`, `games`, `dev`... vêm dos temas do catálogo); `profile --restore` volta como estava |
 | `specialist-agent project` | compara o `specialist.json` do projeto (as skills, plugins, mods e conectores do catálogo que ele usa, com o commit do que vem de um repositório) com o Claude Code: o que falta, o que sobra ou o que está em outro commit; instala o que falta depois de um sim; `--check` só confere o arquivo, para CI; `--write` monta o arquivo a partir do que o Claude Code tem |
