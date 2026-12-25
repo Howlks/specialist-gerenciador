@@ -17,7 +17,6 @@ import {
   createController,
   createCursorAdapter,
   createTableAdapter,
-  createToolFilters,
   cursorPaths,
   language,
   type Adapter,
@@ -239,35 +238,6 @@ export function createContextController(options: ContextControllerOptions = {}) 
   ) as Record<Ai, (env: Environment) => Adapter>
   const ctl = createController({ ...options, catalog: withAgentNames(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
 
-  /**
-   * Storing by hand first gives a connector its own tool list back (per-tool-profile.md R19). When nothing could be stored,
-   * the library 3.2.0 leaves it that way, out of the filter: here the filter and its way back return as they were.
-   */
-  function store(...a: Parameters<typeof ctl.store>): ChangeResult[] {
-    if (a[1]?.simulate) return ctl.store(...a).map(withManagerLines)
-    return ctl.library.operation(() => {
-      const filters = createToolFilters({ root: ctl.root, environment: ctl.environment, lib: ctl.library, ...(options.now ? { now: options.now } : {}) })
-      const before = new Map(ctl.present().map((ai) => [ai, stateOf(ai)]))
-      const putBack = (ai: Ai) => {
-        const s = before.get(ai)
-        if (!s) return
-        filters.release(ai)
-        filters.reapply(ai, s)
-      }
-      /** An AI whose file cannot be read stops nothing here: the library says so if the change needs it. */
-      function stateOf(ai: Ai) {
-        try {
-          return filters.state(ai)
-        } catch {
-          return null
-        }
-      }
-      const done = ctl.store(...a)
-      for (const r of done) if (!r.store.length) putBack(r.ai)
-      return done.map(withManagerLines)
-    })
-  }
-
   /** The manager's connector is on and its command has no --compact. */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {
     return summaries.flatMap((r) => {
@@ -322,7 +292,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
     },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
-    store,
+    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
     unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
