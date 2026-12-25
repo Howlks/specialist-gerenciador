@@ -38,7 +38,7 @@ R18. The Sigstore library is CommonJS: a banner gives the three files of R4 a `r
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:25` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
-- `.github/workflows/lancar-versao.yml:91-93` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
+- `.github/workflows/lancar-versao.yml:91-96` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
 
 ## Tests
 

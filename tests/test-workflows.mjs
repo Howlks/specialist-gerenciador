@@ -323,6 +323,16 @@ test("the package is signed in a job of its own, before the release, and only th
   assert.ok(verify > 0 && verify < npm.indexOf("npm publish "));
 });
 
+test("the SBOM goes out as a file of the Release, taken from inside the package and in the same checksum list (versioning-and-release R11)", () => {
+  const text = byFile["lancar-versao.yml"].text;
+  const file = "specialist-agent-$VERSAO.sbom.cdx.json";
+  assert.ok(text.includes(`tar -xzOf "release/specialist-agent-$VERSAO.tgz" package/dist/sbom.cdx.json > "release/${file}"`));
+  assert.ok(text.includes(`sha256sum "specialist-agent-$VERSAO.tgz" "${file}" > SHA256SUMS.txt`));
+  // In the run artifact and in the Release: `sha256sum -c` needs every file of the list, also in the npm job.
+  assert.equal(text.split("release/specialist-agent-${{ needs.versao.outputs.versao }}.sbom.cdx.json").length - 1, 2);
+  assert.match(text, /gh release download .*--pattern "\*\.sbom\.cdx\.json".*--pattern SHA256SUMS\.txt/);
+});
+
 test("the site is published after the showcase and the catalog only on success, with the gate (R17; community-showcase R18)", () => {
   const site = byFile["publicar-site.yml"];
   const wr = children(children(site.on).workflow_run.lines);
