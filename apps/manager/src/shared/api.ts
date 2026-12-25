@@ -65,8 +65,9 @@ export interface SaCalls {
   /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
   install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi): Promise<Job | null>
   update(keys: string[], from?: UrlSource): Promise<Job | null>
-  toggle(key: string, on: boolean, from?: UrlSource): Promise<Job | null>
-  remove(key: string, from?: UrlSource): Promise<Job | null>
+  /** `mark` (here and in `remove`): the `Entry.mark` of the row that was clicked. When the key is another one's now, the answer is null and nothing changes. */
+  toggle(key: string, on: boolean, from?: UrlSource, mark?: string): Promise<Job | null>
+  remove(key: string, from?: UrlSource, mark?: string): Promise<Job | null>
   /** Goes back to the version stored before the last update. */
   rollback(key: string, from?: UrlSource): Promise<Job | null>
   /** Skips the version (or, with null, warns again). */

@@ -81,6 +81,8 @@ export interface Entry {
   tokensEstimated?: boolean
   /** Off because it is stashed in the context controller's library: enabling brings it back (manage-cursor-and-codex.md R1). */
   stored?: boolean
+  /** A Claude Code connector or skill itself, on or off, among others of the same name: the open details follow it, and an action on another one is refused. */
+  mark?: string
   /** The other AIs that read the same skill folder: what happens to it happens in them too. */
   alsoIn?: Ai[]
   /** A connector measured by `context --measure` (mcp-measurements.json): its tools and cost (connector-tools.md R7). */

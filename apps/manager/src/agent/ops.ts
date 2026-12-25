@@ -17,13 +17,13 @@ import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { type Entry, type Lang, type PC, type Plan, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
-import type { Claude } from './claude.ts'
+import type { Claude, StepResult } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
-import type { RunStep } from './jobs.ts'
+import type { Log, RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
-import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
+import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
 import type { RegistryStore } from './store.ts'
@@ -175,6 +175,13 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
     itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, claudeDir: ctx.claudeDir, torch, seen: new Set(), has, join }).steps
 
+  /** Says in the log, in the person's language, why a connector was left as it was. */
+  function connectorDone(e: Entry, r: StepResult, log: Log, T: Texts): StepResult {
+    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id), notAdded: T.connectorNotAdded(e.id), invalid: T.connectorInvalid(e.id) }[r.why])
+    if (r.copy) log(T.connectorKept(r.copy))
+    return r
+  }
+
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
     if (isBlockedItem(m)) return []
@@ -254,7 +261,9 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
         header,
         fn(label, async (log) => {
           try {
-            return claude.setSkill(e.id, on)
+            const r = claude.setSkill(e.id, on)
+            if (r.why === 'taken') log('! ' + T.skillTaken(e.id, r.out || ''))
+            return r
           } catch (err) {
             // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
             if (!(err instanceof SourceLeftError)) throw err
@@ -264,7 +273,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
         }),
       ]
     }
-    if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
+    if (e.source === 'mcp') return [header, fn(label, async (log) => connectorDone(e, await claude.setMcp(e.id, on, log, e.mark), log, T))]
     if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
     return []
   }
@@ -285,7 +294,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
     if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
-    if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
+    if (e.source === 'mcp') return [header, fn(T.remove(e.name), async (log) => connectorDone(e, await claude.removeMcp(e.id, { stored: e.enabled === false, mark: e.mark }, log), log, T)), forget]
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
       const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []

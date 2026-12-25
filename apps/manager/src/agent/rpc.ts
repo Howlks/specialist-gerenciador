@@ -217,6 +217,8 @@ export function createRpc(d: RpcDeps) {
     policy.check(change)
     return handled(action, itemsOf([e.key]), from)
   }
+  /** Whether the row that was clicked is not this entry: the list changed after the window read it, and the key is of another one now. */
+  const isOther = (e: Entry, mark: unknown) => mark !== undefined && mark !== null && text(mark, 100) !== e.mark
   /** The catalog item of an entry: the policy judges only what is linked to the catalog. */
   const linked = (e: Entry) => (e.itemId ? [e.itemId] : [])
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
@@ -286,17 +288,17 @@ export function createRpc(d: RpcDeps) {
       const title = list.length === 1 ? T().update(said(list[0]!).name) : T().updateMany(list.length)
       return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versions.unsaved(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
     },
-    toggle: async (key, on, from) => {
+    toggle: async (key, on, from, mark) => {
       const e = c.entryByKey(text(key))
-      if (!e || !e.can.toggle) return null
+      if (!e || !e.can.toggle || isOther(e, mark)) return null
       const enable = yes(on)
       const source = changeOf(e, enable ? 'enable' : 'disable', from, enable ? { enable: linked(e) } : { leave: linked(e) })
       const steps = c.ops.toggleSteps(said(e), enable, { lang: lang() })
       return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(said(e).name) : T().disable(said(e).name), steps, targets: [e.key], meta: { source } })
     },
-    remove: async (key, from) => {
+    remove: async (key, from, mark) => {
       const e = c.entryByKey(text(key))
-      if (!e || !e.can.remove) return null
+      if (!e || !e.can.remove || isOther(e, mark)) return null
       const source = changeOf(e, 'remove', from, { leave: linked(e) })
       return c.jobs.add({ kind: 'remove', title: T().remove(said(e).name), steps: c.ops.removeSteps(said(e), { lang: lang() }), targets: [e.key], meta: { source } })
     },

@@ -1,8 +1,9 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
+import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
 import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -42,8 +43,20 @@ export function readContextInfo(settingsJson: string): ContextInfo {
 
 type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce' | 'costs'>>
 
+/** The folder itself, whatever its path: turning a skill off moves it, and its mark goes along. */
+const folderMark = (dir: string) => {
+  try {
+    const { dev, ino } = lstatSync(dir, { bigint: true })
+    return `${dev}:${ino}`
+  } catch {
+    return ''
+  }
+}
+
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
+  /** Skills seen both on and off: the off one keeps its own key while the agent runs, also after the other leaves. */
+  const twins = new Set<string>()
   let idxFor: Catalog | null = null
   const index = (cat: Catalog): MatchIndex => {
     if (idxFor !== cat || !idx) {
@@ -91,13 +104,18 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   }
 
   function skills(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
-    return claude.listSkills().map((s) => {
+    const all = claude.listSkills()
+    const on = new Set(all.filter((s) => s.enabled).map((s) => s.name))
+    for (const s of all) if (!s.enabled && on.has(s.name)) twins.add(s.name)
+    return all.map((s) => {
       const repo = repoFromUrl(s.git?.url)
       const bySkill = one(index(cat).skill.get(s.name))
       const itemId = bySkill || (repo ? one(index(cat).repo.get(repo)) : null)
       const m = itemId ? byId[itemId] : null
       return {
-        key: 'skill:' + s.name,
+        // A disabled one with the name of an enabled one is another folder: its row acts on it, never on the other (R8).
+        mark: folderMark(s.dir),
+        key: 'skill:' + s.name + (!s.enabled && twins.has(s.name) ? '@' + homeTilde(s.dir, ctx.home).replace(/\\/g, '/') : ''),
         source: 'skill',
         id: s.name,
         ai: 'claude',
@@ -126,7 +144,9 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const measured = measuredOf(s.config || {})
       return {
         ...(measured ? { measured } : {}),
-        key: 'mcp:' + s.name,
+        // A stored one has a key of its own, so no row ever acts on another of the same name (scan-installed.md R8).
+        key: s.key,
+        mark: s.mark,
         source: 'mcp',
         id: s.name,
         ai: 'claude',
@@ -136,7 +156,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
         // A connector kept aside is not in the library's read: it has no number until it is on.
-        ...costs?.get(s.name),
+        ...(s.enabled ? costs?.get(s.name) : {}),
         can: { toggle: true, update: false, remove: true, open: false },
       }
     })
