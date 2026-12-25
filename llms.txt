@@ -1,15 +1,15 @@
 # Specialist Agent
 
-> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor, Codex and other AIs, installed in one go.
+> Free, open source package manager for AI coding agents: skills and MCP servers for Claude Code, Cursor, Codex and 5 more, plus plugins and mods for Claude Code.
 
-Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor, Codex and VS Code). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
 
-Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex e VS Code, com um plano para você confirmar antes.
+Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode, com um plano para você confirmar antes. Plugins, mods e agentes instalam só no Claude Code. No Antigravity, as skills vão para a pasta que a documentação dele indica, mas o próprio programa ainda não confirmou que as lê.
 
 ## Install
 
 - Claude Code: `claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp` turns on the connector, then ask in the chat
-- Cursor, Codex or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`
+- The other AIs, or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`
 - The manager on Windows (PowerShell): `irm https://specialistagent.com.br/install.ps1 | iex`
 - The manager on macOS or Linux: `curl -fsSL https://specialistagent.com.br/install.sh | sh`
 
@@ -67,11 +67,11 @@ Em português: o Specialist Agent é um gerenciador de pacotes para agentes de I
 - [Agent command center](https://specialistagent.com.br/packs/central): Control Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.
 - [Spend fewer tokens](https://specialistagent.com.br/packs/economia): See where your usage goes, avoid rewriting the cache for nothing and send simple tasks to cheaper models.
 - [No-code automation](https://specialistagent.com.br/packs/automacao): Workflows that connect apps and AI, with free local models.
-- [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc): Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
+- [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc): Understand what a Windows, Mac or Linux program, binary or executable does: your AI reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
 - [Inside Android apps](https://specialistagent.com.br/packs/reversa-android): Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.
-- [Inside websites and APIs](https://specialistagent.com.br/packs/reversa-web): See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.
-- [Inside firmware and devices](https://specialistagent.com.br/packs/reversa-firmware): Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.
-- [CTF and malware analysis](https://specialistagent.com.br/packs/reversa-ctf): Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.
+- [Inside websites and APIs](https://specialistagent.com.br/packs/reversa-web): See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and your AI.
+- [Inside firmware and devices](https://specialistagent.com.br/packs/reversa-firmware): Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let your AI analyze the code in Ghidra and radare2.
+- [CTF and malware analysis](https://specialistagent.com.br/packs/reversa-ctf): Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with your AI as your partner.
 - [Affaan Mustafa's setup](https://specialistagent.com.br/packs/affaan-mustafa-setup): Code with current docs and your Supabase database at hand, as in the public guide by the author of ECC.
 - [Video with code, the Remotion way](https://specialistagent.com.br/packs/remotion-video-setup): Make videos written in React with Claude Code, following the steps the Remotion team publishes.
 - [Production engineering, according to Addy Osmani](https://specialistagent.com.br/packs/addy-osmani-setup): Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.

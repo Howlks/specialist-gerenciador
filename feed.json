@@ -77,6 +77,56 @@
    ]
   },
   {
+   "id": "added:rule-focused-changes",
+   "url": "https://specialistagent.com.br/items/rule-focused-changes",
+   "title": "Novo no catálogo: Só a mudança pedida · New in the catalog: Only the change you asked for",
+   "content_text": "Novo no catálogo: Só a mudança pedida. Regra\n\nNew in the catalog: Only the change you asked for. Rule",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:rule-comments-why",
+   "url": "https://specialistagent.com.br/items/rule-comments-why",
+   "title": "Novo no catálogo: Comentários que explicam o porquê · New in the catalog: Comments that explain why",
+   "content_text": "Novo no catálogo: Comentários que explicam o porquê. Regra\n\nNew in the catalog: Comments that explain why. Rule",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:rule-clean-output",
+   "url": "https://specialistagent.com.br/items/rule-clean-output",
+   "title": "Novo no catálogo: Arquivo sem recado da IA · New in the catalog: Files without notes from the AI",
+   "content_text": "Novo no catálogo: Arquivo sem recado da IA. Regra\n\nNew in the catalog: Files without notes from the AI. Rule",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:rule-test-practices",
+   "url": "https://specialistagent.com.br/items/rule-test-practices",
+   "title": "Novo no catálogo: Testes bem escritos · New in the catalog: Well-written tests",
+   "content_text": "Novo no catálogo: Testes bem escritos. Regra\n\nNew in the catalog: Well-written tests. Rule",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:rule-secure-code",
+   "url": "https://specialistagent.com.br/items/rule-secure-code",
+   "title": "Novo no catálogo: Cuidados de segurança no código · New in the catalog: Security care in the code",
+   "content_text": "Novo no catálogo: Cuidados de segurança no código. Regra\n\nNew in the catalog: Security care in the code. Rule",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "release:3.65.2",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.65.2",
    "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.65.2 · Manager release: Specialist Agent 3.60.0 to 3.65.2",
@@ -452,56 +502,6 @@
    "title": "Selo mudou: Skills oficiais da Anthropic · Seal changed: Anthropic's official skills",
    "content_text": "Selo mudou: Skills oficiais da Anthropic. De Analisado para Revise antes\n\nSeal changed: Anthropic's official skills. From Analyzed to Review first",
    "date_published": "2026-12-23T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-22:updated:gamedev-skills:seal,version",
-   "url": "https://specialistagent.com.br/items/gamedev-skills",
-   "title": "Selo mudou: Gamedev Agent Skills · Seal changed: Gamedev Agent Skills",
-   "content_text": "Selo mudou: Gamedev Agent Skills. De Revise antes para Analisado\n\nSeal changed: Gamedev Agent Skills. From Review first to Analyzed",
-   "date_published": "2026-12-22T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "release:3.59.13",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.13",
-   "title": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13 · Manager release: Specialist Agent 3.59.3 to 3.59.13",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13.\n\nManager release: Specialist Agent 3.59.3 to 3.59.13.",
-   "date_published": "2026-12-18T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.59.2",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.2",
-   "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2 · Manager release: Specialist Agent 3.56.1 to 3.59.2",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2.\n\nManager release: Specialist Agent 3.56.1 to 3.59.2.",
-   "date_published": "2026-12-13T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "added:brand-in-ai-answers",
-   "url": "https://specialistagent.com.br/items/brand-in-ai-answers",
-   "title": "Novo no catálogo: Marca nas respostas das IAs · New in the catalog: Brand in AI answers",
-   "content_text": "Novo no catálogo: Marca nas respostas das IAs. Skill\n\nNew in the catalog: Brand in AI answers. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:geo-seo-claude",
-   "url": "https://specialistagent.com.br/items/geo-seo-claude",
-   "title": "Novo no catálogo: GEO-SEO Claude · New in the catalog: GEO-SEO Claude",
-   "content_text": "Novo no catálogo: GEO-SEO Claude. Skill\n\nNew in the catalog: GEO-SEO Claude. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "item"
    ]

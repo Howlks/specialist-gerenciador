@@ -10,23 +10,23 @@
 1c:I[68027,[],"default",1]
 :HL["/_next/static/chunks/14glb1cu665dn.css","style"]
 :HC["/",""]
-:HL["/_next/static/chunks/2rzlefi6anxi4.css","style"]
+:HL["/_next/static/chunks/12agdiuifa245.css","style"]
 :HL["/_next/static/chunks/1-j1mlrzr_xwx.css","style"]
 5:X
 8:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_page","children":[["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_top","children":[["$","a",null,{"className":"_5wUvSG_brand","href":"/?lang=en","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","terms",{"href":"/terms","aria-current":"$undefined","children":"Terms"}],["$","a","privacy",{"href":"/privacy","aria-current":"$undefined","children":"Privacy"}],"$L9","$La"],"$Lb"]}]]}],"$Lc","$Ld"]}],"$Le"]}],["$Lf","$L10","$L11","$L12","$L13"],"$L14"]}],"p":false,"v":null}}]]
 7:[["children",{"s":"security","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q8"}]]
 6:[["children",{"s":"(legal-en)","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/14glb1cu665dn.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"frame-src https://www.youtube-nocookie.com https://www.instagram.com https://accounts.google.com https://docs.google.com https://giscus.app; object-src 'none'; base-uri 'self'"}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],"p":false,"v":null},"c":"$Q7"}]]
-0:{"P":null,"c":["","security"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":"$L17"}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":"$L1b"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1c",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"TYKURQsqHx3GAg9lTOOTv"}
-1e:"/_next/static/chunks/07fn54p2t1bep.js"
-1f:"/_next/static/chunks/3o9ss5630lbuc.js"
-20:"/_next/static/chunks/0ipa9-ka3_2sf.js"
+0:{"P":null,"c":["","security"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":"$L17"}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":"$L1b"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1c",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"OiASwmZsZY-JoY0-5a5Iy"}
+1e:"/_next/static/chunks/1syq4h18uqjei.js"
+1f:"/_next/static/chunks/3y2_gkaaoe5cy.js"
+20:"/_next/static/chunks/15wxfffmsgeyx.js"
 21:I[38660,["$1e","$1f","$20"],"BackToTop"]
 22:I[97367,["$2"],"OutletBoundary"]
 5:C
 9:["$","a","transparency",{"href":"/transparency","aria-current":"$undefined","children":"Transparency"}]
 a:["$","a","security",{"href":"/security","aria-current":"page","children":"Security"}]
 b:["$","a",null,{"className":"_5wUvSG_language","href":"/pt/security","hrefLang":"pt-BR","lang":"pt-BR","children":"Português"}]
-1d:T1c89,
+1d:T1c9d,
 <p>Specialist Agent brings together projects made by other people. This page explains, with no fine print, what we do so you can install with peace of mind, what the automatic check looks at and what it can't guarantee.</p>
 <h2>1. Curation</h2>
 <ul>
@@ -53,7 +53,7 @@ b:["$","a",null,{"className":"_5wUvSG_language","href":"/pt/security","hrefLang"
 <li><b>Review first</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
 <li><b>Risk</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
 </ul>
-<p>Some notes are just for your information, such as a project that runs automatically on every Claude action. They show up as "good to know" and never change the badge.</p>
+<p>Some notes are just for your information, such as a project that runs automatically on every Claude Code action. They show up as "good to know" and never change the badge.</p>
 <p>Bots make mistakes too. When our curators review a warning, the project page shows their note, and the badge changes if the warning was wrong.</p>
 <h3>What each warning means</h3>
 <ul>
@@ -66,9 +66,9 @@ b:["$","a",null,{"className":"_5wUvSG_language","href":"/pt/security","hrefLang"
 <li>Has a command that deletes whole folders.</li>
 <li>Sends data or keys to the internet.</li>
 <li>Reads password or key files, such as those in ~/.ssh.</li>
-<li>Has phrases that try to change Claude&#39;s instructions.</li>
+<li>Has phrases that try to change the AI&#39;s instructions.</li>
 <li>Has hidden, encoded code that gets executed.</li>
-<li>Runs automatically on every Claude action.</li>
+<li>Runs automatically on every Claude Code action.</li>
 <li>Sends usage statistics to an outside service.</li>
 <li>No license: use isn&#39;t guaranteed.
 <ul>
@@ -79,16 +79,16 @@ b:["$","a",null,{"className":"_5wUvSG_language","href":"/pt/security","hrefLang"
 <li>Archived by its authors: it no longer gets updates.</li>
 <li>No changes in over a year.</li>
 <li>New project, under 500 stars.</li>
-<li>Has invisible text in the instructions: you can&#39;t see it, but Claude reads it.</li>
-<li>Has an order for Claude hidden in a comment.</li>
-<li>The instructions tell Claude to download a script from the internet and run it right away.
+<li>Has invisible text in the instructions: you can&#39;t see it, but the AI reads it.</li>
+<li>Has an order for the AI hidden in a comment.</li>
+<li>The instructions tell the AI to download a script from the internet and run it right away.
 <ul>
 <li><b>Good to know:</b> The instructions mention an official installer downloaded from the internet.</li>
 </ul>
 </li>
-<li>Runs a sensitive terminal command as soon as Claude loads the skill.
+<li>Runs a sensitive terminal command as soon as Claude Code loads the skill.
 <ul>
-<li><b>Good to know:</b> Runs a terminal command as soon as Claude loads the skill.</li>
+<li><b>Good to know:</b> Runs a terminal command as soon as Claude Code loads the skill.</li>
 </ul>
 </li>
 <li>Runs a package that is on the list of malicious packages.</li>
@@ -129,11 +129,11 @@ b:["$","a",null,{"className":"_5wUvSG_language","href":"/pt/security","hrefLang"
 <p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>c:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_title","children":"Security"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Updated on December 21, 2026."}],["$","div",null,{"className":"_5wUvSG_body","dangerouslySetInnerHTML":{"__html":"$1d"}}]]}]
 d:["$","footer",null,{"className":"_5wUvSG_footer","children":"Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors."}]
 e:["$","$L21",null,{"lang":"en"}]
-f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2rzlefi6anxi4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/12agdiuifa245.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
 10:["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/1-j1mlrzr_xwx.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
-11:["$","script","script-0",{"src":"/_next/static/chunks/07fn54p2t1bep.js","async":true,"nonce":"$undefined"}]
-12:["$","script","script-1",{"src":"/_next/static/chunks/3o9ss5630lbuc.js","async":true,"nonce":"$undefined"}]
-13:["$","script","script-2",{"src":"/_next/static/chunks/0ipa9-ka3_2sf.js","async":true,"nonce":"$undefined"}]
+11:["$","script","script-0",{"src":"/_next/static/chunks/1syq4h18uqjei.js","async":true,"nonce":"$undefined"}]
+12:["$","script","script-1",{"src":"/_next/static/chunks/3y2_gkaaoe5cy.js","async":true,"nonce":"$undefined"}]
+13:["$","script","script-2",{"src":"/_next/static/chunks/15wxfffmsgeyx.js","async":true,"nonce":"$undefined"}]
 14:["$","$L22",null,{"children":["$","$1a",null,{"name":"Next.MetadataOutlet","children":"$@23"}]}]
 17:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 24:I[27201,["$2"],"IconMark"]

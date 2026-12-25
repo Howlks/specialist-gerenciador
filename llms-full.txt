@@ -1,10 +1,10 @@
 # Specialist Agent
 
-> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor, Codex and other AIs, installed in one go.
+> Free, open source package manager for AI coding agents: skills and MCP servers for Claude Code, Cursor, Codex and 5 more, plus plugins and mods for Claude Code.
 
-Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor, Codex and VS Code). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
 
-Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex e VS Code, com um plano para você confirmar antes.
+Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode, com um plano para você confirmar antes. Plugins, mods e agentes instalam só no Claude Code. No Antigravity, as skills vão para a pasta que a documentação dele indica, mas o próprio programa ainda não confirmou que as lê.
 
 Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-21.
 
@@ -198,7 +198,7 @@ Items: [n8n](https://specialistagent.com.br/items/n8n), [Ollama](https://special
 
 ### [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc)
 
-Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
+Understand what a Windows, Mac or Linux program, binary or executable does: your AI reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
 
 Items: [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [capa](https://specialistagent.com.br/items/capa), [Detect It Easy](https://specialistagent.com.br/items/detect-it-easy), [ImHex](https://specialistagent.com.br/items/imhex)
 
@@ -210,19 +210,19 @@ Items: [jadx](https://specialistagent.com.br/items/jadx), [JADX-AI-MCP](https://
 
 ### [Inside websites and APIs](https://specialistagent.com.br/packs/reversa-web)
 
-See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.
+See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and your AI.
 
 Items: [mitmproxy](https://specialistagent.com.br/items/mitmproxy), [mitmproxy2swagger](https://specialistagent.com.br/items/mitmproxy2swagger), [Reverse API Engineer](https://specialistagent.com.br/items/reverse-api), [Burp Suite Community](https://specialistagent.com.br/items/burp-suite), [Burp Suite MCP Server](https://specialistagent.com.br/items/burp-mcp), [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
 
 ### [Inside firmware and devices](https://specialistagent.com.br/packs/reversa-firmware)
 
-Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.
+Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let your AI analyze the code in Ghidra and radare2.
 
 Items: [Binwalk](https://specialistagent.com.br/items/binwalk), [ImHex](https://specialistagent.com.br/items/imhex), [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
 
 ### [CTF and malware analysis](https://specialistagent.com.br/packs/reversa-ctf)
 
-Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.
+Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with your AI as your partner.
 
 Items: [CTF Skills](https://specialistagent.com.br/items/ctf-skills), [REMnux MCP](https://specialistagent.com.br/items/remnux-mcp), [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
 
@@ -296,7 +296,7 @@ Generates a design system based on the product type (style, palette and fonts) a
 
 ### [Emil Kowalski's skills](https://specialistagent.com.br/items/emil)
 
-From the creator of Sonner. They make Claude justify every animation and get the easing and speed right, and they review existing animations.
+From the creator of Sonner. They make your AI justify every animation and get the easing and speed right, and they review existing animations.
 
 - Type: skill
 - Source: https://github.com/emilkowalski/skills
@@ -312,7 +312,7 @@ Claude reads your project and draws an interactive map of what each part does, i
 
 ### [Remotion](https://specialistagent.com.br/items/remotion-skills)
 
-Official Remotion skills. Claude writes the video in React and renders the MP4. Great for explainer videos.
+Official Remotion skills. Your AI writes the video in React and renders the MP4. Great for explainer videos.
 
 - Type: skill
 - Source: https://github.com/remotion-dev/skills
@@ -328,7 +328,7 @@ A kit that teaches Claude to make beautiful motion graphics, check its own frame
 
 ### [ComfyUI MCP](https://specialistagent.com.br/items/comfyui-mcp)
 
-You ask for the image in plain language and Claude builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.
+You ask for the image in plain language and your AI builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.
 
 - Type: mcp
 - Source: https://github.com/artokun/comfyui-mcp
@@ -528,7 +528,7 @@ Turns lyrics into songs with vocals. In the project's own tests, it tied with Su
 
 ### [Three.js Game Skills](https://specialistagent.com.br/items/threejs-game)
 
-Teaches Claude to build a complete 3D game in Three.js, from scratch to playable.
+Teaches your AI to build a complete 3D game in Three.js, from scratch to playable.
 
 - Type: skill
 - Source: https://github.com/majidmanzarpour/threejs-game-skills
@@ -536,7 +536,7 @@ Teaches Claude to build a complete 3D game in Three.js, from scratch to playable
 
 ### [Roblox Game Skill](https://specialistagent.com.br/items/roblox)
 
-Claude creates Roblox games in Luau and builds them right in Roblox Studio.
+Your AI creates Roblox games in Luau and builds them right in Roblox Studio.
 
 - Type: skill
 - Source: https://github.com/brockmartin/roblox-game-skill
@@ -640,7 +640,7 @@ Spec-driven development: you describe what you want, it generates the spec, plan
 
 ### [Context7](https://specialistagent.com.br/items/context7)
 
-Gives Claude up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.
+Gives your AI up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.
 
 - Type: mcp
 - Source: https://github.com/upstash/context7
@@ -648,7 +648,7 @@ Gives Claude up-to-date documentation for thousands of libraries, so it doesn't 
 
 ### [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
 
-Claude opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.
+Your AI opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.
 
 - Type: mcp
 - Source: https://github.com/ChromeDevTools/chrome-devtools-mcp
@@ -656,7 +656,7 @@ Claude opens and inspects a real Chrome: it browses, reads the console and netwo
 
 ### [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp)
 
-Claude browses, clicks and fills out forms to test your site the way a user would.
+Your AI browses, clicks and fills out forms to test your site the way a user would.
 
 - Type: mcp
 - Source: https://github.com/microsoft/playwright-mcp
@@ -712,7 +712,7 @@ Runs Claude Code with other providers and models, like DeepSeek, Gemini, OpenRou
 
 ### [Task Master](https://specialistagent.com.br/items/task-master)
 
-Turns the product document into a task list with dependencies and guides Claude one task at a time.
+Turns the product document into a task list with dependencies and guides your AI one task at a time.
 
 - Type: mcp
 - Source: https://github.com/eyaltoledano/claude-task-master
@@ -768,7 +768,7 @@ A huge collection of specialist subagents, from front-end to security and data, 
 
 ### [Supabase MCP](https://specialistagent.com.br/items/supabase-mcp)
 
-Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.
+Connects your AI to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.
 
 - Type: mcp
 - Source: https://github.com/supabase/mcp
@@ -1136,7 +1136,7 @@ Syncs a folder on your PC with Roblox Studio in real time. Claude Code edits scr
 
 ### [MCP for Unity](https://specialistagent.com.br/items/unity-mcp)
 
-Connects Claude Code to the Unity editor: it creates scenes and objects, edits C# scripts, manages assets and runs tests. Free and open source.
+Connects your AI to the Unity editor: it creates scenes and objects, edits C# scripts, manages assets and runs tests. Free and open source.
 
 - Type: mcp
 - Source: https://github.com/CoplayDev/unity-mcp
@@ -1152,7 +1152,7 @@ Free, open source 2D and 3D game engine. Projects are text files that Claude rea
 
 ### [Godot MCP](https://specialistagent.com.br/items/godot-mcp)
 
-Connects Claude Code to Godot: it opens the editor, runs the game, reads console errors and creates scenes and nodes, so it sees what works and fixes the rest.
+Connects your AI to Godot: it opens the editor, runs the game, reads console errors and creates scenes and nodes, so it sees what works and fixes the rest.
 
 - Type: mcp
 - Source: https://github.com/Coding-Solo/godot-mcp
@@ -1160,7 +1160,7 @@ Connects Claude Code to Godot: it opens the editor, runs the game, reads console
 
 ### [Godot AI](https://specialistagent.com.br/items/godot-ai)
 
-Add-on that connects Claude Code to the open Godot editor, with 46 tools: it builds scenes, edits nodes and scripts, wires signals and sets up UI, materials and animation.
+Add-on that connects your AI to the open Godot editor, with 46 tools: it builds scenes, edits nodes and scripts, wires signals and sets up UI, materials and animation.
 
 - Type: mcp
 - Source: https://github.com/hi-godot/godot-ai
@@ -1176,7 +1176,7 @@ The free, open source app for 3D modeling, texturing and animation. With MCP for
 
 ### [MCP for Blender](https://specialistagent.com.br/items/blender-mcp)
 
-Connects Claude Code to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.
+Connects your AI to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.
 
 - Type: mcp
 - Source: https://github.com/ahujasid/mcp-for-blender
@@ -1192,7 +1192,7 @@ App that turns an image into a 3D model with AI running on your GPU, no cloud. I
 
 ### [Audio Studio MCP](https://specialistagent.com.br/items/audio-studio)
 
-Claude Code generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.
+Your AI generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.
 
 - Type: mcp
 - Source: https://github.com/kanaworksai-hue/audio-studio-mcp
@@ -1208,7 +1208,7 @@ Plugin that lets Claude Code draw pixel art in the Aseprite window, pixel by pix
 
 ### [Phaser Skills](https://specialistagent.com.br/items/phaser)
 
-33 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.
+33 official Phaser 4 skills that teach your AI scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.
 
 - Type: skill
 - Source: https://github.com/phaserjs/phaser
@@ -1224,7 +1224,7 @@ Skill that rebuilds the object or character in an image as a code-only Three.js 
 
 ### [Mobile MCP](https://specialistagent.com.br/items/mobile-mcp)
 
-Connects Claude Code to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.
+Connects your AI to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.
 
 - Type: mcp
 - Source: https://github.com/mobile-next/mobile-mcp
@@ -1240,7 +1240,7 @@ Turns programs, apps and firmware into readable code so you can see how they wor
 
 ### [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp)
 
-Connects Claude Code to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.
+Connects your AI to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.
 
 - Type: mcp
 - Source: https://github.com/LaurieWired/GhidraMCP
@@ -1248,7 +1248,7 @@ Connects Claude Code to Ghidra: it reads the decompiled code, lists functions, s
 
 ### [Hex-Rays IDA MCP](https://specialistagent.com.br/items/ida-mcp)
 
-The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.
+The official connector for IDA, the professional decompiler. Your AI opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.
 
 - Type: mcp
 - Source: https://github.com/HexRaysSA/ida-mcp
@@ -1288,7 +1288,7 @@ Runs a Windows program step by step, showing memory and registers, to study how 
 
 ### [x64dbg-MCP Server](https://specialistagent.com.br/items/x64dbg-mcp)
 
-A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.
+A plugin that lets your AI drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.
 
 - Type: mcp
 - Source: https://github.com/duty1g/x64dbg-mcp-server
@@ -1304,7 +1304,7 @@ Free terminal tool to open, disassemble, debug and edit binaries of any kind, fr
 
 ### [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
 
-radare2's official connector: Claude Code opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.
+radare2's official connector: your AI opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.
 
 - Type: mcp
 - Source: https://github.com/radareorg/radare2-mcp
@@ -1320,7 +1320,7 @@ Free decompiler that opens APK files and shows the app's Java code and resources
 
 ### [JADX-AI-MCP](https://specialistagent.com.br/items/jadx-ai-mcp)
 
-A jadx plugin with an MCP connector: Claude Code reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.
+A jadx plugin with an MCP connector: your AI reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.
 
 - Type: mcp
 - Source: https://github.com/zinja-coder/jadx-ai-mcp
@@ -1392,7 +1392,7 @@ The free edition of Burp Suite, the classic tool for web security testing: it in
 
 ### [Burp Suite MCP Server](https://specialistagent.com.br/items/burp-mcp)
 
-The official extension that connects Claude Code to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.
+The official extension that connects your AI to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.
 
 - Type: mcp
 - Source: https://github.com/PortSwigger/mcp-server
@@ -1408,7 +1408,7 @@ Finds files and data embedded inside other files, like the file system inside a 
 
 ### [REMnux MCP](https://specialistagent.com.br/items/remnux-mcp)
 
-REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.
+REMnux's official connector: your AI uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.
 
 - Type: mcp
 - Source: https://github.com/REMnux/remnux-mcp-server
@@ -1416,7 +1416,7 @@ REMnux's official connector: Claude Code uses dozens of malware analysis tools i
 
 ### [CTF Skills](https://specialistagent.com.br/items/ctf-skills)
 
-Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.
+Teaches your AI to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.
 
 - Type: skill
 - Source: https://github.com/ljagiello/ctf-skills
@@ -1424,7 +1424,7 @@ Teaches Claude to solve CTF challenges in reverse engineering, cryptography, for
 
 ### [Brand in AI answers](https://specialistagent.com.br/items/brand-in-ai-answers)
 
-In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.
+In-house skill. Your AI itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1440,7 +1440,7 @@ In-house skill. Claude itself writes 10 buyer questions, answers them first from
 
 ### [Video cuts](https://specialistagent.com.br/items/video-cuts)
 
-In-house skill. Claude checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: Claude reads only the transcript. No paid API, no key.
+In-house skill. Your AI checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: your AI reads only the transcript. No paid API, no key.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1456,7 +1456,7 @@ A terminal program that cuts the silent or still parts out of a video and writes
 
 ### [UGC ad made with AI](https://specialistagent.com.br/items/ugc-video-ad)
 
-In-house skill. Claude interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the "Made with AI" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.
+In-house skill. Your AI interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the "Made with AI" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1464,7 +1464,7 @@ In-house skill. Claude interviews you about the product, writes a 15 to 45 secon
 
 ### [Listing for Shopee and Mercado Livre](https://specialistagent.com.br/items/marketplace-listing)
 
-In-house skill. Claude takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked "a confirmar" (to confirm): no invented size, seal, price, review or "best seller", no competitor brand and no health claim. An image or video made with AI carries the "Feito com IA" (Made with AI) label. No paid API, no key, and it publishes nothing.
+In-house skill. Your AI takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked "a confirmar" (to confirm): no invented size, seal, price, review or "best seller", no competitor brand and no health claim. An image or video made with AI carries the "Feito com IA" (Made with AI) label. No paid API, no key, and it publishes nothing.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1472,7 +1472,7 @@ In-house skill. Claude takes your product's facts and writes, in Brazilian Portu
 
 ### [Customer replies](https://specialistagent.com.br/items/customer-replies)
 
-In-house skill. Claude writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes "vou confirmar" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.
+In-house skill. Your AI writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes "vou confirmar" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1480,7 +1480,7 @@ In-house skill. Claude writes, in Brazilian Portuguese and in your business's to
 
 ### [Itemized quote](https://specialistagent.com.br/items/quote-builder)
 
-In-house skill. Claude turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as "a confirmar" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows "Válido até" (valid until) and "Orçamento, não é nota fiscal" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.
+In-house skill. Your AI turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as "a confirmar" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows "Válido até" (valid until) and "Orçamento, não é nota fiscal" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
@@ -1797,3 +1797,43 @@ The start of a Next.js app for teams that code with agents: it brings task guide
 - Type: app
 - Source: https://github.com/Blazity/next-enterprise
 - License: MIT
+
+### [Only the change you asked for](https://specialistagent.com.br/items/rule-focused-changes)
+
+A rule for the AI to do only what you asked: small changes, simple solutions and no rewriting of what already works.
+
+- Type: rule
+- Source: https://github.com/github/awesome-copilot
+- License: MIT
+
+### [Comments that explain why](https://specialistagent.com.br/items/rule-comments-why)
+
+A rule for the AI to write clear code and comment only when it needs to explain the reason, with examples of what to avoid and what to write.
+
+- Type: rule
+- Source: https://github.com/github/awesome-copilot
+- License: MIT
+
+### [Files without notes from the AI](https://specialistagent.com.br/items/rule-clean-output)
+
+A rule for the AI to write only the result in the file, without repeating your request or telling what it just changed.
+
+- Type: rule
+- Source: https://github.com/github/awesome-copilot
+- License: MIT
+
+### [Well-written tests](https://specialistagent.com.br/items/rule-test-practices)
+
+A rule with testing practices for the AI to follow: which kind of test to use, how to name it, what to check and when to fake a service.
+
+- Type: rule
+- Source: https://github.com/github/awesome-copilot
+- License: MIT
+
+### [Security care in the code](https://specialistagent.com.br/items/rule-secure-code)
+
+A short rule that reminds the AI of basic security care: passwords out of the code, checked data and access only for who needs it.
+
+- Type: rule
+- Source: https://github.com/PatrickJS/awesome-cursorrules
+- License: CC0-1.0
