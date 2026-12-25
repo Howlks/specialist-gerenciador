@@ -404,8 +404,10 @@ test('claude: disabling a skill moves the folder; disabling a connector stores i
   expect((await claudeFails.removeMcp('m')).ok).toBe(false)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({ m: cfg })
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
-  // Without claude, it leaves ~/.claude.json and then the copy goes.
+  // Without claude, it leaves ~/.claude.json. The stored one is another thing, removed on its own.
   expect((await claude.removeMcp('m')).ok).toBe(true)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({ m: cfg })
+  expect((await claude.removeMcp('m', { stored: true })).ok).toBe(true)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toBeUndefined()
   expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
@@ -611,7 +613,7 @@ describe('Claude Code configuration: never lose it and always have a way back (R
     writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { m: cfg } }))
     const bad = '{ "supabase": {}, }'
     writeFileSync(ctx.disabledMcp, bad)
-    for (const r of [await claude.setMcp('m', false), await claude.removeMcp('m')]) {
+    for (const r of [await claude.setMcp('m', false), await claude.removeMcp('m', { stored: true })]) {
       expect(r.ok).toBe(false)
       expect(r.out).toContain(ctx.disabledMcp)
     }

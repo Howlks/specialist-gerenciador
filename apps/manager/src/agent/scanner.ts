@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
+import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
 import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -91,13 +92,16 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   }
 
   function skills(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
-    return claude.listSkills().map((s) => {
+    const all = claude.listSkills()
+    const on = new Set(all.filter((s) => s.enabled).map((s) => s.name))
+    return all.map((s) => {
       const repo = repoFromUrl(s.git?.url)
       const bySkill = one(index(cat).skill.get(s.name))
       const itemId = bySkill || (repo ? one(index(cat).repo.get(repo)) : null)
       const m = itemId ? byId[itemId] : null
       return {
-        key: 'skill:' + s.name,
+        // A disabled one with the name of an enabled one is another folder: its row acts on it, never on the other (R3).
+        key: 'skill:' + s.name + (!s.enabled && on.has(s.name) ? '@' + homeTilde(s.dir, ctx.home).replace(/\\/g, '/') : ''),
         source: 'skill',
         id: s.name,
         ai: 'claude',
@@ -126,7 +130,9 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const measured = measuredOf(s.config || {})
       return {
         ...(measured ? { measured } : {}),
-        key: 'mcp:' + s.name,
+        // A stored one with the name of another carries where it is, so each row acts on its own (scan-installed.md R4).
+        key: 'mcp:' + s.name + (s.at ? '@' + s.at : ''),
+        ...(s.at ? { at: s.at } : {}),
         source: 'mcp',
         id: s.name,
         ai: 'claude',
@@ -136,7 +142,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
         // A connector kept aside is not in the library's read: it has no number until it is on.
-        ...costs?.get(s.name),
+        ...(s.enabled ? costs?.get(s.name) : {}),
         can: { toggle: true, update: false, remove: true, open: false },
       }
     })

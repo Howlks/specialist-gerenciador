@@ -3,13 +3,15 @@
 // has installed is read through the specialist-context adapter, the same read as the context controller's.
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { type ContextItem, MEASUREMENTS_FILE, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
 import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath } from './files.ts'
+import { createStashedMcp, has } from './stashed-mcp.ts'
 import { cmpVersion } from './status.ts'
 
 type OnData = (text: string) => void
@@ -18,6 +20,8 @@ export interface StepResult {
   out?: string
   missing?: boolean
   needsApproval?: { command: string; sha256: string }
+  /** Why a connector or skill was left as it was: its place is taken (by the connector that is on, or by the folder in `out`), it is not there, it changed midway, or the command did not add it. */
+  why?: 'taken' | 'absent' | 'changed' | 'notAdded'
 }
 
 /** The JSON output sometimes comes with warnings before it. Takes from the first [ or { to the end. */
@@ -293,12 +297,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   // The user's connectors in ~/.claude.json, from the adapter (the list the controller measures).
   const mcpOn = (): Record<string, McpConfig> => Object.fromEntries(adapter().servers().map((s) => [s.name, s.config as McpConfig]))
-  const mcpOff = () => readJson<Record<string, McpConfig> | null>(ctx.disabledMcp, {}) || {}
   // To change: a file that cannot be read for the change, with the path in the error (never overwrites it).
   const mcpOnToChange = () => (readJsonStrict(ctx.claudeJson).mcpServers as Record<string, McpConfig> | undefined) || {}
-  const mcpOffToChange = () => readJsonStrict(ctx.disabledMcp) as Record<string, McpConfig>
-  // A connector's stored configuration may have a secret: mode 600 on Mac and Linux.
-  const writeStashed = (store: Record<string, McpConfig>) => writeJson(ctx.disabledMcp, store, { mode: 0o600 })
+  const stashed = createStashedMcp(ctx)
 
   /** Unreadable configuration error becomes a step with an error and a line in the log, without changing anything. */
   async function isProtected(onData: OnData | undefined, fn: () => Promise<StepResult>): Promise<StepResult> {
@@ -311,13 +312,12 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     }
   }
 
-  function listMcp() {
+  /** The connectors, on and then off. `at`: a stored one the name alone does not tell apart (another is on, or stored, with it). */
+  function listMcp(): { name: string; config: McpConfig; enabled: boolean; at?: string }[] {
     const on = mcpOn()
     return [
       ...Object.entries(on).map(([name, config]) => ({ name, config, enabled: true })),
-      ...Object.entries(mcpOff())
-        .filter(([name]) => !on[name])
-        .map(([name, config]) => ({ name, config, enabled: false })),
+      ...stashed.list().map((s) => ({ name: s.name, config: s.config, enabled: false, ...(s.id !== undefined || has(on, s.name) ? { at: stashed.mark(s.id) } : {}) })),
     ]
   }
 
@@ -388,56 +388,81 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const from = on ? join(ctx.disabledSkills, name) : join(ctx.skillsDir, name)
     const to = on ? join(ctx.skillsDir, name) : join(ctx.disabledSkills, name)
     if (!isDir(from)) return { ok: false, out: 'pasta não encontrada' }
+    if (existsSync(to)) return { ok: false, why: 'taken', out: to }
     moveDir(from, to)
     return { ok: true, out: to }
   }
 
-  // Disabling a connector = keeping the configuration and removing it from Claude Code. Enabling = putting it back exactly as it was.
-  const setMcp = (name: string, on: boolean, onData?: OnData): Promise<StepResult> =>
-    isProtected(onData, async () => {
-      const store = mcpOffToChange()
+  // One change of a connector at a time: each one reads the files only after the one before has finished.
+  let lastMcp: Promise<unknown> = Promise.resolve()
+  function mcpChange(onData: OnData | undefined, fn: () => Promise<StepResult>): Promise<StepResult> {
+    const run = lastMcp.then(() => isProtected(onData, fn))
+    lastMcp = run.catch(() => undefined)
+    return run
+  }
+
+  /** Takes a connector out of Claude Code. Without the command, only while the file still has the configuration that was read. */
+  async function takeOut(name: string, config: McpConfig, onData?: OnData): Promise<StepResult> {
+    const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
+    if (!r.missing) return { ok: r.ok, out: r.out + r.err }
+    let same = true
+    editMcp((m) => {
+      same = isDeepStrictEqual(m[name], config)
+      if (same) delete m[name]
+    })
+    return same ? { ok: true, out: '' } : { ok: false, why: 'changed' }
+  }
+
+  // Disabling a connector = keeping the configuration and removing it from Claude Code. Enabling = putting it back exactly
+  // as it was. The store is written before the connector leaves, and no stored configuration is ever replaced
+  // (stashed-mcp.ts). `at` says which stored one, as in `listMcp`.
+  const setMcp = (name: string, on: boolean, onData?: OnData, at?: string): Promise<StepResult> =>
+    mcpChange(onData, async () => {
+      // Read before asking the claude command, so an unreadable ~/.claude.json stops everything before any change.
+      const live = mcpOnToChange()
       if (!on) {
-        const config = mcpOnToChange()[name]
-        if (!config) return { ok: false, out: 'conector não encontrado' }
-        writeStashed({ ...store, [name]: config })
-        const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
-        if (r.missing) editMcp((m) => delete m[name])
-        else if (!r.ok) {
-          // Still enabled in Claude Code: the stored copy goes away, otherwise it would also show up as disabled.
-          writeStashed(store)
-          return { ok: false, out: r.out + r.err }
+        const config = has(live, name) ? live[name] : undefined
+        if (!config) return { ok: false, why: 'absent' }
+        const added = stashed.add(name, config)
+        let r: StepResult | null = null
+        try {
+          r = await takeOut(name, config, onData)
+          return r
+        } finally {
+          // Still on, with the same configuration: the copy made now goes away. In any other case it stays, because it may be the only one.
+          if (!r?.ok && added && isDeepStrictEqual((readJson<{ mcpServers?: Record<string, McpConfig> } | null>(ctx.claudeJson, null)?.mcpServers ?? {})[name], config)) stashed.drop(name, added.id)
         }
-        return { ok: true, out: '' }
       }
-      const config = store[name]
-      if (!config) return { ok: false, out: 'configuração guardada não encontrada' }
-      // Checks ~/.claude.json before asking the claude command, so the error comes before any change.
-      readJsonStrict(ctx.claudeJson)
+      if (has(live, name)) return { ok: false, why: 'taken' }
+      const id = stashed.idOf(at)
+      const config = stashed.find(name, id)
+      if (!config) return { ok: false, why: 'absent' }
       const r = await cli(['mcp', 'add-json', '-s', 'user', name, JSON.stringify(config)], { onData })
-      if (r.missing) editMcp((m) => (m[name] = config))
-      else if (!r.ok) return { ok: false, out: r.out + r.err }
-      delete store[name]
-      writeStashed(store)
+      if (r.missing) {
+        let taken = false
+        editMcp((m) => {
+          taken = has(m, name)
+          if (!taken) m[name] = config
+        })
+        if (taken) return { ok: false, why: 'taken' }
+      } else if (!r.ok) return { ok: false, out: r.out + r.err }
+      // The stored one leaves only after the connector is seen in the file.
+      if (!has(mcpOnToChange(), name)) return { ok: false, why: 'notAdded' }
+      stashed.drop(name, id)
       return { ok: true, out: '' }
     })
 
-  const removeMcp = (name: string, onData?: OnData): Promise<StepResult> =>
-    isProtected(onData, async () => {
-      const store = mcpOffToChange()
-      const enabled = mcpOnToChange()[name]
-      let out = ''
-      // First out of Claude Code: if that fails, the saved copy stays (it may be the only one left of the configuration).
-      if (enabled) {
-        const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
-        if (r.missing) editMcp((m) => delete m[name])
-        else if (!r.ok) return { ok: false, out: r.out + r.err }
-        out = r.out + r.err
+  /** Removes one connector: the one that is on or, with `stored`, the stored one `at` says. The others of the same name stay. */
+  const removeMcp = (name: string, { stored = false, at }: { stored?: boolean; at?: string } = {}, onData?: OnData): Promise<StepResult> =>
+    mcpChange(onData, async () => {
+      if (stored) {
+        const id = stashed.idOf(at)
+        if (!stashed.find(name, id)) return { ok: false, why: 'absent' }
+        stashed.drop(name, id)
+        return { ok: true, out: '' }
       }
-      if (store[name]) {
-        delete store[name]
-        writeStashed(store)
-      }
-      return { ok: true, out }
+      const live = mcpOnToChange()
+      return has(live, name) ? takeOut(name, live[name]!, onData) : { ok: false, why: 'absent' }
     })
 
   return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
