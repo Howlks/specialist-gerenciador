@@ -213,7 +213,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
-    if (isOtherAi(e)) return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
+    // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18).
+    if (isOtherAi(e) || e.stored) return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
     if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
     if (e.source === 'skill') {
       return [

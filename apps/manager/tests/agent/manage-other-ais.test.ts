@@ -10,6 +10,7 @@ import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import type { RunStep } from '../../src/agent/jobs'
 import { createOps } from '../../src/agent/ops'
+import { aiController } from '../../src/agent/other-ais'
 import { createRpc, planFingerprint } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
 import type { Entry, Plan } from '../../src/shared/types'
@@ -82,8 +83,40 @@ async function agent({ cursor = true, codex = true }: { cursor?: boolean; codex?
     await rescan()
     return { ok, log: log.join('\n') }
   }
-  return { home, call, run, queue, trashed, unmarked, requests, ctx, entry: (k: string) => entries.find((e) => e.key === k), text: (...p: string[]) => readFileSync(join(home, ...p), 'utf8') }
+  return { home, call, run, rescan, queue, trashed, unmarked, requests, ctx, entry: (k: string) => entries.find((e) => e.key === k), text: (...p: string[]) => readFileSync(join(home, ...p), 'utf8') }
 }
+
+describe('Claude Code items a profile stashed (scan-installed.md R18)', () => {
+  test('they stay in the list, turned off, and turning one on puts it back where it was', async () => {
+    const a = await agent()
+    write(join(a.home, '.claude.json'), { mcpServers: { weather: { type: 'stdio', command: 'npx', args: ['weather-mcp'], env: { TOKEN: 'kept' } } } })
+    const before = [a.text('.claude', 'skills', 'mine', 'SKILL.md'), a.text('.claude.json')]
+    aiController(a.ctx).store(['claude:skill:mine', 'claude:mcp:weather'], { ai: 'claude', noRouter: true })
+    expect(existsSync(join(a.home, '.claude', 'skills', 'mine'))).toBe(false)
+    await a.rescan()
+    expect(a.entry('skill:mine')).toMatchObject({ ai: 'claude', source: 'skill', id: 'mine', enabled: false, stored: true, can: { toggle: true, remove: false, open: false } })
+    expect(a.entry('mcp:weather')).toMatchObject({ ai: 'claude', source: 'mcp', enabled: false, stored: true, can: { toggle: true, remove: false } })
+    expect(JSON.stringify(a.entry('mcp:weather'))).not.toContain('kept')
+    for (const key of ['skill:mine', 'mcp:weather']) {
+      await a.call('toggle', [key, true])
+      expect((await a.run()).ok, key).toBe(true)
+      expect(a.entry(key), key).toMatchObject({ enabled: true, can: { toggle: true, remove: true } })
+      expect(a.entry(key)!.stored, key).toBeUndefined()
+    }
+    expect(a.text('.claude', 'skills', 'mine', 'SKILL.md')).toBe(before[0])
+    expect(JSON.parse(a.text('.claude.json'))).toEqual(JSON.parse(before[1]!))
+  })
+
+  test('one put there again by hand counts once, as the enabled one', async () => {
+    const a = await agent()
+    const text = a.text('.claude', 'skills', 'mine', 'SKILL.md')
+    aiController(a.ctx).store(['claude:skill:mine'], { ai: 'claude', noRouter: true })
+    write(join(a.home, '.claude', 'skills', 'mine', 'SKILL.md'), text)
+    await a.rescan()
+    expect(a.entry('skill:mine')).toMatchObject({ enabled: true })
+    expect(a.entry('skill:mine')!.stored).toBeUndefined()
+  })
+})
 
 describe('off and on in another AI (R1 to R5)', () => {
   test('a skill goes to the library, stays in the list to turn on, and comes back to its folder', async () => {

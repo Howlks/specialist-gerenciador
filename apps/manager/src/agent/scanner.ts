@@ -13,7 +13,7 @@ import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { listDirs, readJson, repoFromUrl } from './files.ts'
-import { connectorFields, otherAiEntries } from './other-ais.ts'
+import { connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -209,6 +209,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
+    fromClaude.push(...storedClaudeEntries(ctx, index(cat), byId, new Set(fromClaude.map((e) => e.key))))
     // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
     const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...folders(cat, byId)]
     // R10 of scan-installed.md: an item already found (Cursor and Codex included) does not become an app.

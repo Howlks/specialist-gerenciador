@@ -8,7 +8,7 @@ import { type ContextController, createContextController } from '@specialist-age
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { AIS, AI_NAME, type Ai, type ContextItem, type McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
-import type { Entry } from '../shared/types.ts'
+import { type Entry, isOtherAi } from '../shared/types.ts'
 import { type MatchIndex, one } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import { realPath, repoFromUrl } from './files.ts'
@@ -105,6 +105,28 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
 }
 
 /**
+ * Claude Code's skills and connectors kept in the library, by a profile or by `specialist-agent library store`: they left
+ * Claude Code's folder and file, so its own read does not see them, and they are what Installed turns back on (scan-installed.md R18).
+ * `present` are the keys already in the list. A stashed plugin stays in Claude Code's list, turned off.
+ */
+export function storedClaudeEntries(ctx: AiCtx, idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>): Entry[] {
+  let items: ContextItem[]
+  try {
+    items = aiController(ctx).items('claude')
+  } catch {
+    return []
+  }
+  const out = new Map<string, Entry>()
+  for (const i of items) {
+    if (!shown(i) || !i.inLibrary) continue
+    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, undefined, idx, byId)
+    const key = e.key.replace(/^claude:/, '')
+    if (!present.has(key) && !out.has(key)) out.set(key, { ...e, key })
+  }
+  return [...out.values()]
+}
+
+/**
  * What the entry allows (R2): on and off through the library, removing only what is outside it. An item the user turned
  * off by hand (`enabled = false` in Codex) is not the library's to turn on.
  */
@@ -171,7 +193,9 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: M
  */
 export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: Log, T: Texts): { ok: boolean } {
   const ai = e.ai!
-  const item = ctl.items(ai).find((i) => shown(i) && i.kind === e.source && baseId(i.id) === e.key && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
+  // Claude Code's entries have no AI in the key.
+  const id = isOtherAi(e) ? e.key : `claude:${e.key}`
+  const item = ctl.items(ai).find((i) => shown(i) && i.kind === e.source && baseId(i.id) === id && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
   if (!item) {
     log('! ' + T.changedSinceRead(e.name, AI_NAME[ai]))
     return { ok: false }

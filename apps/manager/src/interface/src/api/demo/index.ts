@@ -160,6 +160,10 @@ export function createDemoApi(): SaApi {
         if (isOtherAi(e)) {
           e.stored = !on
           e.can = { ...e.can, remove: !!on, open: !!on && !!e.path }
+        } else if (on && e.stored) {
+          // Stashed by a profile: back where it was (scan-installed.md R18).
+          e.stored = false
+          e.can = { ...e.can, remove: true, open: !!e.path }
         }
       }))
     },

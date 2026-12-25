@@ -39,6 +39,7 @@ R19. With no usage history in these AIs (R10 there still applies: `—`), the "U
 
 **Confirmation and vocabulary**
 R20. Only `install`, `toggle` and `remove` change the computer, and only with the window key (`window-confirmation.md` R1 and R2); without it, 403 `confirm`, nothing in the queue and nothing on disk. A change to an entry of another AI keeps no pending request, since that request could not name the AI. In the terminal, only `install` and `remove` change things, and only after the `[s/N]` or `--yes`.
+R21. A Claude Code skill or connector stashed in the library (by a profile, or by `library store`) also stays in Installed: `enabled` false, `stored` true, the usual key (`skill:<folder>`, `mcp:<name>`), `toggle` true, `remove` and `open` false. Turning it on calls `unstore`, as in R3, and it goes back where it was. A key Claude Code's own read already has wins, so an item counts once. A stashed plugin stays in Claude Code's list, turned off. The switch of an enabled Claude Code item does not change (`install-update-toggle-remove.md`).
 R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`; only `claude`, `cursor` and `codex` are in `AIS` and in the install's `INSTALL_AIS`. That rule owns the vocabulary: the others cite it.
 
 ## Files
@@ -58,7 +59,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 - **Plan and recipe (R10 to R14):** `packages/core/test/ai-recipe.test.ts` — each command form and system, the shared-folder note, `plugin` and `mod`; `ai: claude` gives today's plan; no `claude` in `prereqs`; no `node:` in the file.
 - **Removal (R8, R9):** `packages/core/test/remove-from-ai.test.ts` — the targets, every problem of R9, the copy first and the rest of the file unchanged, `~/.claude*` and `disabled/` unchanged. `packages/cli/test/remove.test.ts` — `--dry-run`, "no", `--yes`, each error, and `library store` and `return` with `--ai codex` (R6).
 - **Install (R13, R16):** `packages/cli/test/install-ai.test.ts` — `--ai cursor --dry-run` shows "Destino" and the AI per item, `all` and a missing AI exit with 1, `--os` skips the presence check, `--yes` writes the connector in Cursor and Codex in the fake home and a second run says "já existe".
-- **Window, agent (R1 to R5, R7, R15, R18, R20):** `apps/manager/tests/agent/other-ais.test.ts` — the entries of each AI, stashed, turned off by hand and in a shared folder. `apps/manager/tests/agent/manage-other-ais.test.ts` — over a fake home, off and on leave the files as they were, remove with the copy, install in another AI, a wrong AI refused, and 403 without the key.
+- **Window, agent (R1 to R5, R7, R15, R18, R20):** `apps/manager/tests/agent/other-ais.test.ts` — the entries of each AI, stashed, turned off by hand and in a shared folder. `apps/manager/tests/agent/manage-other-ais.test.ts` — over a fake home, off and on leave the files as they were, remove with the copy, install in another AI, a wrong AI refused, 403 without the key, and a stashed Claude Code item back in its place (`scan-installed.md` R18).
 - **Window, screens (R15, R17 to R19):** `apps/manager/tests/interface/app.test.tsx` — the picker in the plan, the chips, "Peso por IA" and the switch in demo mode.
 
 ## Known failures
