@@ -123,15 +123,45 @@ function rest(w: readonly string[], from: number): string[] {
 const RUNS_ANY = /^(?:node|deno|bunx?|npx|npm|pnpm|pnpx|yarn|uvx?|pipx|python[\d.]*w?|py|ruby|java|dotnet|docker|podman|go|cargo|php|perl|(?:ba|z|da|k|a|fi)?sh|cmd|powershell|pwsh|env)$/
 const squash = (x: string) => x.toLowerCase().replace(/^@[^/]*\//, '').replace(/[^a-z0-9]+/g, '')
 
+/** Commands of a shell that only come before the one that counts. */
+const BEFORE = /^(?:cd|set|export|echo|printf|sleep|true|:)$/
+
+/**
+ * The command behind `env` and `sh -c`, for `split`: the first one that is not of `BEFORE`. An `env` or a shell with an option
+ * this does not know stays as it is, and so runs anything.
+ */
+function behindShell(command: readonly string[]): string[] {
+  let w = [...command]
+  for (let depth = 0; depth < 4 && w.length; depth++) {
+    const parts: string[][] = [[]]
+    for (const t of w) {
+      if (SEPARATORS.has(t)) parts.push([])
+      else parts.at(-1)!.push(t)
+    }
+    w = parts.find((x) => x.length && !BEFORE.test(programName(x[0]!))) ?? ['sh']
+    if (w[0] === 'exec') w = w.slice(1)
+    const program = programName(w[0] ?? '')
+    const at = program === 'env' ? w.findIndex((t, n) => n > 0 && !ASSIGNMENT.test(t)) : -1
+    if (at > 0 && !w[at]!.startsWith('-')) w = w.slice(at)
+    else if (SHELLS.has(program) && SHELL_COMMAND.test(w[1] ?? '') && w[2]) w = shellWords(uncommented(w[2]))
+    else break
+  }
+  return w
+}
+
+/** The program of a word: none for a path, but the one of a package's own command (`node_modules/.bin/x`). */
+const namedBy = (word: string) => (!/[\\/]/.test(word) || /(?:^|[\\/])node_modules[\\/]\.bin[\\/][^\\/]+$/.test(word) ? programName(word) : '')
+
 /**
  * The packages with the ones the command comes from first, and how many only come along. By its name (or the module of
  * `python -m`); `only`: a single package that a runner was told to take the command from, whatever the command is called.
  */
 function split(packages: readonly PackageSpec[], command: readonly string[], only: boolean): { packages: PackageSpec[]; along: number } {
-  const [word = '', dash, module = ''] = command
+  // Several packages need the name in the command itself.
+  const [word = '', dash, module = ''] = only && packages.length === 1 ? behindShell(command) : command
   const program = programName(word)
   if (!program) return { packages: [...packages], along: 0 }
-  const name = squash(PYTHON.test(program) && dash === '-m' ? module : /[\\/]/.test(word) ? '' : program)
+  const name = squash(PYTHON.test(program) && dash === '-m' ? module : namedBy(word))
   const is = (p: PackageSpec) => !!name && squash(readSpec(p).pkg?.name ?? '') === name
   const from = packages.filter(is)
   if (!from.length && only && packages.length === 1 && !RUNS_ANY.test(program) && !/[\\/]|\.(?:[cm]?[jt]s|pyw?|sh)$/i.test(word)) return { packages: [...packages], along: 0 }
@@ -326,8 +356,27 @@ const SHELL_WORDS = new Set(['{', '}', '!', 'if', 'then', 'else', 'elif', 'while
 /** `-o pipefail`, also at the end of others (`-euo pipefail`). */
 const SHELL_VALUE_OPTS = /^(?:[-+][a-z]*[oO]|--rcfile|--init-file)$/
 const SHELL_COMMAND = /^(?:-[a-zA-Z]*c[a-zA-Z]*|--command)$/
-/** A text without its comments. A `#` inside quotes goes too: that hides a command, and never makes one up. */
-const uncommented = (text: string) => text.replace(/(^|[\s;])#[^\r\n]*/g, '$1')
+/** A text without its comments; a `#` inside quotes starts none. `escapes`: a quote after `\` is only a letter (not to PowerShell). */
+function uncommented(text: string, escapes = true): string {
+  let out = ''
+  let quote = ''
+  for (let n = 0; n < text.length; n++) {
+    const ch = text[n]!
+    if (!quote && ch === '#' && /^$|[\s;&|()]/.test(text[n - 1] ?? '')) {
+      while (n + 1 < text.length && !/[\r\n]/.test(text[n + 1]!)) n++
+      continue
+    }
+    if (escapes && ch === '\\' && quote !== "'" && /["']/.test(text[n + 1] ?? '')) {
+      out += ch + text[++n]!
+      continue
+    }
+    if (quote) quote = ch === quote ? '' : quote
+    // One that never closes is an apostrophe of the text, as in `shellWords`.
+    else if ((ch === '"' || ch === "'") && text.includes(ch, n + 1)) quote = ch
+    out += ch
+  }
+  return out
+}
 /** Tools that start what comes after `--`, as programs or as packages. Another program gets it as an argument of its own. */
 const STARTERS = new Set(['op', 'doppler', 'infisical', 'dotenv', 'dotenvx', 'mise', 'dotenv-cli', '@dotenvx/dotenvx', 'mcp-proxy', 'mcpo'])
 /** The options of PowerShell with no value, whole or cut short. */
@@ -461,7 +510,7 @@ export function simpleCommands(command: readonly string[], depth = 0): string[][
     }
     // With no option, the text is a command to Windows PowerShell and a file to `pwsh`.
     const from = isCommand(w[at] ?? '') ? at + 1 : program === 'powershell' ? at : w.length
-    if (from < w.length) return next(shellWords(uncommented(w.slice(from).join(' ')).replace(/^\s*&\s*/, '')))
+    if (from < w.length) return next(shellWords(uncommented(w.slice(from).join(' '), false).replace(/^\s*&\s*/, '')))
   } else if (Object.hasOwn(LAUNCHERS, program)) {
     let n = 1
     for (; n < w.length; n++) {

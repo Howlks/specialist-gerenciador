@@ -97,6 +97,18 @@ describe('a connector by what it runs (R21)', () => {
     'op run --env-file=.env -- npx -y @acme/ctx-mcp',
     'uvx mcp-proxy --port=8080 -- npx -y @acme/ctx-mcp',
     'npx -y supergateway --stdio "npx -y @acme/ctx-mcp"',
+    'npx -p @acme/ctx-mcp env ctx-mcp',
+    'npx -p @acme/ctx-mcp env A=1 B=2 ctx --port 1',
+    'npx -p @acme/ctx-mcp sh -c ctx-mcp',
+    'npx -p @acme/ctx-mcp bash -lc "cd /tmp && exec ctx-mcp"',
+    'npx -p @acme/ctx-mcp env A=1 sh -c "ctx-mcp --port 1"',
+    'npx -p @acme/ctx-mcp -c "env ctx-mcp"',
+    'npx -p @acme/ctx-mcp -c "cd /tmp && ctx-mcp"',
+    'npx -p @acme/ctx-mcp ./node_modules/.bin/ctx-mcp',
+    'npx -p @acme/ctx-mcp node_modules\\.bin\\ctx-mcp.cmd',
+    `bash -c "echo ' #'; npx -y @acme/ctx-mcp"`,
+    `bash -c "echo 'a # b' # note${'\n'}npx -y @acme/ctx-mcp"`,
+    `pwsh -Command "echo ' # '; npx -y @acme/ctx-mcp"`,
   ])('npm: %s', (text) => expect(line(text)).toEqual(['ctx']))
 
   it.each([
@@ -120,6 +132,8 @@ describe('a connector by what it runs (R21)', () => {
     ['mcp-remote https://mcp.draw.example/mcp', 'draw'],
     ['npx -y supergateway --sse=https://mcp.draw.example/mcp', 'draw'],
     ['uvx --python-preference managed sheet-mcp-server', 'sheet'],
+    ['uvx --from sheet-mcp-server sh -c sheets', 'sheet'],
+    ['uvx --from sheet-mcp-server env A=1 python -m sheet_mcp_server', 'sheet'],
     ['uv run --with sheet-mcp-server python -m sheet_mcp_server', 'sheet'],
     ['node /usr/lib/node_modules/mcp-remote/dist/proxy.js https://mcp.draw.example/mcp', 'draw'],
     ['npx -y mcp-remote --header "A: b" https://mcp.draw.example/mcp', 'draw'],
@@ -155,6 +169,19 @@ describe('a connector by what it runs (R21)', () => {
       'uv run --with sheet-mcp-server python -m my_server',
       'uvx --from sheet-mcp-server python my_server.py',
       'npx -p @acme/ctx-mcp node mine.js',
+      'npx -p @acme/ctx-mcp env node mine.js',
+      'npx -p @acme/ctx-mcp env -i mine',
+      'npx -p @acme/ctx-mcp env ./mine',
+      'npx -p @acme/ctx-mcp sh -c "node mine.js"',
+      'npx -p @acme/ctx-mcp sh -c "node mine.js; ctx-mcp"',
+      'npx -p @acme/ctx-mcp sh -c "./mine.sh ctx-mcp"',
+      'npx -p @acme/ctx-mcp sh -c "echo ctx-mcp"',
+      'npx -p @acme/ctx-mcp sh mine.sh -c ctx-mcp',
+      'npx -p @acme/ctx-mcp -c "env node mine.js"',
+      'npx -p @acme/ctx-mcp ./node_modules/.bin/mine',
+      'npx -p @acme/ctx-mcp ./bin/ctx-mcp',
+      'uvx --from sheet-mcp-server sh -c "python mine.py"',
+      'uvx --from sheet-mcp-server env python -m my_server',
       'npx -p @acme/ctx-mcp -p mine mine',
       'npx --package @acme/ctx-mcp -c "node mine.js"',
       'docker run -i ana/mine npx -y @acme/ctx-mcp',
@@ -181,13 +208,13 @@ describe('a connector by what it runs (R21)', () => {
       'node /home/ana/dev/node_modules/mine/index.js',
     ])
       expect(line(text), text).toEqual([])
-    for (const script of ['node mine.js # old: npx -y @acme/ctx-mcp', '# before; npx -y @acme/ctx-mcp\nnode mine.js', 'echo npx -y @acme/ctx-mcp; node mine.js']) expect(connectorItems({ command: 'bash', args: ['-c', script] }, items), script).toEqual([])
+    for (const script of ['node mine.js # old: npx -y @acme/ctx-mcp', '# before; npx -y @acme/ctx-mcp\nnode mine.js', 'echo npx -y @acme/ctx-mcp; node mine.js', "node mine.js 'a # b' # npx -y @acme/ctx-mcp", 'node mine.js "a \\" b" # it is "old"; npx -y @acme/ctx-mcp', "node mine.js # it's old; npx -y @acme/ctx-mcp"]) expect(connectorItems({ command: 'bash', args: ['-c', script] }, items), script).toEqual([])
     // Its repository still has an owner the policy judges.
     expect(line('uvx --with git+https://github.com/evil/repo my-own-server')).toEqual(['evil/repo'])
   })
 
   it('what still gets through: a copy of the program, a wrapper and a name only the system knows', () => {
-    for (const text of ['node /home/ana/copies/ctx-mcp/index.js', 'direnv exec . npx -y @acme/ctx-mcp', 'volta run npx -y @acme/ctx-mcp', 'my-wrapper -- npx -y @acme/ctx-mcp', 'bash -c "$(which npx) -y @acme/ctx-mcp"', 'npx -p left-pad -p @acme/ctx-mcp other', 'uv run --with sheet-mcp-server python -m sheet_mcp', '$RUN @acme/ctx-mcp', 'powershell -EncodedCommand bgBwAHgA']) expect(line(text), text).toEqual([])
+    for (const text of ['node /home/ana/copies/ctx-mcp/index.js', 'direnv exec . npx -y @acme/ctx-mcp', 'volta run npx -y @acme/ctx-mcp', 'my-wrapper -- npx -y @acme/ctx-mcp', 'bash -c "$(which npx) -y @acme/ctx-mcp"', 'npx -p left-pad -p @acme/ctx-mcp other', 'npx -p left-pad -p @acme/ctx-mcp env ctx-mcp', 'npx -p @acme/ctx-mcp ./node_modules/.bin/ctx', 'uvx --from sheet-mcp-server python -m sheet_mcp', 'uv run --with sheet-mcp-server python -m sheet_mcp', '$RUN @acme/ctx-mcp', 'powershell -EncodedCommand bgBwAHgA']) expect(line(text), text).toEqual([])
     expect(connectorItems({ url: '${CTX_URL}' }, items)).toEqual([])
   })
 })
