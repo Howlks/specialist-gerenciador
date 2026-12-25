@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanText, finishAnalysis, readCommand, readAddress, readAgent, readFolder } from '../src/node/analyze-outside.ts'
 import { FILE_MAX_BYTES } from '../src/node/skill-draft.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -58,6 +58,13 @@ const fakeFetch = (answers: Record<string, unknown>) =>
 const temporary = () => readdirSync(tmpdir()).filter((n) => n.startsWith('sa-analyze-'))
 
 describe('readAddress', () => {
+  // A temporary folder of its own: other test files read addresses at the same time in the system's.
+  beforeEach(() => {
+    const own = tempFolder('sa-outside-tmp-')
+    for (const name of ['TMPDIR', 'TEMP', 'TMP']) vi.stubEnv(name, own)
+  })
+  afterEach(() => void vi.unstubAllEnvs())
+
   it('reads a repository by its commit with the same result as the folder, and deletes the temporary folder', async () => {
     const { base, commit } = repository(FILES)
     const before = temporary()
