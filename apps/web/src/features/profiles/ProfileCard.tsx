@@ -77,11 +77,14 @@ interface CardProps {
   note: string
   profile: SharedProfile
   code: string
+  /** The heading level of the name: 2 on /profiles, 3 inside a section of the pack page. */
+  level?: 2 | 3
   children?: ReactNode
 }
 
-function Card({ id, task, by, name, note, profile, code, children }: CardProps) {
+function Card({ id, task, by, name, note, profile, code, level = 2, children }: CardProps) {
   const T = useT()
+  const H = `h${level}` as const
   const view = useMemo(() => profileView(profile), [profile])
   return (
     <article className={s.card} aria-labelledby={`profile-${id}`}>
@@ -89,13 +92,13 @@ function Card({ id, task, by, name, note, profile, code, children }: CardProps) 
         <span className={s.task}>{T.t(`pf.task.${task}`)}</span>
         {by}
       </div>
-      <h2 id={`profile-${id}`}>{name}</h2>
+      <H id={`profile-${id}`}>{name}</H>
       <p className={s.note}>{note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />
       <details className={s.details}>
         <summary>{T.t('pf.previewQ')}</summary>
-        <ProfilePreview view={view} />
+        <ProfilePreview view={view} level={level === 2 ? 3 : 4} />
       </details>
       {children}
       <ProfileCommand code={code} name={name} />
@@ -107,10 +110,10 @@ function Card({ id, task, by, name, note, profile, code, children }: CardProps) 
   )
 }
 
-export function ProfileCard({ profile }: { profile: ShowcaseProfile }) {
+export function ProfileCard({ profile, level }: { profile: ShowcaseProfile; level?: 2 | 3 }) {
   const T = useT()
   const { name, note } = textOf(profile, T.lang === 'en')
-  return <Card id={profile.id} task={profile.task} by={<span>{T.t('pf.curated')}</span>} name={name} note={note} profile={profile} code={profile.code} />
+  return <Card id={profile.id} task={profile.task} by={<span>{T.t('pf.curated')}</span>} name={name} note={note} profile={profile} code={profile.code} level={level} />
 }
 
 /** "4 de 5 dizem que funcionou", or both numbers while there are fewer than three votes (R15). */

@@ -63,13 +63,15 @@ export function ProfileCost({ cost }: { cost: ProfileView['cost'] }) {
   )
 }
 
-export function ProfilePreview({ view }: { view: ProfileView }) {
+/** `level`: the heading level of its lists, one below the name of the profile. */
+export function ProfilePreview({ view, level = 3 }: { view: ProfileView; level?: 3 | 4 }) {
   const T = useT()
+  const H = `h${level}` as const
   const seals = SEAL_ORDER.filter((k) => view.seals[k] > 0).map((k) => `${view.seals[k]} ${sealLabel(k, T).toLowerCase()}`)
   return (
     <div className={s.preview}>
       <div>
-        <h3 className={s.previewH}>{T.t('pf.enabledH')}</h3>
+        <H className={s.previewH}>{T.t('pf.enabledH')}</H>
         <Items list={view.enabled} />
         {view.dependencies.length > 0 && (
           <p className="note">{T.tn('pf.deps', view.dependencies.length, { x: view.dependencies.map((i) => i.name).join(', ') })}</p>
@@ -77,13 +79,13 @@ export function ProfilePreview({ view }: { view: ProfileView }) {
       </div>
       {view.stashed.length > 0 && (
         <div>
-          <h3 className={s.previewH}>{T.t('pf.stashedH')}</h3>
+          <H className={s.previewH}>{T.t('pf.stashedH')}</H>
           <Items list={view.stashed} />
         </div>
       )}
       {view.programs.length > 0 && (
         <div>
-          <h3 className={s.previewH}>{T.t('pf.programsH')}</h3>
+          <H className={s.previewH}>{T.t('pf.programsH')}</H>
           <Items list={view.programs} />
         </div>
       )}

@@ -193,7 +193,7 @@ function ModePanel({ profile }: { profile: ShowcaseProfile }) {
         {T.t('pp.modeH')}
       </h2>
       <p className="note">{T.t('pp.modeIntro', { x: task })}</p>
-      <ProfileCard profile={profile} />
+      <ProfileCard profile={profile} level={3} />
       <p className="note">
         <Link className="link" href={`/profiles?task=${profile.task}`}>
           {T.t('pp.modeAll', { x: task })}
