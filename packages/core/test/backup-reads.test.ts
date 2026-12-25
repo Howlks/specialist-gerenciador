@@ -161,6 +161,15 @@ describe('a prepared copy', { timeout: 60000 }, () => {
     return { home, folder, elsewhere, same }
   }
 
+  it('an item that is itself a link is not listed nor read', () => {
+    const { folder, elsewhere, same } = withElsewhere()
+    rmSync(folder, { recursive: true })
+    symlinkSync(elsewhere, folder, 'junction')
+    reads.length = 0
+    expect(same()).toBeNull()
+    expect([...readIn(join('skills', 'notes')), ...readIn('elsewhere')]).toEqual([])
+  })
+
   it('a folder that becomes a link after it is listed counts for nothing', () => {
     const { home, folder, elsewhere, same } = withElsewhere()
     after.list = () => {

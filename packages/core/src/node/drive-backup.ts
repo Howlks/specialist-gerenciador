@@ -2,7 +2,7 @@
 // built from the library's own export with every secret and the home folder taken out, the check of a copy that comes
 // back, and the restore through the library's import, which never replaces anything that is already here.
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readConfigJsonc, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
@@ -553,6 +553,15 @@ function contentInCopy(r: StoredItem, under: (place: string) => readonly BackupF
   }
 }
 
+function isLink(path: string): boolean {
+  try {
+    readlinkSync(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Past these, a folder or a file here is not what a copy brought: a copy is smaller (`MAX_BACKUP_BYTES`). */
 const HERE_BYTES = 2 * MAX_BACKUP_BYTES
 const HERE_ENTRIES = 20000
@@ -569,12 +578,13 @@ function contentOnDisk(path: string, home: string): Content | null {
     return true
   }
   const folder = (p: string, rel: string): boolean => {
+    if (isLink(p)) return false
     for (const e of readdirSync(p, { withFileTypes: true })) {
       if (e.name === '.git' || e.name === 'node_modules') continue
       const [at, name] = [join(p, e.name), `${rel}/${e.name}`]
       if (++entries > HERE_ENTRIES || !(e.isDirectory() ? folder(at, name) : e.isFile() && file(at, name))) return false
     }
-    // Last, so a folder that became a link while it was read counts for nothing.
+    // Again, so a folder that became a link while it was read counts for nothing.
     return lstatSync(p).isDirectory()
   }
   try {
