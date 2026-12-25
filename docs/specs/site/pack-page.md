@@ -40,7 +40,7 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `apps/web/src/lib/seo.ts:38` — `packRoute`; `:288` — `packMetadata`; `:242` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:28` — `sitemapXml` (R12)
 - `apps/web/src/features/layout/PageTitle.tsx:42` — `titleOf`, the tab title in the page language (R11)
-- `apps/web/scripts/post-build.mjs:17` — `packPages`: the `packs/<id>/` folders and the export check (R1)
+- `apps/web/scripts/post-build.mjs:18` — `packPages`: the `packs/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 
 ## Tests
