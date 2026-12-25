@@ -342,3 +342,17 @@ export function pinMatch(pins: readonly string[]): (item: PinnedItem) => boolean
     return set.some((a) => id === a || name === a || id.endsWith(':' + a) || (item.kind === 'plugin' && name.split('@')[0] === a))
   }
 }
+
+/**
+ * What was looked for when an AI is not on this computer, in both languages; `folder` is its folder and `shown` the way to
+ * write it. The library takes ~/.gemini as Antigravity's when only Antigravity's folders are there, and then looks for the
+ * two files Gemini CLI writes: saying "the folder was not found" would be false.
+ */
+export function lookedFor(ai: Ai, folder: string, shown = folder): { pt: string; en: string } {
+  if (ai === 'gemini-cli' && existsSync(folder))
+    return {
+      pt: `a pasta ${shown} só tem arquivos do Antigravity: procurei settings.json e oauth_creds.json nela e não achei nenhum dos dois`,
+      en: `the folder ${shown} has only Antigravity's files: settings.json and oauth_creds.json were looked for in it and neither was found`,
+    }
+  return { pt: `não achei a pasta ${shown}`, en: `the folder ${shown} was not found` }
+}

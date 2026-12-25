@@ -6,7 +6,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { textsIn, type CoreLang } from '../lang.ts'
-import { MANAGER_CLI, type ContextController } from './context-controller.ts'
+import { MANAGER_CLI, lookedFor, type ContextController } from './context-controller.ts'
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
 export const TRASH_FOLDER = 'trash'
@@ -80,7 +80,11 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
   const all = REMOVABLE.map((x) => AI_NAME[x]).join(', ')
   if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T(`Nenhuma destas IAs está neste computador: ${all}.`, `None of these AIs is on this computer: ${all}.`) }] }
-  for (const x of ais) if (!present.has(x)) problems.push({ target: x, text: T(`O ${AI_NAME[x]} não está neste computador (${ctl.folder(x)}).`, `${AI_NAME[x]} is not on this computer (${ctl.folder(x)}).`) })
+  for (const x of ais) {
+    if (present.has(x)) continue
+    const why = lookedFor(x, ctl.folder(x))
+    problems.push({ target: x, text: T(`O ${AI_NAME[x]} não está neste computador: ${why.pt}.`, `${AI_NAME[x]} is not on this computer: ${why.en}.`) })
+  }
   // Every present AI is read, also when --ai asks for one: a shared skill folder belongs to one of them and is read by both.
   const everywhere = new Map(REMOVABLE.filter((x) => present.has(x)).map((x) => [x, ctl.items(x).filter((i) => i.kind === 'skill' || i.kind === 'mcp')]))
   const items = new Map(ais.filter((x) => present.has(x)).map((x) => [x, everywhere.get(x)!]))

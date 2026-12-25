@@ -87,7 +87,7 @@ describe('planRemoval', () => {
     const cursor = join(home, '.cursor')
     removeTree(cursor)
     expect(existsSync(cursor)).toBe(false)
-    expect(planRemoval(ctl, ['codex-data'], { ai: 'cursor' }).problems.map((p) => p.text)).toContain(`O Cursor não está neste computador (${cursor}).`)
+    expect(planRemoval(ctl, ['codex-data'], { ai: 'cursor' }).problems.map((p) => p.text)).toContain(`O Cursor não está neste computador: não achei a pasta ${cursor}.`)
     expect(planRemoval(ctl, ['codex-data']).removals.map((r) => r.item.id)).toEqual(['codex:skill:codex-data'])
   })
 })

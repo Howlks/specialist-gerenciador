@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
+import { lookedFor } from '@specialist-agent/core/node/context-controller'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, hasTorch, type Plan } from '@specialist-agent/core/plan'
@@ -70,7 +71,8 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   if (ai !== 'claude' && !system) {
     const ctl = openController()
     if (!ctl.present().includes(ai)) {
-      fail(tx(`  O ${AI_LABEL[ai]} não está neste computador: não achei a pasta ${tilde(ctl.folder(ai))}.`, `  ${AI_LABEL[ai]} is not on this computer: the folder ${tilde(ctl.folder(ai))} was not found.`))
+      const why = lookedFor(ai, ctl.folder(ai), tilde(ctl.folder(ai)))
+      fail(tx(`  O ${AI_LABEL[ai]} não está neste computador: ${why.pt}.`, `  ${AI_LABEL[ai]} is not on this computer: ${why.en}.`))
       say(tx('  Nada foi instalado. Abra o ', '  Nothing was installed. Open ') + AI_LABEL[ai] + tx(' uma vez e rode de novo.', ' once and run again.'))
       return 1
     }

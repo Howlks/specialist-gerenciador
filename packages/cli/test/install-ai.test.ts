@@ -31,6 +31,19 @@ describe('install --ai', { timeout: 120000 }, () => {
     expect(run(f.home, f.project, 'install', 'supabase-mcp', '--dry-run').out).toContain('Destino: Claude Code')
   })
 
+  it('only Antigravity in ~/.gemini: Gemini CLI is missing, and the message says what was looked for', () => {
+    const home = join(tempFolder('sa-so-antigravity-'), 'home')
+    mkdirSync(join(home, '.gemini', 'config'), { recursive: true })
+    const pt = run(home, home, 'install', 'supabase-mcp', '--ai', 'gemini-cli', '--dry-run')
+    expect(pt.code).toBe(1)
+    expect(pt.err.replace(/\s+/g, ' ')).toContain('só tem arquivos do Antigravity: procurei settings.json e oauth_creds.json nela e não achei nenhum dos dois')
+    expect(pt.err).not.toContain('não achei a pasta')
+    const en = run(home, home, 'remove', 'supabase', '--ai', 'gemini-cli', '--lang', 'en')
+    expect(en.code).toBe(1)
+    expect((en.out + en.err).replace(/\s+/g, ' ')).toContain("has only Antigravity's files: settings.json and oauth_creds.json were looked for in it and neither was found")
+    expect(run(home, home, 'install', 'supabase-mcp', '--ai', 'antigravity', '--dry-run').code).toBe(0)
+  })
+
   it('all is a usage error and a missing AI exits with 1 before the plan, with its folder', () => {
     const f = createFakeHome()
     const all = run(f.home, f.project, 'install', 'supabase-mcp', '--ai', 'all', '--dry-run')
