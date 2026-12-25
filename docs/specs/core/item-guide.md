@@ -4,7 +4,7 @@
 
 ## What it does
 
-Before installing, the user reads in plain words what the item is, how it works, what changes on the computer and what the security analysis read and did not read. The same sentences show in the site's drawer and item page, in the manager's "Instalar" tab and in the connector, where the AI explains the item before asking to install. A controller profile gets its own explanation in the terminal. The guide is for someone who never installed a developer tool.
+Before installing, the user reads in plain words what the item is, how it works, what changes on the computer and what the security analysis found. The connector also says what was read and what was not. The same sentences show in the site's drawer and item page, in the manager's "Instalar" tab and in the connector, where the AI explains the item before asking to install. A controller profile gets its own explanation in the terminal. The guide is for someone who never installed a developer tool.
 
 ## Rules
 
@@ -16,18 +16,18 @@ R4. `effects` has one entry per step, in order: `folder` (`mkdir`, or a clone wi
 R5. The exact path, address or command goes next to its sentence, as the step has it. An installer and a page say that what changes is up to the project, and another command says the catalog does not describe all of it.
 R6. A `skip` item has no effects and says nothing changes, with the reason: `blocked` (curation), `os` (no version) or `command` (no install or recipe).
 R7. `needs` (prerequisites), `disk`, `access` (`account`, `key` or `paid`) and `models` come from the catalog. What the catalog does not say is not shown.
-R8. `read` is `null` without `security`, and the text says nobody read the code. With it, the layers are those of `securityLayers` (`planned/security-phase-2.md` R14), each read or not; the files read; the files left out by reason (`security.reading`, `operations/catalog-security.md` R26); the level (the review wins); the alerts; the date and the commit. When the code was not read, the summary says so. `version` says whether the install takes the analyzed commit, an exact package version or the author's latest one, and nothing when the data does not say.
-R9. With an analysis, a fixed list says what no analysis of the catalog checks: a trick request in everyday language, what a hook does beyond the known patterns, secrets, and what is inside binary files.
+R8. `read` is `null` without `security`, and the text says nobody read the code. With it, the layers are those of `securityLayers` (`planned/security-phase-2.md` R14), each read or not; the level (the review wins); the alerts; the date and the commit. How much was read, what stayed out and what no analysis checks come from `packages/core/src/security-reading.ts`, the same sentences as the "O que foi lido" ("What was read") block (`operations/full-catalog-scan.md` R11): the guide has no text of its own for them. The summary always says a partial reading or a code that was not read. `version` says whether the install takes the analyzed commit, an exact package version or the author's latest one, and nothing when the data does not say.
+R9. A fixed list (`neverChecked`, `security-reading.ts`) says what no analysis of the catalog checks: a trick request in everyday language, what a hook does beyond the known patterns, secrets, and what is inside binary files.
 R13. The sentences never use "seguro", "safe" or "secure"; the seal says "analisado" ("analyzed").
 
 **Screens**
-R10. Site: the block "Entenda antes de instalar" ("Understand it before you install") is in the overview, after the fit card and before the affiliates, in the drawer and on the item page. The changes follow the system chosen for the scripts (`site/item-drawer.md` R18), with example folders written as that system writes them, and go away for an item in `have`. The lists of what was read are closed by default.
-R11. Manager: the same guide opens the "Instalar" tab, with the real folders of this computer. The changes only show for an item that is not installed.
+R10. Site: the block "Entenda antes de instalar" ("Understand it before you install") is in the overview, after the fit card and before the affiliates, in the drawer and on the item page. The changes follow the system chosen for the scripts (`site/item-drawer.md` R18), with example folders written as that system writes them, and go away for an item in `have`. The last part, "O que a análise achou" ("What the analysis found"), has the summary and the version, and says that what was read is in the Security tab: it is not repeated here.
+R11. Manager: the same guide opens the "Instalar" tab, with the real folders of this computer. The changes only show for an item that is not installed. What was read is in the Security tab, as on the site.
 R12. The guide only informs: it does not install, enable or write anything.
 
 **Connector**
 R14. Before asking to install, the AI explains with the guide. The descriptions and the short ones of `get_item`, `install_plan` and `open_in_app` tell it to, and to say when the code was not read. The explanation does not replace the advanced-use warning (`core/mcp-connector.md` R17).
-R16. `get_item` returns `guide`: `whatItIs`, `howItWorks`, `comesWith` (the ids of its dependencies), `onThisComputer` (`summary`, `changes[]` with `text` and `detail`, `asksFor[]`), `analysis` and `neverChecked`. `analysis` is never `null`: `{ analyzed, summary, read, notRead, version }`, so the compact answer keeps "not analyzed".
+R16. `get_item` returns `guide`: `whatItIs`, `howItWorks`, `comesWith` (the ids of its dependencies), `onThisComputer` (`summary`, `changes[]` with `text` and `detail`, `asksFor[]`), `analysis` and `neverChecked`. `analysis` is never `null`: `{ analyzed, summary, coverage, read, notRead, version }`, so the compact answer keeps "not analyzed".
 R17. Each item of `install_plan` returns `guide` (`summary`, `changes`, `asksFor`, `analysis`), from the plan already built. `howItWorks` (one text per kind in the plan) and `neverChecked` come once, at the top. The guide and the steps come in the connector's language, so an English answer has no Portuguese step.
 R18. `--compact` keeps the guide whole. Neither tool makes a network request or writes to disk because of it.
 
@@ -39,7 +39,7 @@ R21. Without a catalog, every item counts as "sem análise", the output says the
 ## Files
 
 - `packages/core/src/guide.ts` — `itemGuide`, `stepEffect`, `guideRead`, `planTexts` (R3 to R8, R17); the English sentences of the plan are `STEP_TX_EN` in `packages/core/src/plan.ts`
-- `packages/core/src/guide-texts.ts` — `KIND_GUIDE`, `guideText`, `guideTitles`, `neverChecked` (R1, R2, R5, R9, R13)
+- `packages/core/src/guide-texts.ts` — `KIND_GUIDE`, `guideText`, `guideTitles` (R1, R2, R5, R13); `packages/core/src/security-reading.ts` — what was read and `neverChecked` (R8, R9)
 - `apps/web/src/features/drawer/ItemGuide.tsx` — the site block (R10)
 - `apps/manager/src/interface/src/features/drawer/ItemGuide.tsx` — the manager block (R11)
 - `packages/cli/src/mcp/guide.ts` — `guideOfItem`, `guideOfPlan` (R14 to R18); `packages/cli/src/mcp/tools.ts` — `get_item` and `install_plan` return them, and the descriptions

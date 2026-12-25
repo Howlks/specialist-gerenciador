@@ -13,6 +13,7 @@ import { TOKEN_GENERATION, lockFile, lockOwner, ensureToken, writeState, readSta
 import { createEvents } from '../../src/agent/events'
 import { createLog, errorText, errorTextWithoutPath } from '../../src/agent/log'
 import { safePath, extractTgz, sha256, isPackageUrl } from '../../src/agent/agent-package'
+import { SignatureError, type checkSignature, type SignatureRequest } from '../../src/agent/signing'
 import { validSettings, validTarget } from '../../src/agent/rpc'
 import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie, sameCode, cookieName, cookieValue } from '../../src/agent/server'
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
@@ -106,6 +107,15 @@ describe('agent server', () => {
     expect(JSON.parse(r.body)).toMatchObject({ app: 'specialist-agent', version: '9.9.9' })
     expect((await ask(port, '/health', { headers: { host: 'evil.example' } })).status).toBe(421)
     expect((await ask(port, '/', { headers: { host: `attacker.test:${port}` } })).status).toBe(421)
+  })
+
+  // Any page can make the browser send these: "//" is not a URL (it was a 500 with an error in the log each time) and
+  // "//name/health" was read as the path of another host.
+  test('a target that is not a path of this address gets 400, never 500, and the Host is checked first', async () => {
+    for (const route of ['//', '//evil.example/health', '///', '*', 'http://evil.example/health']) {
+      expect((await ask(port, route)).status, route).toBe(400)
+      expect((await ask(port, route, { headers: { host: 'evil.example' } })).status, route).toBe(421)
+    }
   })
 
   test('enter: single-use code (never the secret code in the URL), HttpOnly SameSite=Strict cookie and goes back only to this address', async () => {
@@ -333,8 +343,9 @@ describe('agent update', () => {
   const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
   const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
   const feed = (hash: string) => ({ app: { version: '3.3.0', agent: { url, sha256: hash } } })
+  // No signature file next to the package, as in every release before the first signed one.
   const fakeFetch = (hash: string) =>
-    (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(hash))) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
+    (async (u: string) => (String(u).endsWith('.sigstore.json') ? new Response('', { status: 404 }) : String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(hash))) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
 
   test('reads the site feed and drops what is not from the Releases', () => {
     expect(readAgentFeed(feed('a'.repeat(64)))).toEqual({ version: '3.3.0', url, sha256: 'a'.repeat(64) })
@@ -398,6 +409,7 @@ describe('agent update', () => {
         await new Promise((r) => setTimeout(r, 30))
         return new Response(JSON.stringify(feed(sha256(pkg))))
       }
+      if (String(u).endsWith('.sigstore.json')) return new Response('', { status: 404 })
       downloaded++
       await new Promise((r) => setTimeout(r, 30))
       return new Response(pkg)
@@ -417,6 +429,34 @@ describe('agent update', () => {
     expect((await a.download()).status).toBe('error')
     expect(existsSync(join(dir, 'versions', '3.3.0'))).toBe(false)
     expect(a.install()).toBe(false)
+  })
+
+  test('the signature: a good or missing one goes on, a wrong or unchecked one installs nothing and says why (agent-self-update R18 to R20)', async () => {
+    const attempt = async (signature: typeof checkSignature) => {
+      const dir = tmp()
+      const warnings: string[] = []
+      const a = base(dir, fakeFetch(sha256(pkg)), { signature, log: { ...noLog, warn: (m) => void warnings.push(m) } })
+      await a.check()
+      return { state: await a.download(), inside: existsSync(join(dir, 'versions', '3.3.0')), again: await a.check(), installed: a.install(), warnings }
+    }
+    let asked: SignatureRequest | null = null
+    const good = await attempt(async (r) => ((asked = r), 'verified'))
+    expect(good.state).toMatchObject({ status: 'ready' })
+    expect(asked).toMatchObject({ url, sha256: sha256(pkg) })
+    expect(good.warnings).toEqual([])
+    const absent = await attempt(async () => 'absent')
+    expect(absent.state).toMatchObject({ status: 'ready' })
+    expect(absent.warnings.join()).toContain('no signature')
+    for (const [code, failure] of [['invalid', 'signature'], ['unchecked', 'signature-unchecked']] as const) {
+      const r = await attempt(async () => {
+        throw new SignatureError(code, 'x')
+      })
+      expect(r.state).toMatchObject({ status: 'error', failure, version: '3.3.0' })
+      expect(r.inside).toBe(false)
+      expect(r.installed).toBe(false)
+      // Nobody is stuck: the next check offers the version again.
+      expect(r.again).toMatchObject({ status: 'available', version: '3.3.0' })
+    }
   })
 
   test('running outside the installation, it only notifies', async () => {

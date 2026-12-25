@@ -3,9 +3,9 @@ import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { advancedText } from '@specialist-agent/core/catalog'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import { textsIn } from '@specialist-agent/core/lang'
-import type { Plan } from '@specialist-agent/core/plan'
+import { planWeight, type Plan } from '@specialist-agent/core/plan'
 import type { CatalogItem, Pack, Step } from '@specialist-agent/core/types'
-import { c, quoteArg, say, tilde, wrap } from '../ui.ts'
+import { c, fmtStars as fmtCompact, quoteArg, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx, type Lang } from '../lang.ts'
 
 export function stepText(s: Step, lang: Lang = langOf()): string {
@@ -58,9 +58,18 @@ export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } 
   say()
   say('  ' + c.bold(tx(`Vai instalar (${active.length})`, `Will install (${active.length})`)))
   active.forEach((it, n) => {
-    const tags = (it.why ? c.dim(tx(` · vem junto porque ${it.why.name} precisa`, ` · comes along because ${it.why.name} needs it`)) : '') + (it.status === 'manual' ? c.yellow(tx(' · você termina', ' · you finish it')) : '')
+    const weight = it.m.tok ? c.dim(` · ~${fmtCompact(it.m.tok)} tokens`) : ''
+    const tags = weight + (it.why ? c.dim(tx(` · vem junto porque ${it.why.name} precisa`, ` · comes along because ${it.why.name} needs it`)) : '') + (it.status === 'manual' ? c.yellow(tx(' · você termina', ' · you finish it')) : '')
     say(`    ${n + 1}. ${it.m.name}  ${c.dim(it.m.id)}${it.ai ? c.dim(` · ${AI_LABEL[it.ai]}`) : ''}${tags}`)
   })
+  // What it costs in every conversation, before the question (R35).
+  const { tokens, unknown } = planWeight(active)
+  if (tokens > 0) {
+    say()
+    const some = !unknown ? '' : unknown === 1 ? tx(' (1 item não tem estimativa.)', ' (1 item has no estimate.)') : tx(` (${unknown} itens não têm estimativa.)`, ` (${unknown} items have no estimate.)`)
+    const more = fmtCompact(tokens)
+    say(wrap(tx(`Peso na conversa: cerca de ${more} tokens a mais em cada conversa, enquanto estes itens estiverem ligados.`, `Weight in the conversation: about ${more} more tokens in every conversation, while these items are on.`) + some, 4))
+  }
   if (skipped.length) {
     say()
     say('  ' + c.bold(plan.ai === 'claude' ? tx('Pulados neste sistema', 'Skipped on this system') : tx('Pulados', 'Skipped')))

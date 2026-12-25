@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
-import { buildPlan, itemSteps, planNotices, planWarnings } from '../src/plan.ts'
+import { buildPlan, itemSteps, planNotices, planWarnings, planWeight } from '../src/plan.ts'
 import type { Catalog } from '../src/types.ts'
 
 const H = '/casa/ana'
@@ -90,4 +90,11 @@ it('a pack plan with a blocked item skips only that item, and it asks for no pre
   expect(plan.items[1]!.reason).toBe('bloqueado pela curadoria')
   expect(plan.prereqs.map((p) => p.id)).toEqual(['git'])
   expect(plan.notices.flatMap((n) => n.items.map((x) => x.m.id))).not.toContain('barrado')
+})
+
+it('the weight in the conversation: the estimates of the active items, and how many have none (R28)', () => {
+  const cat = fakeCatalog([{ id: 'a', tok: 120 }, { id: 'b', tok: 0 }, { id: 'c' }, { id: 'pulado', tok: 900, os: { win: 0 } }])
+  const plan = buildPlan(['a', 'b', 'c', 'pulado'], cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join })
+  expect(planWeight(plan.items)).toEqual({ tokens: 120, unknown: 1 })
+  expect(planWeight([])).toEqual({ tokens: 0, unknown: 0 })
 })

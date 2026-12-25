@@ -24,7 +24,7 @@ R14. An error in any step stops the script, and each failing step prints its own
 R15. The `.sh` warns when `~/.local/bin` is not in the `PATH`.
 R16. On a phone (My PC or browser), the site only shows the `app.mobile` warning, with no command.
 R17. Below the command there is always the `app.safe` warning. Outside compact mode, the three steps of the chosen system and the link to the installers' code also show.
-R18. The installers check only the sha256: the package's comes from `app.json` on the same site, and Node's from `SHASUMS256.txt` on `nodejs.org`, without a signature or GPG check (`operations/supply-chain.md` R14; `planned/signing-and-sbom.md` R7).
+R18. The installers check only the sha256: the package's comes from `app.json` on the same site, and Node's from `SHASUMS256.txt` on `nodejs.org`, without a signature or GPG check (`operations/supply-chain.md` R14; `README.md` shows the manual check of the signature).
 
 ## Files
 - `apps/web/public/install.ps1:24` — `Texto`, the Portuguese message; `:28`, `NodeEmDia`; `:30`, `VersaoValida`
@@ -37,7 +37,7 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `packages/cli/src/commands/agent.ts:98` — `agent setup`
 
 ## Tests
-- `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACKAGE` and `SA_NO_OPEN`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:120`.
+- `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACKAGE` and `SA_NO_OPEN`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:125`.
 - `apps/web/test/logic.test.ts:231` — command for each system
 - `apps/web/test/agent-installers.test.ts` — what the scripts must and must not do, by reading their text (R3, R6, R11, R14), and that the site's install text says the Node is always its own (R3). Runs `node_em_dia` and `versao_valida` in real `sh` when there is one. Windows only: runs in PowerShell the message function with every Portuguese message (R13), `NodeEmDia` and `VersaoValida` (R4, R7), and the whole `.ps1` offline in a temporary home, as a file and through `iex`, for the message and the exit code (R14)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule; an uppercase sha256 is refused by both

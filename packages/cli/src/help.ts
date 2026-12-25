@@ -35,6 +35,7 @@ function general(version: string) {
   row(tx('profile [nome]', 'profile [name]'), tx('Liga só o que a tarefa usa (video, web, dados, jogos...)', 'Turn on only what the task uses (video, web, data, games...)'))
   row('project', tx('Confere o specialist.json do projeto e instala o que falta', "Check the project's specialist.json and install what is missing"))
   row('report', tx('Relatório de segurança do que está instalado nas IAs', 'Security report of what the AIs have installed'))
+  row(tx('analyze <alvo>', 'analyze <target>'), tx('Analisa uma pasta, um agente ou um repositório do GitHub de fora do catálogo', 'Analyze a folder, an agent file or a GitHub repository from outside the catalog'))
   row(tx('geo ask <arquivo>', 'geo ask <file>'), tx('Pergunta a outras IAs com a sua chave, digitada só aqui', 'Ask other AIs with your own key, typed only here'))
   row(tx('skill create [pasta]', 'skill create [folder]'), tx('Cria uma skill nova respondendo algumas perguntas', 'Create a new skill by answering a few questions'))
   row(tx('skill validate <pasta>', 'skill validate <folder>'), tx('Confere o formato e a segurança de uma skill', 'Check the format and the security of a skill'))
@@ -348,6 +349,25 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(tx(`    ${CLI} skill create --from respostas.json --ai claude --yes`, `    ${CLI} skill create --from answers.json --ai claude --yes`))
     say(tx(`    ${CLI} skill validate ~/.claude/skills/revisar-pdf`, `    ${CLI} skill validate ~/.claude/skills/review-pdf`))
     say(tx(`    ${CLI} skill publish ./revisar-pdf`, `    ${CLI} skill publish ./review-pdf`))
+  },
+  analyze() {
+    say(`  ${c.bold(`${CLI} analyze <${tx('pasta', 'folder')} | ${tx('agente.md', 'agent.md')} | https://github.com/${tx('dono/repositório', 'owner/repository')}> [--offline] [--yes]`)}`)
+    say(tx('  Passa as mesmas verificações de segurança do catálogo em algo que não está nele: uma pasta deste computador ou', '  Runs the catalog\'s security checks on something that is not in it: a folder on this computer or a public'))
+    say(tx('  um repositório público do GitHub. Mostra o que foi lido, o que ficou de fora e o que pede atenção. Não executa', '  GitHub repository. Shows what was read, what was left out and what needs attention. It runs nothing of what'))
+    say(tx('  nada do que lê, não grava nada e o resultado vale só aqui: não muda o selo de nenhum item.', '  it reads, writes nothing, and the result is only valid here: it changes no item\'s seal.'))
+    say(tx('  Um .md com nome e descrição no cabeçalho é lido como agente do Claude Code, em qualquer pasta (como ~/.claude/agents).', '  A .md with a name and a description in its front matter is read as a Claude Code agent, in any folder (such as ~/.claude/agents).'))
+    say(tx('  Antes de usar a internet, diz o que sai do computador e pergunta. De uma pasta, só saem o nome e a versão dos', '  Before using the internet, it says what leaves the computer and asks. From a folder, only the name and version'))
+    say(tx('  pacotes que ela cita. Sem terminal e sem --yes, a pasta é lida sem internet e o endereço não é baixado.', '  of the packages it cites. With no terminal and no --yes, a folder is read offline and an address is not downloaded.'))
+    say(tx('  Sai com 0 quando a análise termina, com ou sem avisos, e com 1 quando não deu para ler.', '  Exits with 0 when the analysis ends, with or without warnings, and with 1 when it could not read.'))
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row('--offline', tx('não usa a internet: os pacotes ficam "não conferidos" (só para pasta)', 'does not use the internet: the packages stay "not checked" (folders only)'))
+    row('--yes', tx('usa a internet sem perguntar', 'uses the internet without asking'), '-y')
+    say()
+    say('  ' + c.bold(tx('Exemplos', 'Examples')))
+    say(`    ${CLI} analyze ./${tx('minha-skill', 'my-skill')}`)
+    say(`    ${CLI} analyze ~/.claude/agents`)
+    say(`    ${CLI} analyze https://github.com/anthropics/skills`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

@@ -8,7 +8,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'analyze' | 'help' | 'version'
 
 /** Every name the parser accepts: each command and the aliases the help shows. */
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -30,6 +30,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   report: 'report',
   geo: 'geo',
   skill: 'skill',
+  analyze: 'analyze',
   help: 'help',
   version: 'version',
 }
@@ -45,7 +46,7 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'lang'
+  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'lang' | 'offline'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -84,6 +85,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   from: ['from'],
   explain: ['explain'],
   lang: ['lang'],
+  offline: ['offline'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', lang: 'en' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
@@ -113,6 +115,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   // geo reads its own arguments (commands/geo.ts): run.ts sends it there before this parser, so nothing typed is shown back.
   geo: [],
   skill: ['yes', 'dryRun', 'ai', 'project', 'from'],
+  analyze: ['yes', 'offline'],
   help: [],
   version: [],
 }

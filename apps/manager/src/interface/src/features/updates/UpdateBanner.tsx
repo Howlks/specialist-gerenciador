@@ -13,12 +13,16 @@ export function useUpdateLine() {
     if (u.status === 'available') return t('upd.available', v)
     if (u.status === 'downloading') return t('upd.downloading', v, u.percent)
     if (u.status === 'latest') return u.failure === 'bad' ? t('upd.bad', v) : t('upd.latest')
-    if (u.status === 'error') return u.failure === 'check' ? t('upd.errorCheck') : t('upd.error')
+    if (u.status === 'error') {
+      if (u.failure === 'signature') return t('upd.badSignature', v)
+      if (u.failure === 'signature-unchecked') return t('upd.signatureUnchecked', v)
+      return u.failure === 'check' ? t('upd.errorCheck') : t('upd.error')
+    }
     return ''
   }
 }
 
-/** New agent version warning: "pronta, reiniciar" or "disponível, baixar". Outside the install, "como atualizar". */
+/** New agent version warning: "pronta, reiniciar", "disponível, baixar" or a signature problem. Outside the install, "como atualizar". */
 export function UpdateBanner() {
   const { t } = useI18n()
   const a = useActions()
@@ -62,6 +66,13 @@ export function UpdateBanner() {
   if (update.status === 'downloading')
     return (
       <Banner tone="info" icon="info">
+        {line}
+      </Banner>
+    )
+  // A signature that does not match, or that could not be checked, is never silent: nothing was installed, and the user knows why.
+  if (update.status === 'error' && (update.failure === 'signature' || update.failure === 'signature-unchecked'))
+    return (
+      <Banner tone="warn" icon="alert">
         {line}
       </Banner>
     )

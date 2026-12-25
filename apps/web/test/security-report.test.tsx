@@ -23,6 +23,7 @@ const security = (over: object = {}, ok: Record<string, boolean | null> = {}) =>
   commit: COMMIT,
   files: 1632,
   filesSha256: SHA,
+  reading: { read: ok.conteudo === null ? 0 : 1632, large: 0, overLimit: 0, binaries: 0, otherSource: 0, coverage: ok.conteudo === null ? 'none' : 'full', source: 'outside' },
   checks: CHECKS.map((id) => ({ id, ok: id in ok ? ok[id]! : true })),
   findings: [
     { id: 'sudo', level: 'warning' },
@@ -76,7 +77,7 @@ describe('routes (R20)', () => {
   })
 })
 
-describe('what was analyzed (R21)', () => {
+describe('what was read (R21)', () => {
   it('the summary, the label as text, the full commit with its link, the files read and the hash', () => {
     const { container } = show(withSecurity(PLUGIN, security()))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(`Relatório da análise: ${PLUGIN.name}`)
@@ -89,7 +90,7 @@ describe('what was analyzed (R21)', () => {
     expect(commit.tagName).toBe('CODE')
     expect(commit.closest('a')?.getAttribute('href')).toBe(`https://github.com/${PLUGIN.repo}/tree/${COMMIT}`)
     expect(commit.closest('a')?.textContent).toContain('ver no GitHub')
-    expect(screen.getByRole('heading', { level: 2, name: 'O que a análise leu' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'O que foi lido' })).toBeTruthy()
     expect(body).toContain('1.632')
     expect(screen.getByText(SHA).tagName).toBe('CODE')
     expect(body).toContain('em ordem de caminho')
@@ -109,11 +110,11 @@ describe('what was analyzed (R21)', () => {
     expect(container.textContent).toContain('232')
     expect(container.querySelector('a[href^="https://github.com/"]')).toBeNull()
     expect(container.textContent).not.toContain('sha256')
-    expect(container.textContent).not.toContain('O código deste item não foi lido.')
+    expect(container.textContent).not.toContain('O código não foi lido')
   })
   it('the code not read: says so, with no file count', () => {
-    const { container } = show(withSecurity(PLUGIN, security(unreleased, { conteudo: null })))
-    expect(container.textContent).toContain('O código deste item não foi lido.')
+    const { container } = show(withSecurity(PLUGIN, security({ ...unreleased, reading: { read: 0, coverage: 'none' } }, { conteudo: null })))
+    expect(container.textContent).toContain('O código não foi lido')
     expect(container.textContent).not.toContain('232')
     expect(container.textContent).not.toContain('ainda não foi liberado')
   })
@@ -152,7 +153,11 @@ describe('findings by layer (R22, R23)', () => {
     const code = within(container.querySelector('[data-layer="codigo"]') as HTMLElement)
     expect(code.getByText('Não conferido')).toBeTruthy()
     expect(code.getByText('hooks/hooks.json').tagName).toBe('CODE')
-    expect(list.find((l) => l.id === 'codigo')!.text).toContain('Os avisos abaixo vêm de uma leitura anterior.')
+    expect(list.find((l) => l.id === 'codigo')!.text).not.toContain('leitura anterior')
+    // Said once, above the layers, with the commit it comes from.
+    expect(container.textContent).toContain('O código não foi lido na última análise. O resultado mostrado vem de uma leitura anterior, do commit 2129cb6 (1.632 arquivos).')
+    const unreleasedToo = show(withSecurity(PLUGIN, security({ commit: undefined, files: undefined, filesSha256: undefined }, { conteudo: null })))
+    expect(layers(unreleasedToo.container).find((l) => l.id === 'codigo')!.text).toContain('Os avisos abaixo vêm de uma leitura anterior.')
     // A layer not read and with no finding never says "Nenhum aviso".
     const empty = layers(show(withSecurity(PLUGIN, security({ findings: [] }, { conteudo: null }))).container)
     for (const id of ['instrucoes', 'codigo']) expect(empty.find((l) => l.id === id)!.text, id).not.toContain('Nenhum aviso')

@@ -69,4 +69,4 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - A draft never published still ends its week: the next one starts after it, so its changes are in no issue (R14).
 - A Friday run that fails, or that GitHub drops, leaves the week with no draft: "Run workflow" writes it until Monday 00:00 UTC, and the next week's file from then on.
 - `fetch-depth: 0` brings every branch and tag, `gh-pages` included (115 MiB on 2026-12-10), and grows with every site publish.
-- Outside this spec: sending by email; Discord notification (`operations/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).
+- Outside this spec: sending by email; Discord notification (`operations/discord-notifications.md`); quarterly report (`operations/ecosystem-report.md`).

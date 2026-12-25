@@ -1,4 +1,6 @@
 import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { packagesText } from '@specialist-agent/core/package-provenance'
+import { readingText } from '@specialist-agent/core/security-reading'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { Pill, type Tone } from '../../components/Badges'
 import { linkButtonClass } from '../../components/Button'
@@ -63,6 +65,8 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       </div>
     )
   }
+  const reading = readingText(sg, en ? 'en' : 'pt')
+  const packages = packagesText(sg.packages, m.repo, en ? 'en' : 'pt')
   const note = sg.reviewed && ((en && sg.reviewed.noteEn) || sg.reviewed.note)
   return (
     <div>
@@ -98,6 +102,35 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
             </div>
           ))}
         </div>
+        {reading && (
+          <div className={s.goodToKnow}>
+            <span>{reading.title}</span>
+            <div className={s.small}>
+              {reading.coverage}
+              {reading.leftOut.length > 0 && ` ${reading.leftOutTitle} ${reading.leftOut.join('; ')}.`}
+            </div>
+            {reading.source && <div className={s.small}>{reading.source}</div>}
+            <details className={s.never}>
+              <summary>{reading.neverTitle}</summary>
+              <ul>
+                {reading.never.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
+        {packages && (
+          <div className={s.goodToKnow}>
+            <span>{packages.title}</span>
+            {packages.lines.map((l) => (
+              <div key={l.package} className={s.small}>
+                <code>{l.package}</code> {l.text}
+              </div>
+            ))}
+            <div className={s.small}>{packages.note}</div>
+          </div>
+        )}
         {signals.map(finding)}
         {info.length > 0 && (
           <div className={s.goodToKnow}>

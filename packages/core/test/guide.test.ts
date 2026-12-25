@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { guideRead, itemGuide, stepEffect, type GuideOptions } from '../src/guide.ts'
-import { guideText, KIND_GUIDE, neverChecked } from '../src/guide-texts.ts'
+import { guideText, KIND_GUIDE } from '../src/guide-texts.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { CatalogItem, InstallSpec, OS } from '../src/types.ts'
+import { neverChecked, readingText, readState } from '../src/security-reading.ts'
 
 const item = (i: InstallSpec, extra: Record<string, unknown> = {}): CatalogItem =>
   ({ id: 'x', name: 'X', repo: 'a/x', kind: 'app', env: ['app'], os: { win: 1, mac: 1, linux: 1 }, deps: [], need: [], cats: [], req: {}, gh: {}, i, ...extra }) as unknown as CatalogItem
@@ -132,7 +133,7 @@ describe('what the analysis read', () => {
     expect(guideRead(item(cmd))).toBeNull()
     const t = guideText(guide(item(cmd)), 'en').security
     expect(t.summary).toMatch(/has not gone through/)
-    expect([t.read, t.notRead, t.neverChecked, t.version]).toEqual([[], [], [], null])
+    expect([t.coverage, t.read, t.notRead, t.version]).toEqual([null, [], [], null])
   })
 
   it('a content check with no result means neither the instructions nor the code were read, and the summary says it', () => {
@@ -149,11 +150,14 @@ describe('what the analysis read', () => {
 
   it('counts the files read, the ones left out and the alerts', () => {
     const m = item(cmd, security({ comandos: true, conteudo: true }, { files: 12, findings: [{ id: 'rede', level: 'warning' }], level: 'warning', reading: { read: 12, coverage: 'partial', large: 1, overLimit: 0, binaries: 3, otherSource: 0 } }))
-    expect(guideRead(m)).toMatchObject({ files: 12, findings: 1, level: 'warning', skipped: { large: 1, binaries: 3 } })
+    expect(guideRead(m)).toMatchObject({ findings: 1, level: 'warning' })
     const t = guideText(guide(m), 'pt').security
-    expect(t.summary).toBe('Analisado em 05/12/2026, com 1 alerta para você ler antes.')
-    expect(t.read).toContain('O código do projeto (12 arquivos lidos)')
-    expect(t.notRead).toEqual(expect.arrayContaining(['1 arquivo grande demais', '3 arquivos binários, que não são texto']))
+    expect(t.summary).toBe('Analisado em 05/12/2026, com 1 alerta para você ler antes. Leitura parcial.')
+    expect(t.coverage).toBe('Leitura parcial: 12 arquivos.')
+    expect(t.read).toContain('O código do projeto')
+    // The lines of the security section: the same words for the same thing.
+    expect(readingText(m.security, 'pt')!.leftOut).toEqual(['1 arquivo com mais de 300 KB', '3 programas já compilados'])
+    expect(t.notRead).toEqual(expect.arrayContaining(readingText(m.security, 'pt')!.leftOut))
   })
 
   it('the review of curation wins over the analysis', () => {
@@ -192,6 +196,9 @@ describe('the sentences', () => {
             expect(line, where).not.toMatch(PROMISE)
             expect(line, where).not.toMatch(/undefined|null|\[object|NaN/)
           }
+          // The guide and the security section never disagree on whether the code was read, nor on how much.
+          expect(t.security.coverage, where).toBe(readingText(m.security, lang)?.coverage ?? null)
+          expect(t.security.notRead.includes(lang === 'pt' ? 'O código do projeto' : "The project's code"), where).toBe(!readState(m.security).codeRead)
         }
     for (const lang of ['pt', 'en'] as const) for (const line of neverChecked(lang)) expect(line).not.toMatch(PROMISE)
   }, 30000)

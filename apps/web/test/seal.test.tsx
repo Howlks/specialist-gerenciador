@@ -10,12 +10,12 @@ import { Seal } from '@/features/seal/Seal'
 import { SEAL_FILE, sealSnippets } from '@/features/seal/snippets'
 import { WhyManager } from '@/features/one-click/WhyManager'
 import { SecuritySection } from '@/features/security/SecuritySection'
-import { labelOf } from '@/features/security/security'
+import { labelOf, securityTip } from '@/features/security/security'
 import { securityLabel } from '@specialist-agent/core/filters'
 import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
 import { hasKey } from '@/lib/i18n/texts'
-import { Providers } from './support'
+import { PT, Providers } from './support'
 
 const PUBLIC_DIR = join(__dirname, '..', 'public')
 
@@ -79,6 +79,31 @@ describe('security section of the drawer', () => {
     expect(en).toMatchObject({ label: 'analyzed', text: 'May install a newer version' })
     expect(en.tip).toMatch(/latest version/)
     expect(en.body).toMatch(/Analyzed on .+, at commit abcdef1\./)
+  })
+
+  const READING = { read: 12, large: 3, overLimit: 0, binaries: 1, otherSource: 0, coverage: 'partial', source: 'outside' }
+
+  it('the block says what was read and what was left out, and is absent without security.reading (R5)', () => {
+    const plugin = itemById('superpowers')!
+    const { body } = shown(plugin, { reading: READING })
+    for (const part of ['O que foi lido', 'Leitura parcial: 12 arquivos.', 'Ficou de fora:', '3 arquivos com mais de 300 KB', '1 programa já compilado', 'só como referência', 'O que esta análise não confere']) expect(body, part).toContain(part)
+    expect(body).not.toContain('além do limite')
+    expect(shown(plugin).body).not.toContain('O que foi lido')
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    expect(shown(plugin, { reading: READING }).body).toContain('Partial reading: 12 files.')
+  })
+
+  it('the origin of each package shows as text, with the note that no signature was checked (package-provenance R4)', () => {
+    const { body } = shown(itemById('superpowers')!, { packages: [{ package: 'npm:x@1.0.0', provenance: 'declared', builtFrom: 'other/repo' }, { package: 'npm:y@2.0.0', provenance: 'absent' }] })
+    for (const part of ['Origem dos pacotes', 'npm:x@1.0.0 Construído a partir de other/repo, um repositório diferente', 'npm:y@2.0.0 O npm não informa', 'A assinatura não foi conferida']) expect(body, part).toContain(part)
+    expect(shown(itemById('superpowers')!).body).not.toContain('Origem dos pacotes')
+  })
+
+  it('the seal tip says a partial or missing reading, and nothing more for a full one (R4)', () => {
+    const tip = (coverage: string) => securityTip({ ...itemById('superpowers')!, security: security({ reading: { ...READING, coverage } }) } as Item, PT)
+    expect(tip('partial')).toMatch(/Leitura parcial\.$/)
+    expect(tip('none')).toMatch(/O código não foi lido\.$/)
+    expect(tip('full')).not.toMatch(/Leitura|não lido/)
   })
 })
 

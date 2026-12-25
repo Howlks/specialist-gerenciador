@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { INSTRUCTION_FILE } from "../packages/core/src/release-changes.ts";
 // The install lines and the registry packages a command runs: one rule with the site report (security-phase-2 R14).
 import { installationLines, packagesOf } from "../packages/core/src/security-layers.ts";
+import { quotedCommands, sendsSecret, wholeCommand } from "./secret-upload.mjs";
 
 export { packagesOf };
 
@@ -39,7 +40,7 @@ export const FINDING_LEVEL = {
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -124,12 +125,16 @@ const NOT_READ = ["large", "overLimit", "binaries", "otherSource"];
 // The checks that come from the repository's stats and the catalog entry, not from reading it (analyze-outside-item R10).
 const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial"];
 
+// `skills add <owner/repo>` copies the skill's files from the repository itself.
+const SKILLS_ADD = /\bskills(?:@[\w.-]+)?\s+add\s+(\S+)/;
+const installsSkillsOf = ({ i, repo } = {}) => i?.t === "cmd" && Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => SKILLS_ADD.exec(c)?.[1].toLowerCase() === String(repo).toLowerCase());
+
 /**
  * What the seal says was read (catalog-security R26): the four not-read counters, `read`, `coverage` and `source`.
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) ? "repo" : "outside";
+  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) || installsSkillsOf(item ?? {}) ? "repo" : "outside";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
   const none = (reason) => ({ ...zero, read: 0, coverage: "none", ...(reason ? { reason } : {}), source });
   if (conteudo && conteudo.skipped) return none(conteudo.skipped);
@@ -147,7 +152,7 @@ export function readingCoverage(item, conteudo) {
 // outsideCatalog (analyze-outside-item R10): an item from outside the catalog without `stats` says nothing about its
 // repository, so it gets no reputation finding and the six checks that depend on it stay null; with no install line,
 // `comandos` is null. Without the option, the output does not change.
-export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), starThreshold = 500, outsideCatalog = false }) {
+export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), starThreshold = 500, outsideCatalog = false, packages = [] }) {
   const inst = checkInstallation(item);
   const findings = [...inst.findings];
   const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
@@ -192,6 +197,8 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const reading = readingCoverage(item, conteudo);
   if (reading) security.reading = reading;
   if (conteudo && conteudo.changes) security.changes = conteudo.changes;
+  // Information only (package-provenance R3): it changes no level and no check.
+  if (packages.length) security.packages = packages;
   // Curation's review (catalog-security R2). `blocked: true` blocks the item (security-phase-2 R13); a review with only
   // `blocked` and no valid `level` still writes `reviewed`, without `level`, so the effective level stays the scan's.
   const reviewed = revisao && ["ok", "warning", "risk"].includes(revisao.level);
@@ -386,6 +393,21 @@ export function withoutRustTests(lines) {
   return out;
 }
 
+// The first line with a shell command that sends a secret to the network (R29), or -1. A shell script is read as commands;
+// any other code, only the text of its strings on a line that runs something; instructions, both, except a table row and
+// a line that forbids it.
+function secretUploadLine(lines, kind) {
+  return lines.findIndex((l, n) => {
+    if (kind === "instrucoes") {
+      if (FORBIDDEN.test(l)) return false;
+      const inline = [...l.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
+      return inline.some(sendsSecret) || (!/^\s*\|/.test(l) && !inline.length && sendsSecret(wholeCommand(lines, n).replace(/^[\s>]*([-*+]\s+)?(\$\s+)?/, "")));
+    }
+    if (COMMENT.test(l)) return false;
+    return (kind === "shell" && sendsSecret(wholeCommand(lines, n))) || quotedCommands(l).some(sendsSecret);
+  });
+}
+
 // The first line of a Go, Ruby, Rust or PHP file that matches each language pattern, outside a comment.
 function langFindings(lang, lines) {
   const tests = {
@@ -410,11 +432,11 @@ export const isRelevant = (filePath) => INSTRUCTIONS.test(filePath) || isCode(fi
 
 // Reading order before the 1,500 cut (catalog-security R24): package.json, configuration and the files an install
 // script runs (`cited`), instructions, shell scripts, then the rest; by path inside each group.
-const readGroup = (filePath, cited) => (isPackageJson(filePath) || CONFIG.test(filePath) || cited.has(filePath) ? 0 : INSTRUCTIONS.test(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
+const readGroup = (filePath, cited, agents) => (isPackageJson(filePath) || CONFIG.test(filePath) || cited.has(filePath) ? 0 : INSTRUCTIONS.test(filePath) || agents.has(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
 export const readOrder =
-  (cited = new Set()) =>
+  (cited = new Set(), agents = new Set()) =>
   (a, b) =>
-    readGroup(a.caminho, cited) - readGroup(b.caminho, cited) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
+    readGroup(a.caminho, cited, agents) - readGroup(b.caminho, cited, agents) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
 export const byReadOrder = readOrder();
 
 // Text the user does not see and the model reads. Direction reversal and Unicode "tags" have no normal use in a skill.
@@ -478,6 +500,7 @@ function scanPackageJson(filePath, text, repo) {
   for (const [name, command] of scripts) {
     const n = lineOf(name);
     for (const p of PATTERNS) if (p.onde === "codigo" && !has(p.id) && p.re.test(command) && !isDefense(p.id, command, "codigo")) findings.push(finding(p.id, filePath, lines, n));
+    if (!has("envia-dados") && sendsSecret(command)) findings.push(finding("envia-dados", filePath, lines, n));
     const level = downloadLevel(command, repo);
     if (level && !has("baixa-e-executa")) findings.push(finding("baixa-e-executa", filePath, lines, n, level));
   }
@@ -529,7 +552,10 @@ export function scanFile(filePath, text, repo = "", { cited = false, instruction
     if (n >= 0) findings.push(finding(p.id, filePath, lines, n));
   }
   if (lang) for (const [id, n] of langFindings(lang, code)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
-  let n;
+  let n = findings.some((f) => f.id === "envia-dados") ? -1 : secretUploadLine(code, type === "instrucoes" ? type : SHELL.test(filePath) ? "shell" : "codigo");
+  // A command the front matter runs on its own (a hook, a connector) counts whatever the sentence around it says.
+  if (n < 0 && type === "instrucoes" && !findings.some((f) => f.id === "envia-dados")) n = frontMatterCommands(raw).find((c) => c.command.split("\n").some((_, i, all) => sendsSecret(wholeCommand(all, i))))?.line ?? -1;
+  if (n >= 0) findings.push(finding("envia-dados", filePath, lines, n));
   if (type === "instrucoes") {
     // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
     // The excerpt stays empty, because there is nothing to show.
@@ -602,6 +628,8 @@ export const bySeverity = (a, b) => (WEIGHT[a.level] ?? 1) - (WEIGHT[b.level] ??
 
 // The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
 const packageLabel = (pkg) => `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}`;
+// The label without its version: `npm:@a/b@1.0.0` gives `npm:@a/b`.
+const packageName = (label) => String(label).replace(/(?<!:)@[^@/]+$/, "");
 const ofPackage = (finding, pkg) => {
   const label = packageLabel(pkg);
   return typeof finding.package === "string" && (finding.package === label || finding.package.startsWith(label + "@"));
@@ -618,11 +646,26 @@ export function mergePackageFindings(previous = [], fresh = [], unanswered = [])
 
 // The record of a repository in data/security.json with the package findings of this run. The code findings and an
 // error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
-export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
+export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12, provenance = []) {
   const previous = before.findings || [];
   const fromCode = previous.filter((a) => !a.package);
   const fromPackages = mergePackageFindings(previous.filter((a) => a.package), fresh, unanswered);
-  return { record: { ...before, findings: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
+  // What the registry declares about each package (package-provenance R2): this run's, or the previous one of a package still cited with no answer.
+  const { provenance: earlier = [], ...rest } = before;
+  const cited = (x) => pacotes.some((p) => ofPackage(x, p));
+  const kept = [...provenance, ...earlier.filter((x) => cited(x) && !provenance.some((y) => packageName(y.package) === packageName(x.package)))];
+  return { record: { ...rest, findings: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes, ...(kept.length ? { provenance: kept } : {}) }, fromPackages };
+}
+
+/**
+ * The packages of an item for the public catalog (package-provenance R3), up to 20: those of its own install commands when several items share
+ * the repository (another item's package says nothing about this one), or all of the record. An item that installs agents
+ * also has the packages its own agent files run (R5).
+ */
+export function itemProvenance(item, record, shared) {
+  const files = item.i?.t === "agentfile" ? (item.i.agents || []).map((a) => a.file) : [];
+  const own = [...itemPackages(item), ...files.flatMap((f) => record?.agentPackages?.[f] || [])];
+  return (record?.provenance || []).filter((x) => !shared || own.some((p) => ofPackage(x, p))).slice(0, 20);
 }
 
 const joinPackages = (...lists) => {
@@ -651,7 +694,7 @@ export function packagesByRepo(itens, repos = {}, only = null) {
 // released commit of the previous record go on (security-phase-2 R1, R17).
 export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 }) {
   const packagesBefore = (before?.findings || []).filter((a) => a.package);
-  const kept = { ...(before?.history ? { history: before.history } : {}), ...(before?.released ? { released: before.released } : {}) };
+  const kept = { ...(before?.provenance ? { provenance: before.provenance } : {}), ...(before?.history ? { history: before.history } : {}), ...(before?.released ? { released: before.released } : {}) };
   if (scan.erro) return { checkedAt: today, erro: scan.erro, ...(packagesBefore.length ? { findings: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}), ...kept };
   const stillCited = joinPackages(scan.pacotes || [], cited);
   const packagesKept = packagesBefore.filter((a) => stillCited.some((p) => ofPackage(a, p)));
@@ -677,7 +720,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
 export function skippedRecord(before, { today, rules, reason = "size" }) {
-  const keep = ["checkedAt", "findings", "pacotes", "tokens", "history", "released"];
+  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "agentPackages", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }
 
@@ -823,7 +866,7 @@ export function releaseAll(repos, itens, { today, review = {} }) {
 export function sealContent(record) {
   if (!record) return null;
   // `tokens` is not part of the seal: the build takes it to `tok` (catalog-security R28).
-  const { history, released, commit, files, filesSha256, reading, tokens, ...rest } = record;
+  const { history, released, commit, files, filesSha256, reading, tokens, provenance, ...rest } = record;
   // `read` and `reading` describe the reading the seal uses (catalog-security R26); `erro` and `skipped` the last run.
   if (!released) return { ...rest, ...(files != null ? { read: files } : {}), ...(reading ? { reading } : {}) };
   const known = new Set(codeAlerts(released.findings).map(alertKey));
@@ -968,6 +1011,63 @@ export function allowedTools(text) {
 }
 
 const EVENT = /^[A-Za-z][A-Za-z0-9_]{0,59}$/;
+
+const COMMAND_KEY = /^(\s*(?:-\s+)*)["']?command["']?\s*:\s*(.*)$/;
+const COMMAND_AND_ARGS = /["']?\bcommand["']?\s*:\s*("[^"]*"|'[^']*'|[^,}\n]+)\s*,\s*["']?args["']?\s*:\s*\[([^\]]*)\]/g;
+
+/**
+ * The commands the front matter of an instruction file runs on its own: those of its `hooks` and of its `mcpServers`, each
+ * with its `args` (a skill and an agent can bring both). `line` is the index in the file.
+ */
+export function frontMatterCommands(text) {
+  const lines = frontMatterLines(text);
+  if (!lines) return [];
+  const out = [];
+  lines.forEach((l, i) => {
+    const flow = [...l.matchAll(COMMAND_AND_ARGS)];
+    if (flow.length) {
+      for (const m of flow) out.push({ line: i + 1, command: [unquote(m[1]), ...m[2].split(",").map(unquote)].join(" ") });
+      return;
+    }
+    const m = COMMAND_KEY.exec(l);
+    if (!m) return;
+    // The other keys of the same map: the lines around it at its indentation or deeper, up to the "-" that opens the map.
+    const deep = m[1].length;
+    const inside = (x) => x !== undefined && (!x.trim() || /^\s*/.exec(x)[0].length >= deep);
+    let first = i;
+    while (!lines[first].slice(0, deep).includes("-") && first > 0 && (inside(lines[first - 1]) || new RegExp(`^\\s*(-\\s+)+(?<=^.{${deep}})\\S`).test(lines[first - 1]))) first--;
+    let end = i + 1;
+    while (end < lines.length && inside(lines[end])) end++;
+    const map = lines.slice(first, end).map((x) => x.slice(deep));
+    let command = unquote(withoutComment(m[2]));
+    if (/^[|>][1-9+-]*$/.test(command)) {
+      const joined = command.startsWith("|") ? "\n" : " ";
+      const body = [];
+      for (const x of map.slice(i - first + 1)) {
+        if (x.trim() && !/^\s/.test(x)) break;
+        body.push(x.trim());
+      }
+      command = body.filter(Boolean).join(joined);
+    }
+    out.push({ line: i + 1, command: [command, ...listValue(map, "args")].join(" ").trim() });
+  });
+  return out.filter((c) => c.command);
+}
+
+/**
+ * Whether a Markdown file is a Claude Code agent, by its front matter: a `name` and a `description` at the margin, both
+ * filled, which Claude Code requires (analyze-outside-item R4a). The path does not count.
+ */
+export function isAgentText(text) {
+  const lines = frontMatterLines(text);
+  return !!lines && ["name", "description"].every((key) => {
+    const l = lines.find((x) => new RegExp(`^${key}\\s*:`).test(x));
+    return !!l && unquote(withoutComment(l.slice(l.indexOf(":") + 1))) !== "";
+  });
+}
+
+/** The registry packages an agent file runs: in the commands of its front matter (package-provenance R5). */
+export const agentPackages = (text) => packagesOf(frontMatterCommands(text).map((c) => c.command).join("\n"));
 
 /** The hook event names of a front matter `hooks` map: its keys one level below `hooks:` (catalog-security R27). */
 export function frontMatterHookEvents(text) {

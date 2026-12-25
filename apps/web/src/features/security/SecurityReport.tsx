@@ -1,7 +1,9 @@
 // The report of one item, /pt/security/<id> and /security/<id> (site/security-and-seals.md R20 to R23): what the analysis
 // read (the full commit, the number of files and their hash) and its findings by layer, in the language of the route.
 import type { Metadata } from 'next'
+import { packagesText } from '@specialist-agent/core/package-provenance'
 import { securityLayers } from '@specialist-agent/core/security-layers'
+import { readingText, readingTip, readState } from '@specialist-agent/core/security-reading'
 import type { Item, SecurityFinding } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
 import type { Language } from '@/lib/i18n/detect'
@@ -58,47 +60,46 @@ function Summary({ item, T }: { item: Item; T: Translator }) {
   )
 }
 
-/** The code check has a result: the code was read, even when its commit is not released yet (security-phase-2 R17). */
-const codeRead = (item: Item) => item.security?.checks?.some((c) => c?.id === 'conteudo' && typeof c.ok === 'boolean') === true
-
 /**
- * What the analysis read (R21): the released commit with its link, the files read and their hash; a commit read but not
- * released yet, with the files read; or code not read. Each value only when the catalog has it.
+ * What was read (R21): the same block as the drawer's, then the released commit with its link and the hash of its files.
+ * A commit read but not released yet says so. Each value only when the catalog has it.
  */
 function Analyzed({ item, T }: { item: Item; T: Translator }) {
-  const security = item.security as { commit?: unknown; files?: unknown; filesSha256?: unknown; reading?: { read?: unknown } }
+  const security = item.security as { commit?: unknown; filesSha256?: unknown }
+  const { codeRead } = readState(security)
+  const reading = readingText(security, T.lang)
   const commit = typeof security.commit === 'string' && COMMIT.test(security.commit) ? security.commit : ''
-  const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null)
-  const files = commit ? count(security.files) : codeRead(item) ? count(security.reading?.read) : null
   const hash = commit && typeof security.filesSha256 === 'string' && SHA256.test(security.filesSha256) ? security.filesSha256 : ''
   return (
     <section aria-labelledby="read">
       <h2 id="read" className={s.h2}>
         {T.t('security.rep.readH')}
       </h2>
-      {!commit && <p className={s.muted}>{T.t(codeRead(item) ? 'security.rep.notReleased' : 'security.rep.codeNotRead')}</p>}
-      {(commit || files != null) && (
+      {(reading || !codeRead) && <p>{reading ? reading.coverage : readingTip(security, T.lang)}</p>}
+      {reading && reading.leftOut.length > 0 && (
+        <>
+          <p>{reading.leftOutTitle}</p>
+          <ul>
+            {reading.leftOut.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {reading?.source && <p>{reading.source}</p>}
+      {!commit && codeRead && <p className={s.muted}>{T.t('security.rep.notReleased')}</p>}
+      {commit && (
         <dl className={s.facts}>
-          {commit && (
-            <>
-              <dt>{T.t('security.rep.commit')}</dt>
-              <dd>
-                {REPO.test(item.repo) ? (
-                  <a href={`https://github.com/${item.repo}/tree/${commit}`}>
-                    <code>{commit}</code> <span className={s.where}>({T.t('security.rep.onGitHub')})</span>
-                  </a>
-                ) : (
-                  <code>{commit}</code>
-                )}
-              </dd>
-            </>
-          )}
-          {files != null && (
-            <>
-              <dt>{T.t('security.rep.files')}</dt>
-              <dd>{new Intl.NumberFormat(T.en ? 'en' : 'pt-BR').format(files)}</dd>
-            </>
-          )}
+          <dt>{T.t('security.rep.commit')}</dt>
+          <dd>
+            {REPO.test(item.repo) ? (
+              <a href={`https://github.com/${item.repo}/tree/${commit}`}>
+                <code>{commit}</code> <span className={s.where}>({T.t('security.rep.onGitHub')})</span>
+              </a>
+            ) : (
+              <code>{commit}</code>
+            )}
+          </dd>
           {hash && (
             <>
               <dt>{T.t('security.rep.hash')}</dt>
@@ -109,6 +110,16 @@ function Analyzed({ item, T }: { item: Item; T: Translator }) {
             </>
           )}
         </dl>
+      )}
+      {reading && (
+        <details>
+          <summary>{reading.neverTitle}</summary>
+          <ul>
+            {reading.never.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
       )}
     </section>
   )
@@ -121,6 +132,9 @@ function Analyzed({ item, T }: { item: Item; T: Translator }) {
 function Layers({ item, T }: { item: Item; T: Translator }) {
   const layers = securityLayers<SecurityFinding>(item)
   if (!layers) return null
+  const packages = packagesText(item.security?.packages, item.repo, T.lang)
+  // The block above already says it, with the commit.
+  const saidAbove = readState(item.security).earlier !== null
   return (
     <section aria-labelledby="layers">
       <h2 id="layers" className={s.h2}>
@@ -131,9 +145,21 @@ function Layers({ item, T }: { item: Item; T: Translator }) {
           <h3 className={s.h3}>{T.t(`security.rep.l.${l.id}`)}</h3>
           <p className={s.state}>
             <b className={l.read ? s.read : s.notRead}>{T.t(l.read ? 'security.rep.read' : 'security.rep.notRead')}</b> {T.t(`security.rep.ld.${l.id}`)}
-            {!l.read && l.findings.length > 0 && (l.id === 'instrucoes' || l.id === 'codigo') && ` ${T.t('security.rep.earlier')}`}
+            {!saidAbove && !l.read && l.findings.length > 0 && (l.id === 'instrucoes' || l.id === 'codigo') && ` ${T.t('security.rep.earlier')}`}
           </p>
           {l.findings.length > 0 ? <FindingList list={l.findings} T={T} /> : l.read && <p className={s.empty}>{T.t('security.rep.empty')}</p>}
+          {l.id === 'pacotes' && packages && (
+            <>
+              <ul>
+                {packages.lines.map((x) => (
+                  <li key={x.package}>
+                    <code>{x.package}</code> {x.text}
+                  </li>
+                ))}
+              </ul>
+              <p className={s.note}>{packages.note}</p>
+            </>
+          )}
         </div>
       ))}
     </section>

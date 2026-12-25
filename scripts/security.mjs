@@ -101,7 +101,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
       const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
       if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
     }
-    const { findings, pacotes } = scanReadFiles(readItems, repo, { cited, agentFiles: agents, paths: tree.map((a) => a.caminho) });
+    const { findings, pacotes, agentPackages } = scanReadFiles(readItems, repo, { cited, agentFiles: agents, paths: tree.map((a) => a.caminho) });
     const hashes = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
@@ -113,7 +113,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     const market = tree.find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
     const marketText = market ? await readBlob(market) : null;
     if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
-    return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, tokens, caminhos: tree.map((a) => a.caminho), manifestos };
+    return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, ...(agentPackages ? { agentPackages } : {}), tokens, caminhos: tree.map((a) => a.caminho), manifestos };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -207,9 +207,9 @@ async function checkCatalogPackages(catalog, data, only, today) {
   let total = 0;
   for (const [repo, list] of byRepo) {
     // Past the limit per repository, a package is not checked on this run: like one with no answer, it keeps its previous findings.
-    const { findings: fresh, unanswered } = await checkPackages(list, { cache: seen });
+    const { findings: fresh, unanswered, provenance } = await checkPackages(list, { cache: seen });
     const before = data.repos[repo] || { checkedAt: today, findings: [] };
-    const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS);
+    const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS, provenance);
     if (!data.repos[repo] && !fromPackages.length) continue;
     // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
     data.repos[repo] = record;
@@ -294,6 +294,7 @@ async function main() {
       const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
       data.repos[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       if (agentFiles.length) data.repos[repo].agentFiles = agentFiles;
+      if (r.agentPackages) data.repos[repo].agentPackages = r.agentPackages;
       doneItems++;
       const n = r.findings ? r.findings.filter((a) => a.level !== "info").length : 0;
       console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.files} arquivos · ${n} achado(s)`}`);

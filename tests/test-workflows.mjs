@@ -238,7 +238,7 @@ test("the reader finds every workflow, its triggers and its jobs", () => {
     assert.ok(Object.keys(wf.jobs).length, `${wf.file} has no job`);
   }
   assert.deepEqual(byFile["comunidade.yml"].triggers, ["issues", "schedule", "workflow_dispatch"]);
-  assert.deepEqual(Object.keys(byFile["lancar-versao.yml"].jobs), ["versao", "pacote", "testar", "instalacao", "lancar", "npm", "site"]);
+  assert.deepEqual(Object.keys(byFile["lancar-versao.yml"].jobs), ["versao", "pacote", "testar", "instalacao", "assinar", "lancar", "npm", "site"]);
 });
 
 test("every workflow declares its permissions (gates-and-secrets R26)", () => {
@@ -301,6 +301,26 @@ test("npm waits for SA_NPM, and the npm field skips the new version (gates-and-s
   assert.equal(rel.jobs.lancar.environment, "lancar");
   assert.equal(rel.jobs.npm.environment, "npm");
   assert.deepEqual(rel.jobs.npm.permissions, { contents: "read", "id-token": "write" });
+});
+
+test("the package is signed in a job of its own, before the release, and only that job and npm can ask for an identity (signing-and-sbom R1)", () => {
+  const rel = byFile["lancar-versao.yml"];
+  assert.deepEqual(rel.jobs.assinar.permissions, { "id-token": "write", attestations: "write" });
+  assert.deepEqual(Object.keys(rel.jobs).filter((j) => rel.jobs[j].permissions?.["id-token"]), ["assinar", "npm"]);
+  const sign = rel.text.slice(rel.text.indexOf("\n  assinar:"), rel.text.indexOf("\n  lancar:\n"));
+  assert.doesNotMatch(sign, /actions\/checkout|npm (ci|install)|secrets\./, "nothing else runs with permission to sign");
+  assert.match(sign, /sha256sum -c SHA256SUMS\.txt/);
+  // No attestation, no release: `lancar` waits for `assinar`, and the file goes in the Release with the package's name.
+  const release = rel.text.slice(rel.text.indexOf("\n  lancar:\n"), rel.text.indexOf("\n  npm:\n"));
+  assert.match(release, /needs: \[versao, pacote, testar, instalacao, assinar\]/);
+  assert.match(release, /files: \|\n(.*\n)*?\s+release\/specialist-agent-\$\{\{ needs\.versao\.outputs\.versao \}\}\.tgz\.sigstore\.json\n/);
+  // Neither job runs after a failed signing: `lancar` has no condition of its own, and npm asks for its success.
+  assert.equal(rel.jobs.lancar.if ?? "", "");
+  assert.doesNotMatch(sign + release, /continue-on-error/);
+  // npm checks the signature of what it downloaded before publishing, also for a tag typed by hand.
+  const npm = rel.text.slice(rel.text.indexOf("\n  npm:\n"), rel.text.indexOf("\n  site:\n"));
+  const verify = npm.indexOf('gh attestation verify "$PACOTE" --bundle "$PACOTE.sigstore.json" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/lancar-versao.yml"');
+  assert.ok(verify > 0 && verify < npm.indexOf("npm publish "));
 });
 
 test("the site is published after the showcase and the catalog only on success, with the gate (R17; community-showcase R18)", () => {

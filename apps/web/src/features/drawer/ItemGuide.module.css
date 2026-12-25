@@ -12,6 +12,3 @@
 .changes code{align-self:flex-start;max-width:100%;font:500 12.5px/1.6 var(--mono);color:var(--ink);background:var(--code);border-radius:6px;padding:2px 8px;overflow-wrap:anywhere}
 .step{color:var(--muted);overflow-wrap:anywhere}
 .list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:var(--s1);font-size:var(--fs-sm);line-height:1.55;color:var(--muted)}
-.more summary{font-size:var(--fs-sm);cursor:pointer}
-.lists{display:flex;flex-direction:column;gap:var(--s4);padding-top:var(--s3)}
-.lists b{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--ink);margin-bottom:var(--s1)}

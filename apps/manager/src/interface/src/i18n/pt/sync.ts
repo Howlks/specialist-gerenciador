@@ -94,6 +94,8 @@ export const sync = {
   'upd.download': 'Baixar',
   'upd.downloading': (v, p) => `Baixando a versão ${v}${p == null ? '' : ` · ${p}%`}`,
   'upd.error': 'Não consegui baixar a versão nova. Tento de novo mais tarde.',
+  'upd.badSignature': (v) => `A assinatura da versão ${v} não confere. Nada foi instalado e você continua na versão atual.`,
+  'upd.signatureUnchecked': (v) => `Não consegui conferir a assinatura da versão ${v}: falta internet ou o serviço não respondeu. Nada foi instalado. Com internet, procure a versão de novo em Ajustes.`,
   'upd.errorCheck': 'Não consegui procurar versão nova. Confira a conexão e tente de novo.',
   'upd.busy': 'A versão está pronta, mas há tarefa em andamento. Reinicie quando terminar.',
   'upd.setting': 'Atualizar sozinho',

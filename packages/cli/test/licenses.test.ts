@@ -35,6 +35,19 @@ describe('third-party packages bundled in the package', () => {
     expect(text).toContain('com-licenca 1.2.3\n\nMIT License')
     expect(() => thirdPartyText(bundledPackages([join(nm, 'com-licenca', 'a.js'), join(nm, 'sem-licenca', 'a.js')]))).toThrow(/sem-licenca/)
   })
+
+  it('a package published without its license file takes the one of its sibling, only with the same license', () => {
+    const nm = join(tempFolder('sa-licencas-'), 'node_modules')
+    const verify = join(nm, '@sigstore', 'verify')
+    put(join(verify, 'package.json'), JSON.stringify({ version: '4.1.5', license: 'Apache-2.0' }))
+    const text = () => thirdPartyText(bundledPackages([join(verify, 'dist', 'index.js')]))
+    expect(text).toThrow(/@sigstore\/verify/)
+    put(join(nm, '@sigstore', 'core', 'package.json'), JSON.stringify({ version: '4.0.2', license: 'MIT' }))
+    put(join(nm, '@sigstore', 'core', 'LICENSE'), 'Apache License')
+    expect(text).toThrow(/@sigstore\/verify/)
+    put(join(nm, '@sigstore', 'core', 'package.json'), JSON.stringify({ version: '4.0.2', license: 'Apache-2.0' }))
+    expect(text()).toContain('@sigstore/verify 4.1.5\n\nApache License')
+  })
 })
 
 describe('font licenses', () => {

@@ -41,9 +41,12 @@ R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had al
 R31. An `exec` step with `afterClone` (the fetch and checkout of the analyzed commit, `core/install-plan.md` R25, R26) runs only when the `unlessExists` step of that folder ran in the same item; when the clone was skipped by R14, it is skipped too and the folder stays at the commit it had. When it fails, the terminal removes the folder that the same item had just cloned and says `Apaguei a pasta <pasta>, que acabei de clonar: ela não chegou ao commit analisado.`; that clone is not listed among the leftovers of R30, and the next run clones again. If the folder cannot be removed, the terminal says so and asks to delete it before running again. The plan shows it with `(só num clone novo)`.
 R32. `--ai claude|cursor|codex` (default `claude`) is the AI the `skill`, `mcp`, `plugin` and `mod` items go into (`core/install-plan.md` R1); `all` is a usage error. With `cursor` or `codex` and without `--os`, an AI whose folder does not exist exits with 1 before the plan, with the folder (`O Cursor não está neste computador`). The plan opens with `Destino: <IA>` and each item shows its AI; a plan with nothing active says `Nada para instalar no <IA> (<sistema>)`. Rules: `manager/manage-cursor-and-codex.md` R16.
 R33. An `mcp` step registers the server with the library's `register` (`manager/manage-cursor-and-codex.md` R13): `Registrei <nome> em <arquivo>` counts as run; a key that already exists, or a server of that name stored in the library, is left as it is and the step is skipped; an error (unreadable file) stops the item.
+R34. Windows looks for a program called by its bare name in the current folder before the PATH, and `git fetch` (R31), `uv` and `npm` run inside the folder just cloned: a `git.exe` at the root of that repository would run in place of the real one. `main.ts` sets `NoDefaultCurrentDirectoryInExePath` before any command, for the terminal, the agent and every program they start, so programs come only from the PATH. Mac and Linux never look in the current folder.
+R35. The plan shows the weight in the conversation: `~<n> tokens` after each active item that has the catalog's `tok` (`core/catalog-format.md` R21) and, after the list, `Peso na conversa: cerca de <total> tokens a mais em cada conversa, enquanto estes itens estiverem ligados.`, with `(<n> itens não têm estimativa.)` when an active item has none, in the terminal's language (`planWeight`, `core/install-plan.md` R28). With no estimate at all, neither shows.
 
 ## Files
 
+- `packages/cli/src/program-search.ts` — `onlyProgramsFromPath` (R34)
 - `packages/cli/src/commands/install.ts:47` — `cmdInstall`
 - `packages/cli/src/commands/install.ts:23` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/install.ts:34` — `reportUnknown`, unknown target messages
@@ -61,6 +64,8 @@ R33. An `mcp` step registers the server with the library's `register` (`manager/
 - `packages/cli/test/clone-folder.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
 - `packages/cli/test/install-ai.test.ts` — `--ai`: the destination in the plan, `all` and a missing AI, `--os`, the connector written in Cursor and Codex and left as it is the second time (R32, R33)
 - `packages/cli/test/pinned-clone.test.ts` — with real git on a local repository (`file://`): the fresh clone ends detached at the analyzed commit, not at HEAD; a folder that already had the clone stays where it was, without fetch or checkout; a commit the server does not have fails the item, removes the fresh clone, leaves it out of the leftovers and a retry clones again (R31)
+- `packages/cli/test/program-search.test.ts` — on Windows, a `git.exe` planted in the current folder does not run, directly or through `cmd.exe` (R34)
+- `packages/cli/test/plan-weight.test.ts` — each estimate, the total, the items without one, no line without any (R35)
 - `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 
 ## Known failures

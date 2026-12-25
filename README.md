@@ -38,6 +38,14 @@ One command, the same way Claude Code is installed. No store, no administrator a
 
 The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agent uninstall`.
 
+**Check the download (optional).** From the first signed release on, each package in the [Releases](https://github.com/Howlks/specialist-gerenciador/releases) carries a build provenance attestation: a public record that the file came out of this repository's release workflow. With the [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify specialist-agent-<version>.tgz --repo Howlks/specialist-gerenciador
+```
+
+A Release without a `.tgz.sigstore.json` file is from before the signatures: compare the sha256 with its `SHA256SUMS.txt`. When it updates itself, the agent makes both checks on its own. The installers check only the sha256.
+
 <p align="center"><img src="docs/screenshots/en-1-installed.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 
 ## What it has

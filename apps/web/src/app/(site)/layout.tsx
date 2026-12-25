@@ -10,6 +10,7 @@ import { noticeScript } from '@/features/layout/notice-script'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
+import { ECOSYSTEM_REPORTS } from '@/lib/ecosystem.server'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
 import { homeTitle, jsonLd, NEWSLETTER_FEED, routeMetadata, siteJsonLd, sloganOf } from '@/lib/seo'
 
@@ -59,7 +60,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {NEWSLETTERS.length > 0 && <link rel="alternate" type="application/rss+xml" title={`${config.brand.name} · Newsletter`} href={NEWSLETTER_FEED} />}
       </head>
       <body>
-        <Frame config={config} initialNow={Date.now()} newsletter={NEWSLETTERS.length > 0}>
+        <Frame config={config} initialNow={Date.now()} newsletter={NEWSLETTERS.length > 0} report={ECOSYSTEM_REPORTS.length > 0}>
           {children}
         </Frame>
         <Analytics config={config.analytics} />

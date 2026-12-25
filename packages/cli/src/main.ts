@@ -8,6 +8,9 @@ if (major < 20) {
   process.exit(1)
 }
 
+const { onlyProgramsFromPath } = await import('./program-search.ts')
+onlyProgramsFromPath()
+
 const { run } = await import('./run.ts')
 
 try {

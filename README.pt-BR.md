@@ -38,6 +38,14 @@ Um comando, do mesmo jeito que se instala o Claude Code. Sem loja, sem administr
 
 O instalador põe um agente pequeno na sua pasta do usuário, cria o atalho e abre o gerenciador no navegador, numa janela própria (no Chrome e no Edge dá para instalar como app). O código dos instaladores está em [apps/web/public](apps/web/public). Para desinstalar: `specialist-agent agent uninstall`.
 
+**Conferir o download (opcional).** A partir da primeira versão assinada, cada pacote das [Releases](https://github.com/Howlks/specialist-gerenciador/releases) traz um atestado de origem: um registro público de que o arquivo saiu do fluxo de lançamento deste repositório. Com a [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify specialist-agent-<versão>.tgz --repo Howlks/specialist-gerenciador
+```
+
+Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: compare o sha256 com o `SHA256SUMS.txt` dela. Quando se atualiza, o agente faz as duas conferências sozinho. Os instaladores conferem só o sha256.
+
 <p align="center"><img src="docs/screenshots/pt-1-installed.png" alt="A tela Instalados do gerenciador: plugins, mods, skills, conectores e programas com versão, estado e usos" width="760"></p>
 
 ## O que ele tem

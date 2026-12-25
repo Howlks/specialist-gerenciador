@@ -151,6 +151,11 @@ describe('window in demo mode', () => {
     expect(screen.getByRole('button', { name: 'Baixar' })).toBeTruthy()
     act(() => store.set({ update: { status: 'available', version: '9.9.9', percent: null, manual: true } }))
     expect(await screen.findByRole('button', { name: 'Como atualizar' })).toBeTruthy()
+    // A signature problem is never silent (agent-self-update R20).
+    act(() => store.set({ update: { status: 'error', failure: 'signature', version: '9.9.9', percent: null, manual: false } }))
+    expect(await screen.findByText(/assinatura da versão 9\.9\.9 não confere/)).toBeTruthy()
+    act(() => store.set({ update: { status: 'error', failure: 'signature-unchecked', version: '9.9.9', percent: null, manual: false } }))
+    expect(await screen.findByText(/Não consegui conferir a assinatura da versão 9\.9\.9/)).toBeTruthy()
   })
 
   test('Cursor and Codex in Installed: source line, AI chips with counts and filter, no usage (manager-across-ais R9, R10)', async () => {

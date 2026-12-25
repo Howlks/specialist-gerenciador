@@ -11,7 +11,8 @@ The site is exported as static pages in `apps/web/out` and published to the `gh-
 **"Publish site" Action**
 R1. Triggers: push to `main` or `v3` that changes `apps/web/**`, `packages/**`, `data/**`, `catalog/**` or `scripts/**`; successful end of "Update catalog", of "Community showcase" and of "Community tips" (`community-tips.md` R10); "Run workflow"; call from "Release".
 R2. It only runs on its own with `SA_AUTOMACAO=ligada`.
-R3. Steps: `npm ci`, `npm run build` with `MANUTENCAO=1` (the only step that applies maintenance mode), check `index.html`, `CNAME`, `.nojekyll` and `catalog.json`, publish `apps/web/out` to `gh-pages` (with `clean: true`).
+R3. Steps: `npm ci`, the package check (R3a), `npm run build` with `MANUTENCAO=1` (the only step that applies maintenance mode), check `index.html`, `CNAME`, `.nojekyll` and `catalog.json`, publish `apps/web/out` to `gh-pages` (with `clean: true`).
+R3a. Between `npm ci` and the build, `scripts/live-package.mjs` asks for the header of the package address in `data/config.json`. A release writes that address and pushes it before its Release exists (`versioning-and-release.md` R9), so one that stops in between names a file that is not there. A 404, or no good answer in three tries, makes this build use the version, address and sha256 of the `app.json` in `gh-pages`, with a warning on the run; with no usable package there, the site names none. Only the run's copy of the config changes. The next publish after the Release exists takes the new version.
 R4. Permission: `contents: write`. One run at a time. 20-minute limit.
 
 **Publishing by hand**
@@ -30,7 +31,8 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 ## Files
 
 - `.github/workflows/publicar-site.yml:38` — gate; `:11` — triggers; `:22` — `tag` input; `:54` — build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:249` — calls publishing with the tag
+- `.github/workflows/lancar-versao.yml:332` — calls publishing with the tag
+- `scripts/live-package.mjs:20` — `answers`; `:38` — `livePackage` (R3a)
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:23` — when the mode acts
 - `data/maintenance.json` — switch and text of the notice
@@ -40,10 +42,13 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 ## Tests
 
 - `apps/web/test/export.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/export.test.ts:14`). `npm test` never sets `MANUTENCAO`, so it always tests the real site.
+- `tests/test-live-package.mjs` — the package that answers, the one that does not, the published site without a usable one, the three tries, and the step before the build (R3a).
 - `tests/test-maintenance.mjs` — when the mode acts and what it changes in the export (R11).
 - `tests/test-publish-site.mjs` — the check before publishing by hand (R5); the git part has no test.
 - `tests/test-workflows.mjs` — the Action's `workflow_run` names match the two workflows and need their success, the gate (R1, R2), its permissions and concurrency (R4).
 
 ## Known failures
 
+- Publishing by hand (R5) does not check the package address (R3a).
+- The plugin launcher and `npx specialist-agent` take the version from npm, not from this address: R3a does not cover a version missing there.
 - `SA_AUTOMACAO` (R2) does not exist yet: a push to `v3` does not publish the site. It only goes out through "Run workflow", of this Action or of "Release".

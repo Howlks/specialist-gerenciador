@@ -4,7 +4,7 @@
 
 ## What it does
 
-The agent looks for a new version of itself on the website, downloads the package from the GitHub Releases, checks the sha256 and switches version by restarting. The previous version is kept. Trust is the website's sha256 plus the Releases URL, without a signature: the package signature is `planned/signing-and-sbom.md` R4, and the website installers stay on sha256 and HTTPS (`operations/supply-chain.md` R14, `planned/signing-and-sbom.md` R7).
+The agent looks for a new version of itself on the website, downloads the package from the GitHub Releases, checks the sha256 and the signature of the release run, and switches version by restarting. The previous version is kept. The website installers stay on sha256 and HTTPS (`operations/supply-chain.md` R14).
 
 ## Rules
 
@@ -25,9 +25,16 @@ R9. The package is extracted in `versions/<v>.downloading`, must contain `packag
 R10. Installing with a job queued or running is refused (state `ready` with `failure: 'queue'`, message "reinicie quando terminar" (Restart when it finishes)). A job that starts in the 300 ms before the restart also cancels the switch and restores `current.json`. Installing checks that `versions/<v>/dist/specialist-agent.mjs` is still there (the user or an antivirus may have removed it); otherwise it does not switch, logs `a versão baixada sumiu do disco` and the state goes back to `available`, so the banner offers "Baixar" (Download) again and the version is not marked as bad. Then it writes `current.json` with `{version, previous, proof: 0}` and restarts through the `start.mjs` loader. `updateInstall` asks for the window key, and so does every `settings` call (including the `autoUpdate` setting); `updateCheck` and `updateDownload` only ask for the session.
 R11. Automatic switch: only with "Atualizar sozinho" (Update automatically) on, no window connected and nothing running in the queue. It is tried 60 s after the last window closes, right at the end of the download and on every check while the state is `ready`.
 
+**Signature**
+
+R18. After the sha256 and before opening the `.tgz`, the agent downloads `<package url>.sigstore.json` (up to 1 MB, 15 s): the build provenance attestation that the release run made (`operations/versioning-and-release.md` R11). It checks it with the Sigstore library, bundled in the agent, without the `gh` tool: the certificate chain, the public log and the signature; the issuer `https://token.actions.githubusercontent.com`; the signer, which must be `lancar-versao.yml` or `release.yml` (the same workflow under its next name) of `Howlks/specialist-gerenciador` on `main` or `v3`; and the sha256 of the attested file, equal to the one of the download.
+R19. A Release without the file (404) is one from before the signatures: the sha256 alone lets it in, as before, and the log says so. This keeps every agent able to update; it also means that whoever controls the Release can take the signature away (see "Known failures").
+R20. Any other result installs nothing: `error`, nothing extracted, `current.json` untouched and the version in use stays. `failure: 'signature'` is a signature that does not match, comes from somebody else or is of another file. `failure: 'signature-unchecked'` is one that could not be checked now: no internet, a server error or no usable trust root. The banner and the Settings line say which one, and the next check offers the version again.
+R21. The trust root comes from Sigstore's TUF repository (`tuf-repo-cdn.sigstore.dev`) on each signature check and is kept in `agent/trust/`. When Sigstore does not answer, the agent uses the kept copy or, without one, the copy bundled in the library: a network that blocks Sigstore can still update. With such a copy, a signature that fails gives `signature-unchecked` and not `signature`, because the copy may be older than the key that signed; a signature from somebody else is `signature` either way.
+
 **Window**
 
-R12. The banner shows "Reiniciar e atualizar" (Restart and update) in `ready`, "Baixar" (Download) (or "Como atualizar" (How to update) in manual mode) in `available` and the progress in `downloading`. In the Settings screen, the version row shows the state, with the "Procurar" (Check now) button (spinning in `checking`) or "Reiniciar e atualizar" (Restart and update) in `ready`. Windows reload on their own when the agent comes back.
+R12. The banner shows the signature problem in `error` (R20), "Reiniciar e atualizar" (Restart and update) in `ready`, "Baixar" (Download) (or "Como atualizar" (How to update) in manual mode) in `available` and the progress in `downloading`. In the Settings screen, the version row shows the state, with the "Procurar" (Check now) button (spinning in `checking`) or "Reiniciar e atualizar" (Restart and update) in `ready`. Windows reload on their own when the agent comes back.
 R13. When running from outside `~/.specialist-agent/agent` (through `npx` or from the source code), the mode is manual. Checking goes on (timer and button), but download and install do nothing. The window leads to `<site>/#instalar` and the "Atualizar sozinho" (Update automatically) setting is hidden.
 
 **Kept versions**
@@ -41,6 +48,7 @@ R17. `current.json` and `start.mjs` are always written to a temporary file, flus
 
 - `apps/manager/src/agent/update.ts` — feed, check, download, install, automatic switch, version cleanup, `proof`/`failed` and rewriting the loader
 - `apps/manager/src/agent/agent-package.ts` — accepted URL, sha256 and `.tgz` reader
+- `apps/manager/src/agent/signing.ts` — `checkSignature`, `checkBundle`, `trustedRoot`, `RELEASE_IDENTITY` (R18 to R21)
 - `apps/manager/src/agent/start.ts` — restart (`SA_PROOF`), switch condition and loader rewritten on start
 - `apps/manager/src/agent/rpc.ts` — window calls
 - `packages/cli/src/agent/paths.ts` — `start.mjs` loader
@@ -50,6 +58,7 @@ R17. `current.json` and `start.mjs` are always written to a temporary file, flus
 ## Tests
 
 - `apps/manager/tests/agent/agent.test.ts` — `.tgz` with a path that escapes, Releases URL, feed, wrong sha256, two checks, switch on its own or wait, manual mode, cleanup; a downloaded version that left the disk is not installed and the download is offered again (R10).
+- `apps/manager/tests/agent/signing.test.ts` — with a real attestation of a public project (`fixtures/gh-cli-provenance.sigstore.json`) and no network: accepted for its file and workflow with the bundled root; another file, another project, a changed statement or signature refused; an old root gives `unchecked`; the signer's two names; 404, offline, 503, a page instead of a signature and the size limit (R18 to R21). `agent.test.ts` covers what each result does to the update (R19, R20).
 - `apps/web/test/package-url-allowlist.test.ts` — R2: the same accepted and refused URLs against `isPackageUrl` and the four other copies of the rule.
 - `apps/manager/tests/interface/app.test.tsx` — ready, available and "como atualizar" (How to update) banners.
 - `apps/manager/tests/agent/atomic-write.test.ts` and `packages/cli/test/atomic-write.test.ts` — rename of `current.json` and `start.mjs`, the `fsync` before it and the proof spent in the loader, and the loader with `current.json` cut, empty, without version or missing, with the `agent.json` version and without it, and with the rewrite that fails (R17).
@@ -58,5 +67,6 @@ R17. `current.json` and `start.mjs` are always written to a temporary file, flus
 
 ## Known failures
 
+- A missing signature is accepted (R19). Refusing it only makes sense after a signed Release is out and checked: `planned/signing-and-sbom.md` R5.
 - The self-update does not refresh the agent's own Node (`~/.specialist-agent/node`); only the website installer does (`site/installers.md` R4), so an install that only gets self-updates stays on the Node it was installed with.
 - The feed address is fixed (R1): installed agents only see a new version after a release publishes the site's `/app.json`, and they find nothing while `specialistagent.com.br` is down.

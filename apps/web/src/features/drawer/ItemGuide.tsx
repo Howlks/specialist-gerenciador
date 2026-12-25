@@ -1,10 +1,10 @@
 'use client'
 // The item guide in the overview (core/item-guide.md R10): what the item is, how it works, what changes on the computer
-// and what the analysis read, in plain words. The sentences are the core's, the same ones the connector gives the AI.
+// and what the analysis found, in plain words. The sentences are the core's, the same ones the connector gives the AI.
+// What was read is said once, in the Security tab.
 import { itemGuide } from '@specialist-agent/core/guide'
-import { guideText, guideTitles, type GuideSecurityText } from '@specialist-agent/core/guide-texts'
+import { guideText, guideTitles } from '@specialist-agent/core/guide-texts'
 import type { CatalogItem } from '@specialist-agent/core/types'
-import type { ReactNode } from 'react'
 import type { Item } from '@/lib/catalog'
 import type { Language } from '@/lib/i18n/detect'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -69,41 +69,12 @@ export function ItemGuide({ item }: { item: Item }) {
           )}
         </div>
       )}
-      <Analysis security={text.security} title={<Sub className={s.sub}>{titles.analysis}</Sub>} />
+      <div className={s.part}>
+        <Sub className={s.sub}>{titles.analysis}</Sub>
+        <p>{text.security.summary}</p>
+        {text.security.version && <p>{text.security.version}</p>}
+        {item.security && <p>{titles.security}</p>}
+      </div>
     </section>
-  )
-}
-
-function Analysis({ security, title }: { security: GuideSecurityText; title: ReactNode }) {
-  const T = useT()
-  const titles = guideTitles(T.lang)
-  const lists = [
-    { label: titles.read, lines: security.read },
-    { label: titles.notRead, lines: security.notRead },
-    { label: titles.never, lines: security.neverChecked },
-  ].filter((l) => l.lines.length > 0)
-  return (
-    <div className={s.part}>
-      {title}
-      <p>{security.summary}</p>
-      {security.version && <p>{security.version}</p>}
-      {lists.length > 0 && (
-        <details className={s.more}>
-          <summary>{titles.more}</summary>
-          <div className={s.lists}>
-            {lists.map((l) => (
-              <div key={l.label}>
-                <b>{l.label}</b>
-                <ul className={s.list}>
-                  {l.lines.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
   )
 }

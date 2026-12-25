@@ -27,7 +27,7 @@ R9. Every new text exists in Portuguese and English (`cmp.*`) and does not use "
 - `apps/web/src/features/compare/Compare.module.css` — the bar position and the sideways scroll with the fixed column (R3, R8)
 - `apps/web/src/features/catalog/ItemCard.tsx:40` — `PlugButton`, shared by the card and the page (R7); `:112` — the toggle on the card (R1)
 - `apps/web/src/lib/state.ts:76` — `COMPARE_MAX`; `:108` — the `compare` read check (R2)
-- `apps/web/src/lib/seo.ts:44` — `COMPARE_ROUTE`; `:47` — `compareRoute` (R3, R4)
+- `apps/web/src/lib/seo.ts:48` — `COMPARE_ROUTE`; `:51` — `compareRoute` (R3, R4)
 - `apps/web/src/app/(site)/compare/page.tsx` — the route and its noindex metadata (R4)
 - `apps/web/src/features/layout/Frame.tsx:48` — where the bar mounts; `apps/web/src/features/layout/PageTitle.tsx:20` — the tab title (R3, R4)
 - `apps/web/src/app/globals.css:40` — the room for the bar (R3)

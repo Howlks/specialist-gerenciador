@@ -4,9 +4,10 @@
 // The seal is an analysis, never a promise of safety (`core/item-guide.md` R13).
 import { AI_LABEL } from './ai-recipe.ts'
 import type { Lang } from './filter-texts.ts'
-import type { Effect, GuideLayer, GuideRead, ItemGuide, NotReadReason, ProgramTool } from './guide.ts'
+import type { Effect, GuideLayer, GuideRead, ItemGuide, ProgramTool } from './guide.ts'
 import { OS_NAMES } from './hardware.ts'
 import { PRE_LABELS } from './prereqs.ts'
+import { coverageText, leftOutLines, readingTip, readState } from './security-reading.ts'
 
 type Pair = readonly [pt: string, en: string]
 const pick = (p: Pair, lang: Lang) => (lang === 'en' ? p[1] : p[0])
@@ -74,11 +75,8 @@ export const KIND_GUIDE: Record<string, { what: Pair; how: Pair }> = {
 const TITLES = {
   heading: ['Entenda antes de instalar', 'Understand it before you install'],
   changes: ['O que muda no seu computador', 'What changes on your computer'],
-  analysis: ['O que a análise leu', 'What the analysis read'],
-  more: ['Ver o que foi lido e o que ficou de fora', 'See what was read and what was left out'],
-  read: ['Foi lido', 'Was read'],
-  notRead: ['Não foi lido neste item', 'Was not read in this item'],
-  never: ['Esta análise não confere, em nenhum item', 'This analysis does not check, in any item'],
+  analysis: ['O que a análise achou', 'What the analysis found'],
+  security: ['O que foi lido, o que ficou de fora e os avisos estão na aba Segurança.', 'What was read, what was left out and the warnings are in the Security tab.'],
 } as const satisfies Record<string, Pair>
 
 /** The titles of the guide's parts on a screen. */
@@ -203,44 +201,23 @@ const LAYER_TEXT: Record<GuideLayer, Pair> = {
   reputation: ['Os sinais públicos do projeto: licença, manutenção e estrelas', "The project's public signals: license, maintenance and stars"],
 }
 
-const SKIPPED_TEXT: Record<NotReadReason, (n: number) => Pair> = {
-  large: (n) => (n === 1 ? ['1 arquivo grande demais', '1 file that is too large'] : [`${n} arquivos grandes demais`, `${n} files that are too large`]),
-  overLimit: (n) => (n === 1 ? ['1 arquivo acima do limite da leitura', '1 file over the reading limit'] : [`${n} arquivos acima do limite da leitura`, `${n} files over the reading limit`]),
-  binaries: (n) => (n === 1 ? ['1 arquivo binário, que não é texto', '1 binary file, which is not text'] : [`${n} arquivos binários, que não são texto`, `${n} binary files, which are not text`]),
-  otherSource: (n) =>
-    n === 1 ? ['1 arquivo de código numa linguagem que a análise não lê', '1 code file in a language the analysis does not read'] : [`${n} arquivos de código em linguagens que a análise não lê`, `${n} code files in languages the analysis does not read`],
-}
-
-/** What no analysis of this catalog checks, whatever the item (`operations/catalog-security.md`). */
-const NEVER_CHECKED: readonly Pair[] = [
-  ['Um pedido enganoso para a IA escrito em linguagem comum, sem nenhum sinal que o robô conheça', 'A trick request to the AI written in everyday language, with no sign the bot knows'],
-  ['O que um comando automático (hook) faz além dos padrões perigosos conhecidos', 'What an automatic command (hook) does beyond the known dangerous patterns'],
-  ['Senhas e chaves esquecidas no código', 'Passwords and keys left in the code'],
-  ['O conteúdo de arquivos binários', 'What is inside binary files'],
-]
-export const neverChecked = (lang: Lang): string[] => NEVER_CHECKED.map((p) => pick(p, lang))
-
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/
 const dateText = (date: string, lang: Lang) => {
   const d = DATE_RE.exec(date)
   return d && lang === 'pt' ? `${d[3]}/${d[2]}/${d[1]}` : d ? d[0] : date
 }
 
+/** The analysis in sentences. How much was read, what stayed out and what is never checked come from `security-reading.ts`. */
 export interface GuideSecurityText {
+  /** The verdict with its date; a partial reading or a code that was not read is always said out loud. */
   summary: string
+  /** How many files were read; null when it was not recorded. */
+  coverage: string | null
+  /** The layers read, and the ones not read with the files left out. */
   read: string[]
   notRead: string[]
   /** Which version the install takes, next to the analyzed one; null when the data does not say. */
   version: string | null
-  /** Empty without an analysis: nothing was checked, so there is no list of what was left out. */
-  neverChecked: string[]
-}
-
-/** The state of the analysis in one line; a code that was not read is always said out loud. */
-function summaryOf(r: GuideRead, lang: Lang): string {
-  const line = verdictOf(r, lang)
-  if (r.layers.some((l) => l.layer === 'code' && l.read)) return line
-  return `${line} ${lang === 'en' ? 'The code was not read.' : 'O código não foi lido.'}`
 }
 
 function verdictOf(r: GuideRead, lang: Lang): string {
@@ -258,16 +235,14 @@ function verdictOf(r: GuideRead, lang: Lang): string {
 function securityText(g: ItemGuide, lang: Lang): GuideSecurityText {
   const r = g.read
   const say = (pt: string, en: string) => (lang === 'en' ? en : pt)
-  if (!r) return { summary: say('Este item ainda não passou pela análise do catálogo. Ninguém leu o código por você.', "This item has not gone through the catalog's analysis yet. Nobody read the code for you."), read: [], notRead: [], version: null, neverChecked: [] }
-  const line = (layer: GuideLayer) => {
-    const t = pick(LAYER_TEXT[layer], lang)
-    return layer === 'code' && r.files ? `${t} (${say(r.files === 1 ? '1 arquivo lido' : `${r.files} arquivos lidos`, r.files === 1 ? '1 file read' : `${r.files} files read`)})` : t
-  }
-  const skipped = (Object.keys(r.skipped) as NotReadReason[]).map((k) => pick(SKIPPED_TEXT[k](r.skipped[k]!), lang))
+  if (!r) return { coverage: null, summary: say('Este item ainda não passou pela análise do catálogo. Ninguém leu o código por você.', "This item has not gone through the catalog's analysis yet. Nobody read the code for you."), read: [], notRead: [], version: null }
+  const { reading } = readState(r.security)
+  const layers = (read: boolean) => r.layers.filter((l) => l.read === read).map((l) => pick(LAYER_TEXT[l.layer], lang))
   return {
-    summary: summaryOf(r, lang),
-    read: r.layers.filter((l) => l.read).map((l) => line(l.layer)),
-    notRead: [...r.layers.filter((l) => !l.read).map((l) => pick(LAYER_TEXT[l.layer], lang)), ...skipped],
+    summary: `${verdictOf(r, lang)} ${readingTip(r.security, lang)}`.trim(),
+    coverage: coverageText(r.security, lang),
+    read: layers(true),
+    notRead: [...layers(false), ...(reading ? leftOutLines(reading, lang) : [])],
     version:
       g.status === 'skip'
         ? null
@@ -278,7 +253,6 @@ function securityText(g: ItemGuide, lang: Lang): GuideSecurityText {
             : r.version === 'latest'
               ? say('A instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.', "The install takes the author's latest version, which can be newer than the analyzed one.")
               : null,
-    neverChecked: neverChecked(lang),
   }
 }
 

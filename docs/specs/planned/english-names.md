@@ -69,7 +69,7 @@ R30. Slice 15, docs and leftovers (done), two pull requests: English is canonica
 - `packages/core/src/types.ts:180` — `Catalog`; `packages/core/src/catalog.ts:224` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R18, R23)
 - `packages/core/src/media.ts:5` — `CreatorVideo`; `:23` — `Preview`; `scripts/validate.mjs:114` — `validatePreview`; `:170` — `validateVideos` (R19)
 - `scripts/public-catalog.mjs:36` — `gateRisk`, the risk gate (R20)
-- `scripts/security-rules.mjs:150` — `buildSecurity` (R22)
+- `scripts/security-rules.mjs:155` — `buildSecurity` (R22)
 - `apps/manager/src/agent/state.ts:24` — `readState`; `apps/manager/src/agent/status.ts:17` — `readStatuses`; `packages/sync/src/profile.ts:147` — `normalizeProfile` (R25)
 
 ## Tests
