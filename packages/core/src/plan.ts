@@ -10,7 +10,7 @@ import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } f
 import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
 import { isPrivate, type Bilingual } from './private-catalog.ts'
 import { resolveDeps } from './resolve.ts'
-import { CONNECTORS_DIR, connectorCommand, limitFlags, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
+import { CONNECTORS_DIR, connectorCommand, limitFlags, limitKind, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
 import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
 export const BASE_DIR_NAME = 'SpecialistAgent'
@@ -134,14 +134,15 @@ export interface ItemPlan {
  * launcher. A connector that cannot be limited is skipped, never installed open. Null: the item is not a connector.
  */
 function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, T: PlanTexts, join: JoinPath): Pick<ItemPlan, 'status' | 'steps' | 'reason' | 'limits'> | null {
-  const found = (m.i.c || []).map(connectorCommand)
-  if (!sandbox || (m.kind !== 'mcp' && !found.some(Boolean))) return null
+  const kind = limitKind(m)
+  if (!sandbox || !kind) return null
   const skip = (reason: string) => ({ status: 'skip' as const, steps: [], reason })
   if (os !== 'linux' || sandbox.can === false) return skip(T.sandboxNone)
-  if (found.some((x) => x?.kind === 'remote')) return skip(T.sandboxRemote)
+  if (kind !== 'npx') return skip(kind === 'remote' ? T.sandboxRemote : T.sandboxOther)
   const steps: Step[] = []
-  for (const x of found) {
-    if (x?.kind !== 'npx') return skip(T.sandboxOther)
+  for (const line of m.i.c!) {
+    const x = connectorCommand(line)
+    if (x?.kind !== 'npx') continue
     const dir = join(home, ...CONNECTORS_DIR, packageFolder(x.npx))
     steps.push(
       { type: 'mkdir', path: dir },
@@ -149,7 +150,7 @@ function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, 
       { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(sandbox.limits), '--', ...x.command], cwd: base },
     )
   }
-  return steps.length ? { status: 'install', steps, limits: sandbox.limits } : skip(T.sandboxOther)
+  return { status: 'install', steps, limits: sandbox.limits }
 }
 
 /** Steps of an item for the chosen system. */

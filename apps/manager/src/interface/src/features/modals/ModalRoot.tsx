@@ -18,7 +18,7 @@ import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal
 export function ModalRoot() {
   const modal = useUi((s) => s.modal)
   if (!modal) return null
-  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} busy={modal.busy} />
+  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} limits={modal.limits} busy={modal.busy} />
   if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'tip') return <TipModal tip={modal.tip} />

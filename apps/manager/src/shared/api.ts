@@ -1,6 +1,7 @@
 // The contract between the manager window and the local agent.
 // Each function becomes POST /api/call/<name> (body: the argument list); each event arrives through GET /api/events (SSE).
 import type { GitHubCounts } from '@specialist-agent/core/github-counts'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import type { Catalog } from './catalog.ts'
 import type {
   AnalysisResult,
@@ -64,9 +65,10 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   /** ai: where the skills and connectors go (default Claude Code); an AI that is not on the computer is refused. */
-  plan(ids: string[], ai?: InstallAi): Promise<Plan>
+  /** limits: the ones the person typed for the connectors of the plan. */
+  plan(ids: string[], ai?: InstallAi, limits?: Limits): Promise<Plan>
   /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
-  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi): Promise<Job | null>
+  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi, limits?: Limits): Promise<Job | null>
   update(keys: string[], from?: UrlSource): Promise<Job | null>
   toggle(key: string, on: boolean, from?: UrlSource): Promise<Job | null>
   remove(key: string, from?: UrlSource): Promise<Job | null>

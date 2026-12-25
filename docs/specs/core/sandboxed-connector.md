@@ -4,7 +4,7 @@
 
 ## What it does
 
-On Linux, the user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and only the variables they name. `install <id> --sandbox` registers the connector in Claude Code behind a launcher, `specialist-agent sandbox`, which starts the program within those limits or does not start it. The plan shows the limits before the question. It works from the terminal, for `npx` connectors, with bubblewrap installed. Windows and Mac refuse. Without `--sandbox`, nothing limits a connector: it runs with everything the AI that opened it has.
+On Linux, the user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and only the variables they name. `install <id> --sandbox` registers the connector in Claude Code behind a launcher, `specialist-agent sandbox`, which starts the program within those limits or does not start it. The plan shows the limits before the question. It works from the terminal and from the manager's install window, for `npx` connectors, with bubblewrap installed. Windows and Mac refuse. Without `--sandbox`, nothing limits a connector: it runs with everything the AI that opened it has.
 
 ## Rules
 
@@ -29,7 +29,7 @@ R13. With `sandbox`, a connector that cannot be limited is `skip`, never install
 R14. `can` false (R18), and any system that is not Linux: every connector is `skip` with "this system has no sandbox", and the block of R15 says the cause. `can` null (`--os linux` from another system): the plan shows the limits and says it did not check.
 R15. Before "Commands, in order" and the question, the terminal prints "Limits": per connector, `network`, `folders` and `variables`, with "none" on an empty list; then "No limits" with the other items. Also with `--yes` and `--dry-run`.
 R16. `--network`, `--folder` and `--env` in `install` without `--sandbox` are a usage error, and so is `--sandbox` with `--ai cursor` or `codex`.
-R17. No AI chooses or loosens a limit: the MCP connector's tools and the manager's request carry none (`manager/window-confirmation.md` R16).
+R17. No AI chooses or loosens a limit: the MCP connector's tools and a request to the manager carry none (`manager/window-confirmation.md` R16). In the manager the person types them in the install window (`manager/install-plan-and-advanced-use.md` R24).
 
 **Mechanism**
 R18. Linux, x64 or arm64, with `bwrap` on the `PATH`. Before every start, and before the plan, a trial runs with the same arguments and tries to read and write outside, to connect to the computer's `127.0.0.1`, to share a namespace and to see another variable. Any success, or an error of `bwrap`, refuses. Windows has no such tool. On Mac, `sandbox-exec` is marked DEPRECATED in its own manual, so the launcher refuses there.
@@ -40,11 +40,12 @@ R22. A `seccomp` filter makes `add_key`, `request_key` and `keyctl` fail, and `/
 
 ## Files
 
-- `packages/core/src/sandbox.ts` — lists, `npx` line and options; no disk access
-- `packages/core/src/node/sandbox.ts` — folders and live sockets
+- `packages/core/src/sandbox.ts` — lists, `npx` line, options, `limitKind` and the text of each problem; no disk access
+- `packages/core/src/node/sandbox.ts` — `checkLimits`, folders and live sockets
+- `packages/core/src/node/sandbox-linux.ts` — `bwrap` arguments, environment, filter; `packages/core/src/node/sandbox-ready.ts` — the trial and the protected paths, for the terminal and the manager
 - `packages/core/src/plan.ts` — `PlanSandbox`, `sandboxSteps`
 - `packages/cli/src/commands/sandbox.ts` — the launcher
-- `packages/cli/src/sandbox/` — `linux.ts` (`bwrap` arguments, environment, filter), `proxy.ts` (proxy and bridge), `ready.ts` (trial, protected paths), `limits.ts` (reading and messages)
+- `packages/cli/src/sandbox/` — `proxy.ts` (proxy and bridge), `ready.ts` and `limits.ts` (the core's answers in the language of the terminal)
 - `packages/cli/src/commands/install.ts`, `packages/cli/src/install/print.ts` — flags and the "Limits" block
 - `.github/workflows/validar.yml` — `SA_ISOLATION: require` on Ubuntu, where a skip of the real tests becomes a failure
 
@@ -70,5 +71,5 @@ R22. A `seccomp` filter makes `add_key`, `request_key` and `keyctl` fail, and `/
 - bubblewrap does not come with every system: Ubuntu Desktop has it, Ubuntu Server does not. On Ubuntu 24.04, AppArmor blocks it without a profile, and the launcher refuses (the trial of R18).
 - The registered version of the launcher stays until the connector is installed again, and the downloaded package stays in `~/.specialist-agent/connectors` after the connector is removed.
 - The dependencies of the package are chosen by npm at the download: only the package has an exact version.
-- Measurement opens the connector as registered; the manager's window installs without limits (`apps/manager/src/agent/ops.ts:59`).
-- Outside this spec, with no owning spec yet: Windows and Mac, `uvx`, read-only folders, choosing the limits in the window, a connector that is already registered or comes in a plugin.
+- Measurement opens the connector as registered.
+- Outside this spec, with no owning spec yet: Windows and Mac, `uvx`, read-only folders, a connector that is already registered or comes in a plugin.

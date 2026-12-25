@@ -11,7 +11,7 @@ import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_M
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoPluginTokens, demoSettings, demoStatuses, demoUsage } from './data'
-import { createDemoJobs, demoPlan } from './jobs'
+import { createDemoJobs, demoPlan, withLimits } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
 import { demoAnalysis } from './analysis'
@@ -117,10 +117,10 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy),
-    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude') => {
+    plan: async (ids, ai, limits) => withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy), byId, os, lang(), desktopPkg.version, limits),
+    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude', limits) => {
       mayChange({ enable: ids })
-      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai)
+      const p = withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai), byId, os, lang(), desktopPkg.version, limits)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
       const title = (en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`) + where

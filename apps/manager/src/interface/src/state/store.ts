@@ -1,6 +1,7 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { EMPTY_TIPS } from '@specialist-agent/core/community-tips'
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import type { SystemTip } from '@specialist-agent/core/system-tips'
 import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
@@ -64,7 +65,7 @@ export type RuleTask = { do: 'own' } | { do: 'catalog'; id: string } | { do: 're
 // source: it came in this window's address; the confirming call sends it for the log (log.md R11).
 type Modal =
   // ai: where the skills and connectors go (absent: Claude Code); busy: the plan for another AI is being built, with the last one still on screen.
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; busy?: boolean; request?: boolean; source?: UrlSource }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; limits?: Limits | null; busy?: boolean; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
   // A system tip to disable or remove its entry (system-tips.md R14).

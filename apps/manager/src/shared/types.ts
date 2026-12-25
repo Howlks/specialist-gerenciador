@@ -9,6 +9,7 @@ import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
+import type { PlanLimits } from './limits.ts'
 
 export type { CommunityFeed, InstallAi, TipsFile }
 
@@ -574,6 +575,8 @@ export interface Plan {
   refused?: PlanRefusal[]
   /** The policy is invalid: its file and its problems. Nothing installs until it is fixed. */
   policyProblem?: { file: string; problems: { pt: string; en: string }[] }
+  /** With a connector in the plan: the limits it can have here (install-plan-and-advanced-use.md R24). */
+  sandbox?: PlanLimits
 }
 
 /** `via`: the item that brought it in. */

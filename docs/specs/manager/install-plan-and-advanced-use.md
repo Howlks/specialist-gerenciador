@@ -31,6 +31,7 @@ R20. On `install`, the agent requires the window key and builds the plan again w
 R21. Closing the plan opened by the agent's pending request discards that request, from any source (website, link, terminal or connector). The plan from the URL or from a click in the window discards nothing. The pending request whose plan fails or does not open (all ids outside) also leaves the agent, after the warning.
 R22. A blocked item (`core/install-plan.md` R27) shows skipped with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note, in the window language. On `install` the agent gives a blocked item no step even if its plan had one (`isBlockedItem`, again in `installPlan`) and refuses (`blocked`, 400) a call whose ids are all blocked, with or without the window key, before it stores a request or opens the window; no job is created. `update` gives a blocked item no step (`updateSteps`), so nothing enters the queue: curation often blocks a bad new release.
 R23. Weight in the conversation: each item that goes in (installed or manual) and has the catalog's `tok` (`core/catalog-format.md` R21) shows `~<n> tokens na conversa` (`~<n> tokens in the conversation`) after its remark, with the number compact in the window language. Below the list, `Peso na conversa: cerca de <total> tokens a mais em cada conversa, enquanto estes itens estiverem ligados.` (`Weight in the conversation: about <total> more tokens in every conversation while these items are on.`) sums those items, followed by `(<n> itens não têm estimativa.)` (`(<n> items have no estimate.)`) when some active item has no `tok`. A skipped item does not count. With no estimate at all, neither line shows. It is information, not a warning: it never asks for `li os avisos`.
+R24. A plan with a connector for Claude Code that can have limits (`core/sandboxed-connector.md` R12) offers "Instalar com limites" ("Install with limits"), off, on a Linux that passes the trial of that spec (R18). On, the person types the addresses, the folders and the variables; each change plans again, a refused entry shows its reason in its field, and the button waits for the plan of the last ones. `plan` and `install` take the lists, and the agent checks them and the computer each time. With limits, a connector that cannot have them is skipped with the reason. Where there are none (Windows, Mac, a Linux without bubblewrap, another AI, a remote connector) the plan says so and why, and installs without them.
 
 ## Files
 
@@ -40,9 +41,10 @@ R23. Weight in the conversation: each item that goes in (installed or manual) an
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:247` — `plan`; `:251` — `install`, with the "li os avisos" check; `:650` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:222` — `plan`; `:272` — `install`, with the "li os avisos" check; `:672` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:29` — the blocked reason of a skipped item; `apps/manager/src/agent/ops.ts:84` — no step for a blocked item; `apps/manager/src/agent/rpc.ts:177` — the `blocked` refusal; `apps/manager/src/agent/ops.ts:106` — no update step (R22)
+- `apps/manager/src/interface/src/features/plan/ConnectorLimits.tsx` — the lists and the reasons; `apps/manager/src/shared/limits.ts` — which connectors of a plan can have them (R24)
 
 ## Tests
 
@@ -57,6 +59,7 @@ R23. Weight in the conversation: each item that goes in (installed or manual) an
 - `apps/manager/tests/interface/ux-audit.test.tsx` — the commands region in the Tab order with its name (R7); the plan with every item skipped says "Nada para instalar" (Nothing to install), with the note and a plain "Instalar" (Install) button disabled, in both languages (R10).
 - No test: drawer and pack card warnings (R16, R17).
 - `apps/manager/tests/interface/blocked-item.test.tsx` — R22: skipped with the reason in both languages; `apps/manager/tests/agent/install-plan.test.ts` — no step for a blocked item and the rest installs, the refusal of only blocked ids with and without the window key, with no job and no stored request, and no update step for a blocked item
+- `apps/manager/tests/agent/connector-limits.test.ts` — the lists in the command and in the `fingerprint`, bad entries, a computer without limits, a stored request without them; `apps/manager/tests/interface/connector-limits.test.tsx` — the fields on Linux and the reason on Windows and Mac (R24)
 
 ## Known failures
 

@@ -2,6 +2,7 @@
 import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Ai, Hardware, HookView, HwError, InstallAi, OpenTarget, PermissionView, Plan, ProfileDraft, ProfileSaved, RequestOrigin, ScanState, Settings, StashedView } from '../../../shared/types'
 import { toolMarks } from '../../../shared/types'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import { costsCache } from '@specialist-agent/core/cache-cost'
 import { DISMISSED_LIMIT, type SystemTip, projectScopeCommand } from '@specialist-agent/core/system-tips'
 import { AgentError } from '../api/http'
@@ -98,7 +99,23 @@ export function createActions(store: Store, api: SaApi) {
     const now = get().modal
     if (now?.type !== 'plan' || now.ids !== m.ids) return
     // Not built: the plan on screen, and where it goes, stay as they were.
-    set(plan ? { modal: { ...now, plan, ai, busy: false }, destination: ai } : { modal: { ...now, ai: m.ai, busy: false } })
+    set(plan ? { modal: { ...now, plan, ai, limits: null, busy: false }, destination: ai } : { modal: { ...now, ai: m.ai, busy: false } })
+  }
+
+  let limitsTimer: ReturnType<typeof setTimeout> | undefined
+  /** The limits of the connectors as they are typed: the button waits for the plan of the last ones (R24). */
+  function planLimits(limits: Limits | null) {
+    const m = get().modal
+    if (m?.type !== 'plan') return
+    set({ modal: { ...m, limits, busy: true } })
+    clearTimeout(limitsTimer)
+    limitsTimer = setTimeout(async () => {
+      const plan = await orWarning(limits ? api.plan(m.ids, m.ai, limits) : api.plan(m.ids, m.ai))
+      const now = get().modal
+      if (now?.type !== 'plan' || now.ids !== m.ids || now.limits !== limits) return
+      // Not built: the plan on screen is not the one of these limits, and the agent refuses it by its fingerprint.
+      set({ modal: { ...now, ...(plan ? { plan } : {}), busy: false } })
+    }, 400)
   }
 
   /** Saves and says whether it saved; throws when the agent refuses or does not answer (pickBase tells those apart). */
@@ -210,6 +227,7 @@ export function createActions(store: Store, api: SaApi) {
     applyScan,
     openPlan,
     planFor,
+    planLimits,
     /** The items the screens show as missing are again the Claude Code ones. */
     installInClaude: () => set({ destination: 'claude' }),
     /** A switch or a choice on the screens: a call that fails warns instead of leaving the setting as it was in silence (settings.md R21). */
@@ -389,7 +407,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan' || m.busy) return
       withNotify()
-      const to = m.ai && m.ai !== 'claude' ? ([m.ai] as const) : ([] as const)
+      const to: [ai?: InstallAi, limits?: Limits] = m.limits ? [m.ai ?? 'claude', m.limits] : m.ai && m.ai !== 'claude' ? [m.ai] : []
       if (!(await api.install(m.ids, warningsRead, m.plan?.fingerprint, m.source, ...to).catch(() => refusedPlan(store, api, toast, m)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
@@ -599,10 +617,10 @@ export function createActions(store: Store, api: SaApi) {
  * `install` failed. The agent refuses a plan that changed since it was shown (catalog or PC): when the plan built now is
  * another one and this plan is still open, the same modal shows it, with a warning; otherwise, the generic warning. Always null.
  */
-async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null; ai?: InstallAi }): Promise<null> {
+async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null; ai?: InstallAi; limits?: Limits | null }): Promise<null> {
   const t = translator(store.get().lang).t
   const shown = m.plan?.fingerprint
-  const plan = shown ? await api.plan(m.ids, m.ai).catch(() => null) : null
+  const plan = shown ? await (m.limits ? api.plan(m.ids, m.ai, m.limits) : api.plan(m.ids, m.ai)).catch(() => null) : null
   const open = store.get().modal
   if (plan && plan.fingerprint !== shown && open?.type === 'plan' && open.ids === m.ids) {
     store.set({ modal: { ...open, plan } })

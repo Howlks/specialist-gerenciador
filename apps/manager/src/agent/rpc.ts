@@ -4,6 +4,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
@@ -29,6 +30,9 @@ import { texts } from './lang.ts'
 import { type Rules, createRules, readRuleRequest } from './rules.ts'
 import { createAnalysis } from './analysis.ts'
 import { createGitBackup } from './git-backup.ts'
+import { checkLimits } from '@specialist-agent/core/node/sandbox'
+import { type Ready, protectedPaths, sandboxReady } from '@specialist-agent/core/node/sandbox-ready'
+import { connectorsOf, readLimitLists } from '../shared/limits.ts'
 import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -63,6 +67,8 @@ interface RpcDeps {
   github?: GitHubCountsSource
   /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
   releases?: ReleaseReader
+  /** Whether this computer applies the limits of a connector (tests: with a fake answer). */
+  sandbox?: () => Promise<Ready>
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -201,6 +207,21 @@ export function createRpc(d: RpcDeps) {
     if (!ai || (ai !== 'claude' && !c.ops.destinations().includes(ai))) throw new ArgumentError('ai')
     return ai
   }
+  /** The plan, with what its connectors can be limited to. Only the window sends limits: a request carries ids, never a list (core/sandboxed-connector.md R17). */
+  async function planOf(ids: string[], ai: InstallAi, asked: unknown) {
+    const build = (sandbox?: Parameters<typeof c.ops.installPlan>[3]['sandbox']) => c.ops.installPlan(ids, c.catalog, c.index, { ...opts(), ai, sandbox })
+    const lists = asked === undefined || asked === null ? null : (readLimitLists(asked) ?? fail('limits'))
+    const open = build()
+    const view = connectorsOf(open.items.filter((i) => i.status !== 'skip').flatMap((i) => (c.index.byId[i.id]?.i ? [c.index.byId[i.id]!] : [])), ai)
+    if (!view) return open
+    const ready = view.why ? null : await (d.sandbox ?? (() => sandboxReady(ctx.os === 'win' ? 'win32' : ctx.os === 'mac' ? 'darwin' : process.platform)))()
+    if (ready && !ready.ok) view.why = ready.why
+    if (!lists) return { ...open, sandbox: view }
+    // Asked for limits that cannot be had: the plan says why, and installs no connector open.
+    const { limits, problems } = checkLimits(lists, { home: ctx.home, protect: protectedPaths(ctx.claudeDir, ctx.home) })
+    const plan = build({ limits: problems.length ? NO_LIMITS_OPEN : limits, can: !!ready?.ok, launcher: `specialist-agent@${c.version()}` })
+    return { ...plan, sandbox: { ...view, limits, ...(problems.length ? { problems } : {}) } }
+  }
   /**
    * The confirmation of a change to one entry. A pending request names catalog items, that is, the Claude Code ones: a
    * change to another AI's entry stores none and answers none, or it would come back as a change in Claude Code.
@@ -244,18 +265,19 @@ export function createRpc(d: RpcDeps) {
     }),
     scan: async () => (await c.rescan(), c.stateForWindow()),
     check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
-    plan: async (ids, ai) => {
-      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai: destination(ai) })
+    plan: async (ids, ai, limits) => {
+      const p = await planOf(stringList(ids), destination(ai), limits)
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead, fingerprint, from, to) => {
+    install: async (ids, warningsRead, fingerprint, from, to, limits) => {
       // Only blocked items asked for (security-phase-2 R13): nothing to install, and the agent refuses before it opens the window.
       const asked = stringList(ids)
       if (asked.length && asked.every((id) => isBlockedItem(c.index.byId[id]))) throw new ArgumentError('blocked')
       const ai = destination(to)
       // A stored request has no AI, that is, Claude Code: an install for another AI is refused without storing one.
       inWindow(ai === 'claude' ? 'install' : null, asked)
-      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai }), fingerprint)
+      const p = await samePlan(await planOf(asked, ai, limits), fingerprint)
+      if (p.sandbox?.problems?.length) fail('limits')
       // One refused item refuses the whole request (core/team-policy.md R8, R14).
       if (p.policyProblem) policy.check({})
       if (p.refused?.length) throw new PolicyRefused(policyStops({ enable: p.refused.map((r) => r.id) }, c.index.byId, policy.read()))
