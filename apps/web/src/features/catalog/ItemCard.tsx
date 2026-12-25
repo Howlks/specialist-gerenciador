@@ -77,7 +77,7 @@ export function ItemCard({ item }: { item: Item }) {
         <ItemTags item={item} />
         <PlugButton item={item} />
       </div>
-      <button type="button" className={s.name} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
+      <button type="button" data-open="" className={s.name} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
         {name}
       </button>
       <div className={s.repo}>{item.repo}</div>
