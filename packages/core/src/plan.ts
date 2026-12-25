@@ -140,16 +140,18 @@ function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, 
   if (os !== 'linux' || sandbox.can === false) return skip(T.sandboxNone)
   if (found.some((x) => x?.kind === 'remote')) return skip(T.sandboxRemote)
   const steps: Step[] = []
+  // A variable the catalog sets reaches the launcher; the program only gets the ones on the list, so it goes there too.
+  const limits: Limits = { ...sandbox.limits, env: [...new Set([...sandbox.limits.env, ...found.flatMap((x) => (x?.kind === 'npx' ? x.env : []))])] }
   for (const x of found) {
     if (x?.kind !== 'npx') return skip(T.sandboxOther)
     const dir = join(home, ...CONNECTORS_DIR, packageFolder(x.npx))
     steps.push(
       { type: 'mkdir', path: dir },
       { type: 'exec', file: 'npm', args: prepareArgs(dir, x.npx), cwd: base },
-      { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(sandbox.limits), '--', ...x.command], cwd: base },
+      { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(limits), '--', ...x.command], cwd: base },
     )
   }
-  return steps.length ? { status: 'install', steps, limits: sandbox.limits } : skip(T.sandboxOther)
+  return steps.length ? { status: 'install', steps, limits } : skip(T.sandboxOther)
 }
 
 /** Steps of an item for the chosen system. */
@@ -264,7 +266,7 @@ export interface PlannedItem extends ItemPlan {
  * Plan warning type: risk in the security analysis, does not run on the PC, at the limit, unknown whether it runs,
  * large models, new project, PyTorch version and items of the private catalog, which nobody at Specialist Agent read.
  */
-export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private'
+export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private' | 'updates'
 
 export interface PlanNotice {
   k: PlanNoticeKind
@@ -294,6 +296,8 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
   add('torch', active.filter(hasTorch).map((m) => ({ m })))
   add('private', active.filter(isPrivate).map((m) => ({ m })))
+  // One per item: the text is the item's own note, with the author's switch.
+  for (const m of active) if (m.selfUpdate && m.note) add('updates', [{ m }])
   return out
 }
 
@@ -311,6 +315,7 @@ export const privateNotice = (list: string): Bilingual => ({
 function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'>, torch: string, lang: CoreLang = 'pt'): string {
   const list = names(items.map((x) => (lang === 'en' ? localize(x.m, lang) : x.m)))
   const withWhy = items.map((x) => `${localize(x.m, lang).name} (${x.d})`).join(', ')
+  if (k === 'updates') return items.map((x) => localize(x.m, lang)).map((m) => `${m.name}: ${m.note}`).join(' ')
   if (lang === 'en') {
     switch (k) {
       case 'risk':

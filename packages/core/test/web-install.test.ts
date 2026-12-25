@@ -123,6 +123,14 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
     expect(vscodeLink('a', { command: 'uvx', args: ['x@1'] })).toBe(`vscode:mcp/install?${encodeURIComponent('{"name":"a","command":"uvx","args":["x@1"]}')}`)
   })
 
+  it('the switches of the command go in both links; one that cannot be read gives no link', () => {
+    const line = (env: string) => server({ i: { t: 'cmd', c: [`claude mcp add --env ${env} --scope user pw -- npx -y @playwright/mcp@0.0.86`] } })
+    const config = { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'], env: { A: '0' } }
+    expect(webPath('cursor', line('A=0'), { packs })).toEqual({ kind: 'link', link: cursorLink('pw', config), config })
+    expect(webPath('vscode', line('A=0'), { packs })).toEqual({ kind: 'link', link: vscodeLink('pw', config), config })
+    for (const ai of ['cursor', 'vscode'] as const) expect(webPath(ai, line('KEY=abc'), { packs }).kind).toBe('none')
+  })
+
   it('out of the offer, a bad field or another AI gives no link', () => {
     for (const ai of ['cursor', 'vscode'] as const) {
       expect(webPath(ai, server({ security: { level: 'ok' } }), { packs }).kind).toBe('none')

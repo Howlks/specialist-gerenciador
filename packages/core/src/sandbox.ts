@@ -107,7 +107,7 @@ export const CONNECTORS_DIR = ['.specialist-agent', 'connectors'] as const
 /** `npm` arguments that download the package outside the sandbox. No install script runs: it would run with no limit. */
 export const prepareArgs = (dir: string, p: Pick<NpxCommand, 'name' | 'version'>): string[] => ['install', '--prefix', dir, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save', `${p.name}@${p.version}`]
 
-export type ConnectorCommand = { kind: 'remote' } | { kind: 'other' } | { kind: 'npx'; add: string[]; command: string[]; npx: NpxCommand }
+export type ConnectorCommand = { kind: 'remote' } | { kind: 'other' } | { kind: 'npx'; add: string[]; /** The names of the variables the line sets. */ env: string[]; command: string[]; npx: NpxCommand }
 
 /**
  * The items that register this program: the same npm package at any version, or the very same command. A command in no
@@ -135,5 +135,5 @@ export function connectorCommand(line: string): ConnectorCommand | null {
   if (head.some((x) => x === '--transport' || x === '-t' || x.startsWith('--transport=') || /^https?:\/\//.test(x))) return { kind: 'remote' }
   const command = cut < 0 ? [] : w.slice(cut + 1)
   const npx = npxCommand(command)
-  return npx ? { kind: 'npx', add: head, command, npx } : { kind: 'other' }
+  return npx ? { kind: 'npx', add: head, env: head.flatMap((x, n) => (n && (head[n - 1] === '--env' || head[n - 1] === '-e') ? [x.split('=')[0]!] : [])), command, npx } : { kind: 'other' }
 }

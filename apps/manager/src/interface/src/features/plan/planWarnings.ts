@@ -3,8 +3,8 @@ import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { Plan } from '../../../../shared/types'
 import type { Translate } from '../../i18n'
 
-export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat: Catalog, name: (m: CatalogItem) => string, t: Translate): string[] {
-  const names = (ids: string[]) => ids.map((id) => (byId[id] ? name(byId[id]) : id)).join(', ')
+export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat: Catalog, tx: (m: CatalogItem, field: 'name' | 'note') => string, t: Translate): string[] {
+  const names = (ids: string[]) => ids.map((id) => (byId[id] ? tx(byId[id], 'name') : id)).join(', ')
   return (plan.warnings || []).map((w) => {
     const l = names(w.ids)
     switch (w.k) {
@@ -24,6 +24,8 @@ export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat:
         return t('w.torch', plan.torch === 'cuda')
       case 'private':
         return t('w.private', l)
+      case 'updates':
+        return w.ids.map((id) => (byId[id] ? `${tx(byId[id], 'name')}: ${tx(byId[id], 'note')}` : id)).join(' ')
     }
   })
 }
