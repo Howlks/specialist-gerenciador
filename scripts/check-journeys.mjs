@@ -517,7 +517,11 @@ async function realUpdates(m, check) {
   const newest = pluginVersion();
   const market = p.path(".claude", "plugins", "marketplaces", "claude-hud");
   const git = (args) => must(`git ${args}`, { cwd: market, env: p.env });
-  if ((await git("rev-parse --is-shallow-repository")) === "true") await git("fetch --unshallow");
+  // Claude Code may clone the marketplace again, with only the last commit, when it updates it.
+  const wholeHistory = async () => {
+    if ((await git("rev-parse --is-shallow-repository")) === "true") await git("fetch --unshallow");
+  };
+  await wholeHistory();
   let older, before;
   for (const commit of (await git("log --format=%H -- .claude-plugin/plugin.json")).split(/\s+/)) {
     older = JSON.parse(await git(`show ${commit}:.claude-plugin/plugin.json`)).version;
@@ -526,6 +530,7 @@ async function realUpdates(m, check) {
     break;
   }
   const goBack = async () => {
+    await wholeHistory();
     await git(`reset --hard ${before}`);
     for (const does of ["uninstall", "install"]) await must(`claude plugin ${does} ${plugin}`, { cwd: p.project, env: p.env });
   };
