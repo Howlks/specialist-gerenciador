@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
+import { verdict } from '@specialist-agent/core/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { COMMANDS } from '../src/args.ts'
@@ -130,6 +131,7 @@ describe('the terminal in English', () => {
     }
     expect(await run(['pc', '--gpu', 'amd', '--vram', '8'])).toBe(0)
     inEnglish('pc')
+    expect(JSON.stringify(verdict(catalog.items.find((m) => m.id === 'ollama')!, null, indexCatalog(catalog).byId, 'en'))).toContain('Ideal: 8 GB card')
   }, 240_000)
 
   it('shows the context, the library, the profiles, a removal, the project file and the report', async () => {

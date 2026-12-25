@@ -69,7 +69,7 @@ export const pc = {
   "vd.anyT": ["Roda em qualquer PC", "Runs on any PC"],
   "vd.anyD": ["Não depende da placa de vídeo.", "Doesn't depend on the graphics card."],
   "vd.cfgT": ["Configure seu PC para saber", "Set up your PC to find out"],
-  "vd.cfgD": ["Ideal: placa com {r} GB{nv} e {ram} GB de RAM.", "Ideal: a {r} GB{nv} graphics card and {ram} GB of RAM."],
+  "vd.cfgD": ["Ideal: placa com {r} GB{nv} e {ram} GB de RAM.", "Ideal: {r} GB{nv} graphics card and {ram} GB of RAM."],
   "vd.macRamT": ["Informe a memória do Mac", "Enter your Mac's memory"],
   "vd.macRamD": ["No Mac, a placa usa a memória do sistema.", "On a Mac, graphics use the system memory."],
   "vd.cpuFastT": ["Roda bem até sem placa", "Runs well even without a GPU"],
