@@ -1,3 +1,4 @@
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { rules as pt } from '../pt/rules'
 import type { Entry } from '../types'
 
@@ -14,7 +15,7 @@ export const rules: Record<keyof typeof pt, Entry> = {
   'rl.errorSub': "The agent didn't answer. Try again.",
   'rl.retry': 'Try again',
   'rl.noAi': 'No AI found',
-  'rl.noAiSub': 'None of the AIs Specialist Agent knows is on this computer.',
+  'rl.noAiSub': `None of the AIs Specialist Agent knows is on this computer: ${aiSentence('en')}.`,
   'rl.where': 'Show',
   'rl.everywhere': 'What applies in every conversation',
   'rl.note': 'Tokens are an estimate (~4 characters per token). This screen only reads: storing, returning and creating a file ask for your confirmation.',
@@ -34,7 +35,7 @@ export const rules: Record<keyof typeof pt, Entry> = {
   'rl.import': (path, n) => `Brings in ${path} (~${n} tokens)`,
   'rl.importMissing': (path) => `Points to ${path}, which does not exist`,
   'rl.importUnreadable': (path) => `Points to ${path}, which could not be read`,
-  'rl.truncated': 'Over 32 KB: Codex reads only the beginning.',
+  'rl.truncated': (ai) => `Over the size ${ai} reads: it reads only the beginning.`,
   'rl.store': 'Store',
   'rl.storeAria': (n) => `Store ${n} in the library`,
   'rl.return': 'Return',

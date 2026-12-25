@@ -228,6 +228,7 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
 /** Takes our line out of the user's file. It is read and written through the same open file, so another one put in its place is not overwritten. */
 function withoutProtocolLine(file: string) {
   let fd: number
+  let empty = false
   try {
     fd = openSync(file, 'r+')
   } catch {
@@ -238,10 +239,13 @@ function withoutProtocolLine(file: string) {
     const after = noProtocolMimeapps(before)
     if (after === before) return
     ftruncateSync(fd, 0)
-    writeSync(fd, after, 0)
+    // xdg-mime creates the file when there is none: with nothing else in it, it goes away too.
+    if (/^[^[#\s]/m.test(after)) writeSync(fd, after, 0)
+    else empty = true
   } finally {
     closeSync(fd)
   }
+  if (empty) removePath(file)
 }
 
 /** Removes the links registration. On Windows, the remove script deletes the HKCU key. */

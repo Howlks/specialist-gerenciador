@@ -2,7 +2,7 @@
 // to install from the catalog, each with the reason and its token weight. It only reads: no network, no disk change. The
 // profile and the plan are the specialist-context library's; what to install is the answer of the catalog search.
 import { terms, type Ai, type ContextItem, type Profile } from 'specialist-context'
-import { AI_KINDS, INSTALL_AIS, type InstallAi } from '../ai-recipe.ts'
+import { goesIntoAi } from '../ai-recipe.ts'
 import { isAdvancedItem, securityLevel } from '../catalog.ts'
 import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from '../filters.ts'
 import { itemSteps } from '../plan.ts'
@@ -44,7 +44,7 @@ export interface AdvisedInstall {
   id: string
   name: string
   kind: string
-  /** Goes into the AI (plugin, mod, skill, connector); false is a program that runs next to it. */
+  /** Goes into the AI (plugin, mod, skill, agent, connector); false is a program that runs next to it. */
   insideAi: boolean
   reason: string
   /** The catalog's estimate of what it weighs in every conversation, or null without one. */
@@ -116,11 +116,10 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     // A plugin, a skill, a connector or an agent must work in this AI; a program runs next to any of them.
     // A rule installs with a command of its own, after the person reads the whole text (core/rules-in-catalog.md R2).
     if (m.kind === 'rule') continue
-    const insideAi = AI_KINDS.includes(m.kind) || m.kind === 'agent'
+    const insideAi = goesIntoAi(m.kind)
     if (insideAi && !itemAttributes(m, cat).target.includes(targetOf(ai))) continue
     // Only what has an install for this system and this AI.
-    const into = (INSTALL_AIS as readonly string[]).includes(ai) ? (ai as InstallAi) : undefined
-    if (itemSteps(m, { os, base: '', home: '', torch: 'cpu', seen: new Set(), ai: into }).status === 'skip') continue
+    if (itemSteps(m, { os, base: '', home: '', torch: 'cpu', seen: new Set(), ai }).status === 'skip') continue
     const words = taskWords(m, task, names)
     const pack = packs.find((p) => p.mods.includes(m.id))
     const reason = `Matches the task${words.length ? ` (${words.join(', ')})` : ''}${pack ? `, and is in the "${text((pack.en as Record<string, unknown> | undefined)?.name) || pack.name}" pack` : ''}.`

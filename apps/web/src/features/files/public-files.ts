@@ -1,6 +1,6 @@
 // Public files generated at build: robots.txt, sitemap.xml, llms.txt, security.txt and CNAME.
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
-import { aiSentence } from '@specialist-agent/core/ais'
+import { AI_LIMITS, aiSentence } from '@specialist-agent/core/ais'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
@@ -87,9 +87,9 @@ function llmsIntro(brand: LlmsBrand): string[] {
     `# ${name}`,
     '',
     ...(summary ? [`> ${summary}`, ''] : []),
-    `${name} is a free, open source package manager for AI coding agents (${aiSentence('en')}). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    `${name} is a free, open source package manager for AI coding agents (${aiSentence('en')}). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. ${AI_LIMITS.en} Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
     '',
-    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes ${aiSentence('pt')}, com um plano para você confirmar antes.`,
+    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes ${aiSentence('pt')}, com um plano para você confirmar antes. ${AI_LIMITS.pt}`,
     '',
   ]
 }
@@ -107,7 +107,7 @@ export function llmsTxt(brand: LlmsBrand, packs: readonly LlmsPack[], { manager 
     '## Install',
     '',
     `- Claude Code: \`${LLMS_CONNECT_COMMAND}\` turns on the connector, then ask in the chat`,
-    '- Cursor, Codex or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`',
+    '- The other AIs, or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`',
     ...(manager ? [`- The manager on Windows (PowerShell): \`${installCommand('win', u)}\``, `- The manager on macOS or Linux: \`${installCommand('mac', u)}\``] : []),
     '',
     '## Site',

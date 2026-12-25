@@ -1,0 +1,39 @@
+name: Real journeys · Jornadas de verdade
+
+# Packs the command line, installs the packed file in a clean home folder and does what a person does, with the real
+# downloads, programs, Git and terminal (docs/specs/operations/real-journeys.md). Every Wednesday and by hand, before a
+# release. It is not a gate: a failure may be of a site or a program it uses. No login, no key and no secret.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: journeys
+  cancel-in-progress: false
+
+jobs:
+  journeys:
+    name: What a person does · O que uma pessoa faz (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/data.mjs
+      - name: Do the journeys · Fazer as jornadas
+        run: node scripts/check-journeys.mjs

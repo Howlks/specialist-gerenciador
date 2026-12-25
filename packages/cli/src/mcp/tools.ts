@@ -20,7 +20,7 @@ import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps, resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, OS, PC, VerdictKind } from '@specialist-agent/core/types'
-import type { Ai } from 'specialist-context'
+import { AI_NAME, type Ai } from 'specialist-context'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
@@ -176,6 +176,21 @@ type Args = Record<string, unknown>
 type Output = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 
+/**
+ * The command the user runs. The manager window is Claude Code's by default, so another AI gets the terminal line first. The
+ * rules install from the terminal, one by one: each shows its whole text (rules-in-catalog R2).
+ */
+function howToInstall(ids: readonly string[], ai: Ai, isRule: (id: string) => boolean, skipped: ReadonlySet<string> = new Set()): string {
+  const rules = ids.filter(isRule)
+  const items = ids.filter((id) => !isRule(id) && (ai === 'claude' || !skipped.has(id)))
+  if (!items.length && !rules.length) return `Nothing to install in ${AI_NAME[ai]}: see the "reason" of each item.`
+  const list = items.join(' ')
+  return [
+    ...(items.length ? [ai === 'claude' ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${list}` : `To install in ${AI_NAME[ai]}, ask the user to run in a terminal: npx specialist-agent install ${list} --ai ${ai}`] : []),
+    ...(rules.length ? [`A rule installs only from a terminal, where it shows its whole text and asks. Ask the user to run: ${rules.map((id) => ruleCommand(id, ai)).join(' ; ')}`] : []),
+  ].join(' ')
+}
+
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
 export function createTools({
   catalog,
@@ -206,22 +221,14 @@ export function createTools({
   }
   const context: Tools = contextTools(getCtl, ai, readRules)
   const place: GuidePlace = { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join }
+  /** Where an install asked for in this conversation goes: the AI that called, or Claude Code while it is unknown. */
+  const target = () => ai() ?? 'claude'
   const isRule = (id: string) => index.byId[id]?.i.t === 'rulefile'
-  /** The rules install from the terminal, one by one: each shows its whole text (rules-in-catalog R2). */
-  const howToInstall = (ids: readonly string[]): string => {
-    if (!ids.length) return 'Nothing to install: curation blocked every item asked for.'
-    const items = ids.filter((id) => !isRule(id))
-    const rules = ids.filter(isRule)
-    return [
-      ...(items.length ? [`Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${items.join(' ')}`] : []),
-      ...(rules.length ? [`A rule installs only from a terminal, where it shows its whole text and asks. Ask the user to run: ${rules.map((id) => ruleCommand(id)).join(' ; ')}`] : []),
-    ].join(' ')
-  }
   return {
     ...context,
     ...budgetTools(getCtl, ai, readRules),
     ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
-    ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
+    ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang, target()), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
     check_pc() {
       const h = getPC()
       const apps = catalog.items.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
@@ -232,9 +239,10 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
+      const into = target()
       const policies = readPolicies(policy, lang)
       if ('error' in policies) return { ...policies, items: [] }
-      const plan = buildPlan(list, catalog, index, { ...place, policy: policies.sources, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      const plan = buildPlan(list, catalog, index, { ...place, ai: into, policy: policies.sources, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
       if (plan.refused.length) return { system: os, refused: refusedOutput(plan.refused, lang), refusedMessage: REFUSED_MESSAGE, items: [], unknown }
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, place, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
@@ -247,6 +255,7 @@ export function createTools({
       const installable = list.filter((id) => !blocked.includes(id))
       return {
         system: os,
+        ai: into,
         blocked: blocked.length
           ? { mustShowUser: BLOCKED_MESSAGE, items: blocked.map((id) => ({ id, note: blockedNote(index.byId[id], lang) || null })) }
           : null,
@@ -262,7 +271,9 @@ export function createTools({
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it, n) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map((s) => stepText(s, lang)), guide: guides[n]! })),
         ...guideForAll,
-        howToInstall: howToInstall(installable),
+        howToInstall: installable.length
+          ? howToInstall(installable, into, isRule, new Set(plan.items.filter((it) => it.status === 'skip').map((it) => it.m.id)))
+          : 'Nothing to install: curation blocked every item asked for.',
       }
     },
     async open_in_app({ ids }) {
@@ -270,7 +281,8 @@ export function createTools({
       if (!known.length) return { error: 'No known ids.', unknown }
       // A rule installs only from the terminal (rules-in-catalog R2): alone it is never sent.
       const all = known.filter((id) => !isRule(id))
-      if (!all.length) return { sent: false, message: howToInstall(known.filter((id) => !isBlockedItem(index.byId[id]))) }
+      const installableRules = known.filter((id) => isRule(id) && !isBlockedItem(index.byId[id]))
+      if (!all.length) return { sent: false, message: installableRules.length ? howToInstall(installableRules, target(), isRule) : 'Nothing to install: curation blocked every item asked for.' }
       // A blocked item is never sent to the manager (security-phase-2 R13), which would skip it anyway.
       const blocked = all.filter((id) => isBlockedItem(index.byId[id]))
       const list = all.filter((id) => !blocked.includes(id))

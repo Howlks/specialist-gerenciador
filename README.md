@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>The package manager for AI coding agents.</b><br>
-Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor, Codex and other AI agents in one place.</p>
+Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor, Codex and 5 more AI agents in one place.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
@@ -17,7 +17,7 @@ Install, update, enable and disable skills, plugins, MCP servers, mods and AI ap
 Specialist Agent is a free, open source package manager that fixes this, for Windows, Mac and Linux:
 
 - **Find**: a curated catalog of well-known GitHub projects and ready-made packs, each with its stars, license, last update and a security check.
-- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor, Codex and other AI agents.
+- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode ([what works in each](#which-ais-it-works-with)).
 - **Manage**: one local screen shows what is installed and what has an update; enable, disable, update, roll back or remove with a switch.
 - **Check your PC**: what runs well, what runs at the limit and what does not run, and a risk warning before advanced tools.
 - **Keep the context lean**: `specialist-agent context` shows what each agent loads every session and its token cost.
@@ -48,6 +48,21 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 
 <p align="center"><img src="docs/screenshots/en-1-installed.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 
+## Which AIs it works with
+
+| AI | Skills | MCP connectors | Plugins, mods and agents |
+|---|---|---|---|
+| Claude Code | Yes | Yes | Yes |
+| Cursor | Yes | Yes | No |
+| Codex | Yes | Yes, except SSE ones | No |
+| Antigravity | Yes | Yes, except SSE ones | No |
+| VS Code (Copilot) | Yes | Yes | No |
+| Gemini CLI | Yes | Yes | No |
+| Windsurf (Devin Desktop) | Yes | Yes | No |
+| OpenCode | Yes | Yes, except SSE ones | No |
+
+"Yes" means install, enable, disable and remove, from the manager or with `--ai` in the terminal. A few catalog items have no install steps outside Claude Code, and the plan says so before anything runs. Except in Antigravity, a catalog skill installed for an AI other than Claude Code goes to `~/.agents/skills`, a folder several AIs read: it then shows in each of them that is on the computer. Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them.
+
 ## What it has
 
 - **Manager**: shows what is installed, what has an update and what is stale, enables and disables skills, plugins, mods and connectors with a switch, shows what you use most and updates itself. See [docs/APP.md](docs/APP.md).
@@ -55,8 +70,8 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 - **Google account**: what you pick on the site shows up in the manager, and what the manager installed shows up on the site. The data lives in the user's own Google Drive, with no server of ours. See [docs/ACCOUNT.md](docs/ACCOUNT.md).
 - **196 projects** with stars, contributors, license and update date from GitHub, and **43 ready-made packs** by theme: Terminal and mods, Games, Design, Video and voice, Programming, AI on the PC and Reverse engineering (marked as advanced use, with a risk warning before installing).
 - **PC check**: says what runs well, what runs at the limit and what does not run.
-- **Filters**: type, which AI it works with (Claude Code, Cursor, Codex, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
-- **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to Claude Code.
+- **Filters**: type, which AI it works with (the eight above, Claude in the browser, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
+- **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to your AI.
 - **Teams**: your own private catalog next to the public one, and a policy of allowed, forbidden and required items, checked in CI. See [docs/TEAMS.md](docs/TEAMS.md).
 - **Community showcase**: packs sent as an issue and approved by curation show up on the site.
 - **Community tips**: a short tip about an item, sent as an issue and approved by curation, shows on the item in the site and in the manager.
@@ -65,7 +80,7 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 
 ## Context: only what the task uses
 
-Each installed skill, agent, command, plugin and MCP connector puts its description (and the tool schemas) in every conversation, even when the task does not use it. Specialist Agent shows this cost and stashes what is not needed, in Claude Code, Cursor and Codex:
+Each installed skill, agent, command, plugin and MCP connector puts its description (and the tool schemas) in every conversation, even when the task does not use it. Specialist Agent shows this cost and stashes what is not needed, in the eight AIs above:
 
 | Command | What it does |
 |---|---|
@@ -75,7 +90,7 @@ Each installed skill, agent, command, plugin and MCP connector puts its descript
 | `specialist-agent project` | compares the project's `specialist.json` (the catalog skills, plugins, mods and connectors it uses, with the commit of what comes from a repository) with Claude Code: what is missing, extra or at another commit; installs what is missing after a yes; `--check` checks only the file, for CI; `--write` builds the file from what Claude Code has |
 | `specialist-agent report` | the security report of what the AIs have installed: the seal of each catalog item, what is at risk, what is outside the catalog (not read), plain-text secrets, connectors over `http:` or without a pinned version, and Claude Code's hooks and permission rules (`bypassPermissions` and broad rules marked); it only reads, prints no secret value or home folder, and exits with 2 on a risk; `--file` writes Markdown, `--json` prints JSON. The manager has the same report on the Installed screen |
 
-With something stashed, a one-line router (a skill) and the MCP connector with `--compact` come in. The AI calls `find_skills` with the task (local ranking, no network and no model), `load_skill` to read only the instructions it will use and `activate_profile` or `restore_profile` to see what a profile, or going back, would change: you run the command and confirm. Only the user's items change: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` and the connectors in `~/.claude.json`), Cursor (`~/.cursor/skills` and `~/.cursor/mcp.json`) and Codex (`~/.agents/skills` and `enabled = false` in `~/.codex/config.toml`). What belongs to the project only shows in the count.
+With something stashed, a one-line router (a skill) and the MCP connector with `--compact` come in. The AI calls `find_skills` with the task (local ranking, no network and no model), `load_skill` to read only the instructions it will use and `activate_profile` or `restore_profile` to see what a profile, or going back, would change: you run the command and confirm. Only the user's items change: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` and the connectors in `~/.claude.json`), Cursor (`~/.cursor/skills` and `~/.cursor/mcp.json`) and Codex (`~/.agents/skills` and `enabled = false` in `~/.codex/config.toml`), and in the other five their own skills folder and connector file. What belongs to the project only shows in the count.
 
 ## How it is organized
 

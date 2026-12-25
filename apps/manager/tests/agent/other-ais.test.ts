@@ -165,6 +165,25 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     expect(files(home)).toEqual(before)
   })
 
+  test('the connectors of OpenCode, GitHub Copilot, Gemini CLI, Antigravity and Windsurf have the same fields as in any AI, without their variables', async () => {
+    const { home, ctx } = fakeHome()
+    const env = { API_TOKEN: 'canary-value' }
+    const headers = { Authorization: 'canary-value' }
+    const url = 'https://mcp.example.com/mcp'
+    const local = { command: 'npx', args: ['-y', 'some-mcp'], env }
+    write(join(home, '.config', 'opencode', 'opencode.json'), { mcp: { here: { type: 'local', command: ['npx', '-y', 'some-mcp'], environment: env }, there: { type: 'remote', url, headers } } })
+    write(join(home, '.copilot', 'mcp-config.json'), { mcpServers: { here: { type: 'local', ...local }, there: { type: 'http', url, headers } } })
+    write(join(home, '.gemini', 'settings.json'), { mcpServers: { here: local, there: { httpUrl: url, headers } } })
+    write(join(home, '.gemini', 'config', 'mcp_config.json'), { mcpServers: { here: local, there: { serverUrl: url, headers } } })
+    write(join(home, '.codeium', 'windsurf', 'mcp_config.json'), { mcpServers: { here: local, there: { serverUrl: url, headers } } })
+    const { r, by } = await scanOf(ctx)
+    for (const ai of ['opencode', 'vscode', 'gemini-cli', 'antigravity', 'windsurf']) {
+      expect(by[`${ai}:mcp:here`], ai).toMatchObject({ transport: 'stdio', description: 'npx -y some-mcp' })
+      expect(by[`${ai}:mcp:there`], ai).toMatchObject({ transport: 'http', description: url })
+    }
+    expect(JSON.stringify(r)).not.toContain('canary-value')
+  })
+
   test('~/.agents/skills is Codex\'s with Codex on the computer and Cursor\'s without it (R4)', async () => {
     const { by } = await scanOf(fakeHome({ codex: false }).ctx)
     expect(by['cursor:skill:codex-data']).toMatchObject({ ai: 'cursor', enabled: true })

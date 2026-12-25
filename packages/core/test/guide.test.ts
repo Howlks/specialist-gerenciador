@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { guideRead, itemGuide, stepEffect, type GuideOptions } from '../src/guide.ts'
 import { guideText, KIND_GUIDE } from '../src/guide-texts.ts'
+import { AI_LABEL, INSTALL_AIS } from '../src/ai-recipe.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { CatalogItem, InstallSpec, OS } from '../src/types.ts'
 import { neverChecked, readingText, readState } from '../src/security-reading.ts'
@@ -207,6 +208,32 @@ describe('the sentences', () => {
     const m = item({ t: 'one', win: 'winget install x' }, { os: { win: 1, mac: 0, linux: 0 } })
     expect(guideText(guide(m, 'mac'), 'pt').intro).toBe('Este item não tem versão para Mac: nada muda no seu computador.')
     expect(guideText(guide(m, 'win'), 'en').intro).toMatch(/Nothing changes before you confirm/)
+  })
+
+  it('in every AI: its own name, its skills folder, and what exists only for Claude Code says so', () => {
+    const skill = item({ t: 'skilldir', url: 'https://github.com/a/s', dir: 's' }, { kind: 'skill' })
+    const add = item({ t: 'cmd', c: ['npx -y skills@1.9.1 add o/skills -a claude-code -g -y'] }, { kind: 'skill' })
+    const mcp = item({ t: 'cmd', c: ['claude mcp add --scope user --transport http supa https://mcp.example.com/mcp'] }, { kind: 'mcp' })
+    const only = [item({ t: 'cmd', c: ['claude plugin install a@b'] }, { kind: 'plugin' }), DATA.items.find((m) => m.kind === 'agent')!]
+    for (const ai of INSTALL_AIS) {
+      const name = AI_LABEL[ai]
+      const folder = ai === 'claude' ? '/h/.claude/skills/s' : ai === 'antigravity' ? '/h/.gemini/config/skills/s' : '/h/.agents/skills/s'
+      const own = ai === 'claude' || ai === 'antigravity'
+      const texts = (m: CatalogItem, lang: 'pt' | 'en') => guideText(guide(m, 'linux', { ai, lang }), lang)
+      expect(texts(skill, 'en').changes, ai).toMatchObject([{ detail: folder }])
+      for (const m of [skill, add]) {
+        expect(texts(m, 'en').notes.some((n) => n.includes('a folder several AIs read')), ai).toBe(!own)
+        expect(texts(m, 'pt').notes.some((n) => n.includes('uma pasta que várias IAs leem')), ai).toBe(!own)
+      }
+      expect(texts(add, 'en').changes[0]!.text, ai).toContain(`into the ${name} skills`)
+      expect(texts(mcp, 'en').changes[0]!.text, ai).toContain(`in ${name}.`)
+      if (ai !== 'claude')
+        for (const m of only) {
+          expect(guide(m, 'linux', { ai }), `${m.id} ${ai}`).toMatchObject({ status: 'skip', effects: [], needs: [] })
+          expect(texts(m, 'en').intro).toBe(`This item exists only for Claude Code: nothing changes in ${name}.`)
+          expect(texts(m, 'pt').intro).toBe(`Este item só existe para o Claude Code: nada muda no ${name}.`)
+        }
+    }
   })
 
   it('the prerequisites, the disk, the models and the key, each in one sentence', () => {

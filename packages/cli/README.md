@@ -1,6 +1,8 @@
 # specialist-agent
 
-Package manager for AI agents (such as Claude Code, Cursor and Codex) and for AI on your computer: mods, skills, plugins, MCP connectors and programs such as Ollama and ComfyUI, with the ready-made packs from [Specialist Agent](https://specialistagent.com.br).
+Package manager for AI agents (Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode) and for AI on your computer: mods, skills, plugins, MCP connectors and programs such as Ollama and ComfyUI, with the ready-made packs from [Specialist Agent](https://specialistagent.com.br).
+
+Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them.
 
 ## Open the manager
 

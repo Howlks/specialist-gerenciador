@@ -1,6 +1,7 @@
 // `context --tools`, the profile result and `activate_profile` with a profile that keeps only some tools of a connector
 // (per-tool-profile.md R15 to R17), through the real terminal on a fake home.
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { measurementKey, measurementsToDisk } from 'specialist-context'
@@ -29,7 +30,7 @@ function home() {
   write(join(root, 'profiles.json'), JSON.stringify({ version: 1, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools: { playwright: ['browser_navigate', 'gone'], postgres: ['query'], figma: ['get'] } } } }))
   write(join(root, 'mcp-measurements.json'), JSON.stringify(measurementsToDisk({ [measurementKey(PLAYWRIGHT)]: { at: '2026-12-25T00:00:00.000Z', tools } })))
   const run = (lang: 'pt' | 'en', ...args: string[]) => {
-    const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, SPECIALIST_LANG: '', HOME: h.home, USERPROFILE: h.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
+    const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, SPECIALIST_LANG: '', HOME: h.home, USERPROFILE: h.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', COPILOT_HOME: '', GEMINI_CLI_HOME: '', OPENCODE_CONFIG_DIR: '', XDG_CONFIG_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
     const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: h.project, timeout: 60000 })
     return { code: p.status, out: p.stdout + p.stderr, flat: (p.stdout + p.stderr).replace(/\s+/g, ' ') }
   }
@@ -51,6 +52,21 @@ function home() {
 }
 
 describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
+  it('works in the other AIs, and says why a connector stays whole', async () => {
+    const { h, run, confirmed } = home()
+    const file = join(h.home, '.gemini', 'settings.json')
+    const text = JSON.stringify({ mcpServers: { playwright: PLAYWRIGHT } })
+    write(file, text)
+    write(join(h.home, '.config', 'opencode', 'opencode.json'), JSON.stringify({ mcp: { playwright: { type: 'local', command: ['npx', '@playwright/mcp@latest'] } }, permission: { playwright_browser_click: 'ask' } }))
+    expect((await confirmed(['shots'], { ai: 'gemini-cli' })).code).toBe(0)
+    expect(readFileSync(file, 'utf8')).toContain('"includeTools": ["browser_navigate"]')
+    expect(run('en', 'context', '--ai', 'gemini-cli').out).toMatch(/playwright 1\/3/)
+    expect((await confirmed([], { restore: true, ai: 'gemini-cli' })).code).toBe(0)
+    expect(readFileSync(file, 'utf8')).toBe(text)
+    expect(run('en', 'profile', 'shots', '--dry-run', '--ai', 'opencode').flat).toContain('the file of OpenCode already has permissions of yours for its tools')
+    expect(run('pt', 'profile', 'shots', '--dry-run', '--ai', 'opencode').flat).toContain('o arquivo do OpenCode já tem permissões suas para as ferramentas dele')
+  })
+
   it('context --tools: a line per tool, before and after the profile, not measured and unknown', async () => {
     const { run, confirmed } = home()
     expect(() => parseArgs(['context', '--tools'])).toThrow(/--tools/)

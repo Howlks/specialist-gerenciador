@@ -129,6 +129,12 @@ export function ask(question: string): Promise<string> {
   })
 }
 
+/** An empty answer because there is nobody to ask (no terminal and nothing piped in): not a no, so the exit code is 1. */
+export const nobodyAnswered = (answer: string) => !answer && !process.stdin.isTTY
+
+/** What to say then: `--yes` is the way without a terminal. */
+export const noTerminalText = (nothing: string) => tx(`Sem terminal para perguntar: rode de novo com --yes. ${nothing}`, `No terminal to ask in: run again with --yes. ${nothing}`)
+
 export const isYes = (a: unknown) => /^(s|sim|y|yes)$/.test(norm(a))
 
 /** Shows a command in a copyable form, with quotes where needed. */

@@ -1,7 +1,7 @@
 {
  "brand": {
   "name": "Specialist Agent",
-  "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: packs de skills, plugins, MCP e mods para Claude Code, Cursor, Codex e outras IAs, instalados de uma vez.",
+  "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: skills e MCP para Claude Code, Cursor, Codex e mais 5, e plugins e mods para o Claude Code.",
   "url": "https://specialistagent.com.br"
  },
  "owner": {
@@ -43,10 +43,10 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "version": "3.62.0",
+  "version": "3.65.0",
   "agent": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.62.0/specialist-agent-3.62.0.tgz",
-   "sha256": "6684cc3cc4a5392a5465557a25cfe815bb9be307ee49230e35ae109f48498363"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.65.0/specialist-agent-3.65.0.tgz",
+   "sha256": "819548848114b1d9f5f9fd6581166e8fbd74c89d503b7ccebf194f52d1f3201f"
   },
   "port": 47821,
   "videoThumbnails": false,
@@ -71,7 +71,7 @@
   "url": ""
  },
  "en": {
-  "slogan": "Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor, Codex and other AIs, installed in one go.",
+  "slogan": "Free, open source package manager for AI coding agents: skills and MCP servers for Claude Code, Cursor, Codex and 5 more, plus plugins and mods for Claude Code.",
   "affiliateNotice": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
  }
 }

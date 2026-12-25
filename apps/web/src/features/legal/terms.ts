@@ -1,3 +1,4 @@
+import { aiSentence } from '@specialist-agent/core/ais'
 import { appTerms } from './app'
 import { PAGES, studentAreaOn, contactPhrase, esc, individualNote, isIndividual, language, renumber, responsibleParty, hasSale, siteHost, supportNames, type LegalContext, type GeneratedPage } from './common'
 import { normalizeRepo } from '@/features/community/submit'
@@ -70,7 +71,7 @@ ${who ? `<p>${who}</p>\n` : ""}<p>The code is open, under the MIT license, in th
 <ul>
 <li>The ${n} specialist suggests projects based on what is already on your computer, such as the system, the hardware and the installed programs, and on the public catalog data. This comparison is automatic and runs on your computer.</li>
 <li>The suggestions are a starting point. They are not professional advice and do not guarantee that a project will work, run well or do what you need. The decision to install is always yours.</li>
-<li>When you use the specialist inside an AI, such as Claude Code, Cursor or Codex, the answers are written by the AI, under the terms of whoever provides it. The AI can make mistakes.</li>
+<li>When you use the specialist inside an AI (${aiSentence('en')}, or any other), the answers are written by the AI, under the terms of whoever provides it. The AI can make mistakes.</li>
 </ul>
 <h2 id="responsabilidade">4. Installer and liability</h2>
 <ul>
@@ -120,7 +121,7 @@ ${who ? `<p>${who}</p>\n` : ""}<p>O código é aberto, sob a licença MIT, no <a
 <ul>
 <li>O especialista do ${n} sugere projetos com base no que já existe no seu computador, como o sistema, as peças e os programas instalados, e nos dados públicos do catálogo. Essa comparação é automática e roda no seu computador.</li>
 <li>As sugestões são um ponto de partida. Não são recomendação profissional nem garantia de que um projeto vai funcionar, rodar bem ou servir para o que você precisa. A decisão de instalar é sempre sua.</li>
-<li>Quando você usa o especialista dentro de uma IA, como o Claude Code, o Cursor ou o Codex, quem escreve as respostas é a IA, sob os termos de quem a fornece. A IA pode errar.</li>
+<li>Quando você usa o especialista dentro de uma IA (${aiSentence('pt')}, ou qualquer outra), quem escreve as respostas é a IA, sob os termos de quem a fornece. A IA pode errar.</li>
 </ul>
 <h2 id="responsabilidade">4. Instalador e responsabilidade</h2>
 <ul>

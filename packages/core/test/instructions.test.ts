@@ -107,6 +107,56 @@ describe('what each AI reads (R1 to R8)', { timeout: MS }, () => {
   })
 })
 
+describe('the five newer AIs (R1, R2, R6, R8, R10)', { timeout: MS }, () => {
+  it('each reads its own files, a file one of them reads leaves the list of the others, and Antigravity cuts at 24,000 bytes', () => {
+    const f = createFakeHome()
+    for (const d of ['.gemini/config', '.copilot', '.config/devin', '.config/opencode']) mkdirSync(join(f.home, ...d.split('/')), { recursive: true })
+    write(join(f.home, '.gemini', 'settings.json'), {})
+    write(join(f.home, '.gemini', 'GEMINI.md'), 'g'.repeat(30000))
+    for (const n of ['AGENTS.md', 'GEMINI.md', '.windsurfrules', '.clinerules']) write(join(f.project, n), 'x'.repeat(40))
+    write(join(f.project, '.github', 'copilot-instructions.md'), 'x'.repeat(40))
+    const view = readInstructions(open(f))
+    const project = (ai: string) => view.ais.find((a) => a.ai === ai)!.files.filter((x) => x.scope === 'project' && x.kind === 'instructions').map((x) => x.name).sort()
+    expect(project('antigravity')).toEqual(['AGENTS.md', 'GEMINI.md'])
+    expect(project('vscode')).toEqual(['.github/copilot-instructions.md', 'AGENTS.md'])
+    expect(project('gemini-cli')).toEqual(['GEMINI.md'])
+    expect(project('windsurf')).toEqual(['.windsurfrules', 'AGENTS.md'])
+    expect(project('opencode')).toEqual(['AGENTS.md'])
+    expect(view.others.map((o) => o.path)).toEqual([join(f.project, '.clinerules')])
+    const user = (ai: string) => view.ais.find((a) => a.ai === ai)!.files.find((x) => x.path === join(f.home, '.gemini', 'GEMINI.md'))!
+    expect(user('antigravity')).toMatchObject({ truncated: true, tokens: 6000 })
+    expect(user('gemini-cli').truncated).toBeUndefined()
+  })
+
+  it('a file that is not UTF-8, or a folder in its place, shows as unreadable in the AI that reads it', () => {
+    const f = createFakeHome()
+    write(join(f.home, '.gemini', 'settings.json'), {})
+    mkdirSync(join(f.home, '.copilot'), { recursive: true })
+    writeFileSync(join(f.project, 'GEMINI.md'), Buffer.from([0x61, 0xff, 0xfe]))
+    mkdirSync(join(f.project, '.github', 'copilot-instructions.md'), { recursive: true })
+    const view = readInstructions(open(f), ['gemini-cli', 'vscode'])
+    for (const [ai, name] of [['gemini-cli', 'GEMINI.md'], ['vscode', 'copilot-instructions.md']]) {
+      expect(view.ais.find((a) => a.ai === ai)!.files.filter((x) => x.name === name), ai).toMatchObject([{ state: 'unreadable', tokens: 0, manageable: false }])
+    }
+    expect(view.others).toEqual([])
+  })
+
+  it('a user rule of Antigravity and of Windsurf goes to the library and comes back byte for byte', () => {
+    const f = createFakeHome()
+    mkdirSync(join(f.home, '.config', 'devin'), { recursive: true })
+    const files = { antigravity: join(f.home, '.gemini', 'config', 'rules', 'tables.md'), windsurf: join(f.home, '.devin', 'rules', 'tables.md') } as const
+    for (const file of Object.values(files)) write(file, '---\ntrigger: always_on\n---\nAlign numbers right.\n')
+    const ctl = open(f)
+    for (const [ai, file] of Object.entries(files) as ['antigravity' | 'windsurf', string][]) {
+      const before = readFileSync(file, 'utf8')
+      expect(ctl.store([`${ai}:rule:tables`], { ai, noRouter: true })[0]!.errors).toEqual([])
+      expect(readInstructions(ctl, [ai]).ais[0]!.files.find((x) => x.kind === 'rule')).toMatchObject({ state: 'library', tokens: 0 })
+      ctl.unstore([`${ai}:rule:tables`], { ai })
+      expect(readFileSync(file, 'utf8')).toBe(before)
+    }
+  })
+})
+
 describe('a user rule in the library (R9 to R11)', { timeout: MS }, () => {
   it('goes and comes back byte for byte, asks for a new session, and is found and loaded meanwhile', () => {
     const f = createFakeHome()

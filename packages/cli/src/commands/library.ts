@@ -24,7 +24,9 @@ export function wholeReason({ reason }: Pick<WholeConnector, 'reason'>, ai: Ai):
     case 'no-known-tools': return tx('nenhuma ferramenta da lista existe', 'no tool of the list exists')
     case 'no-filter-in-ai': return tx(`o ${AI_NAME[ai]} não filtra ferramenta`, `${AI_NAME[ai]} does not filter tools`)
     case 'multiline-value': return tx('enabled_tools está em várias linhas no config.toml', 'enabled_tools takes several lines in config.toml')
-    case 'ambiguous-name': return tx('o nome se confunde com o de outro conector nas regras do Claude Code', 'its name may be read as another connector in the rules of Claude Code')
+    case 'ambiguous-name': return tx(`o nome se confunde com o de outro conector nas regras do ${AI_NAME[ai]}`, `its name may be read as another connector in the rules of ${AI_NAME[ai]}`)
+    case 'no-filter-in-file': return tx(`está num arquivo do ${AI_NAME[ai]} que não filtra ferramenta`, `it is in a file of ${AI_NAME[ai]} that does not filter tools`)
+    case 'own-permissions': return tx(`o arquivo do ${AI_NAME[ai]} já tem permissões suas para as ferramentas dele`, `the file of ${AI_NAME[ai]} already has permissions of yours for its tools`)
   }
 }
 

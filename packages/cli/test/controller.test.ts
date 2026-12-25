@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { MANAGER_SERVER_ARGS, createContextController, managerRouterRule, managerRouterSkill, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { snapshot, createFakeHome, write } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
-import { AIS, AI_NAME } from 'specialist-context'
+import { AIS, AI_NAME, type Ai } from 'specialist-context'
 import { profile } from '../src/commands/profile.ts'
 import { CLIENT_SUBSTRINGS, MCP_CLIENTS, aiOfClient, readAi } from '../src/context-controller.ts'
 import { loadCliCatalog } from '../src/context.ts'
@@ -90,7 +90,7 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
   }
 
   it('a chat AI and an id without an adapter are unknown in --ai, and the error cites every AI of AIS', () => {
-    for (const name of ['chatgpt', 'claude-web', 'vscode', 'gemini-cli', 'opencode', 'windsurf']) {
+    for (const name of ['chatgpt', 'claude-web', 'copilot']) {
       expect(() => readAi(name)).toThrow(UsageError)
       expect(() => readAi(name)).toThrow(new RegExp(`IA desconhecida: ${name}\\.`))
     }
@@ -105,7 +105,11 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
   })
 
   it('aiOfClient keeps claude-code, cursor-vscode and codex-mcp-client, in the table order', () => {
-    expect(CLIENT_SUBSTRINGS.map(([, ai]) => ai)).toEqual(['claude', 'cursor', 'codex'])
+    expect(new Set(CLIENT_SUBSTRINGS.map(([, ai]) => ai))).toEqual(new Set(AIS))
+    // Cursor sends cursor-vscode: it is checked before VS Code.
+    expect(aiOfClient('Visual Studio Code')).toBe('vscode')
+    expect(aiOfClient('gemini-cli-mcp-client')).toBe('gemini-cli')
+    expect(aiOfClient('opencode')).toBe('opencode')
     expect(aiOfClient('claude-code')).toBe('claude')
     expect(aiOfClient('cursor-vscode')).toBe('cursor')
     expect(aiOfClient('codex-mcp-client')).toBe('codex')
@@ -134,7 +138,7 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
     const none = run(empty as ReturnType<typeof createFakeHome>, 'context')
     expect(none.code).toBe(0)
     for (const ai of AIS) expect(none.out).toContain(AI_NAME[ai])
-    for (const folder of ['.claude', '.cursor', '.codex']) expect(none.out).toContain(folder)
+    for (const folder of ['.claude', '.cursor', '.codex', '.gemini', '.copilot', 'devin', 'opencode']) expect(none.out).toContain(folder)
     const tip = run(empty as ReturnType<typeof createFakeHome>, 'profile')
     expect(tip.out).toContain(`--ai ${[...AIS, 'all'].join('|')}`)
   })
@@ -199,7 +203,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
     ctl.store(['remotion-video', 'vid@mkt', 'game-designer', 'postgres'], { ai: 'claude' })
     ctl.store(['cursor-web'], { ai: 'cursor' })
-    let ai: 'claude' | 'cursor' | 'codex' | null = null
+    let ai: Ai | null = null
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => ai })
     const options = { compact: true, client: (n: string | undefined) => (ai = aiOfClient(n)) }
     const call = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', options)) as any).result.content[0].text)
@@ -274,7 +278,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
 })
 
 describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
-  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude') => {
+  const setup = (client: Ai | null = 'claude') => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
     ctl.pin(['caveman'])
@@ -329,6 +333,8 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
     }
     const codex: any = await setup('codex').tools.recommend!({ task: 'edit a video with captions' })
     for (const i of codex.install ?? []) expect(['plugin', 'mod'], i.id).not.toContain(i.kind)
+    expect(r.notice).toContain('open_in_app')
+    expect(codex.notice).toContain('npx specialist-agent install <ids> --ai codex')
   })
 
   it('without a task, the package.json of the open project picks the profile; a tie or no signal asks the user (advisor R9)', async () => {

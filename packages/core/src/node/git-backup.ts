@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
-import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
+import { connectorRuns, emptyFields, hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
@@ -19,7 +19,7 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type BuiltBackup, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, parseBackup, recordHere, restoreBackup, type BackupLeftOut, type BuiltBackup, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -454,12 +454,15 @@ function content(record: Record<string, unknown>, files: ReadonlyMap<string, Buf
 
 /** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
 function inAi(ctl: ContextController, record: Record<string, unknown>): boolean {
-  const lever = isObj(record.lever) ? record.lever : {}
+  const here = recordHere(ctl, record)
+  const lever = isObj(here.lever) ? here.lever : {}
   const { home } = ctl.environment
   const place = lever.mode === 'json' ? lever.file : lever.path
   if (typeof place !== 'string' || !place.startsWith('~/')) return false
-  const path = join(home, ...(record.ai === 'claude' ? claudePlaces(ctl).toHere(place) : place).slice(2).split('/'))
+  const path = join(home, ...place.slice(2).split('/'))
   if (lever.mode === 'json') {
+    // OpenCode reads a connector in either key, whatever the one a new connector goes to.
+    if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
     try {
       let at: unknown = readConfigJson(path)
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
@@ -659,16 +662,6 @@ export interface PullPlan {
   head: string
 }
 
-/** Everything in a connector's configuration that decides what it runs, so nothing comes in without being shown. */
-export function connectorRuns(c: Record<string, unknown>): string {
-  const word = (x: unknown) => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
-  const { command, args, url, env, headers: _headers, type: _type, ...rest } = c
-  const vars = isObj(env) ? Object.entries(env).filter(([, v]) => v !== '').map(([k, v]) => `${k}=${word(v)}`) : env === undefined ? [] : [`env=${word(env)}`]
-  const list = Array.isArray(args) ? args.map(word) : args === undefined ? [] : [`args=${word(args)}`]
-  const main = [command, url].filter((x) => x !== undefined)
-  return showHidden([...vars, ...(main[0] === undefined ? [] : [word(main[0])]), ...list, ...main.slice(1).map(word), ...Object.entries(rest).map(([k, v]) => `${k}=${word(v)}`)].join(' '), { line: true })
-}
-
 /** The same path for a disk that takes no notice of case or of how an accent is written. */
 const folded = (p: unknown) => String(p).normalize('NFC').toLowerCase()
 
@@ -717,9 +710,8 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       }
       // The import takes it and what it runs cannot be shown: the pull stops, so nobody confirms what they did not see.
       if (!isObj(c)) throw new GitBackupError('invalid', showHidden(String(r.id), { line: true }))
-      const at = c
-      const fill = ['env', 'headers'].flatMap((k) => (isObj(at[k]) ? Object.entries(at[k]).filter(([, v]) => v === '').map(([n]) => showHidden(`${k}.${n}`, { line: true })) : []))
-      const runs = connectorRuns(at)
+      const fill = emptyFields(c).map((f) => showHidden(f, { line: true }))
+      const runs = showHidden(connectorRuns(c), { line: true })
       return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
     })
   const risk = [...new Set(recordsOf(manifest).flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]

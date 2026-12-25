@@ -35,7 +35,7 @@ import { USER_DIR, catalogNote, getCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { printPlan } from '../install/print.ts'
 import { cliPolicy, printRefused, stopBeforeManager, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { confirmAndRun, installPlan, planAdvanced } from './install.ts'
 import { showChange } from './library.ts'
 import { say as tx } from '../lang.ts'
@@ -150,7 +150,12 @@ async function write(file: string, ctl: ContextController, catalog: Catalog, fla
     say(c.bold(tx('  Simulação: nada foi gravado.', '  Simulation: nothing was written.')) + c.dim(tx(' Para gravar, rode sem --dry-run.', ' To write it, run without --dry-run.')))
     return 0
   }
-  if (!flags.yes && !isYes(await ask(tx(`  Gravar o ${PROJECT_MANIFEST_FILE}? [s/N] `, `  Write ${PROJECT_MANIFEST_FILE}? [y/N] `)))) {
+  const answer = flags.yes ? 'y' : await ask(tx(`  Gravar o ${PROJECT_MANIFEST_FILE}? [s/N] `, `  Write ${PROJECT_MANIFEST_FILE}? [y/N] `))
+  if (nobodyAnswered(answer)) {
+    fail('  ' + noTerminalText(tx('Nada foi gravado.', 'Nothing was written.')))
+    return 1
+  }
+  if (!isYes(answer)) {
     say(tx('  Cancelado. Nada foi gravado.', '  Canceled. Nothing was written.'))
     return 0
   }

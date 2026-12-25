@@ -1,5 +1,5 @@
 // Simulated demo jobs: the steps advance on their own and the log appears little by little.
-import { AI_KINDS, AI_LABEL, INSTALL_AIS, RECIPE_TXT, type InstallAi, aiRecipe } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, INSTALL_AIS, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi, aiRecipe, goesIntoAi } from '@specialist-agent/core/ai-recipe'
 import { planNotices } from '@specialist-agent/core/plan'
 import { refusalText, refusedItems } from '@specialist-agent/core/policy'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
@@ -22,15 +22,9 @@ function stepsFor(m: CatalogItem, os: OS, lang: Lang): JobStep[] {
   return [{ k: 'note', text: msg }]
 }
 
-const RECIPE_EN = {
-  noRecipe: (ai: string) => `No recipe for ${ai}`,
-  claudeOnly: (ai: string) => `No recipe for ${ai}: Claude Code only`,
-  sharedSkills: (folder: string) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
-}
-
 /** The steps in another AI, by the same recipe the agent uses, or the reason there is none. */
 function otherAiSteps(m: CatalogItem, ai: Exclude<InstallAi, 'claude'>, os: OS, lang: Lang, base: string): { steps: JobStep[] } | { skip: string } {
-  const r = aiRecipe(m, ai, { os, base, home: '~', join: (...p) => p.join('/'), shell: (cmd) => ({ type: 'shell', cmd }), tx: lang === 'en' ? RECIPE_EN : RECIPE_TXT })
+  const r = aiRecipe(m, ai, { os, base, home: '~', join: (...p) => p.join('/'), shell: (cmd) => ({ type: 'shell', cmd }), tx: lang === 'en' ? RECIPE_TXT_EN : RECIPE_TXT })
   if ('skip' in r) return r
   return {
     steps: r.steps.map((s): JobStep => {
@@ -48,7 +42,7 @@ function otherAiSteps(m: CatalogItem, ai: Exclude<InstallAi, 'claude'>, os: OS, 
 export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, CatalogItem>, os: OS, lang: Lang, base: string, hw: Hardware, ai: InstallAi = 'claude', policy?: PolicyFiles): Plan {
   const refused = policy ? refusedItems(ids, byId, policy.sources) : []
   if (refused.length) return { ...demoPlan([], cat, byId, os, lang, base, hw, ai), refused: refused.map((r) => ({ id: r.id, name: byId[r.id]!.name, why: refusalText(r), via: r.via })) }
-  const inAi = (m: CatalogItem) => AI_KINDS.includes(m.kind)
+  const inAi = (m: CatalogItem) => goesIntoAi(m.kind)
   const other = new Map(ai === 'claude' ? [] : ids.flatMap((id) => (byId[id] && inAi(byId[id]!) ? [[id, otherAiSteps(byId[id]!, ai, os, lang, base)] as const] : [])))
   const items = ids
     .filter((id) => byId[id])
