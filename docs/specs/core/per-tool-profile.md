@@ -24,7 +24,7 @@ For OpenCode and Copilot CLI, `operations/real-apps-check.md` R7 looks at what t
 ## Rules
 
 **Profile**
-R1. `tools` in a profile of `profiles.json`: connector name to the list of tools that stay on, with the names the connector announces, without `mcp__`. The person writes it by hand, with the names `context --tools` shows (R15). A value that is not a list of texts, or an empty list, counts as missing. The `specialist-context` library reads it and does all of what follows (3.2.0, [Controller, "The tools of a connector"](https://github.com/Howlks/specialist-agent/blob/v3.2.0/docs/areas/controller.md#the-tools-of-a-connector)); the manager only shows it.
+R1. `tools` in a profile of `profiles.json`: connector name to the list of tools that stay on, with the names the connector announces, without `mcp__`. The person writes it by hand, with the names `context --tools` shows (R15). A value that is not a list of texts, or an empty list, counts as missing. The `specialist-context` library reads it and does all of what follows (3.2.1, [Controller, "The tools of a connector"](https://github.com/Howlks/specialist-agent/blob/v3.2.1/docs/areas/controller.md#the-tools-of-a-connector)); the manager only shows it.
 R2. A connector in `tools`, by its id or name in any case, counts as one in the profile's `include`: it stays, or comes back from the library, even when nothing else brings it. `exclude` wins, and then `tools` says nothing about it. The recommendations of `context` do not offer to stash it.
 
 **Apply**
@@ -53,7 +53,7 @@ R19. A connector stored by hand (`library store`, the window's switch) while the
 
 ## Files
 
-- In the library: [tool-filter-text.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.0/src/core/controller/tool-filter-text.ts), the cuts in each file (R5 to R6c, R10), and [tool-filters.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.0/src/core/node/controller/tool-filters.ts), the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
+- In the library: [tool-filter-text.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.1/src/core/controller/tool-filter-text.ts), the cuts in each file (R5 to R6c, R10), and [tool-filters.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.1/src/core/node/controller/tool-filters.ts), the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
 - `packages/core/src/node/context-controller.ts:228` — `createContextController`, the library's controller with the manager's router (R2, R8, R11, R15, R16); `:295` — `store` (R19)
 - `packages/cli/src/commands/context.ts:82` — `--tools` (R15); `packages/cli/src/commands/library.ts:54` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:97` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:463` — `storedItems` (R18)
 - `apps/manager/src/agent/profiles.ts:186` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
