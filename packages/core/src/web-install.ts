@@ -1,14 +1,19 @@
 // Install from the site, without the manager (site/install-with-ai.md): the AIs the site offers, the path each one
 // accepts for an item, the offer rule, the generated Claude Code marketplace and the skill `.zip` index. Pure code, the same in the browser and
 // in Node: no `node:*` and no `core/node/*` imports.
+import { readMcpAdd, recipeAis } from './ai-recipe.ts'
+import { INSTALL_AIS, shortAiName, aiLabel, type InstallAi } from './ais.ts'
 import { HOUSE_PLUGIN, ID_RE, isAdvancedItem, readMcpField } from './catalog.ts'
 import { PRODUCT_REPO } from './github-repo.ts'
 import { COMMIT_RE } from './pinning.ts'
 import type { McpServerConfig, PluginRef } from './types.ts'
 
 /** The AIs the site asks for, in the order of the list. `claude` is Claude Code, the same id as the controller's. */
-export const WEB_AIS = ['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode'] as const
-export type WebAI = (typeof WEB_AIS)[number]
+export type WebAI = 'gerenciador' | InstallAi | 'claude-web' | 'vscode' | 'chatgpt'
+export const WEB_AIS: readonly WebAI[] = [...new Set<WebAI>(['gerenciador', 'claude', 'claude-web', 'chatgpt', ...INSTALL_AIS, 'vscode'])]
+
+/** The name of a choice of the list; the manager's own name is the site's text. */
+export const webAiName = (ai: Exclude<WebAI, 'gerenciador'>): string => (ai === 'claude-web' ? 'Claude (chat)' : ai === 'vscode' ? shortAiName(ai) : aiLabel(ai))
 
 /** An `ia` value as read from the site state: one of `WEB_AIS`, or `''` for anything else (R1). */
 export function readAI(x: unknown): WebAI | '' {
@@ -75,6 +80,7 @@ export const marketplaceInstall = (plugin: PluginRef) => `claude plugin install 
  * - `builtin`: it already comes in the Claude chat;
  * - `link`: the Cursor or VS Code install link of the item's `mcp` field, with the field itself to show (R13);
  * - `zip`: the skill `.zip` files of `/skills/index.json`, to upload in the Claude chat (R15, R16);
+ * - `address`: the address of a remote connector, to add in the settings of the Claude chat or of ChatGPT (R17);
  * - `none`: no path in this AI; the site shows today's path (manager or scripts).
  */
 export type WebPath =
@@ -84,6 +90,7 @@ export type WebPath =
   | { kind: 'builtin' }
   | { kind: 'link'; link: string; config: McpServerConfig }
   | { kind: 'zip'; zips: SkillZip[] }
+  | { kind: 'address'; url: string }
   | { kind: 'none' }
 
 /** The licenses a skill `.zip` may carry (R15): the site hands out the authors' own files, with their license inside. */
@@ -149,6 +156,13 @@ export interface WebContext {
 
 const CLAUDE_CODE_KINDS: readonly string[] = ['plugin', 'mod', 'skill', 'mcp']
 
+/** The https address of a remote connector: the `mcp` field, or the one of the item's own `claude mcp add`. */
+function remoteAddress(item: WebInstallItem): string {
+  const configs = [readMcpField(item.mcp), ...(item.i.c ?? []).map((c) => readMcpAdd(c)?.config)]
+  const url = configs.map((c) => (c && 'url' in c ? c.url : '')).find((u) => u.startsWith('https://'))
+  return url ?? ''
+}
+
 /** The first row of the table that matches the AI and the item (R4). */
 export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): WebPath {
   if (ai === 'gerenciador') return { kind: 'manager' }
@@ -168,6 +182,12 @@ export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): 
     const zips = ctx.zips?.get(item.id)
     if (zips?.length) return { kind: 'zip', zips: [...zips] }
   }
+  if ((ai === 'claude-web' || ai === 'chatgpt') && item.kind === 'mcp' && isOfferable(item, ctx.packs ?? [])) {
+    const url = remoteAddress(item)
+    if (url) return { kind: 'address', url }
+  }
+  // The other AIs: the terminal has the recipe (skills and connectors), shows the plan and asks before it runs.
+  if (ai !== 'claude' && (recipeAis(item) as string[]).includes(ai)) return { kind: 'commands', commands: [`npx specialist-agent install ${item.id} --ai ${ai}`] }
   return { kind: 'none' }
 }
 

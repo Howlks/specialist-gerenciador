@@ -4,9 +4,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  UNKNOWN, FACETS, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
+  UNKNOWN, FACETS, FIXED_VALUES, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
   toParams, scoreSearch, hasFilterInUrl, facetValues, bestPacks, SYNONYM_SCORE, PACK_SYNONYM_SCORE, type Entry, type Filter, type SearchFields,
 } from '../src/filters.ts'
+import { OTHER_AIS } from '../src/ais.ts'
 import type { Catalog } from '../src/types.ts'
 
 const CATALOG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as Catalog
@@ -64,6 +65,16 @@ describe('attributes of each item', () => {
     expect(remote).toEqual(expect.arrayContaining(['supabase-mcp', 'codex-cli', 'microsoft-learn']))
   })
 
+  it('every AI of the list is a filter value: a connector counts for all, a skill where there is an install recipe, a plugin for none', () => {
+    const withKind = (kind: string) => ITEMS.filter((e) => e.attrs.kind.includes(kind))
+    for (const id of OTHER_AIS) {
+      expect(FIXED_VALUES.target).toContain(id)
+      for (const e of withKind('mcp')) expect(e.attrs.target, e.id).toContain(id)
+      for (const e of [...withKind('plugin'), ...withKind('mod')]) expect(e.attrs.target, e.id).not.toContain(id)
+    }
+    expect(withKind('skill').filter((e) => e.attrs.target.includes('codex')).length).toBeGreaterThan(5)
+  })
+
   it('pack: adds up what it has, intersects where it runs, takes the worst security level', () => {
     const rev = PACKS.find((p) => p.id === 'reversa-pc')!.attrs
     expect(rev.use).toContain('security')
@@ -76,6 +87,13 @@ describe('attributes of each item', () => {
 })
 
 describe('search', () => {
+  it('the name of an AI finds what works with it, alone or with another word (R24)', () => {
+    const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
+    const works = (id: string) => ITEMS.filter((e) => e.attrs.target.includes(id)).map((e) => e.id)
+    for (const [q, id] of [['cursor', 'cursor'], ['Codex', 'codex'], ['vs code', 'vscode'], ['chatgpt', 'chatgpt']] as const) expect(search(q), q).toEqual(expect.arrayContaining(works(id)))
+    expect(search('blender cursor')[0]).toBe('blender-mcp')
+  })
+
   it('tolerates typos, accents and the beginning of the word', () => {
     const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
     expect(search('olama')[0]).toBe('ollama')

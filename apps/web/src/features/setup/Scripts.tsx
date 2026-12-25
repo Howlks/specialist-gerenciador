@@ -39,7 +39,7 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
   const T = useT()
   const notify = useToast()
   const { open: openWindow } = useWindows()
-  const { pc, disclaimerAccepted } = useAppState()
+  const { pc, disclaimerAccepted, ia } = useAppState()
   const hasApp = useHasApp()
   const [open, setOpen] = useState<boolean | null>(null)
   const [downloading, setDownloading] = useState(false)
@@ -80,6 +80,8 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
         <span className="note">{T.t('set.scriptsSub')}</span>
       </summary>
       <div className={s.body}>
+        {/* The scripts run the catalog's own commands, which install in Claude Code: whoever uses another AI has to know. */}
+        {ia && ia !== 'gerenciador' && ia !== 'claude' && <p className="note">{T.t('set.scriptsClaude')}</p>}
         <div>
           <span className="lbl">{T.t('set.os')}</span>
           <SystemSelector />

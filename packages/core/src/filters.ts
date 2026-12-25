@@ -1,6 +1,8 @@
 // Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
+import { recipeAis } from './ai-recipe.ts'
+import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
 import { noAccents } from './text.ts'
@@ -9,7 +11,7 @@ import { noAccents } from './text.ts'
 export const UNKNOWN = '?'
 
 /** Which AI it works with. */
-export const TARGETS = ['claude-code', 'claude-app', 'cursor', 'codex', 'chatgpt', 'other'] as const
+export const TARGETS: readonly string[] = ['claude-code', 'claude-app', ...OTHER_AIS, 'chatgpt', 'other']
 /** What it is for. */
 export const USES = ['code', 'web', 'video', 'image', 'audio', 'data', 'games', 'local', 'security', 'automation'] as const
 /** GPU that accelerates the item; "cpu" runs without a GPU (slower), "none" does not need a GPU. */
@@ -145,6 +147,8 @@ export interface SearchFields {
   cats?: readonly (readonly string[])[]
   /** For the synonyms (R21): a pack's theme id ('' without one); an item has none. */
   theme?: string
+  /** The AIs it works with (`TARGETS`): a search for the name of an AI finds them (R24). */
+  targets?: readonly string[]
 }
 
 /** Catalog fields beyond the base type: the ones the filters read (all optional). */
@@ -209,10 +213,12 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) target.push('claude-code')
   if (m.env.includes('chat')) target.push('claude-app')
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
-  if (m.kind === 'mcp') target.push('cursor', 'codex')
+  if (m.kind === 'mcp') target.push(...OTHER_AIS)
+  // A skill works in the AIs the manager has an install recipe for.
+  else if (m.kind === 'skill') target.push(...recipeAis(m))
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
-  target.push(...toList(m.targets).filter((a) => (TARGETS as readonly string[]).includes(a)))
+  target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))
 
   const uses = m.cats.flatMap((c) => CATEGORY_USES[c] || [])
   if (hasModels) uses.push('local')
@@ -362,6 +368,8 @@ const WEIGHTS: ['name' | 'tags' | 'text', number][] = [['name', 3], ['tags', 2],
 export const SYNONYM_SCORE = 0.4
 /** A pack's items and theme are what it is about: a word that points to them weighs like a tag (R21). */
 export const PACK_SYNONYM_SCORE = 2
+/** An entry that works with the AI the search names (R24) weighs like a tag: one with the name in its own name comes first. */
+const AI_SCORE = 2
 /** Least synonym level that counts: a whole item, half of a pack's items, or a pack's theme alone. */
 const SYNONYM_MIN = 0.25
 
@@ -388,6 +396,9 @@ export function createScorer(q: string): (fields: SearchFields) => number {
   if (!terms.length) return () => 1
   const synonyms = searchSynonyms(q)
   const pointsTo = terms.map((t) => synonyms.get(t))
+  // "vs code" names an AI: each of its words is answered by what works with it, not only by who writes them.
+  const named = aisNamedIn(q)
+  const aisOf = terms.map((t) => named.filter((a) => a.words.includes(t)).map((a) => a.id))
   const tables = terms.map(() => new Map<string, number>())
   const score = (i: number, p: string) => {
     const t = tables[i]!
@@ -404,6 +415,7 @@ export function createScorer(q: string): (fields: SearchFields) => number {
         if (v > best) best = v
       }
       best = Math.max(best, synonymScore(pointsTo[i], fields))
+      if (aisOf[i]!.some((id) => fields.targets?.includes(id))) best = Math.max(best, AI_SCORE)
       if (!best) return 0
       total += best
     }
@@ -438,6 +450,7 @@ export function itemEntries(cat: Catalog): Entry[] {
         tags: wordsOf(m.cats.map((c) => label('categories', c)), label('kinds', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
         text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.powers), toList(e.powers)),
         cats: [[...m.cats]],
+        targets: attrs.target,
       },
     }
   })
@@ -453,13 +466,14 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
     const e = ((p as { en?: Record<string, unknown> }).en || {}) as Record<string, unknown>
     const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; preview?: unknown }
     // A reference setup is also found by its author (name weight) and by curation's summary (text weight).
+    const attrs = packAttributes(members.map((d) => d.attrs), x)
     const author = x.source && typeof x.source === 'object' && typeof x.source.author === 'string' ? x.source.author : undefined
     return {
       id: p.id,
       pack: true,
       name: p.name,
       nameEn: typeof e.name === 'string' && e.name ? e.name : p.name,
-      attrs: packAttributes(members.map((d) => d.attrs), x),
+      attrs,
       items: members.map((d) => d.id),
       search: {
         name: wordsOf(p.name, e.name, p.id, author),
@@ -467,6 +481,7 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
         text: wordsOf(x.goal, x.pitch, e.goal, e.pitch, x.summary, e.summary),
         cats: members.flatMap((d) => d.search.cats ?? []),
         theme: String(p.theme || ''),
+        targets: attrs.target,
       },
     }
   })

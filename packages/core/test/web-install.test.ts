@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { mcpProblem, mcpProblems, pluginProblem, pluginProblems, readMcpField, skillsProblem, skillsProblems } from '../src/catalog.ts'
+import { INSTALL_AIS, OTHER_AIS, aiLabel, aiSentence, aisNamedIn } from '../src/ais.ts'
 import {
   HOUSE_MARKETPLACE,
   MARKETPLACE_ADD,
@@ -30,15 +31,18 @@ import {
 const item = (over: Partial<WebInstallItem>): WebInstallItem => ({ id: 'x', kind: 'plugin', env: ['ccpc'], i: { t: 'cmd', c: ['claude plugin install x@y'] }, ...over })
 
 describe('the ia value (R1, R3)', () => {
-  it('only the five AIs are read; anything else becomes empty', () => {
-    expect(WEB_AIS).toEqual(['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode'])
+  it('the list has every AI with an install recipe, the two chats and VS Code; anything else becomes empty', () => {
+    for (const a of ['gerenciador', ...INSTALL_AIS, 'claude-web', 'chatgpt', 'vscode']) expect(WEB_AIS).toContain(a)
+    expect(WEB_AIS).toContain('codex')
+    expect(new Set(WEB_AIS).size).toBe(WEB_AIS.length)
     for (const a of WEB_AIS) expect(readAI(a)).toBe(a)
-    for (const x of ['', 'codex', 'Claude', ' claude', null, undefined, 1, {}, ['claude']]) expect(readAI(x)).toBe('')
+    for (const x of ['', 'some-ai', 'Claude', ' claude', null, undefined, 1, {}, ['claude']]) expect(readAI(x)).toBe('')
   })
 
   it('gerenciador is offered only with a published agent, and then first', () => {
-    expect(aiChoices(true)).toEqual(['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode'])
-    expect(aiChoices(false)).toEqual(['claude', 'claude-web', 'cursor', 'vscode'])
+    expect(aiChoices(true)).toEqual(WEB_AIS)
+    expect(WEB_AIS[0]).toBe('gerenciador')
+    expect(aiChoices(false)).toEqual(WEB_AIS.slice(1))
     expect(effectiveAI('gerenciador', false)).toBe('')
     expect(effectiveAI('gerenciador', true)).toBe('gerenciador')
     expect(effectiveAI('claude', false)).toBe('claude')
@@ -71,10 +75,25 @@ describe('one path per AI (R4)', () => {
     expect(webPath('claude', item({ chat: 'builtin' })).kind).toBe('commands')
   })
 
-  it('cursor and vscode: an item without the mcp field has no path', () => {
-    for (const ai of ['cursor', 'vscode'] as const) {
+  it('every other AI: a skill or connector with a recipe gets the terminal command; a plugin has no path', () => {
+    const skill = item({ kind: 'skill', i: { t: 'cmd', c: ['npx skills add a/b -g -a claude-code'] } })
+    const server = item({ kind: 'mcp', i: { t: 'cmd', c: ['claude mcp add --scope user x -- npx -y x@1.0.0'] } })
+    for (const ai of INSTALL_AIS.filter((a) => a !== 'claude')) {
+      for (const m of [skill, server]) expect(webPath(ai, m), ai).toEqual({ kind: 'commands', commands: [`npx specialist-agent install x --ai ${ai}`] })
+      expect(webPath(ai, item({})).kind).toBe('none')
       expect(webPath(ai, item({ kind: 'mcp' })).kind).toBe('none')
-      expect(webPath(ai, item({ chat: 'builtin' })).kind).toBe('none')
+    }
+  })
+
+  it('the two chats: a remote connector gives its address (R17); a local one and an item out of the offer give none', () => {
+    const remote = item({ kind: 'mcp', mcp: { url: 'https://mcp.example.com/mcp' }, security: { commit: 'b'.repeat(40), level: 'ok' } })
+    const byCommand = { ...remote, mcp: undefined, i: { t: 'cmd', c: ['claude mcp add --scope user --transport http x https://a.example/mcp'] } }
+    const local = { ...remote, mcp: undefined, i: { t: 'cmd', c: ['claude mcp add --scope user --transport sse x http://127.0.0.1:9876'] } }
+    for (const ai of ['claude-web', 'chatgpt'] as const) {
+      expect(webPath(ai, remote)).toEqual({ kind: 'address', url: 'https://mcp.example.com/mcp' })
+      expect(webPath(ai, byCommand)).toEqual({ kind: 'address', url: 'https://a.example/mcp' })
+      expect(webPath(ai, local).kind).toBe('none')
+      expect(webPath(ai, { ...remote, security: { level: 'ok' } }).kind).toBe('none')
     }
   })
 })
@@ -171,6 +190,22 @@ describe('a pack or My setup (R5)', () => {
     const plan = webPlan('claude', [a, b, c])
     expect(plan.paths.map((p) => p.item.id)).toEqual(['a', 'c'])
     expect(plan.none.map((m) => m.id)).toEqual(['b'])
+  })
+})
+
+describe('the names of the AIs, from one list', () => {
+  it('a sentence names all of them, or the first ones and how many more', () => {
+    for (const lang of ['pt', 'en'] as const) for (const id of ['claude', ...OTHER_AIS]) expect(aiSentence(lang)).toContain(aiLabel(id).replace(/ \(.*/, ''))
+    expect(aiSentence('en', 1)).toBe(`Claude Code and ${OTHER_AIS.length} more`)
+    expect(aiSentence('pt', 1)).toBe(`Claude Code e mais ${OTHER_AIS.length}`)
+  })
+
+  it('a search that names an AI is read as the AI, with or without a space', () => {
+    expect(aisNamedIn('skills para o Cursor')).toEqual([{ id: 'cursor', words: ['cursor'] }])
+    expect(aisNamedIn('VS Code').map((a) => a.id)).toEqual(['vscode'])
+    expect(aisNamedIn('vscode').map((a) => a.id)).toEqual(['vscode'])
+    expect(aisNamedIn('code review')).toEqual([])
+    expect(aisNamedIn('precursor')).toEqual([])
   })
 })
 

@@ -15,6 +15,7 @@ import { Drawer } from '@/components/Drawer'
 import { Icon, KIND_ICON } from '@/components/Icon'
 import { Tag } from '@/components/Tag'
 import { Tabs } from '@/components/Tabs'
+import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { reviewedClaim } from '@specialist-agent/core/claim'
 import { videosToShow } from '@specialist-agent/core/media'
 import { useHasApp } from '../app/useHasApp'
@@ -247,6 +248,7 @@ function Install({ item }: { item: Item }) {
   const T = useT()
   const hasApp = useHasApp()
   const { level } = usePanelScope()
+  const { ia } = useAppState()
   return (
     <>
       <ItemMarks id={item.id} semSetup />
@@ -261,7 +263,8 @@ function Install({ item }: { item: Item }) {
           )
         }
       />
-      <ScriptItem item={item} />
+      {/* The script of a skill, plugin, mod or connector installs in Claude Code: it does not show under another AI. */}
+      {(!ia || ia === 'gerenciador' || ia === 'claude' || !AI_KINDS.includes(item.kind)) && <ScriptItem item={item} />}
       <HowToUse item={item} className={s.block} />
       <AlreadyHave item={item} />
     </>

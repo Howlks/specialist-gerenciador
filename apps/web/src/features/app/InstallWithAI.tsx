@@ -7,10 +7,12 @@ import { PACKS, type Item } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import type { Translator } from '@/lib/i18n/translate'
 import { copy } from '@/lib/external-scripts'
 import { Button, buttonClasses } from '@/components/Button'
 import { useToast } from '@/components/Toast'
-import { aiChoices, effectiveAI, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
+import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
+import { aiChoices, effectiveAI, webAiName, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
 import { SecuritySeal } from '../security/SecuritySeal'
 import { isBlocked } from '../security/security'
 import { hasAgent } from './links'
@@ -26,10 +28,13 @@ interface Props {
   level?: 2 | 3
 }
 
+/** The name of an AI on the screen, from the core's list; the manager has its own text. */
+const nameOf = (ai: WebAI, T: Translator) => (ai === 'gerenciador' ? T.t('iwa.ai.gerenciador') : webAiName(ai))
+
 const chooseAI = (ia: WebAI | '') => changeState((e) => (e.ia === ia ? e : { ...e, ia }))
 
 /** The whole command text, then the copy button (R6). */
-function Commands({ label, commands, path }: { label: string; commands: readonly string[]; path: 'commands' | 'marketplace' | 'marketplace-add' | 'link' }) {
+function Commands({ label, commands, path }: { label: string; commands: readonly string[]; path: 'commands' | 'marketplace' | 'marketplace-add' | 'link' | 'address' }) {
   const T = useT()
   const notify = useToast()
   const field = useRef<HTMLPreElement>(null)
@@ -59,7 +64,7 @@ const shownWord = (w: string) => (/[\s"']/.test(w) ? JSON.stringify(w) : w)
  */
 function LinkPath({ ai, name, path }: { ai: 'cursor' | 'vscode'; name: string; path: Extract<WebPath, { kind: 'link' }> }) {
   const T = useT()
-  const aiName = T.t(`iwa.ai.${ai}`)
+  const aiName = webAiName(ai)
   const url = 'url' in path.config
   const config = 'url' in path.config ? path.config.url : [path.config.command, ...path.config.args].map(shownWord).join(' ')
   return (
@@ -118,6 +123,8 @@ function PathRow({ ai, item, path, named }: { ai: Exclude<WebAI, 'gerenciador'>;
         (ai === 'cursor' || ai === 'vscode') && <LinkPath ai={ai} name={T.name(item)} path={path} />
       ) : path.kind === 'zip' ? (
         <ZipPath zips={path.zips} />
+      ) : path.kind === 'address' ? (
+        <Commands label={T.t('iwa.mcpUrlAria', { x: T.name(item) })} commands={[path.url]} path="address" />
       ) : (
         <p className={s.builtin}>{T.t('iwa.builtin')}</p>
       )}
@@ -146,7 +153,7 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
           <div className={s.choices} role="group" aria-label={T.t('iwa.pick')}>
             {aiChoices(agent).map((a) => (
               <Button key={a} size="sm" onClick={() => chooseAI(a)} data-ai={a}>
-                {T.t(`iwa.ai.${a}`)}
+                {nameOf(a, T)}
               </Button>
             ))}
           </div>
@@ -154,7 +161,7 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
       ) : (
         <>
           <div className={s.chosen}>
-            <span>{T.t('iwa.for', { x: T.t(`iwa.ai.${ia}`) })}</span>
+            <span>{T.t('iwa.for', { x: nameOf(ia, T) })}</span>
             <button type="button" className="link" onClick={() => chooseAI('')}>
               {T.t('iwa.change')}
             </button>
@@ -190,7 +197,8 @@ function Paths({ ai, items, marketplaceOpen, zips }: { ai: Exclude<WebAI, 'geren
             {plan.paths.map(({ item, path }) => (path.kind === 'manager' ? null : <PathRow key={item.id} ai={ai} item={item} path={path} named={named} />))}
           </ul>
           {plan.paths.some((p) => p.path.kind === 'commands' || p.path.kind === 'marketplace') && <p className="note">{T.t('iwa.cmdNote')}</p>}
-          {plan.paths.some((p) => p.path.kind === 'link') && <p className="note">{T.t('iwa.linkNote', { x: T.t(`iwa.ai.${ai}`) })}</p>}
+          {plan.paths.some((p) => p.path.kind === 'link') && <p className="note">{T.t('iwa.linkNote', { x: webAiName(ai) })}</p>}
+          {plan.paths.some((p) => p.path.kind === 'address') && <p className="note">{T.t('iwa.addressNote', { x: webAiName(ai) })}</p>}
           {plan.paths.some((p) => p.path.kind === 'zip') && (
             <div className={s.steps} data-steps="zip">
               <p className="note">{T.t('iwa.zipSteps')}</p>
@@ -216,7 +224,7 @@ function Paths({ ai, items, marketplaceOpen, zips }: { ai: Exclude<WebAI, 'geren
               ))}
             </ul>
           )}
-          <p className="note">{T.t('iwa.today')}</p>
+          <p className="note">{T.t(ai !== 'claude' && none.every((m) => AI_KINDS.includes(m.kind) && !isBlocked(m)) ? 'iwa.claudeOnly' : 'iwa.today')}</p>
         </div>
       )}
     </>

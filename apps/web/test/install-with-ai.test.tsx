@@ -9,10 +9,11 @@ import { buildPublicConfig } from '@/lib/config'
 import { STATE_KEY } from '@/lib/storage'
 import { _reloadState, changeState, readState } from '@/lib/state'
 import { InstallWithAI } from '@/features/app/InstallWithAI'
+import { ItemPanel } from '@/features/drawer/ItemDrawer'
 import { PackPage } from '@/features/packs/PackPage'
 import { isBlocked, securityLevel } from '@/features/security/security'
 import { _resetSkillIndex } from '@/features/app/skill-index'
-import { isOfferable, skillZipFile, webPath } from '@specialist-agent/core/web-install'
+import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath } from '@specialist-agent/core/web-install'
 import { PT, Providers } from './support'
 
 /** The config with the agent published (site/one-click.md R1). */
@@ -39,10 +40,10 @@ function renderBox(items: readonly Item[], config = buildPublicConfig({})) {
 
 describe('the ia field (R1)', () => {
   it('an invalid saved value reads as empty, and clearState keeps a valid one', () => {
-    localStorage.setItem(STATE_KEY, JSON.stringify({ ia: 'codex' }))
+    localStorage.setItem(STATE_KEY, JSON.stringify({ ia: 'some-ai' }))
     _reloadState()
     expect(readState().ia).toBe('')
-    for (const ia of ['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode']) {
+    for (const ia of WEB_AIS) {
       localStorage.setItem(STATE_KEY, JSON.stringify({ ia }))
       _reloadState()
       expect(readState().ia).toBe(ia)
@@ -57,7 +58,8 @@ describe('the AI choice (R3, R4)', () => {
   it('with ia empty, it asks for the AI before any path; without an agent there is no gerenciador', () => {
     renderBox([CMD])
     expect(screen.getByRole('heading', { name: 'Instalar na sua IA' })).toBeTruthy()
-    expect(choices()).toEqual(['Claude Code', 'Claude (chat)', 'Cursor', 'VS Code'])
+    expect(choices()).toEqual(WEB_AIS.flatMap((a) => (a === 'gerenciador' ? [] : [webAiName(a)])))
+    for (const name of ['Claude Code', 'Claude (chat)', 'ChatGPT', 'Cursor', 'Codex', 'VS Code']) expect(choices()).toContain(name)
     expect(document.querySelector('[data-path]')).toBeNull()
     expect(screen.queryByText('manager-row')).toBeNull()
   })
@@ -65,7 +67,7 @@ describe('the AI choice (R3, R4)', () => {
   it('with a published agent, gerenciador is first, and choosing it shows the manager row', () => {
     renderBox([CMD], WITH_AGENT)
     expect(choices()[0]).toBe('Gerenciador Specialist Agent')
-    expect(choices()).toHaveLength(5)
+    expect(choices()).toHaveLength(WEB_AIS.length)
     fireEvent.click(screen.getByRole('button', { name: 'Gerenciador Specialist Agent' }))
     expect(screen.getByText('manager-row')).toBeTruthy()
     expect(screen.getByText('Caminho para: Gerenciador Specialist Agent')).toBeTruthy()
@@ -122,13 +124,29 @@ describe('the path (R4, R6)', () => {
     if (securityLevel(BUILTIN)) expect(within(row).getByText(PT.t(`security.b.${securityLevel(BUILTIN)!}`))).toBeTruthy()
   })
 
-  it('cursor and vscode: an item without a link falls to "Sem caminho nesta IA" with today\'s path', () => {
+  it('codex: a skill shows the terminal command for Codex, never the one of Claude Code', () => {
+    const skill = ITEMS.find((m) => m.kind === 'skill' && webPath('codex', m).kind === 'commands' && !isBlocked(m))!
+    act(() => changeState((e) => ({ ...e, ia: 'codex' })))
+    renderBox([skill])
+    expect(screen.getByLabelText(`Comandos para instalar ${PT.name(skill)}`).textContent).toBe(`npx specialist-agent install ${skill.id} --ai codex`)
+    expect(document.querySelector('[data-install-with-ai]')!.textContent).not.toMatch(/claude-code|claude mcp/)
+  })
+
+  it('chatgpt: a remote connector shows its address with copy and where to add it', () => {
+    const remote = ITEMS.find((m) => webPath('chatgpt', m, { packs: PACKS }).kind === 'address')!
+    act(() => changeState((e) => ({ ...e, ia: 'chatgpt' })))
+    renderBox([remote])
+    expect(screen.getByLabelText(`Endereço do conector ${PT.name(remote)}`).textContent).toMatch(/^https:\/\//)
+    expect(screen.getByText(PT.t('iwa.addressNote', { x: 'ChatGPT' }))).toBeTruthy()
+  })
+
+  it('an item only Claude Code takes falls to "Sem caminho nesta IA" and says so under another AI', () => {
     const noLink = WITH_COMMANDS.find((m) => webPath('cursor', m, { packs: PACKS }).kind === 'none')!
     for (const ia of ['cursor', 'vscode'] as const) {
       act(() => changeState((e) => ({ ...e, ia })))
       const r = renderBox([noLink])
       expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
-      expect(screen.getByText(PT.t('iwa.today'))).toBeTruthy()
+      expect(screen.getByText(PT.t('iwa.claudeOnly'))).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
       r.unmount()
     }
@@ -278,6 +296,19 @@ describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
     await act(async () => {})
     expect(fetcher).not.toHaveBeenCalled()
     expect(document.querySelector('[data-path="zip"]')).toBeNull()
+  })
+})
+
+describe('the install tab', () => {
+  it('the script of a skill, plugin or connector installs in Claude Code, so it hides under another AI; an app keeps it', () => {
+    const app = ITEMS.find((m) => m.kind === 'app')!
+    const tab = (m: Item) => render(<Providers><ItemPanel item={m} tab="install" idPrefix="t-" panelId="p" /></Providers>)
+    for (const [ia, m, shown] of [['', CMD, true], ['claude', CMD, true], ['codex', CMD, false], ['chatgpt', CMD, false], ['codex', app, true]] as const) {
+      act(() => changeState((e) => ({ ...e, ia })))
+      const r = tab(m)
+      expect(!!screen.queryByText(PT.t('dr.script')), `ia ${ia}, ${m.id}`).toBe(shown)
+      r.unmount()
+    }
   })
 })
 

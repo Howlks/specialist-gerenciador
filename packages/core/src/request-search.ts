@@ -2,6 +2,8 @@
 // (core/mcp-connector.md R22). Explore's search asks for every typed word (filters.ts); a sentence has words the catalog
 // does not know, so here each word adds points, a rare word more than a common one, and what covers too little of the
 // request is left out. No AI and nothing sent: word matches in both languages plus the synonym tables of find-pack.ts.
+import { recipeAis } from './ai-recipe.ts'
+import { aisNamedIn, OTHER_AIS } from './ais.ts'
 import { byStars } from './catalog.ts'
 import { distance, isBlockedItem, wordsOf } from './filters.ts'
 import { searchSynonyms, STOP_WORDS, type WordSynonyms } from './find-pack.ts'
@@ -179,8 +181,16 @@ export interface RequestAnswer {
 /** The packs and items of the catalog that answer a natural request in Portuguese or English, best first; none when nothing does. */
 export function searchRequest(request: string, cat: Catalog, { kind }: { kind?: string } = {}): RequestAnswer {
   const text = EXPRESSIONS.reduce((s, [from, to]) => s.replace(from, to), noAccents(String(request ?? '')).toLowerCase().slice(0, 500))
-  const words = requestWords(text).slice(0, 40)
-  if (!words.length) return { packs: [], items: [], unmatched: [] }
+  // The name of an AI says where to install, not what is wanted: it only counts when it is the whole request.
+  const named = aisNamedIn(text)
+  const asked = requestWords(text).slice(0, 40)
+  const words = asked.filter((w) => !named.some((a) => a.words.includes(w)))
+  if (!words.length) {
+    const ids = named.map((a) => a.id)
+    const works = (m: CatalogItem) => (m.kind === 'mcp' ? ids.some((id) => OTHER_AIS.includes(id)) : m.kind === 'skill' && recipeAis(m).some((id) => ids.includes(id)))
+    const items = cat.items.filter((m) => works(m) && (!kind || m.kind === kind) && !isBlockedItem(m)).sort(byStars)
+    return { packs: [], items, unmatched: items.length ? [] : asked }
+  }
   const byId = new Map(cat.items.map((m) => [m.id, m]))
   const known = new Set<string>()
   const packPoints = scores(words, text, cat.packs.map((p) => packDoc(p, cat, byId)), known)
