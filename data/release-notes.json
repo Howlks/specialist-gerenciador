@@ -1,5 +1,19 @@
 {
   "notes": {
+    "3.69.1": {
+      "pt": [
+        "No terminal, o selo de segurança usa as mesmas palavras do site em `profile import`, `profile --explain` e `rules install`. Um item cujo código não foi lido agora aparece como \"Código não lido\", e não como \"Analisado\".",
+        "No site, a página Explorar diz por que a lista abre com menos projetos: os que têm menos de 500 estrelas ficam escondidos, e o botão \"Mostrar também\" traz todos.",
+        "No site em português, o seu setup agora conta \"itens\", e não \"mods\".",
+        "As páginas de exemplo ficaram mais fáceis de ler: letras maiores onde eram pequenas demais e, no celular, textos que não são mais cortados na borda."
+      ],
+      "en": [
+        "In the terminal, the security seal uses the same words as the site in `profile import`, `profile --explain` and `rules install`. An item whose code was not read now shows as \"Code not read\", not as \"Analyzed\".",
+        "On the site, the Explore page says why the list opens with fewer projects: the ones with fewer than 500 stars are hidden, and the \"Show them too\" button brings them all.",
+        "On the site in Portuguese, your setup now counts \"itens\" (items), not \"mods\".",
+        "The example pages are easier to read: larger letters where they were too small and, on a phone, texts that are no longer cut at the edge."
+      ]
+    },
     "3.69.0": {
       "pt": [
         "O que você remove pela janela também volta com `specialist-agent remove --undo`. Antes da pergunta, você vê o que cada item roda e em que versão um plugin volta.",
