@@ -490,6 +490,27 @@ function removeTree(p: string): void {
   } else unlinkSync(p)
 }
 
+const ONE_DAY = 24 * 60 * 60 * 1000
+
+/** Removes what a restore that was cut short left behind: only folders with the exact name `mkdtemp` gives here, older than a day. */
+function removeLeftovers(root: string): void {
+  let names: string[]
+  try {
+    names = readdirSync(root).filter((n) => /^sa-restore-[A-Za-z0-9]{6}$/.test(n))
+  } catch {
+    return
+  }
+  for (const n of names) {
+    const p = join(root, n)
+    try {
+      const st = lstatSync(p)
+      if (st.isDirectory() && Date.now() - st.mtimeMs > ONE_DAY) removeTree(p)
+    } catch {
+      // In use, or somebody else's: it stays.
+    }
+  }
+}
+
 /**
  * What happens to an item of a copy: the library's own answers and `different`, another version of the only item of its
  * name, which stays in the copy unless the person asks for it (R14b).
@@ -865,6 +886,7 @@ export function restoreBackup(ctl: ContextController, copy: LibraryBackup, { sim
   for (const f of backup.files) written.set(folded(f.path), (written.get(folded(f.path)) ?? 0) + 1)
   const double = connectorPaths.find((p) => (written.get(folded(p)) ?? 0) > 1)
   if (double) throw new BackupError('invalid', double)
+  removeLeftovers(tempRoot)
   let folder: string
   try {
     folder = mkdtempSync(join(tempRoot, 'sa-restore-'))

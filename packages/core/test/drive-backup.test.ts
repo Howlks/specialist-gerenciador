@@ -1,6 +1,6 @@
 // What a Drive backup copy carries and how it comes back (manager/drive-backup-and-export.md R2 to R9, R13, R14), with
 // fake home folders: the real ~/.claude, ~/.cursor, ~/.codex and ~/.specialist-agent are not touched.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, MANAGER_SERVER_NAME, useManagerLanguage } from '../src/node/context-controller.ts'
@@ -420,6 +420,19 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
     const of = (count: number) => JSON.stringify({ ...copy, files: [], manifest: { ...copy.manifest, stored: Array.from({ length: count }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n}.json` })) } })
     expect(() => parseBackup(of(3001))).toThrow(expect.objectContaining({ code: 'too-many' }))
     expect(() => parseBackup(of(3000))).not.toThrow()
+  })
+
+  it('a restore removes the temporary folders an interrupted one left more than a day ago, and nothing else', () => {
+    const from = storing(KINDS.connector, [{ text: 'first-one' }]).ctl
+    const tempRoot = tempFolder('sa-leftovers-')
+    const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+    for (const name of ['sa-restore-Ab12Cd', 'sa-restore-Now123', 'sa-restore-of-mine', 'other']) {
+      mkdirSync(join(tempRoot, name))
+      writeFileSync(join(tempRoot, name, 'SKILL.md'), 'copy')
+      if (name !== 'sa-restore-Now123') utimesSync(join(tempRoot, name), old, old)
+    }
+    restoreBackup(from, parseBackup(build(from).text), { simulate: true, tempRoot })
+    expect(readdirSync(tempRoot).sort()).toEqual(['other', 'sa-restore-Now123', 'sa-restore-of-mine'])
   })
 
   it('counts the files with no record of their own in the 3,000 items', () => {
