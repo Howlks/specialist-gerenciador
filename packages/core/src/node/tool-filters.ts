@@ -188,6 +188,10 @@ function configsOf(base: Adapter) {
   return (i: ContextItem) => all.find((s) => !s.plugin && s.name === i.name && s.scope === i.scope && (!s.file || s.file === i.path))
 }
 
+/** The text with the connector's own list where the profile's is, only while it is still the profile's. */
+const withOwnList = (ai: Ai, text: string, c: Entry): string =>
+  c.line === undefined ? text : isListAi(ai) ? restoreToolList(text, c.connector, TOOL_LISTS[ai].allow, c.line, c.previous ?? null) : restoreEnabledTools(text, c.connector, c.line, c.previous ?? null)
+
 /** The text without what the profile added. */
 function withoutFilter(ai: Ai, text: string, f: Filter): string {
   if (sha(text) === f.after) {
@@ -198,8 +202,7 @@ function withoutFilter(ai: Ai, text: string, f: Filter): string {
   // The note was written and the file was not (the program stopped in between): there is nothing to undo.
   if (sha(text) === f.before) return text
   // Someone changed the file after the profile: only what the profile added leaves, and only while it is still there.
-  let out = text
-  for (const c of f.connectors) if (c.line !== undefined) out = isListAi(ai) ? restoreToolList(out, c.connector, TOOL_LISTS[ai].allow, c.line, c.previous ?? null) : restoreEnabledTools(out, c.connector, c.line, c.previous ?? null)
+  const out = f.connectors.reduce((s, c) => withOwnList(ai, s, c), text)
   const rules = f.connectors.flatMap((c) => c.rules ?? [])
   if (!rules.length) return out
   return ai === 'opencode' ? removePermissions(out, rules, f.created.permissions) : removeDeny(out, rules, f.created)
@@ -450,6 +453,31 @@ export function createToolFilters({ root, environment: env, now = () => new Date
   }
 
   /**
+   * Connectors the person is about to store by hand. Where the list is inside the entry that leaves the file
+   * (`isListAi`; Codex only turns its entry off in place), the profile's list would go to the library with it and the
+   * person's would be lost, so they leave with the tools they had before the profile; the others keep the filter. Returns how to put it back
+   * (for a change that fails afterwards), or null when nothing changed.
+   */
+  function releaseStored(ai: Ai, items: readonly ContextItem[]): (() => void) | null {
+    const f = isListAi(ai) ? current(ai) : null
+    if (!f) return null
+    const goes = (c: Entry) => items.some((i) => i.kind === 'mcp' && i.name === c.connector && i.path === f.file)
+    const text = f.connectors.some(goes) ? readTextStrict(f.file) : null
+    if (text === null) return null
+    readConfigJsonc(f.file, text)
+    const left = f.connectors.filter(goes).reduce((s, c) => withOwnList(ai, s, c), text)
+    const connectors = f.connectors.filter((c) => !goes(c))
+    if (left !== text) writeConfig(f.file, left, new Set(), { expected: text })
+    // The cuts no longer fit the file: the connectors that stay leave the filter by their own list.
+    note(ai, connectors.length ? { ...f, edits: [], before: '', after: '', connectors } : null)
+    return () => {
+      if (readTextStrict(f.file) !== left) return
+      note(ai, f)
+      if (left !== text) writeConfig(f.file, text, new Set([f.file]), { expected: left })
+    }
+  }
+
+  /**
    * Writes the planned filter in the file as it is now. The note goes first, and leaves if the file cannot be written.
    * `backups`: the files that already have their .sa-bak copy in this change.
    */
@@ -513,7 +541,7 @@ export function createToolFilters({ root, environment: env, now = () => new Date
     }
   }
 
-  return { stateFile, fileOf, current, weigh, reader, plan, release, write }
+  return { stateFile, fileOf, current, weigh, reader, plan, release, releaseStored, write }
 }
 
 export type ToolFilters = ReturnType<typeof createToolFilters>

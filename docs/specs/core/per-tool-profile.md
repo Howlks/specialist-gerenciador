@@ -49,6 +49,7 @@ R15. `context --tools <connector>` takes an id or a name and shows, for each AI 
 R16. The result of a profile has `toolFilters`: `filtered` (the tools that stay and the ones that leave, each with its tokens), `unknown`, `whole`, `released` (connectors that get their tools back) and the file. `savings` is what the inventory weighs before minus after. `profile`, `--explain`, `--restore` and the window's confirmation show it. A filter that could not be written is an error of the result (exit 1) and the rest of the profile stays applied.
 R17. `activate_profile` also returns `filtered` (`connector`, `enabled`, `total`) and `unfiltered` (`connector`, `reason`, and `tokens` when measured); compact mode drops them when empty.
 R18. `agent uninstall --all-data` refuses while `tool-filters.json` has a filter: it is the only way back.
+R19. A connector stored by hand (`library store`, the window's switch) while the filter is on goes to the library with the tools it had before the profile, in the AIs that keep the list inside the entry that leaves the file (Antigravity, Gemini CLI and VS Code); the other connectors keep the filter. When nothing could be stored, the filter and its way back stay as they were. Codex turns the entry off in place, so its line and its way back stay.
 
 ## Files
 
@@ -60,7 +61,7 @@ R18. `agent uninstall --all-data` refuses while `tool-filters.json` has a filter
 
 ## Tests
 
-- `packages/core/test/tool-filters.test.ts` — the text of each file in many layouts (indentation, line endings, one line, comments, a byte order mark) and back byte for byte; on a fake home, apply and restore compared byte by byte in Claude Code and Codex with the person's own rules, a file that did not exist, `CLAUDE_CONFIG_DIR` and `CODEX_HOME`, the same in the four AIs of R6a and R6b with comments in the file, every reason to stay whole, a stored connector, profile over profile, a file changed after the profile, files and notes that cannot be read, simulations; the weights and the savings against the inventory (R2 to R14, R16).
+- `packages/core/test/tool-filters.test.ts` — the text of each file in many layouts (indentation, line endings, one line, comments, a byte order mark) and back byte for byte; on a fake home, apply and restore compared byte by byte in Claude Code and Codex with the person's own rules, a file that did not exist, `CLAUDE_CONFIG_DIR` and `CODEX_HOME`, the same in the four AIs of R6a and R6b with comments in the file, every reason to stay whole, a stored connector, profile over profile, a file changed after the profile, files and notes that cannot be read, simulations; the weights and the savings against the inventory (R2 to R14, R16). A filtered connector stored by hand comes back with its own tools, and a store that fails changes nothing (R19).
 - `packages/cli/test/tool-filters.test.ts` — the real terminal in both languages, `activate_profile` and the refusal of `--all-data` (R11, R15 to R18).
 - `apps/manager/tests/agent/profiles.test.ts` — the window's preview and job (R11, R16).
 
