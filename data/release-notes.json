@@ -20,6 +20,20 @@
         "What leaves by the window goes to the app's own trash, not to the system's. The space returns when you empty that trash in the settings."
       ]
     },
+    "3.68.0": {
+      "pt": [
+        "Os comandos de instalação de mais itens do catálogo agora baixam uma versão fixa, a que foi conferida. Quando um item ainda traz sempre a versão mais nova, o programa avisa antes de instalar.",
+        "Um tipo novo de item no catálogo não faz mais o programa recusar o catálogo inteiro: ele deixa de fora só o que não conhece, diz quantos itens pedem uma versão mais nova e continua recebendo os avisos de segurança. Isso vale desta versão em diante.",
+        "O n8n avisa antes de instalar: são 272 mil arquivos, com 1,8 GB, e no Windows a espera é longa. O aviso também diz que um dos pacotes que vêm junto tenta enviar uma estatística da instalação, e como impedir.",
+        "Quem manda um pack, um perfil, uma dica ou um link para a comunidade recebe uma resposta no GitHub: chegou, uma pessoa vai analisar, e como mudar ou retirar."
+      ],
+      "en": [
+        "The install commands of more catalog items now download a fixed version, the one that was checked. When an item still brings the newest version every time, the program says so before the install.",
+        "A new type of item in the catalog no longer makes the program refuse the whole catalog: it leaves out only what it does not know, says how many items need a newer version, and keeps getting the security notices. This holds from this version on.",
+        "n8n gives a notice before the install: it has 272 thousand files, 1.8 GB, and on Windows the wait is long. The notice also says that one of the packages that come with it tries to send an install statistic, and how to stop it.",
+        "Whoever sends a pack, a profile, a tip or a link to the community gets an answer on GitHub: it arrived, a person will review it, and how to change it or take it back."
+      ]
+    },
     "3.67.1": {
       "pt": [
         "Corrigimos uma perda de dados: desligar na janela um conector do Claude Code com o mesmo nome de outro já desligado apagava a configuração do primeiro, com a chave de acesso que estivesse nela. Agora as duas ficam guardadas.",

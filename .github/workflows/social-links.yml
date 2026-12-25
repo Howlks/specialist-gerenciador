@@ -18,15 +18,15 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: social-links
-  cancel-in-progress: false
-
 jobs:
   social:
     name: Update the links · Atualizar os links
     # Removing the social label also runs it (the issue no longer has the label), so the link leaves the site right away.
     if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'social') || contains(github.event.issue.labels.*.name, 'link-removal') || (github.event.action == 'unlabeled' && (github.event.label.name == 'social' || github.event.label.name == 'link-removal')))
+    # On the job, not on the workflow: a run that skips the job must not take the one waiting place (gates-and-secrets.md R26).
+    concurrency:
+      group: social-links
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

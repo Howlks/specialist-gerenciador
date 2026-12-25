@@ -19,15 +19,17 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: claims
-  cancel-in-progress: false
-
 jobs:
   check:
     name: Check the claim · Conferir o pedido de autoria
     # A label other than claim or the approval label (approved, or aprovado before the rename) does not run it again.
     if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado'))
+    # One group for each claim, and one apart for its approval: only one run waits in a group, so with one group for all, a
+    # third claim (or an edit right after the approval) would drop the one that waits, and its author would get no answer.
+    # On the job: a run that skips it must not take the waiting place (gates-and-secrets.md R26).
+    concurrency:
+      group: claims-${{ github.event.issue.number || inputs.issue }}-${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado' }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

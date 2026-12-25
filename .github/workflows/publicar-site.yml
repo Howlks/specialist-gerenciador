@@ -31,14 +31,14 @@ permissions:
   contents: write
   discussions: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   publicar:
     name: Publish site · Publicar o site
     if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    # On the job, not on the workflow: a run that skips the job must not take the one waiting place (gates-and-secrets.md R26).
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "ecosystem-report.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "tips.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "ecosystem-report.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "submission-received.yml", "tips.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -85,6 +85,7 @@ function load(file) {
       uses: keys.uses?.value ?? "",
       environment: keys.environment?.value ?? "",
       timeout: keys["timeout-minutes"]?.value ?? "",
+      concurrency: keys.concurrency ? Object.fromEntries(Object.entries(children(keys.concurrency.lines)).map(([k, v]) => [k, unquote(v.value)])) : null,
       runs: runs(job.lines),
       lines: job.lines,
     };
@@ -355,7 +356,7 @@ test("the showcase: triggers, permissions, limit and concurrency (community-show
   assert.match(on.schedule.lines.join("\n"), /cron: "23 8 \* \* \*"/);
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
   assert.equal(wf.jobs.vitrine.timeout, "10");
-  assert.deepEqual(wf.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
+  assert.deepEqual(wf.jobs.vitrine.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
   assert.match(wf.jobs.vitrine.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
   assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
   // The profiles go through the same robot (profile-showcase R4).
@@ -371,7 +372,7 @@ test("the tips: triggers, gate, permissions, limit, concurrency and the data fil
   assert.deepEqual(list(children(on.issues.lines).types.value), ["labeled", "unlabeled", "edited", "closed", "reopened"]);
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
   assert.equal(wf.jobs.tips.timeout, "10");
-  assert.deepEqual(wf.concurrency, { group: "tips", "cancel-in-progress": "false" });
+  assert.deepEqual(wf.jobs.tips.concurrency, { group: "tips", "cancel-in-progress": "false" });
   assert.match(wf.jobs.tips.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
   assert.match(wf.jobs.tips.if, /contains\(github\.event\.issue\.labels\.\*\.name, 'tip'\)/);
   assert.match(wf.jobs.tips.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'tip'/);
@@ -384,7 +385,7 @@ test("the social links: triggers, gate, permissions, labels and the daily link c
   assert.equal(wf.name, "Social links · Links das redes");
   assert.deepEqual(wf.triggers, ["issues", "schedule", "workflow_dispatch"]);
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
-  assert.deepEqual(wf.concurrency, { group: "social-links", "cancel-in-progress": "false" });
+  assert.deepEqual(wf.jobs.social.concurrency, { group: "social-links", "cancel-in-progress": "false" });
   assert.match(wf.jobs.social.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
   for (const label of ["social", "link-removal"]) {
     assert.ok(wf.jobs.social.if.includes(`contains(github.event.issue.labels.*.name, '${label}')`));
@@ -395,17 +396,45 @@ test("the social links: triggers, gate, permissions, labels and the daily link c
   assert.match(wf.text, /git add data\/social\.json\n\s+git commit -m "chore\(community\): update the social links"/);
 });
 
+test("the answer to a submission: its own workflow, one job for each issue, comments only, nothing of the issue but its number (github-surfaces R11)", () => {
+  const wf = byFile["submission-received.yml"];
+  assert.deepEqual(wf.triggers, ["issues", "workflow_dispatch"]);
+  assert.deepEqual(list(children(children(wf.on).issues.lines).types.value), ["labeled"]);
+  assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
+  const job = wf.jobs.answer;
+  assert.deepEqual(job.concurrency, { group: "submission-received-${{ github.event.issue.number || inputs.issue }}", "cancel-in-progress": "false" });
+  assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && /);
+  assert.deepEqual([...job.if.matchAll(/label\.name == '([^']+)'/g)].map((m) => m[1]), ["pack", "profile", "tip", "social"]);
+  assert.deepEqual(job.runs, ['node scripts/received.mjs "$ISSUE"']);
+  assert.doesNotMatch(wf.text, /github\.event\.issue\.(title|body|user)/);
+  // Its failure holds nobody: the site is published after the showcase, the tips and the links, never after this one.
+  assert.ok(!byFile["publicar-site.yml"].text.includes(`"${wf.name}"`));
+});
+
 test("a workflow that pushes has a concurrency group that does not cancel (gates-and-secrets R26)", () => {
   let pushing = 0;
   for (const wf of workflows) {
-    const pushes = Object.values(wf.jobs).some((j) => j.runs.some((r) => /\bgit push\b/.test(r)))
-      || /uses:\s*JamesIves\/github-pages-deploy-action@/.test(wf.text);
-    if (!pushes) continue;
+    const jobs = Object.entries(wf.jobs).filter(([, j]) => /\bgit push\b|uses:\s*JamesIves\/github-pages-deploy-action@/.test(j.lines.join("\n")));
+    if (!jobs.length) continue;
     pushing++;
-    assert.ok(wf.concurrency?.group, `${wf.file} pushes without a concurrency group`);
-    assert.equal(wf.concurrency["cancel-in-progress"], "false", `${wf.file} must not cancel a run that may be pushing`);
+    for (const [name, job] of jobs) {
+      const concurrency = wf.concurrency ?? job.concurrency;
+      assert.ok(concurrency?.group, `${wf.file} > ${name} pushes without a concurrency group`);
+      assert.equal(concurrency["cancel-in-progress"], "false", `${wf.file} > ${name} must not cancel a run that may be pushing`);
+    }
   }
   assert.ok(pushing >= 5, `only ${pushing} pushing workflows found`);
+});
+
+test("a run that an issue or another workflow starts only to skip takes no place in a queue (gates-and-secrets R26)", () => {
+  // GitHub keeps one waiting run for each group, and a workflow's group is taken before the job's condition is read: with it
+  // there, any issue opened by anyone dropped the publish, the approval or the claim that was waiting.
+  const started = workflows.filter((w) => ["issues", "workflow_run"].some((t) => w.triggers.includes(t)));
+  assert.ok(started.length >= 7, `only ${started.length} workflows found`);
+  for (const wf of started) {
+    assert.equal(wf.concurrency, null, `${wf.file}: the concurrency group goes on the job`);
+    for (const [name, job] of Object.entries(wf.jobs)) if (job.if) assert.ok(job.concurrency?.group, `${wf.file} > ${name} has no concurrency group`);
+  }
 });
 
 test("every bot push rebases first and tries once more (gates-and-secrets R25; community-showcase R15)", () => {
@@ -475,8 +504,9 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
   assert.deepEqual(wf.triggers, ["issues", "workflow_dispatch"]);
   assert.deepEqual(list(children(on.issues.lines).types.value), ["opened", "edited", "reopened", "labeled"]);
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
-  assert.deepEqual(wf.concurrency, { group: "claims", "cancel-in-progress": "false" });
   const job = wf.jobs.check;
+  // One group for each claim and one apart for its approval, so no claim takes the waiting place of another.
+  assert.deepEqual(job.concurrency, { group: "claims-${{ github.event.issue.number || inputs.issue }}-${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado' }}", "cancel-in-progress": "false" });
   assert.equal(job.timeout, "10");
   assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && contains\(github\.event\.issue\.labels\.\*\.name, 'claim'\)/);
   // The record flag only goes with the approval label being added (new or old name), or Run workflow; the data reach the script through env.
@@ -677,8 +707,8 @@ test("the pull request policy: only on a pull request, read only, the number thr
 test("the robot watch: every robot in its list, no gate, issues only, the run through env, nothing installed (method-gates R23)", () => {
   const wf = byFile["robot-watch.yml"];
   assert.deepEqual(wf.triggers, ["workflow_run", "workflow_dispatch"]);
-  // Every workflow with a schedule, plus the release and the site. A new robot must join the list, by its exact name.
-  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml"].includes(w.file)).map((w) => w.name);
+  // Every workflow with a schedule, plus the release, the site and the ones that answer an issue. A new robot must join the list, by its exact name.
+  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml", "claims.yml", "propor-projeto.yml", "submission-received.yml"].includes(w.file)).map((w) => w.name);
   const on = children(children(wf.on).workflow_run.lines);
   const watched = on.workflows.lines.filter((l) => l.trim().startsWith("- ")).map((l) => unquote(l.trim().slice(2)));
   assert.deepEqual([...watched].sort(), [...robots].sort());
