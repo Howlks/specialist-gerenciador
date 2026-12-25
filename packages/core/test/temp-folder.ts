@@ -89,4 +89,5 @@ afterAll(() => {
       }
     }
   }
-})
+  // A file with hundreds of folders takes more than the default 10 s to clean on Windows.
+}, 120_000)
