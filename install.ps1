@@ -29,6 +29,84 @@ function Install-SpecialistAgent {
   # The version names the folder: x.y.z only and, when the package came from app.json, the version it announced.
   function VersaoValida($v, $esperada) { [string]$v -cmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -and (-not $esperada -or [string]$v -ceq [string]$esperada) }
 
+  # Why a failed try is worth another one, or $null when it is final. A hiccup of the server is 429, 502, 503, 504, a time
+  # out or a connection that dropped. A refused connection, a name that does not exist and a bad certificate are final.
+  function Soluco($erro) {
+    $motivo = $null
+    for ($e = $erro; $e; $e = $e.InnerException) {
+      if ($e -is [Net.WebException] -and $e.Response) {
+        $codigo = [int]$e.Response.StatusCode
+        if (@(429, 502, 503, 504) -contains $codigo) { $motivo = [string]$codigo; break }
+        if ($codigo -ge 400) { $motivo = $null; break }
+      }
+      if ($e -is [Security.Authentication.AuthenticationException]) { $motivo = $null; break }
+      if ($e -is [Net.Sockets.SocketException]) {
+        # Dropped (10053, 10054), no answer in time (10060), the name server busy (11002).
+        if (@('ConnectionAborted', 'ConnectionReset', 'TimedOut', 'TryAgain') -contains [string]$e.SocketErrorCode) { $motivo = [string]$e.SocketErrorCode } else { $motivo = $null }
+        break
+      }
+      if ($e -is [Net.WebException] -and @('Timeout', 'ReceiveFailure', 'SendFailure', 'ConnectionClosed', 'KeepAliveFailure', 'RequestCanceled') -contains [string]$e.Status) { $motivo = [string]$e.Status }
+      elseif ($e -is [TimeoutException]) { $motivo = 'Timeout' }
+      elseif ($e -is [IO.IOException]) { $motivo = 'ConnectionClosed' }
+    }
+    $motivo
+  }
+  # The wait of a Retry-After (seconds or a date), in seconds; 0 without one.
+  function EsperaPedida($valor) {
+    $quando = [DateTimeOffset]::MinValue
+    if ([string]$valor -match '^\s*[0-9]+\s*$') { [Math]::Min([double]$valor, 9999) }
+    elseif ([DateTimeOffset]::TryParse([string]$valor, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$quando)) { [Math]::Max(0, ($quando - [DateTimeOffset]::UtcNow).TotalSeconds) }
+    else { 0 }
+  }
+  # Downloads $uri into $arquivo, and asks again, at most twice, only after a hiccup of the server. $cada and $total: the
+  # seconds of one try and of all of them; 30 s without a byte end a try. Nothing of a failed try is kept. The error of
+  # a server that did not answer carries SemResposta. HttpWebRequest, because Invoke-WebRequest has no limit for a
+  # download that stops in the middle, and because it is the same in PowerShell 5.1 and 7.
+  function Baixar($uri, $arquivo, $cada = 30, $total = 60) {
+    $fim = [DateTime]::UtcNow.AddSeconds($total)
+    foreach ($pausa in 1, 2, $null) {
+      $sobra = [Math]::Max(1, [Math]::Min($cada, ($fim - [DateTime]::UtcNow).TotalSeconds))
+      $ate = [DateTime]::UtcNow.AddSeconds($sobra)
+      $pedido = $null; $resposta = $null; $saida = $null; $falha = $null; $nosso = $false
+      try {
+        $pedido = [Net.WebRequest]::Create([string]$uri)
+        $pedido.UserAgent = 'specialist-agent-installer'
+        $pedido.KeepAlive = $false
+        $pedido.Timeout = [int]([Math]::Min(30, $sobra) * 1000)
+        $pedido.ReadWriteTimeout = $pedido.Timeout
+        $resposta = $pedido.GetResponse()
+        $entrada = $resposta.GetResponseStream()
+        $nosso = $true; $saida = [IO.File]::Create($arquivo); $nosso = $false
+        $bloco = New-Object byte[] 65536
+        $lidos = 0
+        while (($n = $entrada.Read($bloco, 0, $bloco.Length)) -gt 0) {
+          # An error of the disk is ours, not of the server.
+          $nosso = $true; $saida.Write($bloco, 0, $n); $nosso = $false
+          $lidos += $n
+          if ([DateTime]::UtcNow -gt $ate) { throw (New-Object TimeoutException) }
+        }
+        if ($resposta.ContentLength -gt $lidos) { throw (New-Object IO.EndOfStreamException) }
+      } catch { $falha = $_.Exception }
+      finally {
+        if ($saida) { $saida.Dispose() }
+        if ($falha -and $pedido) { $pedido.Abort() }
+      }
+      if (-not $falha) { $resposta.Close(); break }
+      Remove-Item -LiteralPath $arquivo -Force -ErrorAction SilentlyContinue
+      while ($falha -is [Management.Automation.RuntimeException] -and $falha.InnerException) { $falha = $falha.InnerException }
+      $motivo = if ($nosso) { $null } else { Soluco $falha }
+      if (-not $motivo) { throw $falha }
+      $espera = if ($falha -is [Net.WebException] -and $falha.Response) { EsperaPedida $falha.Response.Headers['Retry-After'] } else { 0 }
+      # A server that asks for more than 10 s is not asked again now.
+      if ($null -eq $pausa -or $espera -gt 10 -or [DateTime]::UtcNow.AddSeconds([Math]::Max($espera, $pausa)) -ge $fim) {
+        $sem = New-Object InvalidOperationException ("$motivo" + ': ' + $uri)
+        $sem.Data['SemResposta'] = $true
+        throw $sem
+      }
+      Start-Sleep -Milliseconds ([int]([Math]::Max($espera, $pausa) * 1000))
+    }
+  }
+
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ('specialist-agent-' + [Guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $tmp -Force | Out-Null
   try {
@@ -46,7 +124,8 @@ function Install-SpecialistAgent {
     $base = 'https://nodejs.org/dist/latest-v24.x'
     $linha = $null
     try {
-      $somas = [string](Invoke-RestMethod -Uri "$base/SHASUMS256.txt" -UseBasicParsing)
+      Baixar "$base/SHASUMS256.txt" (Join-Path $tmp 'SHASUMS256.txt')
+      $somas = [IO.File]::ReadAllText((Join-Path $tmp 'SHASUMS256.txt'))
       $linha = ($somas -split "`n") | Where-Object { $_ -match " node-v[\d.]+-win-$arq\.zip\s*$" } | Select-Object -First 1
     } catch { if (-not $atual) { throw } }
     $node = $null
@@ -56,7 +135,7 @@ function Install-SpecialistAgent {
       Diga 'Baixando o Node.js oficial (nodejs.org)...' 'Downloading the official Node.js (nodejs.org)...'
       $partes = $linha.Trim() -split '\s+'
       $zip = Join-Path $tmp $partes[1]
-      Invoke-WebRequest -Uri "$base/$($partes[1])" -OutFile $zip -UseBasicParsing
+      Baixar "$base/$($partes[1])" $zip 1800 1800
       if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower() -cne $partes[0].ToLower()) {
         Erro 'O Node.js baixado n\u00e3o confere com o publicado. Nada foi instalado.' 'The downloaded Node.js does not match the published checksum. Nothing was installed.'
         return $false
@@ -100,7 +179,8 @@ function Install-SpecialistAgent {
       $pacote = $env:SA_PACKAGE
     } else {
       Diga 'Baixando o agente...' 'Downloading the agent...'
-      $app = (Invoke-RestMethod -Uri "$site/app.json" -UseBasicParsing).app
+      Baixar "$site/app.json" (Join-Path $tmp 'app.json')
+      $app = ([IO.File]::ReadAllText((Join-Path $tmp 'app.json')) | ConvertFrom-Json).app
       $url = [string]$app.agent.url
       $sha = [string]$app.agent.sha256
       if ([string]$app.version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$' -or $sha -cnotmatch '^[0-9a-f]{64}$') {
@@ -109,7 +189,7 @@ function Install-SpecialistAgent {
       }
       $versaoApp = [string]$app.version
       $pacote = Join-Path $tmp 'pacote.tgz'
-      Invoke-WebRequest -Uri $url -OutFile $pacote -UseBasicParsing
+      Baixar $url $pacote 1800 1800
       if ((Get-FileHash -LiteralPath $pacote -Algorithm SHA256).Hash.ToLower() -cne $sha) {
         Erro 'O pacote baixado n\u00e3o confere com o publicado. O agente n\u00e3o foi instalado.' 'The downloaded package does not match the published checksum. The agent was not installed.'
         return $false
@@ -168,6 +248,10 @@ function Install-SpecialistAgent {
     Write-Host ''
     return $true
   } catch {
+    if ($_.Exception.Data['SemResposta']) {
+      Erro ('O servidor n\u00e3o respondeu (' + $_.Exception.Message + '). Basta tentar de novo mais tarde.') ('The server did not answer (' + $_.Exception.Message + '). Trying again later is enough.')
+      return $false
+    }
     # Any other error (download, Expand-Archive, Move-Item...) gets a message of its own instead of surfacing raw.
     Erro ('Algo deu errado: ' + $_.Exception.Message) ('Something went wrong: ' + $_.Exception.Message)
     return $false
@@ -176,6 +260,7 @@ function Install-SpecialistAgent {
   }
 }
 
+# These last lines are the only ones that run anything: a file cut in the middle does not parse, or only defines the function.
 # A failure must reach the caller. A file run exits with 1; under irm | iex, exit would close the PowerShell window,
 # so it throws instead (pwsh -Command "irm ... | iex" then ends with a non-zero code).
 if (-not (Install-SpecialistAgent)) {
