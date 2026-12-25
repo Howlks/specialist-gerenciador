@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
 import { createFakeHome, snapshot, skill, write } from '../../core/test/fake-home.ts'
 
@@ -26,7 +27,8 @@ function setup() {
   mkdirSync(bin)
   const system = process.platform === 'win32' ? [join(process.env.SystemRoot!, 'System32')] : ['/bin', '/usr/bin']
   const env: Record<string, string | undefined> = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH' && !k.startsWith('GIT_'))),
+    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH' && !/^(GIT_|XDG_|COPILOT_HOME|GEMINI_CLI_HOME|OPENCODE_CONFIG)/.test(k))),
+    APPDATA: join(f.home, 'AppData', 'Roaming'), LOCALAPPDATA: join(f.home, 'AppData', 'Local'),
     PATH: [bin, dirname(process.execPath), GIT, ...system].join(delimiter),
     NO_COLOR: '1', SA_LANG: 'pt', SA_NO_NET: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '',
     GIT_CONFIG_GLOBAL: join(f.home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
@@ -196,6 +198,66 @@ function withClaude() {
   write(join(s.home, '.specialist-agent', 'marketplaces.json'), { version: 1, marketplaces: { ours: 'acme/ours' } })
   return { ...s, marketplaces: () => Object.keys(json(join(plugins, 'known_marketplaces.json'))), installed: () => Object.keys(json(join(plugins, 'installed_plugins.json')).plugins), settings: () => json(join(s.home, '.claude', 'settings.json')) }
 }
+
+const DEVIN = process.platform === 'win32' ? 'AppData/Roaming/devin' : '.config/devin'
+/** The skill folder of each AI, its file of connectors and where they are in it. */
+const PLACES: Record<Ai, { skills: string; servers: string; key?: string }> = {
+  claude: { skills: '.claude/skills', servers: '.claude.json', key: 'mcpServers' },
+  cursor: { skills: '.cursor/skills', servers: '.cursor/mcp.json', key: 'mcpServers' },
+  codex: { skills: '.agents/skills', servers: '.codex/config.toml' },
+  antigravity: { skills: '.gemini/config/skills', servers: '.gemini/config/mcp_config.json', key: 'mcpServers' },
+  vscode: { skills: '.copilot/skills', servers: '.copilot/mcp-config.json', key: 'mcpServers' },
+  'gemini-cli': { skills: '.gemini/skills', servers: '.gemini/settings.json', key: 'mcpServers' },
+  windsurf: { skills: `${DEVIN}/skills`, servers: `${DEVIN}/mcp_config.json`, key: 'mcpServers' },
+  opencode: { skills: '.config/opencode/skills', servers: '.config/opencode/opencode.json', key: 'mcp' },
+}
+const TARGET_TOML = '[mcp_servers.target-server]\ncommand = "npx"\nargs = ["target"]\n'
+const MINE_TOML = '# written by me\nmodel = "gpt-5"\n\n[mcp_servers.my-server] # keep\ncommand = "node"\n\n'
+
+describe('remove touches only what was asked, in each AI', { timeout: 200_000 }, () => {
+  // The same names are in the eight AIs, next to a skill, a connector and settings the person wrote.
+  it.each(AIS)('%s: its two items leave, everything else in the home folder stays, and --undo gives them back', (ai) => {
+    const s = setup()
+    for (const x of AIS) {
+      const { skills, servers, key } = PLACES[x]
+      write(join(s.home, skills, 'target-skill', 'SKILL.md'), skill('target-skill', 'To remove.'))
+      write(join(s.home, skills, 'target-skill', 'my-notes.md'), `Notes I wrote in ${x}.`)
+      write(join(s.home, skills, 'my-skill', 'SKILL.md'), skill('my-skill', `Mine, in ${x}.`))
+      const server = (name: string) => (x === 'opencode' ? { type: 'local', command: ['npx', name], enabled: true } : { command: 'npx', args: [name] })
+      write(join(s.home, servers), key ? { mySetting: { of: x }, [key]: { 'my-server': server('mine'), 'target-server': server('target') } } : MINE_TOML + TARGET_TOML)
+    }
+    const { skills, servers, key } = PLACES[ai]
+    const others = (rel: string) => rel.startsWith('.specialist-agent/') || rel.endsWith('.sa-bak') || rel === servers
+    const config = () => readFileSync(join(s.home, servers), 'utf8')
+    const [before, configBefore] = [snapshot(s.home, others), config()]
+    const targets = ['remove', 'target-skill', 'target-server', '--ai', ai]
+    expect(s.run(...targets, '--dry-run').code).toBe(0)
+    expect([snapshot(s.home, others), config()]).toEqual([before, configBefore])
+    // Without a yes there is no answer, and nothing leaves.
+    expect(s.run(...targets).code).toBe(1)
+    expect([snapshot(s.home, others), config()]).toEqual([before, configBefore])
+
+    const r = s.run(...targets, '--yes')
+    expect(r.code, r.text).toBe(0)
+    expect(snapshot(s.home, others)).toEqual(Object.fromEntries(Object.entries(before).filter(([rel]) => !rel.startsWith(`${skills}/target-skill/`))))
+    if (key) {
+      const expected = JSON.parse(configBefore)
+      delete expected[key]['target-server']
+      expect(JSON.parse(config())).toEqual(expected)
+    } else expect(config().trimEnd()).toBe(MINE_TOML.trimEnd())
+    // What the person wrote inside the skill is in the copy.
+    expect(Object.values(snapshot(join(s.home, '.specialist-agent', 'trash')))).toContain(`Notes I wrote in ${ai}.`)
+
+    const back = s.run('remove', '--undo', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect(snapshot(s.home, others)).toEqual(before)
+    if (key) expect(JSON.parse(config())).toEqual(JSON.parse(configBefore))
+    else {
+      expect(config().startsWith(MINE_TOML.trimEnd())).toBe(true)
+      expect(config()).toContain('[mcp_servers.target-server]')
+    }
+  })
+})
 
 describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
   it('a skill, a connector and an agent leave with a copy and come back as they were', () => {
