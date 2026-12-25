@@ -106,6 +106,18 @@ describe('text contrast', () => {
       for (const background of ['bg', 'surface', 'raise', 'panel', 'code', 'copper-soft']) expect(contrast(color(text), color(background)), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(['light', 'dark'] as const)('%s: the seal text reaches 4.5:1 on its own tint', (theme) => {
+    const color = (name: string) => new RegExp(`--${name}:(#[0-9a-f]{6})`).exec(themes[theme])![1]!
+    const css = readFileSync(join(SRC, 'features', 'security', 'SecuritySeal.module.css'), 'utf8')
+    const text = Number(/[;{]color:color-mix\(in srgb,var\(--k\) (\d+)%,var\(--ink\)\)/.exec(css)![1]) / 100
+    const tint = Number(/background:color-mix\(in srgb,var\(--k\) (\d+)%,transparent\)/.exec(css)![1]) / 100
+    const mix = (a: string, b: string, part: number) =>
+      `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+    for (const state of ['ok', 'slow', 'no'])
+      for (const background of ['bg', 'surface', 'raise', 'panel'])
+        expect(contrast(mix(color(state), color('ink'), text), mix(color(state), color(background), tint)), `${state} on ${background}`).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('no text uses --faint or --copper, which do not reach it: only icons, marks and the brand', () => {
     const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.css') && !f.endsWith('Logo.module.css'))
     const found = files.flatMap((f) =>
