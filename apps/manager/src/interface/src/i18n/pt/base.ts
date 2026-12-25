@@ -58,6 +58,7 @@ export const base = {
   'sega.pacote-recente': 'Roda um pacote novo ou com versão recém-publicada.',
   'sega.pos-instalacao': 'Roda um script sozinho quando o pacote é instalado (npm install).',
   'sega.binario': 'Traz programas já compilados, que a análise não lê.',
+  'sega.instrucao-nao-lida': 'Tem instruções ou configurações que a análise não conseguiu ler.',
   'side.courses': 'Cursos',
   'nav.installed': 'Instalados',
   'nav.discover': 'Descobrir',

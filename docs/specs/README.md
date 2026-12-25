@@ -198,7 +198,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Targets and dependencies](core/targets-and-dependencies.md)
 - [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
-### operations (35)
+### operations (36)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -219,6 +219,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Health report](operations/health-report.md)
 - [In-house skills, the GEO pack and the video cuts pack](operations/house-skills.md)
 - [Install test](operations/install-test.md)
+- [Links, submodules and Git LFS in the daily scan](operations/scan-links.md)
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md)

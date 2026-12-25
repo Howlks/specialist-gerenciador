@@ -19,6 +19,8 @@ import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
 import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, agentFilesOf, ruleFilesOf, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs";
 import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
+import { linkedToRead, unreadFindings } from "./security-rules.mjs";
+import { followLinks, isLfsPointer, namedPaths, parseTree, submodulesOf } from "./security-links.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "security.json");
@@ -68,8 +70,8 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     const ls = await run("git", ["-c", "core.quotePath=false", "ls-tree", "-r", "-l", "-z", commit], { cwd: r });
     const tree = [];
     for (const line of ls.out.split("\0")) {
-      const m = /^\d+ blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/s.exec(line);
-      if (m) tree.push({ blob: m[1], size: Number(m[2]), caminho: m[3] });
+      const m = /^(\d+) blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/s.exec(line);
+      if (m) tree.push({ blob: m[2], size: Number(m[3]), caminho: m[4], link: m[1] === "120000" });
     }
     const readBlob = async (a) => {
       const t = await run("git", ["cat-file", "-p", a.blob], { cwd: r, timeout: 30000 });
@@ -87,44 +89,66 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
       rules[file] = { commit: at, sha256: createHash("sha256").update(texto, "utf8").digest("hex"), findings };
       ruleTokens[file] = estimateTokens(parseFrontmatter(texto).body.trim());
     }
+    // A link is read as what it leads to; one the scan cannot follow, a submodule and a Git LFS pointer are not read (scan-links).
+    const submodules = submodulesOf(ls.out);
+    const linked = await followLinks(tree, { submodules, read: readBlob, first: (p) => isRelevant(p) || agents.has(p) });
     // What is not read is counted (catalog-security R26): binaries, code in other languages, large files and the cut.
-    const reading = { large: 0, overLimit: 0, binaries: tree.filter((a) => isBinary(a.caminho)).length, otherSource: tree.filter((a) => isOtherSource(a.caminho)).length };
+    const reading = { large: 0, overLimit: 0, binaries: tree.filter((a) => isBinary(a.caminho)).length, otherSource: tree.filter((a) => isOtherSource(a.caminho)).length, links: 0, submodules: submodules.length, lfs: 0 };
+    const inSubmodule = new Set(submodules);
+    reading.links = new Set(linked.unread.map((a) => a.link).filter((p) => !inSubmodule.has(p))).size;
     // The package.json files come first: the files their install scripts run are read wherever they are (R22).
     const texts = new Map();
     const cited = new Set();
-    const paths = new Set(tree.map((a) => a.caminho));
-    for (const a of tree) {
+    const plain = tree.filter((a) => !a.link);
+    const paths = new Set([...plain, ...linked.files].map((a) => a.caminho));
+    for (const a of [...plain, ...linked.files]) {
       if (!isPackageJson(a.caminho) || !(a.size <= MAX_BLOB)) continue;
       const texto = await readBlob(a);
       if (texto == null) continue;
-      texts.set(a.caminho, texto);
+      // By path, a link keeps the text git has for it (its target): what it leads to is read again below.
+      if (!a.to) texts.set(a.caminho, texto);
       for (const c of citedFiles(a.caminho, texto)) if (paths.has(c)) cited.add(c);
     }
     const files = [];
-    for (const a of tree) {
+    const large = [];
+    for (const a of [...plain, ...linkedToRead(linked.files, { cited, agents })]) {
       if (!isRelevant(a.caminho) && !cited.has(a.caminho) && !agents.has(a.caminho)) continue;
-      if (!(a.size <= MAX_BLOB)) reading.large++;
-      else files.push(a);
+      if (a.size <= MAX_BLOB) files.push(a);
+      else reading.large = large.push(a.caminho);
     }
     // Past 1,500, package.json, configuration and the cited files first, then instructions, shell scripts and the rest (R24).
     files.sort(readOrder(new Set([...cited, ...agents])));
     reading.overLimit = Math.max(0, files.length - maxFiles);
     const readItems = [];
+    const pointers = [];
+    const failed = [];
     for (const a of files.slice(0, maxFiles)) {
       const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
-      if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
+      if (texto != null && isLfsPointer(texto)) reading.lfs = pointers.push(a.caminho);
+      else if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
+      else failed.push(a.caminho);
     }
-    const { findings, pacotes, agentPackages } = scanReadFiles(readItems, repo, { cited, agentFiles: agents, paths: tree.map((a) => a.caminho) });
+    // The manifests say which folders are plugins; the marketplace may itself be behind a link.
+    const places = [...submodules, ...linked.unread.map((a) => a.caminho)];
+    const manifests = [];
+    for (const a of places.length ? [...plain, ...linked.files] : []) {
+      if ((PLUGIN_JSON.test(a.caminho) || a.caminho === MARKETPLACE) && a.size <= MAX_BLOB) manifests.push({ caminho: a.caminho, texto: (await readBlob(a)) ?? "" });
+    }
+    const unread = unreadFindings({ files: [...pointers, ...failed, ...large, ...files.slice(maxFiles).map((a) => a.caminho)], places, cited, agents, named: namedPaths(manifests) });
+    const { findings, pacotes, agentPackages } = scanReadFiles(readItems, repo, { cited, agentFiles: agents, paths: tree.map((a) => a.caminho), unread });
     const hashes = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
-    const tokens = cloneTokens(readItems, { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
+    // A skill or part behind a link weighs what its text weighs, also when that text was read at its own path.
+    const readAt = new Map(readItems.map((a) => [a.caminho, a.texto]));
+    const again = linked.files.filter((a) => !readAt.has(a.caminho) && readAt.has(a.to)).map((a) => ({ caminho: a.caminho, texto: readAt.get(a.to) }));
+    const tokens = cloneTokens([...readItems, ...again], { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
     if (ruleFiles.length) tokens.rules = ruleTokens;
     // For the component detection of a suggested repository (submit-by-url R6): every path of the tree, the `.mcp.json`
     // and `plugin.json` files read, and the root marketplace, which the scan itself does not read. The daily record
     // (rescanRecord) does not keep them.
     const manifestos = readItems.filter((a) => MANIFEST.test(a.caminho)).map(({ caminho, texto }) => ({ caminho, texto }));
-    const market = tree.find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
+    const market = [...plain, ...linked.files].find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
     const marketText = market ? await readBlob(market) : null;
     if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
     return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, ...(agentPackages ? { agentPackages } : {}), ...(ruleFiles.length ? { rules } : {}), tokens, caminhos: tree.map((a) => a.caminho), manifestos };
@@ -154,22 +178,50 @@ export async function summarizeChanges(repo, from, to, { base = "https://github.
     const parts = ns.out.split("\0");
     const changed = [];
     for (let i = 0; i + 1 < parts.length; i += 2) if (parts[i]) changed.push({ status: parts[i][0], caminho: parts[i + 1] });
-    const instructionFiles = changed.filter((f) => isInstructions(f.caminho)).map((f) => f.caminho);
+    // What the links of each commit lead to (scan-links): a new text behind one is a change at the link's path.
+    const blobText = async (blob) => {
+      const t = await git("cat-file", "-p", blob);
+      return t.code === 0 ? t.out : null;
+    };
+    const sideOf = async (commit) => {
+      const { out } = await git("ls-tree", "-r", "-z", commit);
+      const tree = parseTree(out);
+      const links = tree.filter((a) => a.link).map((a) => a.caminho);
+      const { files } = await followLinks(tree, { submodules: submodulesOf(out), read: (a) => blobText(a.blob), first: isRelevant });
+      const blobs = new Map(tree.filter((a) => !a.link).map((a) => [a.caminho, a.blob]));
+      const linked = linkedToRead(files);
+      for (const a of linked) blobs.set(a.caminho, a.blob);
+      return { links, linked: linked.map((a) => a.caminho), blobs };
+    };
+    const [old, now] = [await sideOf(from), await sideOf(to)];
+    const isLink = new Set([...old.links, ...now.links]);
+    const behind = [];
+    for (const caminho of new Set([...old.linked, ...now.linked])) {
+      const [before, after] = [old.blobs.get(caminho), now.blobs.get(caminho)];
+      if (before !== after) behind.push({ status: !before ? "A" : !after ? "D" : "M", caminho, before, after, behind: true });
+    }
+    const instructionFiles = [...new Set([...changed, ...behind].map((f) => f.caminho).filter(isInstructions))].sort();
     let lines = 0;
-    if (instructionFiles.length) {
-      const num = await git("diff", "--no-renames", "--numstat", "-z", from, to, "--", ...instructionFiles.map((p) => `:(literal)${p}`));
+    const count = (num) => {
       for (const entry of num.out.split("\0")) {
         const m = /^(\d+|-)\t(\d+|-)\t/.exec(entry);
         if (m) lines += (Number(m[1]) || 0) + (Number(m[2]) || 0);
       }
+    };
+    const direct = changed.filter((f) => isInstructions(f.caminho) && !isLink.has(f.caminho)).map((f) => f.caminho);
+    if (direct.length) count(await git("diff", "--no-renames", "--numstat", "-z", from, to, "--", ...direct.map((p) => `:(literal)${p}`)));
+    for (const f of behind.filter((x) => isInstructions(x.caminho))) {
+      if (f.before && f.after) count(await git("diff", "--numstat", "-z", f.before, f.after));
+      else lines += ((await blobText(f.before || f.after)) ?? "").split("\n").filter((l, i, all) => l || i < all.length - 1).length;
     }
     const versions = async (f) => {
+      if (f.behind) return { before: f.before ? await blobText(f.before) : null, after: await blobText(f.after) };
       const after = await git("show", `${to}:${f.caminho}`);
       if (after.code !== 0) return null;
       const before = f.status === "M" ? await git("show", `${from}:${f.caminho}`) : null;
       return { before: before && before.code === 0 ? before.out : null, after: after.out };
     };
-    const kept = changed.filter((x) => x.status === "A" || x.status === "M");
+    const kept = [...changed.filter((x) => !isLink.has(x.caminho)), ...behind].filter((x) => x.status === "A" || x.status === "M");
     const scripts = [];
     for (const f of kept.filter((x) => isPackageJson(x.caminho))) {
       const v = await versions(f);

@@ -59,6 +59,7 @@ export const base = {
   'sega.pacote-recente': 'Runs a new package or a freshly published version.',
   'sega.pos-instalacao': 'Runs a script on its own when the package is installed (npm install).',
   'sega.binario': "Ships compiled programs, which the analysis doesn't read.",
+  'sega.instrucao-nao-lida': 'Has instructions or settings the analysis could not read.',
   'side.courses': 'Courses',
   'nav.installed': 'Installed',
   'nav.discover': 'Discover',
