@@ -328,8 +328,24 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('pinned')
     expect(securityLabel(item(skilldir, {}))).toBe('analyzed')
     expect(securityLabel(item(skilldir, null))).toBeNull()
+    expect(securityLabel(item(skilldir, { reading: { coverage: 'none' }, commit: COMMIT }))).toBe('not-analyzed')
     // A `blocked` that is not exactly true does not count.
     expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: 'sim' } }))).toBe('pinned')
+  })
+
+  it('what a seal says: a good level never shows for code nobody read; warning and risk stay beside it', async () => {
+    const { codeNotRead, sealMarks } = await import('../src/filters.ts')
+    for (const unread of [{ checks: checks(null) }, { reading: { coverage: 'none' } }]) {
+      expect(codeNotRead(item(skilldir, unread))).toBe(true)
+      expect(sealMarks(item(skilldir, unread), 'ok')).toEqual(['not-analyzed'])
+      expect(sealMarks(item(skilldir, unread), 'warning')).toEqual(['warning', 'not-analyzed'])
+      expect(sealMarks(item(skilldir, unread), 'risk')).toEqual(['risk', 'not-analyzed'])
+    }
+    expect(codeNotRead(item(skilldir, { reading: { coverage: 'partial' } }))).toBe(false)
+    expect(sealMarks(item(skilldir, {}), 'ok')).toEqual(['ok'])
+    // Without an analysis there is no seal at all.
+    expect(codeNotRead(item(skilldir, null))).toBe(false)
+    expect(sealMarks(item(skilldir, null), '')).toEqual([])
   })
 
   it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {

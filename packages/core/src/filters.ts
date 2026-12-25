@@ -5,6 +5,7 @@ import { recipeAis } from './ai-recipe.ts'
 import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
+import { readState } from './security-reading.ts'
 import { noAccents } from './text.ts'
 
 /** Value of an attribute that the catalog does not provide. */
@@ -22,7 +23,24 @@ export const SECURITY_LEVELS = ['ok', 'warning', 'risk'] as const
 export const SECURITY_LABELS = ['blocked', 'risk', 'not-analyzed', 'pinned', 'analyzed'] as const
 export type SecurityLabel = (typeof SECURITY_LABELS)[number]
 
-type Analysis = { level?: string; checks?: { id?: string; ok?: boolean | null }[]; reviewed?: { level?: string; blocked?: unknown } }
+type Analysis = { level?: string; reviewed?: { level?: string; blocked?: unknown } }
+
+/**
+ * The analysis ran, but read none of the item's code, as `readState` (security-reading.ts) answers. The one rule behind the label, the seal on a card and the pages. False without `security`: there is no seal then.
+ */
+export function codeNotRead(m: { security?: unknown } | null | undefined): boolean {
+  return !!m?.security && !readState(m.security).codeRead
+}
+
+/**
+ * What a seal says, in order (site/security-and-seals.md R3): the level, and `not-analyzed` when the code was not read. A
+ * good level never shows for code nobody read; `warning` and `risk` stay, since a finding or curation gave them.
+ */
+export function sealMarks<L extends string>(m: { security?: unknown } | null | undefined, level: L | '' | null | undefined): (L | 'not-analyzed')[] {
+  if (!level) return []
+  if (!codeNotRead(m)) return [level]
+  return level === 'ok' ? ['not-analyzed'] : [level, 'not-analyzed']
+}
 
 /** Not for a cloned repository, whose files come at the newest commit whatever the commands say. Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
 const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
@@ -32,7 +50,7 @@ const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
 
 /**
  * The label next to the seal (security-phase-2 R13), without changing `security.level` or the seal filter: `blocked` (curation's
- * review), `risk` (the effective level), `not-analyzed` (the `conteudo` check with no result), `pinned` (the plan takes
+ * review), `risk` (the effective level), `not-analyzed` (`codeNotRead`), `pinned` (the plan takes
  * `security.commit`, or every command runs a package with an exact version) or `analyzed`. Without `security`, null. With
  * `commitPinned: false`, `security.commit` does not count: for an install that takes HEAD.
  */
@@ -44,7 +62,7 @@ export function securityLabel(
   if (!m || !security) return null
   if (isBlockedItem(m)) return 'blocked'
   if ((security.reviewed?.level || security.level) === 'risk') return 'risk'
-  if (security.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'not-analyzed'
+  if (codeNotRead(m)) return 'not-analyzed'
   if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'pinned'
   return 'analyzed'
 }
