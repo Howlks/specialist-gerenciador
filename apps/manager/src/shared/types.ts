@@ -41,7 +41,7 @@ export interface ReportedGpu {
   vram?: number
 }
 
-export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
+export type Source = 'plugin' | 'skill' | 'agent' | 'mcp' | 'folder' | 'program' | 'manual'
 
 /** The AI an entry belongs to: the context controller's adapter ids (`claude` is Claude Code). */
 export type { Ai }
@@ -63,7 +63,7 @@ export interface Entry {
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
-  /** The AI that owns it: Claude Code plugins, skills and connectors are `claude`; folders, programs and "já tenho" have none. */
+  /** The AI that owns it: Claude Code plugins, skills, agents (an agent item's folder too) and connectors are `claude`; other folders, programs and "já tenho" have none. */
   ai?: Ai
   version?: string | null
   commit?: string | null
@@ -97,6 +97,9 @@ export interface Entry {
  * does in Claude Code ("já tenho", the site's choices, the profile and "Na web").
  */
 export const isOtherAi = (e: { ai?: Ai | undefined }) => !!e.ai && e.ai !== 'claude'
+
+/** Claude Code agents: a file of the user, or the folder of a catalog item that copied them (core/agents-in-catalog.md R5, R12). */
+export const isAgentEntry = (e: { source: Source; kind: string }) => e.source === 'agent' || (e.source === 'folder' && e.kind === 'agent')
 
 export type ItemStatus = 'current' | 'update' | 'discontinued' | 'stale' | 'unknown'
 

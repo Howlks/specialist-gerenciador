@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { agentFilesProblem, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository, itemAttributes } from '../src/filters.ts'
-import { agentsEnabled, installAgents, readAgentHeader, removeAgents, setAgents } from '../src/node/agent-files.ts'
+import { agentFolders, agentOwners, agentsEnabled, installAgents, readAgentHeader, removeAgents, setAgents } from '../src/node/agent-files.ts'
+import { createContextController } from '../src/node/context-controller.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { AgentFile, CatalogItem } from '../src/types.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -68,6 +69,27 @@ describe('the plan (R2, R3, R8)', () => {
   it('counts as a download of the repository, for the size and the filters (R9)', () => {
     expect(downloadsRepository(item)).toBe(true)
     expect(itemAttributes(item, { packs: [] }).kind).toEqual(['agent'])
+  })
+})
+
+describe('what the manager and the profiles read (R5, R14)', () => {
+  it('says which item each file came from, and nothing when the marks cannot be read', () => {
+    const t = home()
+    expect(agentOwners(t.h).size).toBe(0)
+    installAgents(t.step)
+    expect([...agentOwners(t.h)].sort()).toEqual([['notes.md', 'crew'], ['reviewer.md', 'crew']])
+    expect(agentFolders(t.h)).toEqual({ on: dirname(t.on('a.md')), off: dirname(t.off('a.md')) })
+    put(join(t.h, '.specialist-agent', 'agents.json'), 'not json')
+    expect(agentOwners(t.h).size).toBe(0)
+  })
+
+  it('the context controller links the agents to the item, so a profile takes them by category', () => {
+    const t = home()
+    installAgents(t.step)
+    put(t.on('mine.md'), agent('Mine'))
+    const catalog = { version: 1, categories: { code: 'Código' }, kinds: {}, environments: {}, prerequisites: {}, items: [item], packs: [] } as never
+    const items = createContextController({ home: t.h, project: null, env: {}, os: 'linux', catalog }).items('claude')
+    expect(items.filter((i) => i.kind === 'agent').map((i) => [i.name, i.catalogId, i.tags.includes('code')]).sort()).toEqual([['Mine', undefined, false], ['Notes', 'crew', true], ['Reviewer', 'crew', true]])
   })
 })
 

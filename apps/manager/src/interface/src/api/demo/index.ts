@@ -157,9 +157,9 @@ export function createDemoApi(): SaApi {
       return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: title } : { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => {
         e.enabled = !!on
         // Another AI's item goes to the library and back: stashed, it only turns on (manage-cursor-and-codex.md R1, R2).
-        if (isOtherAi(e)) {
+        if (isOtherAi(e) || e.source === 'agent') {
           e.stored = !on
-          e.can = { ...e.can, remove: !!on, open: !!on && !!e.path }
+          e.can = { ...e.can, remove: !!on, open: !!on && !!e.path && e.source !== 'agent' }
         } else if (on && e.stored) {
           // Stashed by a profile: back where it was (scan-installed.md R18).
           e.stored = false

@@ -8,7 +8,7 @@ import { translator } from '../i18n'
 import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
-import { busyKeys, idleEntries, statusOf } from './derived'
+import { busyKeys, cacheKind, idleEntries, statusOf } from './derived'
 import { outsideList, withoutHandled } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
@@ -180,7 +180,7 @@ export function createActions(store: Store, api: SaApi) {
     // Without a job (or with an error), the item cannot stay busy waiting for an event that does not come.
     if (!job) return set((st) => ({ pending: toggled(st.pending, key, false) }))
     // How many open sessions read everything again (cache-cost-warning.md R10): only for a change that was accepted.
-    if (costsCache(e.ai || 'claude', [e.source === 'plugin' || e.source === 'mcp' ? e.source : 'skill'])) void warnCache()
+    if (costsCache(e.ai || 'claude', [cacheKind(e)])) void warnCache()
   }
 
   async function remove(key: string) {

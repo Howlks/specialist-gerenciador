@@ -6,7 +6,7 @@ import { type SystemTip, type TipEntry, systemTips } from '@specialist-agent/cor
 import type { CatalogItem } from '../../../shared/catalog'
 import type { Entry, PC, UsageByDays } from '../../../shared/types'
 import { useUi } from './context'
-import { idleEligible, isOtherAi, usageOf } from './derived'
+import { idleEligible, isAgentEntry, isOtherAi, usageOf } from './derived'
 
 interface Input {
   entries: readonly Entry[]
@@ -26,7 +26,7 @@ export function tipsFor({ entries, usage, pc, byId, now = Date.now() }: Input): 
     return {
       key: e.key,
       itemId: e.itemId,
-      source: e.source,
+      source: isAgentEntry(e) ? 'agent' : e.source,
       enabled: e.enabled,
       canToggle: e.can.toggle,
       canRemove: e.can.remove,

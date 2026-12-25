@@ -4,7 +4,7 @@ import { DEFAULT_PROFILE_IDS, defaultProfiles, matches, mergeProfiles, type Ai, 
 import type { SaCalls } from '../../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { ChangeIds, ChangeItem, Entry, Job, ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../../../shared/types'
-import { AI_LABEL, ENTRY_AIS } from '../../state/derived'
+import { AI_LABEL, ENTRY_AIS, isAgentEntry } from '../../state/derived'
 
 type ProfileCalls = Pick<SaCalls, 'profiles' | 'profilePreview' | 'restorePreview' | 'profileSave' | 'profileDelete' | 'profilePin' | 'budgetSave' | 'profileApply' | 'profileRestore' | 'sessions'>
 
@@ -22,10 +22,11 @@ export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCall
   const config: ProfilesConfig = { version: 1, pinned: [], profiles: {}, budget: { claude: 6000 } }
   const active: Partial<Record<Ai, { id: string; before: Set<string> }>> = {}
   const list = () => mergeProfiles(defaultProfiles(cat as unknown as LibraryCatalog), config)
-  const of = (ai: Ai) => entries().filter((e) => e.ai === ai && ['plugin', 'skill', 'mcp'].includes(e.source))
+  const of = (ai: Ai) => entries().filter((e) => e.ai === ai && (['plugin', 'skill', 'mcp'].includes(e.source) || isAgentEntry(e)))
   const cost = (e: Entry) => e.tokens ?? (e.source === 'plugin' ? 180 + (e.inventory?.skills.length || 0) * 95 : e.source === 'mcp' ? 1500 : 60)
   const total = (ai: Ai) => of(ai).reduce((n, e) => n + (e.enabled === false ? 0 : cost(e)), 0) + EXTRA.filter((x) => x.ai === ai).reduce((n, x) => n + x.tokens, 0)
-  const item = (e: Entry): ChangeItem => ({ id: e.key, name: e.name, kind: e.source, tokens: cost(e) })
+  const kindOf = (e: Entry) => (isAgentEntry(e) ? 'agent' : e.source)
+  const item = (e: Entry): ChangeItem => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e) })
   const isPinned = (e: Entry) => config.pinned.includes(e.name)
   const wanted = (p: Profile, e: Entry) => {
     const m = e.itemId ? byId[e.itemId] : undefined
@@ -48,7 +49,7 @@ export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCall
       total: total(ai) - savings,
       budget: config.budget?.[ai] ?? null,
       restart: [...enable, ...store].some((e) => e.source !== 'skill'),
-      files: [...new Set([...enable, ...store].map((e) => (e.source === 'skill' ? `~/.${ai}/skills/${e.id}` : e.source === 'plugin' ? '~/.claude/settings.json' : ai === 'claude' ? '~/.claude.json' : ai === 'codex' ? '~/.codex/config.toml' : `~/.${ai}/mcp.json`))), '~/.specialist-agent/library'],
+      files: [...new Set([...enable, ...store].map((e) => (isAgentEntry(e) ? '~/.claude/agents' : e.source === 'skill' ? `~/.${ai}/skills/${e.id}` : e.source === 'plugin' ? '~/.claude/settings.json' : ai === 'claude' ? '~/.claude.json' : ai === 'codex' ? '~/.codex/config.toml' : `~/.${ai}/mcp.json`))), '~/.specialist-agent/library'],
       security: { counts: { none: enable.filter((e) => !e.itemId).length }, flagged },
     }
   }
@@ -80,7 +81,7 @@ export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCall
           savings: cost(e),
         })),
         items: [
-          ...items.map((e) => ({ id: e.key, name: e.name, kind: e.source, tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
+          ...items.map((e) => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
           ...EXTRA.filter((x) => x.ai === ai).map((x) => ({ id: x.id, name: x.name, kind: x.kind, tokens: x.tokens, enabled: true, manageable: false, reason: en() ? 'Your own instructions' : 'As suas instruções' })),
         ].sort((x, y) => y.tokens - x.tokens),
       }

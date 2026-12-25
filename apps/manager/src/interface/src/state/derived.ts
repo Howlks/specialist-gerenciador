@@ -1,7 +1,7 @@
 // Calculations made from the state: status, counts, usage and what is busy.
 import { AIS, AI_NAME } from 'specialist-context/browser'
 import type { CatalogItem } from '../../../shared/catalog'
-import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isOtherAi } from '../../../shared/types'
+import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isAgentEntry, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
@@ -14,7 +14,13 @@ export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.s
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
 
 /** An entry of an AI other than Claude Code (manager-across-ais.md): no usage, and not "installed" for the Claude Code install. */
-export { isOtherAi }
+export { isAgentEntry, isOtherAi }
+
+/** What Claude Code loads and the usage history can name: plugins, skills, connectors and agents. */
+export const isInClaude = (e: Entry) => !isOtherAi(e) && (['plugin', 'skill', 'mcp', 'agent'].includes(e.source) || (isAgentEntry(e) && e.enabled !== null))
+
+/** The kind of an entry for the cache warning (cache-cost-warning.md R6). */
+export const cacheKind = (e: Entry) => (isAgentEntry(e) ? 'agent' : e.source === 'plugin' || e.source === 'mcp' ? e.source : 'skill')
 
 /** Every AI the context controller reads, in its order, with the names their makers use. */
 export const ENTRY_AIS: readonly Ai[] = AIS
@@ -87,7 +93,10 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed:
     keys.add('skill:' + e.id)
     keys.add('cmd:' + e.id)
   } else if (e.source === 'mcp') keys.add('mcp:' + e.id)
-  else return null
+  else if (isAgentEntry(e) && e.enabled !== null) {
+    // The history has the name of the agent that was called, the one in its header.
+    for (const a of e.source === 'agent' ? [e.name] : e.inventory?.agents || []) keys.add('agent:' + a)
+  } else return null
   let uses = 0
   // By project folder, when the agent sends it (system-tips.md R10).
   const folders: Record<string, number> | undefined = tt.perFolder ? {} : undefined
@@ -106,17 +115,17 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed:
  * costs 0 tokens (Claude Code leaves it out of its listing) weighs nothing, so it stays out.
  */
 export function idleEligible(e: Entry) {
-  if (isOtherAi(e) || !e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
-  if (e.source === 'skill') return e.tokens !== 0
+  if (!isInClaude(e) || !e.can.toggle || e.enabled === false) return false
+  if (e.source === 'skill' || isAgentEntry(e)) return e.tokens !== 0
   if (e.source !== 'plugin') return true
   const inv = e.inventory
   return e.kind !== 'mod' && !!inv && !!(inv.skills.length || inv.agents.length || inv.mcp.length)
 }
 
-/** What goes into the context share (usage.md R24): an enabled standalone skill, plugin with an inventory (not a mod) or connector. */
+/** What goes into the context share (usage.md R24): an enabled standalone skill, agent, plugin with an inventory (not a mod) or connector. */
 export function weighsOnContext(e: Entry) {
   // The share is of Claude Code's context: a Cursor or Codex item weighs on its own AI (manager-across-ais.md R10).
-  if (isOtherAi(e) || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  if (!isInClaude(e) || e.enabled === false) return false
   return e.source !== 'plugin' || (e.kind !== 'mod' && hasInventory(e))
 }
 
@@ -186,6 +195,7 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
   if (e.source === 'plugin') return e.id
   if (e.stored) return `${AI_LABEL.claude} · ${t('src.stored')}`
   if (e.source === 'skill') return (e.enabled === false ? t('src.disabledSkill') : '~/.claude/skills/') + e.id
+  if (e.source === 'agent') return `~/.claude/agents/${e.id.replace(/:/g, '/')}.md`
   if (e.source === 'mcp') return `${t('src.mcp')} · ${e.description || e.transport || ''}`
   if (e.source === 'folder') return 'SpecialistAgent/' + e.id
   if (e.source === 'program') return e.npm ? 'npm · ' + e.npm : e.path || t('src.program')
@@ -196,6 +206,7 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
 /** The key of the text that says what remove does. System program: the path of each system (only Windows opens the list). */
 export function removeNote(e: Entry, os: OS): string {
   if (isOtherAi(e) && e.source === 'mcp') return 'rm.mcpOther'
+  if (e.source === 'folder' && isAgentEntry(e)) return 'rm.agentItem'
   if (e.source !== 'program') return 'rm.' + e.source
   if (e.npm) return 'rm.programNpm'
   return os === 'win' ? 'rm.program' : os === 'mac' ? 'rm.programMac' : 'rm.programLinux'

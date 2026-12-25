@@ -104,18 +104,21 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
   return out
 }
 
-/**
- * Claude Code's skills and connectors kept in the library, by a profile or by `specialist-agent library store`: they left
- * Claude Code's folder and file, so its own read does not see them, and they are what Installed turns back on (scan-installed.md R18).
- * `present` are the keys already in the list. A stashed plugin stays in Claude Code's list, turned off.
- */
-export function storedClaudeEntries(ctx: AiCtx, idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>): Entry[] {
-  let items: ContextItem[]
+/** Claude Code's items as the controller sees them, the ones in its library included; none when they cannot be read. */
+export function claudeItems(ctx: AiCtx): ContextItem[] {
   try {
-    items = aiController(ctx).items('claude')
+    return aiController(ctx).items('claude')
   } catch {
     return []
   }
+}
+
+/**
+ * Claude Code's skills and connectors kept in the library, by a profile or by `specialist-agent library store`: they left
+ * Claude Code's folder and file, so its own read does not see them, and they are what Installed turns back on (scan-installed.md R18).
+ * `items` are `claudeItems`; `present` are the keys already in the list. The agents have their own entries (agent-entries.ts). A stashed plugin stays in Claude Code's list, turned off.
+ */
+export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>): Entry[] {
   const out = new Map<string, Entry>()
   for (const i of items) {
     if (!shown(i) || !i.inLibrary) continue
@@ -195,7 +198,7 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
   const ai = e.ai!
   // Claude Code's entries have no AI in the key.
   const id = isOtherAi(e) ? e.key : `claude:${e.key}`
-  const item = ctl.items(ai).find((i) => shown(i) && i.kind === e.source && baseId(i.id) === id && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
+  const item = ctl.items(ai).find((i) => (shown(i) || (i.kind === 'agent' && i.scope === 'user')) && i.kind === e.source && baseId(i.id) === id && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
   if (!item) {
     log('! ' + T.changedSinceRead(e.name, AI_NAME[ai]))
     return { ok: false }

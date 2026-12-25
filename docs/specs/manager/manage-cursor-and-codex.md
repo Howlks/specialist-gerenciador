@@ -46,7 +46,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 - `packages/core/src/ai-recipe.ts:115` — `aiRecipe`, the skill and connector recipe per AI; `:68` — `readMcpAdd` (R11, R12)
 - `packages/core/src/plan.ts:90`, `:296` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:201` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:72` — `planRemoval`; `:131` — `runRemoval` (R9)
-- `packages/core/src/node/context-controller.ts:240-245` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
+- `packages/core/src/node/context-controller.ts:249-254` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:46` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:70` — `registerServer`; `packages/cli/src/install/print.ts:51` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:14` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/agent/other-ais.ts` — `otherAiEntries`, `installDestinations`, `switchItem`, `removeConnectorOf`, `registerIn` (R1 to R5, R7, R13, R18)

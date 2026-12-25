@@ -41,6 +41,11 @@ describe('heavy (R5)', () => {
   })
 })
 
+test('an agent is switched off like a skill, even when it cannot run here (R8)', () => {
+  expect(run([e('agent:a', { uses30: 0, tokens: 100 })])[0]).toMatchObject({ id: 'unused:agent:a', action: 'disable' })
+  expect(run([e('folder:a', { source: 'agent', cannotRun: true })])[0]).toMatchObject({ type: 'cannot-run', action: 'disable' })
+})
+
 describe('duplicate (R6)', () => {
   const pair = (a: Partial<TipEntry>, b: Partial<TipEntry>, o: Partial<TipsInput> = {}) => run([e('plugin:a', { itemId: 'x', ...a }), e('skill:b', { itemId: 'x', ...b })], o)
   test('off goes the least used, then the heaviest, then the greater key', () => {

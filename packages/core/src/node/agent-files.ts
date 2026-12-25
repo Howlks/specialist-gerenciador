@@ -165,6 +165,18 @@ export function installAgents({ home, item, from, agents, keepDisabled = false }
   return work.map((w) => w.target)
 }
 
+/** Where Claude Code reads the user's agents (`on`) and where the switch keeps the disabled ones (`off`). */
+export const agentFolders = (home: string): { on: string; off: string } => ({ on: enabledDir(home), off: disabledDir(home) })
+
+/** The catalog item each agent file came from, by file name; empty when the marks cannot be read. */
+export function agentOwners(home: string): Map<string, string> {
+  try {
+    return new Map(Object.entries(readMarks(home)).map(([name, m]) => [name, m.item]))
+  } catch {
+    return new Map()
+  }
+}
+
 const filesOf = (home: string, item: string) => Object.entries(readMarks(home)).filter(([, m]) => m.item === item)
 
 /** Whether the item's agents are enabled: false when all that exist are disabled, null when none came from it. */

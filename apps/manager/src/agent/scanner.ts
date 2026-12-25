@@ -1,19 +1,19 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { agentsEnabled } from '@specialist-agent/core/node/agent-files'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
-import { MEASUREMENTS_FILE } from 'specialist-context'
+import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
 import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import { type ContextInfo, type Entry, type Registry, isOtherAi } from '../shared/types.ts'
+import { type ContextInfo, type Entry, type Registry, isAgentEntry, isOtherAi } from '../shared/types.ts'
+import { itemAgents, looseAgentEntries } from './agent-entries.ts'
 import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { listDirs, readJson, repoFromUrl } from './files.ts'
-import { connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
+import { claudeItems, connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -142,14 +142,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     })
   }
 
-  function folders(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
+  function folders(cat: Catalog, byId: Record<string, CatalogItem>, registry: Partial<Registry>, fromClaude: readonly ContextItem[]): Entry[] {
     return listDirs(ctx.base).map((d) => {
       const path = join(ctx.base, d)
       const git = readGitInfo(path)
       const itemId = one(index(cat).dir.get(d.toLowerCase())) || (git?.url ? one(index(cat).repo.get(repoFromUrl(git.url) || '')) : null)
       const m = itemId ? byId[itemId] : null
-      // The clone of an agent item: its agents turn on and off (core/agents-in-catalog.md R4).
-      const agents = m?.i?.t === 'agentfile' ? agentsEnabled(ctx.home, m.id) : null
+      // The clone of an agent item: its agents turn on and off, and they are what weighs (core/agents-in-catalog.md R4, R5).
+      const agents = m?.i?.t === 'agentfile' ? itemAgents(ctx, fromClaude, m.id) : null
       return {
         key: 'folder:' + d,
         source: 'folder',
@@ -157,7 +157,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         name: m ? m.name : d,
         itemId,
         kind: m?.kind || 'app',
-        enabled: agents,
+        enabled: agents && agents.enabled,
+        ...(agents ? { ai: 'claude' as const, tokens: agents.tokens, inventory: { ...NO_INV, agents: agents.names }, installedAt: registry.items?.[m!.id]?.at || null } : {}),
         commit: git?.commit || null,
         path,
         remote: git?.url || null,
@@ -209,9 +210,13 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
-    fromClaude.push(...storedClaudeEntries(ctx, index(cat), byId, new Set(fromClaude.map((e) => e.key))))
+    const inClaude = claudeItems(ctx)
+    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key))))
+    const clones = folders(cat, byId, registry, inClaude)
+    const withAgents = new Set(clones.filter((e) => isAgentEntry(e) && e.enabled !== null).map((e) => e.itemId!))
+    fromClaude.push(...looseAgentEntries(ctx, inClaude, withAgents))
     // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
-    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...folders(cat, byId)]
+    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...clones]
     // R10 of scan-installed.md: an item already found (Cursor and Codex included) does not become an app.
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))

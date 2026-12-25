@@ -2,7 +2,7 @@
 import type { SystemTip } from '@specialist-agent/core/system-tips'
 import { Button } from '../../components/Button'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
-import { removeNote } from '../../state/derived'
+import { cacheKind, removeNote } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { CacheWarning } from '../profiles/CacheWarning'
 import { useTipText } from './parts'
@@ -22,7 +22,7 @@ export function TipModal({ tip }: { tip: SystemTip }) {
         <p>
           {remove ? tl(removeNote(e, os)) : t('st.disableNote')} {tip.saves > 0 && t('st.savesEach', fmtNum(tip.saves))}
         </p>
-        {!remove && <CacheWarning ai="claude" kinds={[e.source]} savings={tip.saves} />}
+        {!remove && <CacheWarning ai="claude" kinds={[cacheKind(e)]} savings={tip.saves} />}
       </ModalBody>
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>

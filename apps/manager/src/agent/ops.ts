@@ -13,6 +13,7 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { type Entry, type Lang, type PC, type Plan, isOtherAi } from '../shared/types.ts'
+import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -135,7 +136,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     for (const it of plan.items) {
       if (skipped(it)) continue
       steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
-      it.steps.forEach((s) => steps.push(it.ai && it.ai !== 'claude' ? { ...otherAiStep(s, T), itemId: it.m.id } : toJobStep(s, { itemId: it.m.id }, lang)))
+      it.steps.forEach((s) => steps.push(s.type === 'agents' ? { ...agentStep(s.label, lang, () => (bringBack(ctx, controller(), s.item), void installAgents(s))), itemId: it.m.id } : it.ai && it.ai !== 'claude' ? { ...otherAiStep(s, T), itemId: it.m.id } : toJobStep(s, { itemId: it.m.id }, lang)))
     }
     return {
       steps,
@@ -193,7 +194,18 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       if (e.remote) steps.push(...getCode(e.path || ''))
       if (m && m.i.t === 'agentfile') {
         const agents = m.i.agents || []
-        steps.push(agentStep(T.copyAgents, lang, () => void installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })))
+        steps.push(
+          agentStep(T.copyAgents, lang, () => {
+            // The ones a profile stashed get the new text too, and go back to the library.
+            const ctl = controller()
+            const stashed = bringBack(ctx, ctl, m.id)
+            try {
+              installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })
+            } finally {
+              putAway(ctl, stashed)
+            }
+          }),
+        )
       }
       if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
@@ -213,8 +225,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
-    // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18).
-    if (isOtherAi(e) || e.stored) return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
+    // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18), and so does an agent of the user.
+    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
     if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
     if (e.source === 'skill') {
       return [
@@ -232,7 +244,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       ]
     }
     if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
-    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => void setAgents(ctx.home, e.itemId!, on))]
+    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx.home, e.itemId!, on)))]
     return []
   }
 
@@ -253,9 +265,9 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
-    if (e.source === 'skill' || e.source === 'folder') {
+    if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
-      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path))))] : []
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
       return [header, ...agents, toTrash, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]

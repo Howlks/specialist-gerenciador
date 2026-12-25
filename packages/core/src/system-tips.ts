@@ -67,7 +67,7 @@ export interface SystemTip {
 export const TIP_LIMITS = { unusedTokens: 100, heavyTokens: 1000, heavyUses: 4, newDays: 14, scopeUses: 5, scopeFolders: 3 } as const
 
 const PRIORITY: readonly TipType[] = ['cannot-run', 'duplicate', 'unused', 'heavy', 'scope']
-const SWITCHED = ['plugin', 'skill', 'mcp']
+const SWITCHED = ['plugin', 'skill', 'agent', 'mcp']
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 export function systemTips({ entries, today, historyRead, activeFolders, equivalents = () => [] }: TipsInput): SystemTip[] {
