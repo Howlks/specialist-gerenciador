@@ -89,8 +89,10 @@ const body = (text: string) => text.replace(/^---\r?\n[\s\S]*?\r?\n---[^\S\n]*(\
 export function hostedTools({ catalog, skills, site, readSkill }: ToolData, lang: Lang): Record<string, (args: Args) => Output | Promise<Output>> {
   const index = indexCatalog(catalog)
   const base = site.replace(/\/$/, '')
-  const itemUrl = (id: string) => `${base}/items/${id}?lang=${lang}`
-  const packUrl = (id: string) => `${base}/packs/${id}?lang=${lang}`
+  // Portuguese has its own address (site/language.md R17); the plain one opens in the visitor's language without `lang`.
+  const page = (route: string) => (lang === 'pt' ? `${base}/pt${route}` : `${base}${route}?lang=en`)
+  const itemUrl = (id: string) => page(`/items/${id}`)
+  const packUrl = (id: string) => page(`/packs/${id}`)
   const labelOf = (id: string) => {
     const m = index.byId[id]
     return m ? securityLabel(m) : null

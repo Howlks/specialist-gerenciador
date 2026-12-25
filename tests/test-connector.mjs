@@ -175,6 +175,7 @@ test("R4: search and fetch have the shape ChatGPT asks for, with an address the 
     assert.equal(doc.url, r.url);
     assert.ok(doc.title && doc.text.length > 40, r.id);
   }
+  assert.equal((await call("fetch", { id: "ollama" }, { query: "?lang=pt" })).structuredContent.url, `${SITE}/pt/items/ollama`);
   assert.match((await call("fetch", { id: "ollama" })).structuredContent.text, /Security analysis: /);
   assert.deepEqual((await call("search", { query: "" })).structuredContent, { results: [] });
   for (const id of ["nope", "pack:nope", "constructor", "__proto__"]) assert.equal((await call("fetch", { id })).isError, true, id);
