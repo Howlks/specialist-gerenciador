@@ -44,7 +44,7 @@ import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
 import { createItemLinker } from './installed-links.ts'
-import { createToolFilters, toolsFor, type ConnectorItem, type ToolFilterChange, type Wanted } from './tool-filters.ts'
+import { createToolFilters, toolsFor, type ConnectorItem, type MeasuredTools, type ToolFilterChange, type Wanted } from './tool-filters.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 
@@ -282,12 +282,14 @@ export function createContextController(options: ContextControllerOptions = {}) 
     return (i: ContextItem) => on.has(i.id) || (i.enabled && !i.inLibrary && !off.has(i.id))
   }
 
+  const readerOf = (ai: Ai) => filters.reader(ai, bases[ai]!, readMeasurements(join(ctl.root, MEASUREMENTS_FILE)), ctl.library.read().stored.filter((g) => g.ai === ai))
+
   /** The library's plan (a simulation) with the tools of each connector and the tokens counted with them (R16). */
   function withFilters(plan: ChangeResult, profile: Profile | null): { result: ProfileChangeResult; wanted: Wanted[] } {
     const { ai } = plan
     if (!profile?.tools && !filters.current(ai)) return { result: plan, wanted: [] }
     const items = ctl.items(ai)
-    const from = filters.reader(ai, bases[ai]!, readMeasurements(join(ctl.root, MEASUREMENTS_FILE)), ctl.library.read().stored.filter((g) => g.ai === ai))
+    const from = readerOf(ai)
     const isOn = isOnAfter(plan)
     // `exclude` wins over `tools`: a connector in both is not asked for.
     const excluded = new Set((profile?.exclude ?? []).map((x) => x.toLowerCase()))
@@ -417,6 +419,16 @@ export function createContextController(options: ContextControllerOptions = {}) 
     return found
   }
 
+  /** The measured tools of each connector of an AI a profile can filter, the stashed ones too, by item id; null: the AI has no filter. */
+  function profileTools(ai: Ai): Record<string, MeasuredTools> | null {
+    if (!filters.fileOf(ai)) return null
+    const from = readerOf(ai)
+    return Object.fromEntries(ctl.items(ai).flatMap((i) => {
+      const x = i.kind === 'mcp' && i.manageable ? from.tools(i) : null
+      return x ? [[i.id, x]] : []
+    }))
+  }
+
   /** The manager's connector is on and its command has no --compact. */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {
     return summaries.flatMap((r) => {
@@ -494,6 +506,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
     },
     restore,
     connectorTools,
+    profileTools,
   }
 }
 

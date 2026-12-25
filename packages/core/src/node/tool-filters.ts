@@ -78,6 +78,13 @@ export interface ConnectorItem extends ContextItem {
   namesOnly?: boolean
 }
 
+/** What the profile editor shows of a connector (manager/profiles-screen.md R13). */
+export interface MeasuredTools {
+  /** Only the names load, so that is all each tool weighs. */
+  namesOnly: boolean
+  tools: { name: string; tokens: number; on: boolean }[]
+}
+
 interface Entry {
   id: string
   connector: string
@@ -263,7 +270,12 @@ export function createToolFilters({ root, environment: env, now = () => new Date
       const own = ai === 'codex' ? new Set(codexToolLists(user, i.name)?.disabled ?? []) : r.off
       return costWithout(i.name, r.m, new Set([...own, ...r.m.tools.map((x) => x.name).filter((x) => !keep.includes(x))]))
     }
-    return { user, read, after }
+    /** Every measured tool of a connector, stored or not, with what it weighs; on: the person's own files do not turn it off. */
+    const tools = (i: ContextItem): MeasuredTools | null => {
+      const r = read(i)
+      return r && { namesOnly: r.m.namesOnly, tools: r.m.tools.map((x) => ({ name: x.name, tokens: toolTokens(i.name, r.m, x), on: !r.off.has(x.name) })) }
+    }
+    return { user, read, after, tools }
   }
   type Reader = ReturnType<typeof reader>
 
