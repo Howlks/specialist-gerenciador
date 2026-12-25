@@ -21,9 +21,9 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:204` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:111` — `ROUTERS`, the library's adapter and the manager's router per AI; `:68` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:131` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
+- `packages/core/src/node/context-controller.ts:206` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:112` — `ROUTERS`, the library's adapter and the manager's router per AI; `:69` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:133` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
@@ -31,7 +31,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:374` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:376` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:60` — a store written by 3.2.0 is not read (R5)
 - `packages/core/test/hooks-and-permissions.test.ts` — a project item id with the `project` segment (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6); `packages/cli/test/english.test.ts`, in English
@@ -44,4 +44,4 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 - Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
 - Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
-- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, Cursor and Codex hooks, `.claude/rules`, `@` imports of `CLAUDE.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
+- What the library does not read (Cursor commands, Codex prompts, Cursor and Codex hooks; the manager adds `.cursorrules`, `.claude/rules` and the `@` imports of `CLAUDE.md`, `rules-and-instructions.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).

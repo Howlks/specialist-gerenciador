@@ -89,3 +89,34 @@ describe('what to turn on and stash', () => {
     expect(ask(null, controller({ profile: false, store: [ctx('a')], enable: [ctx('b')] }))).toMatchObject({ profile: null, turnOn: null, stash: null })
   })
 })
+
+describe('the team policy (core/team-policy.md R16)', () => {
+  const policy = (p: object) => [{ scope: 'project' as const, file: '/p.json', policy: { version: 1 as const, forbidden: { items: [], owners: [] }, required: [], ...p } }]
+  const withPolicy = (cat: Catalog, p: object, ctl = controller(), policyItems?: Record<string, CatalogItem>) => recommend(ctl, 'a video', { ai: 'claude', os: 'linux', catalog: cat, policy: policy(p), policyItems })
+
+  it('an item it refuses, or that brings a refused one along, is not suggested', () => {
+    const cat = catalog([item('good'), item('bad'), item('needs-bad', { deps: ['bad'] })])
+    expect(ids(withPolicy(cat, {})).sort()).toEqual(['bad', 'good', 'needs-bad'])
+    expect(ids(withPolicy(cat, { forbidden: { items: ['bad'], owners: [] } }))).toEqual(['good'])
+    expect(ids(withPolicy(cat, { allowed: { items: ['needs-bad'], owners: [] } }))).toEqual([])
+  })
+
+  it('a short allowed list does not change the weight of the words', () => {
+    const cat = catalog([item('good', { sub: 'video captions' }), ...Array.from({ length: 9 }, (_, n) => item(`v${n}`))])
+    const task = 'video captions for a wedding'
+    const search = (allowed: Catalog) => searchRequest(task, cat, { allowed }).items.map((m) => m.id)
+    expect(search(cat)).toEqual(['good'])
+    expect(search({ ...cat, items: cat.items.slice(0, 1) })).toEqual(['good'])
+    // Without the best answer, the next ones answer.
+    expect(search({ ...cat, items: cat.items.slice(1, 3) })).toEqual(ids(recommend(controller(), task, { ai: 'claude', os: 'linux', catalog: cat, policy: policy({ allowed: { items: ['v0', 'v1'], owners: [] } }) })))
+  })
+
+  it('a refused item is not turned on and a required one is not stashed, also when the AI does not see it in the catalog', () => {
+    const enable = [ctx('bad', { catalogId: 'bad' }), ctx('fine')]
+    const store = [ctx('must', { catalogId: 'must' }), ctx('extra')]
+    const r = withPolicy(catalog([]), { forbidden: { items: ['bad'], owners: [] }, required: ['must'] }, controller({ enable, store }), { bad: item('bad'), must: item('must') })
+    expect(r.turnOn!.items.map((i) => i.name)).toEqual(['fine'])
+    expect(r.stash!.items.map((i) => i.name)).toEqual(['extra'])
+    expect(r.turnOn!.command + r.stash!.command).not.toMatch(/bad|must/)
+  })
+})

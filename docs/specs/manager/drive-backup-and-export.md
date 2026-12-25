@@ -13,7 +13,7 @@ R2. A copy is one file `specialist-agent-backup.json` in `appDataFolder`, with t
 R3. What goes is the library export (`exportLibrary` of specialist-context): only items with lever `arquivo` or `json`, with `~/` paths. Items in place (`toml`, `flag`), outside the home folder or whose copy is gone are left out and listed with the reason. `.git` and `node_modules` inside an item do not go.
 R4. The secret detector (`packages/core/src/backup/secrets.ts`, pure) leaves an item out whole, with the reason, when a file is named `.env` or `.env.*` (except `.env.example`, `.env.sample`, `.env.template`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*` or `id_ed25519*`; when a text file has a value in a known key format (the library's formats, a `PRIVATE KEY` block or `Bearer` with 20 characters or more); or when it has a symbolic link. A binary file is not read.
 R5. Personal paths: the home folder, with `/` or `\`, any case, also escaped inside JSON, becomes `~` in every text file, in the manifest and in the connector configuration, whatever follows it except a letter, digit, `_` or `-` (`/home/ana,`, `PATH=/home/ana:/bin`, `[/home/ana]` and `C:\Users\Ana.` lose it; `/home/anabela` stays). A Windows home is also found as `/c/Users/Ana` (Git Bash) and `/mnt/c/Users/Ana` (WSL).
-R6. Connector (`json` lever): every `env` and `headers` value becomes `""`, except a variable reference (`${...}` or `$NAME`); any other text (command, arguments, address) with a secret is masked with `***`. Each connector with a change goes to `stripped` with the names of the fields (`env.API_KEY`, `headers.Authorization`, `args`), never the values. The manifest's texts (the connector description) are masked the same way.
+R6. Connector (`json` lever): every `env` and `headers` value becomes `""`, except a variable reference (`${...}` or `$NAME`); any other text (command, arguments, address) with a secret is masked with `***`. Each connector with a change goes to `stripped` with the names of the fields (`env.API_KEY`, `headers.Authorization`, `args`), never the values. The manifest's texts (the connector description) are masked the same way. Claude Code's places go as the usual ones, whatever `CLAUDE_CONFIG_DIR` says (`core/git-backup.md` R24).
 R7. A `profiles.json` with a secret stays out (`profiles: null`) and is listed; the home folder in it becomes `~`.
 R8. A library manifest that cannot be read, or of another version, stops the backup with error `library` before any request: a copy of it would carry an empty library. A library file that cannot be read (locked, no permission) leaves only its item out, listed as `unreadable`; an item copy the export itself cannot read stops the backup with `files`, never shown as a connection error.
 R9. A copy above 20 MB (20,971,520 bytes) is refused with `too-big` before any request.
@@ -29,9 +29,9 @@ R17. Every text exists in Portuguese and English.
 
 ## Files
 
-- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:38` — `toTilde`; `:59` — `fromTilde`; `:64` — `expandConnector`; `:94` — `cleanConnector`; `:126` — `cleanStrings` (R4 to R7, R14)
+- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:54` — `toTilde`; `:75` — `fromTilde`; `:80` — `expandConnector`; `:111` — `cleanConnector`; `:163` — `cleanStrings` (R4 to R7, R14)
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
-- `packages/core/src/node/drive-backup.ts:84` — `buildBackup`; `:203` — `parseBackup`; `:259` — `restoreBackup` (R2 to R9, R13 to R15)
+- `packages/core/src/node/drive-backup.ts:122` — `buildBackup`; `:241` — `parseBackup`; `:297` — `restoreBackup` (R2 to R9, R13 to R15)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)
 - `apps/manager/src/agent/account/backup.ts:38` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R14a, R15)
 - `apps/manager/src/agent/rpc.ts:420-423` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
@@ -49,7 +49,7 @@ R17. Every text exists in Portuguese and English.
 ## Known failures
 
 - The security report export to Google Docs (HTML converted) and Sheets (CSV converted), with the `drive.file` scope asked only on that click, is not built yet (owner request 6d).
-- The terminal has no backup command; the Git backup is `planned/git-backup.md`.
+- The terminal does not talk to Drive: its backup goes to a Git repository (`core/git-backup.md`).
 - The detector only finds known formats: a secret in another format inside a skill's text, or in a connector's command, arguments or address, gets through (R4, R6). The card and the privacy page say so ("nos formatos conhecidos").
 - The resumable upload above 5 MB (R10) is tested only against a fake Drive, not against Google's.
 - A job added while a restore runs waits only because the import runs without a pause (R14a); the job queue itself does not know about the restore.

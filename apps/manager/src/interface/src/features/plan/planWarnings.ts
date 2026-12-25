@@ -22,6 +22,8 @@ export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat:
         return t('w.new', l, cat.starThreshold ?? 500)
       case 'torch':
         return t('w.torch', plan.torch === 'cuda')
+      case 'private':
+        return t('w.private', l)
     }
   })
 }

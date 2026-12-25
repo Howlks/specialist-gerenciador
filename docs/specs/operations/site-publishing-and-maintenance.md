@@ -9,7 +9,7 @@ The site is exported as static pages in `apps/web/out` and published to the `gh-
 ## Rules
 
 **"Publish site" Action**
-R1. Triggers: push to `main` or `v3` that changes `apps/web/**`, `packages/**`, `data/**`, `catalog/**` or `scripts/**`; successful end of "Update catalog", of "Community showcase" and of "Community tips" (`community-tips.md` R10); "Run workflow"; call from "Release".
+R1. Triggers: push to `main` or `v3` that changes `apps/web/**`, `packages/**`, `data/**`, `catalog/**` or `scripts/**`; successful end of "Update catalog", of "Community showcase", of "Community tips" (`community-tips.md` R10) and of "Social links" (`social-links.md` R4); "Run workflow"; call from "Release".
 R2. It only runs on its own with `SA_AUTOMACAO=ligada`.
 R3. Steps: `npm ci`, `npm run build` with `MANUTENCAO=1` (the only step that applies maintenance mode), check `index.html`, `CNAME`, `.nojekyll` and `catalog.json`, publish `apps/web/out` to `gh-pages` (with `clean: true`).
 R4. Permission: `contents: write`. One run at a time. 20-minute limit.

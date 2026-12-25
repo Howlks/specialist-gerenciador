@@ -5,6 +5,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { creatorPagesOf } from "./creator-pages.mjs";
 import { feedHashProblem } from "./feed-hash.mjs";
 
 const OUT = fileURLToPath(new URL("../out", import.meta.url));
@@ -21,8 +22,7 @@ const NEWSLETTER = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catal
 const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `newsletter/${issue.week}`)];
 // One page per creator of the catalog videos (site/creator-page.md R1): the names come from the export itself, and
 // export.test.ts checks there is one for each creator.
-const CREATORS_DIR = join(OUT, "creators");
-const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter((n) => n.endsWith(".html")).map((n) => `creators/${n.slice(0, -5)}`) : [];
+const creatorPages = creatorPagesOf(OUT);
 // The ecosystem report list and one page per published quarter (operations/ecosystem-report.md R7). With none published,
 // the list goes out of the export in both languages, so both addresses answer 404: Next refuses a route with no page.
 const ECOSYSTEM = JSON.parse(readFileSync(fileURLToPath(new URL("../../../data/ecosystem-reports.json", import.meta.url)), "utf8"));

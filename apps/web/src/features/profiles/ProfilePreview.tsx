@@ -8,15 +8,15 @@ import { Icon } from '@/components/Icon'
 import { Tag } from '@/components/Tag'
 import { useDrawer } from '../drawer/DrawerProvider'
 import seal from '../security/SecuritySeal.module.css'
-import type { ProfileView } from './data'
+import { previewSeal, type PreviewSeal, type ProfileView } from './data'
 import s from './Profiles.module.css'
 
-const SEAL_ORDER = ['ok', 'warning', 'risk', 'none'] as const
+const SEAL_ORDER = ['ok', 'not-analyzed', 'warning', 'risk', 'none'] as const
 
-/** "Analisado", "Revise antes", "Risco" or "Sem selo": the same words as the item seal. */
-export const sealLabel = (k: PreviewItem['seal'], T: Translator) => (k === 'none' ? T.t('pf.noSeal') : T.t(`security.b.${k}`))
+/** "Analisado", "Código não lido", "Revise antes", "Risco" or "Sem selo": the same words as the item seal. */
+export const sealLabel = (k: PreviewSeal, T: Translator) => (k === 'none' ? T.t('pf.noSeal') : k === 'not-analyzed' ? T.t('security.label.not-analyzed') : T.t(`security.b.${k}`))
 
-function Seal({ k }: { k: PreviewItem['seal'] }) {
+function Seal({ k }: { k: PreviewSeal }) {
   const T = useT()
   return (
     <span className={[seal.seal, k !== 'ok' && k !== 'none' && seal[k], k === 'none' && s.noSeal].filter(Boolean).join(' ')}>
@@ -36,7 +36,7 @@ function Items({ list }: { list: PreviewItem[] }) {
           <button type="button" className={s.itemName} onClick={() => openItem(i.id)}>
             {i.name}
           </button>
-          <Seal k={i.seal} />
+          <Seal k={previewSeal(i)} />
           {i.advanced && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
         </li>
       ))}

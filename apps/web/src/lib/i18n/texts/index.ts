@@ -25,6 +25,7 @@ import { share } from './share'
 import { news } from './news'
 import { compare } from './compare'
 import { createSkill } from './create-skill'
+import { calculator } from './calculator'
 import { installWithAI } from './install-with-ai'
 import { recommended } from './recommended'
 
@@ -54,6 +55,7 @@ export const TEXTS = {
   ...share,
   ...compare,
   ...createSkill,
+  ...calculator,
   ...installWithAI,
   ...recommended,
 }

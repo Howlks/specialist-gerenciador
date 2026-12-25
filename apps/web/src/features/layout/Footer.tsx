@@ -4,7 +4,7 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
-import { CREATE_SKILL_ROUTE, HELP_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
+import { CALCULATOR_ROUTE, CREATE_SKILL_ROUTE, HELP_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE, REPORT_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { amazonOn, PRODUCTS, type Recommendation } from '../recommended/products'
@@ -47,6 +47,7 @@ export function Footer({ newsletter = false, report = false, products = PRODUCTS
             <Link href="/how-it-works">{T.t('nav.how')}</Link>
             <Link href="/badge">{T.t('foot.badge')}</Link>
             <Link href={CREATE_SKILL_ROUTE}>{T.t('cs.title')}</Link>
+            <Link href={CALCULATOR_ROUTE}>{T.t('foot.calculator')}</Link>
           </div>
           <div>
             <b>{T.t('foot.project')}</b>

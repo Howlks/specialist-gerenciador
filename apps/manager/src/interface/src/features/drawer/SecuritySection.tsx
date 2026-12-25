@@ -14,7 +14,7 @@ import s from './Details.module.css'
 
 const TONE_CLASS = { ok: s.ok, stale: s.stale, dead: s.dead }
 // The label next to the seal (security-phase-2 R13). Risk has none: the seal already says it.
-const LABEL_TONE: Record<Exclude<SecurityLabel, 'risk'>, Tone> = { blocked: 'dead', 'not-analyzed': 'off', pinned: 'ok', analyzed: '' }
+const LABEL_TONE: Record<Exclude<SecurityLabel, 'risk' | 'not-analyzed'>, Tone> = { blocked: 'dead', pinned: 'ok', analyzed: '' }
 
 /** What the weekly security check found in the item. */
 export function SecuritySection({ item: m }: { item: CatalogItem }) {
@@ -74,7 +74,8 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.securityTop}>
           <SecurityBadge item={m} />
-          {label && label !== 'risk' && (
+          {/* Risco and "Código não lido" have no second pill: the badge says them. */}
+          {label && label !== 'risk' && label !== 'not-analyzed' && (
             <Pill tone={LABEL_TONE[label]} bare title={t(`security.labelTip.${label}`)}>
               {t(`security.label.${label}`)}
             </Pill>

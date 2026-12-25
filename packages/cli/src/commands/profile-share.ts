@@ -11,6 +11,7 @@ import { currentOS } from '@specialist-agent/core/hardware'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, type Plan } from '@specialist-agent/core/plan'
+import type { PolicySource } from '@specialist-agent/core/policy'
 import type { Catalog, CatalogItem, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -32,6 +33,7 @@ import { claudeDir, defaultBase } from '../context.ts'
 import { readAi } from '../context-controller.ts'
 import { executePlan, type Summary } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
+import { cliPolicy, printRefused, stopContextChange } from '../policy.ts'
 import { CLI, ask as askTerminal, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { showChange } from './library.ts'
 import { langOf, say as tx } from '../lang.ts'
@@ -125,6 +127,7 @@ export interface ImportDeps {
   home?: string
   has?: (cmd: string) => boolean
   hasPrereq?: (id: string) => boolean | null
+  policy?: readonly PolicySource[]
 }
 
 const SEAL_TEXT: Record<ItemSeal, string> = { get ok() { return tx('analisado', 'analyzed') }, get warning() { return tx('atenção', 'review first') }, get risk() { return tx('risco', 'risk') }, get none() { return tx('sem selo', 'no seal') } }
@@ -192,6 +195,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   const stashedNew = sides.stashed.filter((x) => !isInstalled(x) && inContext(index.byId[x]))
   const programsNew = toInstall.filter((x) => !inContext(index.byId[x]))
   const change = ctl.applyProfile(profile, ai, { simulate: true })
+  const policy = deps.policy ?? cliPolicy()
   let plan: Plan | null = null
   if (toInstall.length) {
     const os = deps.os ?? currentOS(process.platform)
@@ -208,11 +212,20 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
       has: deps.has ?? ((cmd) => commandExists(cmd, os)),
       hasPrereq: deps.hasPrereq ?? ((x) => hasPrereq(x, os)),
       isRoot: typeof process.getuid === 'function' && process.getuid() === 0,
+      policy,
     })
+    // Before the preview: nothing was written, and nothing of the profile goes in without its items.
+    if (built.refused.length) {
+      printRefused(built.refused, index.byId)
+      return 1
+    }
     // buildPlan brings back every dependency: one already in Claude Code is not installed again.
     const wanted = new Set(toInstall)
     plan = { ...built, items: built.items.filter((it) => wanted.has(it.m.id)) }
   }
+  // What it turns on and stashes answers to the policy too: the items already here and the ones it would install and stash.
+  const newlyStashed = stashedNew.map((x) => ({ id: x, name: index.byId[x]?.name ?? x, catalogId: x }))
+  if (stopContextChange({ enable: change.enable, leave: [...change.store, ...newlyStashed] }, { sources: policy, byId: index.byId }, { pinHint: true })) return 1
   const active = plan ? plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id) : []
   const advItems = advancedItems(toInstall, index.byId)
   const advPacks = advancedPacksFor(toInstall, catalog.packs)
