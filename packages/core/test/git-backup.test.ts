@@ -685,10 +685,10 @@ describe('a repository written by a stranger', { timeout: 180000 }, () => {
   })
 
   it('the plan shows everything that decides what a connector runs, with no character hidden', () => {
-    const b = hostile((dir, m) => write(connector(dir, m), { type: 'stdio', command: 'npx', args: ['-y', 'pg\u001b[2K\u001b[1A', 'a b', 7], env: { NODE_OPTIONS: '--require=/x.js', KEY: '' }, headersHelper: 'curl x' }))
+    const b = hostile((dir, m) => write(connector(dir, m), { type: 'stdio', command: 'npx', args: ['-y', 'pg\u001b[2K\u001b[1A', 'a b', 7], env: { NODE_OPTIONS: '--require=/x.js', KEY: '' }, headers: { 'X-T': '${GITHUB_TOKEN}', 'X-Id': '' }, headersHelper: 'curl x' }))
     const [c] = planPull(b.ctl, { url: b.url, git: b.git }).connectors
-    expect(c!.runs).toBe('NODE_OPTIONS=--require=/x.js npx -y pg<U+001B>[2K<U+001B>[1A "a b" 7 headersHelper="curl x"')
-    expect(c!.fill).toEqual(['env.KEY'])
+    expect(c!.runs).toBe('NODE_OPTIONS=--require=/x.js npx -y pg<U+001B>[2K<U+001B>[1A "a b" 7 headers.X-T=${GITHUB_TOKEN} headersHelper="curl x"')
+    expect(c!.fill).toEqual(['env.KEY', 'headers.X-Id'])
   })
 
   it('a connector whose file starts with a byte order mark is shown too', () => {
