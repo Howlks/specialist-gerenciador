@@ -5,6 +5,7 @@
 .block h4 { margin: 0; font: 600 13px/1.3 var(--display) }
 .block p { color: var(--muted); overflow-wrap: anywhere }
 .block code, .repo code, .line code { font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere }
+.section .repo { text-transform: none; letter-spacing: 0 }
 .repo code { font-size: 13px }
 .more summary { cursor: pointer; color: var(--muted) }
 .more ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; max-height: 220px; overflow: auto }

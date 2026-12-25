@@ -6,7 +6,7 @@ import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
-import { AI_LABEL, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
+import { AI_LABEL, isRefused, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { VersionActions, hasVersionActions } from '../versions/Versions'
 import { ConnectorTools } from './ConnectorTools'
@@ -34,7 +34,7 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
           <StatusPill entry={e} />
         </div>
         <span className={s.small}>
-          {st && info ? statusHint(info, tl) : t('sd.unchecked')}
+          {st && info ? statusHint(info, tl, isRefused(scan, e)) : t('sd.unchecked')}
           {info?.checkedAt ? ' · ' + t('check.last', rel(info.checkedAt)) : ''}
         </span>
       </div>

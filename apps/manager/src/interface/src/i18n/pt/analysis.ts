@@ -56,7 +56,7 @@ export const analysis = {
   'ana.warnings': (n) => (n === 0 ? 'nenhum aviso' : n === 1 ? '1 aviso' : `${n} avisos`),
   'ana.checks': 'As 8 checagens',
   'ana.findings': 'O que pede atenção',
-  'ana.policyInvalid': 'A política da equipe tem problemas, e nada instala até ela ser corrigida. Veja em Configurações.',
+  'ana.policyInvalid': 'A política da equipe tem problemas, e nada instala até ela ser corrigida. Veja em Ajustes.',
   'ana.refused': 'A política da equipe não deixa instalar',
   'ana.blocked': 'A curadoria bloqueou no catálogo, e não instala',
   'ana.foot': 'Lido por padrões neste computador; não é veredito.',

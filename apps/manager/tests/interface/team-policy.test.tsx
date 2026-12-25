@@ -48,6 +48,15 @@ describe('team policy in the window', () => {
     }
   })
 
+  test('a forbidden item with a new version does not send to "Atualizar"', async () => {
+    const { store, boot } = await mount('pt', <ItemDrawer />)
+    const entry = boot.state.entries.find((e) => e.itemId === 'roblox')!
+    expect(boot.state.statuses[entry.key]?.status).toBe('update')
+    store.set({ drawer: { key: entry.key } })
+    expect(await screen.findByText(/mas a política deste computador não deixa atualizar/)).toBeTruthy()
+    expect(screen.queryByText(/Clique em Atualizar/)).toBeNull()
+  })
+
   test('the drawer of a required item says it cannot leave', async () => {
     const { store } = await mount('pt', <ItemDrawer />)
     store.set({ drawer: { id: 'superpowers' } })

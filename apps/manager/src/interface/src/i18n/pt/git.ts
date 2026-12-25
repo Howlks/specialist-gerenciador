@@ -6,6 +6,7 @@ export const git = {
   'gb.row': 'Biblioteca e perfis',
   'gb.sub': 'Guarda a biblioteca e os perfis num repositório privado seu e os traz em outro computador. Senhas, chaves, arquivos .env e itens privados não vão. Usa o git e o login que já estão neste computador.',
   'gb.url': 'Endereço do repositório',
+  'gb.urlExample': 'git@github.com:voce/minha-copia.git',
   'gb.urlHint': 'Crie um repositório vazio e privado, só para a cópia, e cole o endereço aqui (https:// ou git@).',
   'gb.push': 'Enviar cópia',
   'gb.pull': 'Trazer cópia',

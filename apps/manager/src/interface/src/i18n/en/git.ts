@@ -6,6 +6,7 @@ export const git: Record<keyof typeof pt, Entry> = {
   'gb.row': 'Library and profiles',
   'gb.sub': 'Keeps the library and the profiles in a private repository of yours and brings them to another computer. Passwords, keys, .env files and private items do not go. It uses the git and the sign-in already on this computer.',
   'gb.url': 'Repository address',
+  'gb.urlExample': 'git@github.com:you/my-backup.git',
   'gb.urlHint': 'Create an empty private repository, only for the backup, and paste its address here (https:// or git@).',
   'gb.push': 'Send backup',
   'gb.pull': 'Bring backup',

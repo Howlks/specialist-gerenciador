@@ -39,6 +39,9 @@
   /* Idle in Usage: switch, name and tokens; the hidden columns leave no empty track that squeezes the name (usage.md R28). */
   .row.idle { grid-template-columns: 46px minmax(0, 1fr) auto }
   .head { display: none }
+  /* The marks that do not fit beside the name go below it, instead of leaving two letters of it (installed-screen.md R16). */
+  .nm b.marked { flex-wrap: wrap; row-gap: 2px }
+  .marked > .nmText { max-width: 100% }
   /* Lean: name and status. */
   .lean .row { grid-template-columns: minmax(0, 1fr) auto }
   .lean .row > div:nth-child(2) { display: none }

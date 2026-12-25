@@ -62,7 +62,7 @@ export function GitBackupSection() {
           {info?.ok && !kept && (
             <div className={s.field}>
               <label htmlFor="gb-url">{t('gb.url')}</label>
-              <input id="gb-url" type="text" autoComplete="off" spellCheck={false} maxLength={1000} placeholder="git@github.com:voce/minha-copia.git" aria-describedby="gb-url-hint" value={url} onChange={(e) => setUrl(e.target.value)} />
+              <input id="gb-url" type="text" autoComplete="off" spellCheck={false} maxLength={1000} placeholder={t('gb.urlExample')} aria-describedby="gb-url-hint" value={url} onChange={(e) => setUrl(e.target.value)} />
               <small id="gb-url-hint">{t('gb.urlHint')}</small>
             </div>
           )}

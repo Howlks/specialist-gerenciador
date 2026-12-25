@@ -40,9 +40,6 @@ export function InstalledTop() {
           <Button icon="shield" onClick={() => void a.openSecurityReport()}>
             {t('rep.btn')}
           </Button>
-          <Button icon="search" onClick={a.openAnalyzeAddress}>
-            {t('ana.address')}
-          </Button>
           {/* Counts and sends only what can be updated from here; with none, the button disappears, like the "Atualizar" of the row. */}
           {n.upAllowed > 0 && (
             <Button variant="pri" icon="up" onClick={() => void a.updateAll()}>
@@ -121,6 +118,9 @@ export function InstalledBody() {
           <p>{t('inst.emptySub')}</p>
           <Button variant="pri" icon="layers" onClick={() => a.nav('packs')}>
             {t('inst.emptyBtn')}
+          </Button>
+          <Button icon="search" onClick={a.openAnalyzeAddress}>
+            {t('ana.address')}
           </Button>
         </Empty>
         <Suggestions />
