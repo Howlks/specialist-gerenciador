@@ -4,7 +4,7 @@
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
-import { backupManifestFromDisk, claudePaths, type ImportResult, type LeftOutReason } from 'specialist-context'
+import { backupManifestFromDisk, claudePaths, type Ai, type ImportResult, type LeftOutReason } from 'specialist-context'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { cleanConnector, cleanStrings, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import type { ContextController } from './context-controller.ts'
@@ -75,41 +75,71 @@ export interface BuiltBackup {
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const PROFILES_ID = 'profiles.json'
 
+type Places = { toCopy: (place: string) => string; toHere: (place: string) => string }
+
+/** The usual folder of the AIs whose folder changes with the system or with a variable: how a copy names it. */
+const USUAL_FOLDER: Partial<Record<string, string>> = { vscode: '~/.copilot', 'gemini-cli': '~/.gemini', windsurf: '~/.config/devin', opencode: '~/.config/opencode' }
+
 /**
- * Claude Code's places between a copy and this computer. A copy always names the usual ones (`~/.claude/…` and
- * `~/.claude.json`); `CLAUDE_CONFIG_DIR` may put them elsewhere here. A folder outside the home has no `~` form: the
- * library takes nothing from or to it in a copy, so nothing changes.
+ * An AI's places between a copy and this computer. A copy always names the usual ones (`~/.claude/…` and
+ * `~/.claude.json`, `~/.config/devin/…`); a variable such as `CLAUDE_CONFIG_DIR`, or the system, may put them elsewhere
+ * here. A folder outside the home has no `~` form: the library takes nothing from or to it in a copy, so nothing changes.
  */
-export function claudePlaces(ctl: ContextController): { toCopy: (place: string) => string; toHere: (place: string) => string } {
+function placesOf(ctl: ContextController, ai: unknown): Places {
   const { home } = ctl.environment
-  const { dir, json } = claudePaths(ctl.environment)
   const portable = (p: string) => {
     const r = relative(home, p)
     return r && !isAbsolute(r) && r.split(/[\\/]/)[0] !== '..' ? `~/${r.split(/[\\/]/).join('/')}` : null
   }
-  const [myDir, myJson] = [portable(dir), portable(json)]
+  const pairs: [string | null, string][] = []
+  if (ai === 'claude') {
+    const { dir, json } = claudePaths(ctl.environment)
+    // The configuration file first: moved, it is inside the folder.
+    pairs.push([portable(json), '~/.claude.json'], [portable(dir), '~/.claude'])
+  } else if (typeof ai === 'string' && USUAL_FOLDER[ai]) pairs.push([portable(ctl.folder(ai as Ai)), USUAL_FOLDER[ai]])
   const same = (p: string) => p
-  if (!myDir || !myJson || myDir === '~/.claude') return { toCopy: same, toHere: same }
-  // The configuration file first: moved, it is inside the folder.
-  const change = (pairs: readonly (readonly [string, string])[]) => (p: string) => {
-    for (const [from, to] of pairs) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
+  if (pairs.some(([here]) => !here) || pairs.every(([here, usual]) => here === usual)) return { toCopy: same, toHere: same }
+  const change = (list: readonly (readonly [string, string])[]) => (p: string) => {
+    for (const [from, to] of list) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
     return p
   }
-  return { toCopy: change([[myJson, '~/.claude.json'], [myDir, '~/.claude']]), toHere: change([['~/.claude.json', myJson], ['~/.claude', myDir]]) }
+  const known = pairs as [string, string][]
+  return { toCopy: change(known), toHere: change(known.map(([here, usual]) => [usual, here])) }
 }
 
-/** A manifest with each Claude Code place changed: where the items go back to, their instructions file and the key orders. */
-function withPlaces(manifest: Record<string, unknown>, change: (place: string) => string): Record<string, unknown> {
+/** An item's record with each of its places changed: where it goes back to and its instructions file. */
+function withPlaces(ctl: ContextController, record: Record<string, unknown>, way: keyof Places): Record<string, unknown> {
+  const change = placesOf(ctl, record.ai)[way]
   const place = (o: Record<string, unknown>, k: string) => (typeof o[k] === 'string' ? { [k]: change(o[k]) } : {})
-  const stored = Array.isArray(manifest.stored) ? manifest.stored.map((r: unknown) => (isObj(r) && r.ai === 'claude' ? { ...r, ...place(r, 'instructionsFile'), ...(isObj(r.lever) ? { lever: { ...r.lever, ...place(r.lever, 'path'), ...place(r.lever, 'file') } } : {}) } : r)) : manifest.stored
-  const orders = isObj(manifest.keyOrders)
-    ? Object.fromEntries(
-        Object.entries(manifest.keyOrders).map(([k, v]) => {
-          const at = k.lastIndexOf('#')
-          return [at > 0 ? change(k.slice(0, at)) + k.slice(at) : k, v]
-        }),
-      )
-    : undefined
+  return { ...record, ...place(record, 'instructionsFile'), ...(isObj(record.lever) ? { lever: { ...record.lever, ...place(record.lever, 'path'), ...place(record.lever, 'file') } } : {}) }
+}
+
+/**
+ * A copy's record with the places of this computer. OpenCode's connectors go to the file and the key this computer uses:
+ * `opencode.json` or `opencode.jsonc`, `mcp.<name>` or `mcp.servers.<name>`.
+ */
+export function recordHere(ctl: ContextController, record: Record<string, unknown>): Record<string, unknown> {
+  const here = withPlaces(ctl, record, 'toHere')
+  if (record.ai !== 'opencode' || !isObj(here.lever) || here.lever.mode !== 'json' || !Array.isArray(here.lever.key)) return here
+  const own = ctl.adapters.opencode.serverLever?.(String(here.lever.key.at(-1)))
+  const place = own?.mode === 'json' ? relative(ctl.environment.home, own.file) : ''
+  if (own?.mode !== 'json' || !place || isAbsolute(place) || place.startsWith('..')) return here
+  return { ...here, lever: { ...here.lever, file: `~/${place.split(/[\\/]/).join('/')}`, key: own.key } }
+}
+
+/** A manifest with every record changed, and the key orders of the files that moved. */
+function withRecords(manifest: Record<string, unknown>, change: (record: Record<string, unknown>) => Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(manifest.stored)) return manifest
+  const moved = new Map<string, string>()
+  const place = (r: Record<string, unknown>) => (isObj(r.lever) && typeof r.lever.file === 'string' && Array.isArray(r.lever.key) ? `${r.lever.file}#${r.lever.key.slice(0, -1).join('.')}` : null)
+  const stored = manifest.stored.map((r: unknown) => {
+    if (!isObj(r)) return r
+    const next = change(r)
+    const [from, to] = [place(r), place(next)]
+    if (from && to) moved.set(from, to)
+    return next
+  })
+  const orders = isObj(manifest.keyOrders) ? Object.fromEntries(Object.entries(manifest.keyOrders).map(([k, v]) => [moved.get(k) ?? k, v])) : undefined
   return { ...manifest, stored, ...(orders ? { keyOrders: orders } : {}) }
 }
 
@@ -212,7 +242,7 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
     profiles = null
     leftOut.push({ id: PROFILES_ID, ai: '', reason: 'secretText' })
   }
-  const manifest = cleanStrings(withPlaces({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, claudePlaces(ctl).toCopy), home)
+  const manifest = cleanStrings(withRecords({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, (r) => withPlaces(ctl, r, 'toCopy')), home)
   const backup: LibraryBackup = {
     version: 1,
     kind: 'library',
@@ -333,7 +363,7 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
       }
     }
     try {
-      return ctl.importLibrary({ manifest: withPlaces(backup.manifest, claudePlaces(ctl).toHere), folder, profiles: backup.profiles }, { simulate })
+      return ctl.importLibrary({ manifest: withRecords(backup.manifest, (r) => recordHere(ctl, r)), folder, profiles: backup.profiles }, { simulate })
     } catch (e) {
       // A simulation writes nothing; for real, a failure past the check above may come after items went in.
       throw new BackupError(simulate ? 'library' : 'partial', message(e))

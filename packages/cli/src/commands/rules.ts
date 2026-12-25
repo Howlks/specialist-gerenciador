@@ -4,7 +4,7 @@
 import { homedir } from 'node:os'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { InstructionsError, planUnify, readInstructions, writeUnify, type InstructionFile, type InstructionState } from '@specialist-agent/core/node/instructions'
-import { KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
+import { AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
@@ -30,6 +30,7 @@ const short = (f: InstructionFile) => {
 }
 
 function showFile(f: InstructionFile): void {
+  const limit = f.ai === 'antigravity' ? '24 KB' : '32 KB'
   const tokens = f.state === 'library' ? c.dim(`(${formatTokens(f.cost)})`.padStart(8)) : formatTokens(f.tokens).padStart(8)
   const kind = f.kind === 'rule' ? tx('regra', 'rule') : tx('instruções', 'instructions')
   say(`    ${tokens}  ${kind.padEnd(14)}${short(f).padEnd(38)}  ${STATE[f.state]()}`)
@@ -38,7 +39,7 @@ function showFile(f: InstructionFile): void {
     const what = i.state === 'ok' ? `~${formatTokens(i.tokens)} tokens` : i.state === 'missing' ? c.yellow(tx('faltando', 'missing')) : c.yellow(tx('ilegível', 'unreadable'))
     say(c.dim(`              @ ${tilde(i.path)}: `) + what)
   }
-  if (f.truncated) say(c.yellow(`              ${tx('passa de 32 KB: o Codex só lê o começo', 'over 32 KB: Codex reads only the beginning')}`))
+  if (f.truncated) say(c.yellow(`              ${tx(`passa de ${limit}: o ${AI_NAME[f.ai]} só lê o começo`, `over ${limit}: ${AI_NAME[f.ai]} reads only the beginning`)}`))
 }
 
 function list(ctl: ContextController, flags: Flags): number {
