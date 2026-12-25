@@ -406,7 +406,7 @@ export interface ChangeItem {
 }
 
 /** Why a connector with chosen tools stays whole (core/per-tool-profile.md R3 to R7). */
-export type WholeReason = 'pinned' | 'not-manageable' | 'not-measured' | 'off' | 'no-known-tools' | 'no-filter-in-ai' | 'multiline-value' | 'ambiguous-name'
+export type WholeReason = 'pinned' | 'not-manageable' | 'not-measured' | 'off' | 'no-known-tools' | 'no-filter-in-ai' | 'multiline-value' | 'ambiguous-name' | 'no-filter-in-file' | 'own-permissions'
 
 /** What applying a profile, or going back, does; read before the confirmation. */
 export interface ProfileChange {

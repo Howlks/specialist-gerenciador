@@ -1,6 +1,7 @@
 // The context budget (core/context-budget.md) in a fake home: the ceiling, the order of the proposal and the usage index.
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
+import { AIS } from 'specialist-context'
 import { budgetOf, contextStatus } from '../src/node/context-budget.ts'
 import { createContextController } from '../src/node/context-controller.ts'
 import { USAGE_INDEX_VERSION, readUsageIndex, usesOfItem, usesSince } from '../src/usage-index.ts'
@@ -17,7 +18,7 @@ const usage = (h: ReturnType<typeof createFakeHome>, days: Record<string, Record
 describe('the ceiling (R1)', () => {
   it("the project's beats the person's, which beats the default; an invalid value or a broken file is ignored", () => {
     const { h, ctl } = open()
-    expect(budgetOf(ctl, 'cursor')).toEqual({ tokens: 10_000, source: 'default' })
+    for (const ai of AIS) expect(budgetOf(ctl, ai), ai).toEqual({ tokens: 10_000, source: 'default' })
     ctl.setBudget('claude', 900)
     expect(budgetOf(ctl, 'claude')).toEqual({ tokens: 900, source: 'profiles' })
     const file = join(h.project, 'specialist.json')
@@ -26,7 +27,6 @@ describe('the ceiling (R1)', () => {
     for (const ai of ['cursor', 'codex'] as const) expect(budgetOf(ctl, ai)!.source).toBe('default')
     write(file, '{ broken')
     expect(budgetOf(ctl, 'claude')!.source).toBe('profiles')
-    expect(budgetOf(ctl, 'other' as 'claude')).toBeNull()
   })
 })
 

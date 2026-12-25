@@ -2,6 +2,7 @@
 // The whole window in demo mode: screens, drawer, install plan, queue, account and language.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
+import { AI_NAME } from 'specialist-context/browser'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -164,7 +165,7 @@ describe('window in demo mode', () => {
     const three = row('Three.js Game Skills')
     expect(within(three).getByText(/^Cursor · ~[\\/]\.cursor[\\/]skills[\\/]threejs-game$/)).toBeTruthy()
     expect(within(row('Chrome DevTools MCP')).getByText('Cursor · Conector · npx chrome-devtools-mcp@latest')).toBeTruthy()
-    expect(within(row('CTF Skills')).getByText(/^Codex \+ Cursor · ~[\\/]\.agents[\\/]skills[\\/]ctf-skills$/)).toBeTruthy()
+    expect(within(row('CTF Skills')).getByText(/^Codex \+ outras 6 IAs · ~[\\/]\.agents[\\/]skills[\\/]ctf-skills$/)).toBeTruthy()
     // The switch of each one, and usage `—` even with Claude Code history under the same names.
     expect(within(three).getByRole('switch').getAttribute('aria-checked')).toBe('true')
     act(() =>
@@ -249,6 +250,27 @@ describe('window in demo mode', () => {
     await api.toggle(entry()!.key, false)
     await waitFor(() => expect(entry()).toMatchObject({ enabled: false, stored: true, can: { toggle: true, remove: false } }), { timeout: 8000 })
   }, 20000)
+
+  test.each(['antigravity', 'vscode', 'gemini-cli', 'windsurf', 'opencode'] as const)('%s: its chip, its item off, on and removed, and the plan into it (manage-cursor-and-codex R1, R2, R7, R15)', async (ai) => {
+    const { api, store } = await mount()
+    const name = AI_NAME[ai]
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filtrar por IA' })).getByRole('button', { name: new RegExp('^' + name.replace(/[()]/g, '\\$&')) }))
+    expect(screen.queryByText('Superpowers')).toBeNull()
+    const own = () => store.get().scan.entries.find((e) => e.ai === ai)
+    const row = () => screen.getByText(own()!.name).closest('[role="row"]') as HTMLElement
+    expect(within(row()).getByText(new RegExp('^' + name.replace(/[()]/g, '\\$&') + ' · '))).toBeTruthy()
+    // The sample one of OpenCode starts stashed: it only turns on.
+    if (own()!.enabled) {
+      fireEvent.click(within(row()).getByRole('switch'))
+      await waitFor(() => expect(own()).toMatchObject({ enabled: false, stored: true, can: { toggle: true, remove: false } }), { timeout: 8000 })
+    }
+    await api.toggle(own()!.key, true)
+    await waitFor(() => expect(own()).toMatchObject({ enabled: true, can: { toggle: true, remove: true } }), { timeout: 8000 })
+    await api.remove(own()!.key)
+    await waitFor(() => expect(own()).toBeUndefined(), { timeout: 8000 })
+    const plan = await api.plan(['supabase-mcp', 'superpowers'], ai)
+    expect(plan.items.map((i) => [i.ai, i.status, i.reason])).toEqual([[ai, 'install', null], [ai, 'skip', `Sem receita para o ${name}: só no Claude Code`]])
+  }, 30000)
 
   test('changing the language changes the window texts', async () => {
     await mount()

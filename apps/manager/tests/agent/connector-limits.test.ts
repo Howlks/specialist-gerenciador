@@ -1,8 +1,9 @@
 // The limits of a connector in the install plan (manager/install-plan-and-advanced-use.md R24, core/sandboxed-connector.md):
 // the calls are the real ones over a fake home; no command runs, and the trial of the computer is a fake answer.
-import { mkdirSync, realpathSync } from 'node:fs'
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
+import { readMcpAdd } from '@specialist-agent/core/ai-recipe'
 import { indexCatalog, loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
@@ -75,6 +76,15 @@ describe('the plan with a connector (R24)', () => {
     await expect(a.call('install', [[a.npx.id], false, p.fingerprint, null, 'claude', lists])).rejects.toThrow('limits')
     for (const bad of [{}, 'x', { ...NONE, network: 'x' }, { ...NONE, env: [1] }]) await expect(a.call('plan', [[a.npx.id], 'claude', bad])).rejects.toThrow('limits')
     expect(a.jobs).toEqual([])
+  })
+
+  test('a connector that Claude Code already has is not said to be limited: it says how to give it limits', async () => {
+    const a = agent()
+    const name = readMcpAdd(a.npx.i.c![0]!)!.name
+    writeFileSync(join(a.home, '.claude.json'), JSON.stringify({ mcpServers: { [name]: { command: 'npx', args: ['x'] } } }))
+    const p = await a.call<Plan>('plan', [[a.npx.id], 'claude', NONE])
+    expect(p.items.find((i) => i.id === a.npx.id)).toMatchObject({ status: 'skip', reason: 'already in Claude Code: to give it limits, remove it and install it again' })
+    expect(commands(p)).toEqual([])
   })
 
   test('a computer that cannot limit says why, and asking for limits never installs the connector open', async () => {

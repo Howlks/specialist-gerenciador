@@ -5,11 +5,13 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SKILLS_AGENT } from '@specialist-agent/core/ai-recipe'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { SECURITY_LABELS, securityLabel } from '@specialist-agent/core/filters'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { buildPlan } from '@specialist-agent/core/plan'
+import { AIS, AI_NAME, type Ai } from 'specialist-context'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { openDestination } from '../src/commands/open.ts'
@@ -350,6 +352,29 @@ describe('terminal', () => {
     expect(new Set(Object.keys(plan.howItWorks))).toEqual(kinds)
     expect(plan.neverChecked).toHaveLength(4)
   }, 30000)
+
+  it('MCP connector: get_item and install_plan answer for the AI that called, and Claude Code while it is unknown (item-guide R16, R17)', async () => {
+    const { catalog } = loadCliCatalog()
+    const agent = catalog.items.find((m) => m.kind === 'agent')!.id
+    const answers = async (ai: Ai | null) => {
+      const tools = createTools({ catalog, os: 'linux', lang: 'en', ai: () => ai, detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false })
+      return { item: (await tools.get_item!({ id: 'supabase-mcp' })) as any, plan: (await tools.install_plan!({ ids: ['supabase-mcp', 'emil', agent] })) as any, alone: (await tools.install_plan!({ ids: [agent] })) as any }
+    }
+    for (const ai of AIS.filter((x) => x !== 'claude')) {
+      const { item, plan, alone } = await answers(ai)
+      expect(item.guide.onThisComputer.changes[0].text, ai).toContain(`in ${AI_NAME[ai]}.`)
+      expect(plan.ai).toBe(ai)
+      const [mcp, skill, crew] = ['supabase-mcp', 'emil', agent].map((id) => plan.items.find((it: any) => it.id === id))
+      expect(mcp.steps, ai).toEqual([`registers the connector supabase in ${AI_NAME[ai]}: https://mcp.supabase.com/mcp`])
+      expect(skill.steps[0], ai).toMatch(new RegExp(`-a ${SKILLS_AGENT[ai]} -g -y$`))
+      expect(crew, ai).toMatchObject({ status: 'skip', steps: [], reason: expect.stringContaining('Claude Code only') })
+      expect(plan.howToInstall, ai).toBe(`To install in ${AI_NAME[ai]}, ask the user to run in a terminal: npx specialist-agent install supabase-mcp emil --ai ${ai}`)
+      expect(alone.howToInstall, ai).toMatch(/^Nothing to install in /)
+    }
+    const unknown = await answers(null)
+    expect(unknown.plan).toMatchObject({ ai: 'claude', howToInstall: expect.stringContaining(`install supabase-mcp emil ${agent}`) })
+    expect(unknown.plan.items.every((it: any) => it.status === 'install')).toBe(true)
+  }, 60000)
 
   it('MCP connector: the tools tell the AI to explain before asking, never promising safety (item-guide R18)', () => {
     for (const name of ['get_item', 'install_plan', 'open_in_app', 'recommend']) {

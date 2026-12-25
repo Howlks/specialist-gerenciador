@@ -13,7 +13,7 @@ import { createContextController, useManagerLanguage } from '@specialist-agent/c
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 function run(f: ReturnType<typeof createFakeHome>, args: string[], lang = 'en') {
-  const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: lang, HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', COPILOT_HOME: '', GEMINI_CLI_HOME: '', OPENCODE_CONFIG_DIR: '', XDG_CONFIG_HOME: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, timeout: 60000 })
   return { code: p.status, out: p.stdout, all: p.stdout + p.stderr }
 }
@@ -100,6 +100,21 @@ describe('rules', { timeout: 120000 }, () => {
     expect(out.code, out.all).toBe(0)
     const after = Object.fromEntries(Object.entries(snapshot(f.root)).filter(([k]) => !k.startsWith('home/.specialist-agent/removed/')))
     expect(after).toEqual(before)
+  })
+
+  it('reaches the other AIs with --ai all, and says which sessions of VS Code read the file', () => {
+    const f = createFakeHome()
+    for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/opencode/opencode.json']) write(join(f.home, file), '{}\n')
+    write(join(f.project, 'style.md'), 'Short answers.\n')
+    const files = ['.gemini/config/rules/style.md', '.gemini/GEMINI.md', '.copilot/copilot-instructions.md', '.config/opencode/AGENTS.md']
+    const done = run(f, ['rules', 'install', 'style.md', '--ai', 'all', '--yes'])
+    expect(done.code, done.all).toBe(0)
+    for (const name of ['Antigravity', 'Gemini CLI', 'VS Code', 'OpenCode']) expect(done.out).toContain(name)
+    expect(done.out).toMatch(/older\s+VS\s+Code\s+sessions/)
+    for (const file of files) expect(readFileSync(join(f.home, file), 'utf8')).toContain('Short answers.')
+    expect(run(f, ['rules', 'install', 'style.md', '--ai', 'vscode', '--project', '--yes']).out).not.toMatch(/older\s+VS\s+Code/)
+    expect(run(f, ['rules', 'remove', 'style', '--ai', 'all', '--yes']).code).toBe(0)
+    for (const file of files) expect(existsSync(join(f.home, file))).toBe(false)
   })
 
   it('does not install a rule that is stored in the library', () => {

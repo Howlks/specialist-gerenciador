@@ -164,7 +164,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [CLI: roll back](core/cli-rollback.md)
 - [Connector tools](core/connector-tools.md)
 - [Context budget](core/context-budget.md)
-- [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
+- [Controller: adapters](core/controller-adapters.md) — partial
 - [Controller: cost measurement](core/controller-cost-measurement.md) — partial
 - [Controller: library](core/controller-library.md) — partial
 - [Controller: profiles](core/controller-profiles.md)
@@ -198,7 +198,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Targets and dependencies](core/targets-and-dependencies.md)
 - [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
-### operations (33)
+### operations (35)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -223,6 +223,8 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md)
 - [Origin of the npm packages an item runs](operations/package-provenance.md)
+- [Real journeys](operations/real-journeys.md)
+- [Real programs check](operations/real-apps-check.md)
 - [Security scan of every item](operations/full-catalog-scan.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Social links](operations/social-links.md)

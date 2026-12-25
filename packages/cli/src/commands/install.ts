@@ -1,9 +1,10 @@
-// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux] [--ai claude|cursor|codex]
+// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux] [--ai <ai>]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
+import { lookedFor } from '@specialist-agent/core/node/context-controller'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, hasTorch, type Plan, type PlanSandbox } from '@specialist-agent/core/plan'
@@ -13,12 +14,12 @@ import type { Catalog, OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
 import { catalogNote, claudeDir, defaultBase, getCatalog, packageVersion } from '../context.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
-import { executePlan } from '../install/execute.ts'
+import { claudeHas, executePlan } from '../install/execute.ts'
 import { cliPolicy, printRefused } from '../policy.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { readLimits } from '../sandbox/limits.ts'
 import { sandboxReady } from '../sandbox/ready.ts'
-import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
 
 type CatalogIndex = ReturnType<typeof indexCatalog>
@@ -50,7 +51,7 @@ async function readSandbox(flags: Flags, ai: InstallAi, os: OS, preview: boolean
   const ready = preview && os === 'linux' ? null : await sandboxReady(preview ? (os === 'win' ? 'win32' : 'darwin') : process.platform)
   const version = packageVersion()
   return {
-    sandbox: { limits, can: ready && ready.ok, launcher: version === '0.0.0' ? CLI : `${CLI}@${version}` },
+    sandbox: { limits, can: ready && ready.ok, launcher: version === '0.0.0' ? CLI : `${CLI}@${version}`, ...(preview ? {} : { registered: claudeHas }) },
     note: !ready ? tx('Não conferi se este sistema isola: é uma simulação.', 'Did not check whether this system has a sandbox: this is a simulation.') : ready.ok ? null : tx('Sem isolamento: ', 'No sandbox: ') + ready.why,
   }
 }
@@ -90,11 +91,12 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   const os = system ? parseOS(system, langOf()) : here
   // --os is only for viewing the plan: even when equal to this system, without --dry-run it is refused (on every system).
   if (system && !flags.dryRun) throw new UsageError(tx('--os só funciona junto com --dry-run (para ver o plano de outro sistema).', '--os only works with --dry-run (to see the plan for another system).'))
-  // Cursor and Codex count as present by their folder; with --os the plan is a simulation and does not check.
+  // The other AIs count as present by their folder; with --os the plan is a simulation and does not check.
   if (ai !== 'claude' && !system) {
     const ctl = openController()
     if (!ctl.present().includes(ai)) {
-      fail(tx(`  O ${AI_LABEL[ai]} não está neste computador: não achei a pasta ${tilde(ctl.folder(ai))}.`, `  ${AI_LABEL[ai]} is not on this computer: the folder ${tilde(ctl.folder(ai))} was not found.`))
+      const why = lookedFor(ai, ctl.folder(ai), tilde(ctl.folder(ai)))
+      fail(tx(`  O ${AI_LABEL[ai]} não está neste computador: ${why.pt}.`, `  ${AI_LABEL[ai]} is not on this computer: ${why.en}.`))
       say(tx('  Nada foi instalado. Abra o ', '  Nothing was installed. Open ') + AI_LABEL[ai] + tx(' uma vez e rode de novo.', ' once and run again.'))
       return 1
     }
@@ -184,7 +186,12 @@ export async function confirmAndRun(plan: Plan, advanced: boolean, flags: Flags)
   }
   if (!flags.yes) {
     say()
-    if (!isYes(await ask(advanced ? tx('  Leu os avisos de uso avançado e quer instalar agora? [s/N] ', '  Did you read the advanced use warnings and want to install now? [y/N] ') : tx('  Instalar agora? [s/N] ', '  Install now? [y/N] ')))) {
+    const answer = await ask(advanced ? tx('  Leu os avisos de uso avançado e quer instalar agora? [s/N] ', '  Did you read the advanced use warnings and want to install now? [y/N] ') : tx('  Instalar agora? [s/N] ', '  Install now? [y/N] '))
+    if (nobodyAnswered(answer)) {
+      fail('  ' + noTerminalText(tx('Nada foi instalado.', 'Nothing was installed.')))
+      return { code: 1, ran: false }
+    }
+    if (!isYes(answer)) {
       say(tx('  Cancelado. Nada foi instalado.', '  Canceled. Nothing was installed.'))
       return { code: 0, ran: false }
     }

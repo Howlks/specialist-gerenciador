@@ -101,6 +101,11 @@ describe('plan with limits', () => {
     expect(got).toEqual({ npx: 'install', unpinned: STEP_TX_EN.sandboxOther, uvx: STEP_TX_EN.sandboxOther, remote: STEP_TX_EN.sandboxRemote, plugin: STEP_TX_EN.sandboxOther, mixed: STEP_TX_EN.sandboxOther, page: STEP_TX_EN.sandboxOther, skill: 'install', hidden: STEP_TX_EN.sandboxOther })
   })
 
+  it('skips one that Claude Code already has: it would keep running open (R13)', () => {
+    expect(plan({ registered: (name) => name === 'npx' }).items[0]).toMatchObject({ status: 'skip', steps: [], reason: STEP_TX_EN.sandboxExists })
+    expect(plan({ registered: () => false }).items[0]!.status).toBe('install')
+  })
+
   it('skips every connector where nothing applies the limits (R14)', () => {
     const connectors = (p: ReturnType<typeof plan>) => p.items.filter((x) => x.m.id !== 'skill').map((x) => x.status)
     for (const p of [plan({ can: false }), plan({}, { os: 'win' }), plan({}, { os: 'mac' }), plan({ can: null }, { os: 'mac' })]) expect(new Set(connectors(p))).toEqual(new Set(['skip']))

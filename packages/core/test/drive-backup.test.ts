@@ -52,6 +52,43 @@ const decoded = (text: string) => {
   return b.files.map((x) => Buffer.from(x.data, 'base64').toString('utf8')).join('\n')
 }
 
+describe('the newer AIs between computers (core/git-backup.md R24)', () => {
+  // The same AIs on Windows and on Linux: Devin's folder is another one, and OpenCode's file and key may be too.
+  const computer = (os: 'win' | 'linux', opencode: string, config: object) => {
+    const f = createFakeHome()
+    const devin = os === 'win' ? join(f.home, 'AppData', 'Roaming', 'devin') : join(f.home, '.config', 'devin')
+    write(join(devin, 'mcp_config.json'), { mcpServers: {} })
+    write(join(f.home, '.config', 'opencode', opencode), config)
+    const env = { ...f.env, APPDATA: join(f.home, 'AppData', 'Roaming') }
+    return { ...f, devin, open: () => createContextController({ home: f.home, project: null, env, os, catalog: null, now: () => NOW }) }
+  }
+
+  it('Windsurf and OpenCode items go from Windows to Linux and back to where each computer keeps them', () => {
+    const a = computer('win', 'opencode.json', { mcp: { notes: { type: 'remote', url: 'https://notes.example/mcp' } } })
+    write(join(a.devin, 'mcp_config.json'), { mcpServers: { notes: { url: 'https://notes.example/mcp' } } })
+    write(join(a.devin, 'skills', 'maps', 'SKILL.md'), skill('maps', 'Draws maps.'))
+    const from = a.open()
+    for (const [ai, ids] of [['windsurf', ['windsurf:mcp:notes', 'windsurf:skill:maps']], ['opencode', ['opencode:mcp:notes']]] as const) expect(from.store([...ids], { ai, noRouter: true }).flatMap((r) => r.errors)).toEqual([])
+    const { text } = buildBackup(from, { computer: COMPUTER, check: null, now: NOW })
+    expect(text).toContain('~/.config/devin/skills/maps')
+    expect(text).not.toContain('AppData')
+
+    const b = computer('linux', 'opencode.jsonc', { mcp: { servers: { other: { type: 'remote', url: 'https://other.example/mcp' } } } })
+    const to = b.open()
+    const r = restoreBackup(to, parseBackup(text))
+    expect(r.items.map((i) => [i.id, i.status, i.error])).toEqual([
+      ['opencode:mcp:notes', 'imported', undefined],
+      ['windsurf:mcp:notes', 'imported', undefined],
+      ['windsurf:skill:maps', 'imported', undefined],
+    ])
+    to.unstore(['windsurf:mcp:notes', 'windsurf:skill:maps'], { ai: 'windsurf' })
+    to.unstore(['opencode:mcp:notes'], { ai: 'opencode' })
+    expect(readFileSync(join(b.devin, 'skills', 'maps', 'SKILL.md'), 'utf8')).toContain('Draws maps')
+    expect(JSON.parse(readFileSync(join(b.devin, 'mcp_config.json'), 'utf8')).mcpServers.notes.url).toBe('https://notes.example/mcp')
+    expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other'])
+  }, FAKE_HOME_MS)
+})
+
 describe('buildBackup', () => {
   it('leaves out a secret file and a key, empties the connector env and never carries the home folder', () => {
     const { ctl, home } = source()

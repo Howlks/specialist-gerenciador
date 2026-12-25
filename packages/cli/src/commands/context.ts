@@ -1,7 +1,7 @@
 // specialist-agent context: what each AI loads in every conversation, how much it costs in tokens and where to save.
 import type { ConnectorTools, ContextController } from '@specialist-agent/core/node/context-controller'
 import type { ConnectorItem } from '@specialist-agent/core/node/tool-filters'
-import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, t, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
+import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
 import { flagText, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
@@ -11,18 +11,12 @@ const ROWS = 12
 
 const KIND: Record<ItemKind, string> = { skill: 'skill', get agent() { return tx('agente', 'agent') }, get command() { return tx('comando', 'command') }, plugin: 'plugin', mcp: 'mcp', get rule() { return tx('regra', 'rule') }, get instructions() { return tx('instruções', 'instructions') } }
 
-/** The reasons the library gives to an item of a folder that another AI also reads (use --ai of that AI). */
-const otherAiReasons = () => {
-  const r = t().reason
-  return [r.sharedFolder, r.claudeFolder, r.codexFolder]
-}
-
 function state(i: ContextItem): string {
   if (i.inLibrary) return c.cyan(tx('biblioteca', 'library'))
   if (!i.enabled) return c.dim(tx('desligado', 'off'))
   if (i.scope === 'project') return c.dim(tx('projeto', 'project'))
   if (i.kind === 'instructions') return c.dim(tx('sempre', 'always'))
-  if (!i.manageable) return c.dim(otherAiReasons().includes(i.reason || '') ? tx('outra IA', 'other AI') : tx('fixo', 'fixed'))
+  if (!i.manageable) return c.dim(i.otherAi ? tx('outra IA', 'other AI') : tx('fixo', 'fixed'))
   return tx('ligado', 'on')
 }
 

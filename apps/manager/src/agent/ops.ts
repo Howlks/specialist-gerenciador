@@ -10,7 +10,7 @@ import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/gi
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { refusalText } from '@specialist-agent/core/policy'
-import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -114,6 +114,17 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     return toJobStep(s)
   }
 
+  /** A step for Claude Code. A connector that is already there stays as it is: `claude mcp add` would refuse the name. */
+  function claudeStep(s: Step, T: ReturnType<typeof texts>, lang: Lang): RunStep {
+    const name = s.type === 'shell' ? readMcpAdd(s.cmd)?.name : undefined
+    if (!name || !controller().hasClaudeConnector(name)) return toJobStep(s, {}, lang)
+    const text = T.registeredExists(name, AI_LABEL.claude)
+    return fn(text, (log) => {
+      log(text)
+      return { ok: true }
+    })
+  }
+
   /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). `sandbox`: the limits of the connectors. */
   function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude', sandbox }: { lang: Lang; pc: PC | null; ai?: InstallAi; sandbox?: PlanSandbox }): InstallPlan {
     const T = texts(lang)
@@ -135,7 +146,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
       localize: (m) => localize(m as CatalogItem, lang),
       ai,
       policy: policy.sources,
-      sandbox,
+      sandbox: sandbox && { ...sandbox, registered: (name) => controller().hasClaudeConnector(name) },
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
@@ -145,7 +156,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     for (const it of plan.items) {
       if (skipped(it)) continue
       steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
-      it.steps.forEach((s) => steps.push(s.type === 'agents' ? { ...agentStep(s.label, lang, () => (bringBack(ctx, controller(), s.item), void installAgents(s))), itemId: it.m.id } : it.ai && it.ai !== 'claude' ? { ...otherAiStep(s, T), itemId: it.m.id } : toJobStep(s, { itemId: it.m.id }, lang)))
+      it.steps.forEach((s) => steps.push(s.type === 'agents' ? { ...agentStep(s.label, lang, () => (bringBack(ctx, controller(), s.item), void installAgents(s))), itemId: it.m.id } : it.ai && it.ai !== 'claude' ? { ...otherAiStep(s, T), itemId: it.m.id } : { ...claudeStep(s, T, lang), itemId: it.m.id }))
     }
     return {
       steps,

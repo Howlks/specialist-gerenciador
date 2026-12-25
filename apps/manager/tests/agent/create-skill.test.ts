@@ -76,7 +76,7 @@ describe('skillPreview (R2)', () => {
     for (const args of [
       [{ ...GOOD, extra: 1 }, { ais: [] }],
       [{ ...GOOD, steps: 'one' }, { ais: [] }],
-      [GOOD, { ais: ['vscode'] }],
+      [GOOD, { ais: ['chatgpt'] }],
       [GOOD, { ais: ['claude', 'claude'] }],
       [GOOD, { ais: 'claude' }],
       [GOOD, { ais: ['claude'], folder: '/tmp' }],
@@ -93,7 +93,7 @@ describe('skillCreate (R4)', () => {
     // Only refused: no pending request is stored (window-confirmation.md R3).
     await expect(a.call('skillCreate', [GOOD, { ais: ['claude'] }], false)).rejects.toMatchObject({ message: 'confirm', stored: false })
     // A wrong shape is a 400 even without the key.
-    await expect(a.call('skillCreate', [GOOD, { ais: ['vscode'] }], false)).rejects.toMatchObject({ name: 'ArgumentError' })
+    await expect(a.call('skillCreate', [GOOD, { ais: ['chatgpt'] }], false)).rejects.toMatchObject({ name: 'ArgumentError' })
     expect(snapshot(a.root)).toEqual(before)
   })
 

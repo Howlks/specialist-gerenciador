@@ -4,7 +4,7 @@
 import { homedir } from 'node:os'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog } from '@specialist-agent/core/types'
-import { AIS, AI_NAME, type Ai } from 'specialist-context'
+import { AIS, AI_NAME, CLIENT_NAMES, aiOfClientName, type Ai } from 'specialist-context'
 import { UsageError } from './args.ts'
 import { loadCliCatalog } from './context.ts'
 import { langOf, say as tx } from './lang.ts'
@@ -47,15 +47,8 @@ export function readAi(value: string | undefined): Ai | 'all' | undefined {
   throw new UsageError(tx(`IA desconhecida: ${value}. Use ${aiValues()}.`, `Unknown AI: ${value}. Use ${aiValues()}.`))
 }
 
-/**
- * The `clientInfo.name` substring of each AI, checked in this order. A new AI comes after these three, and a `vscode`
- * substring after `cursor`, because Cursor sends `cursor-vscode` (more-ais-and-manifest.md R16).
- */
-export const CLIENT_SUBSTRINGS: readonly (readonly [substring: string, ai: Ai])[] = [
-  ['claude-code', 'claude'],
-  ['cursor', 'cursor'],
-  ['codex', 'codex'],
-]
+/** The `clientInfo.name` substring of each AI, in the order they are checked: the library's table (more-ais-and-manifest.md R16). */
+export const CLIENT_SUBSTRINGS = CLIENT_NAMES
 
 /** The MCP clients the controller supports, by the name they send in initialize. */
 export const MCP_CLIENTS = CLIENT_SUBSTRINGS.map(([sub, ai]) => `${sub} (${AI_NAME[ai]})`).join(', ')
@@ -65,6 +58,5 @@ export const MCP_CLIENTS = CLIENT_SUBSTRINGS.map(([sub, ai]) => `${sub} (${AI_NA
  * Without initialize, or with another name, returns null: the controller does not guess the AI and does not change any AI's disk.
  */
 export function aiOfClient(name: string | undefined): Ai | null {
-  const n = String(name || '').toLowerCase()
-  return CLIENT_SUBSTRINGS.find(([sub]) => n.includes(sub))?.[1] ?? null
+  return aiOfClientName(name)
 }

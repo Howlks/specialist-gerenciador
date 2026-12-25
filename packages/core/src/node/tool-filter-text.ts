@@ -1,6 +1,7 @@
 // The text side of a profile that keeps on only some tools of a connector (core/per-tool-profile.md): the entries it
-// adds to `permissions.deny` of Claude Code's settings.json and the `enabled_tools` line of Codex's config.toml. Every
-// change is one cut of the text, so the rest of the file stays byte for byte and undoing it gives the same file back.
+// adds to `permissions.deny` of Claude Code's settings.json, the `enabled_tools` line of Codex's config.toml, the list
+// inside the connector of Antigravity, Gemini CLI and VS Code, and the `permission` entries of OpenCode. Every change is
+// one cut of the text, so the rest of the file stays byte for byte and undoing it gives the same file back.
 // No disk here.
 import { keyParts, parseToml, tableByPath, tomlValue } from 'specialist-context'
 
@@ -36,11 +37,17 @@ type Node =
   | { kind: 'value'; start: number; end: number }
 type Container = Exclude<Node, { kind: 'value' }>
 
-/** Where each value of the JSON text sits (`end` is exclusive). The text was already accepted by JSON.parse. */
+/** Where each value of the JSON text sits (`end` is exclusive), comments skipped. The text was already read with no error. */
 function spans(text: string): Node {
   let i = text.charCodeAt(0) === 0xfeff ? 1 : 0
   const ws = () => {
-    while (/[ \t\r\n]/.test(text[i] ?? '')) i++
+    for (;;) {
+      while (/[ \t\r\n]/.test(text[i] ?? '')) i++
+      const close = text.startsWith('//', i) ? '\n' : text.startsWith('/*', i) ? '*/' : null
+      if (!close) return
+      const end = text.indexOf(close, i + 2)
+      i = end < 0 ? text.length : end + close.length
+    }
   }
   const string = (): string => {
     const start = i++
@@ -76,7 +83,7 @@ function spans(text: string): Node {
       return open === '{' ? { kind: 'object', start, end: i, members } : { kind: 'array', start, end: i, items }
     }
     if (open === '"') string()
-    else while (i < text.length && !/[\s,\]}]/.test(text[i]!)) i++
+    else while (i < text.length && !/[\s,\]}/]/.test(text[i]!)) i++
     return { kind: 'value', start, end: i }
   }
   return value()
@@ -102,9 +109,11 @@ function append(text: string, n: Container, depth: number, write: (indent: strin
     return { start: last.end, removed: '', inserted: `,${indent === null ? (/,\s/.test(text) ? ' ' : '') : eol + indent}${write(indent)}` }
   }
   const removed = text.slice(n.start + 1, n.end - 1)
-  const unit = /\n([ \t]+)\S/.exec(text)?.[1]
+  const unit = /\n([ \t]+)\S/.exec(text)?.[1] ?? (/\S/.test(removed) ? '  ' : undefined)
   if (unit === undefined) return { start: n.start + 1, removed, inserted: write(null) }
   const own = unit.repeat(depth)
+  // Only comments in it: they stay where they are.
+  if (/\S/.test(removed)) return { start: n.end - 1, removed: '', inserted: `${eol}${own}${unit}${write(own + unit)}${eol}${own}` }
   return { start: n.start + 1, removed, inserted: `${eol}${own}${unit}${write(own + unit)}${eol}${own}` }
 }
 
@@ -153,7 +162,9 @@ export function addDeny(text: string | null, rules: readonly string[]): { base: 
 /** The text without child `index` of the container, with the comma that separates it. The only child leaves it empty. */
 function without(text: string, n: Container, index: number): string {
   const c = childrenOf(n)
-  const [from, to] = c.length === 1 ? [n.start + 1, n.end - 1] : index === c.length - 1 ? [c[index - 1]!.end, c[index]!.end] : [c[index]!.start, c[index + 1]!.start]
+  // A comment beside the only child stays.
+  const beside = c.length === 1 && /[^\s,]/.test(text.slice(n.start + 1, c[0]!.start) + text.slice(c[0]!.end, n.end - 1))
+  const [from, to] = beside ? [c[0]!.start, c[0]!.end + (/^\s*,/.exec(text.slice(c[0]!.end))?.[0].length ?? 0)] : c.length === 1 ? [n.start + 1, n.end - 1] : index === c.length - 1 ? [c[index - 1]!.end, c[index]!.end] : [c[index]!.start, c[index + 1]!.start]
   return text.slice(0, from) + text.slice(to)
 }
 
@@ -183,6 +194,92 @@ export function removeDeny(text: string, rules: readonly string[], created: { pe
   if (created.deny) drop(list().perms, 'deny')
   if (created.permissions) drop(spans(out), 'permissions')
   return out
+}
+
+// --- Antigravity, Gemini CLI and VS Code: a list inside the connector
+
+/** The AIs with a list of allowed tools in each server of `mcpServers`, and the list of refused ones applied over it. */
+export const TOOL_LISTS = {
+  antigravity: { allow: 'enabledTools', deny: 'disabledTools' },
+  'gemini-cli': { allow: 'includeTools', deny: 'excludeTools' },
+  vscode: { allow: 'tools', deny: null },
+} as const
+export type ListAi = keyof typeof TOOL_LISTS
+export const isListAi = (ai: string): ai is ListAi => Object.hasOwn(TOOL_LISTS, ai)
+
+const serverIn = (text: string, connector: string) => {
+  const node = member(member(spans(text), 'mcpServers')?.node, connector)?.node
+  return node?.kind === 'object' ? node : null
+}
+
+/** The edit that makes the list `key` of the connector the one given: only that value changes, or that member comes in. */
+export function setToolList(text: string, connector: string, key: string, tools: readonly string[]): EnabledToolsEdit {
+  const server = serverIn(text, connector)
+  if (!server) return { reason: 'no-table' }
+  const line = `[${tools.map((x) => JSON.stringify(x)).join(', ')}]`
+  const own = member(server, key)?.node
+  if (!own) return { edit: append(text, server, 2, () => `${JSON.stringify(key)}: ${line}`), line, previous: null }
+  const previous = text.slice(own.start, own.end)
+  return { edit: { start: own.start, removed: previous, inserted: line }, line, previous }
+}
+
+/** Puts the list back in a file someone changed after the profile, only while its value is still the profile's. */
+export function restoreToolList(text: string, connector: string, key: string, line: string, previous: string | null): string {
+  const server = serverIn(text, connector)
+  const own = member(server ?? undefined, key)
+  if (!server || !own || text.slice(own.node.start, own.node.end) !== line) return text
+  return previous === null ? without(text, server, server.members.indexOf(own)) : text.slice(0, own.node.start) + previous + text.slice(own.node.end)
+}
+
+// --- OpenCode: permission
+
+/** How OpenCode names a connector's tool, also in a permission. */
+export const openCodeTool = (connector: string, tool: string): string => `${ruleName(connector)}_${ruleName(tool)}`
+
+/**
+ * The last entry that matches decides, and a tool whose entry is "deny" does not go to the model
+ * (packages/opencode/src/permission/index.ts `disabled`). `tools` is the older way to write the same.
+ */
+export function openCodeDenies(config: Record<string, unknown>): (tool: string) => boolean {
+  const older = isRecord(config.tools) ? Object.entries(config.tools).map(([k, v]) => [k, v === false ? 'deny' : 'allow']) : []
+  const own = typeof config.permission === 'string' ? { '*': config.permission } : isRecord(config.permission) ? config.permission : {}
+  const rules = Object.entries({ ...Object.fromEntries(older), ...own }).map(([k, v]) => {
+    const last = isRecord(v) ? Object.entries(v).at(-1) : null
+    return { test: new RegExp(`^${k.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*').replaceAll('?', '.')}$`, 's'), deny: last ? last[0] === '*' && last[1] === 'deny' : v === 'deny' }
+  })
+  return (tool) => rules.findLast((r) => r.test.test(tool))?.deny ?? false
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** The edit that adds `"<tool>": "deny"` at the end of `permission`, creating it. A text there ("ask") becomes its `*` entry, which is how OpenCode reads it. */
+export function addPermissions(text: string, tools: readonly string[]): TextEdit {
+  const root = spans(text) as Container
+  const eol = eolOf(text)
+  const entries = (indent: string | null) => tools.map((x) => `${JSON.stringify(x)}: "deny"`).join(indent === null ? ', ' : `,${eol}${indent}`)
+  const own = member(root, 'permission')?.node
+  if (own?.kind === 'object') return append(text, own, 1, entries)
+  if (own) {
+    const removed = text.slice(own.start, own.end)
+    return { start: own.start, removed, inserted: `{ "*": ${removed}, ${entries(null)} }` }
+  }
+  const unit = /\n([ \t]+)\S/.exec(text)?.[1]
+  return append(text, root, 0, (indent) => (indent === null || unit === undefined ? `"permission": { ${entries(null)} }` : `"permission": {${eol}${indent}${unit}${entries(indent + unit)}${eol}${indent}}`))
+}
+
+/** Takes those entries out of a file someone changed after the profile, while they still say "deny". `created`: the profile made `permission`. */
+export function removePermissions(text: string, tools: readonly string[], created: boolean): string {
+  let out = text
+  for (const tool of tools) {
+    const own = member(spans(out), 'permission')?.node
+    const at = own?.kind === 'object' ? own.members.findLastIndex((m) => m.key === tool && out.slice(m.node.start, m.node.end) === '"deny"') : -1
+    if (own?.kind === 'object' && at >= 0) out = without(out, own, at)
+  }
+  const root = spans(out)
+  const at = root.kind === 'object' ? root.members.findLastIndex((m) => m.key === 'permission') : -1
+  if (!created || root.kind !== 'object' || at < 0) return out
+  const own = root.members[at]!.node
+  return own.kind === 'object' && !own.members.length ? without(out, root, at) : out
 }
 
 // --- Codex: enabled_tools

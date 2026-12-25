@@ -1,4 +1,5 @@
 // The demo of "Regras e sobreposição" (manager/rules-and-overlap.md R11): a sample computer, changed only in memory.
+import type { InstallAi } from '@specialist-agent/core/ais'
 import type { SaCalls } from '../../../../shared/api'
 import { ruleGoes } from '../../../../shared/rule-plan'
 import type { Ai, Job, JobKind, OverlapView, ProfileChange, RulePlanResult, RuleRequest, RuleTargetView, RuleView, RulesView } from '../../../../shared/types'
@@ -7,6 +8,18 @@ type RulesCalls = Pick<SaCalls, 'rules' | 'unifyRules' | 'overlap' | 'libraryPre
 
 const SHOP = '1f0c5a7be2d94836'
 const file = (id: string, kind: RuleView['kind'], name: string, path: string, tokens: number, state: RuleView['state'], movable = false): RuleView => ({ id, kind, name, path, state, tokens: state === 'library' ? 0 : tokens, cost: tokens, movable, imports: [] })
+
+/** The file of a rule in each AI, for every project (null: none) and in one. With `*`, a file of its own; without, a block in it. */
+const FILES: Record<InstallAi, [user: string | null, project: string]> = {
+  claude: ['~/.claude/rules/*.md', '.claude/rules/*.md'],
+  cursor: [null, '.cursor/rules/*.mdc'],
+  codex: ['~/.codex/AGENTS.md', 'AGENTS.md'],
+  antigravity: ['~/.gemini/config/rules/*.md', '.agents/rules/*.md'],
+  vscode: ['~/.copilot/copilot-instructions.md', '.github/copilot-instructions.md'],
+  'gemini-cli': ['~/.gemini/GEMINI.md', 'GEMINI.md'],
+  windsurf: ['~/.devin/rules/*.md', '.devin/rules/*.md'],
+  opencode: ['~/.config/opencode/AGENTS.md', 'AGENTS.md'],
+}
 
 interface Deps {
   /** The text of a catalog rule: the demo downloads nothing and shows what the catalog says about it. */
@@ -22,10 +35,9 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
   const mine = new Map<string, { name: string; ai: Ai; project: string | null; text: string }>([['|claude|estilo', { name: 'estilo', ai: 'claude', project: null, text: '' }]])
   const at = (project: string | null, ai: Ai, name: string) => `${project ?? ''}|${ai}|${name}`
   const fileOf = (ai: Ai, name: string, project: string | null) => {
-    const p = project === null ? null : project === SHOP ? '~/projetos/loja' : '~/projetos/site'
-    if (ai === 'claude') return `${p ?? '~'}/.claude/rules/${name}.md`
-    if (ai === 'cursor') return p && `${p}/.cursor/rules/${name}.mdc`
-    return p ? `${p}/AGENTS.md` : '~/.codex/AGENTS.md'
+    const [user, inProject] = FILES[ai as InstallAi]
+    const path = project === null ? user : `${project === SHOP ? '~/projetos/loja' : '~/projetos/site'}/${inProject}`
+    return path && path.replace('*', name)
   }
   function rulePlan(r: RuleRequest): RulePlanResult {
     const refuse = (error: Extract<RulePlanResult, { ok: false }>['error'], detail = ''): RulePlanResult => ({ ok: false, error, detail })
@@ -45,8 +57,8 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
       else if (r.do === 'remove' && !now) problems.push({ ai, problem: 'absent', file: path })
       else if (r.do === 'install' && ai === 'claude' && !now && ['commits', 'testes', 'react'].includes(name)) problems.push({ ai, problem: 'taken', file: path })
       else {
-        const own = ai !== 'codex'
-        targets.push({ ais: [ai], file: path, shared: !own && !!r.project, action: r.do === 'remove' ? (own ? 'deleteFile' : 'remove') : now ? (now.text === text ? 'same' : 'update') : own ? 'create' : 'add' })
+        const own = FILES[ai as InstallAi][1].includes('*')
+        targets.push({ ais: [ai], file: path, shared: path.endsWith('/AGENTS.md') && !!r.project, action: r.do === 'remove' ? (own ? 'deleteFile' : 'remove') : now ? (now.text === text ? 'same' : 'update') : own ? 'create' : 'add' })
       }
     }
     return { ok: true, plan: { name, ...(text ? { text, tokens: Math.ceil(text.length / 4) } : {}), targets, problems, mark: JSON.stringify([r, targets.map((x) => x.action)]) } }
@@ -63,12 +75,14 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
     const project = id === SHOP
     const files = claude(project)
     const codex = [file('codex:instructions:AGENTS.md', 'instructions', 'AGENTS.md', '~/.codex/AGENTS.md', 240, 'always')]
+    const gemini = [file('gemini-cli:instructions:GEMINI.md', 'instructions', 'GEMINI.md', '~/.gemini/GEMINI.md', 150, 'always')]
     const total = (l: RuleView[]) => l.reduce((n, f) => n + f.tokens, 0)
     return {
       ais: [
         { ai: 'claude', name: 'Claude Code', total: total(files), files },
         { ai: 'codex', name: 'Codex', total: total(codex), files: codex },
         { ai: 'cursor', name: 'Cursor', total: 0, files: [] },
+        { ai: 'gemini-cli', name: 'Gemini CLI', total: total(gemini), files: gemini },
       ],
       others: project ? [{ path: '~/projetos/loja/.github/copilot-instructions.md', tokens: 90 }] : [],
       projects: [{ id: SHOP, path: '~/projetos/loja' }, { id: '2f0c5a7be2d94836', path: '~/projetos/site' }],

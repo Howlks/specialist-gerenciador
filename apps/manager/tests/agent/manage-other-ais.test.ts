@@ -14,7 +14,17 @@ import { aiController } from '../../src/agent/other-ais'
 import { createRpc, planFingerprint } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
 import type { Entry, Plan } from '../../src/shared/types'
+import { AIS, AI_NAME, TABLE_AIS, type TableAi } from 'specialist-context'
 import { tempFolder } from '../temp-folder'
+
+/** Where each of the other five keeps skills and connectors on Linux (core/controller-adapters.md R11). */
+const TABLE: Record<TableAi, { skills: string; file: string; key: string[] }> = {
+  antigravity: { skills: '.gemini/config/skills', file: '.gemini/config/mcp_config.json', key: ['mcpServers'] },
+  vscode: { skills: '.copilot/skills', file: '.copilot/mcp-config.json', key: ['mcpServers'] },
+  'gemini-cli': { skills: '.gemini/skills', file: '.gemini/settings.json', key: ['mcpServers'] },
+  windsurf: { skills: '.config/devin/skills', file: '.config/devin/mcp_config.json', key: ['mcpServers'] },
+  opencode: { skills: '.config/opencode/skills', file: '.config/opencode/opencode.json', key: ['mcp'] },
+}
 
 const noExec: ExecLike = {
   has: () => false,
@@ -38,7 +48,7 @@ interface Queued {
 }
 
 /** The agent's calls over a fake home with Claude Code and, unless left out, Cursor and Codex. */
-async function agent({ cursor = true, codex = true }: { cursor?: boolean; codex?: boolean } = {}) {
+async function agent({ cursor = true, codex = true, others = [] }: { cursor?: boolean; codex?: boolean; others?: readonly TableAi[] } = {}) {
   const home = tempFolder('sa-manage-')
   const skill = (name: string) => `---\nname: ${name}\ndescription: What ${name} does.\n---\n\n# ${name}\n`
   write(join(home, '.claude', 'skills', 'mine', 'SKILL.md'), skill('mine'))
@@ -51,6 +61,11 @@ async function agent({ cursor = true, codex = true }: { cursor?: boolean; codex?
     write(join(home, '.agents', 'skills', 'shared-data', 'SKILL.md'), skill('shared-data'))
   }
   const ctx = createEnv({ home, os: 'linux', env: {} })
+  for (const ai of others) {
+    write(join(home, TABLE[ai].file), '{}\n')
+    write(join(home, TABLE[ai].skills, `${ai}-own`, 'SKILL.md'), skill(`${ai}-own`))
+    aiController(ctx).register(ai, 'playwright', { command: 'npx', args: ['@playwright/mcp@latest'], env: { TOKEN: 'kept' } })
+  }
   const { cat } = loadCatalog(ctx)
   const index = indexCatalog(cat)
   const scanner = createScanner(ctx, { claude: createClaude(ctx, noExec), exec: noExec })
@@ -230,4 +245,69 @@ describe('install into the AI picked in the plan (R13, R15)', () => {
     await expect(a.call('install', [['task-master']], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
     expect(a.requests).toHaveLength(1)
   })
+})
+
+describe.each(TABLE_AIS)('%s from the window', (ai) => {
+  const servers = (a: Awaited<ReturnType<typeof agent>>): Record<string, unknown> => TABLE[ai].key.reduce((at, k) => (at as Record<string, never>)?.[k] ?? {}, JSON.parse(a.text(TABLE[ai].file)))
+
+  test('its skill and its connector turn off, back on as they were, and are removed (R1 to R5, R7, R8)', async () => {
+    const a = await agent({ cursor: false, codex: false, others: [ai] })
+    const before = JSON.stringify(servers(a))
+    const skillFile = join(TABLE[ai].skills, `${ai}-own`, 'SKILL.md')
+    const text = a.text(skillFile)
+    for (const key of [`${ai}:skill:${ai}-own`, `${ai}:mcp:playwright`]) {
+      expect(a.entry(key), key).toMatchObject({ ai, enabled: true, can: { toggle: true, remove: true } })
+      await a.call('toggle', [key, false])
+      const off = await a.run()
+      expect(off.ok, key).toBe(true)
+      expect(off.log).not.toContain('kept')
+      expect(a.entry(key), key).toMatchObject({ enabled: false, stored: true, can: { toggle: true, remove: false } })
+    }
+    expect(existsSync(join(a.home, skillFile))).toBe(false)
+    expect(servers(a)).toEqual({})
+    for (const key of [`${ai}:skill:${ai}-own`, `${ai}:mcp:playwright`]) {
+      await a.call('toggle', [key, true])
+      expect((await a.run()).ok, key).toBe(true)
+    }
+    expect(a.text(skillFile)).toBe(text)
+    expect(JSON.stringify(servers(a))).toBe(before)
+    await a.call('remove', [`${ai}:mcp:playwright`])
+    const r = await a.run()
+    expect(r.ok).toBe(true)
+    expect(r.log).toContain(AI_NAME[ai])
+    expect(r.log).not.toContain('kept')
+    expect(servers(a)).toEqual({})
+    await a.call('remove', [`${ai}:skill:${ai}-own`])
+    await a.run()
+    expect(a.trashed).toEqual([join(a.home, TABLE[ai].skills, `${ai}-own`)])
+    // Claude Code's own skill never moved.
+    expect(existsSync(join(a.home, '.claude', 'skills', 'mine', 'SKILL.md'))).toBe(true)
+  })
+
+  test('the plan installs a connector in its file, and leaves plugins and agents out with the reason (R10, R13, R15)', async () => {
+    const a = await agent({ cursor: false, codex: false, others: [ai] })
+    const p = (await a.call('plan', [['task-master', 'superpowers'], ai])) as Plan
+    expect(p.destinations).toEqual(['claude', ai])
+    expect(p.items).toMatchObject([{ ai, status: 'install' }, { ai, status: 'skip', reason: `Sem receita para o ${AI_NAME[ai]}: só no Claude Code` }])
+    await a.call('install', [['task-master'], false, ((await a.call('plan', [['task-master'], ai])) as Plan).fingerprint, undefined, ai])
+    expect(a.queue.at(-1)!.title.endsWith(AI_NAME[ai])).toBe(true)
+    expect((await a.run()).ok).toBe(true)
+    expect(Object.keys(servers(a))).toEqual(['playwright', 'task-master-ai'])
+    expect(a.entry(`${ai}:mcp:task-master-ai`)).toMatchObject({ itemId: 'task-master', enabled: true })
+  })
+})
+
+test('the eight AIs on one computer: every one is a destination, and a shared skill is one entry that names the others (R2, R15)', async () => {
+  const a = await agent({ others: TABLE_AIS })
+  const p = (await a.call('plan', [['task-master'], 'opencode'])) as Plan
+  expect(p.destinations).toHaveLength(AIS.length)
+  expect(new Set(p.destinations)).toEqual(new Set(AIS))
+  const shared = a.entry('codex:skill:shared-data')!
+  expect(new Set(shared.alsoIn)).toEqual(new Set(AIS.filter((x) => x !== 'claude' && x !== 'codex')))
+  for (const ai of TABLE_AIS) expect(a.entry(`${ai}:mcp:playwright`), ai).toBeTruthy()
+  // Off in one place, off in each AI that reads the folder.
+  await a.call('toggle', ['codex:skill:shared-data', false])
+  expect((await a.run()).ok).toBe(true)
+  expect(existsSync(join(a.home, '.agents', 'skills', 'shared-data'))).toBe(false)
+  expect(a.entry('codex:skill:shared-data')).toMatchObject({ enabled: false, stored: true })
 })

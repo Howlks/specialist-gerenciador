@@ -172,7 +172,9 @@ describe('the private catalog and the team policy', { timeout: 180000 }, () => {
     const plan = planPull(b.ctl, { url, git: b.git, catalog, policies })
     expect(plan.refused).toMatchObject([{ id: 'claude:skill:sql-helper', ai: 'claude', policy: { id: 'sql-helper', reason: 'forbidden-item', file: '/policy.json' } }])
     expect(plan.result.items).toMatchObject([{ id: 'claude:skill:remotion-video', status: 'imported' }])
-    applyPull(b.ctl, plan)
+    // The connector it names is the manager's, the one it writes.
+    const { router } = applyPull(b.ctl, plan)
+    expect(router.filter((l) => l.includes('(MCP'))).toEqual([expect.stringMatching(/^specialist-agent \(MCP/)])
     expect(b.ctl.library.read().stored.map((s) => s.id)).toEqual(['claude:skill:remotion-video'])
     // Only the working copy of the remote has it.
     expect(JSON.stringify(snapshot(b.home, outside))).not.toContain('Write SQL')

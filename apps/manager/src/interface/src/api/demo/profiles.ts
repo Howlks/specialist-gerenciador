@@ -1,6 +1,7 @@
 // The "Perfis" screen in the demo: the real profile rules (specialist-context/browser) over the sample entries, kept in
 // memory. Nothing is read from or written to the computer.
 import { DEFAULT_PROFILE_IDS, defaultProfiles, matches, mergeProfiles, type Ai, type Catalog as LibraryCatalog, type Profile, type ProfilesConfig } from 'specialist-context/browser'
+import { type InstallAi, canFilterTools } from '@specialist-agent/core/ais'
 import type { SaCalls } from '../../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import { type PolicyFiles, policyStops } from '../../../../shared/policy'
@@ -18,6 +19,19 @@ interface Deps {
   run: (kind: Job['kind'], title: string, target: string, done: () => void) => Promise<Job>
 }
 
+/** Where each AI keeps its connectors; the tools that are off go into the same file, except in Claude Code. */
+const SERVERS: Record<InstallAi, string> = {
+  claude: '~/.claude.json',
+  cursor: '~/.cursor/mcp.json',
+  codex: '~/.codex/config.toml',
+  antigravity: '~/.gemini/config/mcp_config.json',
+  vscode: '~/.copilot/mcp-config.json',
+  'gemini-cli': '~/.gemini/settings.json',
+  windsurf: '~/.config/devin/mcp_config.json',
+  opencode: '~/.config/opencode/opencode.json',
+}
+const filterFile = (ai: Ai) => (ai === 'claude' ? '~/.claude/settings.json' : SERVERS[ai as InstallAi])
+
 const EXTRA: { ai: Ai; id: string; name: string; kind: string; tokens: number }[] = [{ ai: 'claude', id: 'claude:instructions:CLAUDE.md', name: 'CLAUDE.md', kind: 'instructions', tokens: 640 }]
 
 export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): ProfileCalls {
@@ -25,11 +39,10 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
   const active: Partial<Record<Ai, { id: string; before: Set<string> }>> = {}
   const list = () => mergeProfiles(defaultProfiles(cat as unknown as LibraryCatalog), config)
   const of = (ai: Ai) => entries().filter((e) => e.ai === ai && (['plugin', 'skill', 'mcp'].includes(e.source) || isAgentEntry(e)))
-  // Measured connectors: the catalog's list of their tools, with a sample weight for each (R20). Cursor has no filter.
-  const FILTER: readonly Ai[] = ['claude', 'codex']
+  // Measured connectors: the catalog's list of their tools, with a sample weight for each (R20).
   const filters: Partial<Record<Ai, Record<string, string[]>>> = {}
   const toolsOf = (e: Entry) => {
-    const list = e.source === 'mcp' && e.transport === 'stdio' && FILTER.includes(e.ai!) ? (byId[e.itemId ?? '']?.tools ?? []) : []
+    const list = e.source === 'mcp' && e.transport === 'stdio' && canFilterTools(e.ai!) ? (byId[e.itemId ?? '']?.tools ?? []) : []
     const own = Math.floor((e.tokens ?? 0) / Math.max(1, list.length))
     return list.map((x, i) => ({ name: x.name, tokens: own + ((i * 37) % 90) - 45, on: true }))
   }
@@ -60,7 +73,7 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
       return x?.on.length ? [{ connector: e.name, on: x.on.length, total: x.on.length + x.off.length, off: x.off.map((y) => y.name) }] : []
     })
     const released = Object.keys(filters[ai] ?? {}).filter((k) => !filtered.some((x) => x.connector === k)).map((connector) => ({ connector, on: 0, total: 0, off: [] }))
-    const whole = named.filter((e) => !filtered.some((x) => x.connector === e.name)).map((e) => ({ connector: e.name, reason: !FILTER.includes(ai) ? ('no-filter-in-ai' as const) : toolsOf(e).length ? ('no-known-tools' as const) : ('not-measured' as const) }))
+    const whole = named.filter((e) => !filtered.some((x) => x.connector === e.name)).map((e) => ({ connector: e.name, reason: !canFilterTools(ai) ? ('no-filter-in-ai' as const) : toolsOf(e).length ? ('no-known-tools' as const) : ('not-measured' as const) }))
     const after = all.filter(on).reduce((n, e) => n + (isPinned(e) ? fullCost(e) : costWith(e, tools)), 0)
     const savings = all.reduce((n, e) => n + (e.enabled === false ? 0 : cost(e)), 0) - after
     const linked = (list: Entry[]) => list.flatMap((e) => (e.itemId ? [e.itemId] : []))
@@ -79,7 +92,7 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
       total: total(ai) - savings,
       budget: config.budget?.[ai] ?? null,
       restart: filtered.length > 0 || released.length > 0 || [...enable, ...store].some((e) => e.source !== 'skill'),
-      files: [...new Set([...[...enable, ...store].map((e) => (isAgentEntry(e) ? '~/.claude/agents' : e.source === 'skill' ? `~/.${ai}/skills/${e.id}` : e.source === 'plugin' ? '~/.claude/settings.json' : ai === 'claude' ? '~/.claude.json' : ai === 'codex' ? '~/.codex/config.toml' : `~/.${ai}/mcp.json`)), ...(filtered.length || released.length ? [ai === 'claude' ? '~/.claude/settings.json' : '~/.codex/config.toml'] : [])]), '~/.specialist-agent/library'],
+      files: [...new Set([...[...enable, ...store].map((e) => (isAgentEntry(e) ? '~/.claude/agents' : e.source === 'skill' ? `~/.${ai}/skills/${e.id}` : e.source === 'plugin' ? '~/.claude/settings.json' : SERVERS[ai as InstallAi])), ...(filtered.length || released.length ? [filterFile(ai)] : [])]), '~/.specialist-agent/library'],
       security: { counts: { none: enable.filter((e) => !e.itemId).length }, flagged },
       ...(stops.length ? { stops } : {}),
     }
@@ -102,7 +115,7 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
       const heavy = items.filter((e) => e.source === 'mcp' && e.enabled !== false && cost(e) >= 300)
       return {
         ai,
-        toolFilter: FILTER.includes(ai),
+        toolFilter: canFilterTools(ai),
         total: total(ai),
         budget: config.budget?.[ai] ?? null,
         library: { items: stored.length, tokens: stored.reduce((n, e) => n + cost(e), 0) },

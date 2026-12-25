@@ -1,3 +1,4 @@
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { Dict } from '../types'
 
 /** "Regras e sobreposição" (manager/rules-and-overlap.md). */
@@ -14,7 +15,7 @@ export const rules = {
   'rl.errorSub': 'O agente não respondeu. Tente de novo.',
   'rl.retry': 'Tentar de novo',
   'rl.noAi': 'Nenhuma IA encontrada',
-  'rl.noAiSub': 'Nenhuma das IAs que o Specialist Agent conhece está neste computador.',
+  'rl.noAiSub': `Nenhuma das IAs que o Specialist Agent conhece está neste computador: ${aiSentence('pt')}.`,
   'rl.where': 'Mostrar',
   'rl.everywhere': 'O que vale em toda conversa',
   'rl.note': 'Os tokens são uma estimativa (~4 caracteres por token). Esta tela só lê: guardar, devolver e criar arquivo pedem a sua confirmação.',
@@ -34,7 +35,7 @@ export const rules = {
   'rl.import': (path, n) => `Traz junto ${path} (~${n} tokens)`,
   'rl.importMissing': (path) => `Aponta para ${path}, que não existe`,
   'rl.importUnreadable': (path) => `Aponta para ${path}, que não deu para ler`,
-  'rl.truncated': 'Passa de 32 KB: o Codex só lê o começo.',
+  'rl.truncated': (ai) => `Passa do tamanho que o ${ai} lê: ele só lê o começo.`,
   'rl.store': 'Guardar',
   'rl.storeAria': (n) => `Guardar ${n} na biblioteca`,
   'rl.return': 'Devolver',

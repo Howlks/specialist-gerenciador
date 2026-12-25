@@ -81,12 +81,13 @@ const ACTION: Record<RuleTarget['action'], () => string> = {
   deleteFile: () => tx('apaga o arquivo, que só tem esta regra', 'deletes the file, which has only this rule'),
 }
 
-function showTarget(t: RuleTarget): void {
+function showTarget(t: RuleTarget, project: boolean): void {
   say(`    ${c.bold(names(t.ais))}  ${tilde(t.file)}`)
   say(c.dim(`      ${ACTION[t.action]()}`))
   const warn = (text: string) => say(c.yellow(wrap(text, 6)))
   if (t.over) warn(tx(`O arquivo fica com mais de ${t.over} bytes, e a IA só lê até aí: a regra pode não ser lida inteira.`, `The file ends up over ${t.over} bytes, and the AI reads only up to there: the rule may not be read in full.`))
   if (t.hides) warn(tx(`Com este arquivo novo, a IA deixa de ler ${tilde(t.hides)}.`, `With this new file, the AI stops reading ${tilde(t.hides)}.`))
+  if (!project && t.after !== null && t.ais.includes('vscode')) say(c.dim(wrap(tx('O VS Code e o Copilot CLI leem este arquivo nas sessões do Copilot. As sessões antigas do VS Code, do tipo "Local", não leem.', 'VS Code and Copilot CLI read this file in Copilot sessions. The older VS Code sessions, of the "Local" kind, do not.'), 6)))
   if (t.shared && t.action !== 'same') warn(tx('Outras IAs também leem o AGENTS.md do projeto: a mudança vale para elas.', 'Other AIs also read the AGENTS.md of the project: the change applies to them.'))
 }
 
@@ -214,7 +215,7 @@ export async function changeRule(open: () => ContextController, action: 'install
   say()
   say(`  ${c.bold(install ? tx(`Vai instalar a regra ${name}`, `Will install the rule ${name}`) : tx(`Vai remover a regra ${name}`, `Will remove the rule ${name}`))}${rule ? c.dim(` (~${formatTokens(rule.tokens)} ${tx('tokens em toda conversa', 'tokens in every conversation')})`) : ''}`)
   if (item) showSource(item)
-  plan.targets.forEach(showTarget)
+  for (const t of plan.targets) showTarget(t, project)
   for (const p of plan.problems) if (p.problem === 'noUserFile') say(c.dim(wrap(problemText(p, name), 4)))
   if (rule) {
     say()

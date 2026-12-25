@@ -11,8 +11,8 @@ import { PLAIN_ID, namesOnly } from './recommend.ts'
 
 export type BudgetController = Pick<ContextController, 'context' | 'profilesConfig' | 'restore' | 'recommendations' | 'environment' | 'root'>
 
-/** The default ceiling: 5% of a 200,000-token window, the smallest one of these AIs. An AI outside the table has none. */
-export const DEFAULT_BUDGET: Readonly<Partial<Record<Ai, number>>> = { claude: 10_000, cursor: 10_000, codex: 10_000 }
+/** The default ceiling, the same for every AI: 5% of a 200,000-token window. The person sets another one for a model with a smaller or larger window. */
+export const DEFAULT_BUDGET = 10_000
 /** The most items listed: the answer itself weighs on the conversation. */
 export const MAX_LISTED = 25
 /** The usage the proposal looks at, and how old the manager's index may be to count. */
@@ -39,15 +39,14 @@ function readObject(file: string): Record<string, unknown> | null {
   }
 }
 
-/** The ceiling of an AI: the project's, then the person's, then the default; null without one. */
-export function budgetOf(ctl: Pick<BudgetController, 'profilesConfig' | 'environment'>, ai: Ai): Budget | null {
+/** The ceiling of an AI: the project's, then the person's, then the default. */
+export function budgetOf(ctl: Pick<BudgetController, 'profilesConfig' | 'environment'>, ai: Ai): Budget {
   const { project } = ctl.environment
   const own = project ? (readObject(join(project, PROJECT_MANIFEST_FILE))?.budget as Record<string, unknown> | null | undefined)?.[ai] : undefined
   if (isBudget(own)) return { tokens: own, source: 'project' }
   const config = ctl.profilesConfig().budget?.[ai]
   if (isBudget(config)) return { tokens: config, source: 'profiles' }
-  const standard = DEFAULT_BUDGET[ai]
-  return standard ? { tokens: standard, source: 'default' } : null
+  return { tokens: DEFAULT_BUDGET, source: 'default' }
 }
 
 export interface ListedItem {
@@ -76,7 +75,7 @@ export interface ContextStatus {
   ai: Ai
   /** What loads in every conversation now, in tokens. */
   total: number
-  budget: Budget | null
+  budget: Budget
   profile: string | null
   /** With an active profile, the total before it. */
   beforeProfile: number | null
@@ -155,7 +154,7 @@ export function contextStatus(ctl: BudgetController, ai: Ai, { policy = [], poli
     more: Math.max(0, weighing.length - MAX_LISTED),
     library,
     usageDays: uses ? USAGE_DAYS : null,
-    proposal: budget && total > budget.tokens ? propose(items, total, budget.tokens, ai, uses, stays) : null,
+    proposal: total > budget.tokens ? propose(items, total, budget.tokens, ai, uses, stays) : null,
     toolSearch: ctl.recommendations([summary!]).find((r) => r.text.startsWith('ENABLE_TOOL_SEARCH'))?.text ?? null,
   }
 }

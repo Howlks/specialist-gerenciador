@@ -65,7 +65,7 @@ export const pc = {
   "vd.osD": ["Este projeto não roda em {os}.", "This project doesn't run on {os}."],
   "vd.osWsl": ["Este projeto não roda em {os}, só pelo WSL.", "This project doesn't run on {os}, only through WSL."],
   "vd.addonT": ["Funciona em qualquer PC", "Works on any PC"],
-  "vd.addonD": ["Quem faz o trabalho pesado é o Claude.", "Claude does the heavy lifting."],
+  "vd.addonD": ["Quem faz o trabalho pesado é a sua IA.", "Your AI does the heavy lifting."],
   "vd.anyT": ["Roda em qualquer PC", "Runs on any PC"],
   "vd.anyD": ["Não depende da placa de vídeo.", "Doesn't depend on the graphics card."],
   "vd.cfgT": ["Configure seu PC para saber", "Set up your PC to find out"],

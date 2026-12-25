@@ -201,7 +201,7 @@ function AiSection({ rules: r }: { rules: AiRules }) {
       {r.files.length ? (
         <ul className={s.list}>
           {r.files.map((f) => (
-            <FileRow key={f.id} f={f} ai={r.ai} />
+            <FileRow key={f.id} f={f} ai={r.ai} name={r.name} />
           ))}
         </ul>
       ) : (
@@ -211,7 +211,7 @@ function AiSection({ rules: r }: { rules: AiRules }) {
   )
 }
 
-function FileRow({ f, ai }: { f: RuleView; ai: AiRules['ai'] }) {
+function FileRow({ f, ai, name }: { f: RuleView; ai: AiRules['ai']; name: string }) {
   const { t, tl, fmtNum } = useI18n()
   const a = useActions()
   const jobs = useUi((st) => st.jobs)
@@ -233,7 +233,7 @@ function FileRow({ f, ai }: { f: RuleView; ai: AiRules['ai'] }) {
             {i.state === 'ok' ? t('rl.import', i.path, fmtNum(i.tokens)) : t(i.state === 'missing' ? 'rl.importMissing' : 'rl.importUnreadable', i.path)}
           </span>
         ))}
-        {f.truncated && <span className={s.why}>{t('rl.truncated')}</span>}
+        {f.truncated && <span className={s.why}>{t('rl.truncated', name)}</span>}
       </div>
       <span className={s.tokens}>{f.state === 'unreadable' ? '' : stored ? t('rl.wouldAdd', fmtNum(f.cost)) : t('rl.tokens', fmtNum(f.tokens))}</span>
       {f.movable && (

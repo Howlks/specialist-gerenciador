@@ -48,11 +48,11 @@ R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items ope
 R38. The list shows 24 cards (`PAGE_SIZE`), then "Mostrando 24 de 135" ("Showing 24 of 135") and "Mostrar mais 24" ("Show 24 more"), which adds the next ones and moves the focus to the first new card. The generated HTML has every card of the list the page opens with, for search engines and for a browser without JavaScript: `html.js` hides the ones past the first 24 before the first paint. The number shown lives in the history entry with its filter, so going back or reloading finds the list as it was; another filter, search or order starts at 24.
 
 ## Files
-- `packages/core/src/filters.ts:583` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:579` — `failedRules`, the rule of each filter
 - `apps/web/src/features/explore/ExploreTabs.tsx:10` — `ExploreTabs`, the two tabs (R35)
-- `packages/core/src/filters.ts:381` and `:422` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:642` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:731` and `:759` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:377` and `:418` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:638` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:727` and `:755` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:50` — `forSite`, the values the site never offers and unknown categories (R25)
 - `apps/web/src/features/explore/Explore.tsx:29` — `useFilterContext`, user context (PC, installed); `:49` — `Explore`, the screen
