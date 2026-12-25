@@ -209,7 +209,7 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
     const t = setup()
     const before = snapshot(t.f.root)
     expect(await t.go('rule-tone', { dryRun: true })).toBe(0)
-    for (const x of ['Tone rule-tone', `github.com/owner/rules/blob/${COMMIT}/rules/tone.md`, 'License: MIT', 'analyzed, no warnings', '| Short answers.', 'Dry run.']) expect(t.out()).toContain(x)
+    for (const x of ['Tone rule-tone', `github.com/owner/rules/blob/${COMMIT}/rules/tone.md`, 'License: MIT', 'Security: Analyzed', '| Short answers.', 'Dry run.']) expect(t.out()).toContain(x)
     expect(await t.go('rule-tone', {}, false)).toBe(0)
     expect(await t.go('rule-tone', {}, null)).toBe(1)
     expect(snapshot(t.f.root)).toEqual(before)
@@ -280,7 +280,7 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
       const t = setup(item)
       const before = snapshot(t.f.root)
       expect(await t.go('rule-tone', { yes: true })).toBe(1)
-      expect(t.out()).toMatch(/Changes everything\.|with risk/)
+      expect(t.out()).toMatch(/Changes everything\.|Security: Risk/)
       expect(snapshot(t.f.root)).toEqual(before)
       expect(await t.go('rule-tone', { yes: true, advanced: true })).toBe(0)
     }

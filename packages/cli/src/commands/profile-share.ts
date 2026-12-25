@@ -7,14 +7,12 @@ import { join } from 'node:path'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
-import { sealMarks } from '@specialist-agent/core/filters'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import { type ContextController, judged } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, type Plan } from '@specialist-agent/core/plan'
 import type { PolicySource } from '@specialist-agent/core/policy'
-import { sealWords } from '@specialist-agent/core/seal-texts'
 import type { Catalog, CatalogItem, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -38,6 +36,7 @@ import { executePlan, type Summary } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { cliPolicy, printRefused, stopContextChange } from '../policy.ts'
 import { CLI, ask as askTerminal, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { sealText } from '../seal.ts'
 import { showChange } from './library.ts'
 import { langOf, say as tx } from '../lang.ts'
 
@@ -116,8 +115,8 @@ export function exportProfile(ctl: ContextController, catalog: Catalog | null, a
     say()
     say(c.dim(wrap(tx(`Perfil ${p.id}: ${out.enabled.length} ${out.enabled.length === 1 ? 'fica ligado' : 'ficam ligados'} e ${out.stashed.length} na biblioteca. Quem recebe vê tudo antes e confirma com: ${CLI} profile import <código>`, `Profile ${p.id}: ${out.enabled.length} ${out.enabled.length === 1 ? 'stays on' : 'stay on'} and ${out.stashed.length} in the library. Whoever gets it sees everything first and confirms with: ${CLI} profile import <code>`), 2)))
   }
-  if (leftOut.length) say(c.dim(wrap(tx(`${plural(leftOut.length, 'nome ficou', 'nomes ficaram')} de fora porque não ${leftOut.length === 1 ? 'é item' : 'são itens'} do catálogo (itens locais ou nomes soltos): ${leftOut.join(', ')}.`, `${plural(leftOut.length, 'name was', 'names were')} left out because it ${leftOut.length === 1 ? 'is not' : 'are not'} in the catalog (local items or loose names): ${leftOut.join(', ')}.`), 2)))
-  if (programs.length) say(c.dim(wrap(tx(`${plural(programs.length, 'programa ficou', 'programas ficaram')} de fora porque não ${programs.length === 1 ? 'entra' : 'entram'} no contexto da IA: ${programs.join(', ')}.`, `${plural(programs.length, 'program was', 'programs were')} left out because it ${programs.length === 1 ? 'entra' : 'entram'} in the AI's context: ${programs.join(', ')}.`), 2)))
+  if (leftOut.length) say(c.dim(wrap(tx(`${plural(leftOut.length, 'nome ficou', 'nomes ficaram')} de fora porque não ${leftOut.length === 1 ? 'é item' : 'são itens'} do catálogo (itens locais ou nomes soltos): ${leftOut.join(', ')}.`, `${plural(leftOut.length, 'name was', 'names were')} left out because ${leftOut.length === 1 ? 'it is not' : 'they are not'} in the catalog (local items or loose names): ${leftOut.join(', ')}.`), 2)))
+  if (programs.length) say(c.dim(wrap(tx(`${plural(programs.length, 'programa ficou', 'programas ficaram')} de fora porque não ${programs.length === 1 ? 'entra' : 'entram'} no contexto da IA: ${programs.join(', ')}.`, `${plural(programs.length, 'program was', 'programs were')} left out because ${programs.length === 1 ? 'it does' : 'they do'} not enter the AI's context: ${programs.join(', ')}.`), 2)))
   say()
   return 0
 }
@@ -131,14 +130,6 @@ export interface ImportDeps {
   has?: (cmd: string) => boolean
   hasPrereq?: (id: string) => boolean | null
   policy?: readonly PolicySource[]
-}
-
-const SEAL_COLOR: Record<ItemSeal | 'not-analyzed', (s: string) => string> = { ok: c.green, warning: c.yellow, risk: c.red, none: c.dim, 'not-analyzed': c.yellow }
-/** The seal in the site's words (site/security-and-seals.md R3): code nobody read never says "Analisado". */
-function sealText(m: (CatalogItem & { security?: unknown }) | undefined): string {
-  const level = seal(m)
-  if (level === 'none') return SEAL_COLOR.none(tx('Sem selo', 'No seal'))
-  return sealMarks(m, level).map((mark) => SEAL_COLOR[mark](sealWords(mark, langOf() === 'en' ? 1 : 0).join(''))).join(' · ')
 }
 
 const names = (list: readonly string[], max = 12) => (list.length > max ? tx(`${list.slice(0, max).join(', ')} e mais ${list.length - max}`, `${list.slice(0, max).join(', ')} and ${list.length - max} more`) : list.join(', '))

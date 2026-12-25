@@ -18,13 +18,13 @@ R6. `--ai` takes one AI or `all` (`controller-library.md` R4). Without it, every
 ## Files
 
 - `packages/cli/src/commands/context.ts:71` — `context`; `:36` — `showSummary`, the table (R3, R4); `:13` — `state`
-- `packages/core/src/node/context-controller.ts:329` — `notCompact`; `:384` — `recommendations` (R5)
+- `packages/core/src/node/context-controller.ts:331` — `notCompact`; `:386` — `recommendations` (R5)
 - In the library: [tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/controller/tokens.ts), [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts), [measure.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/measure.ts) and `context` and `recommendations` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/controller.ts)
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:264` — table, total and recommendations in the terminal (R3, R4, R5)
-- `packages/cli/test/controller.test.ts:252` — the `--compact` recommendation, none with `--compact` and one with `--compacto` (R5)
+- `packages/cli/test/controller.test.ts:265` — table, total and recommendations in the terminal (R3, R4, R5)
+- `packages/cli/test/controller.test.ts:253` — the `--compact` recommendation, none with `--compact` and one with `--compacto` (R5)
 - `packages/cli/test/manager-store.test.ts:60` — a server measured by 3.2.0 is estimated again (R2)
 - The library's own tests: "context cost" in `test/core/controller-pure.test.ts`, the counts per AI in `test/core/controller-adapters.test.ts` and what `--measure` starts and skips, the instructions and the `mcp-measurements.json` format in `test/core/servers.test.ts` (R2).
 
