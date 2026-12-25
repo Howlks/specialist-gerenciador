@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
-import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
+import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
@@ -127,8 +127,8 @@ export function createOps({ ctx, claude, exec, trash, registry, onKept, controll
     })
   }
 
-  /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). */
-  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude' }: { lang: Lang; pc: PC | null; ai?: InstallAi }): InstallPlan {
+  /** Plan to show before installing and the job steps. `ai`: where the skills and connectors go (R15). `sandbox`: the limits of the connectors. */
+  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc, ai = 'claude', sandbox }: { lang: Lang; pc: PC | null; ai?: InstallAi; sandbox?: PlanSandbox }): InstallPlan {
     const T = texts(lang)
     // An invalid policy is never ignored: the plan comes empty, with its problems (core/team-policy.md R4, R14).
     const policy = readPolicy(ctx)
@@ -148,6 +148,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onKept, controll
       localize: (m) => localize(m as CatalogItem, lang),
       ai,
       policy: policy.sources,
+      sandbox: sandbox && { ...sandbox, registered: (name) => controller().hasClaudeConnector(name) },
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))

@@ -130,7 +130,8 @@ function PlanItem({ item, done = false }: { item: RestoreItem; done?: boolean })
 
 /** "Restaurar uma cópia": the list of every copy, then the plan of the one picked, then the confirmation. */
 export function RestoreModal() {
-  const { t, tl } = useI18n()
+  const { t, tl, tx } = useI18n()
+  const byId = useUi((st) => st.byId)
   const a = useActions()
   const date = useDate()
   const errorText = useErrorText()
@@ -187,6 +188,11 @@ export function RestoreModal() {
         <ModalHeader id="rs-h" title={t('bk.planTitle', plan.copy.computer, date(plan.copy.at))} sub={t('bk.planSub')} />
         <ModalBody>
           {m.error && <Banner tone="warn" icon="alert">{errorText(m.error)}</Banner>}
+          {plan.risk.length > 0 && (
+            <Banner tone="warn" icon="alert">
+              {t('w.risk', plan.risk.map((id) => tx(byId[id], 'name') || id).join(', '))}
+            </Banner>
+          )}
           {plan.items.length ? (
             <ul className={s.plan}>
               {plan.items.map((i) => (

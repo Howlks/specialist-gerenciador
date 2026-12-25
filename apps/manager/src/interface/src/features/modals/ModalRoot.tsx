@@ -7,6 +7,7 @@ import { SettingModal } from '../installed/HooksPanel'
 import { TipModal } from '../tips/TipModal'
 import { ProfileDeleteModal, ProfileModal } from '../profiles/ProfileModal'
 import { UnifyModal } from '../rules/RulesScreen'
+import { RuleModal } from '../rules/RuleModal'
 import { RestoreModal } from '../account/LibraryBackup'
 import { GitModal } from '../settings/GitBackup'
 import { AnalyzeModal } from '../analysis/Analysis'
@@ -17,7 +18,7 @@ import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal
 export function ModalRoot() {
   const modal = useUi((s) => s.modal)
   if (!modal) return null
-  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} busy={modal.busy} />
+  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} limits={modal.limits} busy={modal.busy} />
   if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'tip') return <TipModal tip={modal.tip} />
@@ -30,6 +31,7 @@ export function ModalRoot() {
   if (modal.type === 'profile') return <ProfileModal request={modal.target} change={modal.change} failed={modal.failed} busy={modal.busy} />
   if (modal.type === 'profileDelete') return <ProfileDeleteModal id={modal.id} error={modal.error} />
   if (modal.type === 'unify') return <UnifyModal file={modal.file} text={modal.text} busy={modal.busy} error={modal.error} />
+  if (modal.type === 'rule') return <RuleModal task={modal.task} />
   if (modal.type === 'restore') return <RestoreModal />
   if (modal.type === 'git') return <GitModal />
   if (modal.type === 'analyze') return <AnalyzeModal />

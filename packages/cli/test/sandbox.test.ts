@@ -8,9 +8,10 @@ import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { cmdSandbox } from '../src/commands/sandbox.ts'
 import { TOOLS } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
-import { bwrapArgs, keyringFilter, programEnv } from '../src/sandbox/linux.ts'
+import { bwrapArgs, keyringFilter, programEnv } from '@specialist-agent/core/node/sandbox-linux'
 import { isPublic, startProxy } from '../src/sandbox/proxy.ts'
-import { refused, sandboxReady } from '../src/sandbox/ready.ts'
+import { refused } from '@specialist-agent/core/node/sandbox-ready'
+import { sandboxReady } from '../src/sandbox/ready.ts'
 import { tempFolder } from './temp-folder.ts'
 
 let out: string[]
@@ -45,9 +46,8 @@ describe('sandbox', () => {
   })
 
   it('says in Portuguese and in English why it refused', () => {
-    expect(refused('x')).toMatch(/did not apply every limit on this computer \(x\)/)
-    vi.stubEnv('SA_LANG', 'pt')
-    expect(refused('x')).toMatch(/não aplicou todos os limites neste computador \(x\)/)
+    expect(refused('x').en).toMatch(/did not apply every limit on this computer \(x\)/)
+    expect(refused('x').pt).toMatch(/não aplicou todos os limites neste computador \(x\)/)
   })
 
   it('builds the arguments with every space closed and no value of a variable (R7, R10)', () => {

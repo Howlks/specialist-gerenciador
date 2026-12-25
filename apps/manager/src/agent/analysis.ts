@@ -29,10 +29,12 @@ export interface AnalysisTask {
 export interface AnalysisNet {
   fetch?: typeof fetch
   base?: string
+  /** "Parar": the reading and the queries end, and the task throws. */
+  signal?: AbortSignal
 }
 
-async function read(source: AnalysisSource, base: string | undefined): Promise<OutsideReading | null> {
-  if ('repo' in source) return readAddress(source.repo, base ? { base } : {})
+async function read(source: AnalysisSource, { base, signal }: AnalysisNet): Promise<OutsideReading | null> {
+  if ('repo' in source) return readAddress(source.repo, { ...(base ? { base } : {}), ...(signal ? { signal } : {}) })
   if ('command' in source) return readCommand(source.command)
   const path = realPath(source.path)
   const at = statSync(path, { throwIfNoEntry: false })
@@ -41,9 +43,10 @@ async function read(source: AnalysisSource, base: string | undefined): Promise<O
 }
 
 /** Reads and concludes; null when there was nothing it could read. In the thread. */
-export async function analysisTask({ source, network, starThreshold }: AnalysisTask, { fetch, base }: AnalysisNet = {}): Promise<OutsideAnalysis | null> {
-  const r = await read(source, base)
-  return r && finishAnalysis(r, { network, ...(starThreshold === undefined ? {} : { starThreshold }), ...(fetch ? { fetch } : {}) })
+export async function analysisTask({ source, network, starThreshold }: AnalysisTask, net: AnalysisNet = {}): Promise<OutsideAnalysis | null> {
+  const { fetch, signal } = net
+  const r = await read(source, net)
+  return r && finishAnalysis(r, { network, ...(starThreshold === undefined ? {} : { starThreshold }), ...(fetch ? { fetch } : {}), ...(signal ? { signal } : {}) })
 }
 
 const viewOf = ({ reading: r, ...a }: OutsideAnalysis, install?: AnalysisInstall): AnalysisView => ({
@@ -63,7 +66,7 @@ export interface AnalysisDeps {
 }
 
 export function createAnalysis(d: AnalysisDeps) {
-  let running = false
+  let running: AbortController | null = null
 
   /** What `install` would answer here for this repository, as the terminal says after the result (core/team-policy.md R17). */
   function installAnswer(repo: string): AnalysisInstall {
@@ -105,15 +108,24 @@ export function createAnalysis(d: AnalysisDeps) {
       }
       if (!source) return { ok: false, error: 'no-files' }
       if (running) return { ok: false, error: 'busy' }
-      running = true
+      const stop = (running = new AbortController())
       try {
         const starThreshold = d.catalog()?.starThreshold
-        const r = await d.tool({ tool: 'analyze', source, network: network && !d.offline(), ...(typeof starThreshold === 'number' ? { starThreshold } : {}) })
+        const r = await d.tool({ tool: 'analyze', source, network: network && !d.offline(), ...(typeof starThreshold === 'number' ? { starThreshold } : {}) }, stop.signal)
+        if (stop.signal.aborted) return { ok: false, error: 'stopped' }
         if (!r) return { ok: false, error: 'repo' in source ? 'unreadable' : 'no-files' }
         return { ok: true, analysis: viewOf(r, r.repo ? installAnswer(r.repo) : undefined) }
+      } catch (e) {
+        if (stop.signal.aborted) return { ok: false, error: 'stopped' }
+        throw e
       } finally {
-        running = false
+        running = null
       }
+    },
+    /** Stops the one that is running, which answers `stopped`; false: there is none. */
+    stop(): boolean {
+      running?.abort()
+      return !!running
     },
   }
 }

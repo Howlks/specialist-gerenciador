@@ -37,6 +37,8 @@ const DAY = 24 * 3600e3
 /** After a hash error the round runs once more this much later: longer than the 10 minutes the site's cache keeps a file. */
 export const CATALOG_RETRY_MS = 15 * 60e3
 const CHECK_EVERY = 6 * 3600e3
+/** A thread asked to stop is terminated after this long: git has 3 s to end, and Windows can hold its folder for some more. */
+const WORKER_STOP_MS = 20e3
 
 /** Catalog index with the full items (the window's ones). */
 interface AppIndex {
@@ -240,9 +242,10 @@ export function createController(d: Deps) {
 
   /**
    * Runs a thread. Without a useful answer, `erro` gives the reason: the message of what the thread threw or the code with which it
-   * exited silently. The window builds the text in its own language.
+   * exited silently. The window builds the text in its own language. `signal` asks the thread to stop, so it can clean up after
+   * itself; one that does not end in time is terminated.
    */
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; error: HwError | null }> {
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined, signal?: AbortSignal): Promise<{ result: T | null; error: HwError | null }> {
     return new Promise((resolve) => {
       const reason = (e: unknown): HwError => ({ reason: String((e as Error)?.message || e) })
       let w: Worker
@@ -256,13 +259,24 @@ export function createController(d: Deps) {
       w.on('message', (m) => (result = onMessage(m) ?? result))
       // 'error' can come before a message the thread posted earlier; 'exit' comes after every message, so the answer waits for it.
       w.on('error', (e) => (threw = reason(e)))
-      w.on('exit', (code) => resolve({ result, error: result ? null : threw || { code: code } }))
+      let late: NodeJS.Timeout | undefined
+      const stop = () => {
+        w.postMessage('stop')
+        late = setTimeout(() => void w.terminate(), WORKER_STOP_MS)
+      }
+      if (signal?.aborted) stop()
+      else signal?.addEventListener('abort', stop, { once: true })
+      w.on('exit', (code) => {
+        clearTimeout(late)
+        signal?.removeEventListener('abort', stop)
+        resolve({ result, error: result ? null : threw || { code: code } })
+      })
     })
   }
 
   /** One task of tools.ts in its thread; what the thread threw is thrown here. */
-  const runTool: RunTool = async <T extends ToolTask>(task: T) => {
-    const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] })
+  const runTool: RunTool = async <T extends ToolTask>(task: T, signal?: AbortSignal) => {
+    const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] }, signal)
     if (!result) throw new ToolError(error?.reason, String(error?.code ?? 'thrown'))
     return result.value
   }

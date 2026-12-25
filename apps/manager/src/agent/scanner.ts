@@ -1,6 +1,7 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { type MatchIndex, buildMatchIndex, connectorItem, one, pluginItem, repoFromUrl, skillItem } from '@specialist-agent/core/catalog-links'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
@@ -8,11 +9,10 @@ import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/conte
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { type ContextInfo, type Entry, type Registry, isAgentEntry, isOtherAi } from '../shared/types.ts'
 import { itemAgents, looseAgentEntries } from './agent-entries.ts'
-import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { listDirs, readJson, repoFromUrl } from './files.ts'
+import { listDirs, readJson } from './files.ts'
 import { claudeItems, connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
@@ -20,9 +20,6 @@ const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
     .replace(/^~(?=$|[\\/])/, ctx.home)
     .replace(/%([A-Z_]+)%/gi, (_, k: string) => ctx.env[k] || ctx.env[k.toUpperCase()] || '')
     .replace(/\$\{?([A-Z_]+)\}?/g, (_, k: string) => ctx.env[k] || '')
-
-// Catalog item for a plugin "name@marketplace". If the marketplace is another one, accepts by name when there is no doubt.
-const pluginItem = (idx: MatchIndex, id: string) => one(idx.plugin.get(id)) || one(idx.pluginName.get(id.split('@')[0] || ''))
 
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }
 
@@ -92,9 +89,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
 
   function skills(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
     return claude.listSkills().map((s) => {
-      const repo = repoFromUrl(s.git?.url)
       const bySkill = one(index(cat).skill.get(s.name))
-      const itemId = bySkill || (repo ? one(index(cat).repo.get(repo)) : null)
+      const itemId = skillItem(index(cat), s.name, s.git?.url)
       const m = itemId ? byId[itemId] : null
       return {
         key: 'skill:' + s.name,
@@ -122,7 +118,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     const measuredOf = connectorMeasurements(join(ctx.data, MEASUREMENTS_FILE))
     const costs = claude.costs?.('mcp')
     return claude.listMcp().map((s) => {
-      const itemId = one(index(cat).mcp.get(s.name))
+      const itemId = connectorItem(index(cat), s.name)
       const measured = measuredOf(s.config || {})
       return {
         ...(measured ? { measured } : {}),

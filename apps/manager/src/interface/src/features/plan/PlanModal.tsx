@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import type { InstallAi, Plan, RequestOrigin } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { Note } from '../../components/Blocks'
@@ -13,6 +14,7 @@ import { fmtNum } from '../../lib/format'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanPolicy } from '../team/Policy'
+import { ConnectorLimits } from './ConnectorLimits'
 import { DestinationPicker } from './Destination'
 import { PlanItems, type PlanLine } from './PlanItems'
 import { planWarnings } from './planWarnings'
@@ -20,7 +22,7 @@ import s from './Plan.module.css'
 
 const RUNS = ['exec', 'shell', 'copy']
 
-function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin; ai: InstallAi; busy: boolean }) {
+function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: RequestOrigin; ai: InstallAi; limits: Limits | null; busy: boolean }) {
   const { t, tx, lab, preInfo, lang } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
@@ -44,7 +46,7 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
     const to = choice && i.ai ? AI_LABEL[i.ai] : undefined
     if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || i.reason || t('plan.skip') }
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, to, note: withTok(i.id, t('plan.manual')) }
-    return { key: i.id, icon: 'check', tone: 'ok', name, to, note: withTok(i.id, i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined) }
+    return { key: i.id, icon: 'check', tone: 'ok', name, to, note: withTok(i.id, [plan.sandbox?.limits && plan.sandbox.ids.includes(i.id) && t('lim.tag'), i.why && t('plan.why', tx(byId[i.why], 'name'))].filter(Boolean).join(' · ') || undefined) }
   })
   const warns = planWarnings(plan, byId, catalog, (m) => tx(m, 'name'), t)
   // Advanced use: the marked items that will be installed and the advanced-use packs that apply to them
@@ -78,6 +80,7 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
         <PlanItems items={lines} />
         {/* Every item skipped: say so, instead of "Instalar 0 itens" (R10). */}
         {!active.length && !plan.refused?.length && !plan.policyProblem && <Note icon="alert">{t('plan.nothingSub')}</Note>}
+        {plan.sandbox && <ConnectorLimits view={plan.sandbox} limits={limits} />}
         {weight > 0 && <Note icon="info">{t('plan.weight', fmtNum(weight, lang)) + (unweighed ? ' ' + t('plan.weightSome', unweighed) : '')}</Note>}
         {plan.prereqs.length > 0 && (
           <div className={s.pre}>
@@ -114,7 +117,7 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
       </ModalBody>
       <ModalFooter legal={t('plan.legal')}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="pri" disabled={busy || !active.length || (mustAck && !acked)} onClick={() => void a.confirmPlan(acked)}>
+        <Button variant="pri" disabled={busy || !active.length || !!plan.sandbox?.problems?.length || (mustAck && !acked)} onClick={() => void a.confirmPlan(acked)}>
           {/* With nothing to install, a plain "Instalar" (R10): no "Instalar 0 itens". */}
           {active.length ? t('a.installN', active.length) : t('a.install')}
         </Button>
@@ -124,7 +127,7 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
 }
 
 /** Install plan to review beforehand: items, missing tools, warnings and commands. */
-export function PlanModal({ plan, from, ai = 'claude', busy = false }: { plan: Plan | null; from: RequestOrigin; ai?: InstallAi; busy?: boolean }) {
+export function PlanModal({ plan, from, ai = 'claude', limits = null, busy = false }: { plan: Plan | null; from: RequestOrigin; ai?: InstallAi; limits?: Limits | null; busy?: boolean }) {
   const { t } = useI18n()
   const a = useActions()
   if (!plan)
@@ -142,7 +145,7 @@ export function PlanModal({ plan, from, ai = 'claude', busy = false }: { plan: P
     )
   return (
     <Modal labelledBy="plan-h" onClose={a.closeModal}>
-      <PlanContent plan={plan} from={from} ai={ai} busy={busy} />
+      <PlanContent plan={plan} from={from} ai={ai} limits={limits} busy={busy} />
     </Modal>
   )
 }

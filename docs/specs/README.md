@@ -184,7 +184,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Private catalog next to the public one](core/private-catalog.md)
-- [Profile requests from the terminal and the connector](core/profile-requests.md) — partial
+- [Profile requests from the terminal and the connector](core/profile-requests.md)
 - [Profile that keeps on only some of a connector's tools](core/per-tool-profile.md)
 - [Quality score by evaluation](core/eval-score.md) — partial
 - [Reference setups](core/reference-setups.md)

@@ -8,7 +8,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
-import { findBwrap, sandboxReady, trial } from '../src/sandbox/ready.ts'
+import { findBwrap, trial } from '@specialist-agent/core/node/sandbox-ready'
+import { sandboxReady } from '../src/sandbox/ready.ts'
 import { tempFolder } from './temp-folder.ts'
 
 // Each start runs the trial first, and an attempt that hangs waits 4 s: 5 s is short on a busy machine.

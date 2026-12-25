@@ -26,6 +26,15 @@ export function openController(catalog: Catalog | null = cliCatalogOrNull()): Co
   return createContextController({ home: homedir(), project: process.cwd(), catalog })
 }
 
+/** Whether Claude Code already has a connector with this name. A configuration that cannot be read says nothing: `claude` gives its own error. */
+export const claudeHas = (name: string) => {
+  try {
+    return openController().hasClaudeConnector(name)
+  } catch {
+    return false
+  }
+}
+
 const LAST_EN = { ou: 'or', e: 'and', nem: 'or' }
 
 /** A list as text: "a, b ou c" (or "a, b e c"); in English, "a, b or c" (or "a, b and c"). */

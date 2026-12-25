@@ -11,7 +11,7 @@ import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_M
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoPluginTokens, demoSettings, demoStatuses, demoUsage } from './data'
-import { createDemoJobs, demoPlan } from './jobs'
+import { createDemoJobs, demoPlan, withLimits } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
 import { demoAnalysis } from './analysis'
@@ -25,7 +25,7 @@ import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog and a policy) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team,profile-request (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog and a policy; profile-request: the terminal asks to apply the web profile) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -117,10 +117,10 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy),
-    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude') => {
+    plan: async (ids, ai, limits) => withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy), byId, os, lang(), desktopPkg.version, limits),
+    install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude', limits) => {
       mayChange({ enable: ids })
-      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai)
+      const p = withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai), byId, os, lang(), desktopPkg.version, limits)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
       const title = (en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`) + where
@@ -321,12 +321,14 @@ export function createDemoApi(): SaApi {
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...demoGit(),
     ...demoAnalysis(() => entries),
-    ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoRules({ textOf: (id) => { const m = byId[id]; return m?.i.t === 'rulefile' ? (lang() === 'en' && m.en?.what) || m.what : null }, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]
       list.push(fn)
+      // The terminal's `profile web`, as the agent sends it (core/profile-requests.md R2).
+      if (ev === 'profileRequest' && scenario('profile-request')) setTimeout(() => emit('profileRequest', { profile: { id: 'web', ai: 'claude' } }), 800)
       return () => {
         const i = list.indexOf(fn)
         if (i >= 0) list.splice(i, 1)

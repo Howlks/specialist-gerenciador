@@ -10,5 +10,16 @@
 .warns { display: grid; gap: 6px }
 .warns div { display: flex; gap: 8px; font-size: 12.5px; background: var(--slow-soft); border-radius: 8px; padding: 8px 10px; color: var(--ink) }
 .warns svg { color: var(--slow); margin-top: 2px }
+.limits { display: grid; gap: 8px; margin: 0; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0 }
+.limits legend { padding: 0 6px; margin-left: -6px; font-weight: 650; font-size: 13px }
+.limits small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere }
+.limits small b { display: block; color: var(--no); font-weight: 600 }
+.limitsOn { display: flex; gap: 8px; align-items: center; min-height: 28px; font-size: 13px; cursor: pointer }
+.limitsOn input { accent-color: var(--copper); width: 16px; height: 16px; margin: 0; flex: none }
+.limit { display: grid; gap: 4px; min-width: 0 }
+.limit label { font-weight: 650; font-size: 13px }
+.limit input { border: 1px solid var(--line2); background: var(--raise); border-radius: 9px; padding: 8px 10px; font: 12.5px var(--mono); color: inherit; min-width: 0; width: 100% }
+.limit input[aria-invalid] { border-color: var(--no) }
+.limit input:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px }
 .cmds summary { cursor: pointer; font-weight: 600; font-size: 13px }
 .cmds pre { margin: 8px 0 0; background: var(--code); border-radius: 10px; padding: 10px 12px; font: 11.5px/1.6 var(--mono); max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all }

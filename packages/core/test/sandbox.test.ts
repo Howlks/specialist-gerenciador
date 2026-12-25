@@ -12,7 +12,7 @@ import { tempFolder } from './temp-folder.ts'
 describe('limits', () => {
   it('network: takes host and host:port, and names every bad entry at once (R2, R5)', () => {
     expect(checkNetwork(['api.example.com', 'api.example.com:443', 'localhost:8188', 'a-b.example:1', 'xn--bcher-kva.example'])).toEqual([])
-    const bad = { 'https://x.com': 'port', '*.x.com': 'network', '1.2.3.4': 'network', '127.1': 'network', '2130706433': 'network', '0x7f.0x1': 'network', '[::1]:80': 'network', 'x.com/a': 'network', 'x.com.': 'network', '-a.com': 'network', ':80': 'network', 'x.com:0': 'port', 'x.com:65536': 'port', 'x.com:': 'port', 'x.com:8a': 'port', localhost: 'localhost' }
+    const bad = { 'https://x.com': 'network', '*.x.com': 'network', '1.2.3.4': 'network', '127.1': 'network', '2130706433': 'network', '0x7f.0x1': 'network', '[::1]:80': 'network', 'x.com/a': 'network', 'x.com.': 'network', '-a.com': 'network', ':80': 'network', 'x.com:0': 'port', 'x.com:65536': 'port', 'x.com:': 'port', 'x.com:8a': 'port', localhost: 'localhost' }
     expect(Object.fromEntries(checkNetwork(Object.keys(bad)).map((p) => [p.value, p.code]))).toEqual(bad)
   })
 
@@ -99,6 +99,11 @@ describe('plan with limits', () => {
   it('skips every connector it cannot limit, and leaves the rest as they are (R13)', () => {
     const got = Object.fromEntries(plan({}).items.map((x) => [x.m.id, x.reason ?? x.status]))
     expect(got).toEqual({ npx: 'install', unpinned: STEP_TX_EN.sandboxOther, uvx: STEP_TX_EN.sandboxOther, remote: STEP_TX_EN.sandboxRemote, plugin: STEP_TX_EN.sandboxOther, mixed: STEP_TX_EN.sandboxOther, page: STEP_TX_EN.sandboxOther, skill: 'install', hidden: STEP_TX_EN.sandboxOther })
+  })
+
+  it('skips one that Claude Code already has: it would keep running open (R13)', () => {
+    expect(plan({ registered: (name) => name === 'npx' }).items[0]).toMatchObject({ status: 'skip', steps: [], reason: STEP_TX_EN.sandboxExists })
+    expect(plan({ registered: () => false }).items[0]!.status).toBe('install')
   })
 
   it('skips every connector where nothing applies the limits (R14)', () => {

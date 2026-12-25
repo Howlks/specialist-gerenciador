@@ -9,7 +9,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import type { ProfileRequest } from '../../state/store'
 import { Reasons } from '../team/Policy'
 import { CacheWarning } from './CacheWarning'
-import { Loading } from './parts'
+import { Loading, WholeNotes } from './parts'
 import s from './Profiles.module.css'
 
 function ItemList({ title, items, empty }: { title: string; items: ChangeItem[]; empty: string }) {
@@ -60,12 +60,13 @@ function Parts({ change, ai, mode }: { change: ProfileChange; ai: ProfileRequest
           <ItemList title={t('pf.m.store', change.store.length)} items={change.store} empty={t('pf.m.storeNone')} />
         </>
       )}
-      {tools.length > 0 && (
+      {(tools.length > 0 || !!change.whole?.length || !!change.unknown?.length) && (
         <section>
           <h3>{t('pf.m.tools')}</h3>
           {tools.map((x) => (
             <p key={x.connector}>{x.total ? t('pf.m.toolsKept', x.connector, x.on, x.total, x.off.join(', ')) : t('pf.m.toolsBack', x.connector)}</p>
           ))}
+          <WholeNotes change={change} />
         </section>
       )}
       {change.pinned.length > 0 && <ItemList title={t('pf.m.pinned', change.pinned.length)} items={change.pinned} empty="" />}

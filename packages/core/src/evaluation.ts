@@ -41,6 +41,7 @@ const TEXTS = {
   with: ['Com a skill', 'With the skill'],
   success: ['Acerto', 'Success'],
   tokens: ['Tokens por rodada', 'Tokens per run'],
+  missing: ['Ninguém mediu esta skill ainda. A nota só aparece depois de um teste de verdade, sem e com a skill.', 'Nobody has measured this skill yet. A score only shows after a real test, without and with the skill.'],
   stale: ['A skill mudou depois desta medida.', 'The skill changed after this measurement.'],
 } as const satisfies Record<string, readonly [pt: string, en: string]>
 
@@ -57,6 +58,13 @@ export interface EvaluationView {
   source: string
   /** The measured commit is not the one the catalog analyzed. */
   stale: string | null
+}
+
+/** What the manager says of a skill without a measurement; null for a measured one and for the kinds that are never measured. */
+export function evaluationMissing(item: { kind: string }, lang: 'pt' | 'en'): { title: string; text: string } | null {
+  if (item.kind !== 'skill' || evaluationOf(item)) return null
+  const i = lang === 'en' ? 1 : 0
+  return { title: TEXTS.title[i], text: TEXTS.missing[i] }
 }
 
 /** What the site and the manager show of an evaluation, in the page's language; null without one. */

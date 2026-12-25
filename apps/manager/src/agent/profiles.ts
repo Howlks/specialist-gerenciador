@@ -6,10 +6,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import { type ContextController, type ProfileChangeResult, createContextController, pinMatch, withFilterFile } from '@specialist-agent/core/node/context-controller'
+import type { MeasuredTools } from '@specialist-agent/core/node/tool-filters'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
+import { toolMarks } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import type { RunStep } from './jobs.ts'
 import { type AgentPolicy, PolicyRefused, createPolicy } from './policy.ts'
@@ -31,6 +33,16 @@ const line = (v: unknown, max: number): string | null => {
   return s && s.length <= max && !/\p{Cc}/u.test(s) ? s : null
 }
 
+/** The tools chosen per connector: each list has at least one (core/per-tool-profile.md R1). Undefined: not sent; null: refused. */
+function readTools(v: unknown): Record<string, string[]> | null | undefined {
+  if (v === undefined) return undefined
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const entries = Object.entries(v)
+  if (entries.length > 200) return null
+  const read = entries.map(([name, list]) => [name, itemName(name) ? words(list, 1000, itemName) : null] as const)
+  return read.every((x): x is readonly [string, string[]] => !!x[1]?.length) ? Object.fromEntries(read) : null
+}
+
 /** A profile the window sends, by its strict shape (R7); null: refused. */
 export function readDraft(v: unknown): ProfileDraft | null {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
@@ -40,8 +52,9 @@ export function readDraft(v: unknown): ProfileDraft | null {
   const categories = words(o.categories, 20, shortWord)
   const include = words(o.include, 500, itemName)
   const exclude = words(o.exclude, 500, itemName)
-  if (!isProfileId(o.id) || RESERVED_PROFILE_IDS.includes(o.id) || !name || !description || !keywords || !categories || !include || !exclude) return null
-  return { id: o.id, name, description, keywords, categories, include, exclude }
+  const tools = readTools(o.tools)
+  if (!isProfileId(o.id) || RESERVED_PROFILE_IDS.includes(o.id) || !name || !description || !keywords || !categories || !include || !exclude || tools === null) return null
+  return { id: o.id, name, description, keywords, categories, include, exclude, ...(tools ? { tools } : {}) }
 }
 
 /** The ids the window showed: what the job may enable and stash; null: another shape. */
@@ -49,7 +62,8 @@ export function readIds(v: unknown): ChangeIds | null {
   const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
   const enable = words(o.enable, 5000, itemName)
   const store = words(o.store, 5000, itemName)
-  return enable && store ? { enable, store } : null
+  const tools = o.tools === undefined ? [] : words(o.tools, 500, (x) => x.length <= 20_000)
+  return enable && store && tools ? { enable, store, tools } : null
 }
 
 export const readAiName = (v: unknown): Ai | null => INSTALL_AIS.find((ai) => ai === v) ?? null
@@ -65,21 +79,22 @@ export function readProfileRequest(v: unknown): ProfileRequest | null {
   return isProfileId(p.id) ? { profile: { id: p.id, ai } } : null
 }
 
-const ids = (r: { enable: readonly { id: string }[]; store: readonly { id: string }[] }) =>
-  JSON.stringify([r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort()])
+const toolsOf = ({ toolFilters: f }: ProfileChangeResult): NonNullable<ProfileChange['tools']> =>
+  f ? [...f.filtered.map((x) => ({ connector: x.connector, on: x.enabled.length, total: x.total, off: x.disabled.map((d) => d.name) })), ...f.released.map((connector) => ({ connector, on: 0, total: 0, off: [] }))] : []
+
+const mark = ({ enable, store, tools }: ChangeIds) => JSON.stringify([enable, store, tools ?? []].map((x) => [...x].sort()))
+const marksOf = (r: ProfileChangeResult): ChangeIds => ({ enable: r.enable.map((i) => i.id), store: r.store.map((i) => i.id), tools: toolMarks(toolsOf(r)) })
 
 export interface ProfilesDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
   catalog: () => Catalog | null
   /** The team policy of this computer (core/team-policy.md R15). Without it, the one of `ctx`. */
   policy?: AgentPolicy
-  /** The scan's link of a thing to the catalog, which finds more than the context controller's: by the command that installed it, too. */
-  itemOf?: (contextId: string) => string | null | undefined
 }
 
-export function createProfiles({ ctx, catalog, policy: given, itemOf }: ProfilesDeps) {
+export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
   const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
-  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
+  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? [])
   /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
   const stopsOf = (r: ProfileChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
   const controller = (): ContextController => createContextController({ home: ctx.home, project: null, env: ctx.env, os: ctx.os, catalog: catalog() })
@@ -113,6 +128,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     }
   }
 
+  const toolsIn = (m: MeasuredTools | undefined) => (m ? { tools: m.tools, ...(m.namesOnly ? { namesOnly: true } : {}) } : {})
   const changeItem = (i: ContextItem): ChangeItem => ({ id: i.id, name: i.name, kind: i.kind, tokens: costOf(i) })
 
   /** Everything the screen shows; reads only (R2 to R6). An AI that cannot be read is left out, and the others stay. */
@@ -129,8 +145,10 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
         }
       })
       const advice = ctl.recommendations(summaries)
+      const measured = Object.fromEntries(summaries.map((s) => [s.ai, ctl.profileTools(s.ai)]))
       const ais: AiContextView[] = summaries.map((s) => ({
         ai: s.ai,
+        toolFilter: !!measured[s.ai],
         total: s.total,
         budget: config.budget?.[s.ai] ?? null,
         library: s.library,
@@ -145,6 +163,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
           manageable: i.manageable,
           ...(i.kind === 'mcp' && (i.estimated ?? !i.tools) ? { estimated: true } : {}),
           ...(i.inLibrary ? { stored: true } : {}),
+          ...toolsIn(measured[s.ai]?.[i.id]),
           ...(i.manageable && pinned(i) ? { pinned: true } : {}),
           ...(i.kind === 'plugin' && i.hasHooks ? { hooks: true } : {}),
           ...(i.reason ? { reason: i.reason } : {}),
@@ -169,6 +188,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
           categories: p.categories,
           include: p.include,
           exclude: p.exclude,
+          tools: p.tools ?? {},
           activeIn: summaries.filter((s) => s.profile === p.id).map((s) => s.ai),
           by,
         }
@@ -177,10 +197,11 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     })
   }
 
-  /** The profile the draft would become: what the window does not edit (the theme's items, the connector tools) stays as it is. */
+  /** The profile the draft would become: what the window does not edit (the theme's items) or did not send (the connector tools) stays as it is. */
   function complete(ctl: ContextController, d: ProfileDraft): Profile {
     const now = ctl.profiles().find((p) => p.id === d.id)
-    return { ...d, catalogItems: now?.catalogItems ?? [], ...(now?.tools ? { tools: now.tools } : {}) }
+    const tools = d.tools ?? now?.tools
+    return { ...d, catalogItems: now?.catalogItems ?? [], ...(tools ? { tools } : {}) }
   }
 
   function change(ctl: ContextController, r: ProfileChangeResult): ProfileChange {
@@ -188,9 +209,11 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     const stops = stopsOf(r)
     const cat = catalog()
     const f = r.toolFilters
-    const tools = f && [...f.filtered.map((x) => ({ connector: x.connector, on: x.enabled.length, total: x.total, off: x.disabled.map((d) => d.name) })), ...f.released.map((connector) => ({ connector, on: 0, total: 0, off: [] }))]
+    const tools = toolsOf(r)
     return {
-      ...(tools?.length ? { tools } : {}),
+      ...(tools.length ? { tools } : {}),
+      ...(f?.whole.length ? { whole: f.whole.map((x) => ({ connector: x.connector, reason: x.reason })) } : {}),
+      ...(f?.unknown.length ? { unknown: f.unknown } : {}),
       enable: r.enable.map(changeItem),
       store: r.store.map(changeItem),
       pinned: r.pinned.map(changeItem),
@@ -276,7 +299,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
         inLanguage(lang, () => {
           const ctl = controller()
           const plan = run(ctl, true)
-          if (!plan || ids(plan) !== ids({ enable: seen.enable.map((id) => ({ id })), store: seen.store.map((id) => ({ id })) })) {
+          if (!plan || mark(marksOf(plan)) !== mark(seen)) {
             log('! ' + T.profileChanged)
             return { ok: false }
           }

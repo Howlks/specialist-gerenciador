@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSyn
 import { join } from 'node:path'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
-import { RULE_AIS, RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, type Rule, type RulePlan } from '../src/node/rules-install.ts'
+import { RULE_AIS, RuleError, applyRule, installedRules, planRuleInstall, planRuleRemoval, readRule, type Rule, type RulePlan } from '../src/node/rules-install.ts'
 import { createContextController } from '../src/node/context-controller.ts'
 import { readInstructions } from '../src/node/instructions.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
@@ -20,6 +20,24 @@ const rule = (text = 'Write short answers.\nRun the tests.', name = 'style'): Ru
 const actions = (p: RulePlan) => p.targets.map((t) => [t.ais.join('+'), t.action])
 const problems = (p: RulePlan) => p.problems.map((x) => [x.ai, x.problem])
 const read = (file: string) => readFileSync(file, 'utf8')
+
+describe('the rules this program installed', () => {
+  it('are found by their marks in a folder and in a shared file, and leave with the removal', () => {
+    const s = setup()
+    write(join(s.home, '.claude', 'rules', 'mine.md'), 'My own rule.\n')
+    write(s.codex, 'My own text.\n')
+    const ais: Ai[] = ['claude', 'codex', 'cursor']
+    expect(installedRules(s.env, { ais })).toEqual([])
+    applyRule(s.env, planRuleInstall(s.env, rule(), { ais: ['claude', 'codex'] }))
+    applyRule(s.env, planRuleInstall(s.env, rule('Another.', 'other'), { ais: ['codex'] }))
+    const before = snapshot(s.home)
+    expect(installedRules(s.env, { ais }).map((r) => [r.ai, r.name])).toEqual([['claude', 'style'], ['codex', 'style'], ['codex', 'other']])
+    expect(installedRules(s.env, { ais, project: true })).toEqual([])
+    expect(snapshot(s.home)).toEqual(before)
+    applyRule(s.env, planRuleRemoval(s.env, 'style', { ais: ['claude', 'codex'] }))
+    expect(installedRules(s.env, { ais }).map((r) => r.name)).toEqual(['other'])
+  })
+})
 
 describe('the file of the rule (R14)', () => {
   const s = setup()

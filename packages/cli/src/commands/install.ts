@@ -13,7 +13,7 @@ import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/res
 import type { Catalog, OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
 import { catalogNote, claudeDir, defaultBase, getCatalog, packageVersion } from '../context.ts'
-import { aiValues, openController, readAi } from '../context-controller.ts'
+import { aiValues, claudeHas, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { cliPolicy, printRefused } from '../policy.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
@@ -51,7 +51,7 @@ async function readSandbox(flags: Flags, ai: InstallAi, os: OS, preview: boolean
   const ready = preview && os === 'linux' ? null : await sandboxReady(preview ? (os === 'win' ? 'win32' : 'darwin') : process.platform)
   const version = packageVersion()
   return {
-    sandbox: { limits, can: ready && ready.ok, launcher: version === '0.0.0' ? CLI : `${CLI}@${version}` },
+    sandbox: { limits, can: ready && ready.ok, launcher: version === '0.0.0' ? CLI : `${CLI}@${version}`, ...(preview ? {} : { registered: claudeHas }) },
     note: !ready ? tx('Não conferi se este sistema isola: é uma simulação.', 'Did not check whether this system has a sandbox: this is a simulation.') : ready.ok ? null : tx('Sem isolamento: ', 'No sandbox: ') + ready.why,
   }
 }

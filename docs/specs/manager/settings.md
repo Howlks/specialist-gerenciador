@@ -43,7 +43,7 @@ R22. In a narrow window (760 px or less) a settings row keeps its text at a read
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:197` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
-- `apps/manager/src/interface/src/state/actions.ts:99` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
+- `apps/manager/src/interface/src/state/actions.ts:122` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
 - `apps/manager/src/interface/src/features/settings/Settings.module.css` — the row in a narrow window (R22)
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
 - `apps/manager/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`

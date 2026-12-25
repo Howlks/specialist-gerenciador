@@ -20,6 +20,23 @@ export interface LimitProblem {
   value: string
 }
 
+/** Why an entry of a list is refused, for the terminal and the window. */
+export const LIMIT_PROBLEMS: Record<LimitProblemCode, { pt: string; en: string }> = {
+  network: { pt: 'escreva host ou host:porta, sem https://, caminho, * ou número de IP', en: 'write host or host:port, with no https://, path, * or IP number' },
+  port: { pt: 'a porta vai de 1 a 65535', en: 'the port goes from 1 to 65535' },
+  localhost: { pt: 'localhost precisa da porta, como localhost:8188', en: 'localhost needs the port, like localhost:8188' },
+  env: { pt: 'não é um nome de variável', en: 'is not a variable name' },
+  reserved: { pt: 'essa variável é definida pelo isolamento', en: 'the sandbox sets this variable' },
+  missing: { pt: 'essa pasta não existe', en: 'this folder does not exist' },
+  root: { pt: 'a raiz do disco abriria tudo', en: 'the root of the disk would open everything' },
+  home: { pt: 'abriria a sua pasta de usuário inteira; escolha uma pasta dentro dela', en: 'would open your whole home folder; choose a folder inside it' },
+  protected: { pt: 'guarda ajustes ou programas que aplicam estes limites', en: 'holds settings or programs that apply these limits' },
+  system: { pt: 'é uma pasta do sistema, usada por outros programas', en: 'is a system folder, used by other programs' },
+  link: { pt: 'passa por um link; use o caminho real', en: 'goes through a link; use the real path' },
+  comma: { pt: 'o caminho tem vírgula', en: 'the path has a comma' },
+  socket: { pt: 'um programa aberto recebe conexões por este arquivo, e a rede não ficaria fechada', en: 'a running program takes connections through this file, and the network would not be closed' },
+}
+
 /** A comma-separated list as typed, without blanks and repeats. */
 export const splitList = (text: string | undefined): string[] => [...new Set((text ?? '').split(',').map((x) => x.trim()).filter(Boolean))]
 
@@ -44,6 +61,8 @@ export function hostName(text: string): string | null {
 
 /** One entry of the network list. `localhost` needs a port: every local program answers there, the manager's agent included. */
 export function parseDestination(entry: string): Destination | LimitProblemCode {
+  // An address with its scheme or a path: the port is not what is wrong with it.
+  if (entry.includes('/')) return 'network'
   const m = /^([^:]*)(?::(.*))?$/.exec(entry)
   const host = m && hostName(m[1]!)
   if (!host) return 'network'
@@ -108,6 +127,14 @@ export const CONNECTORS_DIR = ['.specialist-agent', 'connectors'] as const
 export const prepareArgs = (dir: string, p: Pick<NpxCommand, 'name' | 'version'>): string[] => ['install', '--prefix', dir, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save', `${p.name}@${p.version}`]
 
 export type ConnectorCommand = { kind: 'remote' } | { kind: 'other' } | { kind: 'npx'; add: string[]; command: string[]; npx: NpxCommand }
+
+/** Whether an item is a connector, and one that can have limits. Null: not a connector. */
+export function limitKind(m: { kind: string; i: { c?: readonly string[] } }): 'npx' | 'remote' | 'other' | null {
+  const found = (m.i.c ?? []).map(connectorCommand)
+  if (m.kind !== 'mcp' && !found.some(Boolean)) return null
+  if (found.some((x) => x?.kind === 'remote')) return 'remote'
+  return found.length && found.every((x) => x?.kind === 'npx') ? 'npx' : 'other'
+}
 
 /**
  * The items that register this program: the same npm package at any version, or the very same command. A command in no

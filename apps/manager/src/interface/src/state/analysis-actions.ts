@@ -39,5 +39,16 @@ export function createAnalysisActions(store: Store, api: SaApi) {
         keep(id, { result: { ok: false, error: 'failed' } })
       }
     },
+    /** Stops what runs, from here or from another window; the call that asked for it gets the answer. */
+    async stopAnalysis(id: string) {
+      const state = get().analyses[id]
+      if (!state || state.stopping) return
+      if (state.busy) keep(id, { ...state, stopping: true })
+      const stopped = await api.stopAnalysis().catch(() => null)
+      const now = get().analyses[id]
+      if (now?.busy) {
+        if (stopped === null) keep(id, { busy: true })
+      } else if (now === state && stopped !== null) keep(id, undefined)
+    },
   }
 }

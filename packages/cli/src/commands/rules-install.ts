@@ -158,9 +158,6 @@ function showSource(m: CatalogItem): void {
   say(`      ${tx('Licença', 'License')}: ${licenseInfo(m.gh.license, langOf()).t}  ·  ${tx('Segurança', 'Security')}: ${(SEAL[securityLevel(m) ?? ''] ?? (() => c.yellow(tx('sem análise', 'not analyzed'))))()}`)
 }
 
-/** A character nobody sees, or that would move the cursor or turn the line around, shows as its code: the text on the screen is the text that goes. */
-const visible = (line: string) => showHidden(line)
-
 export async function changeRule(open: () => ContextController, action: 'install' | 'remove', words: readonly string[], flags: Flags, { folder, confirm, catalog = getCatalog, fetch }: RuleDeps): Promise<number> {
   const install = action === 'install'
   const [word, extra] = words
@@ -222,7 +219,7 @@ export async function changeRule(open: () => ContextController, action: 'install
   for (const p of plan.problems) if (p.problem === 'noUserFile') say(c.dim(wrap(problemText(p, name), 4)))
   if (rule) {
     say()
-    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${visible(line)}`)
+    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${showHidden(line)}`)
     say()
   }
   if (plan.targets.every((t) => t.action === 'same')) {
