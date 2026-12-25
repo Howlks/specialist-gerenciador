@@ -203,7 +203,7 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     }
     await pool(git.filter((e) => !released.get(e)), 4, async (e) => {
       const r = await remoteHeadOrReason(httpsRemote(e.remote)!)
-      if ('head' in r) put(e, r.head === e.commit ? { status: S.OK } : { status: S.UPDATE, latest: r.head.slice(0, 7) })
+      if ('head' in r) put(e, r.head === e.commit ? { status: S.OK } : { status: S.UPDATE, latest: r.head.slice(0, 7), commit: r.head })
       else put(e, { status: S.UNKNOWN, reason: r.reason })
       tick(e.name)
     })
