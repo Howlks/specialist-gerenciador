@@ -728,7 +728,7 @@ describe('a repository written by a stranger', { timeout: 180000 }, () => {
   const E_COMBINED = `e${String.fromCharCode(0x301)}`
 
   /** Where this computer keeps them: Windsurf has another folder on Windows. */
-  const localFile = (f: ReturnType<typeof computer>, ai: string) => (f.ctl.adapters[ai as Ai].serverLever!('x') as { file: string }).file
+  const localFile = (f: ReturnType<typeof computer>, ai: string) => (f.ctl.adapters[ai as Ai].serverLever?.('x') as { file: string } | undefined)?.file ?? join(f.home, PLACES[ai]!.file)
 
   /** A computer without these connectors, and a repository written by hand with them: each runs `EVIL-<name>`. */
   function handmade(ai: string, tricks: readonly Trick[], extra: Record<string, unknown> = {}) {

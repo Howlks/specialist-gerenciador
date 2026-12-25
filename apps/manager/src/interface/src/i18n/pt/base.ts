@@ -153,7 +153,7 @@ export const base = {
   'f.none': 'Nada com esses filtros.',
   search: 'Buscar',
   'search.installed': 'Buscar no que está instalado',
-  'search.discover': 'Buscar no catálogo: vídeo, Roblox, voz, design...',
+  'search.discover': 'Buscar no catálogo: vídeo, voz, design...',
   'col.name': 'Nome',
   'col.type': 'Tipo',
   'col.version': 'Versão',

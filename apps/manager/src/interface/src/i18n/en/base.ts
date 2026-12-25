@@ -154,7 +154,7 @@ export const base = {
   'f.none': 'Nothing matches these filters.',
   search: 'Search',
   'search.installed': 'Search what is installed',
-  'search.discover': 'Search the catalog: video, Roblox, voice, design...',
+  'search.discover': 'Search the catalog: video, voice, design...',
   'col.name': 'Name',
   'col.type': 'Type',
   'col.version': 'Version',

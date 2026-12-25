@@ -21,6 +21,7 @@ R10. Without `--install`, if an installed agent is already up, that one answers:
 R11. In the demo, URL requests (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) work as in the app.
 R12. In the demo, the version shown is the one in `apps/manager/package.json`.
 R13. Sample installed items that point to an item outside the real catalog are dropped; those without a catalog item stay.
+R14. The demo writes its texts in the language of the window, also after the language changes in the settings: the plan, the jobs and the default profiles. A rule in the plan shows its terminal command for the chosen AI, as the agent does.
 
 ## Files
 
@@ -41,6 +42,7 @@ R13. Sample installed items that point to an item outside the real catalog are d
 - `apps/manager/tests/interface/window.test.tsx:20` — real API with a fake `fetch`, including the 403 `confirm`.
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — the `update` scenario offers a version greater than the app's (R4, R12).
 - `apps/manager/tests/interface/claude-code.test.tsx` — the demo's Update Claude fake runs nothing and ends at the minimum (R4).
+- `apps/manager/tests/interface/demo-language.test.ts` — the language of the window, and a text in every step of every item (R14).
 - No test for the other scenarios (R4), the preview (R6) and `npm run app` (R9, R10).
 - No test runs the window against the real agent: the real API is only proven with a fake `fetch`, and the shared `CALLS` and `EVENTS` (`apps/manager/src/shared/api.ts`) are the contract both sides compile against.
 

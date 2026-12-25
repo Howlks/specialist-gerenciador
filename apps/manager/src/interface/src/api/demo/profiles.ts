@@ -4,7 +4,7 @@ import { DEFAULT_PROFILE_IDS, defaultProfiles, matches, mergeProfiles, type Ai, 
 import type { SaCalls } from '../../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import { type PolicyFiles, policyStops } from '../../../../shared/policy'
-import type { ChangeIds, ChangeItem, Entry, Job, ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../../../shared/types'
+import type { ChangeIds, ChangeItem, Entry, Job, Lang, ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../../../shared/types'
 import { AI_LABEL, ENTRY_AIS, isAgentEntry } from '../../state/derived'
 
 type ProfileCalls = Pick<SaCalls, 'profiles' | 'profilePreview' | 'restorePreview' | 'profileSave' | 'profileDelete' | 'profilePin' | 'budgetSave' | 'profileApply' | 'profileRestore' | 'sessions'>
@@ -20,19 +20,35 @@ interface Deps {
 
 const EXTRA: { ai: Ai; id: string; name: string; kind: string; tokens: number }[] = [{ ai: 'claude', id: 'claude:instructions:CLAUDE.md', name: 'CLAUDE.md', kind: 'instructions', tokens: 640 }]
 
+/** The library writes its texts in the language of SPECIALIST_LANG, or else of the system: a browser has only the second one. */
+function inWindowLanguage<T>(lang: Lang, fn: () => T): T {
+  const g = globalThis as { process?: { env?: Record<string, string | undefined> } }
+  const before = g.process
+  g.process = { ...before, env: { ...before?.env, SPECIALIST_LANG: lang } }
+  try {
+    return fn()
+  } finally {
+    if (before) g.process = before
+    else delete g.process
+  }
+}
+
+/** The name it was installed with: a profile and a pin say that one, never the catalog's. */
+const installed = (e: Entry) => (e.source === 'plugin' ? e.id.split('@')[0]! : e.itemId ? e.id : e.name)
+
 export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): ProfileCalls {
   const config: ProfilesConfig = { version: 1, pinned: [], profiles: {}, budget: { claude: 6000 } }
   const active: Partial<Record<Ai, { id: string; before: Set<string> }>> = {}
-  const list = () => mergeProfiles(defaultProfiles(cat as unknown as LibraryCatalog), config)
+  const list = () => mergeProfiles(inWindowLanguage(en() ? 'en' : 'pt', () => defaultProfiles(cat as unknown as LibraryCatalog)), config)
   const of = (ai: Ai) => entries().filter((e) => e.ai === ai && (['plugin', 'skill', 'mcp'].includes(e.source) || isAgentEntry(e)))
   const cost = (e: Entry) => e.tokens ?? (e.source === 'plugin' ? 180 + (e.inventory?.skills.length || 0) * 95 : e.source === 'mcp' ? 1500 : 60)
   const total = (ai: Ai) => of(ai).reduce((n, e) => n + (e.enabled === false ? 0 : cost(e)), 0) + EXTRA.filter((x) => x.ai === ai).reduce((n, x) => n + x.tokens, 0)
   const kindOf = (e: Entry) => (isAgentEntry(e) ? 'agent' : e.source)
-  const item = (e: Entry): ChangeItem => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e) })
-  const isPinned = (e: Entry) => config.pinned.includes(e.name)
+  const item = (e: Entry): ChangeItem => ({ id: e.key, name: installed(e), kind: kindOf(e), tokens: cost(e) })
+  const isPinned = (e: Entry) => config.pinned.includes(installed(e))
   const wanted = (p: Profile, e: Entry) => {
     const m = e.itemId ? byId[e.itemId] : undefined
-    return isPinned(e) || matches(p, { id: e.key, name: e.name, description: e.description || m?.what || '', tags: m?.cats ?? [], ...(e.itemId ? { catalogId: e.itemId } : {}) })
+    return isPinned(e) || matches(p, { id: e.key, name: installed(e), description: e.description || m?.what || '', tags: m?.cats ?? [], ...(e.itemId ? { catalogId: e.itemId } : {}) })
   }
   function change(ai: Ai, on: (e: Entry) => boolean): ProfileChange {
     const all = of(ai).filter((e) => e.can.toggle)
@@ -43,7 +59,7 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
     const stops = policyStops({ enable: linked(enable), leave: linked(store) }, byId, policy)
     const flagged = enable.flatMap((e) => {
       const level = e.itemId ? byId[e.itemId]?.security?.level : undefined
-      return level === 'warning' || level === 'risk' ? [{ id: e.key, name: e.name, seal: level }] : []
+      return level === 'warning' || level === 'risk' ? [{ id: e.key, name: installed(e), seal: level }] : []
     })
     return {
       enable: enable.map(item),
@@ -81,12 +97,12 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
         library: { items: stored.length, tokens: stored.reduce((n, e) => n + cost(e), 0) },
         profile: active[ai]?.id ?? null,
         advice: heavy.slice(0, 8).map((e) => ({
-          text: en() ? `The ${e.name} connector puts ~${cost(e)} tokens in every conversation.` : `O conector ${e.name} põe ~${cost(e)} tokens em toda conversa.`,
+          text: en() ? `The ${installed(e)} connector puts ~${cost(e)} tokens in every conversation.` : `O conector ${installed(e)} põe ~${cost(e)} tokens em toda conversa.`,
           command: `specialist-agent library store ${ai}:mcp:${e.id}`,
           savings: cost(e),
         })),
         items: [
-          ...items.map((e) => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
+          ...items.map((e) => ({ id: e.key, name: installed(e), kind: kindOf(e), tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
           ...EXTRA.filter((x) => x.ai === ai).map((x) => ({ id: x.id, name: x.name, kind: x.kind, tokens: x.tokens, enabled: true, manageable: false, reason: en() ? 'Your own instructions' : 'As suas instruções' })),
         ].sort((x, y) => y.tokens - x.tokens),
       }
