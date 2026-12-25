@@ -219,4 +219,15 @@ describe('install and remove (R16 to R19)', () => {
     expect(problems(planRuleInstall(s.env, rule(), { ais: ['cursor'], project: true }))).toEqual([['cursor', 'link']])
     expect(readdirSync(outside)).toEqual([])
   })
+
+  it('says a link in the place of the file is a link, also when it leads nowhere', () => {
+    for (const target of ['there', 'nowhere']) {
+      const s = setup()
+      mkdirSync(join(s.root, 'there'))
+      const file = join(s.home, '.claude', 'rules', 'style.md')
+      mkdirSync(join(s.home, '.claude', 'rules'), { recursive: true })
+      symlinkSync(join(s.root, target), file, 'junction')
+      expect(problems(planRuleInstall(s.env, rule(), { ais: ['claude'] })), target).toEqual([['claude', 'link']])
+    }
+  })
 })
