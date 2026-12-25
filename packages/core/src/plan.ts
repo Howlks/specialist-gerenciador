@@ -5,7 +5,7 @@ import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import type { CoreLang } from './lang.ts'
-import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
+import { checkoutSteps, installsNewest, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } from './prereqs.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
 import { isPrivate, type Bilingual } from './private-catalog.ts'
@@ -268,9 +268,10 @@ export interface PlannedItem extends ItemPlan {
 
 /**
  * Plan warning type: risk in the security analysis, does not run on the PC, at the limit, unknown whether it runs,
- * large models, new project, PyTorch version and items of the private catalog, which nobody at Specialist Agent read.
+ * large models, new project, PyTorch version, items of the private catalog, which nobody at Specialist Agent read, items whose
+ * note says what comes without a fixed version, and the others that install the newest version there is.
  */
-export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private' | 'updates'
+export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private' | 'updates' | 'newest'
 
 export interface PlanNotice {
   k: PlanNoticeKind
@@ -300,8 +301,10 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
   add('torch', active.filter(hasTorch).map((m) => ({ m })))
   add('private', active.filter(isPrivate).map((m) => ({ m })))
-  // One per item: the text is the item's own note, with the author's switch.
-  for (const m of active) if (m.selfUpdate && m.note) add('updates', [{ m }])
+  // One per item: the text is the item's own note, with the author's switch or with what comes unfixed and when.
+  const told = active.filter((m) => (m.selfUpdate || m.unpinnedNote) && m.note)
+  for (const m of told) add('updates', [{ m }])
+  add('newest', active.filter((m) => !(m.unpinnedNote && m.note) && installsNewest(m)).map((m) => ({ m })))
   return out
 }
 
@@ -336,6 +339,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
         return `New projects, with fewer than ${cat.starThreshold} stars: ${list}. Check the code before installing.`
       case 'private':
         return privateNotice(list).en
+      case 'newest':
+        return `Install the newest version there is at that moment, which can be newer than the one analyzed: ${list}.`
       case 'torch':
         return `Programs with PyTorch will use the build for ${torch === 'cuda' ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`
     }
@@ -357,6 +362,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
       return `Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`
     case 'private':
       return privateNotice(list).pt
+    case 'newest':
+      return `Instalam a versão mais nova que houver na hora, que pode ser mais nova que a analisada: ${list}.`
   }
 }
 

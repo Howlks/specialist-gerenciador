@@ -6102,7 +6102,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "curl -fsSL https://terminal-browser.sh/install | bash",
+     "curl -fsSL https://terminal-browser.sh/install/v/v0.19.0 | bash",
      "claude plugin marketplace add zenbu-labs/terminal-browser",
      "claude plugin install terminal-browser@terminal-browser"
     ]
@@ -8500,7 +8500,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g @musistudio/claude-code-router"
+     "npm install -g @musistudio/claude-code-router@3.1.6"
     ]
    },
    "run": "No terminal: ccr ui. Depois abra http://127.0.0.1:3458 e configure os provedores.",
@@ -8899,7 +8899,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g @cloudcli-ai/cloudcli"
+     "npm install -g @cloudcli-ai/cloudcli@1.37.13"
     ]
    },
    "run": "No terminal: cloudcli. Depois abra o endereço que ele mostrar.",
@@ -10491,7 +10491,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install --global pixel-agents"
+     "npm install --global pixel-agents@1.7.0"
     ]
    },
    "run": "No terminal: pixel-agents, que abre o escritório no navegador. Também existe como extensão do VS Code.",
@@ -11862,11 +11862,11 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g n8n"
+     "npm install -g n8n@2.50.15"
     ]
    },
    "run": "No terminal: n8n start. Depois abra http://localhost:5678",
-   "note": "Licença fair-code: uso livre, com limites para revender como serviço.",
+   "note": "Pede Node.js 24 ou mais novo. O comando instala a versão 2.50.15: a versão 3 não sai pelo npm, que só recebe correções de segurança, e os autores recomendam o Docker. Licença fair-code: uso livre, com limites para revender como serviço.",
    "detect": {
     "cmd": [
      "n8n"
@@ -11894,7 +11894,7 @@
     "sub": "Visual automation with AI",
     "what": "Connects apps, APIs and AI in drag-and-drop workflows, like a Zapier that runs on your PC, with hundreds of integrations.",
     "run": "In the terminal: n8n start. Then open http://localhost:5678",
-    "note": "Fair-code license: free to use, with limits on reselling it as a service.",
+    "note": "Requires Node.js 24 or newer. The command installs version 2.50.15: version 3 is not on npm, which only gets security fixes, and the authors recommend Docker. Fair-code license: free to use, with limits on reselling it as a service.",
     "powers": [
      "Connects apps and APIs in drag-and-drop workflows",
      "Builds AI agents with human approval at the steps you choose",
@@ -18067,11 +18067,11 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx --yes img2threejs@0.2.0 install"
+     "npx --yes img2threejs@0.2.0 install --ref 6717911d843785cbd9c7f5dadc2f1730c4fc4830"
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
-   "note": "Precisa do Python 3.10 ou mais novo instalado.",
+   "note": "Instala a versão 2.5.0. Precisa do Python 3.10 ou mais novo. O instalador dos autores ainda não dá suporte ao Windows: lá, só funciona com o Modo de Desenvolvedor ligado. Para atualizar no Windows, remova a skill antes: por cima da antiga, o instalador falha e fica a versão que já estava.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=Gs8jgGxeNzw",
@@ -18086,7 +18086,7 @@
     "sub": "Turn an image into a code-only Three.js model",
     "what": "Skill that rebuilds the object or character in an image as a code-only Three.js model, ready to animate in your browser game, with no 3D files to download.",
     "run": "In Claude Code, attach the image and use /img2threejs to ask for the model.",
-    "note": "Requires Python 3.10 or newer.",
+    "note": "Installs version 2.5.0. Requires Python 3.10 or newer. The authors' installer does not support Windows yet: there it only works with Developer Mode on. To update on Windows, remove the skill first: over the old one, the installer fails and the version already there stays.",
     "powers": [
      "Rebuilds the object or character in an image as a Three.js model in code",
      "Builds the model with parts and pivots ready to animate",
@@ -18865,7 +18865,8 @@
     ]
    },
    "run": "Peça à sua IA: analise este arquivo no IDA. Para ela usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
-   "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "note": "Instala sem versão fixa: a loja da Hex-Rays entrega a versão mais nova na hora, e o plugin para o IDA aberto também. Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "unpinnedNote": 1,
    "uses": [
     "security"
    ],
@@ -18874,7 +18875,7 @@
     "sub": "Official from Hex-Rays: your AI inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Your AI opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
     "run": "Ask your AI: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
-    "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
+    "note": "Installs without a fixed version: the Hex-Rays marketplace delivers the newest version at that moment, and so does the plugin for the open IDA. Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
      "Opens and analyzes files in IDA, with or without the program window",
      "Decompiles, renames and comments code and saves it to the IDA database",
@@ -20215,12 +20216,13 @@
     ]
    },
    "run": "Peça à sua IA: abra este arquivo no radare2 e explique a função main.",
-   "note": "A instalação compila o conector; no Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "note": "Instala sem versão fixa: o r2pm baixa a receita e o código mais novos na hora e compila. No Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "unpinnedNote": 1,
    "en": {
     "sub": "Official from radare2: your AI analyzes binaries",
     "what": "radare2's official connector: your AI opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.",
     "run": "Ask your AI: open this file in radare2 and explain the main function.",
-    "note": "Installing it compiles the connector; on Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
+    "note": "Installs without a fixed version: r2pm downloads the newest recipe and code at that moment and compiles them. On Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
      "Opens the binary in radare2 and runs the analysis for your AI",
      "Reads the disassembly and decompiled code to explain the program",
@@ -21659,7 +21661,7 @@
     "t": "cmd",
     "c": [
      "uv tool install --python 3.12 reverse-api-engineer==0.16.0",
-     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
+     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer#3e14ceb7f92e4dba2af129f7380fbd29c05ab904 -a claude-code -g -y"
     ]
    },
    "targets": [
@@ -21667,14 +21669,15 @@
     "codex"
    ],
    "run": "Peça à sua IA: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
-   "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "note": "Instala a versão 0.16.0, que baixa mais coisas sem versão fixa quando você usa: no modo com agente, o chrome-devtools-mcp 1.12 mais novo; se você escolher o agent-browser ou o OpenCode e ele não estiver instalado ou aberto, a versão mais nova dele. Dá para fixar esses dois no config.json do programa (agent_browser_npx_package e opencode_npx_package). Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "unpinnedNote": 1,
    "advanced": 1,
    "risk": "Gera cliente para APIs não documentadas de qualquer site. Coletar dados ou usar a API de um site sem permissão pode violar os termos de uso, a LGPD e a lei. Use só em sites seus ou com permissão, e revise o código gerado antes de rodar.",
    "en": {
     "sub": "Builds an API client from a website",
     "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
     "run": "Ask your AI: build a client for this site's search. Or run reverse-api-engineer in the terminal.",
-    "note": "It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law.",
+    "note": "Installs version 0.16.0, which downloads more without a fixed version when you use it: in agent mode, the newest chrome-devtools-mcp 1.12; if you choose agent-browser or OpenCode and it is not installed or running, its newest version. You can fix those two in the program's config.json (agent_browser_npx_package and opencode_npx_package). It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law.",
     "powers": [
      "Records traffic while you or an agent browse the site",
      "Writes an API client in Python, TypeScript and other languages",
@@ -28065,7 +28068,8 @@
     "other"
    ],
    "run": "No terminal, rode career-ops init, entre na pasta criada e abra a sua IA nela.",
-   "note": "Pede Node.js 22.19 ou mais novo. O comando init baixa o projeto e um navegador, usado para gerar PDF. O seu currículo vai para o provedor da IA que você usa. O mapa de vagas do projeto é opcional e pergunta antes. Leia cada texto antes de enviar: a IA pode errar.",
+   "note": "Pede Node.js 22.19 ou mais novo. A instalação traz só o comando, na versão 2.0.0. O career-ops init baixa sem versão fixa o projeto mais novo do GitHub (ou o ramo principal, se não achar uma versão publicada), as dependências e um navegador, usado para gerar PDF. O seu currículo vai para o provedor da IA que você usa. O mapa de vagas do projeto é opcional e pergunta antes. Leia cada texto antes de enviar: a IA pode errar.",
+   "unpinnedNote": 1,
    "detect": {
     "cmd": [
      "career-ops"
@@ -28075,7 +28079,7 @@
     "sub": "Job search with your own AI",
     "what": "Creates a work folder for your job search. The AI reads the job post, compares it with your resume, scores it and prepares the resume, cover letter and answers. You review and send them.",
     "run": "In the terminal, run career-ops init, go into the folder it creates and open your AI there.",
-    "note": "Requires Node.js 22.19 or newer. The init command downloads the project and a browser, used to make PDFs. Your resume goes to the provider of the AI you use. The project's job map is optional and asks first. Read every text before you send it: the AI can get things wrong.",
+    "note": "Requires Node.js 22.19 or newer. The install only brings the command, at version 2.0.0. career-ops init downloads, without a fixed version, the newest project from GitHub (or its main branch, if it finds no release), the dependencies and a browser, used to make PDFs. Your resume goes to the provider of the AI you use. The project's job map is optional and asks first. Read every text before you send it: the AI can get things wrong.",
     "powers": [
      "Compares the job with your resume and says when it is not worth it",
      "Prepares a resume, cover letter and answers for each job",

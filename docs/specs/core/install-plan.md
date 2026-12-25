@@ -22,7 +22,7 @@ R11. `skilldir`: `git clone --depth 1` into `skills/<dir>` of Claude Code's fold
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
 R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
 R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`), in the terminal and in the manager (`apps/manager/src/agent/env.ts:66`).
-R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). An item with `selfUpdate: 1` (the program replaces itself with newer versions) gives one `updates` warning with its own `note`, which names the version the commands install and the author's switch. The app never turns the switch on by itself. `buildPlan` returns these warnings in `notices` and the text of each one in `warnings`, in the same order; `lang` (Portuguese by default) picks the language of the warnings, steps and reasons; `planWarnings` gives only the texts.
+R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). An item with `selfUpdate: 1` (the program replaces itself with newer versions) gives one `updates` warning with its own `note`, which names the version the commands install and the author's switch. The app never turns the switch on by itself. `unpinnedNote: 1` gives the same warning: its `note` says what comes without a fixed version and when. The other items whose install brings the newest version there is (`installsNewest`: an `unpinned` line, `operations/catalog-validation.md` R20, or a clone without an analyzed commit) share one `newest` warning ("Instalam a versão mais nova que houver na hora" / "Install the newest version there is at that moment"). `buildPlan` returns these warnings in `notices` and the text of each one in `warnings`, in the same order; `lang` (Portuguese by default) picks the language of the warnings, steps and reasons; `planWarnings` gives only the texts.
 R16. Without `hasPrereq`, every prerequisite comes out with `found: null` and none counts as missing. The prerequisite steps are empty, except the Homebrew one of R20.
 R17. Each item comes out with `why`: the item that pulled in the dependency, or `null` when the user chose it.
 R18. `installsClaude` is only true when `hasPrereq('claude')` answers `false`. Without `hasPrereq`, it is always false.
@@ -42,13 +42,13 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 - `packages/core/src/plan.ts:160` — `itemSteps`
 - `packages/core/src/filters.ts:77` — `isBlockedItem`; `:80` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:65` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:285` — `planNotices`; `:309` — `planWarnings`
-- `packages/core/src/plan.ts:430` — `buildPlan`
+- `packages/core/src/plan.ts:286` — `planNotices`; `:312` — `planWarnings`
+- `packages/core/src/plan.ts:437` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
 - `packages/core/src/catalog.ts:567` — `isNew`; `:570` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:180` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
-- `packages/core/src/pinning.ts:164` — `pinnedCommit`; `:178` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
+- `packages/core/src/pinning.ts:259` — `pinnedCommit`; `:273` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 

@@ -212,6 +212,7 @@
      "claude plugin install frontend-design@claude-plugins-official"
     ]
    },
+   "unpinned": 1,
    "plugin": {
     "name": "frontend-design",
     "folder": "plugins/frontend-design"
@@ -283,6 +284,7 @@
      "claude plugin install example-skills@anthropic-agent-skills"
     ]
    },
+   "unpinned": 1,
    "run": "Peça um documento, uma planilha ou uma apresentação ao Claude Code.",
    "videos": [
     {
@@ -348,6 +350,7 @@
      "claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill"
     ]
    },
+   "unpinned": 1,
    "skills": [
     ".claude/skills/banner-design",
     ".claude/skills/brand",
@@ -420,6 +423,7 @@
      "npx -y skills@1.9.1 add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "skills": [
     "skills/emil-design-eng"
    ],
@@ -472,6 +476,7 @@
      "claude plugin install floorplan@floorplan"
     ]
    },
+   "unpinned": 1,
    "run": "No seu projeto, peça: Make me a floorplan of this app.",
    "videos": [
     {
@@ -530,6 +535,7 @@
      "npx -y skills@1.9.1 add remotion-dev/skills -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -692,6 +698,7 @@
      "claude plugin install antislopui@antislopui"
     ]
    },
+   "unpinned": 1,
    "skills": [
     "plugins/antislopui/skills/antislopui"
    ],
@@ -738,6 +745,7 @@
      "claude plugin marketplace add wshobson/agents"
     ]
    },
+   "unpinned": 1,
    "run": "No Claude Code, digite /plugin e escolha os agentes (ex.: python-development@claude-code-workflows).",
    "en": {
     "sub": "Agent store",
@@ -904,6 +912,7 @@
     "win": "irm https://voicestudio.sh/install.ps1 | iex",
     "mac": "curl -fsSL https://voicestudio.sh/install | sh"
    },
+   "unpinned": 1,
    "run": "Abra o VoiceStudio pelo menu de aplicativos. Ele pergunta antes de baixar cada modelo.",
    "videos": [
     {
@@ -1014,6 +1023,7 @@
     "dir": "chatterbox",
     "pkgs": "chatterbox-tts"
    },
+   "unpinned": 1,
    "run": "É uma biblioteca: peça ao Claude Code uma telinha na pasta SpecialistAgent/chatterbox.",
    "en": {
     "sub": "Voice by Resemble AI",
@@ -1110,6 +1120,7 @@
     "dir": "kokoro",
     "pkgs": "\"kokoro>=0.9.4\" soundfile"
    },
+   "unpinned": 1,
    "run": "Peça ao Claude Code um script que narre um texto com a voz em português (idioma p).",
    "videos": [
     {
@@ -1167,6 +1178,7 @@
     "dir": "voxcpm",
     "pkgs": "voxcpm"
    },
+   "unpinned": 1,
    "run": "É uma biblioteca: o README mostra a interface web (python app.py).",
    "videos": [
     {
@@ -1225,6 +1237,7 @@
     "dir": "omnivoice",
     "pkgs": "omnivoice"
    },
+   "unpinned": 1,
    "run": "É uma biblioteca: peça ao Claude Code uma telinha na pasta SpecialistAgent/omnivoice.",
    "en": {
     "sub": "Cloning in 600+ languages",
@@ -1398,6 +1411,7 @@
     "dir": "open-dubbing",
     "pkgs": "open_dubbing"
    },
+   "unpinned": 1,
    "run": "Na pasta: uv run open-dubbing --input_file video.mp4 --target_language=por --hugging_face_token=SEU_TOKEN",
    "note": "Precisa de um token grátis do Hugging Face.",
    "access": "key",
@@ -1980,6 +1994,7 @@
      "npx -y skills@1.9.1 add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "skills": [
     "skills/threejs-3d-generator",
     "skills/threejs-aaa-graphics-builder",
@@ -2088,6 +2103,7 @@
      "claude plugin install savvy-progress@claude-kit"
     ]
    },
+   "unpinned": 1,
    "run": "Dentro do Claude Code, /agents-info abre o painel.",
    "note": "Os custos são estimativas. Precisa do Claude Code 2.1.287 ou mais novo.",
    "en": {
@@ -2134,6 +2150,7 @@
      "claude plugin install skins@hellosverre-mods"
     ]
    },
+   "unpinned": 1,
    "run": "Dentro do Claude Code, /skin escolhe o tema e /skin off volta ao padrão.",
    "note": "Precisa do Claude Code 2.1.287 ou mais novo.",
    "en": {
@@ -2225,6 +2242,7 @@
      "claude plugin install filetree@claude-code-filetree"
     ]
    },
+   "unpinned": 1,
    "run": "Use /tui fullscreen com a janela larga, de 110 colunas ou mais. /filetree e uma pasta fixa outra pasta.",
    "note": "Testado no Windows, Mac e Linux. Sessões WSL dentro do Claude Desktop não carregam mods. Precisa do Claude Code 2.1.287 ou mais novo.",
    "en": {
@@ -2271,6 +2289,7 @@
      "claude plugin install cache-tax@claude-code-mods"
     ]
    },
+   "unpinned": 1,
    "run": "/cache-tax mostra a estimativa. Antes de uma pausa, /keepwarm 90m. Para parar, /keepwarm off.",
    "note": "Manter o cache aquecido gasta tokens. Os valores são equivalentes de API, não cobranças extras da assinatura.",
    "en": {
@@ -2369,6 +2388,7 @@
      "claude plugin install reflect-mod@claude-reflect-marketplace"
     ]
    },
+   "unpinned": 1,
    "run": "Revise a regra sugerida e clique em Save. /reflect-queue mostra a fila e /reflect-pause pausa.",
    "note": "Cada prompt analisado pode gerar uma chamada extra de modelo.",
    "en": {
@@ -2414,11 +2434,12 @@
    "i": {
     "t": "cmd",
     "c": [
-     "curl -fsSL https://terminal-browser.sh/install | bash",
+     "curl -fsSL https://terminal-browser.sh/install/v/v0.19.0 | bash",
      "claude plugin marketplace add zenbu-labs/terminal-browser",
      "claude plugin install terminal-browser@terminal-browser"
     ]
    },
+   "unpinned": 1,
    "run": "Dentro do Claude Code, /browser abre o painel.",
    "note": "Experimental. Precisa de um terminal com o protocolo gráfico do Kitty. No Windows, só pelo WSL.",
    "en": {
@@ -2463,6 +2484,7 @@
     "win": "irm https://claude.ai/install.ps1 | iex",
     "mac": "curl -fsSL https://claude.ai/install.sh | bash"
    },
+   "unpinned": 1,
    "run": "No terminal, entre na pasta do projeto e digite claude.",
    "detect": {
     "cmd": [
@@ -2528,6 +2550,7 @@
      "claude plugin install superpowers@claude-plugins-official"
     ]
    },
+   "unpinned": 1,
    "run": "Peça a tarefa normalmente. Ele puxa sozinho as skills certas, como brainstorm, plano e testes.",
    "videos": [
     {
@@ -2590,6 +2613,7 @@
      "claude plugin install claude-mem@thedotmack"
     ]
    },
+   "unpinned": 1,
    "run": "Funciona sozinho: abra uma nova sessão e ele traz o que importa.",
    "note": "Guarda a memória no seu PC.",
    "videos": [
@@ -2816,6 +2840,7 @@
      "claude plugin install chrome-devtools-mcp@chrome-devtools-plugins"
     ]
    },
+   "unpinned": 1,
    "plugin": {
     "name": "chrome-devtools-mcp",
     "folder": ""
@@ -3258,6 +3283,7 @@
      "claude plugin install claude-hud@claude-hud"
     ]
    },
+   "unpinned": 1,
    "run": "Dentro do Claude Code, rode /claude-hud:setup uma vez.",
    "en": {
     "sub": "A game HUD in the terminal",
@@ -3393,6 +3419,7 @@
      "claude plugin install bmad-method@bmad"
     ]
    },
+   "unpinned": 1,
    "run": "Peça bmad status para ver o próximo passo.",
    "videos": [
     {
@@ -3457,6 +3484,7 @@
      "claude plugin install oh-my-claudecode@omc"
     ]
    },
+   "unpinned": 1,
    "run": "Dentro do Claude Code: /autopilot e a tarefa.",
    "en": {
     "sub": "Multiple agents in parallel",
@@ -3496,7 +3524,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g @musistudio/claude-code-router"
+     "npm install -g @musistudio/claude-code-router@3.1.6"
     ]
    },
    "run": "No terminal: ccr ui. Depois abra http://127.0.0.1:3458 e configure os provedores.",
@@ -3636,7 +3664,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g @cloudcli-ai/cloudcli"
+     "npm install -g @cloudcli-ai/cloudcli@1.37.13"
     ]
    },
    "run": "No terminal: cloudcli. Depois abra o endereço que ele mostrar.",
@@ -3686,6 +3714,7 @@
     "win": "",
     "mac": "brew install claude-squad"
    },
+   "unpinned": 1,
    "run": "No terminal: cs",
    "note": "Usa o tmux. No Windows, só pelo WSL.",
    "detect": {
@@ -3737,6 +3766,7 @@
     "win": "",
     "mac": "brew install aoe"
    },
+   "unpinned": 1,
    "run": "No terminal: aoe abre o painel e aoe serve abre a versão web.",
    "videos": [
     {
@@ -3796,6 +3826,7 @@
      "claude plugin install voltagent-core-dev@voltagent-subagents"
     ]
    },
+   "unpinned": 1,
    "run": "Os agentes entram quando a tarefa pede. Outros pacotes: voltagent-lang, voltagent-infra e voltagent-qa-sec.",
    "en": {
     "sub": "Specialist subagents",
@@ -3959,6 +3990,7 @@
      "claude plugin install ruflo-core@ruflo"
     ]
    },
+   "unpinned": 1,
    "run": "Siga o guia do Ruflo para ligar o painel e os enxames.",
    "note": "Os mods dele rodam com as permissões da sua conta. Revise antes de instalar.",
    "en": {
@@ -4105,6 +4137,7 @@
      "claude plugin install universal-modder@universal-modder"
     ]
    },
+   "unpinned": 1,
    "run": "Abra a pasta do jogo no Claude Code e descreva o mod.",
    "note": "A geração de imagens usa a fal.ai, que é paga por uso. Respeite os termos de cada jogo.",
    "advanced": 1,
@@ -4154,6 +4187,7 @@
      "claude plugin install router@awesome-gamedev-agent-skills"
     ]
    },
+   "unpinned": 1,
    "run": "Peça o jogo dizendo o motor. Para um motor específico, instale também godot, unity ou unreal do mesmo pacote.",
    "videos": [
     {
@@ -4208,7 +4242,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install --global pixel-agents"
+     "npm install --global pixel-agents@1.7.0"
     ]
    },
    "run": "No terminal: pixel-agents, que abre o escritório no navegador. Também existe como extensão do VS Code.",
@@ -4442,6 +4476,7 @@
     "win": "irm https://ollama.com/install.ps1 | iex",
     "mac": "curl -fsSL https://ollama.com/install.sh | sh"
    },
+   "unpinned": 1,
    "run": "No terminal: ollama run llama3.2",
    "detect": {
     "cmd": [
@@ -4513,6 +4548,7 @@
     "dir": "open-webui",
     "pkgs": "open-webui"
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/open-webui: uv run open-webui serve. Depois abra http://localhost:8080",
    "note": "Combina com o Ollama para rodar tudo de graça. A licença não permite tirar a marca Open WebUI, salvo exceções.",
    "videos": [
@@ -4635,6 +4671,7 @@
     "win": "irm https://llama.app/install.ps1 | iex",
     "mac": "curl -LsSf https://llama.app/install.sh | sh"
    },
+   "unpinned": 1,
    "run": "Rode o llama-server com um modelo GGUF e abra o endereço que ele mostrar.",
    "detect": {
     "cmd": [
@@ -4697,11 +4734,11 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npm install -g n8n"
+     "npm install -g n8n@2.50.15"
     ]
    },
    "run": "No terminal: n8n start. Depois abra http://localhost:5678",
-   "note": "Licença fair-code: uso livre, com limites para revender como serviço.",
+   "note": "Pede Node.js 24 ou mais novo. O comando instala a versão 2.50.15: a versão 3 não sai pelo npm, que só recebe correções de segurança, e os autores recomendam o Docker. Licença fair-code: uso livre, com limites para revender como serviço.",
    "detect": {
     "cmd": [
      "n8n"
@@ -4729,7 +4766,7 @@
     "sub": "Visual automation with AI",
     "what": "Connects apps, APIs and AI in drag-and-drop workflows, like a Zapier that runs on your PC, with hundreds of integrations.",
     "run": "In the terminal: n8n start. Then open http://localhost:5678",
-    "note": "Fair-code license: free to use, with limits on reselling it as a service.",
+    "note": "Requires Node.js 24 or newer. The command installs version 2.50.15: version 3 is not on npm, which only gets security fixes, and the authors recommend Docker. Fair-code license: free to use, with limits on reselling it as a service.",
     "powers": [
      "Connects apps and APIs in drag-and-drop workflows",
      "Builds AI agents with human approval at the steps you choose",
@@ -4887,6 +4924,7 @@
     "win": "winget install -e --id yt-dlp.yt-dlp --accept-source-agreements --accept-package-agreements",
     "mac": "brew install yt-dlp"
    },
+   "unpinned": 1,
    "run": "No terminal: yt-dlp e o link do vídeo.",
    "note": "Baixe só o que você tem direito de usar.",
    "detect": {
@@ -4960,6 +4998,7 @@
     "dir": "whisper",
     "pkgs": "openai-whisper"
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/whisper: uv run whisper audio.mp3 --language Portuguese --model turbo",
    "videos": [
     {
@@ -5071,6 +5110,7 @@
     "dir": "rembg",
     "pkgs": "\"rembg[cpu,cli]\""
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/rembg: uv run rembg i entrada.png saida.png",
    "en": {
     "sub": "Removes image backgrounds",
@@ -5775,6 +5815,7 @@
     "dir": "f5-tts",
     "pkgs": "f5-tts"
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/f5-tts: uv run f5-tts_infer-gradio e abra o endereço mostrado.",
    "note": "O modelo oficial é treinado em inglês e chinês e tem licença não comercial. Para português, procure versões da comunidade.",
    "en": {
@@ -5821,6 +5862,7 @@
      "claude plugin install impeccable@impeccable"
     ]
    },
+   "unpinned": 1,
    "run": "Peça para dar polish, deixar mais ousado, criticar ou auditar a tela que você quer melhorar.",
    "note": "Também tem um verificador que roda no terminal: npx impeccable@4.11.1 detect.",
    "videos": [
@@ -5876,6 +5918,7 @@
      "claude plugin install caveman@caveman"
     ]
    },
+   "unpinned": 1,
    "run": "Funciona sozinho depois de instalado. Para conferir o que está ligado: caveman status.",
    "en": {
     "sub": "Uses far fewer tokens",
@@ -6006,6 +6049,7 @@
      "claude plugin install ecc@ecc"
     ]
    },
+   "unpinned": 1,
    "run": "Abra uma nova sessão do Claude Code e confira com /plugin list.",
    "en": {
     "sub": "Formerly everything-claude-code",
@@ -6052,6 +6096,7 @@
      "claude plugin install agent-skills@addy-agent-skills"
     ]
    },
+   "unpinned": 1,
    "run": "As skills entram sozinhas quando a tarefa pede, como numa revisão de código.",
    "en": {
     "name": "Addy Osmani's Agent Skills",
@@ -6096,6 +6141,7 @@
      "claude plugin install unity@claude-plugins-official"
     ]
    },
+   "unpinned": 1,
    "plugin": {
     "name": "unity",
     "folder": ""
@@ -6146,6 +6192,7 @@
      "claude plugin install unreal-engine-skills-for-claude-code@claude-plugins-official"
     ]
    },
+   "unpinned": 1,
    "run": "No console do Unreal Editor, rode ModelContextProtocol.StartServer e ModelContextProtocol.GenerateClientConfig ClaudeCode. Depois abra o Claude Code na pasta do projeto.",
    "note": "Precisa do Unreal Engine com os plugins ModelContextProtocol e AllToolsets ligados no projeto; o Claude ajuda a ligar. Ele mexe no editor aberto, então salve antes.",
    "en": {
@@ -6193,6 +6240,7 @@
      "claude plugin install expo@claude-plugins-official"
     ]
    },
+   "unpinned": 1,
    "plugin": {
     "name": "expo",
     "folder": "plugins/expo"
@@ -6288,6 +6336,7 @@
     "win": "Invoke-RestMethod https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.ps1 | Invoke-Expression",
     "mac": "curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash"
    },
+   "unpinned": 1,
    "run": "Na pasta do jogo, peça ao Claude Code para configurar o Rojo e rodar rojo serve. No Studio, clique em Connect no plugin do Rojo.",
    "note": "O instalador põe o Rokit, que instala o Rojo em cada projeto (rokit init e rokit add rojo-rbx/rojo). O plugin do Studio se instala com rojo plugin install.",
    "en": {
@@ -6876,6 +6925,7 @@
      "claude plugin install aseprite@aseprite-ai-artist"
     ]
    },
+   "unpinned": 1,
    "run": "Com o Aseprite instalado, rode npx @pebbly/aseprite-ai-artist@0.8.4 install-extension, reabra o Aseprite e peça o sprite ao Claude Code.",
    "note": "Precisa do Aseprite 1.3 ou mais novo, que é pago.",
    "en": {
@@ -6923,6 +6973,7 @@
      "npx -y skills@1.9.1 add phaserjs/phaser --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "skills": [
     "skills/actions-and-utilities",
     "skills/animations",
@@ -7011,11 +7062,11 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx --yes img2threejs@0.2.0 install"
+     "npx --yes img2threejs@0.2.0 install --ref 6717911d843785cbd9c7f5dadc2f1730c4fc4830"
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
-   "note": "Precisa do Python 3.10 ou mais novo instalado.",
+   "note": "Instala a versão 2.5.0. Precisa do Python 3.10 ou mais novo. O instalador dos autores ainda não dá suporte ao Windows: lá, só funciona com o Modo de Desenvolvedor ligado. Para atualizar no Windows, remova a skill antes: por cima da antiga, o instalador falha e fica a versão que já estava.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=Gs8jgGxeNzw",
@@ -7030,7 +7081,7 @@
     "sub": "Turn an image into a code-only Three.js model",
     "what": "Skill that rebuilds the object or character in an image as a code-only Three.js model, ready to animate in your browser game, with no 3D files to download.",
     "run": "In Claude Code, attach the image and use /img2threejs to ask for the model.",
-    "note": "Requires Python 3.10 or newer.",
+    "note": "Installs version 2.5.0. Requires Python 3.10 or newer. The authors' installer does not support Windows yet: there it only works with Developer Mode on. To update on Windows, remove the skill first: over the old one, the installer fails and the version already there stays.",
     "powers": [
      "Rebuilds the object or character in an image as a Three.js model in code",
      "Builds the model with parts and pivots ready to animate",
@@ -7423,8 +7474,10 @@
      "claude plugin install ida-mcp@HexRaysSA"
     ]
    },
+   "unpinned": 1,
    "run": "Peça à sua IA: analise este arquivo no IDA. Para ela usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
-   "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "note": "Instala sem versão fixa: a loja da Hex-Rays entrega a versão mais nova na hora, e o plugin para o IDA aberto também. Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "unpinnedNote": 1,
    "uses": [
     "security"
    ],
@@ -7433,7 +7486,7 @@
     "sub": "Official from Hex-Rays: your AI inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Your AI opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
     "run": "Ask your AI: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
-    "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
+    "note": "Installs without a fixed version: the Hex-Rays marketplace delivers the newest version at that moment, and so does the plugin for the open IDA. Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
      "Opens and analyzes files in IDA, with or without the program window",
      "Decompiles, renames and comments code and saves it to the IDA database",
@@ -8110,6 +8163,7 @@
     "win": "",
     "mac": "brew install radare2"
    },
+   "unpinned": 1,
    "run": "No terminal: r2 -A arquivo e, dentro dele, afl lista as funções.",
    "note": "No Windows, baixe a versão para Windows em github.com/radareorg/radare2/releases. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "detect": {
@@ -8172,13 +8226,15 @@
      "claude mcp add --scope user radare2 -- r2pm -r r2mcp"
     ]
    },
+   "unpinned": 1,
    "run": "Peça à sua IA: abra este arquivo no radare2 e explique a função main.",
-   "note": "A instalação compila o conector; no Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "note": "Instala sem versão fixa: o r2pm baixa a receita e o código mais novos na hora e compila. No Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "unpinnedNote": 1,
    "en": {
     "sub": "Official from radare2: your AI analyzes binaries",
     "what": "radare2's official connector: your AI opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.",
     "run": "Ask your AI: open this file in radare2 and explain the main function.",
-    "note": "Installing it compiles the connector; on Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
+    "note": "Installs without a fixed version: r2pm downloads the newest recipe and code at that moment and compiles them. On Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
      "Opens the binary in radare2 and runs the analysis for your AI",
      "Reads the disassembly and decompiled code to explain the program",
@@ -8494,6 +8550,7 @@
      "claude plugin install android-reverse-engineering@android-reverse-engineering-skill"
     ]
    },
+   "unpinned": 1,
    "run": "No Claude Code: /decompile caminho/do/app.apk, ou peça: extraia as APIs deste APK.",
    "note": "Precisa do Java 17 ou mais novo e do jadx no terminal; no Windows, os scripts ainda são experimentais. Use só em apps seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "advanced": 1,
@@ -8588,6 +8645,7 @@
     "dir": "frida",
     "pkgs": "frida-tools"
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/frida: uv run frida-ps -U lista os apps do celular ligado por USB.",
    "note": "No Android, precisa do frida-server num aparelho com root ou num emulador. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "advanced": 1,
@@ -8633,6 +8691,7 @@
     "dir": "objection",
     "pkgs": "objection"
    },
+   "unpinned": 1,
    "run": "Na pasta SpecialistAgent/objection: uv run objection --help, e siga a wiki do projeto.",
    "note": "Precisa do Frida rodando no aparelho. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "advanced": 1,
@@ -8679,6 +8738,7 @@
     "win": "winget install -e --id mitmproxy.mitmproxy --accept-source-agreements --accept-package-agreements",
     "mac": "brew install --cask mitmproxy"
    },
+   "unpinned": 1,
    "run": "No terminal: mitmweb. Configure o app ou o celular para usar o proxy e instale o certificado do mitmproxy só em aparelhos seus.",
    "note": "Analise só tráfego seu ou com permissão, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
    "detect": {
@@ -8796,7 +8856,7 @@
     "t": "cmd",
     "c": [
      "uv tool install --python 3.12 reverse-api-engineer==0.16.0",
-     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
+     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer#3e14ceb7f92e4dba2af129f7380fbd29c05ab904 -a claude-code -g -y"
     ]
    },
    "targets": [
@@ -8804,14 +8864,15 @@
     "codex"
    ],
    "run": "Peça à sua IA: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
-   "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "note": "Instala a versão 0.16.0, que baixa mais coisas sem versão fixa quando você usa: no modo com agente, o chrome-devtools-mcp 1.12 mais novo; se você escolher o agent-browser ou o OpenCode e ele não estiver instalado ou aberto, a versão mais nova dele. Dá para fixar esses dois no config.json do programa (agent_browser_npx_package e opencode_npx_package). Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "unpinnedNote": 1,
    "advanced": 1,
    "risk": "Gera cliente para APIs não documentadas de qualquer site. Coletar dados ou usar a API de um site sem permissão pode violar os termos de uso, a LGPD e a lei. Use só em sites seus ou com permissão, e revise o código gerado antes de rodar.",
    "en": {
     "sub": "Builds an API client from a website",
     "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
     "run": "Ask your AI: build a client for this site's search. Or run reverse-api-engineer in the terminal.",
-    "note": "It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law.",
+    "note": "Installs version 0.16.0, which downloads more without a fixed version when you use it: in agent mode, the newest chrome-devtools-mcp 1.12; if you choose agent-browser or OpenCode and it is not installed or running, its newest version. You can fix those two in the program's config.json (agent_browser_npx_package and opencode_npx_package). It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law.",
     "powers": [
      "Records traffic while you or an agent browse the site",
      "Writes an API client in Python, TypeScript and other languages",
@@ -8940,6 +9001,7 @@
     "win": "",
     "mac": "brew install binwalk"
    },
+   "unpinned": 1,
    "run": "No terminal: binwalk -Me firmware.bin extrai tudo para uma pasta.",
    "note": "Oficialmente só para Linux; no Mac, pelo Homebrew, e no Windows, só pelo WSL. Use só em aparelhos seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "detect": {
@@ -9139,6 +9201,7 @@
      "npx -y skills@1.9.1 add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9194,6 +9257,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill brand-in-ai-answers -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9299,6 +9363,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill video-cuts -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9402,6 +9467,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill ugc-video-ad -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9456,6 +9522,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill marketplace-listing -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9509,6 +9576,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill customer-replies -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9562,6 +9630,7 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill quote-builder -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex"
@@ -9610,6 +9679,7 @@
     "win": "irm https://chatgpt.com/codex/install.ps1 | iex",
     "mac": "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
    },
+   "unpinned": 1,
    "targets": [
     "codex",
     "chatgpt"
@@ -9660,6 +9730,7 @@
     "win": "winget install -e --id GitHub.Copilot --accept-source-agreements --accept-package-agreements",
     "mac": "curl -fsSL https://gh.io/copilot-install | bash"
    },
+   "unpinned": 1,
    "targets": [
     "other"
    ],
@@ -9711,6 +9782,7 @@
     "win": "irm https://antigravity.google/cli/install.ps1 | iex",
     "mac": "curl -fsSL https://antigravity.google/cli/install.sh | bash"
    },
+   "unpinned": 1,
    "targets": [
     "other"
    ],
@@ -10074,6 +10146,7 @@
      "npx -y skills@1.9.1 add vercel-labs/agent-browser --skill agent-browser -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10126,6 +10199,7 @@
      "claude plugin install codex@openai-codex"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "codex"
    ],
@@ -10177,6 +10251,7 @@
      "npx -y skills@1.9.1 add obsidianmd/obsidian-skills --skill obsidian-markdown --skill obsidian-bases --skill json-canvas -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10229,6 +10304,7 @@
      "npx -y skills@1.9.1 add heygen-com/hyperframes --skill hyperframes --skill hyperframes-cli --skill hyperframes-registry --skill media-use -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10280,6 +10356,7 @@
      "npx -y skills@1.9.1 add coreyhaines31/marketingskills --skill product-marketing --skill copywriting --skill cro --skill seo-audit --skill social --skill emails --skill launch -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10332,6 +10409,7 @@
      "npx -y skills@1.9.1 add vercel-labs/agent-skills --skill vercel-react-best-practices --skill web-design-guidelines --skill vercel-composition-patterns --skill writing-guidelines -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10383,6 +10461,7 @@
      "npx -y skills@1.9.1 add supabase/agent-skills --skill supabase --skill supabase-postgres-best-practices -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10436,6 +10515,7 @@
      "npx -y skills@1.9.1 add greensock/gsap-skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10486,6 +10566,7 @@
      "npx -y skills@1.9.1 add blader/humanizer --skill humanizer -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "skills": [
     "skills/humanizer"
    ],
@@ -10540,6 +10621,7 @@
      "npx -y skills@1.9.1 add google-gemini/gemini-skills --skill gemini-api-dev --skill gemini-live-api-dev -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10592,6 +10674,7 @@
      "npx -y skills@1.9.1 add android/skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10643,6 +10726,7 @@
      "npx -y skills@1.9.1 add flutter/agent-plugins --skill '*' -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -10694,6 +10778,7 @@
      "npx -y skills@1.9.1 add mattpocock/skills --skill setup-matt-pocock-skills --skill grilling --skill grill-me --skill to-spec --skill tdd --skill diagnosing-bugs --skill code-review -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -11086,6 +11171,7 @@
      "npx -y skills@1.9.1 add alibaba/open-code-review --skill open-code-review-delegate -a claude-code -g -y"
     ]
    },
+   "unpinned": 1,
    "targets": [
     "cursor",
     "codex",
@@ -11147,7 +11233,8 @@
     "other"
    ],
    "run": "No terminal, rode career-ops init, entre na pasta criada e abra a sua IA nela.",
-   "note": "Pede Node.js 22.19 ou mais novo. O comando init baixa o projeto e um navegador, usado para gerar PDF. O seu currículo vai para o provedor da IA que você usa. O mapa de vagas do projeto é opcional e pergunta antes. Leia cada texto antes de enviar: a IA pode errar.",
+   "note": "Pede Node.js 22.19 ou mais novo. A instalação traz só o comando, na versão 2.0.0. O career-ops init baixa sem versão fixa o projeto mais novo do GitHub (ou o ramo principal, se não achar uma versão publicada), as dependências e um navegador, usado para gerar PDF. O seu currículo vai para o provedor da IA que você usa. O mapa de vagas do projeto é opcional e pergunta antes. Leia cada texto antes de enviar: a IA pode errar.",
+   "unpinnedNote": 1,
    "detect": {
     "cmd": [
      "career-ops"
@@ -11157,7 +11244,7 @@
     "sub": "Job search with your own AI",
     "what": "Creates a work folder for your job search. The AI reads the job post, compares it with your resume, scores it and prepares the resume, cover letter and answers. You review and send them.",
     "run": "In the terminal, run career-ops init, go into the folder it creates and open your AI there.",
-    "note": "Requires Node.js 22.19 or newer. The init command downloads the project and a browser, used to make PDFs. Your resume goes to the provider of the AI you use. The project's job map is optional and asks first. Read every text before you send it: the AI can get things wrong.",
+    "note": "Requires Node.js 22.19 or newer. The install only brings the command, at version 2.0.0. career-ops init downloads, without a fixed version, the newest project from GitHub (or its main branch, if it finds no release), the dependencies and a browser, used to make PDFs. Your resume goes to the provider of the AI you use. The project's job map is optional and asks first. Read every text before you send it: the AI can get things wrong.",
     "powers": [
      "Compares the job with your resume and says when it is not worth it",
      "Prepares a resume, cover letter and answers for each job",

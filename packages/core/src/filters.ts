@@ -5,7 +5,7 @@ import { worksInAis } from './ai-recipe.ts'
 import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { evaluationOf } from './evaluation.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
-import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
+import { clonesRepo, lineStates, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { readState } from './security-reading.ts'
 import { noAccents } from './text.ts'
 
@@ -43,10 +43,10 @@ export function sealMarks<L extends string>(m: { security?: unknown } | null | u
   return level === 'ok' ? ['not-analyzed'] : [level, 'not-analyzed']
 }
 
-/** Not for a cloned repository, whose files come at the newest commit whatever the commands say. Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
-const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
-  const lines = installLines(m.i)
-  return !clonesRepo(m.i) && lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
+/** Not for a cloned repository, whose files come at the newest commit whatever the commands say, nor for a program that updates itself or downloads more later. Some command brings a fixed version, and none brings the newest one. */
+const pinnedCommands = (m: Pick<CatalogItem, 'i' | 'selfUpdate' | 'unpinnedNote'>) => {
+  const states = lineStates(m.i).map((x) => x.state)
+  return !clonesRepo(m.i) && !m.selfUpdate && !m.unpinnedNote && states.includes('pinned') && !states.includes('unpinned')
 }
 
 /**
@@ -56,7 +56,7 @@ const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
  * `commitPinned: false`, `security.commit` does not count: for an install that takes HEAD.
  */
 export function securityLabel(
-  m: (Pick<CatalogItem, 'i' | 'repo'> & { security?: unknown }) | null | undefined,
+  m: (Pick<CatalogItem, 'i' | 'repo' | 'selfUpdate' | 'unpinnedNote'> & { security?: unknown }) | null | undefined,
   { commitPinned = PIN_COMMITS }: { commitPinned?: boolean } = {},
 ): SecurityLabel | null {
   const security = m?.security as Analysis | null | undefined

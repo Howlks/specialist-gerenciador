@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { validatePinning } from '../../../scripts/validate.mjs'
 import { normalizeCatalog, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository } from '../src/filters.ts'
-import { checkoutSteps, installLines, PIN_COMMITS, pinnedCommit, shownTexts, unpinnedPackages } from '../src/pinning.ts'
+import { checkoutSteps, installLines, lineStates, PIN_COMMITS, pinnedCommit, shownTexts, unpinnedInstall, unpinnedPackages } from '../src/pinning.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { Catalog, CatalogItem } from '../src/types.ts'
 
@@ -141,7 +141,8 @@ describe('exact versions in the install lines (R4)', () => {
   })
 
   it('the build validation refuses an item with an unpinned line in cmd, one or repo.all, and accepts the pinned one', () => {
-    const errors = (i: unknown) => validatePinning({ i }, 'item x')
+    // What names no version on purpose is R20's own test, below.
+    const errors = (i: unknown) => validatePinning({ i }, 'item x').filter((e: string) => e.includes('sem versão exata'))
     expect(errors({ t: 'cmd', c: ['npx -y skills@latest add a/b'] }).join()).toMatch(/item x: npx "skills@latest" sem versão exata/)
     expect(errors({ t: 'one', win: 'npx foo', mac: 'uvx bar' })).toHaveLength(2)
     expect(errors({ t: 'repo', url: 'https://github.com/a/b', dir: 'b', all: ['npm install', 'npx -y playwright install chromium'] })).toHaveLength(1)
@@ -164,6 +165,95 @@ describe('exact versions in the install lines (R4)', () => {
     const skills = cat.items.filter((m) => (m.i.c || []).some((c) => /skills@\d/.test(c)))
     expect(skills.length).toBeGreaterThan(0)
     for (const m of skills) expect(downloadsRepository(m), m.id).toBe(true)
+  })
+})
+
+describe('an install without a fixed version says so (catalog-validation R20)', () => {
+  const state = (...c: string[]) => lineStates({ t: 'cmd', c }).map((x) => x.state)
+
+  it('pinned: an exact npm or PyPI version, a skill at a commit, a script whose every address names a version', () => {
+    for (const line of [
+      'npm install -g n8n@2.50.15',
+      'npx -y foo@1.0.0',
+      'uv tool install --python 3.12 foo==1.0.0',
+      'claude mcp add --scope user x -- npx -y foo@1.0.0',
+      `npx -y skills@1.9.1 add dono/projeto#${COMMIT} -g -y`,
+      `npx --yes img2threejs@0.2.0 install --ref ${COMMIT}`,
+      'curl -fsSL https://terminal-browser.sh/install/v/v0.19.0 | bash',
+      `curl -fsSL https://raw.githubusercontent.com/a/b/${COMMIT}/install.sh | sh`,
+    ]) expect(state(line), line).toEqual(['pinned'])
+  })
+
+  it('unpinned: no version, a tag, a skill or an installer without its commit, a marketplace plugin, and any command it does not know', () => {
+    for (const line of [
+      'npm install -g n8n',
+      'npm install -g n8n@latest',
+      'npm install -g a@1.0.0 b',
+      'npx -y skills@1.9.1 add dono/projeto -g -y',
+      'npx -y skills@1.9.1 add dono/projeto#main -g -y',
+      'npx --yes img2threejs@0.2.0 install',
+      'npx --yes img2threejs@0.2.0 install --ref main',
+      'claude plugin marketplace add dono/projeto',
+      'claude plugin install x@y',
+      'brew install foo',
+      'gh extension install dono/projeto',
+      'bash -c "npx -y foo@1.0.0"',
+      'curl -fsSL https://x.dev/install.sh | bash',
+      'irm https://x.dev/install.ps1 | iex',
+      'curl -fsSL https://x.dev/v1.2.3/a.sh https://x.dev/b.sh | bash',
+      'curl -fsSL https://x.dev/v1.2.3/a.sh | bash && npm install -g foo',
+    ]) expect(state(line), line).toEqual(['unpinned'])
+  })
+
+  it('none: a remote server, the folder already cloned and a program an earlier line installed at a fixed version', () => {
+    expect(state('claude mcp add --transport http x https://x.dev/mcp')).toEqual(['none'])
+    expect(state('npm install', 'uv sync')).toEqual(['none', 'none'])
+    expect(state('npm install -g foo@1.0.0', 'foo setup')).toEqual(['pinned', 'none'])
+    expect(state('npm install -g foo', 'foo setup')).toEqual(['unpinned', 'unpinned'])
+    expect(state('claude plugin marketplace add ./', 'claude plugin install x@y')).toEqual(['none', 'none'])
+    expect(lineStates({ t: 'info', msg: 'oi' })).toEqual([])
+    expect(lineStates({ t: 'pip', dir: 'x', pkgs: 'a==1.0 b' }).map((x) => x.state)).toEqual(['pinned', 'unpinned'])
+  })
+
+  it('the clone of a repository other than the item counts, since no analyzed commit fits it', () => {
+    const i = { t: 'repo', url: 'https://github.com/Outro/Projeto', dir: 'p', all: ['npm install'] } as never
+    expect(unpinnedInstall({ repo: 'Dono/Projeto', i })).toEqual(['git clone https://github.com/Outro/Projeto'])
+    expect(unpinnedInstall({ repo: 'outro/projeto', i })).toEqual([])
+  })
+
+  it('a kind of install nobody taught here counts too, unless it names a full commit', () => {
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md' } as never })).toEqual(['novo'])
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md', commit: 'main' } as never })).toEqual(['novo'])
+    expect(unpinnedInstall({ i: { t: 'novo', file: 'a.md', commit: COMMIT } as never })).toEqual([])
+  })
+
+  it('the build refuses an undeclared one, a needless declaration, another value and a note missing in a language', () => {
+    const errors = (m: Record<string, unknown>) => validatePinning(m, 'item x').join()
+    const loose = { t: 'cmd', c: ['npm install -g foo'] }
+    const fixed = { t: 'cmd', c: ['npm install -g foo@1.0.0'] }
+    expect(errors({ i: loose })).toMatch(/item x: instala sem versão fixa em "npm install -g foo"/)
+    expect(errors({ i: { t: 'cmd', c: ['instalador-novo foo'] } })).toMatch(/instala sem versão fixa/)
+    expect(errors({ i: loose, unpinned: 1 })).toBe('')
+    expect(errors({ i: loose, unpinned: true })).toMatch(/"unpinned" só pode ser 1/)
+    expect(errors({ i: fixed })).toBe('')
+    expect(errors({ i: fixed, unpinned: 1 })).toMatch(/"unpinned" sem nenhum comando/)
+    expect(errors({ i: fixed, unpinnedNote: 1, note: 'a' })).toMatch(/"unpinnedNote" só pode ser 1, com "note" e "en.note"/)
+    expect(errors({ i: fixed, unpinnedNote: 1, note: 'a', en: { note: 'b' } })).toBe('')
+  })
+
+  it('the programs fixed here stay fixed in the real catalog, and those that cannot be say it in both languages', () => {
+    const cat = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8')) as { items: (CatalogItem & { en?: { note?: string } })[] }
+    const text = (part: string) => cat.items.flatMap((m) => installLines(m.i)).filter((l) => l.includes(part))
+    expect(text('img2threejs@')).toEqual([expect.stringMatching(/ install --ref [0-9a-f]{40}$/)])
+    expect(text('terminal-browser.sh/')).toEqual([expect.stringContaining('/install/v/v')])
+    for (const pkg of ['@musistudio/claude-code-router', '@cloudcli-ai/cloudcli', 'pixel-agents', 'n8n']) {
+      const lines = text(` ${pkg}`).filter((l) => l.startsWith('npm install'))
+      expect(lines.length, pkg).toBeGreaterThan(0)
+      for (const l of lines) expect(state(l), l).toEqual(['pinned'])
+    }
+    const told = cat.items.filter((m) => m.unpinnedNote)
+    expect(told.length).toBeGreaterThanOrEqual(4)
+    for (const m of told) expect([m.note, m.en?.note].every(Boolean), m.id).toBe(true)
   })
 })
 

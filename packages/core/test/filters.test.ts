@@ -352,12 +352,18 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(sealMarks(item(skilldir, null), '')).toEqual([])
   })
 
-  it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {
+  it('fixado by exact versions: some line brings a fixed version, none the newest, and the program does not change later', async () => {
     const { securityLabel } = await import('../src/filters.ts')
     const cmd = (...c: string[]) => item({ t: 'cmd', c }, {})
     expect(securityLabel(cmd('claude mcp add --scope user pw -- npx -y @playwright/mcp@0.0.41'))).toBe('pinned')
     expect(securityLabel(cmd('uvx serena@0.1.4 start'))).toBe('pinned')
     expect(securityLabel(cmd('npx -y skills@1.2.0 add dono/projeto -g'))).toBe('analyzed')
+    expect(securityLabel(cmd(`npx -y skills@1.2.0 add dono/projeto#${COMMIT} -g`))).toBe('pinned')
+    expect(securityLabel(cmd('npm install -g foo@1.0.0', 'foo setup'))).toBe('pinned')
+    expect(securityLabel(cmd('npm install -g foo'))).toBe('analyzed')
+    // Nothing is downloaded, so nothing is fixed either.
+    expect(securityLabel(cmd('claude mcp add --transport http x https://x.dev/mcp'))).toBe('analyzed')
+    for (const later of [{ selfUpdate: 1 }, { unpinnedNote: 1 }]) expect(securityLabel({ ...(cmd('npm install -g foo@1.0.0') as object), ...later } as never)).toBe('analyzed')
     expect(securityLabel(cmd('npx -y foo@1.0.0', 'claude plugin install bar@mkt'))).toBe('analyzed')
     expect(securityLabel(cmd('npx -y foo@latest'))).toBe('analyzed')
     expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analyzed')

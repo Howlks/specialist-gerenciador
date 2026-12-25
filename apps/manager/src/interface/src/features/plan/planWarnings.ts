@@ -24,6 +24,8 @@ export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat:
         return t('w.torch', plan.torch === 'cuda')
       case 'private':
         return t('w.private', l)
+      case 'newest':
+        return t('w.newest', l)
       case 'updates':
         return w.ids.map((id) => (byId[id] ? `${tx(byId[id], 'name')}: ${tx(byId[id], 'note')}` : id)).join(' ')
     }

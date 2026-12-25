@@ -133,6 +133,101 @@ export function unpinnedWords(w: readonly string[]): Unpinned[] {
 export const installLines = (i: Partial<InstallSpec> | null | undefined): string[] =>
   [...(i?.c || []), ...(i?.all || []), i?.win, i?.mac].filter((x): x is string => typeof x === 'string' && !!x.trim())
 
+/** What a command line downloads: one fixed thing, whatever is newest that day, or nothing (a remote server, a program already here). */
+export type LineState = 'pinned' | 'unpinned' | 'none'
+
+/** Installers that are packages themselves and download something else: the argument that fixes what they bring. */
+const FETCHERS: Record<string, (args: readonly string[]) => boolean> = {
+  skills: (a) => a[0] !== 'add' || /^[\w.-]+\/[\w.-]+#[0-9a-f]{40}$/.test(a.slice(1).find((x) => !x.startsWith('-')) ?? ''),
+  img2threejs: (a) => !['install', 'update'].includes(a[0] ?? '') || COMMIT_RE.test(a[a.indexOf('--ref') + 1] ?? ''),
+}
+const packageName = (spec: string) => spec.replace(/(.)(?:@|==|\[).*$/, '$1')
+const SCRIPT_FROM_WEB = /\b(?:curl|wget|irm|iwr|invoke-restmethod|invoke-webrequest)\b/i
+/** A folder of the address that is an exact version or a full commit (`/v/v0.19.0`, `/owner/repo/<40 hex>/install.sh`). */
+const VERSION_IN_URL = /\/(?:v?\d+\.\d+\.\d+|[0-9a-f]{40})(?=\/|$)/
+/** A script taken from the web: fixed only when every address of the command names a version. */
+const scriptState = (text: string): LineState => {
+  const urls = text.match(/https?:\/\/[^\s"'|;)]+/g) ?? []
+  return urls.length && urls.every((u) => VERSION_IN_URL.test(u)) ? 'pinned' : 'unpinned'
+}
+/** What runs the script of the command before it. */
+const SHELLS = new Set(['bash', 'sh', 'zsh', 'iex'])
+
+/** One command, without `&&` or `|`. `programs` holds the ones earlier commands of the item installed at a fixed version. */
+function commandState(w: readonly string[], programs: Set<string>, local: Set<'marketplace'>): LineState {
+  const at = (...head: string[]) => head.every((x, n) => w[n] === x)
+  const all = (specs: readonly string[], ok: (s: string) => boolean): LineState => {
+    if (!specs.length || !specs.every(ok)) return 'unpinned'
+    for (const s of specs) programs.add(packageName(s).split('/').pop()!)
+    return 'pinned'
+  }
+  if (at('claude', 'mcp', 'add')) {
+    const launch = w.indexOf('--')
+    const run = launch < 0 ? [] : w.slice(launch + 1)
+    return ['npx', 'bunx', 'pnpm', 'uvx'].includes(run[0] ?? '') ? commandState(run, programs, local) : 'none'
+  }
+  if (at('claude', 'plugin', 'marketplace', 'add')) {
+    if (!/^\.{1,2}\//.test(w[4] ?? '')) return 'unpinned'
+    local.add('marketplace')
+    return 'none'
+  }
+  if (at('claude', 'plugin', 'install')) return local.has('marketplace') ? 'none' : 'unpinned'
+  if (['npx', 'bunx', 'uvx'].includes(w[0]!) || at('pnpm', 'dlx') || at('uv', 'tool', 'install')) {
+    if (unpinnedWords(w).length) return 'unpinned'
+    if (w[0] === 'uv') return all(w.slice(3).filter((x, n, a) => !x.startsWith('-') && !UV_VALUE_OPTS.has(a[n - 1] ?? '') && !UV_WITH_OPTS.has(a[n - 1] ?? '')).slice(0, 1), () => true)
+    const n = w.findIndex((x) => FETCHERS[packageName(x)])
+    return n < 0 || FETCHERS[packageName(w[n]!)]!(w.slice(n + 1)) ? 'pinned' : 'unpinned'
+  }
+  if (w[0] === 'npm' && (w[1] === 'install' || w[1] === 'i')) {
+    const specs = w.slice(2).filter((x) => !x.startsWith('-'))
+    // With no package named, npm reads the package.json of the folder already cloned.
+    return specs.length ? all(specs, npmPinned) : 'none'
+  }
+  if (at('uv', 'sync')) return 'none'
+  return programs.has(w[0] ?? '') ? 'none' : 'unpinned'
+}
+
+/**
+ * What each install line of an item downloads, in order. A command this does not know counts as `unpinned`: a new way to
+ * install says so until it is taught here (`operations/catalog-validation.md` R20).
+ */
+export function lineStates(i: Partial<InstallSpec> | null | undefined): { line: string; state: LineState }[] {
+  const programs = new Set<string>()
+  const local = new Set<'marketplace'>()
+  if (i?.t === 'open' || i?.t === 'info') return []
+  const pip = i?.t === 'pip' ? words(i.pkgs || '').map((line) => ({ line, state: (pypiPinned(line, '==') ? 'pinned' : 'unpinned') as LineState })) : []
+  return [
+    ...pip,
+    ...installLines(i).map((line) => {
+      const parts: string[][] = [[]]
+      for (const x of words(line)) SEPARATORS.has(x) ? parts.push([]) : parts.at(-1)!.push(x)
+      const fromWeb = (p: readonly string[] | undefined) => !!p && SCRIPT_FROM_WEB.test(p.join(' '))
+      const states = parts.filter((p) => p.length).map((p, n, a): LineState => {
+        if (fromWeb(p)) return scriptState(p.join(' '))
+        return SHELLS.has(p[0]!) && fromWeb(a[n - 1]) ? 'none' : commandState(p, programs, local)
+      })
+      return { line, state: states.includes('unpinned') ? 'unpinned' : states.includes('pinned') ? 'pinned' : ('none' as LineState) }
+    }),
+  ]
+}
+
+/** The kinds of install `unpinnedInstall` knows how to read. */
+const KINDS = new Set(['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir', 'agentfile'])
+
+/**
+ * The install lines that bring whatever is newest that day, and the clone of a repository other than the item's. A kind of
+ * install this does not know counts, unless it names a full `commit` of its own.
+ */
+export function unpinnedInstall(m: { repo?: unknown; i?: Partial<InstallSpec> | null }): string[] {
+  const other = clonesRepo(m.i as InstallSpec) && !(typeof m.i?.url === 'string' && typeof m.repo === 'string' && sameGitHub(m.i.url, m.repo))
+  const kind = String(m.i?.t)
+  const unknown = !KINDS.has(kind) && !COMMIT_RE.test(String((m.i as { commit?: unknown } | null | undefined)?.commit))
+  return [...(unknown ? [kind] : []), ...(other ? [`git clone ${m.i?.url}`] : []), ...lineStates(m.i).filter((x) => x.state === 'unpinned').map((x) => x.line)]
+}
+
+/** The install brings the newest version there is that day: an unfixed line, or a clone without an analyzed commit to go to. */
+export const installsNewest = (m: Pick<CatalogItem, 'repo' | 'i'> & { security?: unknown }): boolean => unpinnedInstall(m).length > 0 || (clonesRepo(m.i) && !pinnedCommit(m))
+
 /** The exact version of an npm package the item's commands install (`<package>@1.2.3`); null when no command names one. */
 export function installedVersionOf(i: Partial<InstallSpec> | null | undefined, pkg: string): string | null {
   const spec = installLines(i).flatMap(words).find((x) => x.startsWith(pkg + '@') && npmPinned(x))
@@ -148,7 +243,7 @@ type Texts = { run?: unknown; note?: unknown; msg?: unknown; msgWin?: unknown; m
 export const shownTexts = (m: Texts & { i?: Texts | null; en?: Texts | null }): string[] =>
   [m.run, m.note, m.i?.msg, m.i?.msgWin, m.i?.msgMac, m.en?.run, m.en?.note, m.en?.msg, m.en?.msgWin, m.en?.msgMac].filter((x): x is string => typeof x === 'string' && !!x.trim())
 
-const sameGitHub =(url: string, repo: string) => {
+const sameGitHub = (url: string, repo: string) => {
   const m = /^https:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?$/i.exec(url)
   return !!m && m[1]!.toLowerCase() === repo.toLowerCase()
 }
