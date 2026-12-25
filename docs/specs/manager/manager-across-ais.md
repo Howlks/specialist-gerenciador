@@ -26,7 +26,7 @@ R11. "Na web" (`manager/on-the-web.md`) takes Claude Code's skills and connector
 ## Files
 
 - `apps/manager/src/agent/scanner.ts:205` — `scan`: the new source between the Claude Code lists and the folders (R1)
-- `apps/manager/src/agent/other-ais.ts:61` — `otherAiEntries`, reads the adapters (R1, R2, R8); `:138` — `skillEntry` and `:172` — `connectorEntry` (R3, R5 to R7); `:33` — `connectorFields`, shared with Claude Code (R5)
+- `apps/manager/src/agent/other-ais.ts:64` — `otherAiEntries`, reads the adapters (R1, R2, R8); `:141` — `skillEntry` and `:175` — `connectorEntry` (R3, R5 to R7); `:36` — `connectorFields`, shared with Claude Code (R5)
 - [specialist-context cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts) and [specialist-context codex.ts:90](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L90) — `inventory`, used unchanged; [specialist-context adapter.ts:59](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L59) — `Adapter`
 - `apps/manager/src/shared/types.ts:58` — `Entry` with `ai` (R3); `:100` — `isOtherAi`, shared by the agent and the window
 - `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` and `:64` — `chosenHere`, without Cursor and Codex (R6)
