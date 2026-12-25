@@ -39,6 +39,7 @@ test.each([
     entryByKey: () => e,
     entries: [e],
     isPrivateEntry: () => false,
+    statusInfo: () => null,
     ops: { updateSteps: steps, toggleSteps: steps, removeSteps: steps },
     versions: { beforeUpdate: async () => '', previous: () => null, unsaved: () => null },
     jobs: { add: (j: object) => j },

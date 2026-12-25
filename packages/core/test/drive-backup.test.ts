@@ -246,7 +246,7 @@ describe('restoreBackup', () => {
         one('claude:skill:folder', 'skill', '~/.claude/skills/folder', 'Another name'),
         one('claude:command:git:commit', 'command', '~/.claude/commands/git/commit.md', 'commit'),
       ]
-      const backup = parseBackup(JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored: records }, files: records.map((r) => ({ path: r.storedPath, data: '' })) }))
+      const backup = parseBackup(JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored: records }, files: [...new Set(records.map((r) => r.storedPath))].map((path) => ({ path, data: '' })) }))
       const { items } = restoreBackup(ctl, backup, { simulate: true, tempRoot: tempFolder('sa-restore-root-') })
       const false_ = (id: string) => items.filter((i) => i.id === id && i.status === 'refused' && i.error?.includes('~/.claude/')).length
       expect(records.map((r) => false_(r.id))).toEqual([1, 1, 1, 0, 0])
