@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PACKAGES_TOTAL_MS, RULES_VERSION, buildSecurity, checkPackages, githubAddress, queryPackage, type FoundPackage } from '../../../../scripts/security-read.mjs'
 import { securityLayers, type SecurityLayer } from '../security-layers.ts'
-import { MAX_ENTRIES, MAX_FILES, analisarPasta, citedIn, readTree, wantedFiles, type AnaliseLocal, type Leitura } from './analise.ts'
+import { MAX_ENTRIES, MAX_FILES, analisarAgente, analisarPasta, citedIn, findAgents, maybeAgents, readTree, wantedFiles, type AnaliseLocal, type Leitura } from './analise.ts'
 import { FILE_MAX_BYTES } from './skill-draft.ts'
 
 export { githubAddress }
@@ -69,6 +69,12 @@ export const cleanText = (s: string): string => Array.from(s, (ch) => (hidden(ch
 
 /** Reads a folder (R2 to R4). Synchronous, without network. */
 export const readFolder = (folder: string): OutsideReading => ({ ...analisarPasta(folder, { rede: false }), repo: null, commit: null })
+
+/** Reads one agent file (R1); null when it is not one. Synchronous, without network. */
+export const readAgent = (file: string): OutsideReading | null => {
+  const read = analisarAgente(file)
+  return read && { ...read, repo: null, commit: null }
+}
 
 interface GitOptions {
   cwd: string
@@ -170,9 +176,12 @@ export async function readAddress(repo: string, { base = 'https://github.com', t
     const textOf = (p: string) => (small(p) ? (texts.get(blobs.get(p)!) ?? null) : 'big')
     if (!(await load(tree.filter((p) => /(^|\/)package\.json$/.test(p))))) return null
     const cited = citedIn(tree, textOf)
-    const wanted = wantedFiles(tree, cited)
+    const candidates = maybeAgents(tree)
+    if (!(await load(candidates.slice(0, MAX_FILES)))) return null
+    const found = findAgents(candidates, textOf)
+    const wanted = wantedFiles(tree, cited, found.agents)
     if (!(await load(wanted.filter(small).slice(0, MAX_FILES)))) return null
-    return { ...readTree({ tree, links, parcial }, wanted, cited, textOf, repo), repo, commit }
+    return { ...readTree({ tree, links, parcial }, wanted, cited, textOf, repo, found), repo, commit }
   } finally {
     try {
       // A git that was stopped can hold a file for a moment on Windows.
@@ -227,14 +236,14 @@ export async function finishAnalysis(read: OutsideReading, { network, starThresh
     outsideCatalog: true,
   })
   const asked = network && packages.unanswered.length < read.pacotes.length
-  const layers = securityLayers({ i, security }, { packagesRead: asked })!.map((l) => ({ id: l.id, read: l.read, findings: l.findings.length }))
+  const layers = securityLayers({ i, security }, { packagesRead: asked, agents: new Set(read.leitura.agentes) })!.map((l) => ({ id: l.id, read: l.read, findings: l.findings.length }))
   // The layer also shows when the packages gave no finding or were not asked (R11).
   if (read.pacotes.length && !layers.some((l) => l.id === 'pacotes')) layers.splice(layers.length - 1, 0, { id: 'pacotes', read: asked, findings: 0 })
   return {
     date,
     repo: read.repo,
     commit: read.commit,
-    reading: { ...read.leitura, lidos: read.leitura.lidos.map(cleanText) },
+    reading: { ...read.leitura, lidos: read.leitura.lidos.map(cleanText), agentes: read.leitura.agentes.map(cleanText) },
     level: security.level,
     label: security.level === 'risk' ? 'risk' : read.leitura.lidos.length ? 'analyzed' : 'not-analyzed',
     layers,

@@ -37,13 +37,13 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 ## Files
 
 - `packages/core/src/filters.ts:102` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:223` — `itemAttributes`; `:296` — `packAttributes`
-- `packages/core/src/filters.ts:371` — `matchScore` and `createScorer` (`:412`)
-- `packages/core/src/filters.ts:398` — `synonymScore`, a word's synonym value (R21); `:512` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:223` — `itemAttributes`; `:294` — `packAttributes`
+- `packages/core/src/filters.ts:369` — `matchScore` and `createScorer` (`:410`)
+- `packages/core/src/filters.ts:396` — `synonymScore`, a word's synonym value (R21); `:510` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:561` and `:571` — `statusOf` and `failedRules`; `:627` — `filterEntries`
-- `packages/core/src/filters.ts:691` — `toParams`; `:708` — `fromParams`
-- `packages/core/src/filters.ts:667` — `facetValues`
+- `packages/core/src/filters.ts:559` and `:569` — `statusOf` and `failedRules`; `:625` — `filterEntries`
+- `packages/core/src/filters.ts:689` — `toParams`; `:706` — `fromParams`
+- `packages/core/src/filters.ts:665` — `facetValues`
 - `packages/core/src/catalog.ts:557` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields

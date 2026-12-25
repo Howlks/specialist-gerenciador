@@ -188,7 +188,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Targets and dependencies](core/targets-and-dependencies.md)
 - [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md) — partial
 
-### operations (33)
+### operations (34)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)

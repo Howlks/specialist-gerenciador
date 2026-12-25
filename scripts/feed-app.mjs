@@ -11,7 +11,7 @@ const text = (v) => (typeof v === "string" ? v : "");
 // Accepted: Howlks/specialist-gerenciador and, during the owner transition (see docs/PUBLISHING.md), the old name
 // HerbertJulio/specialist-agent, which redirects here. Never Howlks/specialist-agent: it is another repository.
 // Same rule as isPackageUrl in apps/manager/src/agent/agent-package.ts.
-function agentPackage(agent) {
+export function agentPackage(agent) {
   const url = text(agent && agent.url);
   const sha256 = text(agent && agent.sha256).toLowerCase();
   const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);

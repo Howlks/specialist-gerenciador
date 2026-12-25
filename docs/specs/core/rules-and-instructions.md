@@ -4,25 +4,25 @@
 
 ## What it does
 
-The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules, and the `GEMINI.md` and other files no supported AI reads. `specialist-agent rules` lists them with the token cost; Claude Code's user rule goes to the library and is turned on by profile; `rules unify` creates a `CLAUDE.md` that reads `AGENTS.md`. Nothing rewrites a file that already exists, and a file that could not be read is never moved or replaced. Installing a rule from the catalog is `planned/rules-install.md`.
+The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules, and the `GEMINI.md`, `copilot-instructions.md` and `.windsurfrules` of the AIs that read them, and the files no AI present reads. `specialist-agent rules` lists them with the token cost; a user rule goes to the library and is turned on by profile; `rules unify` creates a `CLAUDE.md` that reads `AGENTS.md`. Nothing rewrites a file that already exists, and a file that could not be read is never moved or replaced. Installing a rule from the catalog is `planned/rules-install.md`.
 
 ## Rules
 
 **See**
 R1. `specialist-agent rules` (no action, or `list`) shows, per present AI (or the one from `--ai`), the `instructions` and `rule` items, the stored ones too, from the most tokens to the least and, on a tie, by id. Columns: tokens, kind, item and state: `ligado` (on), `biblioteca` (library), `projeto` (project), `sempre` (always), `sob demanda` (on demand, cost 0), `desligado` (off) and `ilegível` (unreadable, R8). A stored item shows its cost in parentheses. It only reads, makes no network request and exits with 0, even with an unreadable item, no AI present or an invalid team policy, which it does not read.
-R2. Under each AI: the sum of the tokens of what always loads; one indented line per import (R5), with its tokens, `faltando` (missing) or `ilegível`; and, for a Codex file over the limit of R6, the warning that Codex reads only the beginning. A last list has the instruction files found that none of the AIs shown reads: `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.windsurfrules` and `.clinerules` of the project and `~/.gemini/GEMINI.md`. An AI added to `AIS` that reads one of them takes it out of that list by itself.
+R2. Under each AI: the sum of the tokens of what always loads; one indented line per import (R5), with its tokens, `faltando` (missing) or `ilegível`; and, for a Codex or Antigravity file over the limit of R6, the warning that the AI reads only the beginning. A last list has the instruction files found that none of the AIs shown reads: `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.windsurfrules` and `.clinerules` of the project and `~/.gemini/GEMINI.md`. An AI added to `AIS` that reads one of them takes it out of that list by itself.
 R3. Actions: `list` and `unify`; any other, an extra word, or a flag of the other action is a usage error with exit 1. Flags: `--ai` in `list`; `--yes` and `--dry-run` in `unify`.
 
 **Measure**
 R4. Claude Code reads `.md` rules, also in subfolders, from `~/.claude/rules` and from the project's `.claude/rules`. Item `rule`, id `claude:rule:<path without .md, with ":" for the subfolders>`, description from the front matter or the first line. Cost: the text without the front matter; 0 with `paths` in it, because it loads only when a matching file is opened.
 R5. `@path` in a Claude Code instruction file, after a space or at the start of a line, outside code and outside a block HTML comment, is an import: relative to the file that has it, `~/` is the home folder, `\ ` is a space; a quoted path or one with another backslash is not one. Four hops at most, each file once per item, a cycle ends. The item's tokens add each import's text; a missing or unreadable one adds 0. A name such as `@types/node` that is not a file is not reported as missing. Comments that Claude Code strips do not count.
-R6. Codex's limit is the library's (32,768 UTF-8 bytes per file); `rules` says when the file is over it.
+R6. The limits are the library's, per file: 32,768 UTF-8 bytes in Codex and 24,000 in Antigravity; `rules` says when the file is over it.
 R7. Cursor: `.cursorrules` of the project root is an `instructions` item of the project, never managed, with a reason that says it is the old format.
-R8. An instruction file, rule or import that exists and cannot be read (no permission, a folder in its place, not UTF-8) is an item with 0 tokens, not manageable, with the reason. A missing or blank one has no item.
+R8. An instruction file, rule or import that exists and cannot be read (no permission, a folder in its place, not UTF-8) is an item with 0 tokens, not manageable, with the reason. A missing or blank one has no item. For the five AIs of the library's table, the files looked at are in `INSTRUCTION_FILES`.
 R9. Claude Code's project instructions are read as version 2.1.277 or newer does: `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md` of the project and of the folders above it, except the root of the disk; `AGENTS.md` and `.claude/AGENTS.md` of the same folders only when none of those exists. The "Project instructions" setting in the user's `settings.json` is followed: both, only `CLAUDE.md`, or none. A file above the project is named by its relative path.
 
 **Store and turn on by profile**
-R10. Only Claude Code's user rule is manageable. Instructions, `.cursorrules`, a project rule and an unreadable item never go to the library: `library store` gives an error with the reason. Cursor and Codex have no user rule in a file.
+R10. The user rules in files are manageable: Claude Code's, Antigravity's (`~/.gemini/config/rules`) and Windsurf's (`~/.devin/rules`). Instructions, `.cursorrules`, a project rule and an unreadable item never go to the library: `library store` gives an error with the reason. Cursor and Codex have no user rule in a file.
 R11. The user rule uses `library store|return <id>` and `profile`. A profile stores the rule it does not want and that costs more than 0; a rule that costs 0 stays. A stored rule is still found by `find_skills` and read by `load_skill`. The result of a change with a rule asks for a new session.
 
 **Unify**
@@ -43,6 +43,7 @@ R13. It shows the path and the content, then asks `[s/N]`; `--yes` skips the que
 ## Known failures
 
 - Claude Code's `claudeMdExcludes`, managed instruction files and the approval it asks for before following an import outside the project are not read: those files count as loaded.
+- Gemini CLI: the `@` imports of `GEMINI.md` are not in its cost, and a file that cannot be read under another `context.fileName` is not listed.
 - Codex: the library cuts each file, not the sum; the `AGENTS.md` files between the repository root and the folder opened are not read.
 - Cursor's user rules live in its settings database and are not read. A nested `AGENTS.md` (Cursor) or `CLAUDE.md` (Claude Code) in a subfolder loads on demand and is not listed.
 - suspected: Cursor's current documentation no longer mentions `.cursorrules`; the file still counts as loaded.

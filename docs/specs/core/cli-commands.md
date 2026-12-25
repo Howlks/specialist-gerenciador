@@ -30,7 +30,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
 | `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
-| `analyze <folder\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
+| `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
 | `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
 | `rules [list\|unify]` | `--ai` (`list`), `--yes`, `--dry-run` (`unify`) | the instruction files and rules each AI reads, with their cost; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
@@ -73,7 +73,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:190` — `parseArgs`: short flag, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:192` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
