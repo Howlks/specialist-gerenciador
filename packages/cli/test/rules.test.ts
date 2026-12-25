@@ -38,6 +38,17 @@ describe('rules', { timeout: 120000 }, () => {
     expect(snapshot(f.root)).toEqual(before)
   })
 
+  it('lists the same with a policy that is not valid, in the project and in the computer: it only reads', () => {
+    const f = createFakeHome()
+    const plain = run(f, ['rules'])
+    expect(plain.code).toBe(0)
+    write(join(f.project, 'specialist-policy.json'), '{ broken')
+    write(join(f.home, '.specialist-agent', 'policy.json'), '{"version": 9}')
+    const before = snapshot(f.root)
+    expect(run(f, ['rules'])).toEqual(plain)
+    expect(snapshot(f.root)).toEqual(before)
+  })
+
   it('refuses another action, a flag of the other action and an extra word', () => {
     const f = createFakeHome()
     for (const args of [['install'], ['list', '--yes'], ['unify', '--ai', 'claude'], ['unify', 'x'], ['list', '--all']]) expect(run(f, ['rules', ...args]).code, args.join(' ')).toBe(1)

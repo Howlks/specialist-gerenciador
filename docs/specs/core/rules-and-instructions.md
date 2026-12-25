@@ -9,7 +9,7 @@ The user sees, measures and controls what the AIs read as instructions: `CLAUDE.
 ## Rules
 
 **See**
-R1. `specialist-agent rules` (no action, or `list`) shows, per present AI (or the one from `--ai`), the `instructions` and `rule` items, the stored ones too, from the most tokens to the least and, on a tie, by id. Columns: tokens, kind, item and state: `ligado` (on), `biblioteca` (library), `projeto` (project), `sempre` (always), `sob demanda` (on demand, cost 0), `desligado` (off) and `ilegível` (unreadable, R8). A stored item shows its cost in parentheses. It only reads, makes no network request and exits with 0, even with an unreadable item or no AI present.
+R1. `specialist-agent rules` (no action, or `list`) shows, per present AI (or the one from `--ai`), the `instructions` and `rule` items, the stored ones too, from the most tokens to the least and, on a tie, by id. Columns: tokens, kind, item and state: `ligado` (on), `biblioteca` (library), `projeto` (project), `sempre` (always), `sob demanda` (on demand, cost 0), `desligado` (off) and `ilegível` (unreadable, R8). A stored item shows its cost in parentheses. It only reads, makes no network request and exits with 0, even with an unreadable item, no AI present or an invalid team policy, which it does not read.
 R2. Under each AI: the sum of the tokens of what always loads; one indented line per import (R5), with its tokens, `faltando` (missing) or `ilegível`; and, for a Codex file over the limit of R6, the warning that Codex reads only the beginning. A last list has the instruction files found that none of the AIs shown reads: `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.windsurfrules` and `.clinerules` of the project and `~/.gemini/GEMINI.md`. An AI added to `AIS` that reads one of them takes it out of that list by itself.
 R3. Actions: `list` and `unify`; any other, an extra word, or a flag of the other action is a usage error with exit 1. Flags: `--ai` in `list`; `--yes` and `--dry-run` in `unify`.
 
@@ -38,7 +38,7 @@ R13. It shows the path and the content, then asks `[s/N]`; `--yes` skips the que
 ## Tests
 
 - `packages/core/test/instructions.test.ts` — imports, hops, cycle and comments; rules with and without `paths`; the choice between `CLAUDE.md` and `AGENTS.md`; unreadable files; `.cursorrules`, the Codex warning and the other tools' files; a rule stored and returned byte for byte, found and loaded meanwhile, and left alone by a profile when it costs 0; `unify` with a file that shows up in the middle
-- `packages/cli/test/rules.test.ts` — the real program: the list in both languages, exit codes, flags, and `unify` with yes, no, `--dry-run` and an existing file
+- `packages/cli/test/rules.test.ts` — the real program: the list in both languages, the same list with an invalid policy, exit codes, flags, and `unify` with yes, no, `--dry-run` and an existing file
 
 ## Known failures
 
