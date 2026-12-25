@@ -937,4 +937,41 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     expect([...plan.payload].filter(([p]) => p.endsWith('SKILL.md')).map(([, d]) => /word-\w+/.exec(d.toString())![0]).sort()).toEqual(['word-one', 'word-two'])
     expect([...plan.payload.values()].some((d) => d.includes(KEY))).toBe(false)
   })
+
+  it('a file with no record, or that is not of the backup, never leaves the repository without the plan saying so', () => {
+    const f = storing()
+    const url = bare(f)
+    const dir = join(f.root, 'by-hand')
+    const config = (word: string) => ({ command: 'npx', args: ['-y', word] })
+    const record = (name: string, place: string) => ({ id: `cursor:mcp:${name}`, ai: 'cursor', kind: 'mcp', name, description: `npx -y ${name}`, tags: [], lever: { mode: 'json', file: '~/.cursor/mcp.json', key: ['mcpServers', name] }, storedPath: place })
+    write(join(dir, 'manifest.json'), { version: 1, stored: [record('docs', 'cursor/mcp/docs.json')] })
+    const places = { docs: 'word-one', 'docs-2': 'word-two', fine: 'word-loose', 'acme-review': 'word-private' }
+    for (const [name, word] of Object.entries(places)) write(join(dir, 'library', 'cursor', 'mcp', `${name}.json`), config(word))
+    write(join(dir, 'README.md'), 'My backup.')
+    write(join(dir, 'extra', 'a.txt'), 'mine')
+    for (const args of [['init', '--quiet', '-b', 'main'], ['add', '--all', '--force'], ['commit', '--quiet', '-m', 'by hand'], ['push', '--quiet', url, 'HEAD:main']]) expect(f.git(['-C', dir, ...args]).code).toBe(0)
+    const catalog = { items: [{ id: 'acme-review', name: 'Acme', kind: 'mcp', private: true, i: { t: 'cmd', c: ['claude mcp add acme-review -- npx acme'] } }], packs: [] } as unknown as Catalog
+
+    const pull = planPull(f.ctl, { url, git: f.git, catalog })
+    expect(pull.result.items.map((i) => [i.id, i.status])).toEqual([[ID, 'imported'], [`${ID}#2`, 'refused'], ['cursor/mcp/acme-review.json', 'refused'], ['cursor/mcp/fine.json', 'refused']])
+    applyPull(f.ctl, pull)
+    // Its own item takes the place of the one with no record.
+    write(file(f), { mcpServers: { fine: config('word-fine') } })
+    f.ctl.store(['cursor:mcp:fine'], { ai: 'cursor', noRouter: true })
+    const plan = planPush(f.ctl, { git: f.git, catalog })
+    expect(noProfiles(plan.added)).toEqual(['cursor:mcp:fine'])
+    expect(plan.kept.map((k) => [k.id, k.reason])).toEqual(expect.arrayContaining([`${ID}#2`, 'cursor/mcp/fine.json', 'README.md', 'extra'].map((id) => [id, 'notHere'])))
+    expect(plan.kept).toHaveLength(4)
+    expect(ids(plan.removed)).toEqual(['cursor/mcp/acme-review.json'])
+    expect(plan.body).not.toContain('acme')
+    applyPush(f.ctl, plan)
+    const tree = f.git(['-C', url, 'ls-tree', '-r', '--name-only', 'main']).out.trim().split('\n').filter((x) => x !== 'profiles.json')
+    expect(tree).toEqual(['.gitattributes', 'README.md', 'extra/a.txt', ...['docs-2', 'docs', 'fine-2', 'fine'].map((n) => `library/cursor/mcp/${n}.json`), 'manifest.json'])
+    const word = (place: string) => JSON.parse(f.git(['-C', url, 'show', `main:library/cursor/mcp/${place}.json`]).out).args[1]
+    expect(['docs', 'docs-2', 'fine', 'fine-2'].map(word)).toEqual(['word-one', 'word-two', 'word-fine', 'word-loose'])
+    // The one of a certain name has its record again, and the next send has nothing to say.
+    const stored = JSON.parse(f.git(['-C', url, 'show', 'main:manifest.json']).out).stored as { id: string; storedPath: string }[]
+    expect(stored.map((r) => [r.id, r.storedPath])).toEqual([[ID, 'cursor/mcp/docs-2.json'], [ID, 'cursor/mcp/docs.json'], ['cursor:mcp:fine', 'cursor/mcp/fine.json']])
+    expect(planPush(f.ctl, { git: f.git, catalog })).toMatchObject({ same: true, added: [], removed: [], changed: [] })
+  })
 })

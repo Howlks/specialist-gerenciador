@@ -1,19 +1,21 @@
 {
   "notes": {
-    "3.66.2": {
+    "3.67.1": {
       "pt": [
         "Corrigimos uma perda de dados: desligar na janela um conector do Claude Code com o mesmo nome de outro já desligado apagava a configuração do primeiro, com a chave de acesso que estivesse nela. Agora as duas ficam guardadas.",
         "Sem o comando claude no computador, religar um conector também podia apagar o que estava ligado com o mesmo nome. Agora o programa recusa e avisa.",
-        "A cópia da biblioteca, no Google Drive ou no Git, também tinha uma falha: de dois itens com o mesmo nome, só um ia com o registro completo, e a cópia não avisava. Agora vão os dois. Ao restaurar volta um de cada nome, e o programa diz qual ficou na cópia.",
-        "Se você guarda dois itens com o mesmo nome, faça uma cópia nova: numa cópia antiga pode faltar parte de um deles.",
+        "A cópia da biblioteca, no Google Drive ou no Git, também tinha uma falha: de dois itens com o mesmo nome, só um ia completo, e o programa não avisava. Agora vão os dois. Ao restaurar volta um de cada nome, e o programa diz qual ficou na cópia.",
+        "Se você guarda dois itens com o mesmo nome, faça uma cópia nova: numa cópia antiga pode faltar um deles, ou parte dele.",
+        "Se mais de um computador usa o mesmo repositório Git para a cópia, atualize todos: uma versão antiga, ao enviar, deixa só um dos itens de mesmo nome.",
         "O que versões anteriores já apagaram o programa não consegue recuperar. Se um conector seu sumiu ou parou de funcionar, cadastre-o de novo com a chave de acesso dele.",
         "Remover um conector do Claude Code pela janela agora guarda uma cópia da configuração na lixeira do app, e a tarefa diz como trazer de volta."
       ],
       "en": [
         "We fixed a data loss: turning off, in the window, a Claude Code connector with the same name as one already off erased the configuration of the first, with any access key in it. Now both are kept.",
         "Without the claude command on the computer, turning a connector back on could also erase the one that was on with the same name. Now the program refuses and says so.",
-        "The library backup, on Google Drive or in Git, also had a fault: of two items with the same name, only one went with its full record, and the backup did not say so. Now both go. A restore brings back one of each name, and the program says which one stayed in the backup.",
-        "If you keep two items with the same name, make a new backup: an old one may lack part of one of them.",
+        "The library backup, on Google Drive or in Git, also had a fault: of two items with the same name, only one went whole, and the program did not say so. Now both go. A restore brings back one of each name, and the program says which one stayed in the backup.",
+        "If you keep two items with the same name, make a new backup: an old one may lack one of them, or part of it.",
+        "If more than one computer uses the same Git repository for the backup, update all of them: an older version that sends keeps only one of the items with the same name.",
         "The program cannot recover what earlier versions already erased. If a connector of yours is gone or stopped working, add it again with its access key.",
         "Removing a Claude Code connector in the window now keeps a copy of its configuration in the app's trash, and the task says how to bring it back."
       ]

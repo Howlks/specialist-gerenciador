@@ -7,6 +7,7 @@
 // brought, so a send never drops what another computer sent in the meantime, and which items of it were in the library
 // here: a send takes out of the repository only one of those.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
@@ -19,7 +20,8 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, nameKey, parseBackup, recordHere, restoreBackup, sameHere, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
+import { andFolders, filesUnder, lostRecords } from './same-name.ts'
+import { BackupError, buildBackup, createSameHere, nameKey, parseBackup, placeIn, readable, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -288,6 +290,9 @@ function clearFiles(clone: string): void {
   for (const n of readdirSync(clone)) if (n !== '.git') removeTree(join(clone, n))
 }
 
+/** More files than this and the repository is not read. */
+const MAX_REPOSITORY_FILES = 50000
+
 /** The files of the working copy, by path with `/`. Links are never followed. */
 function filesIn(clone: string): Map<string, Buffer> {
   const out = new Map<string, Buffer>()
@@ -298,7 +303,7 @@ function filesIn(clone: string): Map<string, Buffer> {
       if (e.isDirectory()) walk(join(dir, e.name), `${rel}${e.name}/`)
       else if (e.isFile()) {
         bytes += lstatSync(join(dir, e.name)).size
-        if (bytes > 4 * MAX_BACKUP_BYTES) throw new GitBackupError('too-big')
+        if (bytes > 4 * MAX_BACKUP_BYTES || out.size >= MAX_REPOSITORY_FILES) throw new GitBackupError('too-big')
         out.set(rel + e.name, readFileSync(join(dir, e.name)))
       }
     }
@@ -309,6 +314,7 @@ function filesIn(clone: string): Map<string, Buffer> {
 
 const MANIFEST = 'manifest.json'
 const PROFILES = 'profiles.json'
+const ATTRIBUTES = '.gitattributes'
 const LIBRARY = 'library/'
 
 function manifestOf(files: ReadonlyMap<string, Buffer>): Record<string, unknown> | null {
@@ -425,7 +431,7 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
   const leftOut: GitLeftOut[] = [...built.leftOut]
   const libraryId = new Map(built.libraryId)
   const files = new Map<string, Buffer>()
-  files.set('.gitattributes', Buffer.from('* -text\n'))
+  files.set(ATTRIBUTES, Buffer.from('* -text\n'))
   const stored = recordsOf(backup.manifest).filter((record) => {
     const mine = backup.files.filter((f) => inside(record, f.path) && !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
     if (mine.some(([path, data]) => carriesSecret(path, data)) || carriesSecret('', Buffer.from(JSON.stringify(record)))) {
@@ -458,13 +464,21 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
   return { files, leftOut, stripped: backup.stripped.filter((s) => !out.has(`${s.id}\n${s.ai}`)), items: stored.length, profiles, profilesPrivate, ids: built.ids, rawId: (l) => libraryId.get(l) ?? l.id }
 }
 
-/** An item of a copy as a text to compare: its record without the date and its files, wherever they are in the copy. */
-function content(record: Record<string, unknown>, files: ReadonlyMap<string, Buffer>): string {
-  const { at: _at, storedPath, instructionsFile, ...others } = record
-  const base = LIBRARY + String(storedPath)
-  const rest = { ...others, ...(typeof instructionsFile === 'string' ? { instructionsFile: `${instructionsFile}/`.replace(`/${base}/`, '/library/') } : {}) }
-  const mine = [...files].filter(([p]) => p === base || p.startsWith(`${base}/`)).map(([p, d]) => [p.slice(base.length), d.toString('base64')])
-  return JSON.stringify([rest, mine.sort(([a], [b]) => (a! < b! ? -1 : 1))])
+/** The items of a copy as texts to compare, wherever they are in it: `files` alone, and `all` with the record without its date. */
+function contentsOf(files: ReadonlyMap<string, Buffer>): (record: Record<string, unknown>) => { files: string; all: string } {
+  const under = filesUnder([...files].map(([path, data]) => ({ path, data })))
+  const known = new Map<Record<string, unknown>, { files: string; all: string }>()
+  return (record) => {
+    const seen = known.get(record)
+    if (seen) return seen
+    const { at: _at, storedPath, instructionsFile, ...others } = record
+    const base = LIBRARY + String(storedPath)
+    const rest = { ...others, ...(typeof instructionsFile === 'string' ? { instructionsFile: `${instructionsFile}/`.replace(`/${base}/`, '/library/') } : {}) }
+    const mine = JSON.stringify(under(base).map((f) => [f.path.slice(base.length), createHash('sha256').update(f.data).digest('hex')]))
+    const out = { files: mine, all: `${JSON.stringify(rest)}\n${mine}` }
+    known.set(record, out)
+    return out
+  }
 }
 
 /** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
@@ -473,12 +487,13 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
   const lever = isObj(here.lever) ? here.lever : {}
   const { home } = ctl.environment
   const place = lever.mode === 'json' ? lever.file : lever.path
-  if (typeof place !== 'string' || !place.startsWith('~/')) return false
-  const path = join(home, ...place.slice(2).split('/'))
+  const path = placeIn(home, place)
+  if (!path) return false
   if (lever.mode === 'json') {
     // OpenCode reads a connector in either key, whatever the one a new connector goes to.
     if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
     try {
+      if (!readable(path)) return true
       let at: unknown = readConfigJson(path)
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
       return at !== undefined
@@ -490,13 +505,18 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
   return existsSync(path) || (record.kind === 'agent' && existsSync(join(off, basename(path))))
 }
 
-/** The send with the kept items of the repository in it: their records, files and places in the key orders. `paths`: the place each one gets. */
-function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<string, unknown>[], before: ReadonlyMap<string, Buffer>): { files: Map<string, Buffer>; paths: Map<Record<string, unknown>, string> } {
+/**
+ * The send with what stays of the repository in it: the records of the kept items, their files and places in the key orders,
+ * the files of `loose` (the places of the library with no certain name) and the ones of `others`, which are not of the library.
+ * `paths`: the place each item gets.
+ */
+function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<string, unknown>[], before: ReadonlyMap<string, Buffer>, loose: ReadonlyMap<string, readonly string[]>, others: readonly string[]): { files: Map<string, Buffer>; paths: Map<Record<string, unknown>, string> } {
   const paths = new Map<Record<string, unknown>, string>()
   const files = new Map(next)
   const manifest = manifestOf(next)!
   const stored = recordsOf(manifest)
   const taken = new Set(stored.map((r) => String(r.storedPath).toLowerCase()))
+  const under = filesUnder([...before].filter(([p]) => p.startsWith(LIBRARY)).map(([p, data]) => ({ path: p.slice(LIBRARY.length), data })))
   for (const r of kept) {
     if (typeof r.storedPath !== 'string') {
       stored.push(r)
@@ -511,7 +531,15 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
     const from = `/${LIBRARY}${r.storedPath}`
     const file = typeof r.instructionsFile === 'string' && path !== r.storedPath && `${r.instructionsFile}/`.includes(`${from}/`) ? { instructionsFile: r.instructionsFile.replace(from, () => `/${LIBRARY}${path}`) } : {}
     stored.push({ ...r, storedPath: path, ...file })
-    for (const [p, data] of before) if (p.startsWith(LIBRARY) && inside(r, p.slice(LIBRARY.length))) files.set(LIBRARY + path + p.slice(LIBRARY.length + r.storedPath.length), data)
+    for (const f of under(r.storedPath)) files.set(LIBRARY + path + f.path.slice(r.storedPath.length), f.data)
+  }
+  // A place with no record goes back as it was, or beside what took its place in this send.
+  const busy = new Set([...files.keys()].flatMap((p) => andFolders(p.toLowerCase())))
+  for (const [place, mine] of loose) {
+    let path = place
+    for (let n = 2; busy.has((LIBRARY + path).toLowerCase()); n++) path = place.replace(/\.[^./]+$|$/, (ext) => `-${n}${ext}`)
+    for (const p of andFolders((LIBRARY + path).toLowerCase())) busy.add(p)
+    for (const p of mine) files.set(LIBRARY + path + p.slice(place.length), before.get(LIBRARY + p)!)
   }
   stored.sort(inOrder)
   const orders: Record<string, unknown> = isObj(manifest.keyOrders) ? { ...manifest.keyOrders } : {}
@@ -524,6 +552,7 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
   }
   files.set(MANIFEST, Buffer.from(`${JSON.stringify({ ...manifest, stored, ...(Object.keys(orders).length ? { keyOrders: orders } : {}) }, null, 2)}\n`))
   if ([...files.values()].reduce((n, d) => n + d.length, 0) > MAX_BACKUP_BYTES) throw new GitBackupError('too-big')
+  for (const p of others) files.set(p, before.get(p)!)
   return { files, paths }
 }
 
@@ -532,7 +561,7 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
  * with the same content is the same one, then the one in the same place; what is left on both sides, in equal numbers and
  * all known here, is this computer's versions of them. Any other one is new, and nothing takes the place of it.
  */
-function sameItems(sent: readonly Record<string, unknown>[], there: readonly Record<string, unknown>[], text: (r: Record<string, unknown>, side: 'sent' | 'there') => string, known: (r: Record<string, unknown>) => boolean): Map<Record<string, unknown>, Record<string, unknown>> {
+function sameItems(sent: readonly Record<string, unknown>[], there: readonly Record<string, unknown>[], equal: (a: Record<string, unknown>, b: Record<string, unknown>) => boolean, known: (r: Record<string, unknown>) => boolean): Map<Record<string, unknown>, Record<string, unknown>> {
   const pairs = new Map<Record<string, unknown>, Record<string, unknown>>()
   for (const key of new Set(sent.map(keyOf))) {
     let mine = sent.filter((r) => keyOf(r) === key)
@@ -547,7 +576,7 @@ function sameItems(sent: readonly Record<string, unknown>[], there: readonly Rec
       mine = mine.filter((a) => !pairs.has(a))
     }
     const one = mine.length === 1 && theirs.length === 1
-    pair((a, b) => text(a, 'sent') === text(b, 'there'))
+    pair(equal)
     pair((a, b) => a.storedPath === b.storedPath && (one || known(b)))
     if (one || (mine.length === theirs.length && theirs.every(known))) pair(() => true)
   }
@@ -575,12 +604,18 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   if (remote.head && !old) throw new GitBackupError('notOurs', url)
   if (remote.head && remote.head !== config?.seen) throw new GitBackupError('behind')
 
-  const was = recordsOf(old)
+  // A file with no record is an item too, as in a pull. A place whose name is not certain goes back as it is, and so does
+  // what the person keeps in the repository besides the backup: nothing leaves it without the plan saying so.
+  const { found, lost } = lostRecords(old ? (old.stored as unknown[]) : [], [...before.keys()].filter((p) => p.startsWith(LIBRARY)).map((p) => p.slice(LIBRARY.length)), (p) => before.get(LIBRARY + p))
+  const was = [...recordsOf(old), ...found]
+  const others = [...before.keys()].filter((p) => !p.startsWith(LIBRARY) && ![ATTRIBUTES, MANIFEST, PROFILES].includes(p))
   const is = recordsOf(manifestOf(next.files))
   // By the place in the repository. An older version wrote the id alone, which says nothing of two items of one name.
   const had = new Set((config?.had ?? []).map((h) => `${keyOf(h)}\n${h.path ?? ''}`))
   const wasHere = (r: Record<string, unknown>) => (had.has(`${keyOf(r)}\n`) && was.filter((x) => keyOf(x) === keyOf(r)).length === 1) || had.has(`${keyOf(r)}\n${String(r.storedPath)}`)
-  const pairs = sameItems(is, was, (r, side) => content(r, side === 'sent' ? next.files : before), wasHere)
+  const [sent, there] = [contentsOf(next.files), contentsOf(before)]
+  const noRecord = new Set(found)
+  const pairs = sameItems(is, was, (a, b) => (noRecord.has(b) ? sent(a).files === there(b).files : sent(a).all === there(b).all), wasHere)
   const paired = new Set(pairs.values())
   /** What does not go, by the library's id: two of one name have two reasons. */
   const outOf = (r: Record<string, unknown>) => next.leftOut.filter((l) => l.ai === r.ai && next.rawId(l) === r.id)
@@ -595,6 +630,7 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
     const l = outOf(r).find((x) => ![...why.values()].includes(x)) ?? outOf(r)[0]
     if (l) why.set(r, l)
   }
+  const numbers = new Map<string, number>()
   const givenOut = new Set<GitLeftOut>()
   const shownAs = (r: Record<string, unknown>): GitBackupChange => {
     const l = why.get(r)
@@ -603,7 +639,9 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
       return { id: l.id, ai: l.ai }
     }
     let id = String(r.id)
-    for (let n = 2; used.has(id); n++) id = `${String(r.id)}#${n}`
+    let n = numbers.get(id) ?? 2
+    while (used.has(id)) id = `${String(r.id)}#${n++}`
+    numbers.set(String(r.id), n)
     used.add(id)
     return { id, ai: String(r.ai) }
   }
@@ -621,12 +659,27 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
       if (reason === 'leftOut' || reason === 'inAi') hadStill.push([r, hadOf(r)])
     } else removed.push(shownAs(r))
   }
+  /** What goes out without its name in the message: an older send carried it, and it is private now. */
+  const quiet = new Set<GitBackupChange>()
+  const loose = new Map<string, string[]>()
+  for (const [place, files] of lost) {
+    const change = { id: place, ai: place.split('/')[0]! }
+    const name = basename(place)
+    if ([name, name.replace(/\.[^.]+$/, ''), name.replace(/-\d+(\.[^.]+)?$/, '')].some(check.entry)) {
+      removed.push(change)
+      quiet.add(change)
+    } else {
+      loose.set(place, files)
+      kept.push({ ...change, reason: 'notHere' })
+    }
+  }
+  for (const id of new Set(others.map((p) => p.split('/')[0]!))) kept.push({ id, ai: '', reason: 'notHere' })
   const shown = (r: Record<string, unknown>): GitBackupChange => ({ id: next.ids.get(String(r.storedPath)) ?? String(r.id), ai: String(r.ai) })
   const added = is.filter((r) => !pairs.has(r)).map(shown)
-  const changed = is.filter((r) => pairs.has(r) && content(r, next.files) !== content(pairs.get(r)!, before)).map(shown)
+  const changed = is.filter((r) => pairs.has(r) && sent(r).all !== there(pairs.get(r)!).all).map(shown)
   const [p0, p1] = [before.get(PROFILES), next.files.get(PROFILES)]
   const profilesItem: GitBackupChange = { id: PROFILES, ai: '' }
-  const { files: payload, paths } = stay.length ? withKept(next.files, stay, before) : { files: new Map(next.files), paths: new Map<Record<string, unknown>, string>() }
+  const { files: payload, paths } = stay.length || loose.size || others.length ? withKept(next.files, stay, before, loose, others) : { files: new Map(next.files), paths: new Map<Record<string, unknown>, string>() }
   const whyProfiles = next.leftOut.find((l) => keyOf(l) === keyOf(profilesItem))?.reason
   const hadProfiles = !!config?.had.some((h) => keyOf(h) === keyOf(profilesItem))
   const keepProfiles = !!p0 && !p1 && (!!whyProfiles || !hadProfiles)
@@ -637,8 +690,7 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const list = keepProfiles ? null : !p0 && p1 ? added : p0 && !p1 ? removed : p0 && p1 && !p0.equals(p1) ? changed : null
   list?.push(profilesItem)
   const sort = <T extends GitBackupChange>(l: T[]) => l.sort((a, b) => a.id.localeCompare(b.id) || a.ai.localeCompare(b.ai))
-  // An item an older send carried and that is private now goes out without its name in the message.
-  const quiet = new Set(removed.filter((x) => check.entry(x.id.replace(/#\d+$/, ''))))
+  for (const x of removed) if (check.entry(x.id.replace(/#\d+$/, ''))) quiet.add(x)
   const same = !!remote.head && !added.length && !removed.length && !changed.length
   const lines = [...sort(added).map((x) => ({ sign: '+', id: x.id })), ...sort(removed).filter((x) => !quiet.has(x)).map((x) => ({ sign: '-', id: x.id })), ...sort(changed).map((x) => ({ sign: '~', id: x.id }))].sort((a, b) => a.id.localeCompare(b.id))
   return {
@@ -798,10 +850,18 @@ export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult 
   const libraryId = (r: Record<string, unknown>) => names?.library.get(nameKey(r)) ?? String(r.id)
   const here = new Set(ctl.library.read().stored.filter((s) => s.storedPath).map(keyOf))
   const before = old?.had ?? []
+  const times = new Map<string, number>()
+  for (const [k, id] of names?.library ?? []) {
+    const key = `${id}\n${k.split('\n')[0]}`
+    times.set(key, (times.get(key) ?? 0) + 1)
+  }
+  const status = new Map(result.items.map((i) => [keyOf(i), i.status]))
+  const same = createSameHere(ctl, files)
   const had = recordsOf(plan.backup.manifest).flatMap((shown): GitHad[] => {
     const r: Record<string, unknown> = { ...shown, id: libraryId(shown) }
-    const twin = [...(names?.library ?? [])].filter(([k, id]) => id === r.id && k.startsWith(`${String(r.ai)}\n`)).length > 1
-    const inLibrary = twin ? sameHere(ctl, r, files) === 'library' : here.has(keyOf(r))
+    const twin = (times.get(keyOf(r)) ?? 0) > 1
+    // The import accepted the place of one that exists: only then is it read.
+    const inLibrary = twin ? status.get(keyOf(shown)) === 'imported' || (status.get(keyOf(shown)) === 'exists' && same(r) === 'library') : here.has(keyOf(r))
     const was = before.some((h) => keyOf(h) === keyOf(r) && (h.path === undefined || !twin || h.path === r.storedPath))
     return inLibrary || (was && inAi(ctl, r)) ? [hadOf(r)] : []
   })
