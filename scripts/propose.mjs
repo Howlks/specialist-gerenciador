@@ -191,6 +191,7 @@ export const FINDING_NAMES = {
   novo: "New or little known · Novo ou pouco conhecido",
   "texto-oculto": "Invisible text · Texto invisível",
   "instrucao-escondida": "Hidden instruction · Instrução escondida",
+  "instrucao-nao-lida": "Instructions not read · Instruções não lidas",
   "baixa-e-executa": "Downloads and runs a file · Baixa e executa um arquivo",
   "comando-ao-carregar": "Runs a command when loaded · Roda um comando ao carregar",
   "pacote-malicioso": "Malicious package · Pacote malicioso",
