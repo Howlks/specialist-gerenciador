@@ -53,7 +53,7 @@ test("the profile changes with no terminal to ask in, and comes back (R7)", () =
     const text = `${JSON.stringify({ mcpServers: { playwright: server } })}\n`;
     writeFileSync(file, text);
     writeFileSync(join(home, ".specialist-agent", "mcp-measurements.json"), JSON.stringify(measurementsToDisk({ [measurementKey(server)]: { at: "2026-12-25T00:00:00.000Z", tools } })));
-    writeFileSync(join(home, ".specialist-agent", "profiles.json"), JSON.stringify({ version: 1, profiles: { check: { name: "Check", keywords: ["check"], tools: { playwright: ["browser_click"] } } } }));
+    writeFileSync(join(home, ".specialist-agent", "profiles.json"), JSON.stringify({ version: 1, router: false, profiles: { check: { name: "Check", keywords: ["check"], tools: { playwright: ["browser_click"] } } } }));
     const script = fileURLToPath(new URL("../scripts/check-real-apps.mjs", import.meta.url));
     const change = (arg) => spawnSync(process.execPath, [script, "--change-profile", arg, "--ai", "gemini-cli"], { cwd: home, encoding: "utf8", env: environmentFor(home, false) });
     const on = change("check");
