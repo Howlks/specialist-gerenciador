@@ -4,11 +4,10 @@
 // the sentences of `guide-texts.ts`.
 import { mcpName } from 'specialist-context/browser'
 import type { InstallAi } from './ai-recipe.ts'
-import { securityLevel } from './catalog.ts'
+import { localize, securityLevel } from './catalog.ts'
 import { isBlockedItem, securityLabel, type SecurityLabel } from './filters.ts'
-import { OS_NAMES } from './hardware.ts'
 import { pinnedCommit } from './pinning.ts'
-import { itemSteps, type ItemPlan, type ItemStatus, type JoinPath, type PlanTexts } from './plan.ts'
+import { itemSteps, STEP_TX_EN, type ItemPlan, type ItemStatus, type JoinPath, type PlanTexts } from './plan.ts'
 import { neededPrereqs } from './prereqs.ts'
 import { securityLayers, type SecurityLayer } from './security-layers.ts'
 import type { CatalogItem, OS, Step } from './types.ts'
@@ -214,44 +213,19 @@ export function guideRead(m: CatalogItem): GuideRead | null {
   }
 }
 
-const PLAN_TEXTS_EN: Partial<PlanTexts> = {
-  blocked: 'blocked by curation',
-  noOs: (os) => `no version for ${OS_NAMES[os]}`,
-  noCmd: (os) => `no install command for ${OS_NAMES[os]}`,
-  linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On a Mac the command is: ${line}`,
-  openHint: 'Download and install from there.',
-  agents: (list) =>
-    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
-  noRecipe: (ai) => `No recipe for ${ai}`,
-  claudeOnly: (ai) => `No recipe for ${ai}: only in Claude Code`,
-  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex read: it works in whichever of the two is on this computer.`,
-}
-
 /**
  * The plan's texts for a plan shown before installing, in one language. The plan's own sentence for a manual step says "I
  * opened the page", true only while installing.
  */
-export const planTexts = (lang: 'pt' | 'en'): Partial<PlanTexts> => ({ ...(lang === 'en' ? PLAN_TEXTS_EN : {}), opened: () => '' })
-
-/** The item with the messages of its install in English, when the catalog has them. */
-export function inEnglish(m: CatalogItem): CatalogItem {
-  const en = m.en as Record<string, unknown> | undefined
-  if (!en) return m
-  const i = { ...m.i }
-  for (const key of ['msg', 'msgWin', 'msgMac'] as const) {
-    const translated = text(en[key])
-    if (i[key] && translated) i[key] = translated
-  }
-  return { ...m, i }
-}
+export const planTexts = (lang: 'pt' | 'en'): Partial<PlanTexts> => ({ ...(lang === 'en' ? STEP_TX_EN : {}), opened: () => '' })
 
 /** The guide of an item for one system: what its plan changes, what it asks for and what the analysis read. */
 export function itemGuide(m: CatalogItem, opts: GuideOptions): ItemGuide {
-  const en = opts.lang === 'en'
+  const lang = opts.lang ?? 'pt'
   // {TORCH} stays as it is: the plan is what chooses the PyTorch version.
   const plan =
     opts.plan ??
-    itemSteps(en ? inEnglish(m) : m, { os: opts.os, base: opts.base, home: opts.home, torch: '{TORCH}', seen: new Set(), join: opts.join, ai: opts.ai, tx: { ...planTexts(en ? 'en' : 'pt'), openHint: '' } })
+    itemSteps(localize(m, lang), { os: opts.os, base: opts.base, home: opts.home, torch: '{TORCH}', seen: new Set(), join: opts.join, ai: opts.ai, tx: { ...planTexts(lang), openHint: '' } })
   const skip = plan.status === 'skip'
   return {
     kind: m.kind,

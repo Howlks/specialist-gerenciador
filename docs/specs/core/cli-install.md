@@ -17,7 +17,7 @@ R6. The hardware is detected only when some item depends on a GPU or uses `{TORC
 R7. The plan is always printed before any question.
 R8. Advanced use: the warning comes before the question. `--yes` alone is rejected with exit 1; it needs `--yes --advanced`.
 R9. `--dry-run`: prints the plan and exits with 0, without installing.
-R10. Without `--yes`, it asks `[s/N]`. Any answer other than yes cancels with exit 0.
+R10. Without `--yes`, it asks `[s/N]` (`[y/N]` in English). Any answer other than yes cancels with exit 0.
 R11. Execution: creates the base folder, runs the prerequisite steps, rereads the PATH, runs the steps of each item.
 R12. A step with an error stops the item; the next items go on.
 R13. An `open` step does not open the browser: it prints the link.
@@ -44,14 +44,14 @@ R33. An `mcp` step registers the server with the library's `register` (`planned/
 
 ## Files
 
-- `packages/cli/src/commands/install.ts:46` — `cmdInstall`
-- `packages/cli/src/commands/install.ts:22` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/install.ts:33` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:178` — `executePlan`
-- `packages/cli/src/install/execute.ts:91` — `runStep` (with `afterClone`, R31); `:107` — `runOne`; `:48` — `createFolder`
-- `packages/cli/src/install/execute.ts:18` and `:28` — `extendPath` and `refreshPath`
+- `packages/cli/src/commands/install.ts:47` — `cmdInstall`
+- `packages/cli/src/commands/install.ts:23` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/install.ts:34` — `reportUnknown`, unknown target messages
+- `packages/cli/src/install/execute.ts:180` — `executePlan`
+- `packages/cli/src/install/execute.ts:92` — `runStep` (with `afterClone`, R31); `:108` — `runOne`; `:49` — `createFolder`
+- `packages/cli/src/install/execute.ts:19` and `:29` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
-- `packages/cli/src/install/execute.ts:70` — `registerServer`, the `mcp` step (R33)
+- `packages/cli/src/install/execute.ts:71` — `registerServer`, the `mcp` step (R33)
 
 ## Tests
 

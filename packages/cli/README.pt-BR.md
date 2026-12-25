@@ -39,6 +39,8 @@ npx specialist-agent report --file security-report.md   # relatório de seguran�
 
 Antes de instalar, o terminal mostra o plano com todos os comandos e pergunta. Nada abre sozinho no navegador: as páginas de download aparecem como links.
 
+O terminal usa o idioma do computador, português ou inglês. Use `--lang pt` ou `--lang en` em qualquer comando para trocar, ou defina a variável `SA_LANG`.
+
 ## Conector MCP
 
 ```bash

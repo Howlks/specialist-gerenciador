@@ -1,8 +1,10 @@
 // GPU and memory: reads GPU names and says whether each program runs well (the same rule on the site, in the app and in the terminal).
+import { textsIn, type CoreLang } from './lang.ts'
 import type { CatalogItem, OS, PC, Verdict } from './types.ts'
 
 export const OS_NAMES: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
 export const BRAND_NAMES: Record<string, string> = { nvidia: 'Placa NVIDIA', amd: 'Placa AMD', intel: 'Placa Intel', apple: 'Mac com chip Apple', none: 'Sem placa de vídeo' }
+const BRAND_NAMES_EN: Record<string, string> = { nvidia: 'NVIDIA card', amd: 'AMD card', intel: 'Intel card', apple: 'Mac with an Apple chip', none: 'No graphics card' }
 
 export function currentOS(platform: string): OS {
   if (platform === 'win32') return 'win'
@@ -15,9 +17,10 @@ const OS_WORDS: Record<string, OS> = { win: 'win', windows: 'win', mac: 'mac', m
 /** Error caused by what the user typed (the terminal shows it without "Algo deu errado"). */
 export const inputError = (msg: string) => Object.assign(new Error(msg), { userInput: true })
 
-export function parseOS(value: unknown): OS {
+export function parseOS(value: unknown, lang: CoreLang = 'pt'): OS {
+  const T = textsIn(lang)
   const os = OS_WORDS[String(value || '').toLowerCase()]
-  if (!os) throw inputError(`Sistema desconhecido: "${String(value)}". Use win, mac ou linux.`)
+  if (!os) throw inputError(T(`Sistema desconhecido: "${String(value)}". Use win, mac ou linux.`, `Unknown system: "${String(value)}". Use win, mac or linux.`))
   return os
 }
 
@@ -211,11 +214,12 @@ export interface Overrides {
 }
 
 /** Applies what the user provided with --gpu, --vram and --ram. */
-export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Overrides = {}): T {
+export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Overrides = {}, lang: CoreLang = 'pt'): T {
+  const tx = textsIn(lang)
   const out = { ...pc }
   if (gpu != null && gpu !== true) {
     const b = GPU_WORDS[String(gpu).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')]
-    if (!b) throw inputError(`Placa desconhecida: "${String(gpu)}". Use nvidia, amd, intel, apple ou none.`)
+    if (!b) throw inputError(tx(`Placa desconhecida: "${String(gpu)}". Use nvidia, amd, intel, apple ou none.`, `Unknown graphics card: "${String(gpu)}". Use nvidia, amd, intel, apple or none.`))
     if (b !== out.brand) Object.assign(out, { name: '', vram: null, approx: false, note: '' })
     out.brand = b
     out.source = 'informado'
@@ -223,7 +227,7 @@ export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Override
   }
   const num = (v: unknown, flag: string) => {
     const n = Number(String(v).replace(',', '.'))
-    if (v === true || !Number.isFinite(n) || n < 0 || n > 1024) throw inputError(`${flag} precisa de um número em GB, por exemplo ${flag} 8`)
+    if (v === true || !Number.isFinite(n) || n < 0 || n > 1024) throw inputError(tx(`${flag} precisa de um número em GB, por exemplo ${flag} 8`, `${flag} needs a number in GB, for example ${flag} 8`))
     return n
   }
   if (vram != null) Object.assign(out, { vram: num(vram, '--vram'), approx: false })
@@ -309,26 +313,59 @@ const VERDICT_TEXTS: Record<VerdictCode, (p: VerdictReason['params']) => [string
   ok: (p) => ['Roda bem no seu PC', 'Sua máquina atende ao recomendado.' + (p.ramUnknown ? ' Informe a RAM para conferir tudo.' : '')],
 }
 
-/** Says whether the item runs well on the computer, with the Portuguese texts of the terminal and the MCP connector. */
-export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc: VerdictPC | null | undefined, byId?: Record<string, CatalogItem>): Verdict {
+const VERDICT_TEXTS_EN: typeof VERDICT_TEXTS = {
+  mobile: () => ['Open it on a computer', 'The programs run on the PC.'],
+  os: (p) => ['No version for ' + OS_NAMES[p.os!], 'This project does not run on ' + OS_NAMES[p.os!] + '.'],
+  osWsl: (p) => ['No version for ' + OS_NAMES[p.os!], 'This project does not run on ' + OS_NAMES[p.os!] + ', only through WSL.'],
+  addon: () => ['Works on any PC', 'Claude does the heavy work.'],
+  any: () => ['Runs on any PC', 'It does not depend on the graphics card.'],
+  cfg: (p) => ['Set up your PC to find out', 'Ideal: ' + p.r + ' GB' + (p.nvidia ? ' NVIDIA' : '') + ' card and ' + p.ram + ' GB of RAM.'],
+  macRam: () => ["Tell the Mac's memory", 'On a Mac, the graphics card uses the system memory.'],
+  cpuFast: () => ['Runs well even without a graphics card', 'It is light and uses the processor.'],
+  cpu: () => ['Runs, but slowly', 'It will use the processor. Good for testing and for short pieces.'],
+  brand: (p) => ['Does not run well on your PC', p.nvidia ? 'Needs an NVIDIA card.' : 'Needs an NVIDIA card or a Mac with an Apple chip.'],
+  min: (p) => ['Does not run on your PC', 'Needs at least ' + p.v + ' GB of graphics memory.'],
+  minMac: (p) => ['Does not run on your PC', 'Needs at least ' + p.v + ' GB of graphics memory (on a Mac, the memory is shared with the system).'],
+  lim: (p) => ['Runs, but at the limit', 'It works in a low-memory mode. The ideal is ' + p.r + ' GB of graphics memory.'],
+  ram: (p) => ['Runs, but RAM is low', 'The ideal is ' + p.ram + ' GB of RAM.'],
+  ok: (p) => ['Runs well on your PC', 'Your machine meets the recommended setup.' + (p.ramUnknown ? ' Tell the RAM to check everything.' : '')],
+}
+
+/** Says whether the item runs well on the computer, with the texts of the terminal and the MCP connector. */
+export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc: VerdictPC | null | undefined, byId?: Record<string, CatalogItem>, lang: CoreLang = 'pt'): Verdict {
+  const T = textsIn(lang)
   const v = verdictCode<VerdictItem>(m, pc, byId ? (id) => byId[id] : undefined)
-  const [t, d] = VERDICT_TEXTS[v.code](v.params)
-  return { k: v.k, t, d: v.from.map((b) => 'Depende do ' + b.name + '. ').join('') + d }
+  const [t, d] = (lang === 'en' ? VERDICT_TEXTS_EN : VERDICT_TEXTS)[v.code](v.params)
+  return { k: v.k, t, d: v.from.map((b) => T('Depende do ', 'Depends on ') + b.name + '. ').join('') + d }
 }
 
 /** {TORCH} becomes "cuda" with an NVIDIA GPU on Windows or Linux; otherwise "cpu". */
 export const torchFor = (os: OS, pc: Partial<PC> | null | undefined): 'cuda' | 'cpu' =>
   (os === 'win' || os === 'linux') && pc && pc.brand === 'nvidia' ? 'cuda' : 'cpu'
 
-export function describeGPU(pc: PC): string {
-  if (!pc.brand) return 'não identificada'
-  if (pc.brand === 'none') return 'sem placa de vídeo'
+/** The note of a card, written in Portuguese by `parseGPU` and `parseWinVideo`, in the chosen language. */
+export function gpuNote(note: string, lang: CoreLang = 'pt'): string {
+  if (lang === 'pt') return note
+  const sizes = note.match(/^Existe versão de (\d+) ou (\d+) GB\. Confira\.$/)
+  if (sizes) return `There are versions with ${sizes[1]} and ${sizes[2]} GB. Check yours.`
+  return NOTES_EN[note] || note
+}
+const NOTES_EN: Record<string, string> = {
+  'No Mac, a placa usa a memória do sistema.': 'On a Mac, the graphics card uses the system memory.',
+  'Se o seu computador também tem placa NVIDIA ou AMD, informe com --gpu e --vram.': 'If your computer also has an NVIDIA or AMD card, tell it with --gpu and --vram.',
+  [WIN_4GB_NOTE]: 'Windows only reports up to 4 GB. If your card has more, use --vram.',
+}
+
+export function describeGPU(pc: PC, lang: CoreLang = 'pt'): string {
+  const T = textsIn(lang)
+  if (!pc.brand) return T('não identificada', 'not identified')
+  if (pc.brand === 'none') return T('sem placa de vídeo', 'no graphics card')
   if (pc.brand === 'apple') {
-    const usable = pc.ram ? ` · uns ${Math.floor(pc.ram * 0.65)} GB da memória ficam para a IA` : ''
-    return (pc.name || 'Chip Apple') + usable
+    const usable = pc.ram ? T(` · uns ${Math.floor(pc.ram * 0.65)} GB da memória ficam para a IA`, ` · about ${Math.floor(pc.ram * 0.65)} GB of the memory is available to the AI`) : ''
+    return (pc.name && pc.name !== 'Chip Apple' ? pc.name : T('Chip Apple', 'Apple chip')) + usable
   }
-  const name = pc.name || BRAND_NAMES[pc.brand]
-  if (pc.vram == null) return name + ' · memória da placa desconhecida'
-  if (pc.vram === 0) return name + ' · sem memória de vídeo própria'
-  return `${name} · ${pc.vram} GB${pc.approx ? ' (estimado)' : ''}`
+  const name = pc.name || (lang === 'en' ? BRAND_NAMES_EN : BRAND_NAMES)[pc.brand]
+  if (pc.vram == null) return name + T(' · memória da placa desconhecida', ' · card memory unknown')
+  if (pc.vram === 0) return name + T(' · sem memória de vídeo própria', ' · no video memory of its own')
+  return `${name} · ${pc.vram} GB${pc.approx ? T(' (estimado)', ' (estimated)') : ''}`
 }

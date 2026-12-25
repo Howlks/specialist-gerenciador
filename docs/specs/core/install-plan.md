@@ -22,7 +22,7 @@ R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unle
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
 R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
 R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`), in the terminal and in the manager (`apps/manager/src/agent/env.ts:66`).
-R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). `buildPlan` returns these warnings in `notices` and the Portuguese text of each one in `warnings`, in the same order; `planWarnings` gives only the texts.
+R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). `buildPlan` returns these warnings in `notices` and the text of each one in `warnings`, in the same order; `lang` (Portuguese by default) picks the language of the warnings, steps and reasons; `planWarnings` gives only the texts.
 R16. Without `hasPrereq`, every prerequisite comes out with `found: null` and none counts as missing. The prerequisite steps are empty, except the Homebrew one of R20.
 R17. Each item comes out with `why`: the item that pulled in the dependency, or `null` when the user chose it.
 R18. `installsClaude` is only true when `hasPrereq('claude')` answers `false`. Without `hasPrereq`, it is always false.
@@ -38,15 +38,15 @@ R27. Blocked item: `isBlockedItem` is true when `security.reviewed.blocked` is e
 
 ## Files
 
-- `packages/core/src/plan.ts:90` — `itemSteps`
+- `packages/core/src/plan.ts:102` — `itemSteps`
 - `packages/core/src/filters.ts:56` — `isBlockedItem`; `:59` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:206` — `planNotices`; `:227` — `planWarnings`
-- `packages/core/src/plan.ts:296` — `buildPlan`
-- `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:471` — `isNew`; `:474` — `securityLevel`
+- `packages/core/src/plan.ts:218` — `planNotices`; `:239` — `planWarnings`
+- `packages/core/src/plan.ts:328` — `buildPlan`
+- `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
+- `packages/core/src/catalog.ts:516` — `isNew`; `:519` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
-- `packages/core/src/ai-recipe.ts:115` — `aiRecipe`, the Cursor and Codex recipe (R1)
+- `packages/core/src/ai-recipe.ts:120` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`

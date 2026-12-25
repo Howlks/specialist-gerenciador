@@ -14,8 +14,9 @@ import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { openDestination } from '../src/commands/open.ts'
 import { hasInPreview } from '../src/commands/install.ts'
+import { langOf } from '../src/lang.ts'
 import { handleMessage } from '../src/mcp/server.ts'
-import { askManager, createTools, expandIds, MAX_REQUEST_IDS, mcpLang, prune, SECURITY_LABEL_NOTES, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
+import { askManager, createTools, expandIds, MAX_REQUEST_IDS, prune, SECURITY_LABEL_NOTES, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
 import { proOwner } from '../src/pro/owner.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -361,12 +362,12 @@ describe('terminal', () => {
 
   it('MCP connector: language, search total, checks of the computer and the reasons of open_in_app', async () => {
     const world = () => ({ locale: 'en-US', timeZone: 'UTC' })
-    eq(mcpLang({ LC_ALL: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_ALL wins over LANG')
-    eq(mcpLang({ LC_ALL: 'en_US.UTF-8', LANG: 'pt_BR.UTF-8' }, world), 'en', 'LC_ALL in English wins over LANG in Portuguese')
-    eq(mcpLang({ LC_MESSAGES: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_MESSAGES wins over LANG')
-    eq(mcpLang({ LANG: 'pt_BR.UTF-8' }, world), 'pt', 'LANG alone')
-    eq(mcpLang({}, world), 'en', 'no variable and no Portuguese locale: English')
-    eq(mcpLang({}, () => ({ locale: 'en-US', timeZone: 'America/Sao_Paulo' })), 'pt', 'a Brazil time zone: Portuguese')
+    eq(langOf({ LC_ALL: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_ALL wins over LANG')
+    eq(langOf({ LC_ALL: 'en_US.UTF-8', LANG: 'pt_BR.UTF-8' }, world), 'en', 'LC_ALL in English wins over LANG in Portuguese')
+    eq(langOf({ LC_MESSAGES: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_MESSAGES wins over LANG')
+    eq(langOf({ LANG: 'pt_BR.UTF-8' }, world), 'pt', 'LANG alone')
+    eq(langOf({}, world), 'en', 'no variable and no Portuguese locale: English')
+    eq(langOf({}, () => ({ locale: 'en-US', timeZone: 'America/Sao_Paulo' })), 'pt', 'a Brazil time zone: Portuguese')
 
     const { catalog } = loadCliCatalog()
     const base = { catalog, lang: 'en' as const, detect: () => ({ os: 'linux' as const, brand: '', vram: null, ram: null }) }

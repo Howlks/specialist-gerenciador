@@ -148,7 +148,7 @@ To test straight from the code, before a release: `claude mcp add --scope user s
 
 | Command | What it does |
 |---|---|
-| `specialist-agent open [itens]` | starts the agent, if needed, and opens the manager (with items, it opens their plan) |
+| `specialist-agent open [items]` | starts the agent, if needed, and opens the manager (with items, it opens their plan) |
 | `specialist-agent agent status` | shows whether it is running, the version and where the log is |
 | `specialist-agent agent start [--background]` | starts the agent in the terminal or in the background |
 | `specialist-agent agent stop` | stops the agent |
@@ -156,6 +156,8 @@ To test straight from the code, before a release: `claude mcp add --scope user s
 | `specialist-agent rollback <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
 | `specialist-agent link <link>` | what the system runs on a `specialist-agent://` link from the site: checks it, starts the agent and opens the plan |
 | `specialist-agent agent uninstall [--all-data]` | uninstalls |
+
+The terminal speaks the computer's language: Portuguese or English. `--lang pt` or `--lang en` on any command changes it for that run, and the `SA_LANG` variable changes it for good.
 
 ## Run on your computer
 

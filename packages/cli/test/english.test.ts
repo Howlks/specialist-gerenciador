@@ -1,0 +1,243 @@
+// The terminal in English: the help of every command, the main errors and the plans, with SA_LANG=en. A Portuguese text
+// that reaches the screen fails here, and so does a new accented text in src/ without its English pair.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
+import { verdict } from '@specialist-agent/core/hardware'
+import { buildPlan } from '@specialist-agent/core/plan'
+import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { COMMANDS } from '../src/args.ts'
+import { context } from '../src/commands/context.ts'
+import { library } from '../src/commands/library.ts'
+import { profile } from '../src/commands/profile.ts'
+import { project } from '../src/commands/project.ts'
+import { remove } from '../src/commands/remove.ts'
+import { report } from '../src/commands/report.ts'
+import { executePlan } from '../src/install/execute.ts'
+import { loadCliCatalog } from '../src/context.ts'
+import { createTools } from '../src/mcp/tools.ts'
+import { run } from '../src/run.ts'
+import { parseProjectManifest } from 'specialist-context'
+import { tempFolder } from './temp-folder.ts'
+
+const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
+const TMP = tempFolder('sa-english-')
+
+const ACCENTS = /[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/
+// Portuguese words without an accent that English texts do not use. Not the short ones English shares (a, as, no, do).
+const WORDS =
+  /(?<![\w.-])(nada|nenhum|para|pelo|pela|uma|dos|das|(?<=\s)com(?=\s)|sem|que|seu|sua|ou|arquivos?|pasta|comandos?|projetos?|projeto|instalar|instalado|guardar|devolver|ligado|desligado|sempre|fixo|perfil|perfis|roteador|biblioteca|conector|conectores|regra|agente|placa|desconhecid[oa]|atualizado|criado|oficial|estrelas|categoria|onde|busca|tipo|veja|rode|diga|falta|erro|aviso|risco|linha|itens|programa|programas|gravado|cancelado|abra|voltar|cole|escreva|liga|ligar|ligue|mostra|mostrar|baixe|baixar|baixa|nome|nomes|tudo|mudou|muda|ferramentas?|modelos|cada|seus|suas|este|esta|esse|essa|isso|depois|antes|agora|ainda|quando|pode|precisa|instale|instala|copiar|copiado|desligar|desligue|janela|computador|senha|chave|grande|novo|nova|mesmo|lista de|teste|testar|gerenciador|navegador|pelos|pelas|nesta|neste|deste|desta|foi|fica|ficou|tem|todos|todas)(?![\w-])/i
+/** Without a Portuguese label quoted with its translation: "Válido até" (valid until). */
+const allowed = (line: string) => line.replace(/\\*"[^"]*"(?= \()/g, '')
+
+const leaks = (text: string) => text.split('\n').filter((l) => ACCENTS.test(allowed(l)) || WORDS.test(allowed(l)))
+
+let shown: string[]
+beforeEach(() => {
+  shown = []
+  vi.stubEnv('SA_LANG', 'en')
+  vi.stubEnv('SPECIALIST_LANG', 'en')
+  const take = (l: unknown = '') => void shown.push(String(l))
+  vi.spyOn(console, 'log').mockImplementation(take)
+  vi.spyOn(console, 'error').mockImplementation(take)
+  vi.spyOn(process.stdout, 'write').mockImplementation((l) => (take(l), true))
+  vi.spyOn(process.stderr, 'write').mockImplementation((l) => (take(l), true))
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+/** What was shown, checked: something came out and none of it is Portuguese. */
+function inEnglish(what: string): string {
+  const text = shown.join('\n')
+  shown = []
+  expect(text.trim(), what).not.toBe('')
+  expect.soft(leaks(text), what).toEqual([])
+  return text
+}
+
+/** A home with one Claude Code skill and one Cursor connector, described in English. */
+function home(name: string): string {
+  const h = join(TMP, name)
+  mkdirSync(join(h, '.claude', 'skills', 'notes'), { recursive: true })
+  mkdirSync(join(h, '.cursor'), { recursive: true })
+  writeFileSync(join(h, '.claude', 'skills', 'notes', 'SKILL.md'), '---\nname: notes\ndescription: Writes meeting notes. Use when the user asks for notes.\n---\n\nWrite the notes.\n')
+  writeFileSync(join(h, '.cursor', 'mcp.json'), JSON.stringify({ mcpServers: { files: { command: 'npx', args: ['-y', 'files-mcp@1.0.0'] } } }))
+  return h
+}
+const controller = (h: string) => createContextController({ home: h, project: null, catalog: loadCliCatalog().catalog })
+
+describe('the terminal in English', () => {
+  it('shows the help of every command', async () => {
+    await run([])
+    inEnglish('no command')
+    for (const command of Object.values(COMMANDS)) {
+      if (command === 'help' || command === 'version') continue
+      expect(await run(['help', command]), command).toBe(0)
+      inEnglish(`help ${command}`)
+    }
+  })
+
+  it('shows in help project a specialist.json that the library accepts', async () => {
+    await run(['help', 'project'])
+    const example = shown.join('\n').split('\n').find((l) => l.trim().startsWith('{'))!
+    expect(parseProjectManifest(example.replace('<id>@<40-hex commit>', 'context7'), loadCliCatalog().catalog as never).problems).toEqual([])
+  })
+
+  it('shows the usage errors', async () => {
+    const wrong = [
+      ['nothing-like-this'], ['ollama'], ['catalog', '--nope'], ['catalog', '--type'], ['catalog', '--type', 'x'], ['catalog', '--yes'],
+      ['catalog', '--all=1'], ['--lang', 'xx'], ['catalog', 'zzzz-not-there'], ['combos', 'zzzz'], ['install'], ['install', 'olama'],
+      ['install', 'SA-broken'], ['install', 'ollama', '--ai', 'all'], ['install', 'ollama', '--ai', 'x'], ['install', 'ollama', '--os', 'win'],
+      ['install', 'ollama', '--os', 'beos', '--dry-run'], ['install', 'ollama', '--dry-run', '--vram', 'x'], ['remove'], ['agent', 'dance'], ['pc', 'x'], ['context', 'x'], ['report', 'x'],
+      ['project', 'x'], ['project', '--check', '--write'], ['project', '--check', '--yes'], ['project', '--write', '--advanced'],
+      ['library', 'dance'], ['library', 'store'], ['library', 'return'], ['library', 'list', '--project'], ['profile', '--format', 'sap'],
+      ['profile', 'pin'], ['profile', 'web', 'dev'], ['profile', '--explain'], ['profile', 'web', '--explain', '--restore'], ['profile', 'pin', 'x', '--explain'], ['profile', 'web', 'dev', '--explain'], ['profile', 'import'], ['profile', 'import', 'SAP-broken'], ['profile', 'import', 'SA-broken'],
+      ['profile', 'export'], ['profile', 'export', 'web', '--format', 'x'], ['pro', 'dance'], ['pro', 'install', 'x'], ['rollback'], ['link', 'http://x'], ['link'], ['geo'], ['geo', 'ask'], ['geo', 'ask', 'missing.json'],
+      ['report', '--overwrite'], ['report', '--file', 'a.md', '--json'], ['skill', 'dance'], ['skill', 'create', 'a', 'b'], ['skill', 'create', 'a', '--ai', 'claude'],
+      ['skill', 'create', 'a', '--project'], ['skill', 'create'], ['skill', 'create', '--from', 'missing.json'], ['skill', 'validate'], ['skill', 'validate', 'missing'], ['skill', 'publish'],
+    ]
+    for (const args of wrong) {
+      await run(args)
+      inEnglish(args.join(' '))
+    }
+  })
+
+  it('shows the catalog, every pack and the plans on the three systems', async () => {
+    const { catalog } = loadCliCatalog()
+    // Every item and every pack goes through here: a catalog that came out short would check less without saying so.
+    expect(catalog.items.length).toBeGreaterThanOrEqual(184)
+    expect(catalog.packs.length).toBeGreaterThanOrEqual(43)
+    expect(await run(['catalog', '--all'])).toBe(0)
+    inEnglish('catalog --all')
+    expect(await run(['catalog', 'video', '--type', 'skill,plugin', '--where', 'code'])).toBe(0)
+    inEnglish('catalog with filters')
+    expect(await run(['combos'])).toBe(0)
+    inEnglish('combos')
+    for (const p of catalog.packs) {
+      await run(['combos', p.id])
+      inEnglish(`combos ${p.id}`)
+      for (const os of ['win', 'mac', 'linux']) {
+        await run(['install', `combo:${p.id}`, '--dry-run', '--os', os, '--gpu', 'nvidia', '--vram', '6', '--ram', '8'])
+        inEnglish(`install combo:${p.id} --os ${os}`)
+      }
+    }
+    for (const m of catalog.items) {
+      await run(['catalog', m.id])
+      inEnglish(`catalog ${m.id}`)
+    }
+    expect(await run(['pc', '--gpu', 'amd', '--vram', '8'])).toBe(0)
+    inEnglish('pc')
+    expect(JSON.stringify(verdict(catalog.items.find((m) => m.id === 'ollama')!, null, indexCatalog(catalog).byId, 'en'))).toContain('Ideal: 8 GB card')
+  }, 240_000)
+
+  it('shows the context, the library, the profiles, a removal, the project file and the report', async () => {
+    useManagerLanguage(process.env, 'en')
+    const h = home('rooms')
+    const ctl = controller(h)
+    await context(ctl, { all: true })
+    inEnglish('context')
+    await library(ctl, [], {})
+    inEnglish('library')
+    await library(ctl, ['store', 'notes'], { dryRun: true })
+    inEnglish('library store --dry-run')
+    await library(ctl, ['store', 'notes'], {})
+    inEnglish('library store')
+    await library(ctl, ['router'], { ai: 'claude' })
+    inEnglish('library router')
+    await library(ctl, ['return'], { all: true })
+    inEnglish('library return --all')
+    await profile(ctl, [], {})
+    inEnglish('profile')
+    await profile(ctl, ['web'], { dryRun: true })
+    inEnglish('profile web --dry-run')
+    await profile(ctl, ['web'], { explain: true })
+    inEnglish('profile web --explain')
+    await profile(createContextController({ home: h, project: null, catalog: null }), ['web'], { explain: true })
+    inEnglish('profile web --explain without a catalog')
+    await profile(ctl, ['web'], {})
+    inEnglish('profile web')
+    await profile(ctl, [], { restore: true })
+    inEnglish('profile --restore')
+    await profile(ctl, ['pin', 'notes'], {})
+    inEnglish('profile pin')
+    await remove(ctl, ['not-there'], {})
+    inEnglish('remove an unknown item')
+    await remove(ctl, ['files'], { dryRun: true })
+    inEnglish('remove --dry-run')
+    await remove(ctl, ['files'], { yes: true })
+    inEnglish('remove')
+    const folder = join(TMP, 'project')
+    mkdirSync(folder, { recursive: true })
+    const o = { folder, controller: () => ctl }
+    await project({ check: true }, o)
+    inEnglish('project --check without the file')
+    await project({ write: true, yes: true }, o)
+    inEnglish('project --write')
+    writeFileSync(join(folder, 'specialist.json'), JSON.stringify({ version: 1, items: ['context7'] }))
+    await project({ dryRun: true }, o)
+    inEnglish('project --dry-run')
+    writeFileSync(join(folder, 'specialist.json'), '{ "version": 9, "items": "x" }')
+    await project({ check: true }, o)
+    inEnglish('project --check with a wrong file')
+    await report({}, { home: h, cwd: folder })
+    inEnglish('report')
+  })
+
+  it('answers the connector in English', async () => {
+    const tools = createTools({ catalog: loadCliCatalog().catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false, controller: () => controller(home('connector')), ai: () => 'claude', request: async () => 'not-started' })
+    const calls: [string, Record<string, unknown>][] = [
+      ['search_catalog', { query: 'video' }], ['get_item', { id: 'comfyui' }], ['get_item', { id: 'nope' }], ['list_packs', {}], ['check_pc', {}],
+      ['install_plan', { ids: ['pack:canal'] }], ['install_plan', { ids: [] }], ['open_in_app', { ids: ['ollama'] }], ['find_skills', { task: 'notes' }],
+      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }],
+      ['recommend', { task: 'edit a video with captions' }], ['recommend', { task: 'zzzz' }], ['recommend', {}],
+    ]
+    for (const [name, args] of calls) {
+      const answer = (await tools[name]!(args)) as Record<string, unknown>
+      delete answer.securityCheck
+      shown.push(JSON.stringify(answer, null, 1))
+      inEnglish(name)
+    }
+  })
+
+  it('explains every item and its install in English, on the three systems', async () => {
+    const { catalog } = loadCliCatalog()
+    for (const os of ['win', 'mac', 'linux'] as const) {
+      const tools = createTools({ catalog, os, lang: 'en', detect: () => ({ os, brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false })
+      for (const m of catalog.items) {
+        const { securityCheck: _, ...item } = (await tools.get_item!({ id: m.id })) as Record<string, unknown>
+        shown.push(JSON.stringify([item, await tools.install_plan!({ ids: [m.id] })], null, 1))
+        inEnglish(`${m.id} on ${os}`)
+      }
+    }
+  }, 240_000)
+
+  it('says why the agents of an item were not copied', () => {
+    const catalog = localizeCatalog(loadCliCatalog().catalog, 'en')
+    const h = home('agents')
+    const m = catalog.items.find((x) => x.i.t === 'agentfile')!
+    const plan = buildPlan([m.id], catalog, indexCatalog(catalog), { os: 'linux', pc: null as never, base: join(h, 'SpecialistAgent'), home: h, join, lang: 'en' })
+    const it = plan.items.find((x) => x.m.id === m.id)!
+    // Only the copy runs: the repository was never cloned here, so it is refused before anything is written.
+    executePlan({ ...plan, prereqSteps: [], items: [{ ...it, steps: it.steps.filter((s) => s.type === 'agents') }] })
+    expect(inEnglish('agents not copied')).toContain('is no longer in the repository')
+  })
+})
+
+describe('the source of the terminal', () => {
+  it('has no accented text outside a pt/en pair', () => {
+    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.ts') ? [join(dir, e.name)] : []))
+    const alone = files(SRC).flatMap((file) => {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+      return lines.flatMap((line, i) => {
+        const code = line.replace(/^\s*(\/\/|\*|\/\*).*$/, '').replace(/\s\/\/ .*$/, '')
+        if (!ACCENTS.test(code) || /\b(tx|T|say)\(|\bpt: |^Comment=/.test(code) || /\b(tx|T|say)\($/.test((lines[i - 1] ?? '').trim())) return []
+        return [`${file.slice(SRC.length + 1)}:${i + 1} ${line.trim()}`]
+      })
+    })
+    expect(alone).toEqual([])
+  })
+})

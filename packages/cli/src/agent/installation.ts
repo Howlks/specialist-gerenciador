@@ -34,6 +34,7 @@ import {
   windowsRemoveScript,
   noProtocolMimeapps,
 } from './systems.ts'
+import { say as tx } from '../lang.ts'
 
 export type Run = (cmd: string, args: string[]) => { status: number | null; stdout: string; stderr: string }
 
@@ -164,14 +165,14 @@ export const WARNING_PREFIX = 'aviso: '
 /** The Windows special folders the script did not find (one SEM-PASTA line for each). */
 const missingFolders = (lines: string[]): WindowsFolder[] => WINDOWS_FOLDERS.filter((p) => lines.includes(`${NO_FOLDER_MARK} ${p}`))
 
-const FOLDER_NAME: Record<WindowsFolder, string> = { Programs: 'a pasta do menu Iniciar', Desktop: 'a pasta da área de trabalho', Startup: 'a pasta Inicializar' }
+const FOLDER_NAME: Record<WindowsFolder, string> = { get Programs() { return tx('a pasta do menu Iniciar', 'the Start menu folder') }, get Desktop() { return tx('a pasta da área de trabalho', 'the desktop folder') }, get Startup() { return tx('a pasta Inicializar', 'the Startup folder') } }
 
 /** The missing-folder warning. `wasMissing` says what was not created; null when the script was only going to remove the shortcut from there. */
-const noFolderWarning = (folder: WindowsFolder, wasMissing: string | null) => `${WARNING_PREFIX}${FOLDER_NAME[folder]} não foi encontrada` + (wasMissing ? `, então ${wasMissing}` : ': se havia um atalho lá, ele ficou')
+const noFolderWarning = (folder: WindowsFolder, wasMissing: string | null) => tx(`${WARNING_PREFIX}${FOLDER_NAME[folder]} não foi encontrada`, `${WARNING_PREFIX}${FOLDER_NAME[folder]} was not found`) + (wasMissing ? tx(`, então ${wasMissing}`, `, so ${wasMissing}`) : tx(': se havia um atalho lá, ele ficou', ': if there was a shortcut there, it stayed'))
 
 /** Writes the terminal command (Mac and Linux) only if the spot is free or already ours. Returns the warning, or null if it wrote. */
 function writeUnixCommand(c: AgentPaths, node: string): string | null {
-  if (lstatSync(c.command, { throwIfNoEntry: false }) && !isOurCommand(c)) return `${WARNING_PREFIX}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.command} (não mexi nele)`
+  if (lstatSync(c.command, { throwIfNoEntry: false }) && !isOurCommand(c)) return tx(`${WARNING_PREFIX}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.command} (não mexi nele)`, `${WARNING_PREFIX}the specialist-agent command was not created in the terminal: there is already another file at ${c.command} (left as it is)`)
   writeExecutable(c.command, unixCommand(node, c.launcher))
   return null
 }
@@ -266,20 +267,20 @@ export function configure(o: Configuration): string[] {
     const pathCopy = join(c.root, 'path-before.txt')
     const script = windowsSetupScript({ ...target, icon: join(c.agent, 'icon.ico'), sizeKb: sizeKb(join(c.versions, o.version)), pathCopy })
     const r = run('powershell.exe', [...PS, psEncoded(script)])
-    if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
+    if (r.status !== 0) throw new Error(tx(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`, `could not create the Windows shortcuts: ${(r.stderr || r.stdout).trim().slice(0, 300)}`))
     // The script markers match on the whole line: one is the start of the other.
     const lines = linesFrom(r.stdout)
     // Special folder that does not exist: the shortcut there was skipped. Only a shortcut that was created goes into `done`.
     const noFolder = missingFolders(lines)
-    const shortcuts = [!noFolder.includes('Programs') && 'no menu Iniciar', o.desktop && !noFolder.includes('Desktop') && 'na área de trabalho'].filter(Boolean)
-    if (shortcuts.length) done.push(`atalho ${shortcuts.join(' e ')}`)
-    done.push('Specialist Agent em Configurações > Aplicativos (para desinstalar)')
-    if (noFolder.includes('Programs')) done.push(noFolderWarning('Programs', 'o atalho de lá não foi criado'))
-    if (noFolder.includes('Desktop')) done.push(noFolderWarning('Desktop', o.desktop ? 'o atalho de lá não foi criado' : null))
-    if (noFolder.includes('Startup')) done.push(noFolderWarning('Startup', o.autoStart ? 'o agente não vai ligar sozinho quando você entrar no computador' : null))
+    const shortcuts = [!noFolder.includes('Programs') && tx('no menu Iniciar', 'in the Start menu'), o.desktop && !noFolder.includes('Desktop') && tx('na área de trabalho', 'on the desktop')].filter(Boolean)
+    if (shortcuts.length) done.push(tx(`atalho ${shortcuts.join(' e ')}`, `shortcut ${shortcuts.join(' and ')}`))
+    done.push(tx('Specialist Agent em Configurações > Aplicativos (para desinstalar)', 'Specialist Agent in Settings > Apps (to uninstall)'))
+    if (noFolder.includes('Programs')) done.push(noFolderWarning('Programs', tx('o atalho de lá não foi criado', 'the shortcut there was not created')))
+    if (noFolder.includes('Desktop')) done.push(noFolderWarning('Desktop', o.desktop ? tx('o atalho de lá não foi criado', 'the shortcut there was not created') : null))
+    if (noFolder.includes('Startup')) done.push(noFolderWarning('Startup', o.autoStart ? tx('o agente não vai ligar sozinho quando você entrar no computador', 'the agent will not start on its own when you sign in to the computer') : null))
     noAutostart = noFolder.includes('Startup')
-    if (lines.includes(PATH_CHANGED_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${pathCopy})`)
-    else if (lines.includes(PATH_CHANGED_NO_COPY_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
+    if (lines.includes(PATH_CHANGED_MARK)) done.push(tx(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${pathCopy})`, `the folder ${c.bin} was added to your user PATH (the earlier value is in ${pathCopy})`))
+    else if (lines.includes(PATH_CHANGED_NO_COPY_MARK)) done.push(tx(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`, `the folder ${c.bin} was added to your user PATH (it was empty before)`))
   } else if (os === 'mac') {
     const app = appMac(c)
     removePath(app)
@@ -289,7 +290,7 @@ export function configure(o: Configuration): string[] {
     const png = join(c.agent, 'icon.png')
     if (existsSync(png)) macIcon(png, join(app, 'Contents', 'Resources', 'icon.icns'), run)
     run('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', app])
-    done.push(`o app ${NAME} em ~/Applications (Launchpad e Spotlight)`)
+    done.push(tx(`o app ${NAME} em ~/Applications (Launchpad e Spotlight)`, `the ${NAME} app in ~/Applications (Launchpad and Spotlight)`))
     mkdirSync(c.logs, { recursive: true })
     const plist = launchAgentFile(c)
     if (o.autoStart) {
@@ -303,7 +304,7 @@ export function configure(o: Configuration): string[] {
     mkdirSync(dirname(shortcut), { recursive: true })
     writeFileSync(shortcut, desktopOpenLinux(target, icon))
     run('update-desktop-database', [dirname(shortcut)])
-    done.push(`${NAME} no menu de aplicativos`)
+    done.push(tx(`${NAME} no menu de aplicativos`, `${NAME} in the applications menu`))
     const autostart = linuxAutostart(c)
     if (o.autoStart) {
       mkdirSync(dirname(autostart), { recursive: true })
@@ -313,13 +314,13 @@ export function configure(o: Configuration): string[] {
   }
   if (!protocol) {
     if (os !== 'win') removeProtocol({ os, c, run })
-  } else if (os === 'win' || registerProtocol({ os, c, node: o.node, run })) done.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
-  else done.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
+  } else if (os === 'win' || registerProtocol({ os, c, node: o.node, run })) done.push(tx('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)', "the site's Install and Remove buttons open the manager (specialist-agent:// links, for this user only)"))
+  else done.push(tx('os links specialist-agent:// não foram registrados; o site mostra o link de sempre', 'the specialist-agent:// links were not registered; the site shows the usual link'))
   writePreferences(c, { autoStart: o.autoStart, desktop: o.desktop, protocol })
-  if (o.autoStart && !noAutostart) done.push('o agente liga sozinho quando você entra no computador')
-  done.push(commandWarning || `o comando specialist-agent no terminal (${c.command})`)
+  if (o.autoStart && !noAutostart) done.push(tx('o agente liga sozinho quando você entra no computador', 'the agent starts on its own when you sign in to the computer'))
+  done.push(commandWarning || tx(`o comando specialist-agent no terminal (${c.command})`, `the specialist-agent command in the terminal (${c.command})`))
   // The Node the installation brought (the agent's node/ folder) belongs to the agent only, even if a folder above has a version manager's name.
-  if (!isInside(o.node, c.node, os) && managerNode(o.node)) done.push(`${WARNING_PREFIX}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent open" de novo, ou instale pelo site, que traz um Node só do agente`)
+  if (!isInside(o.node, c.node, os) && managerNode(o.node)) done.push(tx(`${WARNING_PREFIX}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent open" de novo, ou instale pelo site, que traz um Node só do agente`, `${WARNING_PREFIX}the shortcuts use the Node of a version manager (${o.node}). If that version is removed or moved, they stop opening: run "npx specialist-agent open" again, or install from the site, which brings a Node just for the agent`))
   return done
 }
 
@@ -486,15 +487,15 @@ export function storedItems(c: AgentPaths): StoredItems {
 export function refusesRemoveAll(c: AgentPaths): string | null {
   const g = storedItems(c)
   if (!g.stored && !g.disabled && !g.settings && !g.unreadable.length && !g.others.length) return null
-  const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
-  const lines = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
-  if (g.stored) lines.push(`    · ${n(g.stored)} guardado${g.stored === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`)
-  if (g.disabled) lines.push(`    · ${n(g.disabled)} desligado${g.disabled === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
+  const n = (x: number) => `${x} ${x === 1 ? tx('item', 'item') : tx('itens', 'items')}`
+  const lines = [tx('  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.', '  Nothing was deleted: ~/.specialist-agent still keeps things of yours.')]
+  if (g.stored) lines.push(tx(`    · ${n(g.stored)} guardado${g.stored === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`, `    · ${n(g.stored)} stored in the library. Return them with: specialist-agent library return --all`))
+  if (g.disabled) lines.push(tx(`    · ${n(g.disabled)} desligado${g.disabled === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`, `    · ${n(g.disabled)} turned off in the manager (disabled/). The terminal does not turn on what is there: turn it on in the window.`))
   if (g.settings)
-    lines.push(`    · ${g.settings} ${g.settings === 1 ? 'hook ou regra do Claude Code desligado' : 'hooks ou regras do Claude Code desligados'} no gerenciador (${SETTINGS_STASH_FILE}), a única cópia deles: ligue na janela, na aba Hooks e permissões.`)
-  if (g.others.length) lines.push(`    · Também guardam dados seus: ${g.others.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
-  for (const file of g.unreadable) lines.push(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
-  lines.push('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.')
+    lines.push(tx(`    · ${g.settings} ${g.settings === 1 ? 'hook ou regra do Claude Code desligado' : 'hooks ou regras do Claude Code desligados'} no gerenciador (${SETTINGS_STASH_FILE}), a única cópia deles: ligue na janela, na aba Hooks e permissões.`, `    · ${g.settings} ${g.settings === 1 ? 'Claude Code hook or rule turned off' : 'Claude Code hooks or rules turned off'} in the manager (${SETTINGS_STASH_FILE}), their only copy: turn them on in the window, in the Hooks and permissions tab.`))
+  if (g.others.length) lines.push(tx(`    · Também guardam dados seus: ${g.others.join(', ')}. Salve uma cópia se quiser e apague à mão.`, `    · Also keep your data: ${g.others.join(', ')}. Save a copy if you want and delete them by hand.`))
+  for (const file of g.unreadable) lines.push(tx(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`, `    · Could not read ${file}; to be safe it counts as full. Fix or delete the file by hand.`))
+  lines.push(tx('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.', '  Without --all-data, uninstall removes only the agent and leaves your data.'))
   return lines.join('\n')
 }
 
@@ -506,8 +507,8 @@ function removeCreated(c: AgentPaths, os: OS): string[] {
   for (const ai of AIS) ctl.library.checkCreated(ai)
   for (const ai of AIS) {
     const r = ctl.library.removeCreated(ai)
-    if (r.removed.length) done.push(`${ai}: tirei ${r.removed.join(', ')}`)
-    for (const m of r.kept) done.push(`${WARNING_PREFIX}${ai}: ${m} foi mudado por você e ficou no lugar`)
+    if (r.removed.length) done.push(tx(`${ai}: tirei ${r.removed.join(', ')}`, `${ai}: removed ${r.removed.join(', ')}`))
+    for (const m of r.kept) done.push(tx(`${WARNING_PREFIX}${ai}: ${m} foi mudado por você e ficou no lugar`, `${WARNING_PREFIX}${ai}: ${m} was changed by you and stayed in place`))
   }
   return done
 }
@@ -538,16 +539,16 @@ function proveFolderFree(o: Removal): void {
   const repeat = () => {
     const npx = `npx specialist-agent agent uninstall${o.all ? ' --all-data' : ''}`
     const loader = join(leaving, 'start.mjs')
-    if (!existsSync(loader)) return `Feche o Specialist Agent e rode: ${npx}`
+    if (!existsSync(loader)) return tx(`Feche o Specialist Agent e rode: ${npx}`, `Close Specialist Agent and run: ${npx}`)
     const { linha, soCmd } = retryRemovalLine(process.execPath, loader, o.all)
-    return `Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`
+    return tx(`Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`, `Close Specialist Agent and run${soCmd ? ' in Command Prompt (cmd)' : ''}:\n    ${linha}\n  If Node.js is installed on the computer, you can also run: ${npx}`)
   }
   // Removal interrupted right in the middle of the proof: the folder kept the exit name. Rename it back and continue.
   if (!existsSync(c.agent) && existsSync(leaving)) {
     try {
       renamePatiently(leaving, c.agent, o.rename, o.wait)
     } catch (e) {
-      throw new Error(`uma remoção anterior deixou a pasta do agente em ${leaving} e não consegui devolver ao nome certo (${reason(e)}). ${repeat()}`)
+      throw new Error(tx(`uma remoção anterior deixou a pasta do agente em ${leaving} e não consegui devolver ao nome certo (${reason(e)}). ${repeat()}`, `an earlier removal left the agent's folder at ${leaving} and it could not be given its right name back (${reason(e)}). ${repeat()}`))
     }
   }
   if (!existsSync(c.agent)) return
@@ -555,17 +556,17 @@ function proveFolderFree(o: Removal): void {
     // Leftover from an old removal: with it in the way, the rename would fail as if the folder were in use.
     removePath(leaving)
   } catch (e) {
-    throw new Error(`não consegui apagar a sobra de uma remoção anterior (${reason(e)}): ${leaving}. Apague essa pasta à mão e tente de novo`)
+    throw new Error(tx(`não consegui apagar a sobra de uma remoção anterior (${reason(e)}): ${leaving}. Apague essa pasta à mão e tente de novo`, `could not delete what was left of an earlier removal (${reason(e)}): ${leaving}. Delete that folder by hand and try again`))
   }
   try {
     renamePatiently(c.agent, leaving, o.rename, o.wait)
   } catch (e) {
-    throw new Error(`a pasta do agente está em uso (${reason(e)}): ${c.agent}. Feche o Specialist Agent e tente de novo`)
+    throw new Error(tx(`a pasta do agente está em uso (${reason(e)}): ${c.agent}. Feche o Specialist Agent e tente de novo`, `the agent's folder is in use (${reason(e)}): ${c.agent}. Close Specialist Agent and try again`))
   }
   try {
     renamePatiently(leaving, c.agent, o.rename, o.wait)
   } catch (e) {
-    throw new Error(`a pasta do agente ficou em ${leaving}: troquei o nome para conferir se ela estava livre e não consegui devolver (${reason(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repeat()}`)
+    throw new Error(tx(`a pasta do agente ficou em ${leaving}: troquei o nome para conferir se ela estava livre e não consegui devolver (${reason(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repeat()}`, `the agent's folder is now at ${leaving}: it was renamed to check that it was free and could not be renamed back (${reason(e)}). The shortcuts and the terminal command do not open while it is there. ${repeat()}`))
   }
 }
 
@@ -586,22 +587,22 @@ export function remove(o: Removal): string[] {
     if (r.status !== 0) {
       // The script writes one line for each thing that did not go away. With no line at all, it did not even finish.
       const leftovers = lines.filter((l) => !l.startsWith(`${NO_FOLDER_MARK} `))
-      const remained = leftovers.length ? `ficou no Windows: ${leftovers.join(', ')}` : 'o PowerShell não terminou'
-      throw new PartialRemovalError(`não tirei tudo (${remained}). As pastas do agente continuam no lugar: rode o uninstall de novo.`, [...done, ...noFolder])
+      const remained = leftovers.length ? tx(`ficou no Windows: ${leftovers.join(', ')}`, `left in Windows: ${leftovers.join(', ')}`) : tx('o PowerShell não terminou', 'PowerShell did not finish')
+      throw new PartialRemovalError(tx(`não tirei tudo (${remained}). As pastas do agente continuam no lugar: rode o uninstall de novo.`, `not everything was removed (${remained}). The agent's folders are still in place: run uninstall again.`), [...done, ...noFolder])
     }
-    done.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos', ...noFolder)
+    done.push(tx('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos', 'shortcuts, automatic start, the specialist-agent:// links and the entry in Settings > Apps'), ...noFolder)
   } else if (os === 'mac') {
     removeProtocol({ os, c, run })
     const uid = typeof process.getuid === 'function' ? process.getuid() : 0
     run('launchctl', ['bootout', `gui/${uid}/${MAC_LABEL}`])
     removePath(launchAgentFile(c))
     removePath(appMac(c))
-    done.push(`o app ${NAME}, o início automático e os links specialist-agent://`)
+    done.push(tx(`o app ${NAME}, o início automático e os links specialist-agent://`, `the ${NAME} app, the automatic start and the specialist-agent:// links`))
   } else {
     removePath(desktopLinux(c))
     removePath(linuxAutostart(c))
     removeProtocol({ os, c, run })
-    done.push('o atalho e o início automático')
+    done.push(tx('o atalho e o início automático', 'the shortcut and the automatic start'))
   }
   if (os === 'win') {
     // The proof at the start passed, but a file may have been opened since then: if the folder does not delete now, it goes
@@ -611,15 +612,15 @@ export function remove(o: Removal): string[] {
       ;(o.erase || removePath)(c.agent)
     } catch {
       remained = true
-      done.push(`${WARNING_PREFIX}a pasta ${c.agent} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
+      done.push(tx(`${WARNING_PREFIX}a pasta ${c.agent} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`, `${WARNING_PREFIX}the folder ${c.agent} could not be deleted now (file in use). It will be tried again shortly; if it is still there, delete it by hand`))
     }
     ;(o.eraseLater || ((folders) => deleteLater(folders, c.home)))(o.all ? [c.root] : [c.bin, c.node, ...(remained ? [c.agent] : [])])
   } else {
     removePath(c.agent)
     if (isOurCommand(c)) removePath(c.command)
-    else if (lstatSync(c.command, { throwIfNoEntry: false })) done.push(`${WARNING_PREFIX}o arquivo ${c.command} não é do agente e ficou no lugar`)
+    else if (lstatSync(c.command, { throwIfNoEntry: false })) done.push(tx(`${WARNING_PREFIX}o arquivo ${c.command} não é do agente e ficou no lugar`, `${WARNING_PREFIX}the file ${c.command} does not belong to the agent and stayed in place`))
     removePath(o.all ? c.root : c.node)
   }
-  done.push(o.all ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
+  done.push(o.all ? tx('o agente e os dados dele (~/.specialist-agent)', 'the agent and its data (~/.specialist-agent)') : tx('o agente (os seus ajustes ficam em ~/.specialist-agent)', 'the agent (your settings stay in ~/.specialist-agent)'))
   return done
 }

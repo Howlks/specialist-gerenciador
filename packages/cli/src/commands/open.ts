@@ -12,6 +12,7 @@ import { agentPaths } from '../agent/paths.ts'
 import { DIST, loadCliCatalog, packageVersion } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 import { reportUnknown } from './install.ts'
+import { say as tx } from '../lang.ts'
 
 /**
  * Where the window goes: combos and SA- codes become the item ids, which is what the manager understands.
@@ -44,12 +45,12 @@ export async function openAt(goTo: string, flags: Flags): Promise<number> {
   say()
   const r = await openManager({ os, c: paths, dist: DIST, version: packageVersion(), goTo, window: !flags.noWindow, noInstall: !!process.env.SA_NO_INSTALL, say: (l) => say('  ' + l) })
   if (!r.ok) {
-    if (r.reason === 'no-window') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
-    else if (r.reason === 'not-stopped') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')
-    else fail(`  O agente não ligou. Veja o registro em ${tilde(join(paths.logs, 'agent.log'))}`)
+    if (r.reason === 'no-window') fail(tx(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`, `  This package does not have the manager window. Build it with: npm run build -w ${CLI}`))
+    else if (r.reason === 'not-stopped') fail(tx('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.', '  An older agent is running and could not be stopped. Close it in the manager and try again.'))
+    else fail(tx(`  O agente não ligou. Veja o registro em ${tilde(join(paths.logs, 'agent.log'))}`, `  The agent did not start. See the log in ${tilde(join(paths.logs, 'agent.log'))}`))
     return 1
   }
-  say(c.green(`  ✓ ${BRAND} no ar em ${r.url}`) + c.dim(flags.noWindow ? '' : ' · abrindo o gerenciador'))
-  if (r.installed) say(c.dim(`  Para abrir de novo, use o atalho ${BRAND} do computador ou ${CLI} open.`))
+  say(c.green(tx(`  ✓ ${BRAND} no ar em ${r.url}`, `  ✓ ${BRAND} running at ${r.url}`)) + c.dim(flags.noWindow ? '' : tx(' · abrindo o gerenciador', ' · opening the manager')))
+  if (r.installed) say(c.dim(tx(`  Para abrir de novo, use o atalho ${BRAND} do computador ou ${CLI} open.`, `  To open it again, use the ${BRAND} shortcut on the computer or ${CLI} open.`)))
   return 0
 }

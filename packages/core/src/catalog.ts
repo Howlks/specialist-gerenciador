@@ -1,6 +1,7 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
 import { connectorToolsProblems } from './connector-tools.ts'
 import { createScorer } from './filters.ts'
+import { textsIn, type CoreLang } from './lang.ts'
 import { COMMIT_RE, unpinnedWords } from './pinning.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, McpServerConfig, Pack } from './types.ts'
@@ -45,42 +46,44 @@ const AGENT_PATH_RE = /^[A-Za-z0-9._/-]+\.md$/
 export const MAX_AGENT_FILES = 20
 
 /** The `agents` list of an `agentfile` item (core/agents-in-catalog.md R1). '' when it is fine. */
-export function agentFilesProblem(list: unknown): string {
-  if (!Array.isArray(list) || !list.length || list.length > MAX_AGENT_FILES) return `"i.agents" precisa ter de 1 a ${MAX_AGENT_FILES} agentes`
+export function agentFilesProblem(list: unknown, lang: CoreLang = 'pt'): string {
+  const T = textsIn(lang)
+  if (!Array.isArray(list) || !list.length || list.length > MAX_AGENT_FILES) return T(`"i.agents" precisa ter de 1 a ${MAX_AGENT_FILES} agentes`, `"i.agents" must have 1 to ${MAX_AGENT_FILES} agents`)
   const seen = new Set<string>()
   for (const a of list) {
-    if (!isObj(a) || Object.keys(a).some((k) => !['file', 'name', 'tools', 'model'].includes(k))) return 'cada agente é { file, name, tools?, model? }'
-    if (typeof a.file !== 'string' || !AGENT_PATH_RE.test(a.file) || a.file.split('/').some((s) => s === '' || s === '.' || s === '..')) return `caminho de agente inválido ("${String(a.file)}")`
-    if (typeof a.name !== 'string' || !a.name.trim()) return `falta o nome do agente ${a.file}`
-    if (a.tools !== undefined && !(isStrArr(a.tools) && a.tools.length)) return `"tools" inválido em ${a.file}`
-    if (a.model !== undefined && (typeof a.model !== 'string' || !a.model.trim())) return `"model" inválido em ${a.file}`
+    if (!isObj(a) || Object.keys(a).some((k) => !['file', 'name', 'tools', 'model'].includes(k))) return T('cada agente é { file, name, tools?, model? }', 'each agent is { file, name, tools?, model? }')
+    if (typeof a.file !== 'string' || !AGENT_PATH_RE.test(a.file) || a.file.split('/').some((s) => s === '' || s === '.' || s === '..')) return T(`caminho de agente inválido ("${String(a.file)}")`, `invalid agent path ("${String(a.file)}")`)
+    if (typeof a.name !== 'string' || !a.name.trim()) return T(`falta o nome do agente ${a.file}`, `the name of the agent ${a.file} is missing`)
+    if (a.tools !== undefined && !(isStrArr(a.tools) && a.tools.length)) return T(`"tools" inválido em ${a.file}`, `invalid "tools" in ${a.file}`)
+    if (a.model !== undefined && (typeof a.model !== 'string' || !a.model.trim())) return T(`"model" inválido em ${a.file}`, `invalid "model" in ${a.file}`)
     const base = a.file.split('/').pop()!.toLowerCase()
-    if (seen.has(base)) return `dois agentes com o mesmo nome de arquivo ("${base}")`
+    if (seen.has(base)) return T(`dois agentes com o mesmo nome de arquivo ("${base}")`, `two agents with the same file name ("${base}")`)
     seen.add(base)
   }
   return ''
 }
 
-function checkInstall(i: unknown): string {
-  if (!isObj(i)) return 'falta o jeito de instalar ("i")'
-  if (!INSTALL_TYPES.includes(i.t as InstallType)) return `jeito de instalar desconhecido ("${String(i.t)}")`
+function checkInstall(i: unknown, lang: CoreLang): string {
+  const T = textsIn(lang)
+  if (!isObj(i)) return T('falta o jeito de instalar ("i")', 'the way to install ("i") is missing')
+  if (!INSTALL_TYPES.includes(i.t as InstallType)) return T(`jeito de instalar desconhecido ("${String(i.t)}")`, `unknown way to install ("${String(i.t)}")`)
   switch (i.t) {
     case 'cmd':
-      return Array.isArray(i.c) && i.c.length && i.c.every((x) => typeof x === 'string' && x.trim()) ? '' : 'comandos inválidos'
+      return Array.isArray(i.c) && i.c.length && i.c.every((x) => typeof x === 'string' && x.trim()) ? '' : T('comandos inválidos', 'invalid commands')
     case 'one':
-      return optStr(i.win) && optStr(i.mac) ? '' : 'comandos inválidos'
+      return optStr(i.win) && optStr(i.mac) ? '' : T('comandos inválidos', 'invalid commands')
     case 'open':
-      return [i.win, i.mac].every((u) => !u || isUrl(u, ['https:', 'http:'])) && optStr(i.msg) ? '' : 'endereço inválido'
+      return [i.win, i.mac].every((u) => !u || isUrl(u, ['https:', 'http:'])) && optStr(i.msg) ? '' : T('endereço inválido', 'invalid address')
     case 'info':
-      return typeof i.msg === 'string' && i.msg.trim() ? '' : 'falta a mensagem'
+      return typeof i.msg === 'string' && i.msg.trim() ? '' : T('falta a mensagem', 'the message is missing')
     case 'pip':
-      return safeDir(i.dir) && typeof i.pkgs === 'string' && i.pkgs.trim() ? '' : 'pasta ou pacotes inválidos'
+      return safeDir(i.dir) && typeof i.pkgs === 'string' && i.pkgs.trim() ? '' : T('pasta ou pacotes inválidos', 'invalid folder or packages')
     case 'repo':
-      return isUrl(i.url, ['https:']) && safeDir(i.dir) && (i.all == null || isStrArr(i.all)) ? '' : 'repositório ou pasta inválidos'
+      return isUrl(i.url, ['https:']) && safeDir(i.dir) && (i.all == null || isStrArr(i.all)) ? '' : T('repositório ou pasta inválidos', 'invalid repository or folder')
     case 'skilldir':
-      return isUrl(i.url, ['https:']) && safeDir(i.dir) ? '' : 'repositório ou pasta inválidos'
+      return isUrl(i.url, ['https:']) && safeDir(i.dir) ? '' : T('repositório ou pasta inválidos', 'invalid repository or folder')
     case 'agentfile':
-      return isUrl(i.url, ['https:']) && safeDir(i.dir) ? agentFilesProblem(i.agents) : 'repositório ou pasta inválidos'
+      return isUrl(i.url, ['https:']) && safeDir(i.dir) ? agentFilesProblem(i.agents, lang) : T('repositório ou pasta inválidos', 'invalid repository or folder')
     default:
       return ''
   }
@@ -204,21 +207,22 @@ export function skillsProblems(items: readonly unknown[], where: (m: Obj, n: num
 
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
 /** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
-export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
+export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt' }: { checkFuture?: boolean; lang?: CoreLang } = {}): string[] {
+  const T = textsIn(lang)
   const e: string[] = []
-  if (!isObj(cat)) return ['o arquivo não é um objeto JSON']
-  if (typeof cat.version !== 'number') e.push('falta o campo "version"')
-  else if (cat.version > SUPPORTED_VERSION) e.push(`o catálogo é da versão ${cat.version} e este programa entende até a ${SUPPORTED_VERSION}. Atualize o specialist-agent.`)
-  for (const k of ['categories', 'kinds', 'environments', 'prerequisites']) if (!isObj(cat[k])) e.push(`falta o campo "${k}"`)
-  if (cat.starThreshold != null && typeof cat.starThreshold !== 'number') e.push('"starThreshold" precisa ser um número')
-  if (cat.site != null && !isUrl(cat.site, ['https:'])) e.push('"site" precisa ser um endereço https')
+  if (!isObj(cat)) return [T('o arquivo não é um objeto JSON', 'the file is not a JSON object')]
+  if (typeof cat.version !== 'number') e.push(T('falta o campo "version"', 'the "version" field is missing'))
+  else if (cat.version > SUPPORTED_VERSION) e.push(T(`o catálogo é da versão ${cat.version} e este programa entende até a ${SUPPORTED_VERSION}. Atualize o specialist-agent.`, `the catalog is version ${cat.version} and this program reads up to ${SUPPORTED_VERSION}. Update specialist-agent.`))
+  for (const k of ['categories', 'kinds', 'environments', 'prerequisites']) if (!isObj(cat[k])) e.push(T(`falta o campo "${k}"`, `the "${k}" field is missing`))
+  if (cat.starThreshold != null && typeof cat.starThreshold !== 'number') e.push(T('"starThreshold" precisa ser um número', '"starThreshold" must be a number'))
+  if (cat.site != null && !isUrl(cat.site, ['https:'])) e.push(T('"site" precisa ser um endereço https', '"site" must be an https address'))
   if (cat.updatedAt != null) {
     const t = typeof cat.updatedAt === 'string' ? Date.parse(cat.updatedAt) : NaN
-    if (Number.isNaN(t)) e.push('"updatedAt" não é uma data válida')
-    else if (checkFuture && t > Date.now() + DAY_MS) e.push('"updatedAt" está no futuro')
+    if (Number.isNaN(t)) e.push(T('"updatedAt" não é uma data válida', '"updatedAt" is not a valid date'))
+    else if (checkFuture && t > Date.now() + DAY_MS) e.push(T('"updatedAt" está no futuro', '"updatedAt" is in the future'))
   }
-  if (!Array.isArray(cat.items) || !cat.items.length) e.push('falta a lista "items"')
-  if (!Array.isArray(cat.packs)) e.push('falta a lista "packs"')
+  if (!Array.isArray(cat.items) || !cat.items.length) e.push(T('falta a lista "items"', 'the "items" list is missing'))
+  if (!Array.isArray(cat.packs)) e.push(T('falta a lista "packs"', 'the "packs" list is missing'))
   if (e.length) return e
   const kinds = cat.kinds as Obj
   const environments = cat.environments as Obj
@@ -227,43 +231,44 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
   const ids = new Set<string>()
   items.forEach((m, n) => {
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
-    if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
-    if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
-    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
-    else if (ids.has(m.id)) e.push(`${where}: id repetido`)
+    if (!isObj(m)) return void e.push(T(`${where}: não é um objeto`, `${where}: not an object`))
+    if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(T(`${where}: id inválido`, `${where}: invalid id`))
+    else if (CODE_PREFIX_RE.test(m.id)) e.push(T(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`, `${where}: id starts like a setup or profile code (sa-, sap-, pac-, plug-)`))
+    else if (ids.has(m.id)) e.push(T(`${where}: id repetido`, `${where}: repeated id`))
     else ids.add(m.id)
-    if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
-    if (typeof m.repo !== 'string' || !REPO_RE.test(m.repo)) e.push(`${where}: repositório inválido`)
-    if (typeof m.kind !== 'string' || !(m.kind in kinds)) e.push(`${where}: tipo desconhecido`)
-    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(`${where}: "env" inválido`)
-    for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(`${where}: "${k}" precisa ser uma lista`)
-    for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(`${where}: "${k}" inválido`)
-    const err = checkInstall(m.i)
+    if (typeof m.name !== 'string' || !m.name.trim()) e.push(T(`${where}: falta o nome`, `${where}: the name is missing`))
+    if (typeof m.repo !== 'string' || !REPO_RE.test(m.repo)) e.push(T(`${where}: repositório inválido`, `${where}: invalid repository`))
+    if (typeof m.kind !== 'string' || !(m.kind in kinds)) e.push(T(`${where}: tipo desconhecido`, `${where}: unknown kind`))
+    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(T(`${where}: "env" inválido`, `${where}: invalid "env"`))
+    for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(T(`${where}: "${k}" precisa ser uma lista`, `${where}: "${k}" must be a list`))
+    for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(T(`${where}: "${k}" inválido`, `${where}: invalid "${k}"`))
+    const err = checkInstall(m.i, lang)
     if (err) e.push(`${where}: ${err}`)
     // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
-    if (isObj(m.security) && m.security.commit !== undefined && !(typeof m.security.commit === 'string' && COMMIT_RE.test(m.security.commit))) e.push(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
-    e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
+    if (isObj(m.security) && m.security.commit !== undefined && !(typeof m.security.commit === 'string' && COMMIT_RE.test(m.security.commit))) e.push(T(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`, `${where}: "security.commit" must be a 40 lowercase hex commit`))
+    // These come as "pt / en".
+    e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null).map((p) => (lang === 'en' && p.includes(' / ') ? `${where}: ${p.slice(p.lastIndexOf(' / ') + 3)}` : p)))
   })
   e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   e.push(...mcpProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   e.push(...skillsProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   for (const m of items) {
     if (!isObj(m)) continue
-    for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)
-    if (isObj(m.req) && m.req.from && !ids.has(String(m.req.from))) e.push(`${String(m.id)}: "req.from" aponta para um item que não existe`)
+    for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(T(`${String(m.id)}: depende de "${d}", que não está no catálogo`, `${String(m.id)}: depends on "${d}", which is not in the catalog`))
+    if (isObj(m.req) && m.req.from && !ids.has(String(m.req.from))) e.push(T(`${String(m.id)}: "req.from" aponta para um item que não existe`, `${String(m.id)}: "req.from" points to an item that does not exist`))
   }
   const packIds = new Set<string>()
   ;(cat.packs as unknown[]).forEach((p, n) => {
     const where = `combo ${n + 1}${isObj(p) && typeof p.id === 'string' ? ` (${p.id})` : ''}`
-    if (!isObj(p)) return void e.push(`${where}: não é um objeto`)
-    if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(`${where}: id inválido ou repetido`)
-    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
+    if (!isObj(p)) return void e.push(T(`${where}: não é um objeto`, `${where}: not an object`))
+    if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(T(`${where}: id inválido ou repetido`, `${where}: invalid or repeated id`))
+    else if (CODE_PREFIX_RE.test(p.id)) e.push(T(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`, `${where}: id starts like a setup or profile code (sa-, sap-, pac-, plug-)`))
     else packIds.add(p.id)
-    if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
-    if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)
-    if (p.theme !== undefined && isObj(cat.themes) && !(String(p.theme) in cat.themes)) e.push(`${where}: tema desconhecido`)
+    if (typeof p.name !== 'string' || !p.name.trim()) e.push(T(`${where}: falta o nome`, `${where}: the name is missing`))
+    if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(T(`${where}: lista de itens inválida`, `${where}: invalid list of items`))
+    if (p.theme !== undefined && isObj(cat.themes) && !(String(p.theme) in cat.themes)) e.push(T(`${where}: tema desconhecido`, `${where}: unknown theme`))
     // A reference setup's link reaches the screen (reference-setups R5): a downloaded catalog never brings another scheme.
-    if (p.source !== undefined && !(isObj(p.source) && isUrl(p.source.url, ['https:']))) e.push(`${where}: "source" precisa ser um objeto com "url" https / "source" must be an object with an https "url"`)
+    if (p.source !== undefined && !(isObj(p.source) && isUrl(p.source.url, ['https:']))) e.push(T(`${where}: "source" precisa ser um objeto com "url" https / "source" must be an object with an https "url"`, `${where}: "source" must be an object with an https "url"`))
   })
   return e
 }
@@ -296,15 +301,16 @@ export class CatalogError extends Error {
   }
 }
 
-export function parseCatalogText(text: string, source: string, opts: { checkFuture?: boolean } = {}): Catalog {
+export function parseCatalogText(text: string, source: string, opts: { checkFuture?: boolean; lang?: CoreLang } = {}): Catalog {
+  const T = textsIn(opts.lang ?? 'pt')
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
-    throw new CatalogError(`${source} não é um JSON válido`)
+    throw new CatalogError(T(`${source} não é um JSON válido`, `${source} is not valid JSON`))
   }
   const errs = validateCatalog(data, opts)
-  if (errs.length) throw new CatalogError(`${source} tem problemas`, errs)
+  if (errs.length) throw new CatalogError(T(`${source} tem problemas`, `${source} has problems`), errs)
   return normalizeCatalog(data as Catalog)
 }
 
@@ -334,19 +340,19 @@ export const MAX_CATALOG_REDIRECTS = 3
 /** Size limit of the site feed downloaded to check the catalog (R23). */
 export const MAX_FEED_BYTES = 1024 * 1024
 
-const tooBig = () => new CatalogError('o arquivo baixado é grande demais / the downloaded file is too large')
+const tooBig = (lang: CoreLang) => new CatalogError(textsIn(lang)('o arquivo baixado é grande demais / the downloaded file is too large', 'the downloaded file is too large'))
 
 /**
  * Reads the body counting bytes, and stops as soon as it goes past `maxBytes` (the catalog's limit by default; the
  * manager's community download passes its own).
  */
-export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_BYTES): Promise<string> {
+export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_BYTES, lang: CoreLang = 'pt'): Promise<string> {
   const declared = Number(res.headers?.get?.('content-length'))
-  if (declared > maxBytes) throw tooBig()
+  if (declared > maxBytes) throw tooBig(lang)
   const body = res.body
   if (!body || typeof body.getReader !== 'function') {
     const text = await res.text()
-    if (new TextEncoder().encode(text).length > maxBytes) throw tooBig()
+    if (new TextEncoder().encode(text).length > maxBytes) throw tooBig(lang)
     return text
   }
   const reader = body.getReader()
@@ -358,7 +364,7 @@ export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_
     total += value.byteLength
     if (total > maxBytes) {
       await reader.cancel().catch(() => undefined)
-      throw tooBig()
+      throw tooBig(lang)
     }
     chunks.push(value)
   }
@@ -375,15 +381,16 @@ export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_
  * GET over https only. Follows each redirect by hand, checking the new address before any request goes to it, and
  * returns the body read up to `maxBytes`. `what` names the file in the messages ("o catálogo", "o app.json").
  */
-async function getHttps(url: string, what: string, fetchImpl: typeof fetch, timeoutMs: number, maxBytes: number): Promise<string> {
+async function getHttps(url: string, what: string, fetchImpl: typeof fetch, timeoutMs: number, maxBytes: number, lang: CoreLang): Promise<string> {
+  const T = textsIn(lang)
   let u: URL
   try {
     u = new URL(url)
   } catch {
-    throw new CatalogError(`endereço inválido: ${url}`)
+    throw new CatalogError(T(`endereço inválido: ${url}`, `invalid address: ${url}`))
   }
-  if (u.protocol !== 'https:') throw new CatalogError(`${what} só pode ser baixado por https`)
-  if (typeof fetchImpl !== 'function') throw new CatalogError('este Node não consegue baixar arquivos; use o Node 18 ou mais novo')
+  if (u.protocol !== 'https:') throw new CatalogError(T(`${what} só pode ser baixado por https`, `${what} can only be downloaded over https`))
+  if (typeof fetchImpl !== 'function') throw new CatalogError(T('este Node não consegue baixar arquivos; use o Node 18 ou mais novo', 'this Node cannot download files; use Node 18 or newer'))
   const signal = AbortSignal.timeout(timeoutMs)
   let res: Response
   // Follows the redirects by hand: each new address must be https before any request goes to it.
@@ -391,27 +398,27 @@ async function getHttps(url: string, what: string, fetchImpl: typeof fetch, time
     try {
       res = await fetchImpl(u.href, { signal, redirect: 'manual', headers: { accept: 'application/json' } })
     } catch (err) {
-      throw new CatalogError(`não consegui conectar (${err instanceof Error && err.message ? err.message : 'erro de rede'})`)
+      throw new CatalogError(T(`não consegui conectar (${err instanceof Error && err.message ? err.message : 'erro de rede'})`, `could not connect (${err instanceof Error && err.message ? err.message : 'network error'})`))
     }
     // A browser hides the address of a manual redirect: it cannot be checked, so it is refused.
-    if (res.type === 'opaqueredirect' || res.status === 0) throw new CatalogError('o endereço redirecionou para um lugar que não dá para conferir / the address redirected somewhere that cannot be checked')
+    if (res.type === 'opaqueredirect' || res.status === 0) throw new CatalogError(T('o endereço redirecionou para um lugar que não dá para conferir / the address redirected somewhere that cannot be checked', 'the address redirected somewhere that cannot be checked'))
     if (res.status < 300 || res.status > 399 || res.status === 304) break
     const location = res.headers?.get?.('location')
-    if (!location) throw new CatalogError('o endereço redirecionou sem dizer para onde / the address redirected without a location')
-    if (hop >= MAX_CATALOG_REDIRECTS) throw new CatalogError('redirecionamentos demais / too many redirects')
+    if (!location) throw new CatalogError(T('o endereço redirecionou sem dizer para onde / the address redirected without a location', 'the address redirected without a location'))
+    if (hop >= MAX_CATALOG_REDIRECTS) throw new CatalogError(T('redirecionamentos demais / too many redirects', 'too many redirects'))
     let next: URL
     try {
       next = new URL(location, u)
     } catch {
-      throw new CatalogError('o endereço redirecionou para um endereço inválido / the address redirected to an invalid address')
+      throw new CatalogError(T('o endereço redirecionou para um endereço inválido / the address redirected to an invalid address', 'the address redirected to an invalid address'))
     }
-    if (next.protocol !== 'https:') throw new CatalogError('o endereço redirecionou para fora do https')
+    if (next.protocol !== 'https:') throw new CatalogError(T('o endereço redirecionou para fora do https', 'the address redirected away from https'))
     u = next
   }
-  if (!res.ok) throw new CatalogError(`o servidor respondeu ${res.status}`)
+  if (!res.ok) throw new CatalogError(T(`o servidor respondeu ${res.status}`, `the server answered ${res.status}`))
   // A fetch that follows redirects on its own (ignoring `redirect: 'manual'`) still cannot land on http.
-  if (res.url && !res.url.startsWith('https:')) throw new CatalogError('o endereço redirecionou para fora do https')
-  return readLimited(res, maxBytes)
+  if (res.url && !res.url.startsWith('https:')) throw new CatalogError(T('o endereço redirecionou para fora do https', 'the address redirected away from https'))
+  return readLimited(res, maxBytes, lang)
 }
 
 /**
@@ -420,13 +427,14 @@ async function getHttps(url: string, what: string, fetchImpl: typeof fetch, time
  */
 export async function downloadCatalog(
   url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite, feedUrl }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string; feedUrl?: string } = {},
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite, feedUrl, lang = 'pt' }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string; feedUrl?: string; lang?: CoreLang } = {},
 ): Promise<{ catalog: Catalog; text: string }> {
-  const text = await getHttps(url, 'o catálogo', fetchImpl, timeoutMs, MAX_CATALOG_BYTES)
-  const catalog = parseCatalogText(text, 'o catálogo baixado', { checkFuture: true })
+  const T = textsIn(lang)
+  const text = await getHttps(url, T('o catálogo', 'the catalog'), fetchImpl, timeoutMs, MAX_CATALOG_BYTES, lang)
+  const catalog = parseCatalogText(text, T('o catálogo baixado', 'the downloaded catalog'), { checkFuture: true, lang })
   // A catalog that points to another site cannot change where the next ones come from.
-  if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError('o catálogo baixado aponta para outro site')
-  if (feedUrl !== undefined) await checkCatalogFeed(text, feedUrl, { fetchImpl, timeoutMs })
+  if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError(T('o catálogo baixado aponta para outro site', 'the downloaded catalog points to another site'))
+  if (feedUrl !== undefined) await checkCatalogFeed(text, feedUrl, { fetchImpl, timeoutMs, lang })
   return { catalog, text }
 }
 
@@ -437,14 +445,15 @@ export async function downloadCatalog(
 export async function checkCatalogFeed(
   text: string,
   url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000 }: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, lang = 'pt' }: { fetchImpl?: typeof fetch; timeoutMs?: number; lang?: CoreLang } = {},
 ): Promise<void> {
+  const T = textsIn(lang)
   let feedText: string
   try {
-    feedText = await getHttps(url, 'o app.json', fetchImpl, timeoutMs, MAX_FEED_BYTES)
+    feedText = await getHttps(url, T('o app.json', 'app.json'), fetchImpl, timeoutMs, MAX_FEED_BYTES, lang)
   } catch (err) {
-    const why = err instanceof Error && err.message ? err.message : 'erro de rede'
-    throw new CatalogError(`não consegui conferir o catálogo com o app.json do site (${why}) / could not check the catalog against the site app.json`, [], 'hash')
+    const why = err instanceof Error && err.message ? err.message : T('erro de rede', 'network error')
+    throw new CatalogError(T(`não consegui conferir o catálogo com o app.json do site (${why}) / could not check the catalog against the site app.json`, `could not check the catalog against the site's app.json (${why})`), [], 'hash')
   }
   let expected: unknown
   try {
@@ -453,10 +462,10 @@ export async function checkCatalogFeed(
     expected = undefined
   }
   if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) {
-    throw new CatalogError('o app.json do site não traz o sha256 do catálogo / the site app.json does not carry the catalog sha256', [], 'hash')
+    throw new CatalogError(T('o app.json do site não traz o sha256 do catálogo / the site app.json does not carry the catalog sha256', 'the site app.json does not carry the catalog sha256'), [], 'hash')
   }
   if ((await sha256Hex(text)) !== expected) {
-    throw new CatalogError('o catálogo baixado não bate com o sha256 do app.json do site / the downloaded catalog does not match the sha256 in the site app.json', [], 'hash')
+    throw new CatalogError(T('o catálogo baixado não bate com o sha256 do app.json do site / the downloaded catalog does not match the sha256 in the site app.json', 'the downloaded catalog does not match the sha256 in the site app.json'), [], 'hash')
   }
 }
 
@@ -466,6 +475,42 @@ export function indexCatalog(cat: Pick<Catalog, 'items' | 'packs'>): CatalogInde
   for (const m of cat.items) byId[m.id] = m
   for (const p of cat.packs) packById[p.id] = p
   return { byId, packById }
+}
+
+/** Item in the chosen language: swaps the texts for those of the "en" block when they exist. */
+export function localize(m: CatalogItem, lang: string): CatalogItem {
+  if (lang !== 'en' || !m.en) return m
+  const e = m.en as Record<string, string | undefined>
+  const i = m.i
+  return {
+    ...m,
+    name: e.name || m.name,
+    sub: e.sub || m.sub,
+    what: e.what || m.what,
+    run: e.run || m.run,
+    note: e.note || m.note,
+    i: { ...i, ...(i.msg ? { msg: e.msg || i.msg } : {}), ...(i.msgWin ? { msgWin: e.msgWin || i.msgWin } : {}), ...(i.msgMac ? { msgMac: e.msgMac || i.msgMac } : {}) },
+  }
+}
+
+const withTexts = <T extends object>(base: T, en: unknown): T => (isObj(en) ? { ...base, ...en } : base)
+
+/**
+ * The whole catalog in the chosen language, for the terminal: items, packs and the names of categories, kinds, places,
+ * prerequisites, themes and levels. Ids, commands and everything else stay; a text with no English stays in Portuguese.
+ */
+export function localizeCatalog(cat: Catalog, lang: string): Catalog {
+  if (lang !== 'en' || !isObj(cat.en)) return cat
+  const en = cat.en
+  return {
+    ...cat,
+    ...Object.fromEntries(['categories', 'kinds', 'environments', 'prerequisites', 'prerequisiteInfo', 'themes', 'levels'].filter((k) => isObj(cat[k])).map((k) => [k, withTexts(cat[k] as Obj, en[k])])),
+    items: cat.items.map((m) => {
+      const x = m.en as Obj | undefined
+      return x ? { ...localize(m, lang), ...(x.risk ? { risk: String(x.risk) } : {}), ...(x.network ? { network: String(x.network) } : {}) } : m
+    }),
+    packs: cat.packs.map((p) => withTexts(p, p.en)),
+  }
 }
 
 export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m.gh.stars || 0) < cat.starThreshold
@@ -479,9 +524,10 @@ export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'kinds'>) => cat.ki
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.stars || 0) - (a.gh.stars || 0) || a.name.localeCompare(b.name, 'pt-BR')
 
 /** "Todos os Claude, Programa" when it works in the browser, on the web and on the PC. */
-export function whereShort(env: readonly string[], cat: Pick<Catalog, 'environments'>): string {
+export function whereShort(env: readonly string[], cat: Pick<Catalog, 'environments'>, lang: CoreLang = 'pt'): string {
+  const T = textsIn(lang)
   const all3 = CLAUDE_ENVS.every((e) => env.includes(e))
-  const out = all3 ? ['Todos os Claude'] : []
+  const out = all3 ? [T('Todos os Claude', 'Every Claude')] : []
   for (const e of ENV_ORDER) {
     if (!env.includes(e) || (all3 && e !== 'app')) continue
     out.push(cat.environments[e]?.short || e)
@@ -523,10 +569,11 @@ export function resolveChoice(value: unknown, dict: Record<string, string | Envi
   return null
 }
 
-export function licenseInfo(l: string | null | undefined): { t: string; d: string } {
-  if (l === 'MIT' || l === 'Apache-2.0' || l === 'ISC' || l === 'Unlicense') return { t: l, d: 'Pode usar até em trabalho comercial.' }
-  if (/GPL/.test(l || '')) return { t: l!, d: 'Livre, mas quem distribuir mudanças precisa abrir o código também.' }
-  return { t: l && l !== 'NOASSERTION' ? l : 'Sem licença clara', d: 'Confira a licença no repositório antes de usar em algo comercial.' }
+export function licenseInfo(l: string | null | undefined, lang: CoreLang = 'pt'): { t: string; d: string } {
+  const T = textsIn(lang)
+  if (l === 'MIT' || l === 'Apache-2.0' || l === 'ISC' || l === 'Unlicense') return { t: l, d: T('Pode usar até em trabalho comercial.', 'You can use it even in commercial work.') }
+  if (/GPL/.test(l || '')) return { t: l!, d: T('Livre, mas quem distribuir mudanças precisa abrir o código também.', 'Free, but whoever distributes changes must open the code too.') }
+  return { t: l && l !== 'NOASSERTION' ? l : T('Sem licença clara', 'No clear license'), d: T('Confira a licença no repositório antes de usar em algo comercial.', 'Check the license in the repository before using it in something commercial.') }
 }
 
 /** Advanced use: the item or the pack shows the risk warning on the site, in the manager and in the terminal before installing. */

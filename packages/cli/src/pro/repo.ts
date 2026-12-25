@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from '
 import { homedir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
+import { say as tx } from '../lang.ts'
 
 /** Site support page: donations by Pix and GitHub Sponsors. Pro has not opened yet. */
 export const SUPPORT_URL = 'https://specialistagent.com.br/support'
@@ -24,8 +25,8 @@ type Env = Record<string, string | undefined>
 
 export function proRepo(env: Env = process.env): string {
   const repo = String(env.SPECIALIST_PRO_REPO || DEFAULT_PRO_REPO).trim()
-  if (!repo) throw new Error(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${SUPPORT_URL}`)
-  if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.')
+  if (!repo) throw new Error(tx(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${SUPPORT_URL}`, `Specialist Agent Pro is not open yet. To support the project: ${SUPPORT_URL}`))
+  if (!REPO_RE.test(repo)) throw new Error(tx('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.', 'SPECIALIST_PRO_REPO must look like owner/repository, for example Howlks/specialist-agent-pro.'))
   return repo
 }
 
@@ -49,13 +50,13 @@ export function syncProRepo(repo: string, dir: string, env: Env = process.env): 
   const opts = { stdio: ['ignore', 'inherit', 'pipe'] as ('ignore' | 'inherit' | 'pipe')[], env: gitEnv, encoding: 'utf8' as const, windowsHide: true }
   if (existsSync(dir)) {
     if (!existsSync(join(dir, '.git'))) return { ok: false, reason: 'notgit' }
-    say(c.dim(`  Atualizando o Pro em ${tilde(dir)}...`))
+    say(c.dim(tx(`  Atualizando o Pro em ${tilde(dir)}...`, `  Updating Pro in ${tilde(dir)}...`)))
     const r = spawnSync('git', ['-C', dir, 'pull', '--ff-only'], opts)
     return r.status === 0 ? { ok: true } : { ok: true, stale: true, error: r.stderr || '' }
   }
   mkdirSync(dirname(dir), { recursive: true })
   const url = `https://github.com/${repo}.git`
-  say(c.dim(`  Baixando ${url}...`))
+  say(c.dim(tx(`  Baixando ${url}...`, `  Downloading ${url}...`)))
   const r = spawnSync('git', ['clone', '--depth', '1', url, dir], opts)
   if (r.status === 0) return { ok: true }
   return { ok: false, reason: 'clone', error: r.stderr || r.error?.message || '' }

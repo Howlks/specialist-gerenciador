@@ -36,10 +36,10 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 - Built in two PRs: PR1 in the core and the terminal (R1 to R9, R13 to R15); PR2 in the agent and the window (R10 to R12).
 - `packages/core/src/politica.ts` (new) — format, validation and evaluation (R2, R3, R6); pure, like `plan.ts`, which also runs in the browser
 - `packages/core/src/node/politica.ts` (new) — finds and reads the files (R1, R4)
-- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:296` — `buildPlan` and `recusados` (R7); `:184` — `PlannedItem`
+- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:328` — `buildPlan` and `recusados` (R7); `:196` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/policy.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:12` and `:15` — the command; `packages/cli/src/run.ts:56` — dispatch
-- `packages/cli/src/mcp/tools.ts:310` — `install_plan`; `:345` — `open_in_app` (R9)
+- `packages/cli/src/mcp/tools.ts:293` — `install_plan`; `:328` — `open_in_app` (R9)
 - `apps/manager/src/agent/ops.ts:84` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:106` — the check next to `inWindow`; `:180-227` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
 - `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:304` — `Plan` gets `recusados`
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/manager/src/interface/src/api/http.ts:110` — the 403 `politica` (R12)

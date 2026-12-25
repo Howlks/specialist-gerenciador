@@ -24,8 +24,8 @@ import type { RegistryStore } from './store.ts'
 // Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
 const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
 
-/** Runs a change of the agent files; a refusal goes to the log in both languages and fails the step. */
-const agentStep = (label: string, change: (log: (text: string) => void) => void): RunStep => ({
+/** Runs a change of the agent files; a refusal goes to the log and fails the step. */
+const agentStep = (label: string, lang: Lang, change: (log: (text: string) => void) => void): RunStep => ({
   k: 'fn',
   label,
   run: (log) => {
@@ -34,13 +34,13 @@ const agentStep = (label: string, change: (log: (text: string) => void) => void)
       return { ok: true }
     } catch (err) {
       if (!(err instanceof AgentFileError)) throw err
-      log(`! ${err.message} / ${err.en}`)
+      log('! ' + (lang === 'en' ? err.en : err.message))
       return { ok: false }
     }
   },
 })
 
-export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
+export function toJobStep(s: Step, extra: Partial<RunStep> = {}, lang: Lang = 'pt'): RunStep {
   switch (s.type) {
     case 'exec':
       return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, cloneOf: s.cloneOf, afterClone: s.afterClone, label: s.label, ...extra }
@@ -51,7 +51,7 @@ export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
     case 'mkdir':
       return { k: 'mkdir', path: s.path, ...extra }
     case 'agents':
-      return { ...agentStep(s.label, () => void installAgents(s)), ...extra }
+      return { ...agentStep(s.label, lang, () => void installAgents(s)), ...extra }
     case 'mcp':
       // The window plans only for Claude Code (no `ai` yet), so its plans never have this step: the window's half of
       // planned/manage-cursor-and-codex.md (R13, R15) runs it.
@@ -104,7 +104,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     for (const it of plan.items) {
       if (skipped(it)) continue
       steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
-      it.steps.forEach((s) => steps.push(toJobStep(s, { itemId: it.m.id })))
+      it.steps.forEach((s) => steps.push(toJobStep(s, { itemId: it.m.id }, lang)))
     }
     return {
       steps,
@@ -160,7 +160,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       if (e.remote) steps.push(...getCode(e.path || ''))
       if (m && m.i.t === 'agentfile') {
         const agents = m.i.agents || []
-        steps.push(agentStep(T.copyAgents, () => void installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })))
+        steps.push(agentStep(T.copyAgents, lang, () => void installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })))
       }
       if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
@@ -200,7 +200,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       ]
     }
     if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
-    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, () => void setAgents(ctx.home, e.itemId!, on))]
+    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => void setAgents(ctx.home, e.itemId!, on))]
     return []
   }
 
@@ -222,7 +222,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
         return { ok: r !== false }
       })
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
-      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), (log) => removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path))))] : []
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path))))] : []
       return [header, ...agents, move, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]

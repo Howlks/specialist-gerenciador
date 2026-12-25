@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { lockOwner, processAlive, readState } from '@specialist-agent/manager/agent/state'
 import { DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 import { ROUTES } from '@specialist-agent/manager/shared/routes'
+import { say as tx } from '../lang.ts'
 
 export interface Health {
   app: string
@@ -75,10 +76,10 @@ export async function agentFromStatePatiently(stateFile: string, ms = 10000, f: 
  */
 export async function agentWithoutState(stateFile: string, f: typeof fetch = fetch): Promise<string | null> {
   const owner = lockOwner(stateFile)
-  if (owner !== null) return `há um agente deste usuário rodando (pid ${owner}) que o arquivo de estado não nomeia`
+  if (owner !== null) return tx(`há um agente deste usuário rodando (pid ${owner}) que o arquivo de estado não nomeia`, `an agent of this user is running (pid ${owner}) that the state file does not name`)
   if (readState(stateFile)) return null
   const s = await health(DEFAULT_PORT, f)
-  return s ? `o arquivo de estado está ilegível e um agente responde na porta ${DEFAULT_PORT} (pid ${s.pid}); não sei se é o seu` : null
+  return s ? tx(`o arquivo de estado está ilegível e um agente responde na porta ${DEFAULT_PORT} (pid ${s.pid}); não sei se é o seu`, `the state file cannot be read and an agent answers on port ${DEFAULT_PORT} (pid ${s.pid}); it may not be yours`) : null
 }
 
 /** Waits for the state's agent to answer (the port may change when the default one is taken: the state is read again on each loop). */
@@ -122,7 +123,7 @@ export async function postAgent(port: number, token: string, route: string, body
 export async function callAgent(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, route: string, body: unknown, f: typeof fetch = fetch) {
   // The secret code only goes to whoever has the state's pid.
   const s = await health(a.port, f)
-  if (!s || s.pid !== a.pid) throw new Error('a porta não é do agente deste usuário')
+  if (!s || s.pid !== a.pid) throw new Error(tx('a porta não é do agente deste usuário', "the port does not belong to this user's agent"))
   return (await postAgent(a.port, a.token, route, body, { f })).ok
 }
 

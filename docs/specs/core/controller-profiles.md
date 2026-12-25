@@ -21,9 +21,9 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 ## Files
 
 - `packages/cli/src/commands/profile.ts:56` — `profile`; `:29` — `list`; `:48` — `askedAis` (R3 to R6)
-- `packages/cli/src/commands/library.ts:15` — `showChange`, the result (R7)
-- `packages/cli/src/context-controller.ts:24` — `openController`, with the manager's catalog (R2)
-- `packages/cli/src/mcp/context-tools.ts:58` — `activate_profile` (R8)
+- `packages/cli/src/commands/library.ts:16` — `showChange`, the result (R7)
+- `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog (R2)
+- `packages/cli/src/mcp/context-tools.ts:59` — `activate_profile` (R8)
 - In the library: [profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts), [catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts) and `applyProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L380)
 
 ## Tests

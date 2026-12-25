@@ -2,6 +2,7 @@
 // process's memory and removed from every text the process can show or write.
 
 /** The terminal the command talks to: the real one in use, a fake one in the tests. */
+import { say as tx } from '../lang.ts'
 export interface TtyInput {
   isTTY?: boolean
   setRawMode?: (on: boolean) => unknown
@@ -150,7 +151,7 @@ export function guardProcess(redactor: Redactor, proc: NodeJS.Process = process)
   Error.stackTraceLimit = 0
   const onFatal = (err: unknown) => {
     const message = err instanceof Error ? err.message : String(err)
-    originals[1]!.call(proc.stderr, redactor.redact(`  Algo deu errado: ${message.slice(0, 200)}\n`))
+    originals[1]!.call(proc.stderr, redactor.redact(tx(`  Algo deu errado: ${message.slice(0, 200)}\n`, `  Something went wrong: ${message.slice(0, 200)}\n`)))
     proc.exit(1)
   }
   proc.on('uncaughtException', onFatal)

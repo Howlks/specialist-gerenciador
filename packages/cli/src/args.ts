@@ -1,4 +1,5 @@
 // Argument parsing. Commands, subcommands and flags have only English names.
+import { LANGS, say as tx } from './lang.ts'
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -44,7 +45,7 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain'
+  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'lang'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -82,14 +83,15 @@ const FLAGS: Record<Flag, readonly string[]> = {
   noFail: ['no-fail'],
   from: ['from'],
   explain: ['explain'],
+  lang: ['lang'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'respostas.json' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', lang: 'en' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
 
 /** The flag as messages show it: its first name (`--dry-run`), whatever name was typed. */
 export const flagName = (key: Flag): string => '--' + FLAGS[key][0]
 
-/** Flags each command accepts (help and version apply to all). */
+/** Flags each command accepts (help, version and lang apply to all). */
 const ALLOWED: Record<Command, Flag[]> = {
   open: ['noWindow'],
   agent: ['background', 'allData', 'noAutostart', 'noDesktop', 'noProtocol'],
@@ -138,16 +140,17 @@ export function parseArgs(argv: readonly string[]): { positional: string[]; flag
       continue
     }
     const key = lookUp(LOOKUP, name)
-    if (!key) throw new UsageError(`Opção desconhecida: ${a}`)
+    if (!key) throw new UsageError(tx(`Opção desconhecida: ${a}`, `Unknown option: ${a}`))
     if (key in VALUE_FLAGS) {
       if (value === undefined) {
         value = argv[i + 1]
-        if (value === undefined || String(value).startsWith('--')) throw new UsageError(`Falta o valor de ${flagName(key)}. Exemplo: ${flagName(key)} ${VALUE_FLAGS[key]}`)
+        if (value === undefined || String(value).startsWith('--')) throw new UsageError(tx(`Falta o valor de ${flagName(key)}. Exemplo: ${flagName(key)} ${VALUE_FLAGS[key]}`, `Missing value for ${flagName(key)}. Example: ${flagName(key)} ${VALUE_FLAGS[key]}`))
         i++
       }
+      if (key === 'lang' && !LANGS.some((l) => l === String(value).toLowerCase())) throw new UsageError(tx('Use --lang pt ou --lang en.', 'Use --lang pt or --lang en.'))
       flags[key] = String(value)
     } else {
-      if (value !== undefined) throw new UsageError(`A opção ${flagName(key)} não recebe valor.`)
+      if (value !== undefined) throw new UsageError(tx(`A opção ${flagName(key)} não recebe valor.`, `The ${flagName(key)} option does not take a value.`))
       flags[key] = true
     }
   }
@@ -155,9 +158,9 @@ export function parseArgs(argv: readonly string[]): { positional: string[]; flag
 }
 
 export function checkFlags(command: Command, flags: Flags): void {
-  const ok = new Set<string>([...(ALLOWED[command] || []), 'help', 'version'])
+  const ok = new Set<string>([...(ALLOWED[command] || []), 'help', 'version', 'lang'])
   const bad = (Object.keys(flags) as Flag[]).filter((k) => !ok.has(k))
-  if (bad.length) throw new UsageError(`A opção ${flagName(bad[0]!)} não serve para o comando ${command}.`)
+  if (bad.length) throw new UsageError(tx(`A opção ${flagName(bad[0]!)} não serve para o comando ${command}.`, `The ${flagName(bad[0]!)} option does not work with the ${command} command.`))
 }
 
 /** Value of a flag that takes text (or undefined). */

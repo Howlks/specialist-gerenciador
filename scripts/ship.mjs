@@ -32,7 +32,8 @@ const LIVE_TRIES = 11;
 const MAX_WAIT = 720;
 const LIVE_MS = 30_000;
 
-const exec = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+// The file list of a large pull request comes with its patches and passes Node's default of 1 MB.
+const exec = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 256 * 1024 * 1024 }).trim();
 /** What a failed command said, on one line. */
 const reason = (e) => String(e?.stderr || e?.message || e).split("\n").map((l) => l.trim()).filter(Boolean).join(" ") || "no reason given";
 

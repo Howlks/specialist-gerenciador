@@ -10,6 +10,7 @@ import { Aborted, Redactor, argLooksLikeKey, guardProcess, looksLikeKey, readLin
 import { readVersion } from '../context.ts'
 import { printHelp } from '../help.ts'
 import { CLI, isYes } from '../ui.ts'
+import { say as tx } from '../lang.ts'
 
 export const MAX_QUESTIONS = 10
 /** 10 questions × 3 providers, plus one retry each: no run makes more calls than this. */
@@ -79,42 +80,42 @@ export function readQuestions(path: string): Questions {
   try {
     fd = openSync(path, 'r')
   } catch {
-    throw new GeoError('file', 'Não achei o arquivo de perguntas.')
+    throw new GeoError('file', tx('Não achei o arquivo de perguntas.', 'Could not find the questions file.'))
   }
   let raw: string
   try {
     const stat = fstatSync(fd)
-    if (!stat.isFile()) throw new GeoError('file', 'O arquivo de perguntas precisa ser um arquivo comum (não uma pasta).')
-    if (stat.size > MAX_FILE) throw new GeoError('file', 'O arquivo de perguntas passa de 64 KB.')
+    if (!stat.isFile()) throw new GeoError('file', tx('O arquivo de perguntas precisa ser um arquivo comum (não uma pasta).', 'The questions file must be a regular file (not a folder).'))
+    if (stat.size > MAX_FILE) throw new GeoError('file', tx('O arquivo de perguntas passa de 64 KB.', 'The questions file is over 64 KB.'))
     raw = readFileSync(fd, 'utf8')
   } catch (e) {
-    throw e instanceof GeoError ? e : new GeoError('file', 'Não consegui ler o arquivo de perguntas.')
+    throw e instanceof GeoError ? e : new GeoError('file', tx('Não consegui ler o arquivo de perguntas.', 'Could not read the questions file.'))
   } finally {
     closeSync(fd)
   }
-  if (raw.length > MAX_FILE) throw new GeoError('file', 'O arquivo de perguntas passa de 64 KB.')
+  if (raw.length > MAX_FILE) throw new GeoError('file', tx('O arquivo de perguntas passa de 64 KB.', 'The questions file is over 64 KB.'))
   let data: unknown
   try {
     data = JSON.parse(raw)
   } catch {
-    throw new GeoError('file', 'O arquivo de perguntas não é um JSON válido.')
+    throw new GeoError('file', tx('O arquivo de perguntas não é um JSON válido.', 'The questions file is not valid JSON.'))
   }
   const o = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>
   const list = o.questions
-  if (!Array.isArray(list) || list.length < 1 || list.length > MAX_QUESTIONS) throw new GeoError('file', `O arquivo precisa de "questions" com 1 a ${MAX_QUESTIONS} perguntas.`)
+  if (!Array.isArray(list) || list.length < 1 || list.length > MAX_QUESTIONS) throw new GeoError('file', tx(`O arquivo precisa de "questions" com 1 a ${MAX_QUESTIONS} perguntas.`, `The file needs "questions" with 1 to ${MAX_QUESTIONS} questions.`))
   const questions = list.map((q, i) => {
     const text = typeof q === 'string' ? q.trim() : ''
-    if (text.length < 3 || text.length > 500 || ONE_LINE_CONTROL.test(text)) throw new GeoError('file', `A pergunta ${i + 1} precisa ser um texto de 3 a 500 caracteres, numa linha só.`)
+    if (text.length < 3 || text.length > 500 || ONE_LINE_CONTROL.test(text)) throw new GeoError('file', tx(`A pergunta ${i + 1} precisa ser um texto de 3 a 500 caracteres, numa linha só.`, `Question ${i + 1} must be a text of 3 to 500 characters, on a single line.`))
     return text
   })
   const brand = typeof o.brand === 'string' ? o.brand.replace(CONTROL, '').trim().slice(0, 100) : ''
   const models: Partial<Record<ProviderId, string>> = {}
   if (o.models !== undefined) {
-    if (!o.models || typeof o.models !== 'object' || Array.isArray(o.models)) throw new GeoError('file', '"models" precisa ser um objeto, como { "openai": "<id do modelo>" }.')
+    if (!o.models || typeof o.models !== 'object' || Array.isArray(o.models)) throw new GeoError('file', tx('"models" precisa ser um objeto, como { "openai": "<id do modelo>" }.', '"models" must be an object, like { "openai": "<model id>" }.'))
     for (const [id, model] of Object.entries(o.models as Record<string, unknown>)) {
       const p = PROVIDERS.find((x) => x.id === id)
-      if (!p) throw new GeoError('file', '"models" só aceita openai, gemini e perplexity.')
-      if (!validModel(p, model)) throw new GeoError('file', `O modelo de ${p.name} em "models" não tem o formato de um id de modelo.`)
+      if (!p) throw new GeoError('file', tx('"models" só aceita openai, gemini e perplexity.', '"models" only accepts openai, gemini and perplexity.'))
+      if (!validModel(p, model)) throw new GeoError('file', tx(`O modelo de ${p.name} em "models" não tem o formato de um id de modelo.`, `The ${p.name} model in "models" does not look like a model id.`))
       models[p.id] = model
     }
   }
@@ -135,10 +136,10 @@ function writeNew(path: string, data: string): string {
       writeFileSync(target, data, { flag: 'wx', mode: 0o600 })
       return target
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw new GeoError('file', 'Não consegui gravar o arquivo de respostas.')
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw new GeoError('file', tx('Não consegui gravar o arquivo de respostas.', 'Could not write the answers file.'))
     }
   }
-  throw new GeoError('file', 'Já existem 99 arquivos de respostas ao lado deste.')
+  throw new GeoError('file', tx('Já existem 99 arquivos de respostas ao lado deste.', 'There are already 99 answers files next to this one.'))
 }
 
 export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new Redactor()): Promise<number> {
@@ -149,8 +150,8 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
   // Arguments: only `ask <file>`. Nothing typed is shown back, so a key typed by mistake never reaches the screen again.
   const args = argv.map(String)
   if (args.some(argLooksLikeKey)) {
-    err('  Isso parece uma chave de API na linha de comando. O geo ask não aceita chave assim: ela fica no histórico do terminal.')
-    err('  Revogue essa chave agora no site da empresa da IA e crie outra. O geo ask pede a chave numa tela que não mostra o que você digita.')
+    err(tx('  Isso parece uma chave de API na linha de comando. O geo ask não aceita chave assim: ela fica no histórico do terminal.', '  This looks like an API key on the command line. geo ask does not take keys this way: they stay in the terminal history.'))
+    err(tx('  Revogue essa chave agora no site da empresa da IA e crie outra. O geo ask pede a chave numa tela que não mostra o que você digita.', "  Revoke this key now on the AI company's site and create another. geo ask asks for the key on a screen that does not show what you type."))
     return 1
   }
   if (args.includes('--help') || args.includes('-h') || args[0] === 'help') {
@@ -162,22 +163,22 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
     return 0
   }
   if (args[0] !== 'ask' || args.length !== 2 || args[1]!.startsWith('-')) {
-    err(`  Use: ${CLI} geo ask <arquivo de perguntas .json>`)
-    err(`  Veja a ajuda: ${CLI} help geo`)
+    err(tx(`  Use: ${CLI} geo ask <arquivo de perguntas .json>`, `  Use: ${CLI} geo ask <questions file .json>`))
+    err(tx(`  Veja a ajuda: ${CLI} help geo`, `  See the help: ${CLI} help geo`))
     return 1
   }
 
   // Only a real terminal, typed by a person: never a pipe, a file or a program in place of the keyboard.
   if (!deps.input.isTTY || !deps.output.isTTY || typeof deps.input.setRawMode !== 'function') {
-    err('  O geo ask só roda numa janela de terminal aberta por você: ele pede cada chave numa tela que não mostra o que você digita.')
-    err('  Não aceita chave por variável de ambiente, arquivo, argumento ou por outro programa (como um agente de IA) no lugar do teclado.')
+    err(tx('  O geo ask só roda numa janela de terminal aberta por você: ele pede cada chave numa tela que não mostra o que você digita.', '  geo ask only runs in a terminal window that you opened: it asks for each key on a screen that does not show what you type.'))
+    err(tx('  Não aceita chave por variável de ambiente, arquivo, argumento ou por outro programa (como um agente de IA) no lugar do teclado.', '  It does not take keys from an environment variable, a file, an argument or another program (like an AI agent) in place of the keyboard.'))
     return 1
   }
   const overrides = networkOverrides(deps.env, deps.execArgv)
   if (overrides.length) {
-    err(`  O geo ask não roda com estas configurações de rede: ${overrides.join(', ')}.`)
-    err('  Com proxy ou outro certificado, a chave poderia passar por outro computador. Tire-as nesta janela e rode de novo')
-    err('  (PowerShell: $env:HTTPS_PROXY = $null; Mac e Linux: unset HTTPS_PROXY).')
+    err(tx(`  O geo ask não roda com estas configurações de rede: ${overrides.join(', ')}.`, `  geo ask does not run with these network settings: ${overrides.join(', ')}.`))
+    err(tx('  Com proxy ou outro certificado, a chave poderia passar por outro computador. Tire-as nesta janela e rode de novo', '  With a proxy or another certificate, the key could pass through another computer. Remove them in this window and run again'))
+    err(tx('  (PowerShell: $env:HTTPS_PROXY = $null; Mac e Linux: unset HTTPS_PROXY).', '  (PowerShell: $env:HTTPS_PROXY = $null; Mac and Linux: unset HTTPS_PROXY).'))
     return 1
   }
 
@@ -186,37 +187,37 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
   try {
     q = readQuestions(questionsPath)
   } catch (e) {
-    err('  ' + (e instanceof Error ? e.message : 'Arquivo de perguntas inválido.'))
+    err('  ' + (e instanceof Error ? e.message : tx('Arquivo de perguntas inválido.', 'Invalid questions file.')))
     return 1
   }
 
   out()
-  out(`  Perguntar a outras IAs com a sua chave · ${q.questions.length} pergunta(s)${q.brand ? ` sobre ${q.brand}` : ''}`)
-  out('  Cole a chave de cada IA e aperte Enter. A tela não mostra nada do que você digita, nem asteriscos.')
-  out('  Enter vazio pula aquela IA. A chave fica só na memória deste programa enquanto ele roda: não vai para arquivo,')
-  out('  histórico, nem para a IA que você usa no chat. Ctrl+C cancela sem enviar nada.')
+  out(tx(`  Perguntar a outras IAs com a sua chave · ${q.questions.length} pergunta(s)${q.brand ? ` sobre ${q.brand}` : ''}`, `  Ask other AIs with your own key · ${q.questions.length} question(s)${q.brand ? ` sobre ${q.brand}` : ''}`))
+  out(tx('  Cole a chave de cada IA e aperte Enter. A tela não mostra nada do que você digita, nem asteriscos.', '  Paste the key of each AI and press Enter. The screen shows nothing of what you type, not even asterisks.'))
+  out(tx('  Enter vazio pula aquela IA. A chave fica só na memória deste programa enquanto ele roda: não vai para arquivo,', "  An empty Enter skips that AI. The key stays only in this program's memory while it runs: it does not go to a file,"))
+  out(tx('  histórico, nem para a IA que você usa no chat. Ctrl+C cancela sem enviar nada.', '  to the history, or to the AI you use in the chat. Ctrl+C cancels without sending anything.'))
   out()
   const keys = new Map<ProviderId, string>()
   try {
     for (const p of PROVIDERS) {
-      const key = await readLine(`  Chave de API para ${p.name} (Enter pula): `, deps.input, deps.output, { hidden: true })
-      if (!key) out('    pulada')
-      else if (!looksLikeKey(key)) out(`    isso não parece uma chave (20 a 300 caracteres, sem espaços); ${p.name} fica de fora`)
+      const key = await readLine(tx(`  Chave de API para ${p.name} (Enter pula): `, `  API key for ${p.name} (Enter skips): `), deps.input, deps.output, { hidden: true })
+      if (!key) out(tx('    pulada', '    skipped'))
+      else if (!looksLikeKey(key)) out(tx(`    isso não parece uma chave (20 a 300 caracteres, sem espaços); ${p.name} fica de fora`, `    this does not look like a key (20 to 300 characters, no spaces); ${p.name} is left out`))
       else {
         redactor.add(key)
         keys.set(p.id, key)
-        out('    recebida')
+        out(tx('    recebida', '    received'))
       }
     }
   } catch (e) {
     if (e instanceof Aborted) {
-      out('  Cancelado. Nada foi enviado.')
+      out(tx('  Cancelado. Nada foi enviado.', '  Canceled. Nothing was sent.'))
       return 130
     }
     throw e
   }
   if (!keys.size) {
-    out('  Nenhuma chave: nada foi enviado.')
+    out(tx('  Nenhuma chave: nada foi enviado.', '  No key: nothing was sent.'))
     return 0
   }
 
@@ -225,26 +226,26 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
   const asked = PROVIDERS.filter((p) => keys.has(p.id))
   const requests = asked.length * q.questions.length
   out()
-  out('  Plano')
+  out(tx('  Plano', '  Plan'))
   for (const p of PROVIDERS) {
-    if (!keys.has(p.id)) out(`    ${p.name.padEnd(11)} não perguntada (sem chave)`)
-    else out(`    ${p.name.padEnd(11)} ${model(p).padEnd(24)} ${q.questions.length} pedido(s) · ${p.search ? 'com busca na web (cada busca também é cobrada)' : 'só o que o modelo sabe, sem busca na web'}`)
+    if (!keys.has(p.id)) out(tx(`    ${p.name.padEnd(11)} não perguntada (sem chave)`, `    ${p.name.padEnd(11)} not asked (no key)`))
+    else out(tx(`    ${p.name.padEnd(11)} ${model(p).padEnd(24)} ${q.questions.length} pedido(s) · ${p.search ? 'com busca na web (cada busca também é cobrada)' : 'só o que o modelo sabe, sem busca na web'}`, `    ${p.name.padEnd(11)} ${model(p).padEnd(24)} ${q.questions.length} request(s) · ${p.search ? 'with web search (each search is charged too)' : 'only what the model knows, no web search'}`))
   }
-  out(`    Total: ${requests} pedido(s), cobrados na SUA conta de cada empresa, pelo preço dela. Em falha de rede ou erro`)
-  out(`    do servidor, um pedido é repetido no máximo 1 vez. Limite fixo: ${MAX_CALLS} chamadas por vez.`)
-  out(`    Respostas em: ${basename(answersName(questionsPath))} (sem as chaves)`)
+  out(tx(`    Total: ${requests} pedido(s), cobrados na SUA conta de cada empresa, pelo preço dela. Em falha de rede ou erro`, `    Total: ${requests} request(s), charged to YOUR account at each company, at its price. On a network failure or a server`))
+  out(tx(`    do servidor, um pedido é repetido no máximo 1 vez. Limite fixo: ${MAX_CALLS} chamadas por vez.`, `    error, a request is repeated at most once. Fixed limit: ${MAX_CALLS} calls per run.`))
+  out(tx(`    Respostas em: ${basename(answersName(questionsPath))} (sem as chaves)`, `    Answers in: ${basename(answersName(questionsPath))} (without the keys)`))
   let go: string
   try {
-    go = await readLine('  Enviar agora? [s/N] ', deps.input, deps.output, { hidden: false })
+    go = await readLine(tx('  Enviar agora? [s/N] ', '  Send now? [y/N] '), deps.input, deps.output, { hidden: false })
   } catch (e) {
     if (e instanceof Aborted) {
-      out('  Cancelado. Nada foi enviado.')
+      out(tx('  Cancelado. Nada foi enviado.', '  Canceled. Nothing was sent.'))
       return 130
     }
     throw e
   }
   if (!isYes(go)) {
-    out('  Nada foi enviado.')
+    out(tx('  Nada foi enviado.', '  Nothing was sent.'))
     return 0
   }
 
@@ -252,10 +253,10 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
   /** One question to one provider: one retry at most, only on a network error, a timeout, 429 or 5xx. */
   const ask = async (p: Provider, m: string, key: string, question: string) => {
     const url = requestUrl(p, m)
-    let error = 'falha de rede'
+    let error = tx('falha de rede', 'network failure')
     let status = 0
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (calls >= MAX_CALLS) return { ok: false as const, status, error: 'limite de chamadas desta vez' }
+      if (calls >= MAX_CALLS) return { ok: false as const, status, error: tx('limite de chamadas desta vez', 'call limit of this run') }
       calls++
       try {
         const res = await deps.fetch(url.href, {
@@ -275,7 +276,7 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
         }
         if (res.ok) {
           const r = p.parse(json)
-          if (!r.text) return { ok: false as const, status, error: 'resposta sem texto' }
+          if (!r.text) return { ok: false as const, status, error: tx('resposta sem texto', 'answer with no text') }
           return { ok: true as const, status, text: r.text, sources: r.sources }
         }
         const e = (json && typeof json === 'object' ? (json as Record<string, unknown>).error : null) as Record<string, unknown> | string | null
@@ -283,7 +284,7 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
         error = `HTTP ${res.status}${message ? ': ' + clean(message, 200) : ''}`
         if (res.status !== 429 && res.status < 500) break
       } catch (e) {
-        error = e instanceof Error && e.name === 'TimeoutError' ? 'tempo esgotado' : 'falha de rede ou redirecionamento recusado'
+        error = e instanceof Error && e.name === 'TimeoutError' ? tx('tempo esgotado', 'timed out') : tx('falha de rede ou redirecionamento recusado', 'network failure or redirect refused')
       }
     }
     return { ok: false as const, status, error }
@@ -302,9 +303,9 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
         out(`  ${p.name.padEnd(11)} ${i + 1}/${q.questions.length}  ok`)
       } else {
         answers.push({ ...base, ok: false, error: r.error })
-        out(`  ${p.name.padEnd(11)} ${i + 1}/${q.questions.length}  erro: ${r.error}`)
+        out(tx(`  ${p.name.padEnd(11)} ${i + 1}/${q.questions.length}  erro: ${r.error}`, `  ${p.name.padEnd(11)} ${i + 1}/${q.questions.length}  error: ${r.error}`))
         if (r.status === 401 || r.status === 403) {
-          out(`  ${p.name} recusou a chave: as outras perguntas para ela ficam de fora.`)
+          out(tx(`  ${p.name} recusou a chave: as outras perguntas para ela ficam de fora.`, `  ${p.name} refused the key: its other questions are left out.`))
           break
         }
       }
@@ -323,19 +324,19 @@ export async function geo(argv: readonly string[], deps: GeoDeps, redactor = new
   }
   const data = JSON.stringify(doc, null, 2) + '\n'
   if (redactor.leaks(data)) {
-    err('  As respostas ainda tinham uma das chaves; nada foi gravado.')
+    err(tx('  As respostas ainda tinham uma das chaves; nada foi gravado.', '  The answers still had one of the keys; nothing was written.'))
     return 1
   }
   let saved: string
   try {
     saved = writeNew(answersName(questionsPath), data)
   } catch (e) {
-    err('  ' + (e instanceof Error ? e.message : 'Não consegui gravar o arquivo de respostas.'))
+    err('  ' + (e instanceof Error ? e.message : tx('Não consegui gravar o arquivo de respostas.', 'Could not write the answers file.')))
     return 1
   }
   out()
-  out(`  Respostas gravadas em ${basename(saved)} (${answers.filter((a) => a.ok).length} de ${answers.length} com resposta).`)
-  out('  Volte para o chat e diga que terminou. As chaves somem da memória quando este programa fecha.')
+  out(tx(`  Respostas gravadas em ${basename(saved)} (${answers.filter((a) => a.ok).length} de ${answers.length} com resposta).`, `  Answers written to ${basename(saved)} (${answers.filter((a) => a.ok).length} of ${answers.length} answered).`))
+  out(tx('  Volte para o chat e diga que terminou. As chaves somem da memória quando este programa fecha.', '  Go back to the chat and say you are done. The keys leave the memory when this program closes.'))
   return 0
 }
 
@@ -360,7 +361,7 @@ export async function cmdGeo(argv: readonly string[]): Promise<number> {
       redactor,
     )
   } catch (e) {
-    process.stderr.write(redactor.redact(`  Algo deu errado: ${e instanceof Error ? e.message.slice(0, 200) : 'erro'}\n`))
+    process.stderr.write(redactor.redact(tx(`  Algo deu errado: ${e instanceof Error ? e.message.slice(0, 200) : 'erro'}\n`, `  Something went wrong: ${e instanceof Error ? e.message.slice(0, 200) : 'error'}\n`)))
     return 1
   } finally {
     restore()

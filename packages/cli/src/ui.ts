@@ -1,8 +1,9 @@
-// Terminal output: colors, Portuguese formatting and questions.
+// Terminal output: colors, formatting in the terminal's language and questions.
 import { createInterface } from 'node:readline'
 import { homedir } from 'node:os'
 import { sep } from 'node:path'
 import { norm } from '@specialist-agent/core/text'
+import { langOf, say as tx } from './lang.ts'
 
 export { norm } from '@specialist-agent/core/text'
 
@@ -29,16 +30,18 @@ export const c = {
 export const say = (line = '') => console.log(line)
 export const fail = (line: string) => console.error(c.red(line))
 
-const NF = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
-export const fmtStars = (n: unknown) => NF.format(Number(n) || 0)
+/** The locale of numbers and dates. English dates show the month's name: 03/04 reads differently in each country. */
+const locale = () => (langOf() === 'pt' ? 'pt-BR' : 'en-US')
 
-const RTF = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'always' })
+export const fmtStars = (n: unknown) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n) || 0)
+
 export function relTime(iso: string | null | undefined, now = Date.now()): string {
   const t = Date.parse(String(iso))
-  if (Number.isNaN(t)) return 'sem data'
+  if (Number.isNaN(t)) return tx('sem data', 'no date')
   const d = (t - now) / 864e5
   const a = Math.abs(d)
-  if (a < 1) return 'hoje'
+  const RTF = new Intl.RelativeTimeFormat(locale(), { numeric: 'always' })
+  if (a < 1) return tx('hoje', 'today')
   if (a < 45) return RTF.format(Math.round(d), 'day')
   if (a < 365) return RTF.format(Math.round(d / 30.4), 'month')
   return RTF.format(Math.round(d / 365), 'year')
@@ -48,8 +51,8 @@ export const daysAgo = (iso: string, now = Date.now()) => (now - Date.parse(iso)
 
 export function fmtDate(iso: string | null | undefined): string {
   const t = Date.parse(String(iso))
-  if (Number.isNaN(t)) return String(iso || 'sem data')
-  return new Date(t).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+  if (Number.isNaN(t)) return String(iso || tx('sem data', 'no date'))
+  return new Date(t).toLocaleDateString(locale(), langOf() === 'pt' ? { timeZone: 'UTC' } : { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 /** Shows home folder paths as ~ to keep them shorter. */
@@ -120,5 +123,6 @@ export const isYes = (a: unknown) => /^(s|sim|y|yes)$/.test(norm(a))
 export function quoteArg(a: unknown): string {
   const s = String(a)
   if (/^[\w@%+=:,./\\~-]+$/.test(s)) return s
-  return '"' + s.replace(/"/g, '\\"') + '"'
+  // Backslashes before a quote, or before the closing one, are doubled: "C:\\My Files\\" would swallow the quote.
+  return '"' + s.replace(/(\\*)"/g, '$1$1\\"').replace(/\\+$/, '$&$&') + '"'
 }

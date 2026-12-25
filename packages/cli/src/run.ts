@@ -22,6 +22,7 @@ import { cmdSkill } from './commands/skill.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
+import { langOf, say as tx, takeLang } from './lang.ts'
 import { runMcp } from './mcp/server.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, say } from './ui.ts'
 
@@ -40,20 +41,20 @@ async function noCommand(flags: Flags, version: string): Promise<number> {
     return 0
   }
   printHelp(null, { version })
-  if (!flags.help && isInteractive() && isYes(await ask(`  Abrir o gerenciador agora? [s/N] `))) return cmdOpen([], {})
+  if (!flags.help && isInteractive() && isYes(await ask(tx(`  Abrir o gerenciador agora? [s/N] `, '  Open the manager now? [y/N] ')))) return cmdOpen([], {})
   return 0
 }
 
 function unknownCommand(first: string): number {
-  fail(`  Comando desconhecido: ${first}`)
+  fail(tx(`  Comando desconhecido: ${first}`, `  Unknown command: ${first}`))
   const catalog = catalogOrNull()
   if (catalog) {
     const index = indexCatalog(catalog)
     const id = first.toLowerCase()
-    if (index.byId[id]) say(`  Para ver esse projeto: ${CLI} catalog ${id}   Para instalar: ${CLI} install ${id}`)
-    else if (index.packById[id]) say(`  Para ver esse combo: ${CLI} combos ${id}`)
+    if (index.byId[id]) say(tx(`  Para ver esse projeto: ${CLI} catalog ${id}   Para instalar: ${CLI} install ${id}`, `  To see this project: ${CLI} catalog ${id}   To install it: ${CLI} install ${id}`))
+    else if (index.packById[id]) say(tx(`  Para ver esse combo: ${CLI} combos ${id}`, `  To see this pack: ${CLI} combos ${id}`))
   }
-  say(`  Veja os comandos: ${CLI} help`)
+  say(tx(`  Veja os comandos: ${CLI} help`, `  See the commands: ${CLI} help`))
   return 1
 }
 
@@ -79,24 +80,24 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
     case 'rollback':
       return cmdRollback(rest, flags)
     case 'pc':
-      if (rest.length) throw new UsageError(`O comando pc não recebe "${rest[0]}". Use as opções --gpu, --vram e --ram.`)
+      if (rest.length) throw new UsageError(tx(`O comando pc não recebe "${rest[0]}". Use as opções --gpu, --vram e --ram.`, `The pc command does not take "${rest[0]}". Use the --gpu, --vram and --ram options.`))
       return cmdPC(flags)
     case 'pro':
       return runPro(rest[0], rest.slice(1), flags)
     case 'mcp':
       return runMcp(version, { compacto: !!flags.compact })
     case 'context':
-      if (rest.length) throw new UsageError(`O comando context não recebe "${rest[0]}". Use --ai, --measure e --all.`)
+      if (rest.length) throw new UsageError(tx(`O comando context não recebe "${rest[0]}". Use --ai, --measure e --all.`, `The context command does not take "${rest[0]}". Use --ai, --measure and --all.`))
       return cmdContext(rest, flags)
     case 'library':
       return cmdLibrary(rest, flags)
     case 'profile':
       return cmdProfile(rest, flags)
     case 'project':
-      if (rest.length) throw new UsageError(`O comando project não recebe "${rest[0]}". Ele lê o specialist.json da pasta atual.`)
+      if (rest.length) throw new UsageError(tx(`O comando project não recebe "${rest[0]}". Ele lê o specialist.json da pasta atual.`, `The project command does not take "${rest[0]}". It reads specialist.json in the current folder.`))
       return cmdProject(flags)
     case 'report':
-      if (rest.length) throw new UsageError(`O comando report não recebe "${rest[0]}". Use --ai, --file, --json, --no-fail e --update.`)
+      if (rest.length) throw new UsageError(tx(`O comando report não recebe "${rest[0]}". Use --ai, --file, --json, --no-fail e --update.`, `The report command does not take "${rest[0]}". Use --ai, --file, --json, --no-fail and --update.`))
       return cmdReport(flags)
     case 'geo':
       return cmdGeo(rest)
@@ -107,8 +108,11 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
   }
 }
 
-export async function run(argv: readonly string[]): Promise<number> {
-  useManagerLanguage()
+export async function run(typed: readonly string[]): Promise<number> {
+  // --lang is global and comes out first: it also counts for the usage errors, for geo and for the agent started here.
+  const { lang, rest: argv } = takeLang(typed)
+  if (lang) process.env.SA_LANG = process.env.SPECIALIST_LANG = lang
+  useManagerLanguage(process.env, langOf())
   // geo reads its own arguments and never shows them back: a key typed there by mistake reaches no error message.
   if (String(argv[0] ?? '').toLowerCase() === 'geo') return cmdGeo(argv.slice(1))
   let parsed
@@ -116,7 +120,7 @@ export async function run(argv: readonly string[]): Promise<number> {
     parsed = parseArgs(argv)
   } catch (err) {
     fail('  ' + (err instanceof Error ? err.message : String(err)))
-    say(`  Veja a ajuda: ${CLI} help`)
+    say(tx(`  Veja a ajuda: ${CLI} help`, `  See the help: ${CLI} help`))
     return 1
   }
   const { positional, flags } = parsed
@@ -141,11 +145,11 @@ export async function run(argv: readonly string[]): Promise<number> {
   } catch (err) {
     if (err instanceof UsageError) {
       fail('  ' + err.message)
-      say(`  Veja a ajuda: ${CLI} help ${command}`)
+      say(tx(`  Veja a ajuda: ${CLI} help ${command}`, `  See the help: ${CLI} help ${command}`))
       return 1
     }
     if (err instanceof CatalogError) {
-      fail(`  Problema no catálogo: ${err.message}.`)
+      fail(tx(`  Problema no catálogo: ${err.message}.`, `  Problem in the catalog: ${err.message}.`))
       err.details.slice(0, 5).forEach((d) => say(c.dim('    - ' + d)))
       return 1
     }

@@ -32,6 +32,7 @@ import {
   type SecurityReport,
   type Summary,
 } from 'specialist-context'
+import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import type { Catalog } from '../types.ts'
 
@@ -124,11 +125,16 @@ const NOT_COMPACT = {
 
 /**
  * The library writes its messages (file errors, item reasons, the connector's notes) in the language of SPECIALIST_LANG,
- * or else of the system. The manager's terminal and agent write Portuguese, so the library does too, unless the person
- * set the variable.
+ * or else of the system. The terminal passes its own language, so the library writes in the same one. A variable the
+ * person set stays.
  */
-export function useManagerLanguage(env: Record<string, string | undefined> = process.env): void {
-  if (!env.SPECIALIST_LANG) env.SPECIALIST_LANG = 'pt'
+export function useManagerLanguage(env: Record<string, string | undefined> = process.env, lang: 'pt' | 'en' = 'pt'): void {
+  if (!env.SPECIALIST_LANG) env.SPECIALIST_LANG = lang
+}
+
+/** The agent's half: the window shows the library's messages, so its language wins over the one the agent was started with. */
+export function setLibraryLanguage(lang: 'pt' | 'en', env: Record<string, string | undefined> = process.env): void {
+  env.SPECIALIST_LANG = lang
 }
 
 /** The manager's own router and connector (and its plugin): the security report leaves them out, like the library's own. */
@@ -231,7 +237,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   /** The manager's connector is created by the router and leaves with it: never registered or removed as the person's. */
   const notManagerServer = (name: string) => {
-    if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`), { userInput: true })
+    if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(textsIn(language())(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`, `${MANAGER_SERVER_NAME} is Specialist Agent's own connector: the router creates and removes it. Nothing changed.`)), { userInput: true })
   }
 
   return {

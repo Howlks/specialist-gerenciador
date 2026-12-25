@@ -28,7 +28,7 @@ specialist-agent agent uninstall           # uninstalls (--all-data also deletes
 ## Use from the terminal
 
 ```bash
-npx specialist-agent catalog voz              # searches the catalog
+npx specialist-agent catalog voice            # searches the catalog
 npx specialist-agent catalog ollama           # everything about a project
 npx specialist-agent combos canal              # a ready-made pack
 npx specialist-agent install combo:canal --dry-run   # shows the plan, without installing
@@ -38,6 +38,8 @@ npx specialist-agent report --file security-report.md   # security report of wha
 ```
 
 Before installing, the terminal shows the plan with all the commands and asks. Nothing opens by itself in the browser: download pages show as links.
+
+The terminal speaks the computer's language, English or Portuguese. Use `--lang en` or `--lang pt` on any command to change it, or set the `SA_LANG` variable.
 
 ## MCP connector
 

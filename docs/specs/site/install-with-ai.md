@@ -43,9 +43,9 @@ R16. The step always writes `apps/web/out/skills/index.json`, `{ version: 1, ski
 ## Files
 
 - `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:55` — `isOfferable` (R8); `:136` — `cursorLink`, `:140` — `vscodeLink` (R13); `:153` — `webPath` (R4); `:180` — `webPlan` (R5); `:227` — `buildMarketplace` (R9)
-- `packages/core/src/catalog.ts:99` — `pluginProblem`, `:110` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
-- `packages/core/src/catalog.ts:133` — `mcpProblem`, `:153` — `readMcpField`, `:160` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
-- `packages/core/src/catalog.ts:195` — `skillsProblems` (R14); `scripts/validate.mjs:304`
+- `packages/core/src/catalog.ts:102` — `pluginProblem`, `:113` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
+- `packages/core/src/catalog.ts:136` — `mcpProblem`, `:156` — `readMcpField`, `:163` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
+- `packages/core/src/catalog.ts:198` — `skillsProblems` (R14); `scripts/validate.mjs:304`
 - `packages/core/src/web-install.ts:116` — `readSkillIndex` (R16)
 - `scripts/zip-skills.mjs:167` — `zipSkills` (R15); `scripts/security-rules.mjs:509` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`

@@ -15,6 +15,7 @@ import { aiValues, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { langOf, say as tx } from '../lang.ts'
 
 type CatalogIndex = ReturnType<typeof indexCatalog>
 
@@ -23,7 +24,7 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
   const overrides = { gpu: flagText(flags, 'gpu'), vram: flagText(flags, 'vram'), ram: flagText(flags, 'ram') }
   if (!needed && overrides.gpu == null && overrides.vram == null && overrides.ram == null) return null
   const detected: PC = needed ? detectHardware({ os }) : { os, brand: '', vram: null, ram: null, name: '', source: '', approx: false, note: '' }
-  return applyOverrides(detected, overrides)
+  return applyOverrides(detected, overrides, langOf())
 }
 
 /** When simulating another system, the installers that system usually has (Linux without Homebrew, with apt-get and sudo). */
@@ -32,25 +33,25 @@ export const hasInPreview = (os: OS) => (cmd: string) => IN_PREVIEW[os].includes
 
 export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
-    if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
-    else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --update ou tire esse item.`)
+    if (u.kind === 'code') fail(tx(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`, `  The code ${u.target} is not valid. Check that you copied all of it.`))
+    else if (u.fromCode) fail(tx(`  O código tem "${u.target}", que não está neste catálogo. Rode com --update ou tire esse item.`, `  The code has "${u.target}", which is not in this catalog. Run with --update or remove this item.`))
     else {
-      fail(`  Não achei "${u.target}" no catálogo.`)
+      fail(tx(`  Não achei "${u.target}" no catálogo.`, `  Could not find "${u.target}" in the catalog.`))
       const tips = suggestFor(u.target)
-      if (tips.length) say(`  Você quis dizer: ${tips.join(', ')}?`)
+      if (tips.length) say(tx(`  Você quis dizer: ${tips.join(', ')}?`, `  Did you mean: ${tips.join(', ')}?`))
     }
   }
-  say(`  Nada foi instalado. Veja os ids com: ${CLI} catalog`)
+  say(tx(`  Nada foi instalado. Veja os ids com: ${CLI} catalog`, `  Nothing was installed. See the ids with: ${CLI} catalog`))
 }
 
 export async function cmdInstall(targets: string[], flags: Flags): Promise<number> {
   if (!targets.length) {
-    fail('  Diga o que instalar.')
-    say(`  Exemplos: ${CLI} install ollama   ·   ${CLI} install combo:canal`)
+    fail(tx('  Diga o que instalar.', '  Say what to install.'))
+    say(tx(`  Exemplos: ${CLI} install ollama   ·   ${CLI} install combo:canal`, `  Examples: ${CLI} install ollama   ·   ${CLI} install combo:canal`))
     return 1
   }
   const asked = readAi(flagText(flags, 'ai'))
-  if (asked === 'all') throw new UsageError(`O install vai para uma IA de cada vez: use --ai ${aiValues({ all: false })}.`)
+  if (asked === 'all') throw new UsageError(tx(`O install vai para uma IA de cada vez: use --ai ${aiValues({ all: false })}.`, `install goes to one AI at a time: use --ai ${aiValues({ all: false })}.`))
   const ai: InstallAi = asked ?? 'claude'
   const res = await getCatalog(flags)
   const cat = res.catalog
@@ -62,27 +63,27 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   }
   const here = currentOS(process.platform)
   const system = flagText(flags, 'os')
-  const os = system ? parseOS(system) : here
+  const os = system ? parseOS(system, langOf()) : here
   // --os is only for viewing the plan: even when equal to this system, without --dry-run it is refused (on every system).
-  if (system && !flags.dryRun) throw new UsageError('--os só funciona junto com --dry-run (para ver o plano de outro sistema).')
+  if (system && !flags.dryRun) throw new UsageError(tx('--os só funciona junto com --dry-run (para ver o plano de outro sistema).', '--os only works with --dry-run (to see the plan for another system).'))
   // Cursor and Codex count as present by their folder; with --os the plan is a simulation and does not check.
   if (ai !== 'claude' && !system) {
     const ctl = openController()
     if (!ctl.present().includes(ai)) {
-      fail(`  O ${AI_LABEL[ai]} não está neste computador: não achei a pasta ${tilde(ctl.folder(ai))}.`)
-      say('  Nada foi instalado. Abra o ' + AI_LABEL[ai] + ' uma vez e rode de novo.')
+      fail(tx(`  O ${AI_LABEL[ai]} não está neste computador: não achei a pasta ${tilde(ctl.folder(ai))}.`, `  ${AI_LABEL[ai]} is not on this computer: the folder ${tilde(ctl.folder(ai))} was not found.`))
+      say(tx('  Nada foi instalado. Abra o ', '  Nothing was installed. Open ') + AI_LABEL[ai] + tx(' uma vez e rode de novo.', ' once and run again.'))
       return 1
     }
   }
   const preview = os !== here
   const plan = installPlan(ids, cat, index, flags, { ai, os, preview })
-  printPlan(plan, { catalogNote: 'Catálogo com ' + catalogNote(res) + (preview ? `. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.` : '') })
+  printPlan(plan, { catalogNote: tx('Catálogo com ', 'Catalog with ') + catalogNote(res) + (preview ? tx(`. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.`, `. Simulation for ${OS_NAMES[os]}: the prerequisites show as if they were missing.`) : '') })
   // Advanced-use packs requested by name (a combo); the ones that apply to the plan items come in planAdvanced.
   const requested = used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : []))
   const advanced = planAdvanced(plan, cat, index, requested)
   if (!plan.items.some((it) => it.status !== 'skip')) {
     say()
-    say(`  Nada para instalar no ${ai === 'claude' ? OS_NAMES[os] : `${AI_LABEL[ai]} (${OS_NAMES[os]})`}.`)
+    say(tx(`  Nada para instalar no ${ai === 'claude' ? OS_NAMES[os] : `${AI_LABEL[ai]} (${OS_NAMES[os]})`}.`, `  Nothing to install on ${ai === 'claude' ? OS_NAMES[os] : `${AI_LABEL[ai]} (${OS_NAMES[os]})`}.`))
     return 0
   }
   return (await confirmAndRun(plan, advanced, flags)).code
@@ -101,7 +102,7 @@ export function installPlan(ids: readonly string[], cat: Catalog, index: Catalog
     cat,
     index,
     preview
-      ? { os, ai, pc, base, home, join, has: hasInPreview(os), hasPrereq: () => false }
+      ? { os, ai, pc, base, home, join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false }
       : {
           os,
           ai,
@@ -109,6 +110,7 @@ export function installPlan(ids: readonly string[], cat: Catalog, index: Catalog
           base,
           home,
           join,
+          lang: langOf(),
           has: (cmd) => commandExists(cmd, os),
           hasPrereq: (id) => hasPrereq(id, os),
           isRoot: typeof process.getuid === 'function' && process.getuid() === 0,
@@ -138,20 +140,20 @@ export function planAdvanced(plan: Plan, cat: Catalog, index: CatalogIndex, requ
 export async function confirmAndRun(plan: Plan, advanced: boolean, flags: Flags): Promise<{ code: number; ran: boolean }> {
   if (flags.dryRun) {
     say()
-    say(c.bold('  Simulação: nada foi instalado.') + c.dim(` Para instalar, rode sem --dry-run.`))
+    say(c.bold(tx('  Simulação: nada foi instalado.', '  Simulation: nothing was installed.')) + c.dim(tx(` Para instalar, rode sem --dry-run.`, ' To install, run without --dry-run.')))
     return { code: 0, ran: false }
   }
   // Advanced use: the warning always appears before the question, and --yes alone is not enough to install.
   if (flags.yes && advanced && !flags.advanced) {
     say()
-    fail('  Nada foi instalado: o plano tem uso avançado.')
-    say(wrap('Leia os avisos acima. Para instalar sem perguntar, rode de novo com --yes --advanced.', 2))
+    fail(tx('  Nada foi instalado: o plano tem uso avançado.', '  Nothing was installed: the plan has advanced use.'))
+    say(wrap(tx('Leia os avisos acima. Para instalar sem perguntar, rode de novo com --yes --advanced.', 'Read the warnings above. To install without asking, run again with --yes --advanced.'), 2))
     return { code: 1, ran: false }
   }
   if (!flags.yes) {
     say()
-    if (!isYes(await ask(advanced ? '  Leu os avisos de uso avançado e quer instalar agora? [s/N] ' : '  Instalar agora? [s/N] '))) {
-      say('  Cancelado. Nada foi instalado.')
+    if (!isYes(await ask(advanced ? tx('  Leu os avisos de uso avançado e quer instalar agora? [s/N] ', '  Did you read the advanced use warnings and want to install now? [y/N] ') : tx('  Instalar agora? [s/N] ', '  Install now? [y/N] ')))) {
+      say(tx('  Cancelado. Nada foi instalado.', '  Canceled. Nothing was installed.'))
       return { code: 0, ran: false }
     }
   }

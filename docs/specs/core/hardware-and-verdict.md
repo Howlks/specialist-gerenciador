@@ -30,16 +30,16 @@ R19. The `no` verdict does not block the install: the plan only shows the warnin
 R20. `catalog <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--os` set to another one.
 R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
 R22. The GPU memory tables (`GPU_TABLES`: NVIDIA desktop and laptop, the two sizes of a desktop model, AMD RX and Intel Arc) and the Apple chip pattern (`APPLE_CHIP`, `M1` to `M9`) are exported for the site, which reads the browser's GPU name with them: a new generation needs a row only here. A desktop model sold with two sizes gets the note "Existe versão de 8 ou 12 GB. Confira."; a laptop model gets none.
-R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` is its Portuguese wrapper for the terminal and the MCP connector, with the same texts as before; the site maps each code to its `vd.*` keys, and the manager's window to its `v.*` keys.
+R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` adds the text for the terminal and the MCP connector, in the language asked (Portuguese by default), as do `describeGPU`, `gpuNote`, `parseOS` and `applyOverrides`; the site maps each code to its `vd.*` keys, and the manager's window to its `v.*` keys.
 
 ## Files
 
-- `packages/core/src/hardware.ts:265` — `verdictCode`; `:313` `verdict`; `:214` `applyOverrides`; `:320` `torchFor`; `:52` `parseGPU`
+- `packages/core/src/hardware.ts:269` — `verdictCode`; `:313` `verdict`; `:214` `applyOverrides`; `:320` `torchFor`; `:52` `parseGPU`
 - `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
-- `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
+- `packages/core/src/hardware.ts:140` — `parseWinRegistryVram`; `:151` — `parseWinVideo`
 - `packages/core/src/plan.ts:177` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalog <id>`
-- `packages/cli/src/mcp/tools.ts:303` — `check_pc`; `:224` PC kept in the session
+- `packages/cli/src/mcp/tools.ts:286` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
 - `apps/manager/src/interface/src/lib/verdict.ts:17` — `VERDICT_TEXTS`, the manager's window texts for each code; `:36` — `verdict`, the window's call

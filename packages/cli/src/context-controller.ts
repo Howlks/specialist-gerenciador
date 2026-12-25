@@ -7,6 +7,7 @@ import type { Catalog } from '@specialist-agent/core/types'
 import { AIS, AI_NAME, type Ai } from 'specialist-context'
 import { UsageError } from './args.ts'
 import { loadCliCatalog } from './context.ts'
+import { langOf, say as tx } from './lang.ts'
 
 /** The catalog the terminal has (the program's or the downloaded copy), or null when none can be read. */
 export function cliCatalogOrNull(): Catalog | null {
@@ -25,9 +26,11 @@ export function openController(catalog: Catalog | null = cliCatalogOrNull()): Co
   return createContextController({ home: homedir(), project: process.cwd(), catalog })
 }
 
-/** A list in Portuguese: "a, b ou c" (or "a, b e c"). */
+const LAST_EN = { ou: 'or', e: 'and', nem: 'or' }
+
+/** A list as text: "a, b ou c" (or "a, b e c"); in English, "a, b or c" (or "a, b and c"). */
 export const listText = (words: readonly string[], last: 'ou' | 'e' | 'nem' = 'ou'): string =>
-  words.length > 1 ? `${words.slice(0, -1).join(', ')} ${last} ${words[words.length - 1]}` : words.join('')
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} ${langOf() === 'pt' ? last : LAST_EN[last]} ${words[words.length - 1]}` : words.join('')
 
 /** The values of --ai, from AIS: "claude, cursor, codex ou all" (`all: false` leaves all out). */
 export const aiValues = ({ all = true, last = 'ou' }: { all?: boolean; last?: 'ou' | 'e' } = {}): string => listText(all ? [...AIS, 'all'] : AIS, last)
@@ -41,7 +44,7 @@ export function readAi(value: string | undefined): Ai | 'all' | undefined {
   const v = value.toLowerCase().replace(/^claude-?code$/, 'claude')
   if (v === 'all') return 'all'
   if ((AIS as readonly string[]).includes(v)) return v as Ai
-  throw new UsageError(`IA desconhecida: ${value}. Use ${aiValues()}.`)
+  throw new UsageError(tx(`IA desconhecida: ${value}. Use ${aiValues()}.`, `Unknown AI: ${value}. Use ${aiValues()}.`))
 }
 
 /**
