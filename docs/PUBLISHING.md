@@ -160,7 +160,7 @@ The site is exported as static pages, so any of them works. On Cloudflare Pages 
 
 ## Cookie-free visit statistics
 
-Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it.
+Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it. The home page says "no telemetry", so change that text in the same commit and update `tests/test-no-counts.mjs`, which fails until then.
 
 ## Site address
 
