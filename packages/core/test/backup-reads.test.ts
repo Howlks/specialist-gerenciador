@@ -2,23 +2,58 @@
 // R27): the place a record names is read only after the import accepted it, and never past the size of a copy. Every read of
 // this repository's code is noted, with fake homes.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, renameSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
 import { createSameHere, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
+import { readRegular } from '../src/node/read-regular.ts'
 import { shownIds } from '../src/node/same-name.ts'
 import { createFakeHome, skill, write } from './fake-home.ts'
 
 const reads = vi.hoisted(() => [] as string[])
+/** What happens once, right after a folder is listed or an open file is checked: another program changes the file. */
+const after = vi.hoisted(() => ({ list: null as null | (() => void), check: null as null | (() => void) }))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
   const noted = <F extends (...a: never[]) => unknown>(f: F) => ((...a: Parameters<F>) => (reads.push(String(a[0])), f(...a))) as F
-  return { ...fs, readFileSync: noted(fs.readFileSync as never), readdirSync: noted(fs.readdirSync as never) }
+  const opened = new Map<number, string>()
+  const then = (when: 'list' | 'check') => {
+    const change = after[when]
+    after[when] = null
+    change?.()
+  }
+  return {
+    ...fs,
+    readFileSync: noted(fs.readFileSync as never),
+    readdirSync: (...a: unknown[]) => {
+      reads.push(String(a[0]))
+      const list = (fs.readdirSync as (...a: unknown[]) => unknown)(...a)
+      then('list')
+      return list
+    },
+    openSync: (...a: Parameters<typeof fs.openSync>) => {
+      const fd = fs.openSync(...a)
+      opened.set(fd, String(a[0]))
+      return fd
+    },
+    fstatSync: (...a: unknown[]) => {
+      const st = (fs.fstatSync as (...a: unknown[]) => unknown)(...a)
+      if (a.length === 1) then('check')
+      return st
+    },
+    readSync: (...a: unknown[]) => {
+      reads.push(opened.get(a[0] as number)!)
+      return (fs.readSync as (...a: unknown[]) => number)(...a)
+    },
+  }
 })
 
 useManagerLanguage()
-beforeEach(() => void (reads.length = 0))
+beforeEach(() => {
+  reads.length = 0
+  after.list = after.check = null
+})
 
 type Lever = { mode: 'file'; path: string } | { mode: 'json'; file: string; key: string[] }
 const record = (id: string, storedPath: string, lever: Lever) => {
@@ -86,6 +121,73 @@ describe('a prepared copy', { timeout: 60000 }, () => {
     expect(spawnSync('mkfifo', [join(piped, 'pipe')]).status).toBe(0)
     const r = record('claude:skill:piped', 'claude/skill/notes', { mode: 'file', path: '~/.claude/skills/piped' })
     expect(createSameHere(ctl, [{ path: 'claude/skill/notes/SKILL.md', data: base64(text) }])(r)).toBeNull()
+  })
+
+  it('a file that grows after its size is checked is read up to the limit, never past it', () => {
+    const { home } = computer()
+    const path = join(home, 'a.txt')
+    write(path, 'x'.repeat(100))
+    expect(readRegular(path, 1000)).toEqual(Buffer.from('x'.repeat(100)))
+    after.check = () => appendFileSync(path, 'y'.repeat(200))
+    expect(readRegular(path, 1000)?.length).toBe(300)
+    after.check = () => appendFileSync(path, 'y'.repeat(500_000))
+    reads.length = 0
+    expect(readRegular(path, 1000)).toBe('big')
+    // Two reads: what the size said and one byte, then the rest of the limit and one byte.
+    expect(reads.length).toBe(2)
+  })
+
+  it('a file of an item here that grows past what a copy can have while it is read is not the one of the copy', () => {
+    const { ctl, home } = computer()
+    const text = skill('notes', 'here')
+    const file = join(home, '.claude', 'skills', 'notes', 'SKILL.md')
+    write(file, text)
+    const same = () => createSameHere(ctl, [{ path: 'claude/skill/notes/SKILL.md', data: base64(text) }])(record('claude:skill:notes', 'claude/skill/notes', { mode: 'file', path: '~/.claude/skills/notes' }))
+    after.check = () => truncateSync(file, 60_000_000)
+    expect(same()).toBeNull()
+    expect(after.check).toBeNull()
+  })
+
+  /** A skill here that is the one of the copy, and the same text in a folder elsewhere. */
+  function withElsewhere() {
+    const { ctl, home } = computer()
+    const text = skill('notes', 'here')
+    const folder = join(home, '.claude', 'skills', 'notes')
+    const elsewhere = join(home, 'elsewhere')
+    write(join(folder, 'SKILL.md'), text)
+    write(join(elsewhere, 'SKILL.md'), text)
+    const same = () => createSameHere(ctl, [{ path: 'claude/skill/notes/SKILL.md', data: base64(text) }])(record('claude:skill:notes', 'claude/skill/notes', { mode: 'file', path: '~/.claude/skills/notes' }))
+    expect(same()).toBe('ai')
+    return { home, folder, elsewhere, same }
+  }
+
+  it('a folder that becomes a link after it is listed counts for nothing', () => {
+    const { home, folder, elsewhere, same } = withElsewhere()
+    after.list = () => {
+      renameSync(folder, join(home, 'before'))
+      symlinkSync(elsewhere, folder, 'junction')
+    }
+    expect(same()).toBeNull()
+    expect(after.list).toBeNull()
+  })
+
+  it('a file that becomes a link after its folder is listed is not followed', (t) => {
+    const { home, folder, elsewhere, same } = withElsewhere()
+    const file = join(folder, 'SKILL.md')
+    try {
+      symlinkSync(file, join(home, 'try'))
+    } catch {
+      // Windows only lets some accounts make a link to a file.
+      return t.skip()
+    }
+    after.list = () => {
+      rmSync(file)
+      symlinkSync(join(elsewhere, 'SKILL.md'), file)
+    }
+    reads.length = 0
+    expect(same()).toBeNull()
+    expect(after.list).toBeNull()
+    expect(readIn('SKILL.md')).toEqual([])
   })
 
   it('thousands of one name: each gets its own id, without trying all the numbers again for each', () => {

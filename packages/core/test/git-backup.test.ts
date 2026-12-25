@@ -974,4 +974,23 @@ describe('two items of one name (manager/drive-backup-and-export.md R3a)', { tim
     expect(stored.map((r) => [r.id, r.storedPath])).toEqual([[ID, 'cursor/mcp/docs-2.json'], [ID, 'cursor/mcp/docs.json'], ['cursor:mcp:fine', 'cursor/mcp/fine.json']])
     expect(planPush(f.ctl, { git: f.git, catalog })).toMatchObject({ same: true, added: [], removed: [], changed: [] })
   })
+
+  it('of an item this computer once had, the place is not read when the import refused it', () => {
+    const f = storing()
+    const url = bare(f)
+    const dir = join(f.root, 'by-hand')
+    const refused = 'cursor:mcp:elsewhere'
+    // The same name is there: only reading the file would say so.
+    write(join(f.home, 'notes.json'), { mcpServers: { elsewhere: { command: 'mine' } } })
+    write(join(dir, 'manifest.json'), { version: 1, stored: [{ id: refused, ai: 'cursor', kind: 'mcp', name: 'elsewhere', description: 'x', tags: [], lever: { mode: 'json', file: '~/notes.json', key: ['mcpServers', 'elsewhere'] }, storedPath: 'cursor/mcp/elsewhere.json' }] })
+    write(join(dir, 'library', 'cursor', 'mcp', 'elsewhere.json'), { command: 'npx', args: ['-y', 'x'] })
+    for (const args of [['init', '--quiet', '-b', 'main'], ['add', '--all', '--force'], ['commit', '--quiet', '-m', 'by hand'], ['push', '--quiet', url, 'HEAD:main']]) expect(f.git(['-C', dir, ...args]).code).toBe(0)
+    write(join(f.home, '.specialist-agent', 'git-backup.json'), { version: 1, remote: url, branch: 'main', seen: null, had: [{ id: refused, ai: 'cursor' }] })
+    const pull = planPull(f.ctl, { git: f.git })
+    expect(pull.result.items.map((i) => [i.id, i.status])).toEqual([[refused, 'refused']])
+    applyPull(f.ctl, pull)
+    expect(ids(gitBackupConfig(f.ctl)!.had)).not.toContain(refused)
+    // It stays in the repository, and the send says so.
+    expect(planPush(f.ctl, { git: f.git })).toMatchObject({ removed: [], kept: [{ id: refused, reason: 'notHere' }] })
+  })
 })

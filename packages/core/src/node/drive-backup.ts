@@ -2,7 +2,7 @@
 // built from the library's own export with every secret and the home folder taken out, the check of a copy that comes
 // back, and the restore through the library's import, which never replaces anything that is already here.
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readConfigJsonc, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
@@ -11,6 +11,7 @@ import { publicKeyOrders, publicProfiles, type PrivateCheck } from '../backup/pr
 import { cleanConnector, cleanStrings, connectorRuns, emptyFields, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import { showHidden } from '../private-catalog.ts'
 import type { ContextController } from './context-controller.ts'
+import { readRegular } from './read-regular.ts'
 import { filesUnder, lostRecords, shownIds } from './same-name.ts'
 
 export type BackupErrorCode = 'library' | 'too-big' | 'invalid' | 'files' | 'partial'
@@ -560,16 +561,30 @@ const HERE_ENTRIES = 20000
 function contentOnDisk(path: string, home: string): Content | null {
   const files: [string, string][] = []
   let [bytes, entries] = [0, 0]
-  const walk = (p: string, rel: string): boolean => {
-    const st = lstatSync(p)
-    if (++entries > HERE_ENTRIES) return false
-    if (st.isDirectory()) return readdirSync(p).every((n) => n === '.git' || n === 'node_modules' || walk(join(p, n), `${rel}/${n}`))
-    if (!st.isFile() || (bytes += st.size) > HERE_BYTES) return false
-    files.push([rel, asInCopy(readFileSync(p), home)])
+  const file = (p: string, rel: string): boolean => {
+    const data = readRegular(p, HERE_BYTES - bytes)
+    if (data === null || data === 'big') return false
+    bytes += data.length
+    files.push([rel, asInCopy(data, home)])
     return true
   }
+  const folder = (p: string, rel: string): boolean => {
+    for (const e of readdirSync(p, { withFileTypes: true })) {
+      if (e.name === '.git' || e.name === 'node_modules') continue
+      const [at, name] = [join(p, e.name), `${rel}/${e.name}`]
+      if (++entries > HERE_ENTRIES || !(e.isDirectory() ? folder(at, name) : e.isFile() && file(at, name))) return false
+    }
+    // Last, so a folder that became a link while it was read counts for nothing.
+    return lstatSync(p).isDirectory()
+  }
   try {
-    return walk(path, '') ? filesText(files) : null
+    return folder(path, '') ? filesText(files) : null
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOTDIR' || entries) return null
+  }
+  // An item of one file.
+  try {
+    return file(path, '') ? filesText(files) : null
   } catch {
     return null
   }
@@ -583,10 +598,30 @@ export function placeIn(home: string, place: unknown): string | null {
   return join(home, ...place.slice(2).split('/'))
 }
 
-/** Whether a configuration file can be read whole: a regular one, of a size an AI's file has. A missing one can (it is empty). */
-export function readable(path: string): boolean {
-  const st = statSync(path, { throwIfNoEntry: false })
-  return !st || (st.isFile() && st.size <= 4 * MAX_BACKUP_BYTES)
+/** The text of a configuration file, null when it is missing. Throws when it is not a regular file or is bigger than an AI's file is. A link is followed: people keep these files elsewhere. */
+export function configFileText(path: string): string | null {
+  let data: ReturnType<typeof readRegular>
+  try {
+    data = readRegular(path, 4 * MAX_BACKUP_BYTES, { links: true })
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw e
+  }
+  if (data === null || data === 'big') throw new BackupError('files', path)
+  return data.toString('utf8')
+}
+
+/** The connector at `key` of a configuration file here, as a copy would have it; null when it is not there or cannot be read. */
+function connectorOnDisk(path: string, key: readonly string[], home: string): Content | null {
+  try {
+    const text = configFileText(path)
+    if (text === null) return null
+    let at: unknown = readConfigJsonc(path, text)
+    for (const k of key) at = isObj(at) && Object.hasOwn(at, k) ? at[k] : undefined
+    return configContent(at, home)
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -610,23 +645,13 @@ export function createSameHere(ctl: ContextController, files: readonly BackupFil
     const wanted = r ? contentInCopy(r, under, home) : null
     if (!r || wanted === null) return null
     const { lever } = r
-    const own = (path: string) => once(`${lever.mode}\n${path}`, () => (lever.mode === 'file' ? contentOnDisk(path, home) : configContent(readJson(path, undefined), home)))
+    const own = (path: string) => once(`${lever.mode}\n${path}`, () => (lever.mode === 'file' ? contentOnDisk(path, home) : connectorOnDisk(path, [], home)))
     if (stored.get(nameKey(r))?.some((path) => own(path) === wanted)) return 'library'
     const there = placeIn(home, lever.mode === 'file' ? lever.path : lever.mode === 'json' ? lever.file : null)
     if (!there) return null
     if (lever.mode === 'file') return own(there) === wanted ? 'ai' : null
     if (lever.mode !== 'json') return null
-    const inFile = once(JSON.stringify([there, lever.key]), () => {
-      try {
-        if (!readable(there)) return null
-        let at: unknown = readConfigJsonc(there)
-        for (const k of lever.key) at = isObj(at) && Object.hasOwn(at, k) ? at[k] : undefined
-        return configContent(at, home)
-      } catch {
-        return null
-      }
-    })
-    return inFile === wanted ? 'ai' : null
+    return once(JSON.stringify([there, lever.key]), () => connectorOnDisk(there, lever.key, home)) === wanted ? 'ai' : null
   }
 }
 

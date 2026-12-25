@@ -34,7 +34,7 @@ R17. Every text exists in Portuguese and English.
 
 - `packages/core/src/backup/secrets.ts:20` — `isSecretFileName`; `:27` — `hasSecret`; `:55` — `toTilde`; `:76` — `fromTilde`; `:81` — `expandConnector`; `:122` — `cleanConnector`; `:204` — `cleanStrings` (R4 to R7, R14)
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
-- `packages/core/src/node/drive-backup.ts:200` — `buildBackup`; `:393` — `parseBackup`; `:641` — `restoreBackup` (R2 to R9, R13 to R15)
+- `packages/core/src/node/drive-backup.ts:201` — `buildBackup`; `:394` — `parseBackup`; `:666` — `restoreBackup` (R2 to R9, R13 to R15)
 - `packages/core/src/node/same-name.ts:10` — `shownIds`; `:76` — `lostRecords` (R3a)
 - `packages/core/src/backup/refused.ts:35` — `withoutRefused` (R13a)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)

@@ -20,8 +20,9 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
+import { readRegular } from './read-regular.ts'
 import { andFolders, filesUnder, lostRecords } from './same-name.ts'
-import { BackupError, buildBackup, createSameHere, nameKey, parseBackup, placeIn, readable, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, configFileText, createSameHere, nameKey, parseBackup, placeIn, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -302,9 +303,11 @@ function filesIn(clone: string): Map<string, Buffer> {
       if (!rel && e.name === '.git') continue
       if (e.isDirectory()) walk(join(dir, e.name), `${rel}${e.name}/`)
       else if (e.isFile()) {
-        bytes += lstatSync(join(dir, e.name)).size
-        if (bytes > 4 * MAX_BACKUP_BYTES || out.size >= MAX_REPOSITORY_FILES) throw new GitBackupError('too-big')
-        out.set(rel + e.name, readFileSync(join(dir, e.name)))
+        const data = out.size < MAX_REPOSITORY_FILES ? readRegular(join(dir, e.name), 4 * MAX_BACKUP_BYTES - bytes) : 'big'
+        if (data === 'big') throw new GitBackupError('too-big')
+        if (data === null) throw new GitBackupError('files', join(dir, e.name))
+        bytes += data.length
+        out.set(rel + e.name, data)
       }
     }
   }
@@ -493,8 +496,7 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
     // OpenCode reads a connector in either key, whatever the one a new connector goes to.
     if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
     try {
-      if (!readable(path)) return true
-      let at: unknown = readConfigJson(path)
+      let at: unknown = readConfigJson(path, configFileText(path))
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
       return at !== undefined
     } catch {
@@ -863,7 +865,8 @@ export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult 
     // The import accepted the place of one that exists: only then is it read.
     const inLibrary = twin ? status.get(keyOf(shown)) === 'imported' || (status.get(keyOf(shown)) === 'exists' && same(r) === 'library') : here.has(keyOf(r))
     const was = before.some((h) => keyOf(h) === keyOf(r) && (h.path === undefined || !twin || h.path === r.storedPath))
-    return inLibrary || (was && inAi(ctl, r)) ? [hadOf(r)] : []
+    // Nor is the place of one it refused.
+    return inLibrary || (was && status.get(keyOf(shown)) !== 'refused' && inAi(ctl, r)) ? [hadOf(r)] : []
   })
   const profilesItem = { id: PROFILES, ai: '' }
   if (result.profiles === 'written' || (result.profiles === 'kept' && before.some((h) => keyOf(h) === keyOf(profilesItem)))) had.push(profilesItem)
