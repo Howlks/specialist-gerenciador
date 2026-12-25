@@ -189,6 +189,8 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say('  ' + c.bold(tx('Para ligar no Claude Code', 'To connect it to Claude Code')))
     say(`    claude mcp add --scope user specialist-agent -- npx -y ${CLI} mcp --compact`)
+    say('  No Windows, sem WSL, ponha cmd /c antes do npx:')
+    say(`    claude mcp add --scope user specialist-agent -- cmd /c npx -y ${CLI} mcp --compact`)
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
     row('--compact', tx('descrições e respostas curtas: gasta menos tokens', 'short descriptions and replies: uses fewer tokens'))
