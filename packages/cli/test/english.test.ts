@@ -15,6 +15,7 @@ import { report } from '../src/commands/report.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
+import { parseProjectManifest } from 'specialist-context'
 import { tempFolder } from './temp-folder.ts'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
@@ -24,8 +25,8 @@ const ACCENTS = /[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/
 // Portuguese words without an accent that English texts do not use. Not the short ones English shares (a, as, no, do).
 const WORDS =
   /(?<![\w.-])(nada|nenhum|para|pelo|pela|uma|dos|das|(?<=\s)com(?=\s)|sem|que|seu|sua|ou|arquivos?|pasta|comandos?|projetos?|projeto|instalar|instalado|guardar|devolver|ligado|desligado|sempre|fixo|perfil|perfis|roteador|biblioteca|conector|conectores|regra|agente|placa|desconhecid[oa]|atualizado|criado|oficial|estrelas|categoria|onde|busca|tipo|veja|rode|diga|falta|erro|aviso|risco|linha|itens|programa|programas|gravado|cancelado|abra|voltar|cole|escreva)(?![\w-])/i
-/** Keys of the specialist.json file, fixed in the format, and a Portuguese label quoted with its translation: "Válido até" (valid until). */
-const allowed = (line: string) => line.replace(/"(versao|itens|perfil|incluir|excluir|categorias)"/g, '""').replace(/\\*"[^"]*"(?= \()/g, '')
+/** Without a Portuguese label quoted with its translation: "Válido até" (valid until). */
+const allowed = (line: string) => line.replace(/\\*"[^"]*"(?= \()/g, '')
 
 const leaks = (text: string) => text.split('\n').filter((l) => ACCENTS.test(allowed(l)) || WORDS.test(allowed(l)))
 
@@ -74,6 +75,12 @@ describe('the terminal in English', () => {
       expect(await run(['help', command]), command).toBe(0)
       inEnglish(`help ${command}`)
     }
+  })
+
+  it('shows in help project a specialist.json that the library accepts', async () => {
+    await run(['help', 'project'])
+    const example = shown.join('\n').split('\n').find((l) => l.trim().startsWith('{'))!
+    expect(parseProjectManifest(example.replace('<id>@<40-hex commit>', 'context7'), loadCliCatalog().catalog as never).problems).toEqual([])
   })
 
   it('shows the usage errors', async () => {
@@ -158,10 +165,10 @@ describe('the terminal in English', () => {
     inEnglish('project --check without the file')
     await project({ write: true, yes: true }, o)
     inEnglish('project --write')
-    writeFileSync(join(folder, 'specialist.json'), JSON.stringify({ versao: 1, itens: ['ollama'] }))
+    writeFileSync(join(folder, 'specialist.json'), JSON.stringify({ version: 1, items: ['context7'] }))
     await project({ dryRun: true }, o)
     inEnglish('project --dry-run')
-    writeFileSync(join(folder, 'specialist.json'), '{ "versao": 9, "itens": "x" }')
+    writeFileSync(join(folder, 'specialist.json'), '{ "version": 9, "items": "x" }')
     await project({ check: true }, o)
     inEnglish('project --check with a wrong file')
     await report({}, { home: h, cwd: folder })
