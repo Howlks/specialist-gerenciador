@@ -6,11 +6,12 @@ import { basename, join } from 'node:path'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { forgetMarketplace, lonelyMarketplace, pluginInMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
 import { type ContextItem, MEASUREMENTS_FILE, REMOVED_FOLDER, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
-import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
+import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN, type StatusInfo } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { pluginMark } from './plugin-mark.ts'
 import { cmpVersion } from './status.ts'
 
 type OnData = (text: string) => void
@@ -227,15 +228,16 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
     if (!loc) return null
-    return pluginInMarketplace(loc, name!)
+    const found = pluginInMarketplace(loc, name!)
+    return found && { loc, ...found }
   }
 
   // Newest version of a plugin, read from the marketplace already updated on the computer.
-  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
+  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string }; mark: string } | null {
     const found = marketplaceEntry(id)
     if (!found) return null
     const { sha } = (found.entry.source ?? {}) as { sha?: string }
-    return { version: found.version, source: sha ? { sha } : {} }
+    return { version: found.version, source: sha ? { sha } : {}, mark: pluginMark(found.loc, found.entry) }
   }
 
   // What comes inside a plugin: skills, commands, agents and connectors (to link usage to the right plugin).
@@ -356,7 +358,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
   // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
-  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string): Promise<StepResult> {
+  // `showed` is the update the window showed: `plugin update` takes no version, so a marketplace that offers something else by now stops it too.
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string, showed?: Pick<StatusInfo, 'latest' | 'mark'> | null): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
       const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
@@ -364,6 +367,16 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         // The marketplace's side, not the computer's: never the `marketplace remove`, which would uninstall its plugins (R9).
         if (MARKETPLACE_GONE.test(m.out + m.err)) onData?.(LINES.marketplaceGone(mkt) + '\n')
         return { ok: false, missing: m.missing, out: m.out + m.err }
+      }
+    }
+    const offer = marketplaceLatest(id)
+    const label = offer && (offer.version || offer.source.sha?.slice(0, 7) || null)
+    if (showed?.latest) {
+      const same = offer && (showed.mark ? showed.mark === offer.mark : [offer.version, offer.source.sha?.slice(0, 7)].includes(showed.latest))
+      if (!same) {
+        const line = LINES.pluginChanged(showed.latest, offer && (label || showed.latest))
+        onData?.(line + '\n')
+        return { ok: false, out: line }
       }
     }
     // Before 2.1.281, `plugin update` without --scope means user: a plugin installed at another scope names its own (R1).
@@ -379,6 +392,15 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     }
     const ok = pluginOk(r, json)
     blameOld(ok, v, onData)
+    if (ok) {
+      const came = records(installedFile().plugins?.[id]).filter((x) => (x.scope || 'user') === (scope || 'user')).sort((a, b) => String(b.lastUpdated).localeCompare(String(a.lastUpdated)))[0]
+      const commit = came?.gitCommitSha
+      const what = [came?.version, commit && commit.slice(0, 7) !== came?.version ? `(${commit.slice(0, 7)})` : ''].filter(Boolean).join(' ')
+      onData?.((what ? LINES.pluginCame(what) : LINES.pluginCameUnknown) + '\n')
+      // `plugin update` may read the marketplace again: what came in has to be what was compared above.
+      const other = offer && (marketplaceLatest(id)?.mark !== offer.mark || (offer.source.sha && commit && commit !== offer.source.sha))
+      if (other) onData?.(LINES.pluginOther(label || offer.mark.slice(0, 7)) + '\n')
+    }
     return { ok, missing: r.missing, out: r.out + r.err }
   }
 

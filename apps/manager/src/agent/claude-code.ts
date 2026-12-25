@@ -104,6 +104,14 @@ export const LINES = {
     `! O marketplace pediu para rodar um comando, e aprovar esse comando pede o Claude Code ${CLAUDE_ACCEPT_MIN} ou mais novo; ${v ? `o instalado é o ${v}` : 'não consegui ler a versão instalada'}. Atualize pelo botão "Atualizar o Claude" e tente de novo. / The marketplace asked to run a command, and approving it needs Claude Code ${CLAUDE_ACCEPT_MIN} or newer; ${v ? `the installed one is ${v}` : 'the installed version could not be read'}. Update with the "Update Claude" button and try again.`,
   marketplaceGone: (mkt: string) =>
     `! O marketplace ${mkt} não tem mais o arquivo marketplace.json no repositório dele. O problema é do lado do marketplace, não do seu computador: tente de novo mais tarde ou veja o repositório do marketplace. / The ${mkt} marketplace no longer has its marketplace.json file in its repository. The problem is on the marketplace's side, not on your computer: try again later or check the marketplace's repository.`,
+  pluginChanged: (shown: string, now: string | null) => {
+    if (!now) return '! Não atualizei: o marketplace não oferece mais este plugin. / Not updated: the marketplace no longer offers this plugin.'
+    const [pt, en] = now === shown ? [`mudou o conteúdo da ${now} sem mudar a versão`, `changed the content of ${now} without changing the version`] : [`agora oferece a ${now}`, `now offers ${now}`]
+    return `! Não atualizei: a janela mostrou a versão ${shown}, e o marketplace ${pt}. Veja a novidade na lista e confirme de novo. / Not updated: the window showed version ${shown}, and the marketplace ${en}. See the new one in the list and confirm again.`
+  },
+  pluginCame: (v: string) => `Versão instalada: ${v}. / Installed version: ${v}.`,
+  pluginCameUnknown: '! O Claude Code não disse qual versão do plugin ficou instalada. / Claude Code did not say which version of the plugin is installed.',
+  pluginOther: (expected: string) => `! O marketplace mudou durante a atualização: a versão conferida era ${expected}. Veja o que chegou antes de usar o plugin. / The marketplace changed during the update: the version checked was ${expected}. Look at what came in before using the plugin.`,
   updated: (v: string) => `O Claude Code foi atualizado para a versão ${v}. / Claude Code was updated to version ${v}.`,
   stillOld: (v: string | null) =>
     `! O Claude Code continua ${v ? `na versão ${v}` : 'sem versão legível'}, abaixo da ${CLAUDE_CODE_MIN}. O motivo e o próximo passo estão no aviso do topo da janela. / Claude Code is still ${v ? `at version ${v}` : 'without a readable version'}, below ${CLAUDE_CODE_MIN}. The reason and the next step are in the notice at the top of the window.`,

@@ -45,7 +45,7 @@ R21. `core/controller-adapters.md` R9 owns the AI vocabulary: the others cite it
 
 - `packages/core/src/ai-recipe.ts:152` — `aiRecipe`, the skill and connector recipe per AI; `:105` — `readMcpAdd` (R11, R12)
 - `packages/core/src/plan.ts:162`, `:442` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:213` — `Step` with `mcp` (R10, R12, R14)
-- `packages/core/src/node/remove-from-ai.ts:73` — `planRemoval`; `:140` — `runRemoval` (R9)
+- `packages/core/src/node/remove-from-ai.ts:70` — `planRemoval`; `:139` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:349-354` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:72` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:73` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:82` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)

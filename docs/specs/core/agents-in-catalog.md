@@ -17,7 +17,7 @@ R6. The daily security read covers the type like any other: the instruction rule
 R7. Only Claude Code. In a plan for another AI the item is skipped, with the reason.
 R8. A pack can mix agents and other types. The "Tipo" ("Type") filter of the site and of the manager has "Agente", and the search finds the item by name. A shared profile (`core/shared-profiles.md`) does not list an agent item (`AI_KINDS`); a profile of this computer does take its agents (R14).
 R9. Nothing in a file is ever run: the install copies text, and only a regular file inside the clone, never one reached through a link that leaves it.
-R10. The scripts of the site clone and copy too, to the same folder (`$CLAUDE_CONFIG_DIR/agents` when the variable is set where the script runs, otherwise `~/.claude/agents`; a skill folder goes to `skills` beside it), and skip a file with the same name and another text, with a warning. They do not write `agents.json`.
+R10. The scripts of the site clone and copy too, to the same folder (`$CLAUDE_CONFIG_DIR/agents` when the variable is set where the script runs, otherwise `~/.claude/agents`; a skill folder goes to `skills` beside it), and skip a file with the same name and another text, with a warning. Before each copy they check the header under R3 (`agent-check.ts`): a script does not read YAML, so it takes only one field per line, with `name`, `tools` and `model` written exactly as the catalog has them. Any other header, or a link, is not copied: the item counts as failed and the script gives `npx specialist-agent install <id>`, which checks it in full. Agents of the item that pass are still copied. They do not write `agents.json`.
 R11. Curation follows `docs/CURATION.md`: the same star threshold and the same checks as the other types.
 R12. An agent file of the user in Claude Code's agents folder (R2), or one whose item has no clone folder any more, is an entry of its own in the manager: key `agent:<path without .md>` (`:` for a subfolder), the name and description of its header, no catalog item. The switch takes the file to the context controller's library and back (`library store` and `return`), without the router. Removing moves only that file to the trash. It has no update. The agents of a project and of a plugin are not entries.
 R13. An agent weighs what the library says it costs, the number of `specialist-agent context`: the line with its name and description. Both kinds of entry go into the context share, the uses (`agent:<name>` in the history, the name in the header), the unused list and the system tips, where the action is `disable`. Turning one off or on does not cost the open sessions their cache (`manager/cache-cost-warning.md` R6).
@@ -34,7 +34,7 @@ R14. "Perfis" shows each agent file as an item. The controller links the agents 
 - `apps/manager/src/agent/agent-entries.ts` — `itemAgents`, `looseAgentEntries`, `bringBack`, `putAway` (R5, R12 to R14)
 - `apps/manager/src/interface/src/state/derived.ts` — `isInClaude`, `usageOf`, `idleEligible`, `weighsOnContext`, `cacheKind` (R13)
 - `apps/manager/src/agent/ops.ts` — `agentStep` and the install, update, toggle and remove steps; `apps/manager/src/agent/scanner.ts` — the switch of the folder entry (R5)
-- `apps/web/src/features/installer/mac.ts`, `apps/web/src/features/installer/windows.ts` — the scripts (R10)
+- `apps/web/src/features/installer/agent-check.ts` — `macAgentCheck`, `winAgentCheck`; `mac.ts` and `windows.ts` beside it — the scripts (R10)
 - `data/catalog.json` — `kinds.agent` and the items `agency-code-agents`, `agency-design-agents` and `agency-product-agents`
 
 ## Tests
@@ -43,11 +43,9 @@ R14. "Perfis" shows each agent file as an item. The controller links the agents 
 - `packages/cli/test/install-agents.test.ts` — the copy from the terminal and the folder the plan names, with `CLAUDE_CONFIG_DIR` set and unset (R2, R3)
 - `apps/manager/tests/agent/agent-items.test.ts` — the entry and the steps of the manager from install to removal (R5); the weight and the uses, the user's own file off, on and removed, and the agents a profile stashed (R12 to R14); copy, list, switch, stash and removal with `CLAUDE_CONFIG_DIR` set and unset (R2)
 - `tests/test-security.mjs` — the listed agent files read as instructions, on a local repository, and another list read again (R6)
-- `apps/web/test/installer.test.ts` — the lines of the two scripts (R10)
+- `apps/web/test/installer.test.ts` — the lines of the two scripts; `apps/web/test/agent-check.test.ts` — the lines run in bash and PowerShell against good and bad headers (R10)
 
 ## Known failures
-
-- The scripts of the site (R10) copy without reading the header, so R3's check does not happen there.
 
 - An agent file of the user has no install date: the tips do not protect a new one (`manager/system-tips.md`, Known failures).
 - Setting `CLAUDE_CONFIG_DIR` after an install leaves the copies in the previous folder: they are not moved, listed or removed.

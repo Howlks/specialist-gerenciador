@@ -23,7 +23,7 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 ## Files
 
 - [specialist-context security-report.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.1/src/core/controller/security-report.ts) — `buildSecurityReport`, lists, signals, hooks and permissions, masking and the three formats (R2 to R5, R7, R8); [hooks-and-permissions.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.1/src/core/node/controller/hooks-and-permissions.ts) — the read of hooks and rules (R2); [secrets.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.1/src/core/controller/secrets.ts) — what counts as a secret (R4)
-- `packages/core/src/node/context-controller.ts:209` — `withoutManagerItems`; `:192` `unreadableReason`, the fixed reason of an unreadable file; `:286` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:319` the controller's `securityReport` (R1, R2, R5, R8, R10)
+- `packages/core/src/node/context-controller.ts:211` — `withoutManagerItems`; `:192` `unreadableReason`, the fixed reason of an unreadable file; `:286` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:319` the controller's `securityReport` (R1, R2, R5, R8, R10)
 - `packages/core/src/node/security-report.ts:15` — `inLanguage`; `:27` `reportMarkdown`; `:36` `homeTilde`; `:52` `writeReportFile`; `:63` `saveReportIn` (R5, R6, R9)
 - `packages/cli/src/commands/report.ts:39` — `report`: flags, output, file and exit code (R1, R6, R8)
 - `packages/cli/src/args.ts:132` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic

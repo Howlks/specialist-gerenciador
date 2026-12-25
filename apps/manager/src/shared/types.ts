@@ -116,6 +116,8 @@ export interface StatusInfo {
   latest?: string
   /** The whole commit `latest` is the start of, for a skill or folder that follows the remote: the update goes to it. */
   commit?: string
+  /** For a plugin: what its marketplace offered at the check, as one hash. The update stops when it is another one. */
+  mark?: string
   reason?: string
   since?: string
   checkedAt?: string
