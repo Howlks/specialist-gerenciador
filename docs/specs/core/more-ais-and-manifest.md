@@ -37,7 +37,7 @@ R24. `project --write` builds `items` from the Claude Code items that have a `ca
 - `packages/core/src/node/context-controller.ts:571` — `pinMatch`, the pin match of R22
 - `packages/cli/src/commands/install.ts:124` — `installPlan`; `:159` — `planAdvanced`; `:174` — `confirmAndRun`, shared with `install`
 - `packages/core/src/node/git-info.ts:69` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
-- `packages/cli/src/context-controller.ts:42` — `readAi`; `:54` — `CLIENT_SUBSTRINGS`; `:60` — `aiOfClient`; `:36` — `aiValues`; `:39` — `aiNames` (R3, R16, R17)
+- `packages/cli/src/context-controller.ts:51` — `readAi`; `:60` — `CLIENT_SUBSTRINGS`; `:69` — `aiOfClient`; `:45` — `aiValues`; `:48` — `aiNames` (R3, R16, R17)
 - `packages/cli/src/help.ts:280` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)
 - `packages/cli/src/args.ts:30` — the command; `:107` — its flags; `packages/cli/src/run.ts:92` — dispatch
 

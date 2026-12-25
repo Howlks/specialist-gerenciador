@@ -183,7 +183,7 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
           <Chips label={t('pf.ed.categories')}>
             {categories.map((c) => (
               <Chip key={c} pressed={draft.categories.includes(c)} disabled={draft.categories.length >= MAX_CATEGORIES} onClick={() => toggleCategory(c)}>
-                {catalog.categories[c] ? lab('categories', c) : lab('themes', c)}
+                {catalog.categories[c] ? lab('categories', c) : catalog.themes[c] ? t('pf.ed.theme', lab('themes', c)) : c}
               </Chip>
             ))}
           </Chips>

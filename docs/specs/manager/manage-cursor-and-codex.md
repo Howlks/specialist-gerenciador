@@ -47,7 +47,7 @@ R21. `core/controller-adapters.md` R9 owns the AI vocabulary: the others cite it
 - `packages/core/src/plan.ts:162`, `:427` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:213` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:73` — `planRemoval`; `:138` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:522-527` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
-- `packages/cli/src/commands/install.ts:72` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:79` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
+- `packages/cli/src/commands/install.ts:72` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:70` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:16` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/agent/other-ais.ts` — `otherAiEntries`, `installDestinations`, `switchItem`, `removeConnectorOf`, `registerIn` (R1 to R5, R7, R13, R18)
 - `apps/manager/src/agent/ops.ts` — the steps of another AI's entry; `apps/manager/src/agent/rpc.ts` — `plan` and `install` with `ai`, and the 403 of R20 (R3, R7, R15)

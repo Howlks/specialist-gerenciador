@@ -89,6 +89,7 @@ export const profiles = {
   'pf.ed.wordsHint': 'Separadas por espaço. Um item entra quando o nome dele tem uma destas palavras, ou a descrição tem duas.',
   'pf.ed.wordLong': (w) => `A palavra ${w.slice(0, 30)} passa de 24 letras.`,
   'pf.ed.wordMany': (n) => `Use até ${n} palavras.`,
+  'pf.ed.theme': (theme) => `Packs: ${theme}`,
   'pf.ed.categories': 'Categorias do catálogo',
   'pf.ed.items': (ai) => `Itens do ${ai}`,
   'pf.ed.itemsSub': 'Escolha um a um só quando o perfil não acertar sozinho.',

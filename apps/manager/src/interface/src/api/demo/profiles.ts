@@ -2,6 +2,7 @@
 // memory. Nothing is read from or written to the computer.
 import { DEFAULT_PROFILE_IDS, defaultProfiles, matches, mergeProfiles, type Ai, type Catalog as LibraryCatalog, type Profile, type ProfilesConfig } from 'specialist-context/browser'
 import { type InstallAi, canFilterTools } from '@specialist-agent/core/ais'
+import { localize } from '@specialist-agent/core/catalog'
 import type { SaCalls } from '../../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import { type PolicyFiles, policyStops } from '../../../../shared/policy'
@@ -55,8 +56,9 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
   const cost = (e: Entry) => costWith(e, filters[e.ai!])
   const fullCost = (e: Entry) => e.tokens ?? (e.source === 'plugin' ? 180 + (e.inventory?.skills.length || 0) * 95 : e.source === 'mcp' ? 1500 : 60)
   const total = (ai: Ai) => of(ai).reduce((n, e) => n + (e.enabled === false ? 0 : cost(e)), 0) + EXTRA.filter((x) => x.ai === ai).reduce((n, x) => n + x.tokens, 0)
+  const nameOf = (e: Entry) => (isAgentEntry(e) && byId[e.itemId ?? ''] ? localize(byId[e.itemId!]!, en() ? 'en' : 'pt').name : e.name)
   const kindOf = (e: Entry) => (isAgentEntry(e) ? 'agent' : e.source)
-  const item = (e: Entry): ChangeItem => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e) })
+  const item = (e: Entry): ChangeItem => ({ id: e.key, name: nameOf(e), kind: kindOf(e), tokens: cost(e) })
   const isPinned = (e: Entry) => config.pinned.includes(e.name)
   const wanted = (p: Profile, e: Entry) => {
     const m = e.itemId ? byId[e.itemId] : undefined
@@ -126,7 +128,7 @@ export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): Pro
           savings: cost(e),
         })),
         items: [
-          ...items.map((e) => ({ id: e.key, name: e.name, kind: kindOf(e), tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(toolsOf(e).length ? { tools: toolsOf(e) } : e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
+          ...items.map((e) => ({ id: e.key, name: nameOf(e), kind: kindOf(e), tokens: cost(e), enabled: e.enabled !== false, manageable: e.can.toggle, ...(e.enabled === false ? { stored: true } : {}), ...(toolsOf(e).length ? { tools: toolsOf(e) } : e.source === 'mcp' ? { estimated: true } : {}), ...(isPinned(e) ? { pinned: true } : {}) })),
           ...EXTRA.filter((x) => x.ai === ai).map((x) => ({ id: x.id, name: x.name, kind: x.kind, tokens: x.tokens, enabled: true, manageable: false, reason: en() ? 'Your own instructions' : 'As suas instruções' })),
         ].sort((x, y) => y.tokens - x.tokens),
       }

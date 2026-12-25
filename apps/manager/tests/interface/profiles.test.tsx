@@ -2,6 +2,7 @@
 // The "Perfis" screen in demo mode (manager/profiles-screen.md) and the cache warning (manager/cache-cost-warning.md).
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { INSTALL_AIS, canFilterTools } from '@specialist-agent/core/ais'
 import type { SaApi, SaEvents } from '../../src/shared/api'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
@@ -108,6 +109,17 @@ describe('"Perfis"', () => {
     expect(screen.queryByRole('list', { name: /^Ferramentas de Playwright/, hidden: true })).toBeNull()
     fireEvent.click(button('Salvar perfil'))
     await waitFor(() => expect(store.get().profiles!.profiles.find((p) => p.id === 'teste')!.tools).toEqual({}))
+  })
+
+  test('a pack theme never reads as the category of the same name, and each AI says whether it can lose one tool at a time', async () => {
+    const { store } = await mount()
+    fireEvent.click(within(screen.getByRole('heading', { level: 3, name: /^Terminal/ }).closest('li')!).getByRole('button', { name: /^Editar: / }))
+    const chips = within(await screen.findByRole('group', { name: 'Categorias do catálogo' })).getAllByRole('button').map((x) => x.textContent)
+    expect(chips).toEqual(expect.arrayContaining(['Terminal e mods', 'Packs: Terminal e mods']))
+    expect(new Set(chips).size).toBe(chips.length)
+    const { ais } = store.get().profiles!
+    expect(ais.map((x) => x.ai)).toEqual([...INSTALL_AIS])
+    for (const x of ais) expect([x.ai, x.toolFilter]).toEqual([x.ai, canFilterTools(x.ai)])
   })
 
   test('a taken or reserved name in the terminal is refused before saving', async () => {

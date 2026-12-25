@@ -1,5 +1,5 @@
 // The demo of "Regras e sobreposição" (manager/rules-and-overlap.md R11): a sample computer, changed only in memory.
-import type { InstallAi } from '@specialist-agent/core/ais'
+import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ais'
 import type { SaCalls } from '../../../../shared/api'
 import { ruleGoes } from '../../../../shared/rule-plan'
 import type { Ai, Job, JobKind, OverlapView, ProfileChange, RulePlanResult, RuleRequest, RuleTargetView, RuleView, RulesView } from '../../../../shared/types'
@@ -83,6 +83,7 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
         { ai: 'codex', name: 'Codex', total: total(codex), files: codex },
         { ai: 'cursor', name: 'Cursor', total: 0, files: [] },
         { ai: 'gemini-cli', name: 'Gemini CLI', total: total(gemini), files: gemini },
+        ...(['antigravity', 'vscode', 'windsurf', 'opencode'] as const).map((ai) => ({ ai, name: AI_LABEL[ai], total: 0, files: [] })),
       ],
       others: project ? [{ path: '~/projetos/loja/.github/copilot-instructions.md', tokens: 90 }] : [],
       projects: [{ id: SHOP, path: '~/projetos/loja' }, { id: '2f0c5a7be2d94836', path: '~/projetos/site' }],

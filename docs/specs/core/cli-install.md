@@ -50,11 +50,11 @@ R35. The plan shows the weight in the conversation: `~<n> tokens` after each act
 - `packages/cli/src/commands/install.ts:72` — `cmdInstall`
 - `packages/cli/src/commands/install.ts:28` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/install.ts:59` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:194` — `executePlan`
-- `packages/cli/src/install/execute.ts:100` — `runStep` (with `afterClone`, R31); `:116` — `runOne`; `:48` — `createFolder`
+- `packages/cli/src/install/execute.ts:185` — `executePlan`
+- `packages/cli/src/install/execute.ts:91` — `runStep` (with `afterClone`, R31); `:107` — `runOne`; `:48` — `createFolder`
 - `packages/cli/src/install/execute.ts:18` and `:28` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
-- `packages/cli/src/install/execute.ts:79` — `registerServer`, the `mcp` step (R33)
+- `packages/cli/src/install/execute.ts:70` — `registerServer`, the `mcp` step (R33)
 
 ## Tests
 
