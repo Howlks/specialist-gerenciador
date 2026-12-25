@@ -20,7 +20,7 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Files
 
-- `packages/cli/src/commands/library.ts:63` — `library`; `:53` — `LIBRARY_ACTIONS`; `:16` — `showChange`, the result of a change
+- `packages/cli/src/commands/library.ts:64` — `library`; `:54` — `LIBRARY_ACTIONS`; `:17` — `showChange`, the result of a change
 - `packages/cli/src/context-controller.ts:42` — `readAi` (R4)
 - `packages/core/src/node/context-controller.ts:271` — `store`; `:272` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)

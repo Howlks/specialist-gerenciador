@@ -48,8 +48,8 @@ R35. The plan shows the weight in the conversation: `~<n> tokens` after each act
 
 - `packages/cli/src/program-search.ts` — `onlyProgramsFromPath` (R34)
 - `packages/cli/src/commands/install.ts:47` — `cmdInstall`
-- `packages/cli/src/commands/install.ts:23` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/install.ts:34` — `reportUnknown`, unknown target messages
+- `packages/cli/src/commands/install.ts:25` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/install.ts:36` — `reportUnknown`, unknown target messages
 - `packages/cli/src/install/execute.ts:180` — `executePlan`
 - `packages/cli/src/install/execute.ts:92` — `runStep` (with `afterClone`, R31); `:108` — `runOne`; `:49` — `createFolder`
 - `packages/cli/src/install/execute.ts:19` and `:29` — `extendPath` and `refreshPath`

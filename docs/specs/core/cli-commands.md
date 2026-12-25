@@ -68,7 +68,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
-- `packages/cli/src/commands/library.ts:67` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:69` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
@@ -84,7 +84,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 - `packages/cli/test/analyze.test.ts` — `analyze`: targets, question, `--offline` and output
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
 - `packages/cli/test/lang.test.ts` — the order of the language rule, `--lang` and the accepted answers (R22, R23)
-- `packages/cli/test/english.test.ts` — with `SA_LANG=en`: the help of every command, the main errors, every item, pack and plan, the library, the profiles, `remove`, `project`, `report` and the connector show no Portuguese; no accented text in `src/` outside a pair (R22)
+- `packages/cli/test/english.test.ts` — with `SA_LANG=en`: the help of every command, the main errors, every item, pack and plan, the library, the profiles, `remove`, `project`, `report`, `rules`, `overlap`, `backup`, `private`, `policy` and the connector show no Portuguese; no accented text in `src/` outside a pair (R22)
 - The other tests of the package run in Portuguese (`packages/cli/vitest.config.ts` sets `SA_LANG`).
 - No test: exit 1 for a flag of another command, `--`.
 
