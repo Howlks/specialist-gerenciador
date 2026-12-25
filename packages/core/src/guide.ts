@@ -23,6 +23,8 @@ export type Effect =
   | { kind: 'marketplace'; name: string }
   /** `skills add <owner/repo>`: ready-made instructions copied to the AI's skills folder. */
   | { kind: 'skill'; from: string; cmd: string }
+  /** Agent files copied to Claude Code's agents folder; `tools` null when the agent can use every tool. */
+  | { kind: 'agents'; agents: { name: string; tools: string[] | null }[] }
   /** `claude mcp add` (or the MCP entry of the other AIs): `launch` is what runs, the command or the URL. */
   | { kind: 'connector'; name: string | null; launch: string; remote: boolean }
   /** A package installed by npm, uv, Homebrew or winget; `inFolder` when it stays inside the program's own folder. */
@@ -172,6 +174,8 @@ export function stepEffect(step: Step, manual = false): Effect | null {
       return { kind: 'page', url: step.url }
     case 'msg':
       return manual && step.text.trim() ? { kind: 'manual', text: step.text.trim() } : null
+    case 'agents':
+      return { kind: 'agents', agents: step.agents.map((a) => ({ name: a.name, tools: a.tools ?? null })) }
     case 'mcp': {
       const url = 'url' in step.config ? step.config.url : null
       const launch = 'url' in step.config ? step.config.url : [step.config.command, ...step.config.args].join(' ')
@@ -216,6 +220,8 @@ const PLAN_TEXTS_EN: Partial<PlanTexts> = {
   noCmd: (os) => `no install command for ${OS_NAMES[os]}`,
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On a Mac the command is: ${line}`,
   openHint: 'Download and install from there.',
+  agents: (list) =>
+    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
   noRecipe: (ai) => `No recipe for ${ai}`,
   claudeOnly: (ai) => `No recipe for ${ai}: only in Claude Code`,
   sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex read: it works in whichever of the two is on this computer.`,

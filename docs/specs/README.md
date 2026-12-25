@@ -137,9 +137,10 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (35)
+### core (36)
 
 - [Advisor in the conversation](core/advisor.md)
+- [Agents in the catalog](core/agents-in-catalog.md)
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
 - [Catalog: validate, normalize, load and download](core/catalog-validate-download.md)
@@ -207,7 +208,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (22)
+### planned (21)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.

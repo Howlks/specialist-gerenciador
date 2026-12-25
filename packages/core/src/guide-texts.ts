@@ -34,6 +34,13 @@ export const KIND_GUIDE: Record<string, { what: Pair; how: Pair }> = {
       'The instructions stay in a folder on your computer. The AI reads them when the task matches or when you ask.',
     ],
   },
+  agent: {
+    what: ['Agentes prontos: ajudantes com um papel definido, que a IA chama para uma parte do trabalho.', 'Ready-made agents: helpers with a set role, which the AI calls for part of the work.'],
+    how: [
+      'Cada agente é um arquivo de texto com instruções. O Claude Code chama o agente quando a tarefa combina com ele ou quando você pede. O arquivo também diz quais ferramentas o agente pode usar.',
+      'Each agent is a text file with instructions. Claude Code calls the agent when the task matches or when you ask. The file also says which tools the agent can use.',
+    ],
+  },
   mcp: {
     what: ['Um conector: uma ponte entre a IA e outro programa ou serviço.', 'A connector: a bridge between the AI and another program or service.'],
     how: [
@@ -115,6 +122,16 @@ function changeOf(e: Effect, g: ItemGuide, lang: Lang): GuideChange {
       return say(`Instala o plugin ${e.name.split('@')[0]} no Claude Code.`, `Installs the ${e.name.split('@')[0]} plugin in Claude Code.`, e.name)
     case 'skill':
       return say(`Copia as instruções prontas de ${host(e.from)} para as skills do ${ai}.`, `Copies the ready-made instructions from ${host(e.from)} into the ${ai} skills.`, e.cmd)
+    case 'agents': {
+      const all = e.agents.filter((a) => !a.tools).length
+      const n = e.agents.length
+      const access: Pair = !all
+        ? ['Cada um só pode usar as ferramentas da lista.', 'Each one can only use the tools in the list.']
+        : all === n
+          ? ['Eles podem usar todas as ferramentas da conversa, inclusive o terminal.', 'They can use every tool of the conversation, the terminal included.']
+          : ['Os que não têm lista de ferramentas podem usar todas, inclusive o terminal.', 'The ones without a list of tools can use all of them, the terminal included.']
+      return say(`${n === 1 ? 'Copia 1 agente' : `Copia ${n} agentes`} para a pasta de agentes do Claude Code. ${access[0]}`, `Copies ${n === 1 ? '1 agent' : `${n} agents`} into the Claude Code agents folder. ${access[1]}`, e.agents.map((a) => (a.tools ? `${a.name} (${a.tools.join(', ')})` : a.name)).join('; '))
+    }
     case 'connector': {
       const name = e.name ? ` ${e.name}` : ''
       const named = e.name ? `the ${e.name} connector` : 'the connector'

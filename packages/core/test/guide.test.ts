@@ -48,6 +48,25 @@ describe('what changes on the computer', () => {
     ])
   })
 
+  it('agents: which ones are copied and what each may use, in words', () => {
+    const agents = [{ file: 'a.md', name: 'rev', tools: ['Read', 'Grep'] }, { file: 'b.md', name: 'dev' }]
+    const effect = (list: typeof agents) => stepEffect({ type: 'agents', home: '/h', item: 'x', from: '/b/x', agents: list, label: 'l' })!
+    expect(effect(agents)).toEqual({ kind: 'agents', agents: [{ name: 'rev', tools: ['Read', 'Grep'] }, { name: 'dev', tools: null }] })
+    const real = DATA.items.filter((m) => m.kind === 'agent')
+    expect(real.length).toBeGreaterThan(0)
+    for (const m of real) {
+      const g = itemGuide(m, { os: 'linux', base: '/b', home: '/h', lang: 'en' })
+      const change = guideText(g, 'en').changes.find((x) => x.kind === 'agents')
+      expect(change?.text).toMatch(/^Copies \d+ agents? into/)
+      expect(guideText(g, 'pt').whatItIs).toMatch(/^Agentes prontos/)
+      expect(g.effects.some((e) => e.kind === 'command' && e.cmd.startsWith('{'))).toBe(false)
+    }
+    const said = (list: typeof agents) => guideText({ ...guide(real[0]!), effects: [effect(list)] }, 'en').changes[0]!
+    expect(said(agents)).toMatchObject({ text: expect.stringContaining('without a list of tools can use all of them, the terminal included'), detail: 'rev (Read, Grep); dev' })
+    expect(said([agents[1]!]).text).toContain('every tool of the conversation, the terminal included')
+    expect(said([agents[0]!]).text).toContain('only use the tools in the list')
+  })
+
   it('a connector shows what runs, and tells an internet address from one on this computer', () => {
     const add = (rest: string) => item({ t: 'cmd', c: [`claude mcp add --scope user ${rest}`] }, { kind: 'mcp' })
     const pw = add('pw -- npx @playwright/mcp@0.0.86')

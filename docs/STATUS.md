@@ -16,10 +16,9 @@ Top first, ten at most. A feature is cut into slices when it reaches the top. Th
 
 Not in the queue until the line says what unblocks it.
 
-- Guides "how it works and what changes on your computer" (`specs/planned/guides-and-tips.md`): started on a local branch, not pushed. Unblocks when it reaches the top of the build order.
 - Advisor, library side (`specialist-context`): started locally, not pushed. Same.
-- The cover drawing script in the repository (`specs/site/pack-cover.md`); the 15 test imports by path (R3, R7); `/numbers.json` (`specs/operations/numbers-dashboard.md` R9). Unblock when the queue has room.
-- Discord notifications (`specs/planned/discord-notifications.md`): waits for the webhook secret.
+- The cover drawing script in the repository (`specs/site/pack-cover.md`); the 15 test imports by path (R3, R7). Unblock when the queue has room.
+- Discord notifications (`specs/operations/discord-notifications.md`): built, off until the webhook secret exists.
 - Drive share on the site (`specs/site/drive-share.md`): waits for the Picker key.
 - English names, the remaining phases (`specs/planned/english-names.md`): wait for owner decisions.
 
@@ -27,7 +26,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-24 · Recommended products: `/recommended` by need, related products on item and pack pages, one data file for every affiliate program; a link becomes an affiliate one, with its notice, only when its id is filled in (`specs/site/recommended.md`) · #392
+- 2026-12-25 · Launch content: a guide in plain words before each install, also through the AI (`specs/core/item-guide.md`, `specs/core/advisor.md`); shared setups, community profiles and creators pages (`specs/site/profile-showcase.md`); 32 items, 4 packs and agents as a kind of item (`specs/core/agents-in-catalog.md`) · #393
+- 2026-12-24 · Recommended products: `/recommended` by need, related products on item and pack pages, one data file for every affiliate program; a link becomes an affiliate one, with its notice, only when its id is filled in (`specs/site/recommended.md`) · #392 · 3.60.0
 - 2026-12-18 · English names, slice 15b: the tests' own helper names are English, which ends the English names work except the CI and GitHub names of slice 14 (`specs/planned/english-names.md` R30, R13c) · #380 · 3.59.13
 - 2026-12-18 · English names, slice 15a: English is canonical for the user docs, each with a `.pt-BR.md` copy next to it; the screenshots moved to `docs/screenshots/` with English names; the docs name the real buttons (`specs/planned/english-names.md` R30) · #379
 - 2026-12-18 · English names, slice 13c: the 3.2.0 MCP tool names (`achar_skills`, `carregar_skill`, `ativar_perfil`) are gone and answer `Unknown tool` (`specs/planned/english-names.md` R28) · #377 · 3.59.12
@@ -36,4 +36,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #373 · 3.59.9
 - 2026-12-18 · English names, slice 12b: the user `SA_*` variables (`SA_NO_OPEN`, `SA_NO_START`, `SA_NO_INSTALL`, `SA_CONNECTOR_LIMIT`, `SA_CONNECTOR_PORT`, `SA_PACKAGE`, `SA_PROOF`, `SA_ISOLATION`) in the code and both installers; an old name is ignored (`specs/planned/english-names.md` R27) · #371 · 3.59.8
 - 2026-12-18 · English names, slice 12a: the CLI's Portuguese commands and flags are gone with no alias (`instalar`, `--sim`, `--compacto`…); a typed one gets the normal unknown command or flag error (`specs/planned/english-names.md` R27) · #370 · 3.59.7
-- 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #369 · 3.59.6
