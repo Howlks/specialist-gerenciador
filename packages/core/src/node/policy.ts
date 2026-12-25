@@ -1,7 +1,7 @@
 // Finds and reads the policy files (core/team-policy.md R1, R4): the project's and the machine's, on every use, with no
 // cache. A file that exists and cannot be used is never ignored: `requirePolicy` throws and nothing is installed.
 import { createHash } from 'node:crypto'
-import { lstatSync, readFileSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, lstatSync, openSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Bilingual } from '../private-catalog.ts'
 import { MACHINE_POLICY_FILE, MAX_POLICY_BYTES, PROJECT_POLICY_FILE, parsePolicy, type PolicyFileAudit, type PolicyScope, type PolicySource } from '../policy.ts'
@@ -44,11 +44,16 @@ function read(scope: PolicyScope, file: string): { audit: PolicyFileAudit; sourc
     source: null,
   })
   let bytes: Buffer
+  let fd: number | null = null
   try {
-    if (statSync(file).size > MAX_POLICY_BYTES) return unreadable('EFBIG')
-    bytes = readFileSync(file)
+    // Size and content come from the same open file: it cannot be swapped in between.
+    fd = openSync(file, 'r')
+    if (fstatSync(fd).size > MAX_POLICY_BYTES) return unreadable('EFBIG')
+    bytes = readFileSync(fd)
   } catch (err) {
     return unreadable((err as NodeJS.ErrnoException).code ?? 'error')
+  } finally {
+    if (fd !== null) closeSync(fd)
   }
   const { policy, problems } = parsePolicy(bytes.toString('utf8'))
   return { audit: { scope, file, sha256: createHash('sha256').update(bytes).digest('hex'), valid: !!policy, problems }, source: policy ? { scope, file, policy } : null }
