@@ -75,7 +75,7 @@ export function Explore() {
         <PackMatches q={f.q} />
         {r.counts.newProjects > 0 && (
           <p className={s.hidden}>
-            {T.tn('ex.hidden', r.counts.newProjects)}
+            {T.tn('ex.hidden', r.counts.newProjects, { min: STAR_THRESHOLD })}
             {' · '}
             <button type="button" className="link" onClick={() => change((x) => ({ ...x, newProjects: true }))}>
               {T.t('ex.show')}

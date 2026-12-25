@@ -13,6 +13,11 @@ describe('dictionary', () => {
   it('every key has Portuguese and English', () => {
     for (const [k, v] of Object.entries(TEXTS)) expect([k, v.length === 2 && !!v[0].trim() && !!v[1].trim()]).toEqual([k, true])
   })
+  it('"mod" is only the kind of item: a Portuguese text says it where the English one does, and an item is an "item"', () => {
+    const mod = /\bmods?\b/i
+    expect(Object.entries(TEXTS).filter(([, [pt, en]]) => mod.test(pt) !== mod.test(en))).toEqual([])
+    expect([TEXTS['ruler.n'], TEXTS['ruler.n.1'], TEXTS['set.emptyExplore']]).toEqual([['{n} itens no setup', '{n} items in your setup'], ['1 item no setup', '1 item in your setup'], ['Explorar itens', 'Explore items']])
+  })
   it('English script texts only in ASCII', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => /^(sw|bat|cmd)\./.test(k) && /[^\x00-\x7f]/.test(v[1]))).toEqual([])
   })
