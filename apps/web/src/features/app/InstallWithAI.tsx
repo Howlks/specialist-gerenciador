@@ -11,6 +11,7 @@ import type { Translator } from '@/lib/i18n/translate'
 import { copy } from '@/lib/external-scripts'
 import { Button, buttonClasses } from '@/components/Button'
 import { useToast } from '@/components/Toast'
+import { launchWords } from '@specialist-agent/core/ai-recipe'
 import { aiChoices, effectiveAI, noPathReasons, webAiName, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
 import { SecuritySeal } from '../security/SecuritySeal'
 import { isBlocked } from '../security/security'
@@ -65,7 +66,7 @@ function LinkPath({ ai, name, path }: { ai: 'cursor' | 'vscode'; name: string; p
   const T = useT()
   const aiName = webAiName(ai)
   const url = 'url' in path.config
-  const config = 'url' in path.config ? path.config.url : [path.config.command, ...path.config.args].map(shownWord).join(' ')
+  const config = 'url' in path.config ? path.config.url : launchWords(path.config).map(shownWord).join(' ')
   return (
     <>
       <p className="note">{T.t(url ? 'iwa.mcpUrl' : 'iwa.mcpCmd', { x: aiName })}</p>

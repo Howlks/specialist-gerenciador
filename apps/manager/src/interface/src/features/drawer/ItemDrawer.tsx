@@ -54,7 +54,7 @@ function Panel({ tab, entry: e, item: m, name, installed, manageEntry }: { tab: 
       </>
     )
   if (tab === 'videos') return m ? <Videos videos={videosToShow(m.videos, lang)} /> : null
-  if (tab === 'security') return m ? <SecuritySection item={m} /> : e && <EntryAnalysis entry={e} name={name} />
+  if (tab === 'security') return m ? <SecuritySection item={m} installed={e || manageEntry} /> : e && <EntryAnalysis entry={e} name={name} />
   if (tab === 'details')
     return (
       <>

@@ -52,7 +52,7 @@ export declare function buildSecurity(options: {
 export declare function scanReadFiles(
   files: readonly ReadFile[],
   repo?: string,
-  options?: { cited?: Iterable<string>; agentFiles?: ReadonlySet<string>; paths?: readonly string[]; max?: number },
+  options?: { cited?: Iterable<string>; agentFiles?: ReadonlySet<string>; paths?: readonly string[]; unread?: readonly ReadFinding[]; max?: number },
 ): { findings: ReadFinding[]; pacotes: FoundPackage[] };
 
 export declare function overallLevel(findings: readonly { level?: string }[]): "ok" | "warning" | "risk";

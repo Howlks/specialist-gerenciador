@@ -7,6 +7,7 @@ import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
+import { entryName } from '../shared/catalog.ts'
 import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
@@ -169,6 +170,8 @@ export function createRpc(d: RpcDeps) {
     return s === 'pt' || s === 'en' ? s : d.autoLang(callScope.current)
   }
   const T = () => texts(lang())
+  /** The installed thing with its name in the language of the window, for the title and the steps of a job. */
+  const said = (e: Entry): Entry => ({ ...e, name: entryName(e, c.index.byId, lang()) })
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
@@ -276,11 +279,11 @@ export function createRpc(d: RpcDeps) {
       const list = stringList(keys)
         .map(c.entryByKey)
         .filter((e): e is Entry => !!e && e.can.update)
-      const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
+      const steps = list.flatMap((e) => c.ops.updateSteps(said(e), c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
       // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
       await c.versions.beforeUpdate(list, c.index.byId)
-      const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
+      const title = list.length === 1 ? T().update(said(list[0]!).name) : T().updateMany(list.length)
       return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versions.unsaved(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
     },
     toggle: async (key, on, from) => {
@@ -288,14 +291,14 @@ export function createRpc(d: RpcDeps) {
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
       const source = changeOf(e, enable ? 'enable' : 'disable', from, enable ? { enable: linked(e) } : { leave: linked(e) })
-      const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
-      return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
+      const steps = c.ops.toggleSteps(said(e), enable, { lang: lang() })
+      return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(said(e).name) : T().disable(said(e).name), steps, targets: [e.key], meta: { source } })
     },
     remove: async (key, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
       const source = changeOf(e, 'remove', from, { leave: linked(e) })
-      return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
+      return c.jobs.add({ kind: 'remove', title: T().remove(said(e).name), steps: c.ops.removeSteps(said(e), { lang: lang() }), targets: [e.key], meta: { source } })
     },
     rollback: async (key, from) => {
       const e = c.entryByKey(text(key))
@@ -304,9 +307,9 @@ export function createRpc(d: RpcDeps) {
       inWindow('rollback', [e.key])
       policy.check({ enable: linked(e) })
       const source = handled('rollback', [e.key], from)
-      const steps = rollbackSteps(v, e, T())
+      const steps = rollbackSteps(v, said(e), T())
       if (!steps.length) return null
-      return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key], meta: { source } })
+      return c.jobs.add({ kind: 'rollback', title: T().rollback(said(e).name), steps, targets: [e.key], meta: { source } })
     },
     ignoreVersion: async (key, version) => {
       inWindow(null)
@@ -465,7 +468,7 @@ export function createRpc(d: RpcDeps) {
     backupList: async () => backup.list(),
     backupNow: async () => (inWindow(null), backup.backupNow(lang())),
     backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
-    backupRestore: async (id) => (inWindow(null), backup.restore(text(id, 200), lang())),
+    backupRestore: async (id, mark) => (inWindow(null), backup.restore(text(id, 200), text(mark, 64), lang())),
     // Hooks and permission rules: reading is free; switching one off or on only with the key, as a queue job (hooks-and-permissions.md R2, R6, R7).
     hooksAndPermissions: async () => hooks.read(lang()),
     settingOff: async (id) => {

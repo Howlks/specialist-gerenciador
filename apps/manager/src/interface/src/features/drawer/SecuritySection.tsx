@@ -1,7 +1,9 @@
 import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { installedVersionOf } from '@specialist-agent/core/pinning'
 import { packagesText } from '@specialist-agent/core/package-provenance'
 import { readingText } from '@specialist-agent/core/security-reading'
 import type { CatalogItem } from '../../../../shared/catalog'
+import type { Entry } from '../../../../shared/types'
 import { Pill, type Tone } from '../../components/Badges'
 import { linkButtonClass } from '../../components/Button'
 import { ExternalLink } from '../../components/ExternalLink'
@@ -96,8 +98,11 @@ export function SecurityChecks({ checks, limit }: { checks: readonly { id: strin
   )
 }
 
-/** What the weekly security check found in the item. */
-export function SecuritySection({ item: m }: { item: CatalogItem }) {
+/**
+ * What the weekly security check found in the item. `installed` is the npm program on this computer: at another version than
+ * the install takes (it updated itself, or the person updated it), it never shows as analyzed.
+ */
+export function SecuritySection({ item: m, installed }: { item: CatalogItem; installed?: Pick<Entry, 'npm' | 'version'> | null }) {
   const { t, en, fmtDay } = useI18n()
   const catalog = useUi((st) => st.catalog)
   // The new project alert and the popular point use the star threshold of the catalog.
@@ -105,6 +110,8 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const sg = m.security
   const n = securityLevel(m)
   const label = securityLabel(m)
+  const ours = installed?.npm && installed.version ? installedVersionOf(m.i, installed.npm) : null
+  const other = !!ours && ours !== installed!.version
   if (!sg || !n) return null
   const signals = sg.findings.filter((x) => x.level !== 'info')
   const info = sg.findings.filter((x) => x.level === 'info')
@@ -118,15 +125,21 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       <h3>{t('security.title')}</h3>
       <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.securityTop}>
-          <SecurityBadge item={m} />
+          {(!other || n !== 'ok') && <SecurityBadge item={m} />}
+          {other && (
+            <Pill tone="off" icon="shield">
+              {t('security.otherVersion')}
+            </Pill>
+          )}
           {/* Risco and "Código não lido" have no second pill: the badge says them. */}
-          {label && label !== 'risk' && label !== 'not-analyzed' && (
+          {!other && label && label !== 'risk' && label !== 'not-analyzed' && (
             <Pill tone={LABEL_TONE[label]} bare title={t(`security.labelTip.${label}`)}>
               {t(`security.label.${label}`)}
             </Pill>
           )}
           <span className={s.small}>{sg.checkedAt ? t('security.when', fmtDay(sg.checkedAt), sg.commit?.slice(0, 7)) : '—'}</span>
         </div>
+        {other && <div>{t('security.otherVersionTip', installed!.version!, ours)}</div>}
         <SecurityChecks checks={sg.checks} limit={limit} />
         {reading && (
           <div className={s.goodToKnow}>

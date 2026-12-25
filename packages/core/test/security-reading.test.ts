@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { neverChecked, readingText as text, readingTip as tip, readReading, readState } from '../src/security-reading.ts'
 
-const base = { read: 12, large: 0, overLimit: 0, binaries: 0, otherSource: 0, source: 'repo' }
+const base = { read: 12, large: 0, overLimit: 0, binaries: 0, otherSource: 0, links: 0, submodules: 0, lfs: 0, source: 'repo' }
 
 type Lang = 'pt' | 'en'
 const readingText = (reading: unknown, lang: Lang) => text({ reading }, lang)
@@ -23,6 +23,13 @@ describe('security.reading', () => {
     expect(readingText(r, 'en')!.leftOut).toEqual(['1 file over 300 KB', '1,200 files past the limit of 1,500 per repository', '2 compiled programs'])
     expect(readingText(r, 'pt')!.source).toContain('publicado em outro lugar')
     expect([readingTip(r, 'pt'), readingTip(r, 'en')]).toEqual(['Leitura parcial.', 'Partial reading.'])
+  })
+
+  it('a link, a submodule and a Git LFS file that were not read have their own line; a reading from before them has none', () => {
+    const r = { ...base, links: 1, submodules: 2, lfs: 1, coverage: 'partial' }
+    expect(readingText(r, 'pt')!.leftOut).toEqual(['1 link que a análise não conseguiu seguir', '2 repositórios de outros projetos dentro deste (submódulos)', '1 arquivo guardado fora do repositório (Git LFS)'])
+    expect(readingText(r, 'en')!.leftOut).toEqual(['1 link the analysis could not follow', '2 repositories of other projects inside this one (submodules)', '1 file stored outside the repository (Git LFS)'])
+    expect(readingText({ read: 3, large: 1, coverage: 'partial' }, 'en')!.leftOut).toEqual(['1 file over 300 KB'])
   })
 
   it('nothing read: the reason when there is one', () => {
@@ -56,11 +63,11 @@ describe('security.reading', () => {
     for (const v of [undefined, null, 'x', {}, { coverage: 'x' }]) {
       expect(readingText(v, 'pt')).toBeNull()
     }
-    expect(readReading({ coverage: 'partial', read: '9', large: -1, binaries: 1.5, source: '<b>' })).toEqual({ read: 0, large: 0, overLimit: 0, binaries: 0, otherSource: 0, coverage: 'partial', source: null, reason: null })
+    expect(readReading({ coverage: 'partial', read: '9', large: -1, binaries: 1.5, source: '<b>' })).toEqual({ read: 0, large: 0, overLimit: 0, binaries: 0, otherSource: 0, links: 0, submodules: 0, lfs: 0, coverage: 'partial', source: null, reason: null })
   })
 
   it('never says seguro, segura, safe or secure', () => {
     for (const coverage of ['full', 'partial', 'none']) for (const lang of ['pt', 'en'] as const) for (const source of ['repo', 'outside'])
-      expect(JSON.stringify(readingText({ ...base, large: 1, binaries: 1, overLimit: 1, otherSource: 1, coverage, source }, lang))).not.toMatch(/segur[oa]|\bsafe|\bsecure/i)
+      expect(JSON.stringify(readingText({ ...base, large: 1, binaries: 1, overLimit: 1, otherSource: 1, links: 1, submodules: 1, lfs: 1, coverage, source }, lang))).not.toMatch(/segur[oa]|\bsafe|\bsecure/i)
   })
 })

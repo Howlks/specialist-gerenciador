@@ -1,7 +1,7 @@
 // Install from the site, without the manager (site/install-with-ai.md): the AIs the site offers, the path each one
 // accepts for an item, the offer rule, the generated Claude Code marketplace and the skill `.zip` index. Pure code, the same in the browser and
 // in Node: no `node:*` and no `core/node/*` imports.
-import { AI_KINDS, readMcpAdd, recipeAis } from './ai-recipe.ts'
+import { AI_KINDS, catalogServer, readMcpAdd, recipeAis } from './ai-recipe.ts'
 import { INSTALL_AIS, shortAiName, aiLabel, type InstallAi } from './ais.ts'
 import { HOUSE_PLUGIN, ID_RE, isAdvancedItem, readMcpField } from './catalog.ts'
 import { itemAttributes } from './filters.ts'
@@ -178,7 +178,7 @@ export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): 
   if (item.i.t === 'rulefile') return ai === 'claude-web' || ai === 'chatgpt' ? { kind: 'none' } : { kind: 'commands', commands: [ruleCommand(item.id, ai)] }
   if (ai === 'claude-web' && item.chat === 'builtin') return { kind: 'builtin' }
   if ((ai === 'cursor' || ai === 'vscode') && isOfferable(item, ctx.packs ?? [])) {
-    const config = readMcpField(item.mcp)
+    const config = catalogServer(item)
     if (config) return { kind: 'link', link: (ai === 'cursor' ? cursorLink : vscodeLink)(item.id, config), config }
   }
   if (ai === 'claude-web' && item.env.includes('chat') && isOfferable(item, ctx.packs ?? [])) {

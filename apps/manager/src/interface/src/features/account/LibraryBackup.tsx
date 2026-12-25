@@ -5,6 +5,7 @@ import type { BackupCopy, BackupErrorCode, BackupResult, RestoreItem } from '../
 import { Spinner } from '../../components/Badges'
 import { ActionsRow, Banner } from '../../components/Blocks'
 import { Button } from '../../components/Button'
+import { ConnectorsIn } from '../../components/ConnectorsIn'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Account.module.css'
@@ -187,6 +188,11 @@ export function RestoreModal() {
         <ModalHeader id="rs-h" title={t('bk.planTitle', plan.copy.computer, date(plan.copy.at))} sub={t('bk.planSub')} />
         <ModalBody>
           {m.error && <Banner tone="warn" icon="alert">{errorText(m.error)}</Banner>}
+          {plan.changed && !busy && (
+            <Banner tone="warn" icon="alert" alert>
+              {t('gb.changed')}
+            </Banner>
+          )}
           {plan.items.length ? (
             <ul className={s.plan}>
               {plan.items.map((i) => (
@@ -194,6 +200,7 @@ export function RestoreModal() {
               ))}
             </ul>
           ) : null}
+          <ConnectorsIn list={plan.connectors} />
           {!coming && <p>{t('bk.nothing')}</p>}
           <p>{tl(`bk.prof.${plan.profiles}`)}</p>
         </ModalBody>

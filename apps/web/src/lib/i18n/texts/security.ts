@@ -80,6 +80,7 @@ export const security = {
   "security.f.pacote-recente": ["Roda um pacote criado há menos de 30 dias.", "Runs a package created less than 30 days ago."],
   "security.f.pos-instalacao": ["Roda um script sozinho quando o pacote é instalado (npm install).", "Runs a script on its own when the package is installed (npm install)."],
   "security.f.binario": ["Traz programas já compilados, que a análise não lê.", "Ships compiled programs, which the analysis doesn't read."],
+  "security.f.instrucao-nao-lida": ["Tem instruções ou configurações que a análise não conseguiu ler.", "Has instructions or settings the analysis could not read."],
   "security.f.pacote-recente.info": ["O pacote que ele roda teve versão nova nos últimos 7 dias.", "The package it runs got a new version in the last 7 days."],
   "security.f.outro": ["Ponto para revisar ({x}).", "Something to review ({x})."],
   // The report of each item (site/security-and-seals.md R20 to R23) and the drawer link to it (R5).

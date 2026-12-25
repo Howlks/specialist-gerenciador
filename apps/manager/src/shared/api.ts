@@ -130,8 +130,8 @@ export interface SaCalls {
   backupNow(): Promise<BackupResult>
   /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
   backupPlan(id: string): Promise<RestoreResult>
-  /** Restores that copy, never replacing anything here; only with the window key (R14). */
-  backupRestore(id: string): Promise<RestoreResult>
+  /** Restores that copy, only if the plan is still the one with this mark, never replacing anything here; only with the window key (R14). */
+  backupRestore(id: string, mark: string): Promise<RestoreResult>
   /** The Claude Code hooks and permission rules, with where each comes from; reads only (hooks-and-permissions.md R2). */
   hooksAndPermissions(): Promise<HooksView>
   /** Switches a user, project or local hook or rule off, as a queue job; only with the window key (R6). null: not switchable now. */

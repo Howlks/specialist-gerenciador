@@ -50,6 +50,7 @@ export const git: Record<keyof typeof pt, Entry> = {
   'gb.refused': (n) => `Does not come in (${n})`,
   'gb.by.policy': (why) => `team policy, ${why}`,
   'gb.by.curation': (why) => (why ? `blocked by curation: ${why}` : 'blocked by curation'),
+  'gb.inAi': (name) => `name in the AI: ${name}`,
   'gb.connectors': 'Connectors coming in: check what they run',
   'gb.router': 'The Specialist Agent router and connector are created in the AIs that get items.',
   'gb.nothingTitle': 'Nothing new to bring',

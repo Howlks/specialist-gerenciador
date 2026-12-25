@@ -70,6 +70,7 @@ describe('plan with limits', () => {
   const cmd = (id: string, ...c: string[]) => item(id, { i: { t: 'cmd', c } })
   const items = [
     cmd('npx', 'claude mcp add --scope user npx -- npx -y @a/b@1.2.3 --flag'),
+    cmd('switch', 'claude mcp add --env A=0 --env B=0 --scope user s -- npx -y s@1.2.3'),
     cmd('unpinned', 'claude mcp add --scope user u -- npx -y b'),
     cmd('uvx', 'claude mcp add --scope user uvx -- uvx c@1.2.3'),
     cmd('remote', 'claude mcp add --scope user --transport http r https://r.example/mcp'),
@@ -96,9 +97,18 @@ describe('plan with limits', () => {
     ])
   })
 
+  it('a variable the line sets stays on it and its name joins the list, or the connector would not see it (R12)', () => {
+    const it1 = plan({}).items.find((x) => x.m.id === 'switch')!
+    expect(it1.limits).toEqual({ ...limits, env: ['KEY', 'A', 'B'] })
+    const last = it1.steps.at(-1)!
+    expect(last.type === 'exec' && last.args.slice(0, 9)).toEqual(['mcp', 'add', '--env', 'A=0', '--env', 'B=0', '--scope', 'user', 's'])
+    expect(last.type === 'exec' && last.args.join(' ')).toContain('--env KEY,A,B -- npx -y s@1.2.3')
+    expect(limits.env).toEqual(['KEY'])
+  })
+
   it('skips every connector it cannot limit, and leaves the rest as they are (R13)', () => {
     const got = Object.fromEntries(plan({}).items.map((x) => [x.m.id, x.reason ?? x.status]))
-    expect(got).toEqual({ npx: 'install', unpinned: STEP_TX_EN.sandboxOther, uvx: STEP_TX_EN.sandboxOther, remote: STEP_TX_EN.sandboxRemote, plugin: STEP_TX_EN.sandboxOther, mixed: STEP_TX_EN.sandboxOther, page: STEP_TX_EN.sandboxOther, skill: 'install', hidden: STEP_TX_EN.sandboxOther })
+    expect(got).toEqual({ npx: 'install', switch: 'install', unpinned: STEP_TX_EN.sandboxOther, uvx: STEP_TX_EN.sandboxOther, remote: STEP_TX_EN.sandboxRemote, plugin: STEP_TX_EN.sandboxOther, mixed: STEP_TX_EN.sandboxOther, page: STEP_TX_EN.sandboxOther, skill: 'install', hidden: STEP_TX_EN.sandboxOther })
   })
 
   it('skips every connector where nothing applies the limits (R14)', () => {

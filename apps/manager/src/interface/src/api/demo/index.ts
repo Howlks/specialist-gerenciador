@@ -6,7 +6,7 @@ import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import { policyInfo } from '../../../../shared/policy'
-import type { Catalog } from '../../../../shared/catalog'
+import { type Catalog, entryName } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
@@ -93,10 +93,12 @@ export function createDemoApi(): SaApi {
     phase = 'ready'
     emit('state', state())
   }
-  const jobs = createDemoJobs((j) => emit('job', j), autoLang)
+  const jobs = createDemoJobs((j) => emit('job', j), lang)
   const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('account'))
   const find = (key: string) => entries.find((e) => e.key === key)
-  const en = () => autoLang === 'en'
+  const en = () => lang() === 'en'
+  /** The name in the language of the window, as the agent writes it in a job. */
+  const said = (e: Entry): Entry => ({ ...e, name: entryName(e, byId, lang()) })
   const hooks = createDemoHooks()
   const done = (fn: () => void) => () => {
     fn()
@@ -106,7 +108,7 @@ export function createDemoApi(): SaApi {
   return {
     boot: async () => {
       if (phase === 'reading' && !loading) loading = firstRun()
-      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), affiliates: {} } : demoFeed(autoLang), community: demoCommunity(), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
+      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(lang()), affiliates: {} } : demoFeed(lang()), community: demoCommunity(), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
     },
     scan: async () => state(),
     check: async () => {
@@ -150,8 +152,8 @@ export function createDemoApi(): SaApi {
       // Like the agent: an item with a released commit fetches and checks it out; the others pull (install-update-toggle-remove.md R6).
       const released = (e: Entry) => demoReleasedCommit(e, e.itemId ? byId[e.itemId] : undefined)
       const getCode = (e: Entry, c: string | null) => (c ? [{ k: 'exec' as const, file: 'git', args: ['fetch', '--depth', '1', 'origin', c], cwd: e.path }, { k: 'exec' as const, file: 'git', args: ['checkout', '--detach', c], cwd: e.path }] : [{ k: 'exec' as const, file: 'git', args: ['pull', '--ff-only', 'origin', 'HEAD'] }])
-      const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: e.name }, ...(e.source === 'plugin' ? [{ k: 'exec' as const, file: 'claude', args: ['plugin', 'update', e.id] }] : getCode(e, released(e)))])
-      const title = list.length === 1 ? (en() ? 'Update ' : 'Atualizar ') + list[0]!.name : en() ? `Update ${list.length} items` : `Atualizar ${list.length} itens`
+      const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: said(e).name }, ...(e.source === 'plugin' ? [{ k: 'exec' as const, file: 'claude', args: ['plugin', 'update', e.id] }] : getCode(e, released(e)))])
+      const title = list.length === 1 ? (en() ? 'Update ' : 'Atualizar ') + said(list[0]!).name : en() ? `Update ${list.length} items` : `Atualizar ${list.length} itens`
       return jobs.run('update', title, steps, keys, done(() => {
         for (const e of list) {
           const c = released(e)
@@ -166,8 +168,8 @@ export function createDemoApi(): SaApi {
       // Like the agent: without the permission (an item turned off by hand in its AI), nothing goes into the queue.
       if (!e || !e.can.toggle) return null
       mayChange(on ? { enable: linked([e]) } : { leave: linked([e]) })
-      const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + e.name
-      return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: title } : { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => {
+      const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + said(e).name
+      return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: said(e).name }, isOtherAi(e) ? { k: 'fn', label: title } : { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => {
         e.enabled = !!on
         // Another AI's item goes to the library and back: stashed, it only turns on (manage-cursor-and-codex.md R1, R2).
         if (isOtherAi(e) || e.source === 'agent') {
@@ -184,7 +186,7 @@ export function createDemoApi(): SaApi {
       const e = find(key)
       if (!e || !e.can.remove) return null
       mayChange({ leave: linked([e]) })
-      return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: (en() ? 'Remove ' : 'Remover ') + e.name } : { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
+      return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + said(e).name, [{ k: 'header', key, label: said(e).name }, isOtherAi(e) ? { k: 'fn', label: (en() ? 'Remove ' : 'Remover ') + said(e).name } : { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
         const i = entries.indexOf(e)
         if (i >= 0) entries.splice(i, 1)
         account.refresh()
@@ -195,8 +197,8 @@ export function createDemoApi(): SaApi {
       const v = previous[key]
       if (!e || !v) return null
       mayChange({ enable: linked([e]) })
-      const step = v.how === 'git' ? { k: 'exec' as const, file: 'git', args: ['-C', e.path || '', 'reset', '--keep', v.commit || ''] } : { k: 'open' as const, url: `https://github.com/${v.repo}/releases?q=${v.version}&expanded=true`, label: e.name }
-      return jobs.run('rollback', (en() ? 'Roll back ' : 'Voltar a versão de ') + e.name, [{ k: 'header', key, label: e.name }, step], [key], done(() => {
+      const step = v.how === 'git' ? { k: 'exec' as const, file: 'git', args: ['-C', e.path || '', 'reset', '--keep', v.commit || ''] } : { k: 'open' as const, url: `https://github.com/${v.repo}/releases?q=${v.version}&expanded=true`, label: said(e).name }
+      return jobs.run('rollback', (en() ? 'Roll back ' : 'Voltar a versão de ') + said(e).name, [{ k: 'header', key, label: said(e).name }, step], [key], done(() => {
         if (v.commit) e.commit = v.commit.slice(0, 7)
         if (v.version) e.version = v.version
         delete previous[key]

@@ -3,7 +3,7 @@
 // connector take their sentences from here, so they never say different things about one item.
 
 /** The counters of what was not read, in the order they show. */
-export const NOT_READ = ['large', 'overLimit', 'binaries', 'otherSource'] as const
+export const NOT_READ = ['large', 'overLimit', 'binaries', 'otherSource', 'links', 'submodules', 'lfs'] as const
 export type NotRead = (typeof NOT_READ)[number]
 
 export interface SecurityReading extends Record<NotRead, number> {
@@ -28,6 +28,9 @@ export function readReading(value: unknown): SecurityReading | null {
     overLimit: count(r.overLimit),
     binaries: count(r.binaries),
     otherSource: count(r.otherSource),
+    links: count(r.links),
+    submodules: count(r.submodules),
+    lfs: count(r.lfs),
     coverage: r.coverage,
     source: r.source === 'repo' || r.source === 'outside' ? r.source : null,
     reason: r.reason === 'size' || r.reason === 'clone' ? r.reason : null,
@@ -77,11 +80,23 @@ const LEFT_OUT: Record<NotRead, Record<Lang, readonly [string, string]>> = {
     pt: ['arquivo de código numa linguagem que a análise não lê', 'arquivos de código em linguagens que a análise não lê'],
     en: ['code file in a language the analysis does not read', 'code files in languages the analysis does not read'],
   },
+  links: {
+    pt: ['link que a análise não conseguiu seguir', 'links que a análise não conseguiu seguir'],
+    en: ['link the analysis could not follow', 'links the analysis could not follow'],
+  },
+  submodules: {
+    pt: ['repositório de outro projeto dentro deste (submódulo)', 'repositórios de outros projetos dentro deste (submódulos)'],
+    en: ['repository of another project inside this one (submodule)', 'repositories of other projects inside this one (submodules)'],
+  },
+  lfs: {
+    pt: ['arquivo guardado fora do repositório (Git LFS)', 'arquivos guardados fora do repositório (Git LFS)'],
+    en: ['file stored outside the repository (Git LFS)', 'files stored outside the repository (Git LFS)'],
+  },
 }
 
-/** One line per counter above zero: "3 arquivos com mais de 300 KB". */
-export const leftOutLines = (r: Pick<SecurityReading, NotRead>, lang: Lang): string[] =>
-  NOT_READ.filter((k) => r[k] > 0).map((k) => plural(r[k], lang, ...LEFT_OUT[k][lang]))
+/** One line per counter above zero: "3 arquivos com mais de 300 KB". A reading from before a counter existed has none. */
+export const leftOutLines = (r: Partial<Pick<SecurityReading, NotRead>>, lang: Lang): string[] =>
+  NOT_READ.filter((k) => count(r[k])).map((k) => plural(count(r[k]), lang, ...LEFT_OUT[k][lang]))
 
 /** What no analysis of this catalog checks, whatever the item (`operations/catalog-security.md`). */
 const NEVER_CHECKED: Record<Lang, readonly string[]> = {

@@ -3,7 +3,7 @@
 // disk, does not use the network and does not run anything: the site, the connector and the terminal only show it, with
 // the sentences of `guide-texts.ts`.
 import { mcpName } from 'specialist-context/browser'
-import type { InstallAi } from './ai-recipe.ts'
+import { launchWords, type InstallAi } from './ai-recipe.ts'
 import { localize, securityLevel } from './catalog.ts'
 import { isBlockedItem, securityLabel, type SecurityLabel } from './filters.ts'
 import { pinnedCommit } from './pinning.ts'
@@ -133,7 +133,9 @@ function commandEffect(cmd: string): Effect {
   if (MCP_RE.test(cmd)) {
     const dashes = cmd.indexOf(' -- ')
     const url = URL_RE.exec(cmd)
-    const launch = dashes >= 0 ? cmd.slice(dashes + 4).trim() : url ? url[1]! : cmd
+    // The variables come first, as in a terminal: a switch the catalog turns off is part of what runs.
+    const env = dashes >= 0 ? [...cmd.slice(0, dashes).matchAll(/\s--env\s+(\S+)/g)].map((x) => x[1] + ' ').join('') : ''
+    const launch = dashes >= 0 ? env + cmd.slice(dashes + 4).trim() : url ? url[1]! : cmd
     return { kind: 'connector', name: mcpName(cmd), launch, remote: dashes < 0 && !!url && !LOCAL_URL_RE.test(url[1]!) }
   }
   const skills = SKILLS_RE.exec(cmd)
@@ -173,7 +175,7 @@ export function stepEffect(step: Step, manual = false): Effect | null {
       return { kind: 'agents', agents: step.agents.map((a) => ({ name: a.name, tools: a.tools ?? null })) }
     case 'mcp': {
       const url = 'url' in step.config ? step.config.url : null
-      const launch = 'url' in step.config ? step.config.url : [step.config.command, ...step.config.args].join(' ')
+      const launch = launchWords(step.config).join(' ')
       return { kind: 'connector', name: step.name, launch, remote: !!url && !LOCAL_URL_RE.test(url) }
     }
     default:

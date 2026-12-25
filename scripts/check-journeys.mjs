@@ -263,9 +263,18 @@ class Machine {
   }
 }
 
+/** The port the agent wrote in its file, only when it is one: it goes into an address. */
+export function portOf(state) {
+  const port = Number(state?.port);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("agent.json has no valid port");
+  return port;
+}
+
 /** The window's side of the agent: the same requests, with the key a window opened by the terminal gets. */
 async function openWindow(path) {
-  const { port, token } = readJson(path(".specialist-agent", "agent.json"));
+  const state = readJson(path(".specialist-agent", "agent.json"));
+  const { token } = state;
+  const port = portOf(state);
   const base = `http://127.0.0.1:${port}`;
   const post = async (route, headers, body) => {
     const r = await fetch(base + route, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(240_000) });
@@ -584,7 +593,7 @@ async function agent(m, check, same) {
   const answers = (host, port) => fetch(`http://${host}:${port}/health`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json(), () => null);
   check("before, the agent is stopped", /stopped/.test((await p.sa("agent", "status")).text));
   check("open installs and starts the agent", (await p.sa("open", "--no-window")).code === 0);
-  const { port } = readJson(p.path(".specialist-agent", "agent.json"));
+  const port = portOf(readJson(p.path(".specialist-agent", "agent.json")));
   check("it answers on 127.0.0.1", (await answers("127.0.0.1", port))?.app === "specialist-agent");
   const outside = Object.values(networkInterfaces()).flat().filter((i) => i.family === "IPv4" && !i.internal).map((i) => i.address);
   check("it does not answer on the network", (await Promise.all(outside.map((ip) => answers(ip, port)))).every((r) => !r));
