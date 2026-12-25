@@ -6,7 +6,7 @@
 // It only runs in CI: it installs programs, starts the agent and writes shortcuts and registry keys. Exit code 1 when a check fails.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:https";
 import { createRequire } from "node:module";
 import { networkInterfaces, tmpdir } from "node:os";
@@ -529,10 +529,16 @@ async function realUpdates(m, check) {
     before = commit;
     break;
   }
+  // From nothing each time: on Windows Claude Code installs the newest version again when it still has it from before.
+  const claudePlugin = (args) => must(`claude plugin ${args}`, { cwd: p.project, env: p.env });
   const goBack = async () => {
+    await claudePlugin(`uninstall ${plugin}`);
+    await claudePlugin("marketplace remove claude-hud");
+    rmSync(p.path(".claude", "plugins", "cache", "claude-hud"), { recursive: true, force: true });
+    await claudePlugin("marketplace add jarrodwatts/claude-hud");
     await wholeHistory();
     await git(`reset --hard ${before}`);
-    for (const does of ["uninstall", "install"]) await must(`claude plugin ${does} ${plugin}`, { cwd: p.project, env: p.env });
+    await claudePlugin(`install ${plugin}`);
   };
   await goBack();
   check("the plugin is one version behind", older && older !== newest && pluginVersion() === older, `${older}, ${newest}, ${pluginVersion()}`);
