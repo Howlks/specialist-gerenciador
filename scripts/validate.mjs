@@ -55,6 +55,7 @@ export function validatePinning(item, where) {
   else if (loose.length && !item.unpinned) errors.push(`${where}: instala sem versão fixa em ${loose.map((l) => `"${l}"`).join(", ")}. Fixe a versão (pacote@1.2.3, pacote==1.2.3, dono/repo#<commit>, um endereço com a versão) ou, se o instalador não aceita uma, declare "unpinned": 1`);
   else if (!loose.length && item.unpinned) errors.push(`${where}: "unpinned" sem nenhum comando sem versão fixa (tire o campo)`);
   if (item.unpinnedNote !== undefined && (item.unpinnedNote !== 1 || ![item.note, item.en?.note].every((x) => typeof x === "string" && x.trim()))) errors.push(`${where}: "unpinnedNote" só pode ser 1, com "note" e "en.note" dizendo o que vem sem versão fixa e quando`);
+  if (item.installNote !== undefined && (item.installNote !== 1 || ![item.note, item.en?.note].every((x) => typeof x === "string" && x.trim()))) errors.push(`${where}: "installNote" só pode ser 1, com "note" e "en.note" dizendo o que esperar da instalação`);
   if (item.security && typeof item.security === "object" && item.security.commit !== undefined && !(typeof item.security.commit === "string" && COMMIT_RE.test(item.security.commit))) {
     errors.push(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
   }

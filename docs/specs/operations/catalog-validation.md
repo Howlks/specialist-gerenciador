@@ -31,9 +31,9 @@ R20. An install that is not fixed says so (`unpinnedInstall`). `lineStates` read
 
 ## Files
 
-- `scripts/validate.mjs:276` — `validateCatalog`
-- `scripts/validate.mjs:69` — `validateId`; `:78` — `validateAdvanced`; `:34` — `validateOneLines`; `:45` — `validatePinning` (R16, R17, R20); `:255` — `validateTools` (R18)
-- `scripts/validate.mjs:123` — `validatePreview`; `:179` — `validateVideos`; `:206` — `validateVideoQuery`; `:216` — `validateFilters`
+- `scripts/validate.mjs:277` — `validateCatalog`
+- `scripts/validate.mjs:70` — `validateId`; `:79` — `validateAdvanced`; `:34` — `validateOneLines`; `:45` — `validatePinning` (R16, R17, R20); `:256` — `validateTools` (R18)
+- `scripts/validate.mjs:124` — `validatePreview`; `:180` — `validateVideos`; `:207` — `validateVideoQuery`; `:217` — `validateFilters`
 - `packages/core/src/pinning.ts:47` — `unpinnedPackages`; `:54` — `installLines`; `:162` — `shownTexts`; `:14` — `COMMIT_RE`; `lineStates`, `unpinnedInstall` (R20)
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:211` — runs the validation in the data build

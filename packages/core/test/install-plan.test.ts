@@ -57,13 +57,16 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
 it('a program that updates itself is told with its own note, one warning per item, in both languages', () => {
   const cat = fakeCatalog([
     { id: 'sobe', selfUpdate: 1, note: 'Se atualiza sozinho. O app instala a 1.2.3.', en: { note: 'It updates itself. The app installs 1.2.3.' }, i: { t: 'cmd', c: ['npm install -g sobe@1.2.3'] } },
+    { id: 'demora', installNote: 1, note: 'Demora muito no Windows.', en: { note: 'Takes long on Windows.' }, i: { t: 'cmd', c: ['npm install -g demora@1.0.0'] } },
     { id: 'quieto', note: 'Nada a dizer.', i: { t: 'cmd', c: ['npm install -g quieto@1.0.0'] } },
   ])
   const index = indexCatalog(cat)
   const items = cat.items.map((m) => ({ m, status: 'install' as const }))
-  expect(planNotices(items, cat, index, { pc: null, torch: 'cpu' }).filter((n) => n.k === 'updates').map((n) => n.items.map((x) => x.m.id))).toEqual([['sobe']])
+  expect(planNotices(items, cat, index, { pc: null, torch: 'cpu' }).filter((n) => n.k === 'updates').map((n) => n.items.map((x) => x.m.id))).toEqual([['sobe'], ['demora']])
   expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu' })).toContain('SOBE: Se atualiza sozinho. O app instala a 1.2.3.')
   expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu', lang: 'en' })).toContain('SOBE: It updates itself. The app installs 1.2.3.')
+  expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu' })).toContain('DEMORA: Demora muito no Windows.')
+  expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu', lang: 'en' })).toContain('DEMORA: Takes long on Windows.')
   expect(planNotices([{ m: cat.items[0]!, status: 'skip' }], cat, index, { pc: null, torch: 'cpu' })).toEqual([])
   expect(pinnedNpm(cat.items[0]!, 'sobe')).toBe('1.2.3')
   expect(pinnedNpm(cat.items[0]!, 'sob')).toBeNull()

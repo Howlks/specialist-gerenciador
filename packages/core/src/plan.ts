@@ -307,8 +307,8 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
   add('torch', active.filter(hasTorch).map((m) => ({ m })))
   add('private', active.filter(isPrivate).map((m) => ({ m })))
-  // One per item: the text is the item's own note, with the author's switch or with what comes unfixed and when.
-  const told = active.filter((m) => (m.selfUpdate || m.unpinnedNote) && m.note)
+  // One per item: the text is the item's own note, with the author's switch, what comes unfixed and when, or what to expect of the install.
+  const told = active.filter((m) => (m.selfUpdate || m.unpinnedNote || m.installNote) && m.note)
   for (const m of told) add('updates', [{ m }])
   add('newest', active.filter((m) => !(m.unpinnedNote && m.note) && installsNewest(m)).map((m) => ({ m })))
   return out

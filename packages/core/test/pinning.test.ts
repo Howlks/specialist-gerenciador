@@ -247,6 +247,8 @@ describe('an install without a fixed version says so (catalog-validation R20)', 
     expect(errors({ i: fixed, unpinned: 1 })).toMatch(/"unpinned" sem nenhum comando/)
     expect(errors({ i: fixed, unpinnedNote: 1, note: 'a' })).toMatch(/"unpinnedNote" só pode ser 1, com "note" e "en.note"/)
     expect(errors({ i: fixed, unpinnedNote: 1, note: 'a', en: { note: 'b' } })).toBe('')
+    expect(errors({ i: fixed, installNote: 1, note: 'a' })).toMatch(/"installNote" só pode ser 1, com "note" e "en.note"/)
+    expect(errors({ i: fixed, installNote: 1, note: 'a', en: { note: 'b' } })).toBe('')
   })
 
   it('the programs fixed here stay fixed in the real catalog, and those that cannot be say it in both languages', () => {
