@@ -1,4 +1,4 @@
-// specialist-agent analyze (spec planned/analyze-outside-item.md R1, R7, R13, R20): the question, the output and the exit code,
+// specialist-agent analyze (spec core/analyze-outside-item.md R1, R7, R13, R20): the question, the output and the exit code,
 // with a fake fetch and temporary folders.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'

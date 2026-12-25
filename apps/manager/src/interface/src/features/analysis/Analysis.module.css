@@ -1,0 +1,30 @@
+/* The analysis of what is outside the catalog (manager/analyze-in-the-window.md). */
+.section { display: grid; gap: 12px; min-width: 0 }
+.section h3, .section p, .block p { margin: 0 }
+.block { display: grid; gap: 6px; min-width: 0; font-size: 12.5px }
+.block h4 { margin: 0; font: 600 13px/1.3 var(--display) }
+.block p { color: var(--muted); overflow-wrap: anywhere }
+.block code, .repo code, .line code { font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere }
+.repo code { font-size: 13px }
+.more summary { cursor: pointer; color: var(--muted) }
+.more ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; max-height: 220px; overflow: auto }
+.more li { min-width: 0; color: var(--muted) }
+.layers { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px }
+.layers li { display: flex; gap: 12px; justify-content: space-between }
+.layers li span + span { color: var(--muted); text-align: right }
+.line { display: block; margin-top: 3px; overflow-wrap: anywhere }
+.wait { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px }
+.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.form { display: grid; gap: 4px; min-width: 0 }
+.form label { font-weight: 650; font-size: 13px }
+.form input { border: 1px solid var(--line2); background: var(--raise); border-radius: 9px; padding: 8px 10px; font: inherit; color: inherit; min-width: 0; width: 100% }
+.form input:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px }
+.form input[aria-invalid] { border-color: var(--no) }
+.form small { color: var(--muted); font-size: 12.5px }
+.form small.error { color: var(--no) }
+.form > :last-child { margin-top: 8px }
+.leaves { display: grid; gap: 8px; font-size: 13px }
+.leaves h3, .leaves p { margin: 0 }
+.leaves h3 { font: 600 13px/1.3 var(--display) }
+.leaves ul { margin: 0; padding-left: 18px; display: grid; gap: 6px }
+.leaves p { color: var(--muted) }

@@ -890,6 +890,45 @@ export type GitPullResult =
   | { ok: true; state: 'done'; plan: GitPullView; problem?: string }
   | GitBackupFailure
 
+/**
+ * What the drawer analyzes on this computer (manager/analyze-in-the-window.md R3): an installed thing with no catalog item
+ * and with something to read. A program installed by its own installer has no folder of its own to read.
+ */
+export const canAnalyze = (e: Pick<Entry, 'itemId' | 'source'>) => !e.itemId && ['plugin', 'skill', 'agent', 'mcp', 'folder'].includes(e.source)
+
+/** Why there is no result. `no-files`: nothing to read there (a connector by address, a folder that is gone). */
+export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable'
+
+/** What `install` would answer here for the repository: the team policy and the items curation blocked. */
+export interface AnalysisInstall {
+  policyInvalid: boolean
+  refused: { name: string; why: { pt: string; en: string }; file: string }[]
+  blocked: { name: string; note: { pt: string; en: string } }[]
+}
+
+/** The result of an analysis, for the window: texts from outside, with control characters already replaced. */
+export interface AnalysisView {
+  /** YYYY-MM-DD. */
+  date: string
+  repo: string | null
+  commit: string | null
+  /** Paths read (up to 50, `more` counts the rest), the ones read as agents, and how many stayed out and why. */
+  reading: { files: string[]; more: number; agents: string[]; large: number; overLimit: number; binaries: number; otherSource: number; skipped: number; links: number; partial: boolean }
+  level: 'ok' | 'warning' | 'risk'
+  label: 'risk' | 'not-analyzed' | 'analyzed'
+  layers: { id: string; read: boolean; findings: number }[]
+  checks: { id: string; ok: boolean | null }[]
+  findings: { id: string; level: 'info' | 'warning' | 'risk'; file?: string; line?: number; excerpt?: string; package?: string; advisories?: string[] }[]
+  /** Packages the registries were not asked about, or did not answer. */
+  unchecked: { eco: string; name: string; version: string | null }[]
+  /** The public facts of the repository; null: a folder, or GitHub did not answer. */
+  facts: { stars?: number; license?: string; push?: string; archived?: boolean } | null
+  /** Only for a repository. */
+  install?: AnalysisInstall
+}
+
+export type AnalysisResult = { ok: true; analysis: AnalysisView } | { ok: false; error: AnalysisErrorCode }
+
 /** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
 export interface RestoreItem {
   id: string

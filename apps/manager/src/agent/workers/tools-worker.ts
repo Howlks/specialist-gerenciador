@@ -4,4 +4,4 @@ import { runTool, type ToolTask } from '../tools.ts'
 
 const { task, path, pathKey } = workerData as { task: ToolTask; path?: string; pathKey?: string }
 if (path && pathKey) process.env[pathKey] = path
-parentPort?.postMessage({ value: runTool(task) })
+parentPort?.postMessage({ value: await runTool(task) })

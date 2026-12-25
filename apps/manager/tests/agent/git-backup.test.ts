@@ -33,7 +33,7 @@ function computer({ stored = true, items = PUBLIC as object[] } = {}) {
   const c = { catalog: { items, packs: [] }, entryByKey: () => null, index: { byId: {} }, jobs: { busy: () => state.jobs }, projectFolders: () => [], privateUnread: () => state.unread }
   const tool = async (task: Parameters<typeof runTool>[0]) => {
     state.tools.push(task.tool)
-    return structuredClone(runTool(structuredClone(task), git))
+    return structuredClone(await runTool(structuredClone(task), git))
   }
   const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang: 'en' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'en', policy: { read: () => state.policy }, tool } as never)
   const call = <T>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>

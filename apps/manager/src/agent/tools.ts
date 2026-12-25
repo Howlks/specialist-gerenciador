@@ -1,10 +1,13 @@
-// What takes long enough to freeze the window if it ran in the agent's own thread: comparing every project, and git. It
+// What takes long enough to freeze the window if it ran in the agent's own thread: comparing every project, git, and
+// the analysis of what is outside the catalog. It
 // runs in workers/tools-worker.ts; the tests call it directly. Data in, data out: both sides cross a thread.
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { analyzeOverlap } from '@specialist-agent/core/node/overlap'
+import type { OutsideAnalysis } from '@specialist-agent/core/node/analyze-outside'
 import type { GitRunner } from '@specialist-agent/core/node/git-backup'
 import type { Catalog } from '../shared/catalog.ts'
 import type { OS, OverlapView } from '../shared/types.ts'
+import { type AnalysisNet, type AnalysisTask, analysisTask } from './analysis.ts'
 import { gitInfo, gitPull, gitPush, type GitResults, type GitTask } from './git-tasks.ts'
 
 export interface ToolPlace {
@@ -14,10 +17,11 @@ export interface ToolPlace {
   catalog: Catalog | null
 }
 
-export type ToolTask = { tool: 'overlap'; place: ToolPlace } | GitTask
+export type ToolTask = { tool: 'overlap'; place: ToolPlace } | GitTask | AnalysisTask
 
 export interface ToolResults extends GitResults {
   overlap: OverlapView
+  analyze: OutsideAnalysis | null
 }
 
 function overlap({ home, env, os, catalog }: ToolPlace): OverlapView {
@@ -38,7 +42,7 @@ function overlap({ home, env, os, catalog }: ToolPlace): OverlapView {
   }
 }
 
-function run(task: ToolTask, git: GitRunner | undefined): ToolResults[ToolTask['tool']] {
+function run(task: ToolTask, git: GitRunner | undefined, net: AnalysisNet | undefined): ToolResults[ToolTask['tool']] | Promise<ToolResults['analyze']> {
   switch (task.tool) {
     case 'overlap':
       return overlap(task.place)
@@ -48,11 +52,13 @@ function run(task: ToolTask, git: GitRunner | undefined): ToolResults[ToolTask['
       return gitPush(task, git)
     case 'gitPull':
       return gitPull(task, git)
+    case 'analyze':
+      return analysisTask(task, net)
   }
 }
 
-/** `git`: the tests give one with its own settings; without it, the installed one. */
-export const runTool = <T extends ToolTask>(task: T, git?: GitRunner) => run(task, git) as ToolResults[T['tool']]
+/** `git` and `net`: the tests give a git with its own settings and answers without the internet; without them, the real ones. */
+export const runTool = async <T extends ToolTask>(task: T, git?: GitRunner, net?: AnalysisNet) => (await run(task, git, net)) as ToolResults[T['tool']]
 
 /** The thread of a task ended without an answer: `code` is the exit code, when it said nothing else. */
 export class ToolError extends Error {

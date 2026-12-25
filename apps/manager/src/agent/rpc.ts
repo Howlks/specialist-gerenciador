@@ -27,6 +27,7 @@ import { type SecurityReports, createSecurityReports } from './security-report.t
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
 import { type Rules, createRules } from './rules.ts'
+import { createAnalysis } from './analysis.ts'
 import { createGitBackup } from './git-backup.ts'
 import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
@@ -119,6 +120,12 @@ const gitSent = (v: unknown): GitSent | null => {
   if (typeof at !== 'string' || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || Number.isNaN(Date.parse(at)) || typeof mark !== 'string' || !MARK.test(mark)) return fail('sent')
   return { at, mark }
 }
+/** The target of an analysis (analyze-in-the-window.md R2): the key of an entry or an address, nothing else; a path is a 400. */
+const analysisTarget = (v: unknown): { key: string } | { url: string } => {
+  const o = (typeof v === 'object' && v ? v : {}) as Record<string, unknown>
+  if (Object.keys(o).length !== 1) return fail('target')
+  return typeof o.key === 'string' ? { key: text(o.key) } : typeof o.url === 'string' ? { url: text(o.url) } : fail('target')
+}
 const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
@@ -175,6 +182,7 @@ export function createRpc(d: RpcDeps) {
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
   const gitBackup = createGitBackup({ place, privateUnread: () => c.privateUnread(), policy: () => policy.read(), tool, jobsBusy: () => c.jobs.busy() })
+  const analysis = createAnalysis({ entry: (key) => c.entryByKey(key), catalog: () => c.catalog, policy: () => policy.read(), home: ctx.home, tool, offline: () => !!process.env.SA_NO_NET })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
   const skills = createSkillMaker(ctx)
@@ -574,6 +582,13 @@ export function createRpc(d: RpcDeps) {
       const [address, shown] = [gitUrl(url), gitMark(mark)]
       inWindow(null)
       return gitBackup.pull(address, shown, lang())
+    },
+    // The analysis of something from outside the catalog (analyze-in-the-window.md R1): it reads the disk and may reach the
+    // network, so it needs the key; nothing is kept.
+    analyze: async (v, network) => {
+      const target = analysisTarget(v)
+      inWindow(null)
+      return (await analysis.run(target, yes(network))) ?? fail('target')
     },
     // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
     rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),

@@ -3,6 +3,7 @@
 import type { GitHubCounts } from '@specialist-agent/core/github-counts'
 import type { Catalog } from './catalog.ts'
 import type {
+  AnalysisResult,
   AccountState,
   Ai,
   AgentRemoval,
@@ -170,6 +171,8 @@ export interface SaCalls {
   gitPush(url: string | null, sent: GitSent | null): Promise<GitPushResult>
   /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). */
   gitPull(url: string | null, mark: string | null): Promise<GitPullResult>
+  /** The security analysis of an installed thing (`key`) or of a public GitHub repository (`url`); only with the window key, kept nowhere (manager/analyze-in-the-window.md R1). */
+  analyze(target: { key: string } | { url: string }, network: boolean): Promise<AnalysisResult>
   /** The instruction and rule files each AI reads, in every conversation or also in one project (its id); reads only (manager/rules-and-overlap.md R2). */
   rules(project: string | null): Promise<RulesView>
   /** Creates the CLAUDE.md that reads AGENTS.md in that project, never over a file; only with the window key (R6). */
@@ -241,6 +244,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   profiles: true, profilePreview: true, restorePreview: true, profileSave: true, profileDelete: true, profilePin: true, budgetSave: true, profileApply: true, profileRestore: true,
   sessions: true,
   gitBackup: true, gitPush: true, gitPull: true,
+  analyze: true,
   rules: true, unifyRules: true, overlap: true, libraryPreview: true, libraryMove: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]

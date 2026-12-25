@@ -55,4 +55,4 @@ R18. What the agent sends or receives knows only the public one: an install requ
 - What an item's command does cannot be checked: a private item runs what its repository says, after the plan shows it and the person confirms.
 - Adding, updating and removing the private catalog is only in the terminal.
 - What the account sent before the catalog was added stays in Drive until the next sync replaces it.
-- Outside this spec: more than one private catalog, automatic update, and the security read of the private items (`planned/analyze-outside-item.md`).
+- Outside this spec: more than one private catalog, automatic update, and the security read of the private items (`core/analyze-outside-item.md`).

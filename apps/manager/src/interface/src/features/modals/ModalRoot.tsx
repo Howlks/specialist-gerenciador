@@ -9,6 +9,7 @@ import { ProfileDeleteModal, ProfileModal } from '../profiles/ProfileModal'
 import { UnifyModal } from '../rules/RulesScreen'
 import { RestoreModal } from '../account/LibraryBackup'
 import { GitModal } from '../settings/GitBackup'
+import { AnalyzeModal } from '../analysis/Analysis'
 import { BulkModal } from './BulkModal'
 import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
 
@@ -31,6 +32,7 @@ export function ModalRoot() {
   if (modal.type === 'unify') return <UnifyModal file={modal.file} text={modal.text} busy={modal.busy} error={modal.error} />
   if (modal.type === 'restore') return <RestoreModal />
   if (modal.type === 'git') return <GitModal />
+  if (modal.type === 'analyze') return <AnalyzeModal />
   if (modal.type === 'settingOff') return <SettingModal entry={modal.entry} on={false} />
   if (modal.type === 'settingOn') return <SettingModal entry={modal.entry} on />
   return <EraseModal />

@@ -30,6 +30,7 @@ import type {
   Plan,
   Progress,
   Registry,
+  AnalysisResult,
   GitBackupInfo,
   GitPullResult,
   GitPushResult,
@@ -83,10 +84,23 @@ type Modal =
   | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }
   // The Git backup (git-backup-screen.md): the plan or the result in `answer`; busy: reading the plan, or doing what was confirmed.
   | { type: 'git'; mode: 'push' | 'pull'; url: string | null; busy?: 'plan' | 'go'; answer?: GitPushResult | GitPullResult }
+  // What leaves this computer, before an analysis (analyze-in-the-window.md R4).
+  | { type: 'analyze'; target: AnalysisTarget }
   // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
   | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
-type DrawerTarget = { key: string } | { id: string }
+/** What to analyze, with the name the question shows. */
+export type AnalysisTarget = { key: string; name: string } | { url: string; name: string }
+
+/** `failed`: the call itself broke. mark: the version and commit of the entry when it was analyzed. */
+export interface AnalysisState {
+  busy?: boolean
+  result?: AnalysisResult | { ok: false; error: 'failed' }
+  mark?: string
+}
+
+/** analyze: the drawer with the address field (analyze-in-the-window.md R6). */
+type DrawerTarget = { key: string } | { id: string } | { analyze: true }
 
 /** A .zip ready to upload, with the item it belongs to (the checklist of "Enviar todas"). */
 export interface WebSendFile extends Pick<WebFile, 'name' | 'file' | 'size'> {
@@ -174,6 +188,8 @@ export interface UiState {
   overlapError: boolean
   overlapReading: boolean
   /** The repository of the Git backup and its sends (git-backup-screen.md R2); null until the first answer. */
+  /** The analyses made in this tab, by entry key or `address`; never saved (analyze-in-the-window.md R7). */
+  analyses: Record<string, AnalysisState>
   gitBackup: GitBackupInfo | null
   gitBackupError: boolean
   /** Items that were just enabled or disabled, before the job arrives. */
@@ -267,6 +283,7 @@ export function initialState(b: BootData): UiState {
     overlap: null,
     overlapError: false,
     overlapReading: false,
+    analyses: {},
     gitBackup: null,
     gitBackupError: false,
     pending: new Set(),

@@ -14,6 +14,7 @@ import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, d
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
+import { demoAnalysis } from './analysis'
 import { demoGit } from './git'
 import { demoRules } from './rules'
 import { demoSecurityReport } from './security-report'
@@ -319,6 +320,7 @@ export function createDemoApi(): SaApi {
     },
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...demoGit(),
+    ...demoAnalysis(() => entries),
     ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,

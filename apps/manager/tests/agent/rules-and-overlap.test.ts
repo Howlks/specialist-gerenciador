@@ -23,7 +23,7 @@ function agent(lang: 'pt' | 'en' = 'en') {
   const ctx = createEnv({ home: f.home, os: process.platform === 'win32' ? 'win' : 'linux', env: {} })
   const added: Added[] = []
   const c = { catalog: null, entryByKey: () => null, index: { byId: {} }, jobs: { add: (j: Added) => (added.push(j), { id: String(added.length), ...j }) }, projectFolders: () => [project] }
-  const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang, tool: async (task: Parameters<typeof runTool>[0]) => structuredClone(runTool(structuredClone(task))) } as never)
+  const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang, tool: async (task: Parameters<typeof runTool>[0]) => structuredClone(await runTool(structuredClone(task))) } as never)
   const call = <T>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
   async function run(job: Added) {
     const lines: string[] = []
