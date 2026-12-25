@@ -32,6 +32,7 @@ R1. Agent data in `~/.specialist-agent/`:
 | `account/account.json` | Google refresh token (mode 600) | `account/vault.ts` |
 | `account/profile.json`, `account/device.json` | local profile and computer id | `account/local.ts` |
 | `agent/versions/<v>/`, `agent/current.json`, `agent/start.mjs`, `agent/icon.*` | the installed agent, the loader and the shortcut icon | `update.ts` and `packages/cli` |
+| `agent/trust/` | Sigstore's public trust root, to check the signature of a new version | `signing.ts` |
 
 R2. Also in `~/.specialist-agent/`, written by other parts: `node/` and `bin/` (installers), `library/`, `removed/`, `profiles.json`, `controller.json` and `mcp-measurements.json` (context controller, in the core) and `pro/` (`pro` command).
 R3. Base folder, `~/SpecialistAgent/` by default: installed apps and models. `Para a web/` holds the skill `.zip` files. The `base` setting changes the folder (`apps/manager/src/agent/start.ts:84`, `rpc.ts:235`). An item removed from a disk other than the one of `~/.specialist-agent` goes to `.sa-trash/` next to it (see `install-update-toggle-remove.md`, R16).

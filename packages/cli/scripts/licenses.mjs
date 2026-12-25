@@ -36,6 +36,21 @@ export function bundledPackages(modulePaths, base = process.cwd()) {
   return new Map([...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
 }
 
+/**
+ * Packages published without their license file, and the sibling of the same repository whose file is the same text. The
+ * sibling must be installed and declare the same license, or the build stops.
+ */
+const LICENSE_FROM = { '@sigstore/verify': '@sigstore/core' }
+
+/** The license file of a bundled package: its own, or the sibling's of LICENSE_FROM. */
+function licenseOf(name, dir) {
+  const own = licenseFileOf(dir)
+  if (own || !Object.hasOwn(LICENSE_FROM, name)) return own
+  const sibling = join(dir.slice(0, dir.length - name.length), LICENSE_FROM[name])
+  const spdx = (d) => (existsSync(join(d, 'package.json')) ? JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')).license : undefined)
+  return spdx(dir) && spdx(dir) === spdx(sibling) ? licenseFileOf(sibling) : null
+}
+
 /** The license file of a package folder, or null. */
 export function licenseFileOf(dir) {
   const names = existsSync(dir) ? readdirSync(dir) : []
@@ -49,7 +64,7 @@ export function licenseFileOf(dir) {
 /** The text of TERCEIROS.txt. Throws, naming the package, when a bundled package has no license file. */
 export function thirdPartyText(packages) {
   const blocks = [...packages].map(([name, dir]) => {
-    const file = licenseFileOf(dir)
+    const file = licenseOf(name, dir)
     if (!file) throw new Error(`falta o arquivo de licença do pacote ${name} (${dir}) / the bundled package ${name} has no license file`)
     const version = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
     return `${name} ${version}\n\n${readFileSync(file, 'utf8').trim()}\n`

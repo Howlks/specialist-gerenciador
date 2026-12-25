@@ -49,6 +49,8 @@ const nodeBuild = await build({
   format: 'esm',
   target: 'node20',
   legalComments: 'none',
+  // The Sigstore library (apps/manager/src/agent/signing.ts) is CommonJS and calls require() for Node's own modules.
+  banner: { js: "import { createRequire as saNodeRequire } from 'node:module'; const require = saNodeRequire(import.meta.url);" },
   logLevel: 'warning',
   define: {
     __SA_GOOGLE_CLIENT_ID__: JSON.stringify(String(config.account?.googleClientIdDesktop || '')),

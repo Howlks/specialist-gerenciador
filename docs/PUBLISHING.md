@@ -85,12 +85,13 @@ Do not start with step 2: from the moment the domain leaves the old repository, 
 1. `versao` picks the number from the commits.
 2. `pacote` builds the agent package once, from the commit that triggered the run, with the version already applied and the optional Google secret: `specialist-agent-<versão>.tgz` and its `SHA256SUMS.txt`, kept as the run artifact `pacote`.
 3. `testar` (types and `npm test`) and `instalacao` (**Install test**, which installs that same artifact on Windows, Mac and Linux, after checking its sha256) run in parallel.
-4. `lancar` downloads the artifact and checks its sha256, brings the branch up to date (only commits that do not touch `apps/`, `packages/`, `package.json` or `package-lock.json` are accepted after the tested commit, such as the data robots'; anything else stops the release, and the push that brought it releases next), writes the version and the sha256 of that file to `data/config.json`, commits `chore(release)`, creates the tag and the Release with the same `.tgz` and `SHA256SUMS.txt`. Nothing is packed again.
-5. `npm` downloads the file from the Release, checks it against `SHA256SUMS.txt` and publishes it; `site` publishes the site from the tag.
+4. `assinar` signs that same file with a build provenance attestation, in a job with nothing else in it, and keeps it as the run artifact `assinatura`. If the signing fails, or the attestation service is down, nothing is published: use "Re-run failed jobs" in the same run (not "Re-run all jobs"), within 7 days.
+5. `lancar` downloads the artifact and checks its sha256, brings the branch up to date (only commits that do not touch `apps/`, `packages/`, `package.json` or `package-lock.json` are accepted after the tested commit, such as the data robots'; anything else stops the release, and the push that brought it releases next), writes the version and the sha256 of that file to `data/config.json`, commits `chore(release)`, creates the tag and the Release with the same `.tgz`, its attestation (`specialist-agent-<versão>.tgz.sigstore.json`) and `SHA256SUMS.txt`. Nothing is packed again. If it fails after the push, "Re-run failed jobs" goes on from the tag already created.
+6. `npm` downloads the file from the Release, checks it against `SHA256SUMS.txt` and its attestation and publishes it; `site` publishes the site from the tag.
 
 So the tested package, the Release asset, `SHA256SUMS.txt`, the sha256 in `/app.json` and the npm file are the same bytes.
 
-No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
+No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 and, when the agent updates itself, by its attestation (see [APP.md](APP.md)).
 
 ## Roll back
 

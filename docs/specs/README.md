@@ -231,7 +231,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
 - [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
-- [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: The project package leaves the Release signed by the release run itself and with the SBOM inside it.
+- [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature, the SBOM as a file of its own in the Release and a signature of the catalog itself.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
 
 <!-- index:end -->

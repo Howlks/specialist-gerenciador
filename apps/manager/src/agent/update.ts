@@ -1,5 +1,6 @@
 // Agent self-update. Reads the version in the site's app.json, downloads the package from the GitHub Releases,
-// checks the sha256 published by the site (two different sources) and switches version by restarting the agent.
+// checks the sha256 published by the site and the signature of the release run (signing.ts), and switches version by
+// restarting the agent.
 // The previous version is kept; the loader (start.mjs) only points to the new one after it is checked.
 import { existsSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,6 +9,7 @@ import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
 import { type Log, errorTextWithoutPath } from './log.ts'
 import { extractTgz, sha256, isValidSha256, isPackageUrl } from './agent-package.ts'
+import { checkSignature, SignatureError } from './signing.ts'
 import { cmpVersion } from './status.ts'
 
 export const FEED_URL = 'https://specialistagent.com.br/app.json'
@@ -46,6 +48,8 @@ export interface SelfUpdateDeps {
   /** Is there a job in the queue or running? Restarting would kill npm, pip or git midway. */
   busy?: () => boolean
   feedUrl?: string
+  /** The signature check; the tests pass their own. */
+  signature?: typeof checkSignature
 }
 
 export type SelfUpdate = ReturnType<typeof createSelfUpdate>
@@ -130,6 +134,9 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     try {
       const data = await downloadPackage(v)
       if (sha256(data) !== v.sha256) throw new Error('the downloaded package does not match the published sha256')
+      const signature = await (d.signature ?? checkSignature)({ url: v.url, sha256: v.sha256, dir: join(dir, 'trust'), fetch: d.fetch })
+      // A Release from before the signed ones has no signature: the sha256 alone lets it in, as it always did.
+      if (signature === 'absent') d.log.warn('this release has no signature: only the sha256 was checked', { version: v.version })
       remove(tmp)
       extractTgz(data, tmp)
       if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('the package has no agent')
@@ -137,14 +144,15 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       remove(final)
       renameSync(join(tmp, 'package'), final)
       remove(tmp)
-      d.log.info('new version ready', { version: v.version })
+      d.log.info('new version ready', { version: v.version, signature })
       const ready = set({ status: 'ready', percent: 100 })
       maybeInstall()
       return ready
     } catch (e) {
       remove(tmp)
       d.log.error('update failed', { version: v.version, error: errorTextWithoutPath(e) })
-      return set({ status: 'error', failure: 'download', percent: null })
+      const failure = e instanceof SignatureError ? (e.code === 'invalid' ? 'signature' : 'signature-unchecked') : 'download'
+      return set({ status: 'error', failure, percent: null })
     }
   }
 

@@ -646,8 +646,11 @@ export interface AppUpdateState {
   percent: number | null
   /** Without automatic update: the user updates through the install command. */
   manual: boolean
-  /** Why it did not proceed: the check or the download failed, or there is a job in the queue and the switch was refused. */
-  failure?: 'check' | 'download' | 'queue' | 'bad' | null
+  /**
+   * Why it did not proceed: the check or the download failed, the package signature is wrong or could not be checked now, or
+   * there is a job in the queue and the switch was refused.
+   */
+  failure?: 'check' | 'download' | 'signature' | 'signature-unchecked' | 'queue' | 'bad' | null
 }
 
 /** `disco`: signing out could not delete the vault, so the user stays signed in. */
