@@ -4,6 +4,7 @@ import { advancedPacksOf, advancedText, indexCatalog, isAdvanced, isAdvancedItem
 import { toolDesc, type ConnectorTool } from './connector-tools.ts'
 import { securityLabel, type SecurityLabel } from './filters.ts'
 import type { CoreLang } from './lang.ts'
+import { isPrivate } from './private-catalog.ts'
 import { searchRequest } from './request-search.ts'
 import type { Catalog, CatalogItem, Pack } from './types.ts'
 
@@ -38,6 +39,7 @@ function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
     securityLabel: securityLabel(m),
     worksIn: m.env,
     advancedUse: isAdvancedItem(m, packs),
+    ...(isPrivate(m) ? { private: true } : {}),
   }
 }
 
@@ -87,6 +89,7 @@ const SEARCH_ITEMS = 6
 const SEARCH_PACKS = 3
 /** An honest answer when nothing fits: the AI must not make a project up. */
 const NOTHING_FOUND = 'Nothing in the catalog fits this request. Tell the user so; do not make up a project. You can try other words, or list_packs to see everything there is.'
+const REFUSED_FOUND = 'The team policy refuses what the catalog has for this request. Tell the user so; do not look for another way to install it. Run specialist-agent policy to see which file decides.'
 
 type Args = Record<string, unknown>
 type Output = Record<string, unknown>
@@ -101,17 +104,30 @@ export interface CatalogToolOptions {
   /** The guide in plain words (`mcp-guide.ts`); the connector says which computer it is about. */
   guide: (m: CatalogItem, args: Args) => Output
   tokens?: Tokens
+  /**
+   * What the team policy lets install, read on every search (team-policy.md); an object with `error` when a policy file
+   * is not valid. Without it (hosted: no computer, no policy), everything.
+   */
+  allowed?: () => Catalog | { error: string; problems: string[] }
   /** The next step, which names tools of that connector. */
   tip: string
 }
 
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
-export function catalogTools({ catalog, lang, runs, guide, tokens, tip }: CatalogToolOptions) {
+export function catalogTools({ catalog, lang, runs, guide, tokens, allowed, tip }: CatalogToolOptions) {
   const index = indexCatalog(catalog)
   return {
     search_catalog({ query, kind, limit = SEARCH_ITEMS }: Args): Output {
-      const { packs, items, unmatched } = searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined })
-      if (!packs.length && !items.length) return { total: 0, packs: [], items: [], message: NOTHING_FOUND }
+      const part = allowed?.() ?? catalog
+      if ('error' in part) return { ...part, items: [] }
+      const search = (only: Catalog) => searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined, allowed: only })
+      const whole = search(catalog)
+      const { packs, items } = part === catalog ? whole : search(part)
+      const { unmatched } = whole
+      // Only a count: the AI does not offer what an install would refuse, and does not say the catalog has nothing either.
+      const hidden = part === catalog ? 0 : whole.items.filter((m) => !part.items.includes(m)).length + whole.packs.filter((p) => !part.packs.includes(p)).length
+      const byPolicy = hidden ? { hiddenByPolicy: hidden } : {}
+      if (!packs.length && !items.length) return { total: 0, packs: [], items: [], ...byPolicy, message: hidden ? REFUSED_FOUND : NOTHING_FOUND }
       const list = items.slice(0, Math.min(30, Math.max(1, Number(limit) || SEARCH_ITEMS)))
       return {
         total: items.length,
@@ -119,6 +135,7 @@ export function catalogTools({ catalog, lang, runs, guide, tokens, tip }: Catalo
         items: list.map((m) => itemCard(m, lang, catalog.packs)),
         // Said out loud, so the AI does not present a partial answer as a full one.
         notInCatalog: unmatched.length ? unmatched : null,
+        ...byPolicy,
         tip: `${tip} notInCatalog: words of the request that no project mentions; say so if they matter.`,
       }
     },
@@ -151,7 +168,7 @@ export function catalogTools({ catalog, lang, runs, guide, tokens, tip }: Catalo
     },
     list_packs({ theme }: Args = {}): Output {
       const list = catalog.packs.filter((p) => !theme || p.theme === theme)
-      return { themes: localizeCatalog(catalog, lang).themes || {}, packs: list.map((p) => ({ id: p.id, theme: p.theme || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
+      return { themes: localizeCatalog(catalog, lang).themes || {}, packs: list.map((p) => ({ id: p.id, theme: p.theme || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])), ...(isPrivate(p) ? { private: true } : {}) })) }
     },
   }
 }

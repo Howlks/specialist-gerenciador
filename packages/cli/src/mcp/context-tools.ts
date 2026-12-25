@@ -6,6 +6,8 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { DEFAULT_PROFILE_IDS, type Ai } from 'specialist-context'
 import { MCP_CLIENTS } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
+import { contextRefusals, type ContextPolicy } from '../policy.ts'
+import { tilde } from '../ui.ts'
 
 export const CONTEXT_TOOLS = [
   {
@@ -35,7 +37,10 @@ type Args = Record<string, unknown>
 /** The MCP client did not identify itself as one of the supported ones: nothing is read or changed in any AI. */
 export const UNKNOWN_CLIENT = `Unknown MCP client. Clients served: ${MCP_CLIENTS}.`
 
-export function contextTools(ctl: () => ContextController, ai: () => Ai | null) {
+/** The policies the tools obey, or the error they answer with when a policy file is not valid. */
+export type ReadRules = () => ContextPolicy | { error: string; problems: string[] }
+
+export function contextTools(ctl: () => ContextController, ai: () => Ai | null, rules: ReadRules) {
   return {
     find_skills({ task, limit = 5 }: Args) {
       const text = String(task || '').trim()
@@ -62,7 +67,18 @@ export function contextTools(ctl: () => ContextController, ai: () => Ai | null) 
       if (!who) return { error: UNKNOWN_CLIENT }
       try {
         // Only simulates: the user is the one who changes the disk, in the terminal. There is no "confirmed": the AI does not confirm for them.
+        const policy = rules()
+        if ('error' in policy) return policy
         const r = ctl().applyProfile(String(name), who, { simulate: true })
+        // The terminal would refuse the command, so it is not offered (core/team-policy.md R15).
+        const stopped = contextRefusals({ enable: r.enable, leave: r.store }, policy)
+        if (stopped.refused.length || stopped.required.length)
+          return {
+            profile: r.profile,
+            refused: stopped.refused.map((x) => ({ id: x.id, reason: x.reason, file: tilde(x.file) })),
+            required: stopped.required.map((x) => ({ id: x.id, file: tilde(x.file) })),
+            notice: 'The team policy does not let this profile apply: it would turn on a refused item or stash a required one. Tell the user which items and which file decided; do not look for another way.',
+          }
         return {
           profile: r.profile,
           enabled: r.enable.map((i) => i.id),

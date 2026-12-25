@@ -6,6 +6,7 @@ import { currentOS, OS_NAMES, parseOS, torchFor, verdict } from '@specialist-age
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
 import type { LoadedCatalog } from '@specialist-agent/core/node/catalog'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { hasTorch, itemSteps, runText, STEP_TX_EN } from '@specialist-agent/core/plan'
 import type { Environment, Catalog, CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
@@ -73,6 +74,10 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
 const levelName = (m: CatalogItem, cat: Catalog) => String((cat.levels as Record<string, string> | undefined)?.[String(m.lvl)] ?? m.lvl).toLowerCase()
 
 function trustLines(m: CatalogItem, cat: Catalog) {
+  if (isPrivate(m)) {
+    say(c.yellow(wrap(tx('Item do seu catálogo privado: o Specialist Agent não leu nem verificou o código dele. Confira antes de instalar.', 'An item of your private catalog: Specialist Agent did not read or check its code. Check it before installing.'), 2)))
+    return
+  }
   const L = licenseInfo(m.gh.license, langOf())
   const trust = [tx(`★ ${fmtStars(m.gh.stars)} estrelas`, `★ ${fmtStars(m.gh.stars)} stars`), tx(`${m.gh.contributors} contribuidores`, `${m.gh.contributors} contributors`)]
   if (m.gh.push) trust.push(tx(`atualizado ${relTime(m.gh.push)}`, `updated ${relTime(m.gh.push)}`))
@@ -90,10 +95,10 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   const os = currentOS(process.platform)
   const showOS = targetOS || os
   const r = m.req
-  const tags = [kindLabel(m, cat), m.official && tx('Oficial', 'Official'), m.house && tx('Da casa', 'House'), isNew(m, cat) && tx('Projeto novo', 'New project')].filter(Boolean)
+  const tags = [kindLabel(m, cat), isPrivate(m) && tx('Privado', 'Private'), m.official && tx('Oficial', 'Official'), m.house && tx('Da casa', 'House'), isNew(m, cat) && tx('Projeto novo', 'New project')].filter(Boolean)
   say()
   say(`  ${c.bold(m.name)}  ${tags.map((t) => c.cyan(`[${t}]`)).join(' ')}${isAdvancedItem(m, cat.packs) ? ' ' + c.red(tx('[Uso avançado]', '[Advanced use]')) : ''}`)
-  say('  ' + c.dim('github.com/' + m.repo))
+  say('  ' + c.dim(isPrivate(m) ? m.i.url || m.repo : 'github.com/' + m.repo))
   if (m.sub) say('  ' + m.sub)
   say(wrap(m.what, 2))
   if (isAdvanced(m)) {

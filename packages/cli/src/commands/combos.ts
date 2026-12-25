@@ -2,6 +2,7 @@
 import { advancedText, indexCatalog, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { resolveDeps, suggest } from '@specialist-agent/core/resolve'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { Catalog, CatalogIndex, Pack } from '@specialist-agent/core/types'
 import type { Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
@@ -9,12 +10,23 @@ import { CLI, c, fail, say, wrap } from '../ui.ts'
 import { itemLines } from './item-lines.ts'
 import { say as tx } from '../lang.ts'
 
+/** The mark of a pack from the private catalog. */
+const privateTag = (p: Pack) => (isPrivate(p) ? '  ' + c.cyan(tx('privado', 'private')) : '')
+
+/** The SA- code never carries a private id: it is made to be shared. */
+function codeLines(p: Pack, index: CatalogIndex): void {
+  const shared = p.mods.filter((id) => !isPrivate(index.byId[id]))
+  const left = p.mods.length - shared.length
+  if (shared.length) say(tx(`  Código    ${encodeSetup(shared)}`, `  Code      ${encodeSetup(shared)}`))
+  if (left) say(c.dim(wrap(tx(`O código não leva ${left} do catálogo privado.`, `The code leaves out ${left} from the private catalog.`), 2)))
+}
+
 function showCombos(cat: Catalog, index: CatalogIndex): number {
   say()
   say('  ' + c.bold(tx(`Combos prontos (${cat.packs.length})`, `Ready-made packs (${cat.packs.length})`)))
   for (const p of cat.packs) {
     say()
-    say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan(tx('da casa', 'house')) : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red(tx('uso avançado', 'advanced use')) : ''}`)
+    say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${privateTag(p)}${p.house ? '  ' + c.cyan(tx('da casa', 'house')) : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red(tx('uso avançado', 'advanced use')) : ''}`)
     if (p.goal) say(c.dim(wrap(p.goal, 4)))
     say(wrap(p.mods.map((id) => index.byId[id]?.name).join(', '), 4))
   }
@@ -28,7 +40,7 @@ function showCombos(cat: Catalog, index: CatalogIndex): number {
 export function showCombo(p: Pack, cat: Catalog, index: CatalogIndex): number {
   const { ids, why } = resolveDeps(p.mods, index.byId)
   say()
-  say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan(tx('da casa', 'house')) : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red(tx('uso avançado', 'advanced use')) : ''}`)
+  say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${privateTag(p)}${p.house ? '  ' + c.cyan(tx('da casa', 'house')) : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red(tx('uso avançado', 'advanced use')) : ''}`)
   if (p.goal) say(wrap(p.goal, 2))
   const risk = advancedText(p, 'risk')
   if (risk) say(c.yellow(wrap(tx('Uso avançado: ', 'Advanced use: ') + risk, 2)))
@@ -44,7 +56,7 @@ export function showCombo(p: Pack, cat: Catalog, index: CatalogIndex): number {
   say()
   say(tx(`  Instalar  ${CLI} install combo:${p.id}`, `  Install   ${CLI} install combo:${p.id}`))
   say(tx(`  Simular   ${CLI} install combo:${p.id} --dry-run`, `  Simulate  ${CLI} install combo:${p.id} --dry-run`))
-  say(tx(`  Código    ${encodeSetup(p.mods)}`, `  Code      ${encodeSetup(p.mods)}`))
+  codeLines(p, index)
   say()
   return 0
 }

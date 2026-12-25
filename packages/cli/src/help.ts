@@ -2,6 +2,7 @@
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
 import { aiNames, aiValues } from './context-controller.ts'
+import { newToolsHelp, newToolsRows } from './help-tools.ts'
 import { say as tx } from './lang.ts'
 import { MANIFEST_EXAMPLE } from './manifest-example.ts'
 import { c, say, BRAND, CLI } from './ui.ts'
@@ -34,6 +35,7 @@ function general(version: string) {
   row('context', tx('O que cada IA carrega em toda conversa e quanto custa', 'What each AI loads in every conversation and its cost'))
   row(tx('library <ação>', 'library <action>'), tx('Guarda e devolve skills, agentes e conectores', 'Store and return skills, agents and connectors'))
   row(tx('profile [nome]', 'profile [name]'), tx('Liga só o que a tarefa usa (video, web, data, games...)', 'Turn on only what the task uses (video, web, data, games...)'))
+  newToolsRows(row)
   row('project', tx('Confere o specialist.json do projeto e instala o que falta', "Check the project's specialist.json and install what is missing"))
   row('report', tx('Relatório de segurança do que está instalado nas IAs', 'Security report of what the AIs have installed'))
   row(tx('analyze <alvo>', 'analyze <target>'), tx('Analisa uma pasta ou um repositório do GitHub de fora do catálogo', 'Analyze a folder or a GitHub repository from outside the catalog'))
@@ -41,6 +43,8 @@ function general(version: string) {
   row(tx('skill create [pasta]', 'skill create [folder]'), tx('Cria uma skill nova respondendo algumas perguntas', 'Create a new skill by answering a few questions'))
   row(tx('skill validate <pasta>', 'skill validate <folder>'), tx('Confere o formato e a segurança de uma skill', 'Check the format and the security of a skill'))
   row(tx('skill publish <pasta>', 'skill publish <folder>'), tx('Confere e mostra como pôr a skill no catálogo', 'Check a skill and show how to add it to the catalog'))
+  row(tx('private <ação>', 'private <action>'), tx('Seu catálogo próprio, num repositório Git, ao lado do público', 'Your own catalog, in a Git repository, next to the public one'))
+  row('policy', tx('Confere o computador com a política da equipe', 'Checks this computer against the team policy'))
   row(tx('help [comando]', 'help [command]'), tx('Mostra esta ajuda', 'Show this help'))
   row('version', tx('Mostra a versão', 'Show the version'), '--version')
   say()
@@ -257,6 +261,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
     row('--check', tx('só confere o arquivo, sem ler o computador (para CI: sai com 1 se houver problema)', 'only checks the file, without reading the computer (for CI: exits with 1 if there is a problem)'))
+    row('--json', tx('com --check: a conferência e a auditoria da política em JSON', 'with --check: the check and the policy audit as JSON'))
     row('--write', tx('monta o specialist.json com o que o Claude Code tem do catálogo e pergunta antes de gravar', 'builds specialist.json from what Claude Code has from the catalog and asks before writing'))
     row('--yes', tx('instala (ou grava, com --write) sem perguntar; ainda pergunta sobre os itens que sobram e o perfil', 'installs (or writes, with --write) without asking; still asks about the extra items and the profile'), '-y')
     row('--dry-run', tx('só mostra o que faria', 'only shows what it would do'))
@@ -370,6 +375,37 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} analyze ./${tx('minha-skill', 'my-skill')}`)
     say(`    ${CLI} analyze https://github.com/anthropics/skills`)
   },
+  private() {
+    say(`  ${c.bold(`${CLI} private [add <url> | update | remove] [--yes] [--connector]`)}`)
+    say(tx('  Junta ao catálogo público os itens e packs de um repositório Git seu ou da sua equipe (catalog.json na raiz).', "  Adds to the public catalog the items and packs of your own or your team's Git repository (catalog.json at its root)."))
+    say(tx('  O acesso é o do seu Git: nenhuma senha ou token é lido ou guardado. Os itens saem marcados como privados,', "  Access is your own Git's: no password or token is read or kept. The items are marked as private, have no"))
+    say(tx('  sem selo de análise, e não entram em códigos, links nem relatórios.', '  analysis seal, and never go into codes, links or reports.'))
+    say()
+    say('  ' + c.bold(tx('Ações', 'Actions')))
+    row('add <url>', tx('baixa, confere e guarda (um catálogo por vez)', 'downloads, checks and keeps it (one catalog at a time)'))
+    row('update', tx('baixa de novo; com problema, fica a cópia de antes', 'downloads it again; with a problem, the previous copy stays'))
+    row('remove', tx('esquece o catálogo; o que foi instalado fica', 'forgets the catalog; what was installed stays'))
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row('--yes', tx('em add e remove, não pergunta', 'in add and remove, does not ask'), '-y')
+    row('--connector', tx('em add, deixa o conector MCP mostrar os itens à IA', 'in add, lets the MCP connector show the items to the AI'))
+  },
+  policy() {
+    say(`  ${c.bold(`${CLI} policy [--json] [--update]`)}`)
+    say(tx('  Lê o specialist-policy.json do projeto e o ~/.specialist-agent/policy.json da máquina (itens e donos permitidos,', "  Reads the project's specialist-policy.json and the machine's ~/.specialist-agent/policy.json (allowed, forbidden"))
+    say(tx('  proibidos e obrigatórios) e diz o que falta, o que está desligado e o que está proibido e instalado.', '  and required items and owners) and says what is missing, what is off and what is forbidden and installed.'))
+    say(tx('  Só lê: não instala nem remove nada. Sai com 1 se algo não segue a política.', '  It only reads: it installs and removes nothing. Exits with 1 when something does not follow the policy.'))
+    say()
+    say('  ' + c.bold(tx('Formato', 'Format')))
+    say('    { "version": 1, "allowed": { "items": [], "owners": [] }, "forbidden": { "items": [], "owners": [] }, "required": [] }')
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row('--json', tx('a auditoria em JSON, para guardar ou usar no CI', 'the audit as JSON, to keep or to use in CI'))
+    row('--update', tx('baixa o catálogo mais novo antes', 'downloads the newest catalog first'))
+    say()
+    say(tx('  No CI, sem ler o computador:', '  In CI, without reading the computer:') + ` ${CLI} project --check --json`)
+  },
+  ...newToolsHelp(row),
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)
     say(tx('  Mostra a versão instalada.', '  Shows the installed version.'))

@@ -528,7 +528,8 @@ export function localizeCatalog(cat: Catalog, lang: string): Catalog {
   }
 }
 
-export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m.gh.stars || 0) < cat.starThreshold
+/** Fewer stars than the threshold. A private item has no stars to count and carries its own mark instead. */
+export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => m.private !== true && (m.gh.stars || 0) < cat.starThreshold
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
@@ -611,10 +612,11 @@ export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | unde
 /**
  * Advanced use packs that apply to an item: the marked packs that have the item, when it does not appear in any
  * regular pack. So Ghidra (only in the reverse engineering packs) carries the pack warning even when installed alone,
- * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not.
+ * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not. A regular pack of
+ * the private catalog does not count: it could switch off a public item's warning.
  */
-export function advancedPacksOf<P extends Pick<Pack, 'advanced'> & { mods: readonly string[] }>(id: string, packs: readonly P[]): P[] {
-  const containing = packs.filter((p) => p.mods.includes(id))
+export function advancedPacksOf<P extends Pick<Pack, 'advanced'> & { mods: readonly string[]; private?: unknown }>(id: string, packs: readonly P[]): P[] {
+  const containing = packs.filter((p) => p.mods.includes(id) && (p.private !== true || isAdvanced(p)))
   return containing.length && containing.every((p) => isAdvanced(p)) ? containing : []
 }
 

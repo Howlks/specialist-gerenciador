@@ -14,7 +14,10 @@ import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
-import { resolveTargets } from '@specialist-agent/core/resolve'
+import { PolicyError } from '@specialist-agent/core/node/policy'
+import { refusalText, refusedItems, withoutRefused, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { resolveDeps, resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, OS, PC, VerdictKind } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context'
@@ -22,9 +25,11 @@ import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { claudeDir, defaultBase } from '../context.ts'
-import { openController } from '../context-controller.ts'
+import { cliCatalogOrNull, openController } from '../context-controller.ts'
 import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
+import { cliPolicy } from '../policy.ts'
+import { tilde } from '../ui.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
 import { RECOMMEND_TOOL, recommendTool } from './recommend-tool.ts'
 
@@ -54,12 +59,6 @@ export const TOOLS = [
   ...CONTEXT_TOOLS,
   RECOMMEND_TOOL,
 ]
-
-/** What search_catalog returns by default: few and good. */
-const SEARCH_ITEMS = 6
-const SEARCH_PACKS = 3
-/** An honest answer when nothing fits: the AI must not make a project up. */
-const NOTHING_FOUND = 'Nothing in the catalog fits this request. Tell the user so; do not make up a project. You can try other words, or list_packs to see everything there is.'
 
 type Schema = Record<string, unknown>
 // Without the parameter descriptions: the short schema of compact mode.
@@ -146,10 +145,28 @@ export interface ToolOptions {
   has?: (cmd: string) => boolean
   /** Whether a prerequisite is installed: true, false or null (cannot check). In the test, a fake function. */
   hasPrereq?: (id: string) => boolean | null
+  /** The policies that apply, read on every call; throws `PolicyError` when one is not valid (core/team-policy.md R10). */
+  policy?: () => readonly PolicySource[]
+  /** The items the policies judge by: every one this computer knows, also those the connector does not show. */
+  policyItems?: () => CatalogIndex['byId']
   /** The context controller (in the test, one with the fake folder). Created only on first use. */
   controller?: () => ContextController
   /** The AI that called (from the MCP initialize); null while the client is unknown. */
   ai?: () => Ai | null
+}
+
+/** What the agent tells the user about an item the policy refuses. */
+const REFUSED_MESSAGE = 'The team policy refuses these items, so nothing of this request installs. Tell the user which file decided; do not look for another way to install them.'
+const refusedOutput = (list: readonly RefusedItem[], lang: Lang) => list.map((r) => ({ id: r.id, reason: r.reason, detail: refusalText(r)[lang], file: tilde(r.file), via: r.via }))
+
+/** The policies, or the error the tool answers with when a policy file is not valid. */
+function readPolicies(read: () => readonly PolicySource[], lang: Lang): { sources: readonly PolicySource[] } | { error: string; problems: string[] } {
+  try {
+    return { sources: read() }
+  } catch (err) {
+    if (!(err instanceof PolicyError)) throw err
+    return { error: 'The team policy file is not valid, so nothing installs until it is fixed. Run: specialist-agent policy', problems: err.files.flatMap((f) => f.problems.map((p) => `${tilde(f.file)}: ${p[lang]}`)) }
+  }
 }
 
 type Args = Record<string, unknown>
@@ -165,7 +182,10 @@ export function createTools({
   request = askManager,
   has = (cmd) => commandExists(cmd, os),
   hasPrereq: prereqFound = (id) => hasPrereq(id, os),
-  controller = openController,
+  policy = cliPolicy,
+  policyItems = () => indexCatalog(cliCatalogOrNull() ?? catalog).byId,
+  // The controller sees only what the connector shows: a hidden private item gives it no name, category or theme.
+  controller = () => openController(catalog),
   ai = () => null,
 }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
@@ -173,12 +193,20 @@ export function createTools({
   const getPC = () => (pc = pc || detect())
   let ctl: ContextController | null = null
   const getCtl = () => (ctl = ctl || controller())
-  const context: Tools = contextTools(getCtl, ai)
+  const readRules = () => {
+    const r = readPolicies(policy, lang)
+    return 'error' in r ? r : { sources: r.sources, byId: r.sources.length ? policyItems() : {} }
+  }
+  const allowed = () => {
+    const rules = readRules()
+    return 'error' in rules ? rules : withoutRefused(catalog, rules.byId, rules.sources)
+  }
+  const context: Tools = contextTools(getCtl, ai, readRules)
   const place: GuidePlace = { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join }
   return {
     ...context,
-    ...recommendTool(getCtl, ai, { catalog, os, lang }),
-    ...catalogTools({ catalog, lang, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
+    ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
+    ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
     check_pc() {
       const h = getPC()
       const apps = catalog.items.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
@@ -189,7 +217,10 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { ...place, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      const policies = readPolicies(policy, lang)
+      if ('error' in policies) return { ...policies, items: [] }
+      const plan = buildPlan(list, catalog, index, { ...place, policy: policies.sources, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      if (plan.refused.length) return { system: os, refused: refusedOutput(plan.refused, lang), refusedMessage: REFUSED_MESSAGE, items: [], unknown }
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, place, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
@@ -229,6 +260,14 @@ export function createTools({
       const list = all.filter((id) => !blocked.includes(id))
       if (!list.length) return { error: 'Curation blocked every item asked for: they do not install.', blocked, unknown }
       if (list.length > MAX_REQUEST_IDS) return { error: `Too many items: ${list.length} after expanding the packs, and the manager takes at most ${MAX_REQUEST_IDS} per request. Send fewer ids.`, unknown }
+      const policies = readPolicies(policy, lang)
+      if ('error' in policies) return { sent: false, ...policies }
+      const resolved = resolveDeps(list, index.byId)
+      const refused = refusedItems(resolved.ids, index.byId, policies.sources, resolved.why)
+      if (refused.length) return { sent: false, refused: refusedOutput(refused, lang), refusedMessage: REFUSED_MESSAGE, unknown }
+      // The manager does not read the private catalog yet: the terminal installs it.
+      const own = resolved.ids.filter((id) => isPrivate(index.byId[id]))
+      if (own.length) return { sent: false, private: own, message: `The manager does not show private catalog items yet. Ask the user to run: specialist-agent install ${list.join(' ')}` }
       const answer = await request(list, os)
       const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
       const run = `npx specialist-agent open ${list.join(' ')}`

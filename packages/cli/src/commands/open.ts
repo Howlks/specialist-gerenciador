@@ -10,6 +10,7 @@ import type { Flags } from '../args.ts'
 import { openManager } from '../agent/open.ts'
 import { agentPaths } from '../agent/paths.ts'
 import { DIST, loadCliCatalog, packageVersion } from '../context.ts'
+import { stopBeforeManager } from '../policy.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 import { reportUnknown } from './install.ts'
 import { say as tx } from '../lang.ts'
@@ -33,6 +34,8 @@ export async function cmdOpen(targets: string[], flags: Flags): Promise<number> 
       reportUnknown(destination.unknown, (t) => suggest(t, catalog))
       return 1
     }
+    const index = indexCatalog(catalog)
+    if (stopBeforeManager(resolveTargets(targets, index).ids, index)) return 1
     goTo = destination.goTo
   }
   return openAt(goTo, flags)

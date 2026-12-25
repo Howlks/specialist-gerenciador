@@ -57,6 +57,7 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 - **PC check**: says what runs well, what runs at the limit and what does not run.
 - **Filters**: type, which AI it works with (Claude Code, Cursor, Codex, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
 - **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to Claude Code.
+- **Teams**: your own private catalog next to the public one, and a policy of allowed, forbidden and required items, checked in CI. See [docs/TEAMS.md](docs/TEAMS.md).
 - **Community showcase**: packs sent as an issue and approved by curation show up on the site.
 - **Community tips**: a short tip about an item, sent as an issue and approved by curation, shows on the item in the site and in the manager.
 - **Security analysis**: 8 automatic checks per project, shown on the site and in the manager.

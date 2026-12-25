@@ -164,7 +164,7 @@ describe('restoreBackup', () => {
     const temp = tempFolder('sa-restore-root-')
     // A controller whose import fails after its own checks (as `addOrders` could, after items went in).
     const failing = {
-      environment: { home: '/home/bia' },
+      environment: { home: '/home/bia', env: {} },
       library: { check: () => undefined },
       importLibrary: () => {
         throw new Error('disk full')
@@ -182,7 +182,7 @@ describe('buildBackup with files that cannot be read', () => {
   function stub(exportLibrary?: () => never) {
     const folder = tempFolder('sa-lib-')
     return {
-      environment: { home: '/home/ana' },
+      environment: { home: '/home/ana', env: {} },
       library: { folder, inspect: () => ({ state: 'ok', manifest: {} }) },
       exportLibrary:
         exportLibrary ??

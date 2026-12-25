@@ -9,6 +9,15 @@ export type ContextWindowSize = (typeof CONTEXT_WINDOWS)[number]
 
 export type ModelFamily = 'fable' | 'mythos' | 'opus' | 'sonnet' | 'haiku'
 
+/** Where the windows come from and when they were last checked there (usage.md R25). */
+export const CONTEXT_WINDOW_SOURCES = {
+  checkedOn: '2026-12-24',
+  /** The window of each model on the Claude API. */
+  models: 'https://platform.claude.com/docs/en/models/overview',
+  /** What Claude Code gives each model, the `[1m]` suffix and CLAUDE_CODE_DISABLE_1M_CONTEXT. */
+  claudeCode: 'https://code.claude.com/docs/en/model-config',
+} as const
+
 /**
  * The documented windows (usage.md R25): from `largeFrom` on, the family has 1,000,000 tokens (null: every version);
  * the versions in `largeWithSuffix` have it only with the `[1m]` suffix; every other version has 200,000.

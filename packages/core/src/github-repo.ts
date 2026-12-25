@@ -24,3 +24,11 @@ export function readGithubCounts(raw: unknown): GithubCounts | null {
   if (typeof x.repo !== 'string' || !GITHUB_REPO.test(x.repo)) return null
   return { repo: x.repo, stars: wholeCount(x.stars), forks: wholeCount(x.forks) }
 }
+
+/** The repository of a `https://github.com/owner/name` address (with or without `.git` and what follows); null for any other. */
+export function githubRepoOf(url: unknown): string | null {
+  const m = /^https:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/i.exec(String(url ?? ''))
+  if (!m) return null
+  const repo = `${m[1]}/${m[2]!.replace(/\.git$/i, '')}`
+  return GITHUB_REPO.test(repo) ? repo : null
+}

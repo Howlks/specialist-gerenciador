@@ -1,7 +1,7 @@
 // What a backup must never carry: secret files, values in a known key format, connector env and header values, and the
-// person's home folder. Pure (no node:): the Drive backup uses it today and the Git backup (planned/git-backup.md) will.
+// person's home folder. Pure (no node:): the Drive and Git backups use it.
 // The key formats and the masking are the library's own (specialist-context), so a secret means the same everywhere.
-import { MASK, hasKeyFormat, isVariableReference, maskSecrets } from 'specialist-context/browser'
+import { MASK, hasKeyFormat, isPlainSecretEntry, isVariableReference, maskSecrets } from 'specialist-context/browser'
 
 /** Why an item stays out of a backup. */
 export type SecretReason = 'secretFile' | 'secretText' | 'link'
@@ -25,6 +25,22 @@ export function isSecretFileName(path: string): boolean {
 /** The text has a value in a known key format (the library's formats, a private key block, a long Bearer credential). */
 export function hasSecret(text: string): boolean {
   return hasKeyFormat(text) || EXTRA_FORMATS.some((r) => r.test(text))
+}
+
+const ASSIGNED = /(?:^|[\s"'`{,;(])([A-Za-z][A-Za-z0-9_-]{1,60})["'`]?\s*[:=]\s*["'`]?([A-Za-z0-9_\-+/=.~]{16,})(?![\w(])/g
+const PLACEHOLDER = /your|seu[-_]|example|exemplo|sample|placeholder|change|replace|dummy|fake|xxx|\.\.\.|process\.env|environ/i
+
+/**
+ * The text gives a value to a name that says secret (`API_KEY=...`, `"clientSecret": "..."`), and the value looks
+ * generated: 16 characters or more, letters and digits, at least 10 different ones, and not an example. It finds what has
+ * no known format; the example values a skill documents (`API_KEY=your-key`) do not count.
+ */
+export function hasAssignedSecret(text: string): boolean {
+  for (const [, name, value] of text.matchAll(ASSIGNED)) {
+    if (!isPlainSecretEntry(name!, value!) || PLACEHOLDER.test(value!)) continue
+    if (/\d/.test(value!) && /[A-Za-z]/.test(value!) && new Set(value).size >= 10) return true
+  }
+  return false
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -89,7 +105,8 @@ function cleanText(v: string, home: string): { text: string; changed: boolean } 
 /**
  * A connector's configuration fit to leave the computer: every `env` and `headers` value becomes `""` (a variable
  * reference such as `${TOKEN}` stays: it is not the secret), and any other text with a secret (command, arguments,
- * address) is masked with `***`. The home folder becomes `~` everywhere.
+ * address) is masked with `***`, also when only the name before it says so (`--token`, `abc`; `X-Api-Key: abc`; an
+ * `oauth.clientSecret`). The home folder becomes `~` everywhere.
  */
 export function cleanConnector(config: Record<string, unknown>, home: string): CleanConnector {
   const fields: string[] = []
@@ -110,13 +127,33 @@ export function cleanConnector(config: Record<string, unknown>, home: string): C
       if (typeof x === 'string') {
         const c = cleanText(x, home)
         changed ||= c.changed
+        const header = /^([\w-]+):\s*(.+)$/.exec(c.text)
+        if (header && !header[2]!.startsWith('//') && !header[2]!.includes(MASK) && isPlainSecretEntry(header[1]!, header[2])) {
+          changed = true
+          return `${header[1]}: ${MASK}`
+        }
         return c.text
       }
-      if (Array.isArray(x)) return x.map(walk)
-      if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, walk(b)]))
+      if (Array.isArray(x)) {
+        return x.map((one, i) => {
+          const pair = `${x[i - 1]} ${one}`
+          // An option and its value in separate arguments: alone, the value says nothing.
+          if (typeof one === 'string' && !one.startsWith('-') && typeof x[i - 1] === 'string' && x[i - 1].startsWith('-') && !x[i - 1].includes('=') && maskSecrets(pair) !== pair && maskSecrets(one) === one) {
+            changed = true
+            return MASK
+          }
+          return walk(one)
+        })
+      }
+      if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, secretEntry(a, b) ? '' : walk(b)]))
       return x
     }
-    value[k] = walk(v)
+    const secretEntry = (name: string, x: unknown) => {
+      const secret = typeof x === 'string' && isPlainSecretEntry(name, x)
+      changed ||= secret
+      return secret
+    }
+    value[k] = secretEntry(k, v) ? '' : walk(v)
     if (changed) fields.push(k)
   }
   return { value, fields }

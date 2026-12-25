@@ -48,9 +48,9 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 
 - `packages/core/src/codes.ts:59` — `SharedProfile`; `:93` — `sharedProfileProblem`; `:120` — `encodeProfile`; `:125` — `decodeProfile` (R1 to R5)
 - `packages/core/src/catalog.ts:18` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:40` — `issueCode` (R7)
-- `packages/cli/src/commands/profile-share.ts:70` — `exportProfile`; `:46` — `inContext` (R8 to R11)
-- `packages/cli/src/commands/profile-share.ts:141` — `importProfile`: preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts`) and `executePlan` (R12 to R22, R26)
-- `packages/cli/src/commands/profile.ts:18` — `PROFILE_ACTIONS`; `:21` — `checkProfileFlags`; `:104` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:112` — `profile` flags (R25)
+- `packages/cli/src/commands/profile-share.ts:72` — `exportProfile`; `:48` — `inContext` (R8 to R11)
+- `packages/cli/src/commands/profile-share.ts:144` — `importProfile`: preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts`) and `executePlan` (R12 to R22, R26)
+- `packages/cli/src/commands/profile.ts:19` — `PROFILE_ACTIONS`; `:22` — `checkProfileFlags`; `:115` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:119` — `profile` flags (R25)
 - `packages/cli/src/context-controller.ts:25` — `openController` receives the catalog (R12)
 - In the library (specialist-context 2.2.0): [share.ts](https://github.com/Howlks/specialist-agent/blob/v2.2.0/src/core/controller/share.ts) (`sharedFromProfile`, `sharedSides`, `profileFromShared`, `freeProfileId`, `itemSeal`, `catalogWeight`) and `saveProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.2.0/src/core/node/controller/controller.ts) (R9, R13, R16 to R18, R21, R24)
 

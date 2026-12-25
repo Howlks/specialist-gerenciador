@@ -7,12 +7,14 @@ import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, hasTorch, type Plan } from '@specialist-agent/core/plan'
+import type { PolicySource } from '@specialist-agent/core/policy'
 import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/resolve'
 import type { Catalog, OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { catalogNote, claudeDir, defaultBase, getCatalog } from '../context.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
+import { cliPolicy, printRefused } from '../policy.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
@@ -77,6 +79,10 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   }
   const preview = os !== here
   const plan = installPlan(ids, cat, index, flags, { ai, os, preview })
+  if (plan.refused.length) {
+    printRefused(plan.refused, index.byId)
+    return 1
+  }
   printPlan(plan, { catalogNote: tx('Catálogo com ', 'Catalog with ') + catalogNote(res) + (preview ? tx(`. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.`, `. Simulation for ${OS_NAMES[os]}: the prerequisites show as if they were missing.`) : '') })
   // Advanced-use packs requested by name (a combo); the ones that apply to the plan items come in planAdvanced.
   const requested = used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : []))
@@ -90,7 +96,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
 }
 
 /** The plan of `install <ids>` (with their dependencies) for one AI. With `preview`, as on another system. */
-export function installPlan(ids: readonly string[], cat: Catalog, index: CatalogIndex, flags: Flags, { ai, os, preview = false }: { ai: InstallAi; os: OS; preview?: boolean }): Plan {
+export function installPlan(ids: readonly string[], cat: Catalog, index: CatalogIndex, flags: Flags, { ai, os, preview = false, policy = cliPolicy() }: { ai: InstallAi; os: OS; preview?: boolean; policy?: readonly PolicySource[] }): Plan {
   const list = resolveDeps([...ids], index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
   const pc = readPC(flags, os, needsPC)
@@ -102,8 +108,9 @@ export function installPlan(ids: readonly string[], cat: Catalog, index: Catalog
     cat,
     index,
     preview
-      ? { os, ai, pc, base, home, claudeDir: claudeDir(home), join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false }
+      ? { os, ai, pc, base, home, claudeDir: claudeDir(home), join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false, policy }
       : {
+          policy,
           os,
           ai,
           pc,

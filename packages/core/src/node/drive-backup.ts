@@ -3,8 +3,8 @@
 // back, and the restore through the library's import, which never replaces anything that is already here.
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { backupManifestFromDisk, type ImportResult, type LeftOutReason } from 'specialist-context'
+import { dirname, isAbsolute, join, relative } from 'node:path'
+import { backupManifestFromDisk, claudePaths, type ImportResult, type LeftOutReason } from 'specialist-context'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { cleanConnector, cleanStrings, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import type { ContextController } from './context-controller.ts'
@@ -74,6 +74,44 @@ export interface BuiltBackup {
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const PROFILES_ID = 'profiles.json'
+
+/**
+ * Claude Code's places between a copy and this computer. A copy always names the usual ones (`~/.claude/…` and
+ * `~/.claude.json`); `CLAUDE_CONFIG_DIR` may put them elsewhere here. A folder outside the home has no `~` form: the
+ * library takes nothing from or to it in a copy, so nothing changes.
+ */
+export function claudePlaces(ctl: ContextController): { toCopy: (place: string) => string; toHere: (place: string) => string } {
+  const { home } = ctl.environment
+  const { dir, json } = claudePaths(ctl.environment)
+  const portable = (p: string) => {
+    const r = relative(home, p)
+    return r && !isAbsolute(r) && r.split(/[\\/]/)[0] !== '..' ? `~/${r.split(/[\\/]/).join('/')}` : null
+  }
+  const [myDir, myJson] = [portable(dir), portable(json)]
+  const same = (p: string) => p
+  if (!myDir || !myJson || myDir === '~/.claude') return { toCopy: same, toHere: same }
+  // The configuration file first: moved, it is inside the folder.
+  const change = (pairs: readonly (readonly [string, string])[]) => (p: string) => {
+    for (const [from, to] of pairs) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
+    return p
+  }
+  return { toCopy: change([[myJson, '~/.claude.json'], [myDir, '~/.claude']]), toHere: change([['~/.claude.json', myJson], ['~/.claude', myDir]]) }
+}
+
+/** A manifest with each Claude Code place changed: where the items go back to, their instructions file and the key orders. */
+function withPlaces(manifest: Record<string, unknown>, change: (place: string) => string): Record<string, unknown> {
+  const place = (o: Record<string, unknown>, k: string) => (typeof o[k] === 'string' ? { [k]: change(o[k]) } : {})
+  const stored = Array.isArray(manifest.stored) ? manifest.stored.map((r: unknown) => (isObj(r) && r.ai === 'claude' ? { ...r, ...place(r, 'instructionsFile'), ...(isObj(r.lever) ? { lever: { ...r.lever, ...place(r.lever, 'path'), ...place(r.lever, 'file') } } : {}) } : r)) : manifest.stored
+  const orders = isObj(manifest.keyOrders)
+    ? Object.fromEntries(
+        Object.entries(manifest.keyOrders).map(([k, v]) => {
+          const at = k.lastIndexOf('#')
+          return [at > 0 ? change(k.slice(0, at)) + k.slice(at) : k, v]
+        }),
+      )
+    : undefined
+  return { ...manifest, stored, ...(orders ? { keyOrders: orders } : {}) }
+}
 
 /**
  * What one copy carries (R2 to R9). Reads only. Items in place, outside the home folder or gone are left out by the
@@ -174,7 +212,7 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
     profiles = null
     leftOut.push({ id: PROFILES_ID, ai: '', reason: 'secretText' })
   }
-  const manifest = cleanStrings({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, home)
+  const manifest = cleanStrings(withPlaces({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, claudePlaces(ctl).toCopy), home)
   const backup: LibraryBackup = {
     version: 1,
     kind: 'library',
@@ -295,7 +333,7 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
       }
     }
     try {
-      return ctl.importLibrary({ manifest: backup.manifest, folder, profiles: backup.profiles }, { simulate })
+      return ctl.importLibrary({ manifest: withPlaces(backup.manifest, claudePlaces(ctl).toHere), folder, profiles: backup.profiles }, { simulate })
     } catch (e) {
       // A simulation writes nothing; for real, a failure past the check above may come after items went in.
       throw new BackupError(simulate ? 'library' : 'partial', message(e))
