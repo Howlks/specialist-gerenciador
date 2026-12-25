@@ -36,7 +36,7 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 
 ## Files
 
-- `packages/cli/src/commands/pro.ts:148` — `runPro`; `:100` — `proInstall`; `:45` — `choosePacks`
+- `packages/cli/src/commands/pro.ts:156` — `runPro`; `:108` — `proInstall`; `:45` — `choosePacks`
 - `packages/cli/src/pro/repo.ts:26` — `proRepo`; `:33` — `buyUrl`; `:48` — `syncProRepo`
 - `packages/cli/src/pro/repo.ts:90` — `listPacks`; `:130` — `planPackCopy`; `:163` — `copyPackFiles`
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`

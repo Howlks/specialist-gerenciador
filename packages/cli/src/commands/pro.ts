@@ -80,9 +80,17 @@ async function choosePacks(packs: ProPack[], names: string[]): Promise<ProPack[]
 
 async function askOverwrite(f: CopyFile): Promise<Decision> {
   const a = norm(await ask(tx(`  Já existe ${f.rel} com outro conteúdo. Substituir? [s]im, [n]ão, [t]odos, [p]ular todos: `, `  ${f.rel} already exists with other content. Replace it? [y]es, [n]o, [a]ll, [s]kip all: `)))
+  return overwriteAnswer(a)
+}
+
+/** What the answer (already lowercase, without accents) means. Anything unknown replaces nothing. */
+export function overwriteAnswer(a: string): Decision {
   // In English "s" is the first letter of "skip", not a yes.
-  if (langOf() === 'en' && (a === 's' || a.startsWith('skip'))) return 'none'
-  if (a === 't' || a === 'todos' || a === 'a' || a === 'all') return 'all'
+  if (langOf() === 'en') {
+    if (a === 's' || a.startsWith('skip')) return 'none'
+    if (a === 'a') return 'all'
+  }
+  if (a === 't' || a === 'todos' || a === 'all') return 'all'
   if (a === 'p' || a.startsWith('pular')) return 'none'
   return isYes(a) ? 'yes' : 'no'
 }
