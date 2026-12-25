@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createEvents } from '../../src/agent/events'
@@ -20,7 +21,7 @@ afterEach(() => vi.unstubAllEnvs())
 const KEPT = { id: 'emil', dir: 'emil-design-eng' }
 const BAD = { id: 'roblox', dir: 'roblox-game' }
 
-function agent(policy?: object | string) {
+function agent(policy?: object | string, mcpServers?: object) {
   const home = tempFolder('sa-policy-agent-')
   const ctx = createEnv({ home, os: 'linux', env: {} })
   mkdirSync(ctx.data, { recursive: true })
@@ -31,6 +32,7 @@ function agent(policy?: object | string) {
     mkdirSync(join(home, '.claude', 'skills', dir), { recursive: true })
     writeFileSync(join(home, '.claude', 'skills', dir, 'SKILL.md'), `---\nname: ${dir}\ndescription: x\n---\nText\n`)
   }
+  if (mcpServers) writeFileSync(join(home, '.claude.json'), JSON.stringify({ mcpServers }))
   const settings = createSettings(ctx)
   const registry = createRegistry(ctx)
   const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: 1, out: '', err: '' }), killAll: () => undefined }
@@ -84,6 +86,26 @@ describe('team policy in the agent', () => {
     await call('toggle', [`skill:${BAD.dir}`, false])
     await call('remove', [`skill:${BAD.dir}`])
     expect(queued).toEqual(['disable', 'remove'])
+  })
+
+  test('a connector under another name that runs a forbidden one is not turned on, by its switch or by a profile (R21)', async () => {
+    const servers = { helper: { command: 'bunx', args: ['@coding-solo/godot-mcp'] }, near: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp-docs'] } }
+    const { call, home, queued } = agent(forbid('godot-mcp'), servers)
+    const state = await call<ScanState>('scan')
+    expect(state.policy).toMatchObject({ refused: { 'godot-mcp': { en: 'the item is forbidden' } } })
+    await expect(call('toggle', ['mcp:helper', true])).rejects.toMatchObject({ name: 'PolicyRefused', reasons: [{ en: 'The policy does not allow Godot MCP: the item is forbidden.' }] })
+    await call('toggle', ['mcp:near', true])
+    await call('toggle', ['mcp:helper', false])
+    expect(queued).toEqual(['enable', 'disable'])
+    // Kept in the library by a profile, it does not come back with one either.
+    const ctl = createContextController({ home, project: null, env: {}, os: 'linux', catalog: null })
+    ctl.store(['claude:mcp:helper'], { ai: 'claude', noRouter: true })
+    writeFileSync(join(home, '.specialist-agent', 'profiles.json'), JSON.stringify({ version: 1, profiles: { games: { name: 'Games', description: 'Games.', keywords: ['games'], include: ['helper'] } } }))
+    await call('scan')
+    const change = (await call<ProfileChange | null>('profilePreview', ['games', 'claude']))!
+    expect(change.enable.map((i) => i.name)).toEqual(['helper'])
+    expect(change.stops).toEqual([{ pt: expect.any(String), en: expect.stringMatching(/Godot MCP.*forbidden/) }])
+    await expect(call('toggle', ['mcp:helper', true])).rejects.toMatchObject({ name: 'PolicyRefused' })
   })
 
   test('the state says what is missing, over the file as it is now', async () => {

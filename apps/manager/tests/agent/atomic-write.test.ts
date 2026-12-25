@@ -236,7 +236,7 @@ describe('previous-versions.json that cannot be written', () => {
         index: { byId: {} },
         versions: createVersions({ ctx }),
         entryByKey: (k: string) => (k === skill.key ? skill : null),
-        ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
+        statusInfo: () => null, ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
         jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
         pendingRequest: null,
       }
@@ -265,7 +265,7 @@ describe('previous-versions.json that cannot be written', () => {
       index: { byId: {} },
       versions: createVersions({ ctx }),
       entryByKey: (k: string) => (k === skill.key ? skill : null),
-      ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
+      statusInfo: () => null, ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
       jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
       pendingRequest: null,
     }

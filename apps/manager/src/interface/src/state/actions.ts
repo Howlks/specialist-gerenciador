@@ -327,7 +327,7 @@ export function createActions(store: Store, api: SaApi) {
       if (m?.type !== 'profile' || !m.change || m.busy) return
       withNotify()
       set({ modal: { ...m, busy: true } })
-      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id) }
+      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id), ...(m.change.tools ? { tools: m.change.tools } : {}) }
       const { target: request } = m
       const send = () => {
         if (request.mode === 'apply') return api.profileApply(request.id, request.ai, shown)

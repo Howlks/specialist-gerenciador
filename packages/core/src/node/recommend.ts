@@ -6,6 +6,7 @@ import { goesIntoAi } from '../ai-recipe.ts'
 import { isAdvancedItem, securityLevel } from '../catalog.ts'
 import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from '../filters.ts'
 import { itemSteps } from '../plan.ts'
+import { itemsBehind } from '../connector-items.ts'
 import { heldItems, refusedItems, withoutRefused, type PolicySource } from '../policy.ts'
 import { isPrivate } from '../private-catalog.ts'
 import { searchRequest } from '../request-search.ts'
@@ -154,8 +155,8 @@ export const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTo
 export function recommend(ctl: AdvisorController, task: string, options: RecommendOptions): Recommendation {
   const { ai, catalog, policy = [] } = options
   const judged: Record<string, CatalogItem> = { ...Object.fromEntries((catalog?.items ?? []).map((m) => [m.id, m])), ...options.policyItems }
-  const refused = (i: ContextItem) => !!i.catalogId && refusedItems([i.catalogId], judged, policy).length > 0
-  const held = (i: ContextItem) => !!i.catalogId && heldItems([i.catalogId], judged, policy).length > 0
+  const refused = (i: ContextItem) => refusedItems(itemsBehind(i), judged, policy).length > 0
+  const held = (i: ContextItem) => heldItems(itemsBehind(i), judged, policy).length > 0
   const items = ctl.items(ai)
   const signal = task.trim() ? null : projectSignal(projectDependencies(options.project ?? null), ctl.profiles())
   const found = signal ? { items: [], profile: signal.profile } : ctl.find(task, { ai, limit: items.length + 1, all: true })

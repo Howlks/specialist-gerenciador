@@ -43,10 +43,11 @@ export function policyInfo({ files, sources }: PolicyFiles, byId: ById, entries:
   if (!file) return null
   const info = { file: shown(file.file), problems: file.problems.slice(0, MAX_PROBLEMS) }
   if (!file.valid) return { ...info, refused: {}, required: [], missing: [], off: [], onlyAllowed: false }
-  const mine = entries.filter((e) => e.itemId && !isOtherAi(e))
-  const ids = (list: readonly Entry[]) => [...new Set(list.flatMap((e) => (e.itemId ? [e.itemId] : [])))]
+  const idsOf = (e: Entry) => [...(e.itemId ? [e.itemId] : []), ...(e.runs ?? [])]
+  const mine = entries.filter((e) => !isOtherAi(e))
+  const ids = (list: readonly Entry[]) => [...new Set(list.flatMap(idsOf))]
   const required = requiredItems(sources).map((r) => r.id)
-  const isOff = (id: string) => mine.some((e) => e.itemId === id) && mine.filter((e) => e.itemId === id).every((e) => e.enabled === false)
+  const isOff = (id: string) => mine.some((e) => idsOf(e).includes(id)) && mine.filter((e) => idsOf(e).includes(id)).every((e) => e.enabled === false)
   const audit = auditPolicy(files, sources, byId, { kind: 'machine', present: ids(entries), satisfied: ids(mine), disabled: required.filter(isOff) })
   return {
     ...info,

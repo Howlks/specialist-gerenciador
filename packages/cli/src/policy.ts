@@ -5,7 +5,8 @@ import { heldItems, policyRefusal, refusalText, refusedItems, type PolicySource,
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
-import { itemsOfCommand, npxCommand } from '@specialist-agent/core/sandbox'
+import { commandRuns } from '@specialist-agent/core/command-runs'
+import { connectorItems, itemsBehind, type RunsItems } from '@specialist-agent/core/connector-items'
 import type { CatalogIndex, CatalogItem } from '@specialist-agent/core/types'
 import type { ContextItem } from 'specialist-context'
 import { USER_DIR } from './context.ts'
@@ -17,10 +18,11 @@ import { c, fail, say, tilde, wrap } from './ui.ts'
 export const cliPolicy = (folder: string = process.cwd()): PolicySource[] => requirePolicy({ home: homedir(), root: USER_DIR, project: folder })
 
 /** One refused item: name, id, reason, what pulled it in and the file that decided. */
-export function refusalLine(r: RefusedItem, byId: Record<string, CatalogItem | undefined>): string {
+export function refusalLine(r: RefusedItem & { as?: string }, byId: Record<string, CatalogItem | undefined>): string {
   const why = refusalText(r)
+  const as = r.as ? tx(`, instalado aqui como "${r.as}"`, `, installed here as "${r.as}"`) : ''
   const via = r.via ? tx(`, vem junto com ${r.via}`, `, comes with ${r.via}`) : ''
-  return `${byId[r.id]?.name ?? r.id} (${r.id}): ${tx(why.pt, why.en)}${via} [${tilde(r.file)}]`
+  return `${byId[r.id]?.name ?? r.id} (${r.id}): ${tx(why.pt, why.en)}${via}${as} [${tilde(r.file)}]`
 }
 
 /** The whole request stops: nothing is installed, not even the items the policy allows. */
@@ -72,28 +74,37 @@ export function contextPolicy(sources: readonly PolicySource[] = cliPolicy()): C
 
 /**
  * Why the policies do not let this connector start, or null (core/team-policy.md R20). A program in no catalog item is
- * judged by its own name, so a list of what is allowed also covers it. With several items for one program, a forbidden
+ * judged by its own name and the owner it is downloaded from, so a list of what is allowed also covers it. With several items for one program, a forbidden
  * one refuses, and one that is allowed is enough.
  */
 export function commandRefusal(command: readonly string[], sources: readonly PolicySource[] = cliPolicy()): string | null {
   if (!sources.length) return null
   const catalog = cliCatalogOrNull()
   if (!catalog) return tx('há uma política da equipe, e não consegui ler o catálogo para conferir este conector', 'there is a team policy, and the catalog to check this connector with could not be read')
-  const name = npxCommand(command)?.name ?? command[0]!
-  const items = itemsOfCommand(command, catalog.items)
-  const refused = (items.length ? items : [{ id: name, repo: '', i: { t: 'info' as const } }]).map((m) => policyRefusal(m, sources))
+  const runs = commandRuns(command)
+  const ids = connectorItems({ command: command[0], args: command.slice(1) }, catalog.items)
+  const items = catalog.items.filter((m) => ids.includes(m.id))
+  const outside = ids.filter((id) => !items.some((m) => m.id === id)).map((repo) => ({ id: repo, repo, i: { t: 'info' as const } }))
+  const name = runs.packages[0]?.name ?? runs.programs[0]?.[0] ?? command[0]!
+  const refused = (items.length || outside.length ? [...items, ...outside] : [{ id: name, repo: '', i: { t: 'info' as const } }]).map((m) => policyRefusal(m, sources))
   const r = refused.find((x) => x && x.reason !== 'not-allowed') ?? (refused.every(Boolean) ? refused[0] : null)
   if (!r) return null
   const why = refusalText(r)
   return tx(`a política da equipe não deixa abrir ${r.id}: ${why.pt} [${tilde(r.file)}]`, `the team policy does not let ${r.id} start: ${why.en} [${tilde(r.file)}]`)
 }
 
-type Touched = Pick<ContextItem, 'id' | 'name' | 'catalogId'>
-const idsOf = (items: readonly Touched[]) => [...new Set(items.flatMap((i) => (i.catalogId ? [i.catalogId] : [])))]
+type Touched = Pick<ContextItem, 'id' | 'name' | 'catalogId'> & RunsItems
+const idsOf = (items: readonly Touched[]) => [...new Set(items.flatMap(itemsBehind))]
 
 /** What the policies do not let happen: turning on a refused item, and taking a required one out (stash or removal). */
 export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly Touched[]; leave?: readonly Touched[] }, { sources, byId }: ContextPolicy) {
-  return { refused: refusedItems(idsOf(enable), byId, sources), required: heldItems(idsOf(leave), byId, sources) }
+  // A connector under another name (R21): the reason names the catalog item, so it also says which one here it is.
+  const as = (id: string) => (enable.some((i) => i.catalogId === id) ? undefined : enable.find((i) => i.runs?.includes(id))?.name)
+  const refused = refusedItems(idsOf(enable), byId, sources).map((r) => {
+    const name = as(r.id)
+    return name === undefined ? r : { ...r, as: name }
+  })
+  return { refused, required: heldItems(idsOf(leave), byId, sources) }
 }
 
 /**
@@ -114,7 +125,7 @@ export function stopContextChange(change: Parameters<typeof contextRefusals>[0],
     for (const r of required) say(wrap(`- ${policy.byId[r.id]?.name ?? r.id} (${r.id}): ${tx('exigido por', 'required by')} ${tilde(r.file)}`, 4))
     if (pinHint) {
       const held = new Set(required.map((r) => r.id))
-      const pins = [...new Set((change.leave ?? []).filter((i) => i.catalogId && held.has(i.catalogId)).map((i) => i.id))]
+      const pins = [...new Set((change.leave ?? []).filter((i) => itemsBehind(i).some((id) => held.has(id))).map((i) => i.id))]
       say(wrap(tx('Para o perfil deixar esses itens ligados', 'To have the profile keep them on') + `: specialist-agent profile pin ${pins.join(' ')}`, 2))
     }
   }

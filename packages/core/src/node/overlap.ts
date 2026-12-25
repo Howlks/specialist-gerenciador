@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { AI_NAME, claudePaths, fingerprint, isProtected, maskSecrets, readJson, type Ai, type ContextItem, type OS } from 'specialist-context'
+import { itemsBehind } from '../connector-items.ts'
 import { findOverlap, type OverlapGroup, type OverlapItem, type OverlapKind } from '../overlap.ts'
 import { indexCatalog } from '../catalog.ts'
 import { heldItems, requiredItems } from '../policy.ts'
@@ -165,7 +166,7 @@ function itemsOf(ctl: ContextController, ai: Ai, project: string | null, held: R
         enabled: i.enabled,
         cost: i.cost ?? i.tokens,
         manageable: i.manageable,
-        required: i.catalogId !== undefined && held.has(i.catalogId),
+        required: itemsBehind(i).some((id) => held.has(id)),
         ...content,
       }
     })

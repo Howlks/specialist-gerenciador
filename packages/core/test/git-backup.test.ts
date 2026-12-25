@@ -183,6 +183,22 @@ describe('the private catalog and the team policy', { timeout: 180000 }, () => {
     expect(JSON.stringify(snapshot(b.home, outside))).not.toContain('Write SQL')
     expect(planPull(computer().ctl, { url, git: b.git, catalog }).refused).toEqual([])
   })
+
+  it('pull leaves out a connector with a name of its own that runs what the policy forbids', () => {
+    const a = computer()
+    const url = bare(a)
+    const json = JSON.parse(readFileSync(join(a.home, '.claude.json'), 'utf8'))
+    json.mcpServers = { helper: { command: 'bunx', args: ['@Acme/Ctx-mcp@latest'] }, fine: { command: 'npx', args: ['-y', '@acme/ctx-mcp-docs'] } }
+    write(join(a.home, '.claude.json'), json)
+    a.ctl.store(['claude:mcp:helper', 'claude:mcp:fine'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git, catalog }))
+    const own = { ...catalog, items: [...catalog.items, { id: 'ctx', name: 'Ctx', kind: 'mcp', repo: 'acme/ctx', i: { t: 'cmd', c: ['claude mcp add --scope user ctx -- npx -y @acme/ctx-mcp@1.2.3'] } }] } as typeof catalog
+    const policies: PolicySource[] = [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items: ['ctx'], owners: [] }, required: [] } }]
+    const b = computer()
+    const plan = planPull(b.ctl, { url, git: b.git, catalog: own, policies })
+    expect(plan.refused).toMatchObject([{ id: 'claude:mcp:helper', policy: { id: 'ctx', reason: 'forbidden-item' } }])
+    expect(plan.result.items.map((i) => i.id)).toEqual(['claude:mcp:fine'])
+  })
 })
 
 describe('what a send takes out of the repository', { timeout: 180000 }, () => {

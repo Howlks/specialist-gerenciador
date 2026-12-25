@@ -145,6 +145,17 @@ describe('loose agent files (R4a)', () => {
   }, 60000)
 })
 
+describe('a file kept in Git LFS (R3)', () => {
+  const POINTER = `version https://git-lfs.github.com/spec/v1\noid sha256:${'a'.repeat(64)}\nsize 512\n`
+  it('is counted as not followed, never as read: the installed copy has another text', async () => {
+    for (const read of [readFolder(folder({ 'SKILL.md': POINTER })), (await readAddress('owner/repo', { base: repository({ 'SKILL.md': POINTER }).base }))!]) {
+      expect(read.leitura).toMatchObject({ lidos: [], links: 1 })
+      expect((await finishAnalysis(read, { network: false })).label).toBe('not-analyzed')
+    }
+    expect(readFolder(folder({ 'SKILL.md': plain('x') + POINTER })).leitura).toMatchObject({ lidos: ['SKILL.md'], links: 0 })
+  }, 60000)
+})
+
 describe('finishAnalysis', () => {
   it('without network asks nothing: the packages are unchecked and the reputation is not checked', async () => {
     const fetch = fakeFetch({})

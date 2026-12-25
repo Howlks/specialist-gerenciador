@@ -60,6 +60,7 @@ function controller() {
       pending.push(a)
       return true
     },
+    statusInfo: () => null,
     ops: {
       installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
       updateSteps: () => [{ k: 'header', key: plugin.key }],

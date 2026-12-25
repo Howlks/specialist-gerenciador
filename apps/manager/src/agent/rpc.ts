@@ -214,8 +214,8 @@ export function createRpc(d: RpcDeps) {
     policy.check(change)
     return handled(action, itemsOf([e.key]), from)
   }
-  /** The catalog item of an entry: the policy judges only what is linked to the catalog. */
-  const linked = (e: Entry) => (e.itemId ? [e.itemId] : [])
+  /** The catalog items of an entry, by its name and by what it runs: the policy judges only what is linked to the catalog. */
+  const linked = (e: Entry) => [...(e.itemId ? [e.itemId] : []), ...(e.runs ?? [])]
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
   /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
   const pluginDetails = new Map<string, ReturnType<Controller['claude']['details']>>()
@@ -276,7 +276,7 @@ export function createRpc(d: RpcDeps) {
       const list = stringList(keys)
         .map(c.entryByKey)
         .filter((e): e is Entry => !!e && e.can.update)
-      const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
+      const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, { ...opts(), status: c.statusInfo(e.key) }))
       if (!steps.length) return null
       // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
       await c.versions.beforeUpdate(list, c.index.byId)

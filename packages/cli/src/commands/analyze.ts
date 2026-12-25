@@ -95,7 +95,7 @@ const LEFT_OUT: readonly (readonly ['grandes' | 'limite' | 'binarios' | 'fonte' 
   ['binarios', { pt: 'programas já compilados: não dá para ler', en: 'compiled programs: cannot be read' }],
   ['fonte', { pt: 'de código em linguagens que a análise não lê', en: 'code files in languages the analysis does not read' }],
   ['ignorados', { pt: 'de código em pastas de teste, exemplo, documentação ou build (dist, vendor): não lidos', en: 'code files in test, example, documentation or build folders (dist, vendor): not read' }],
-  ['links', { pt: 'atalhos (links): não seguidos', en: 'links: not followed' }],
+  ['links', { pt: 'atalhos (links) ou guardados no Git LFS: não seguidos', en: 'links or kept in Git LFS: not followed' }],
 ]
 
 const files = (n: number) => say(`${n} ${n === 1 ? 'arquivo' : 'arquivos'}`, `${n} ${n === 1 ? 'file' : 'files'}`)

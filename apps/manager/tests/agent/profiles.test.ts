@@ -56,7 +56,7 @@ function agent() {
 }
 
 const MINE: ProfileDraft = { id: 'mine', name: 'Meu', description: 'Só vídeo.', keywords: ['video'], categories: [], include: [], exclude: [] }
-const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id) })
+const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id), ...(c!.tools ? { tools: c!.tools } : {}) })
 
 describe('reading (R2, R6, R9)', () => {
   test('each AI with its items, and no path, command or secret; nothing is written', async () => {
@@ -204,6 +204,26 @@ describe('applying and going back (R16, R17, R19)', () => {
     await a.call('profileRestore', ['claude', shown(back)])
     expect((await a.run()).ok).toBe(true)
     expect(files()).toEqual(before)
+  })
+
+  test('the tools of a connector changed in the profile between the confirmation and the job: nothing changes', async () => {
+    const a = agent()
+    const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
+    const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
+    write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
+    const sky = (weather: string[]) => write(a.file, { version: 1, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather } } } })
+    sky(['now'])
+    const plan = shown(await a.call<ProfileChange>('profilePreview', ['sky', 'claude']))
+    sky(['week'])
+    const before = snapshot(a.home)
+    // A window that does not send the tools is refused as well.
+    for (const sent of [plan, { enable: plan.enable, store: plan.store }]) {
+      await a.call('profileApply', ['sky', 'claude', sent])
+      const r = await a.run()
+      expect([r.ok, r.log]).toEqual([false, expect.stringMatching(/^! .*Não mudei nada/)])
+    }
+    expect(snapshot(a.home)).toEqual(before)
+    for (const bad of [{ tools: 'x' }, { tools: [{}] }, { tools: [{ connector: 'weather', on: 1, total: 3, off: [3] }] }]) await expect(a.call('profileApply', ['sky', 'claude', { ...plan, ...bad }])).rejects.toThrow('plan')
   })
 
   test('something installed between the confirmation and the job: nothing changes, and the log says why', async () => {

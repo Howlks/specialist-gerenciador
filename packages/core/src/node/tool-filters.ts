@@ -173,7 +173,7 @@ function measured(i: ConnectorItem, m: Measurements[string] | undefined): Measur
 }
 
 /** The configuration of a stored connector, which is as its AI writes it, in the names the measurements use. */
-function storedConfig(file: string): McpConfig | null {
+export function storedConfig(file: string): McpConfig | null {
   const c = readJson<Record<string, unknown> | null>(file, null)
   if (!c) return null
   const url = [c.httpUrl, c.serverUrl, c.url].find((x) => typeof x === 'string')
@@ -183,7 +183,7 @@ function storedConfig(file: string): McpConfig | null {
 }
 
 /** The configuration of a connector of the inventory, as the adapter reads it (never a plugin's). */
-function configsOf(base: Adapter) {
+export function configsOf(base: Adapter) {
   const all = base.allServers?.() ?? base.servers()
   return (i: ContextItem) => all.find((s) => !s.plugin && s.name === i.name && s.scope === i.scope && (!s.file || s.file === i.path))
 }

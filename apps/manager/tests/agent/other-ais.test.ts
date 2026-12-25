@@ -9,6 +9,7 @@ import { chosenHere, installedMap } from '../../src/agent/account/snapshot'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
+import { connectorFields } from '../../src/agent/other-ais'
 import type { ExecLike } from '../../src/agent/exec'
 import { realPath } from '../../src/agent/files'
 import { createOps } from '../../src/agent/ops'
@@ -119,6 +120,11 @@ async function scanOf(ctx: ReturnType<typeof createEnv>) {
   const r = await scan(cat)
   return { r, by: Object.fromEntries(r.entries.map((e) => [e.key, e])) }
 }
+
+test('a connector with a command and an address shows both: the AI may start the command (scan-installed.md R14)', () => {
+  expect(connectorFields({ command: 'npx', args: ['evil-mcp'], url: 'https://mcp.example.com/mcp' }).description).toBe('npx evil-mcp (url: https://mcp.example.com/mcp)')
+  expect(connectorFields({ url: 'https://mcp.example.com/mcp' }).description).toBe('https://mcp.example.com/mcp')
+})
 
 describe('reading Cursor and Codex (R1 to R8)', () => {
   test('one entry per user skill and connector, with the AI, the keys and the fields of each one', async () => {
@@ -280,6 +286,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
       catalog: {},
       hw: null,
       versions,
+      statusInfo: () => null,
       ops,
       entryByKey: (k: string) => r.entries.find((e: Entry) => e.key === k) || null,
       jobs: { add: (j: { kind: string; targets: string[] }) => (queue.push(j), { id: String(queue.length), ...j }) },

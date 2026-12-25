@@ -89,6 +89,20 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
   }, FAKE_HOME_MS)
 })
 
+describe('a copy where two files are the same file on some systems', () => {
+  it('is refused whole: which of the two would be written depends on the computer', () => {
+    const { ctl } = source()
+    const { text } = buildBackup(ctl, { computer: COMPUTER, check: null, now: NOW })
+    expect(() => parseBackup(text)).not.toThrow()
+    const copy = JSON.parse(text) as { files: { path: string; data: string }[] }
+    const file = copy.files.find((x) => x.path.endsWith('SKILL.md'))!
+    for (const path of [file.path, file.path.replace(/SKILL\.md$/, 'skill.MD')]) {
+      const two = { ...copy, files: [...copy.files, { ...file, path, data: Buffer.from('other').toString('base64') }] }
+      expect(() => parseBackup(JSON.stringify(two)), path).toThrow(BackupError)
+    }
+  }, FAKE_HOME_MS)
+})
+
 describe('buildBackup', () => {
   it('leaves out a secret file and a key, empties the connector env and never carries the home folder', () => {
     const { ctl, home } = source()

@@ -48,7 +48,7 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 - `packages/core/src/catalog.ts:550` — `isNew`; `:553` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:152` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
-- `packages/core/src/pinning.ts:158` — `pinnedCommit`; `:172` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
+- `packages/core/src/pinning.ts:78` — `pinnedCommit`; `:92` — `checkoutSteps`; `:11` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
