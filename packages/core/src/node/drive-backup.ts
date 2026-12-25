@@ -4,12 +4,14 @@
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
-import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
+import { isDeepStrictEqual } from 'node:util'
+import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readConfigJsonc, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { publicKeyOrders, publicProfiles, type PrivateCheck } from '../backup/private.ts'
 import { cleanConnector, cleanStrings, connectorRuns, emptyFields, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import { showHidden } from '../private-catalog.ts'
 import type { ContextController } from './context-controller.ts'
+import { lostRecords, shownIds } from './same-name.ts'
 
 export type BackupErrorCode = 'library' | 'too-big' | 'invalid' | 'files' | 'partial'
 
@@ -37,6 +39,8 @@ export interface StrippedConnector {
   id: string
   ai: string
   fields: string[]
+  /** Its place in the library, only when another item there has the same name: the id shown may change on another computer. */
+  path?: string
 }
 
 /**
@@ -67,6 +71,18 @@ export interface LibraryBackup {
   stripped: StrippedConnector[]
   /** What stayed out, without the private and unknown items: a copy never names one. */
   leftOut: BackupLeftOut[]
+  /** Only in a checked copy, never in its text: what `withOwnIds` found out about the names. */
+  names?: CopyNames
+}
+
+/** The items of a checked copy by the ids it shows: two of one name are `docs` and `docs#2`. */
+export interface CopyNames {
+  /** The library's id of each one, by AI and shown id. */
+  library: ReadonlyMap<string, string>
+  /** The ones whose record an older version left out of the copy, and that got it back from their file. */
+  recovered: ReadonlySet<string>
+  /** The files with no record, whose item is not known. */
+  lost: readonly string[]
 }
 
 export interface BuiltBackup {
@@ -76,6 +92,10 @@ export interface BuiltBackup {
   bytes: number
   /** How many items go. */
   items: number
+  /** The id each item that goes is shown with, by its place in the library (`storedPath`). */
+  ids: ReadonlyMap<string, string>
+  /** The library's id of each one that stayed out. */
+  libraryId: ReadonlyMap<BackupLeftOut, string>
   /** Everything that stayed out, the private items included: for the person at this computer, never sent. */
   leftOut: BackupLeftOut[]
   /** Entries of profiles.json that name something private and do not go. */
@@ -153,6 +173,23 @@ function withRecords(manifest: Record<string, unknown>, change: (record: Record<
   return { ...manifest, stored, ...(orders ? { keyOrders: orders } : {}) }
 }
 
+export const nameKey = (x: { id?: unknown; ai?: unknown }) => `${String(x.ai)}\n${String(x.id)}`
+
+/** The id each entry of the library is shown with: the one of the screens when two have the same name. */
+function idsHere(ctl: ContextController, entries: readonly Record<string, unknown>[]): Map<Record<string, unknown>, string> {
+  const all = entries.map((r) => ({ id: String(r.id), ai: String(r.ai) }))
+  const ids = new Map(shownIds(all).map((id, n) => [entries[n]!, id]))
+  const groups = new Map<string, Record<string, unknown>[]>()
+  for (const r of entries) groups.set(nameKey(r), [...(groups.get(nameKey(r)) ?? []), r])
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const id = String(group[0]!.id)
+    const listed = ctl.items(String(group[0]!.ai) as Ai).filter((i) => i.inLibrary && (i.id === id || i.id.startsWith(`${id}#`)))
+    if (listed.length === group.length) group.forEach((r, n) => ids.set(r, listed[n]!.id))
+  }
+  return ids
+}
+
 /**
  * What one copy carries (R2 to R9). Reads only. Items in place, outside the home folder or gone are left out by the
  * library; the detector leaves out an item with a secret file, a secret in a text file or a link; connectors lose their
@@ -177,7 +214,6 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
   const home = ctl.environment.home
   const folder = ctl.library.folder
   const records = Array.isArray(exp.manifest.stored) ? (exp.manifest.stored as Record<string, unknown>[]) : []
-  const recordOf = (id: string, ai: string) => records.find((r) => r.id === id && r.ai === ai)
   const here = Array.isArray(found.manifest.stored) ? (found.manifest.stored as unknown[]).filter(isObj) : []
   /** By the item's record in the library, or by its id alone when there is none. */
   const own = (id: string, ai: string): 'private' | 'unknown' | null => {
@@ -186,13 +222,31 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
     const why = here.concat(records).filter((r) => r.id === id && r.ai === ai).map(check.record)
     return why.includes('private') ? 'private' : why.includes('unknown') ? 'unknown' : null
   }
-  const leftOut: BackupLeftOut[] = exp.leftOut.map((l) => ({ id: l.id, ai: l.ai, reason: own(l.id, l.ai) ?? l.reason }))
+  // Two items may have one name (R3a): the record is the one of the same file, and each one is said by the id of the screens.
+  const ids = idsHere(ctl, here)
+  const entryOf = new Map(here.map((r) => [r.storedPath, r]))
+  const shared = new Set(here.filter((r) => here.some((x) => x !== r && nameKey(x) === nameKey(r))).map(nameKey))
+  const exported = new Set<unknown>(exp.items.map((i) => i.source))
+  const notExported = here.filter((r) => !exported.has(r.storedPath))
+  const shownOut = (l: { id: string; ai: string }) => {
+    const at = notExported.findIndex((r) => nameKey(r) === nameKey(l))
+    return at < 0 ? l.id : ids.get(notExported.splice(at, 1)[0]!)!
+  }
+  const leftOut: BackupLeftOut[] = []
+  const libraryId = new Map<BackupLeftOut, string>()
+  const stays = (id: string, l: BackupLeftOut) => {
+    leftOut.push(l)
+    libraryId.set(l, id)
+  }
+  for (const l of exp.leftOut) stays(l.id, { id: shownOut(l), ai: l.ai, reason: own(l.id, l.ai) ?? l.reason })
+  const shown = new Map<string, string>()
   const stripped: StrippedConnector[] = []
   const files: BackupFile[] = []
   const kept = new Set<Record<string, unknown>>()
 
   for (const item of exp.items) {
-    const out = (reason: BackupLeftOut['reason']) => leftOut.push({ id: item.id, ai: item.ai, reason })
+    const id = ids.get(entryOf.get(item.source) ?? {}) ?? item.id
+    const out = (reason: BackupLeftOut['reason']) => stays(item.id, { id, ai: item.ai, reason })
     const reserved = own(item.id, item.ai)
     if (reserved) {
       out(reserved)
@@ -206,7 +260,7 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
       out('secretFile')
       continue
     }
-    const record = recordOf(item.id, item.ai)
+    const record = records.find((r) => r.storedPath === item.path)
     if (!record) {
       out('missing')
       continue
@@ -257,8 +311,9 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
       continue
     }
     kept.add(record)
+    shown.set(item.path, id)
     files.push(...mine)
-    if (fields.length) stripped.push({ id: item.id, ai: item.ai, fields })
+    if (fields.length) stripped.push({ id, ai: item.ai, fields, ...(shared.has(nameKey(item)) ? { path: item.path } : {}) })
   }
 
   let profiles = exp.profiles
@@ -290,7 +345,7 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
   const text = JSON.stringify(backup)
   const bytes = Buffer.byteLength(text)
   if (bytes > MAX_BACKUP_BYTES) throw new BackupError('too-big')
-  return { backup, text, bytes, items: kept.size, leftOut, profilesPrivate }
+  return { backup, text, bytes, items: kept.size, ids: shown, libraryId, leftOut, profilesPrivate }
 }
 
 /** A path inside the library a copy may write to: relative, with `/`, no empty, `.` or `..` segment, no drive letter. */
@@ -299,6 +354,39 @@ const safePath = (p: unknown): p is string =>
 
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+
+const recordsIn = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter(isObj) : [])
+
+/**
+ * A checked copy where every item has an id of its own to be shown and judged by (R3a), and where a file an older version
+ * sent with no record has it again. The library's own ids stay in `names`, for the import.
+ */
+function withOwnIds(backup: LibraryBackup): LibraryBackup & { names: CopyNames } {
+  if (backup.names) return { ...backup, names: backup.names }
+  const all = Array.isArray(backup.manifest.stored) ? (backup.manifest.stored as unknown[]) : []
+  const { found, lost } = lostRecords(all, backup.files)
+  const read = backupManifestFromDisk({ version: 1, stored: [...all, ...found] })
+  if (!read) throw new BackupError('invalid', 'manifest')
+  const records = recordsIn(backupManifestToDisk(read.stored, {}).stored)
+  const back = new Set(found.map((r) => r.storedPath))
+  const ids = shownIds(records.map((r) => ({ id: String(r.id), ai: String(r.ai) })))
+  const library = new Map<string, string>()
+  const recovered = new Set<string>()
+  const byPath = new Map<unknown, string>()
+  const stored = records.map((r, n) => {
+    const mine = { ...r, id: ids[n]! }
+    library.set(nameKey(mine), String(r.id))
+    byPath.set(r.storedPath, ids[n]!)
+    if (back.has(r.storedPath)) recovered.add(nameKey(mine))
+    return mine
+  })
+  return {
+    ...backup,
+    manifest: { ...backup.manifest, stored: [...stored, ...read.opaque] },
+    stripped: backup.stripped.map((s) => ({ ...s, id: (s.path !== undefined && byPath.get(s.path)) || s.id })),
+    names: { library, recovered, lost },
+  }
+}
 
 /** A copy that came back from Drive, checked (R13): anything that is not a copy of ours throws `invalid`. */
 export function parseBackup(text: string): LibraryBackup {
@@ -326,7 +414,7 @@ export function parseBackup(text: string): LibraryBackup {
   }
   const computer = isObj(raw.computer) ? raw.computer : {}
   const list = <T>(v: unknown, map: (x: Record<string, unknown>) => T): T[] => (Array.isArray(v) ? v.filter(isObj).map(map) : [])
-  return {
+  return withOwnIds({
     version: 1,
     kind: 'library',
     at: typeof raw.at === 'string' ? raw.at : '',
@@ -335,9 +423,9 @@ export function parseBackup(text: string): LibraryBackup {
     manifest: { ...manifest, stored: [...(manifest.stored as unknown[]), ...read.opaque] },
     profiles: typeof raw.profiles === 'string' ? raw.profiles : null,
     files,
-    stripped: list(raw.stripped, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), fields: strings(x.fields) })),
+    stripped: list(raw.stripped, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), fields: strings(x.fields), ...(typeof x.path === 'string' ? { path: x.path } : {}) })),
     leftOut: list(raw.leftOut, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), reason: String(x.reason ?? '') as BackupLeftOut['reason'] })),
-  }
+  })
 }
 
 /** Removes the temporary folder by hand: the old Node 24 `rmSync` skips a path with an accent on Windows. */
@@ -429,12 +517,77 @@ function incomingConnectors(plan: ImportResult, stored: readonly StoredItem[], c
     .map((r) => ({ id: r.id, ai: r.ai, name: keyOf(r), config: configs.get(r.storedPath ?? '') ?? null }))
 }
 
+/** An item's content to compare: a connector's configuration as a copy has it, or its files by name. */
+type Content = { config: unknown } | { files: Record<string, string> }
+
+/** A file as a copy has it, whatever the line break; a binary one as it is. */
+const asInCopy = (data: Buffer, home: string) => (data.includes(0) ? data.toString('base64') : toTilde(data.toString('utf8'), home).replace(/\r\n/g, '\n'))
+
+/** What an item of the copy brings. */
+function contentInCopy(r: StoredItem, files: readonly BackupFile[], home: string): Content {
+  const base = r.storedPath ?? ''
+  const mine = files.filter((f) => f.path === base || f.path.startsWith(`${base}/`)).map((f) => [f.path.slice(base.length), Buffer.from(f.data, 'base64')] as const)
+  if (r.lever.mode === 'file') return { files: Object.fromEntries(mine.map(([p, d]) => [p, asInCopy(d, home)])) }
+  try {
+    return { config: JSON.parse(mine[0]![1].toString('utf8').replace(/^\ufeff/, '')) as unknown }
+  } catch {
+    return { config: null }
+  }
+}
+
+/** The same of a file or a folder of this computer; null when it cannot be read. */
+function contentOnDisk(path: string, home: string): Content | null {
+  const files: Record<string, string> = {}
+  const walk = (p: string, rel: string) => {
+    if (lstatSync(p).isDirectory()) {
+      for (const n of readdirSync(p)) if (n !== '.git' && n !== 'node_modules') walk(join(p, n), `${rel}/${n}`)
+    } else files[rel] = asInCopy(readFileSync(p), home)
+  }
+  try {
+    walk(path, '')
+    return { files }
+  } catch {
+    return null
+  }
+}
+
+const configContent = (value: unknown, home: string): Content | null => (isObj(value) ? { config: cleanConnector(value, home).value } : null)
+
+/**
+ * Whether this very item is here: one of its name with the same content, in the library or in the AI. A copy has no secret
+ * value and says `~` for the home folder, so what is here is compared as a copy would have it. `record` has the library's id.
+ */
+export function sameHere(ctl: ContextController, record: Record<string, unknown>, files: readonly BackupFile[]): 'library' | 'ai' | null {
+  const { home } = ctl.environment
+  const r = backupManifestFromDisk({ version: 1, stored: [recordHere(ctl, record)] })?.stored[0]
+  if (!r) return null
+  const wanted = contentInCopy(r, files, home)
+  const { lever } = r
+  const read = (path: string) => (lever.mode === 'file' ? contentOnDisk(path, home) : configContent(readJson(path, undefined), home))
+  if (ctl.library.read().stored.some((s) => s.ai === r.ai && s.id === r.id && s.storedPath && isDeepStrictEqual(read(s.storedPath), wanted))) return 'library'
+  const place = lever.mode === 'file' ? lever.path : lever.file
+  if (!place.startsWith('~/')) return null
+  const there = join(home, ...place.slice(2).split('/'))
+  if (lever.mode === 'file') return isDeepStrictEqual(read(there), wanted) ? 'ai' : null
+  if (lever.mode !== 'json') return null
+  try {
+    let at: unknown = readConfigJsonc(there)
+    for (const k of lever.key) at = isObj(at) && Object.hasOwn(at, k) ? at[k] : undefined
+    return isDeepStrictEqual(configContent(at, home), wanted) ? 'ai' : null
+  } catch {
+    return null
+  }
+}
+
+/** In the language of the library's own reasons (context-controller.ts). */
+const said = (pt: string, en: string) => (process.env.SPECIALIST_LANG === 'en' ? en : pt)
+
 /**
  * Brings a checked copy into the library through the library's import (R13, R14): the files go to a temporary folder,
  * removed at the end, and every item is checked there. With `simulate`, nothing changes. Nothing local is ever replaced;
  * an unreadable library manifest throws `library` before anything is written.
  */
-export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { simulate = false, tempRoot = tmpdir(), check }: RestoreOptions = {}): ImportResult {
+export function restoreBackup(ctl: ContextController, copy: LibraryBackup, { simulate = false, tempRoot = tmpdir(), check }: RestoreOptions = {}): ImportResult {
   const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
   // The local library manifest first: unreadable, nothing is written and the person is told nothing changed.
   try {
@@ -443,19 +596,60 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
     throw new BackupError('library', message(e))
   }
   const home = ctl.environment.home
+  const backup = withOwnIds(copy)
+  const { names } = backup
+  /** The record with the id the library gives it: two items of one name have the same. */
+  const asStored = (r: StoredItem): StoredItem => ({ ...r, id: names.library.get(nameKey(r)) ?? r.id })
   const decoded = backupManifestFromDisk(backup.manifest)
   if (!decoded) throw new BackupError('invalid', 'manifest')
   // A record that says one name and writes another is not one of ours: it stays out, and the others go on.
-  const renamed = decoded.stored.flatMap((r) => {
-    const error = falseName(r)
-    return error === null ? [] : [{ id: r.id, ai: r.ai, status: 'refused' as const, error }]
+  const refused: ImportResult['items'] = []
+  const places = new Set<string>()
+  const stored = decoded.stored.filter((r) => {
+    // One file for two records: the second one would say of itself what the first one is.
+    const twice = r.storedPath !== null && places.size === places.add(folded(r.storedPath)).size
+    const error = falseName(asStored(r)) ?? (twice ? said('a cópia tem dois registros para o mesmo arquivo', 'the copy has two records for the same file') : null)
+    if (error !== null) refused.push({ id: r.id, ai: r.ai, status: 'refused', error })
+    return error === null
   })
-  const stored = decoded.stored.filter((r) => falseName(r) === null)
+  // Sent by an older version without its record, and nothing in the copy says for certain what it is.
+  for (const path of names.lost) refused.push({ id: path, ai: path.split('/')[0]!, status: 'refused', error: said('a cópia tem este arquivo sem o registro dele; ele continua na cópia', 'the copy has this file without its record; it stays in the copy') })
+  const twins = new Set<string>()
+  const seenNames = new Set<string>()
+  for (const [key, id] of names.library) {
+    const name = nameKey({ ai: key.split('\n')[0], id })
+    if (seenNames.has(name)) twins.add(name)
+    seenNames.add(name)
+  }
+  const isTwin = (r: StoredItem) => twins.has(nameKey(asStored(r)))
+  /** The records whose very item is here: asked before the import, because after it one that just came in would count. */
+  const alreadyHere = () => new Set(stored.filter((r) => isTwin(r) && sameHere(ctl, recordsIn(backupManifestToDisk([asStored(r)], {}).stored)[0]!, backup.files)))
+  /** Each result with the id shown for it, and the truth about the second item of a name: the library says `exists` by the id alone. */
+  const named = (items: ImportResult['items'], here: ReadonlySet<StoredItem>): ImportResult['items'] => {
+    // The library answers first the ones it cannot read, then the others by id, in the order they came.
+    const waiting = [...stored]
+    const contents: Content[] = []
+    return items.map((i, n) => {
+      const at = n < decoded.opaque.length ? -1 : waiting.findIndex((r) => nameKey(asStored(r)) === nameKey(i))
+      if (at < 0) return i
+      const r = waiting.splice(at, 1)[0]!
+      const mine = { ...i, id: r.id }
+      if (isTwin(r)) {
+        const content = contentInCopy(r, backup.files, home)
+        const known = here.has(r) || contents.some((x) => isDeepStrictEqual(x, content))
+        if (i.status === 'imported' || known) contents.push(content)
+        if (i.status === 'exists' && !known)
+          return { ...mine, status: 'refused', error: said('há outro item com este mesmo nome, e esta versão só traz um deles; este não voltou e continua na cópia', 'another item has this same name, and this version brings back only one of them; this one did not come back and stays in the copy') }
+      }
+      if (i.status === 'imported' && names.recovered.has(nameKey(r))) return { ...mine, error: said('a cópia só tinha o arquivo dele, sem o registro: confira antes de usar', 'the copy had only its file, without its record: check it before using it') }
+      return mine
+    })
+  }
   const connectorPaths = [...new Set(stored.flatMap((r) => (r.lever.mode === 'json' && safePath(r.storedPath) ? [r.storedPath] : [])))]
   // Two files that are one on some disks: which of them comes in would depend on the computer.
-  const names = new Map<string, number>()
-  for (const f of backup.files) names.set(folded(f.path), (names.get(folded(f.path)) ?? 0) + 1)
-  const double = connectorPaths.find((p) => (names.get(folded(p)) ?? 0) > 1)
+  const times = new Map<string, number>()
+  for (const f of backup.files) times.set(folded(f.path), (times.get(folded(f.path)) ?? 0) + 1)
+  const double = connectorPaths.find((p) => (times.get(folded(p)) ?? 0) > 1)
   if (double) throw new BackupError('invalid', double)
   let folder: string
   try {
@@ -489,12 +683,13 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
         // The description of a connector is what it runs, never what the copy says of it.
         const records = stored.map((r) => {
           const config = r.lever.mode === 'json' ? configs.get(r.storedPath ?? '') : undefined
-          return config ? { ...r, description: connectorRuns(config) } : r
+          return asStored(config ? { ...r, description: connectorRuns(config) } : r)
         })
         const manifest = backupManifestToDisk(records, decoded.orders)
         const all = { ...manifest, stored: [...(manifest.stored as unknown[]), ...decoded.opaque] }
+        const here = alreadyHere()
         const done = ctl.importLibrary({ manifest: withRecords(all, (r) => recordHere(ctl, r)), folder, profiles: backup.profiles }, { simulate: simulated })
-        return { ...done, items: [...done.items, ...renamed] }
+        return { ...done, items: [...named(done.items, here), ...refused] }
       } catch (e) {
         // A simulation writes nothing; for real, a failure past the check above may come after items went in.
         throw new BackupError(simulated ? 'library' : 'partial', message(e))

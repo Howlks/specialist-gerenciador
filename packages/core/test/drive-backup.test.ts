@@ -342,3 +342,130 @@ describe('buildBackup with files that cannot be read', () => {
     expect(() => buildBackup(ctl, { computer: COMPUTER, check: null })).toThrow(expect.objectContaining({ code: 'files' }))
   }, FAKE_HOME_MS)
 })
+
+describe('two items of one name (R3a)', { timeout: 120000 }, () => {
+  type Version = { text: string; env?: Record<string, string> }
+  /** A Cursor connector `docs` or a Claude Code skill `notes`, stored once for each version, in this order. */
+  const KINDS = {
+    connector: {
+      id: 'cursor:mcp:docs',
+      ai: 'cursor' as const,
+      put: (home: string, v: Version) => write(join(home, '.cursor', 'mcp.json'), { mcpServers: { docs: { command: 'npx', args: ['-y', v.text], ...(v.env ? { env: v.env } : {}) } } }),
+      empty: (home: string) => write(join(home, '.cursor', 'mcp.json'), { mcpServers: {} }),
+      file: 'cursor/mcp/docs-2.json',
+    },
+    skill: {
+      id: 'claude:skill:notes',
+      ai: 'claude' as const,
+      put: (home: string, v: Version) => write(join(home, '.claude', 'skills', 'notes', 'SKILL.md'), skill('notes', v.text)),
+      empty: () => {},
+      file: 'claude/skill/notes-2/SKILL.md',
+    },
+  }
+  type Kind = (typeof KINDS)[keyof typeof KINDS]
+  const open = (f: ReturnType<typeof createFakeHome>) => createContextController({ home: f.home, project: null, env: f.env, catalog: null })
+  function storing(k: Kind, versions: readonly Version[]) {
+    const f = createFakeHome()
+    for (const v of versions) {
+      k.put(f.home, v)
+      expect(open(f).store([k.id], { ai: k.ai, noRouter: true }).flatMap((r) => r.errors)).toEqual([])
+    }
+    return { ...f, ctl: open(f) }
+  }
+  function empty(k: Kind) {
+    const f = createFakeHome()
+    k.empty(f.home)
+    return { ...f, ctl: open(f) }
+  }
+  const build = (ctl: ReturnType<typeof open>) => buildBackup(ctl, { computer: COMPUTER, check: null, now: NOW })
+  const inLibrary = (ctl: ReturnType<typeof open>, id: string) => ctl.library.read().stored.filter((r) => r.id === id).map((r) => readFileSync(r.lever.mode === 'file' ? join(r.storedPath!, 'SKILL.md') : r.storedPath!, 'utf8'))
+  const rows = (r: ReturnType<typeof restoreBackup>) => r.items.map((i) => [i.id, i.status, i.error])
+
+  for (const [name, k] of Object.entries(KINDS)) {
+    it(`${name}: the copy has each one with its own record and its own file, and the count says two`, () => {
+      const built = build(storing(k, [{ text: 'first-one' }, { text: 'second-one' }]).ctl)
+      expect(built.items).toBe(2)
+      expect(built.leftOut).toEqual([])
+      expect([...built.ids.values()]).toEqual([k.id, `${k.id}#2`])
+      const records = built.backup.manifest.stored as { id: string; storedPath: string; description: string }[]
+      expect(records.map((r) => r.id)).toEqual([k.id, k.id])
+      for (const [n, word] of ['first-one', 'second-one'].entries()) {
+        const { storedPath: at, description } = records[n]!
+        const mine = built.backup.files.filter((f) => f.path === at || f.path.startsWith(`${at}/`))
+        expect(mine.map((f) => Buffer.from(f.data, 'base64').toString('utf8')).join()).toContain(word)
+        expect(description).toContain(word)
+      }
+    })
+
+    it(`${name}: the restore brings one, says the other by name, and is honest the second time too`, () => {
+      const { ctl: from } = storing(k, [{ text: 'first-one' }, { text: 'second-one' }])
+      const { text } = build(from)
+      const { ctl, home } = empty(k)
+      const other = [`${k.id}#2`, 'refused', expect.stringContaining('mesmo nome')]
+      const before = snapshot(home)
+      const seen: string[] = []
+      expect(rows(restoreBackup(ctl, parseBackup(text), { simulate: true, check: (_, c) => seen.push(...c.map((x) => x.id)) }))).toEqual([[k.id, 'imported', undefined], other])
+      expect(seen).toEqual(name === 'connector' ? [k.id] : [])
+      expect(snapshot(home)).toEqual(before)
+      expect(rows(restoreBackup(ctl, parseBackup(text)))).toEqual([[k.id, 'imported', undefined], other])
+      expect(inLibrary(ctl, k.id)).toEqual([expect.stringContaining('first-one')])
+      expect(rows(restoreBackup(ctl, parseBackup(text)))).toEqual([[k.id, 'exists', undefined], other])
+      // Where both already are, both are said to be there.
+      expect(restoreBackup(from, parseBackup(text), { simulate: true }).items.map((i) => i.status)).toEqual(['exists', 'exists'])
+    })
+
+    it(`${name}: a copy of 3.66.0, with one record for two files, says what is missing and loses nothing`, () => {
+      const { ctl: from } = storing(k, [{ text: 'first-one' }, { text: 'second-one' }])
+      const copy = JSON.parse(build(from).text)
+      const [first] = copy.manifest.stored
+      copy.manifest.stored = [first]
+      const both = parseBackup(JSON.stringify(copy))
+      expect((both.manifest.stored as { id: string; storedPath: string }[]).map((r) => [r.id, r.storedPath])).toEqual([[k.id, first.storedPath], [`${k.id}#2`, k.file.split('/').slice(0, 3).join('/')]])
+      expect(restoreBackup(empty(k).ctl, both).items.map((i) => [i.id, i.status])).toEqual([[k.id, 'imported'], [`${k.id}#2`, 'refused']])
+      // The first one left out for a secret: 3.66.0 sent its record with the file of the second one, and brought neither.
+      copy.files = copy.files.filter((f: { path: string }) => f.path === k.file)
+      const { ctl } = empty(k)
+      expect(rows(restoreBackup(ctl, parseBackup(JSON.stringify(copy))))).toEqual([[k.id, 'refused', expect.any(String)], [`${k.id}#2`, 'imported', expect.stringContaining('sem o registro')]])
+      expect(inLibrary(ctl, k.id)).toEqual([expect.stringContaining('second-one')])
+      expect(ctl.library.read().stored[0]!.description).not.toContain('first-one')
+    })
+  }
+
+  it('a secret in one of them leaves out only that one, by name, and nothing of it is in the copy', () => {
+    const k = KINDS.skill
+    const secret = { text: `hidden-word ${KEY}` }
+    const clean = { text: 'clean-word' }
+    for (const [versions, stays, goes] of [[[secret, clean], k.id, `${k.id}#2`], [[clean, secret], `${k.id}#2`, k.id]] as const) {
+      const built = build(storing(k, versions).ctl)
+      expect(built.items).toBe(1)
+      expect(built.leftOut).toEqual([{ id: stays, ai: 'claude', reason: 'secretText' }])
+      expect([...built.ids.values()]).toEqual([goes])
+      for (const t of [built.text, decoded(built.text)]) for (const s of [KEY, 'hidden-word']) expect(t).not.toContain(s)
+      const { ctl } = empty(k)
+      expect(restoreBackup(ctl, parseBackup(built.text)).items.map((i) => i.status)).toEqual(['imported'])
+      expect(inLibrary(ctl, k.id)).toEqual([expect.stringContaining('clean-word')])
+    }
+  })
+
+  it('the emptied fields are the ones of each connector, and one with its value here is already here', () => {
+    const k = KINDS.connector
+    const { ctl } = storing(k, [{ text: 'first-one' }, { text: 'second-one', env: { DOCS_TOKEN: 'segredo-dois' } }])
+    const built = build(ctl)
+    expect(built.text + decoded(built.text)).not.toContain('segredo-dois')
+    expect(built.backup.stripped).toEqual([{ id: `${k.id}#2`, ai: 'cursor', fields: ['env.DOCS_TOKEN'], path: k.file }])
+    const back = parseBackup(built.text)
+    expect(back.stripped[0]!.id).toBe(`${k.id}#2`)
+    expect(restoreBackup(ctl, back, { simulate: true }).items.map((i) => i.status)).toEqual(['exists', 'exists'])
+  })
+
+  it('a file with no record and no item of its name is said by its place, and two records of one file bring one', () => {
+    const copy = JSON.parse(build(storing(KINDS.skill, [{ text: 'first-one' }]).ctl).text)
+    copy.files.push({ path: 'claude/skill/other/SKILL.md', data: Buffer.from('x').toString('base64') })
+    copy.manifest.stored.push({ ...copy.manifest.stored[0], description: 'another' })
+    expect(rows(restoreBackup(empty(KINDS.skill).ctl, parseBackup(JSON.stringify(copy)), { simulate: true }))).toEqual([
+      ['claude:skill:notes', 'imported', undefined],
+      ['claude:skill:notes#2', 'refused', expect.stringContaining('mesmo arquivo')],
+      ['claude/skill/other', 'refused', expect.stringContaining('sem o registro')],
+    ])
+  })
+})
