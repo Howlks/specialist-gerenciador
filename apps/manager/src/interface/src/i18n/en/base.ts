@@ -22,6 +22,8 @@ export const base = {
   'security.labelTip.analyzed': "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one.",
   'security.goodToKnow': 'Good to know',
   'security.reviewed': 'Reviewed by our curators.',
+  'security.otherVersion': 'Version not analyzed',
+  'security.otherVersionTip': (mine, ours) => `You have version ${mine}, and the app installs ${ours}. Our analysis does not cover your version.`,
   'security.how': 'How we analyze',
   'security.packRisk': 'One item in this pack did not pass the security analysis.',
   'security.packBlocked': (names) => `Blocked by curation, left out of the install: ${names}.`,

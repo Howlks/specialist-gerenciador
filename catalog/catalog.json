@@ -8622,12 +8622,13 @@
     ]
    },
    "run": "Peça: inicialize o Task Master e leia o meu PRD.",
-   "note": "Na primeira vez, configure quais modelos ele usa.",
+   "selfUpdate": 1,
+   "note": "Na primeira vez, configure quais modelos ele usa. O conector que o app instala fica na versão 0.43.1. Só o comando task-master do terminal, se você instalar à parte, se atualiza sozinho: as versões novas chegam sem a nossa revisão. Para desligar, o autor oferece a variável TASKMASTER_SKIP_AUTO_UPDATE=1.",
    "en": {
     "sub": "From document to tasks",
     "what": "Turns the product document into a task list with dependencies and guides your AI one task at a time.",
     "run": "Ask: initialize Task Master and read my PRD.",
-    "note": "The first time, set up which models it uses.",
+    "note": "The first time, set up which models it uses. The connector the app installs stays at version 0.43.1. Only the task-master terminal command, if you install it yourself, updates itself: new versions arrive without our review. To turn that off, the author offers the variable TASKMASTER_SKIP_AUTO_UPDATE=1.",
     "powers": [
      "Turns the product document into a task list with dependencies",
      "Tells you the next task and breaks big ones into subtasks",
@@ -24540,7 +24541,8 @@
    ],
    "access": "key",
    "run": "No terminal, entre na pasta do projeto e digite cline.",
-   "note": "O programa é grátis; o uso do modelo de IA é cobrado pelo provedor que você ligar.",
+   "selfUpdate": 1,
+   "note": "O programa é grátis; o uso do modelo de IA é cobrado pelo provedor que você ligar. Ele se atualiza sozinho. O app instala a versão 3.0.77; as que vierem depois chegam sem a nossa revisão. Para desligar, o autor oferece a variável CLINE_NO_AUTO_UPDATE=1.",
    "detect": {
     "cmd": [
      "cline"
@@ -24550,7 +24552,7 @@
     "sub": "Open agent in the terminal and the editor",
     "what": "An open source agent that works in the terminal and as an editor extension. It plans the task, edits files and runs commands with your approval.",
     "run": "In the terminal, go to your project folder and type cline.",
-    "note": "The program is free; the AI model is billed by the provider you connect.",
+    "note": "The program is free; the AI model is billed by the provider you connect. It updates itself. The app installs version 3.0.77; later ones arrive without our review. To turn that off, the author offers the variable CLINE_NO_AUTO_UPDATE=1.",
     "powers": [
      "Splits planning from execution, so you can review first",
      "Edits files and runs commands with your approval",
@@ -27920,7 +27922,8 @@
     "other"
    ],
    "run": "Na pasta do projeto, peça à IA para revisar as suas mudanças com o Open Code Review.",
-   "note": "Pede Git 2.41 ou mais novo. Esta instalação usa a IA que você já tem, sem chave à parte; o comando ocr review usa outro modo, que pede a chave de um provedor.",
+   "selfUpdate": 1,
+   "note": "Pede Git 2.41 ou mais novo. Esta instalação usa a IA que você já tem, sem chave à parte; o comando ocr review usa outro modo, que pede a chave de um provedor. O programa ocr se atualiza sozinho. O app instala a versão 1.15.1; as que vierem depois chegam sem a nossa revisão. Para desligar, o autor oferece a variável OCR_NO_UPDATE=1.",
    "detect": {
     "cmd": [
      "ocr"
@@ -27930,7 +27933,7 @@
     "sub": "From Alibaba: code review with a fixed script",
     "what": "A terminal program picks the changed files and the rules for each one, and your AI does the review following that list. At the end it shows the problems by severity and says what was left out.",
     "run": "In the project folder, ask the AI to review your changes with Open Code Review.",
-    "note": "Requires Git 2.41 or newer. This install uses the AI you already have, with no separate key; the ocr review command uses another mode, which needs a provider's key.",
+    "note": "Requires Git 2.41 or newer. This install uses the AI you already have, with no separate key; the ocr review command uses another mode, which needs a provider's key. The ocr program updates itself. The app installs version 1.15.1; later ones arrive without our review. To turn that off, the author offers the variable OCR_NO_UPDATE=1.",
     "powers": [
      "Reviews uncommitted changes, one commit or a whole branch",
      "Sorts the problems by severity, with the file and the line",
