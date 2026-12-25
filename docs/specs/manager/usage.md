@@ -58,7 +58,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22); `:99` — one line per project of `also` (R21)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
-- `packages/core/src/context-window.ts:16` — the context window table (R25); `:41` — `parseModel`; `:63` — `contextWindowFor`; `:75` — `contextModelFrom` (R26); `:85` — `contextShare` (R24)
+- `packages/core/src/context-window.ts:16` — the context window table (R25); `:50` — `parseModel`; `:72` — `contextWindowFor`; `:84` — `contextModelFrom` (R26); `:94` — `contextShare` (R24)
 - `apps/manager/src/agent/scanner.ts:38` — `readContextInfo`, the default model and its window, sent with the list (R26)
 - `apps/manager/src/agent/store.ts:23` — the `contextWindow` setting (R27)
 - `apps/manager/src/interface/src/state/derived.ts:136` — `contextTokens`, the sum and what stays out (R24); `:126` — `weighsOnContext`

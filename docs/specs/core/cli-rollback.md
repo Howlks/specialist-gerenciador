@@ -26,12 +26,12 @@ R14. The window only accepts in `?rollback=` a key of 1 to 200 characters with n
 
 ## Files
 
-- `packages/cli/src/commands/rollback.ts:30` — `agentRpc`, the call and the error sentences
-- `packages/cli/src/commands/rollback.ts:56` — `findRollback`
-- `packages/cli/src/commands/rollback.ts:74` — `rollback`
-- `packages/cli/src/commands/rollback.ts:107` — `cmdRollback`
-- `packages/cli/src/args.ts:22` — the `rollback` command; `args.ts:94`, no flag
-- `packages/cli/src/commands/open.ts:42` — `openAt`, opens the window
+- `packages/cli/src/commands/rollback.ts:29` — `agentRpc`, the call and the error sentences
+- `packages/cli/src/commands/rollback.ts:55` — `findRollback`
+- `packages/cli/src/commands/rollback.ts:73` — `rollback`
+- `packages/cli/src/commands/rollback.ts:106` — `cmdRollback`
+- `packages/cli/src/args.ts:22` — the `rollback` command; `packages/cli/src/args.ts:109`, no flag
+- `packages/cli/src/commands/open.ts:44` — `openAt`, opens the window
 - `apps/manager/src/agent/controller.ts:94` — `previous`, only what has a way to roll back
 - `apps/manager/src/agent/versions.ts:61`, `:259`, `:205`, `:283` — `capture`, `beforeUpdate`, `all`, `markUsed`
 - `apps/manager/src/agent/rpc.ts:178` — the `rollback` RPC, with `inWindow`

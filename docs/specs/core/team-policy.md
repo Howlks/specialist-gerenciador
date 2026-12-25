@@ -39,7 +39,7 @@ R14. The agent calls `requirePolicy` without a project (it does not know the fol
 
 - `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:156` — `refusedItems`; `:248` — `auditPolicy` (R2, R3, R6 to R8, R13)
 - `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:61` — `loadPolicy`; `:72` — `PolicyError`; `:86` — `requirePolicy` (R1, R4)
-- `packages/core/src/plan.ts:300` — `buildPlan` (R8)
+- `packages/core/src/plan.ts:311` — `buildPlan` (R8)
 - `packages/cli/src/policy.ts:16` — `cliPolicy`; `:26` — `printRefused`; `:46` — `stopBeforeManager` (R9); `:67` — `contextPolicy`; `:76` — `contextRefusals`; `:85` — `stopContextChange` (R15, R16)
 - `packages/core/src/node/recommend.ts:167` — `recommend` (R16)
 - `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
