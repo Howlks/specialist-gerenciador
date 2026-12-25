@@ -17,6 +17,8 @@ export interface RunnerCall {
   runner: string
   /** Everything it downloads, also the extra packages; `spec` is empty when the line names none. */
   packages: PackageSpec[]
+  /** How many of the last packages only come along with what runs (`uvx --with x tool`, `npx -p x node mine.js`). */
+  along: number
   /** What goes to the program. */
   args: string[]
   /** A shell text it runs (`npx -c "..."`). */
@@ -62,7 +64,14 @@ export function shellWords(text: string): string[] {
 export const programName = (word: string): string => (word.split(/[\\/]/).pop() ?? '').toLowerCase().replace(/\.(?:cmd|exe|bat|ps1)$/, '')
 
 const NPM_PACKAGE_OPTS = new Set(['-p', '--package'])
-/** The options of npm, pnpm, yarn and bun that take a value in the next word. */
+/** The options of npm that take the next word (`@npmcli/config`). One npm does not know takes none: `npx --foo bar x` runs `bar`, with `x` as its argument. */
+const NPM_OWN_VALUE_OPTS = new Set([
+  '--_auth', '--access', '--also', '--audit-level', '--auth-type', '--before', '--ca', '--cache', '--cache-max', '--cache-min', '--cafile', '-c', '--call', '--cert', '--cidr', '--cpu', '--depth', '--editor', '--fetch-retries',
+  '--fetch-retry-factor', '--fetch-retry-maxtimeout', '--fetch-retry-mintimeout', '--fetch-timeout', '--git', '--globalconfig', '--heading', '--https-proxy', '--include', '--install-strategy', '--key', '--libc', '--local-address',
+  '-L', '--location', '--loglevel', '--logs-dir', '--logs-max', '--maxsockets', '-m', '--message', '--min-release-age', '--node-options', '--noproxy', '--omit', '--only', '--os', '--otp', '-C', '--prefix', '--proxy', '--reg', '--registry',
+  '--replace-registry-host', '--scope', '--script-shell', '--shell', '--tag', '--umask', '--user-agent', '--userconfig', '--viewer', '-w', '--workspace',
+])
+/** The options of pnpm, yarn and bun that take a value in the next word, with npm's. */
 const NPM_VALUE_OPTS = new Set([
   '-c', '--call', '-C', '--dir', '--prefix', '--cwd', '-w', '--workspace', '--filter', '-F', '--registry', '--cache', '--cache-dir', '--userconfig', '--globalconfig', '--node-options', '--script-shell',
   '--loglevel', '--reporter', '--scope', '--tag', '--before', '--min-release-age', '--proxy', '--https-proxy', '--noproxy', '--cafile', '--ca', '--cert', '--key', '--user-agent', '--otp', '--auth-type',
@@ -71,7 +80,7 @@ const NPM_VALUE_OPTS = new Set([
 ])
 const UV_VALUE_OPTS = new Set([
   '--python', '-p', '--with-requirements', '--index', '--index-url', '-i', '--extra-index-url', '--default-index', '--constraints', '-c', '--overrides', '--find-links', '-f', '--build-constraints', '-b', '--env-file',
-  '--index-strategy', '--keyring-provider', '--resolution', '--prerelease', '--fork-strategy', '--config-setting', '-C', '--exclude-newer', '--link-mode', '--refresh-package', '--reinstall-package', '-P', '--upgrade-package',
+  '--python-preference', '--python-fetch', '--index-strategy', '--keyring-provider', '--resolution', '--prerelease', '--fork-strategy', '--config-setting', '-C', '--exclude-newer', '--link-mode', '--refresh-package', '--reinstall-package', '-P', '--upgrade-package',
   '--no-build-package', '--no-binary-package', '--cache-dir', '--color', '--directory', '--project', '--config-file', '--allow-insecure-host', '--python-platform', '--torch-backend', '--group', '--extra', '--only-group', '--no-group', '--package',
 ])
 /** The extra packages uv downloads with the tool; a comma separates several. */
@@ -86,7 +95,7 @@ interface Options {
 }
 
 /** Reads the options from `from` on: each one with its value, up to the first word that is not one (`at`; the end when there is none). */
-function readOptions(w: readonly string[], from: number, { pkg, value }: Options): { found: { name: string; value: string }[]; at: number } {
+function readOptions(w: readonly string[], from: number, { pkg, value }: Options, yesNo = true): { found: { name: string; value: string }[]; at: number } {
   const found: { name: string; value: string }[] = []
   let n = from
   for (; n < w.length; n++) {
@@ -99,7 +108,7 @@ function readOptions(w: readonly string[], from: number, { pkg, value }: Options
     if (eq > 0) found.push({ name, value: t.slice(eq + 1) })
     else if (pkg.has(name) || value.has(name)) found.push({ name, value: w[++n] ?? '' })
     // A yes or no option may have its value written apart (`--yes true`).
-    else if (/^(?:true|false)$/.test(w[n + 1] ?? '')) n++
+    else if (yesNo && /^(?:true|false)$/.test(w[n + 1] ?? '')) n++
   }
   return { found, at: n }
 }
@@ -110,15 +119,66 @@ function rest(w: readonly string[], from: number): string[] {
   return w.slice(from, cut < 0 ? undefined : cut)
 }
 
-function npmCall(runner: string, w: readonly string[], from: number, options: Options = { pkg: NPM_PACKAGE_OPTS, value: NPM_VALUE_OPTS }): RunnerCall {
-  const { found, at } = readOptions(w, from, options)
-  const specs = found.filter((o) => NPM_PACKAGE_OPTS.has(o.name)).map((o) => o.value)
-  const call = found.find((o) => o.name === '-c' || o.name === '--call')?.value ?? null
-  const main = at < w.length ? w[at]! : null
-  // With --package, the first word is the command to run, not a package.
-  if (!specs.length && (main !== null || call === null)) specs.push(main ?? '')
-  return { runner, packages: specs.map((spec) => ({ eco: 'npm', spec, sep: '@' })), args: rest(w, at + 1), call }
+/** Programs that run something of the person's, whatever package is beside them. */
+const RUNS_ANY = /^(?:node|deno|bunx?|npx|npm|pnpm|pnpx|yarn|uvx?|pipx|python[\d.]*w?|py|ruby|java|dotnet|docker|podman|go|cargo|php|perl|(?:ba|z|da|k|a|fi)?sh|cmd|powershell|pwsh|env)$/
+const squash = (x: string) => x.toLowerCase().replace(/^@[^/]*\//, '').replace(/[^a-z0-9]+/g, '')
+
+/**
+ * The packages with the ones the command comes from first, and how many only come along. By its name (or the module of
+ * `python -m`); `only`: a single package that a runner was told to take the command from, whatever the command is called.
+ */
+function split(packages: readonly PackageSpec[], command: readonly string[], only: boolean): { packages: PackageSpec[]; along: number } {
+  const [word = '', dash, module = ''] = command
+  const program = programName(word)
+  if (!program) return { packages: [...packages], along: 0 }
+  const name = squash(PYTHON.test(program) && dash === '-m' ? module : /[\\/]/.test(word) ? '' : program)
+  const is = (p: PackageSpec) => !!name && squash(readSpec(p).pkg?.name ?? '') === name
+  const from = packages.filter(is)
+  if (!from.length && only && packages.length === 1 && !RUNS_ANY.test(program) && !/[\\/]|\.(?:[cm]?[jt]s|pyw?|sh)$/i.test(word)) return { packages: [...packages], along: 0 }
+  return { packages: [...from, ...packages.filter((p) => !is(p))], along: packages.length - from.length }
 }
+
+type Found = readonly { name: string; value: string }[]
+const packagesIn = (found: Found) => found.filter((o) => NPM_PACKAGE_OPTS.has(o.name)).map((o) => o.value)
+
+function npmRun(runner: string, found: Found, before: readonly string[], main: string | null, args: string[]): RunnerCall {
+  const call = found.find((o) => o.name === '-c' || o.name === '--call')?.value ?? null
+  const packages = [...before, ...packagesIn(found)].map((spec): PackageSpec => ({ eco: 'npm', spec, sep: '@' }))
+  // With --package, the first word is the command to run, not a package.
+  if (packages.length) return { runner, ...split(packages, main !== null ? [main, ...args] : shellWords(call ?? ''), true), args, call }
+  return { runner, packages: main !== null || call === null ? [{ eco: 'npm', spec: main ?? '', sep: '@' }] : [], along: 0, args, call }
+}
+
+/** `before`: the packages named before the subcommand (`pnpm --package=x dlx y`). */
+function npmCall(runner: string, w: readonly string[], from: number, before: readonly string[] = []): RunnerCall {
+  // npx takes the first word that is no option as the package, so `--yes true x` runs `true`.
+  const own = runner === 'npx'
+  const { found, at } = readOptions(w, from, { pkg: NPM_PACKAGE_OPTS, value: own ? NPM_OWN_VALUE_OPTS : NPM_VALUE_OPTS }, !own)
+  return npmRun(runner, found, before, at < w.length ? w[at]! : null, rest(w, at + 1))
+}
+
+/**
+ * `npm exec`, or null for another command of npm, which reads its options anywhere up to `--`: before `exec` and after the package
+ * too. Here `-p` is npm's `--parseable`, with no value; only `npx` reads it as a package.
+ */
+function npmExec(w: readonly string[], from: number): RunnerCall | null {
+  const options: Options = { pkg: new Set(['--package']), value: NPM_OWN_VALUE_OPTS }
+  const first = readOptions(w, from, options)
+  if (!/^(?:exec|x)$/.test(w[first.at] ?? '')) return null
+  const second = readOptions(w, first.at + 1, options)
+  const found = [...first.found, ...second.found]
+  const words = rest(w, second.at + 1)
+  const dashes = w.slice(from, second.at).includes('--') ? 0 : words.indexOf('--')
+  for (let n = 0; n < (dashes < 0 ? words.length : dashes); n++) {
+    const more = readOptions(words, n, options)
+    found.push(...more.found)
+    n = more.at
+  }
+  const main = second.at < w.length ? w[second.at]! : null
+  return npmRun('npm exec', found.filter((o) => o.name !== '-p'), [], main, dashes === 0 && words[0] === '--' ? words.slice(1) : words)
+}
+
+const PYTHON = /^(?:python[\d.]*w?|py)$/
 
 function uvCall(runner: string, w: readonly string[], from: number, sep: '@' | '=='): RunnerCall {
   const { found, at } = readOptions(w, from, { pkg: new Set(['--from', ...UV_WITH_OPTS]), value: UV_VALUE_OPTS })
@@ -128,7 +188,15 @@ function uvCall(runner: string, w: readonly string[], from: number, sep: '@' | '
   const source = found.find((o) => o.name === '--from')?.value
   const extra = [...found, ...more].filter((o) => UV_WITH_OPTS.has(o.name)).flatMap((o) => o.value.split(',').map((x) => x.trim()).filter(Boolean))
   const main: PackageSpec[] = source !== undefined ? [{ eco: 'PyPI', spec: source, sep: '==' }] : runner === 'uv run' ? [] : [{ eco: 'PyPI', spec: w[at] ?? '', sep }]
-  return { runner, packages: [...main, ...extra.map((spec): PackageSpec => ({ eco: 'PyPI', spec, sep: '==' }))], args: rest(w, runner === 'uv run' ? at : at + 1), call: null }
+  const along = extra.map((spec): PackageSpec => ({ eco: 'PyPI', spec, sep: '==' }))
+  const args = rest(w, runner === 'uv run' ? at : at + 1)
+  // `uv run --with x x` runs the program of the extra package; `uv run --with x mine.py` does not.
+  if (runner === 'uv run') return { runner, ...split(along, args, false), args, call: null }
+  // `uvx --from x python mine.py` runs the file, and `uvx --with x python -m x` the extra package.
+  const started = [w[at] ?? '', ...args]
+  if (!install && PYTHON.test(programName(started[0]!))) return { runner, ...split([...main, ...along], started, false), args, call: null }
+  const own = source !== undefined && !install ? split(main, started, true) : { packages: main, along: 0 }
+  return { runner, packages: [...own.packages, ...along], along: own.along + along.length, args, call: null }
 }
 
 /**
@@ -143,7 +211,8 @@ function denoCall(w: readonly string[], from: number): RunnerCall | null {
     const spec = /^npm:\/?((?:@[^/]+\/)?[^/]+)/.exec(x)?.[1] ?? (sub === 'x' && !/^[a-z]+:|^[./\\]/i.test(x) ? x : '')
     return spec ? [spec] : []
   })
-  return specs.length ? { runner: `deno ${sub ?? 'run'}`, packages: specs.map((spec) => ({ eco: 'npm', spec, sep: '@' })), args: rest(w, at + 1), call: null } : null
+  const packages = specs.map((spec): PackageSpec => ({ eco: 'npm', spec, sep: '@' }))
+  return specs.length ? { runner: `deno ${sub ?? 'run'}`, ...(named.length ? split(packages, rest(w, at), true) : { packages, along: 0 }), args: rest(w, at + 1), call: null } : null
 }
 
 /** The runner that starts at word `n`, or null. */
@@ -154,14 +223,11 @@ export function runnerAt(w: readonly string[], n: number): RunnerCall | null {
   if (program === 'deno') return denoCall(w, n + 1)
   /** The word of a subcommand, after the program's own options. */
   const sub = (from: number, value: ReadonlySet<string>) => readOptions(w, from, { pkg: new Set(), value }).at
-  if (program === 'npm' || program === 'pnpm' || program === 'yarn' || program === 'bun') {
-    const at = sub(n + 1, NPM_VALUE_OPTS)
+  if (program === 'npm') return npmExec(w, n + 1)
+  if (program === 'pnpm' || program === 'yarn' || program === 'bun') {
+    const { at, found } = readOptions(w, n + 1, { pkg: new Set(['--package']), value: NPM_VALUE_OPTS })
     const name = w[at] ?? ''
-    if (program === 'npm' && (name === 'exec' || name === 'x')) {
-      // Here `-p` is npm's `--parseable`, with no value; only `npx` reads it as a package.
-      return npmCall('npm exec', w, at + 1, { pkg: new Set(['--package']), value: NPM_VALUE_OPTS })
-    }
-    if ((program === 'pnpm' || program === 'yarn') && name === 'dlx') return npmCall(`${program} dlx`, w, at + 1)
+    if (program !== 'bun' && name === 'dlx') return npmCall(`${program} dlx`, w, at + 1, packagesIn(found))
     return program === 'bun' && name === 'x' ? npmCall('bunx', w, at + 1) : null
   }
   if (program === 'uv') {
@@ -178,7 +244,7 @@ export function runnerAt(w: readonly string[], n: number): RunnerCall | null {
     const { found, at } = readOptions(w, n + 2, { pkg: new Set(['--spec', '--with']), value: PIPX_VALUE_OPTS })
     const spec = found.find((o) => o.name === '--spec')?.value ?? w[at] ?? ''
     const extra = found.filter((o) => o.name === '--with').map((o) => o.value)
-    return { runner: 'pipx run', packages: [spec, ...extra].map((x) => ({ eco: 'PyPI', spec: x, sep: '==' })), args: rest(w, at + 1), call: null }
+    return { runner: 'pipx run', packages: [spec, ...extra].map((x) => ({ eco: 'PyPI', spec: x, sep: '==' })), along: extra.length, args: rest(w, at + 1), call: null }
   }
   return null
 }
@@ -216,7 +282,7 @@ export function readSpec({ eco, spec }: Pick<PackageSpec, 'eco' | 'spec'>): { pk
     const alias = /^(?:@?[^@]+@)?npm:(.+)$/.exec(s)
     if (alias) return readSpec({ eco, spec: alias[1]! })
     const tarball = /^https?:\/\/registry\.(?:npmjs\.org|yarnpkg\.com)\/((?:@[^/]+(?:\/|%2f))?[^/]+)\/-\//i.exec(s)
-    if (tarball) return readSpec({ eco, spec: tarball[1]!.replace(/%2f/i, '/') })
+    if (tarball) return readSpec({ eco, spec: tarball[1]!.replace(/%2f/gi, '/') })
     // `name@github:owner/repo` and `name@https://...`: the source is what counts.
     const from = new RegExp(`^${NPM_NAME}@(.+)$`).exec(s)?.[1]
     if (from && (SOURCE.test(from) || /^[\w-]+\/[\w.-]+/.test(from))) return readSpec({ eco, spec: from })
@@ -247,9 +313,27 @@ const LAUNCHERS: Record<string, ReadonlySet<string>> = {
   time: new Set(['-o', '-f']),
   nice: new Set(['-n']),
   start: new Set(),
+  call: new Set(),
+  busybox: new Set(),
+  arch: new Set(),
+  caffeinate: new Set(['-t', '-w']),
+  stdbuf: new Set(['-i', '-o', '-e']),
   timeout: new Set(['-k', '--kill-after', '-s', '--signal']),
   wsl: new Set(['-d', '--distribution', '--distribution-id', '-u', '--user', '--cd', '--shell-type']),
 }
+/** Words of a shell that come before a command. */
+const SHELL_WORDS = new Set(['{', '}', '!', 'if', 'then', 'else', 'elif', 'while', 'until', 'do'])
+/** `-o pipefail`, also at the end of others (`-euo pipefail`). */
+const SHELL_VALUE_OPTS = /^(?:[-+][a-z]*[oO]|--rcfile|--init-file)$/
+const SHELL_COMMAND = /^(?:-[a-zA-Z]*c[a-zA-Z]*|--command)$/
+/** A text without its comments. A `#` inside quotes goes too: that hides a command, and never makes one up. */
+const uncommented = (text: string) => text.replace(/(^|[\s;])#[^\r\n]*/g, '$1')
+/** Tools that start what comes after `--`, as programs or as packages. Another program gets it as an argument of its own. */
+const STARTERS = new Set(['op', 'doppler', 'infisical', 'dotenv', 'dotenvx', 'mise', 'dotenv-cli', '@dotenvx/dotenvx', 'mcp-proxy', 'mcpo'])
+/** The options of PowerShell with no value, whole or cut short. */
+const POWERSHELL_FLAGS = /^[-/](?:nop\w*|nol\w*|noni\w*|noe\w*|sta|mta|l|login|i|interactive)$/i
+/** The options of node that take the next word. */
+const NODE_VALUE_OPTS = new Set(['-r', '--require', '--import', '--loader', '--experimental-loader', '-C', '--conditions', '--title', '--env-file'])
 const ASSIGNMENT = /^[A-Za-z_]\w*=/
 const MAX_DEPTH = 8
 
@@ -263,11 +347,13 @@ function startedBy(w: readonly string[]): string[] | null {
   return inner.length ? inner : null
 }
 
-const CONTAINERS = /^(?:docker|podman|nerdctl)$/
+const CONTAINERS = /^(?:docker|podman|nerdctl|container)$/
+/** Images that only bring a system or a language, and run the command they get. */
+const PLAIN_IMAGES = new Set(['node', 'python', 'alpine', 'debian', 'ubuntu', 'fedora', 'busybox', 'oven/bun', 'denoland/deno', 'ghcr.io/astral-sh/uv'])
 /** The options of `docker run` with no value; every other one takes the next word, unless it comes with `=`. */
 const CONTAINER_FLAGS = new Set([
   '--detach', '--init', '--interactive', '--tty', '--privileged', '--publish-all', '--quiet', '--read-only', '--rm', '--rmi', '--replace', '--no-healthcheck', '--no-hostname', '--no-hosts', '--oom-kill-disable', '--sig-proxy',
-  '--disable-content-trust', '--env-host', '--http-proxy', '--tls-verify', '--tls', '--tlsverify', '--debug', '--help',
+  '--disable-content-trust', '--env-host', '--http-proxy', '--tls-verify', '--tls', '--tlsverify', '--debug', '--help', '--use-api-socket',
 ])
 const CONTAINER_LETTERS = 'ditPqD'
 
@@ -293,21 +379,40 @@ function containerOptions(w: readonly string[], from: number): { at: number; ent
   return { at: n, entrypoint }
 }
 
-/** The image of a `docker run` and what runs in it, when the line says it; null for any other command. */
+/**
+ * The image of a `docker run` or `docker create` and what runs in it, when the line says it; null for any other command. An image of
+ * somebody may have a start of its own, which gets the words as arguments: then nothing says what runs.
+ */
 export function containerRun(w: readonly string[]): { image: string; command: string[] } | null {
   if (!CONTAINERS.test(programName(w[0] ?? ''))) return null
   let { at } = containerOptions(w, 1)
   if (w[at] === 'container') at++
-  if (w[at] !== 'run') return null
+  if (w[at] !== 'run' && w[at] !== 'create') return null
   const options = containerOptions(w, at + 1)
   const image = imageName(w[options.at] ?? '')
-  return image ? { image, command: [...(options.entrypoint ? [options.entrypoint] : []), ...rest(w, options.at + 1)] } : null
+  if (!image) return null
+  const words = rest(w, options.at + 1)
+  return { image, command: options.entrypoint ? [options.entrypoint, ...words] : PLAIN_IMAGES.has(image) ? words : [] }
 }
 
 /** An image as the registries compare it: without the tag, the digest and Docker Hub's own address. Empty when it is not one. */
 export function imageName(written: string): string {
-  const name = written.trim().toLowerCase().replace(/@sha256:[0-9a-f]*$/, '').replace(/:[\w.-]*$/, '').replace(/^(?:(?:index|registry-1|registry)\.)?docker\.io\//, '').replace(/^library\//, '')
+  const name = written.trim().toLowerCase().replace(/^docker:\/\//, '').replace(/^([^/]+):443\//, '$1/').replace(/@sha256:[0-9a-f]*$/, '').replace(/:[\w.-]*$/, '').replace(/^(?:(?:index|registry-1|registry)\.)?docker\.io\//, '').replace(/^library\//, '')
   return /^[a-z0-9][\w.:-]*(?:\/[\w.-]+)*$/.test(name) ? name : ''
+}
+
+/** Where the script is in a `node` command: the first word that is not an option. */
+function nodeScript(w: readonly string[]): number {
+  let n = 1
+  while (n < w.length && w[n]!.startsWith('-')) if (/^(?:-[ep]+|--eval|--print)$/.test(w[n]!)) return w.length
+  else n += NODE_VALUE_OPTS.has(w[n]!) ? 2 : 1
+  return n
+}
+
+/** The npm package a `node` command starts from its own folder (`node .../node_modules/@a/b/dist/x.js`), or null. */
+function packageFolder(w: readonly string[]): string | null {
+  if (programName(w[0] ?? '') !== 'node') return null
+  return /^.*[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)[\\/]/.exec(w[nodeScript(w)] ?? '')?.[1]?.replace(/\\/g, '/') ?? null
 }
 
 /** A word that holds a whole command line, not the path of a program with a space in it. */
@@ -319,28 +424,50 @@ const isLine = (word: string) => /\s/.test(word) && !/^(?:npx|npm|pnpm|pnpx|yarn
  */
 export function simpleCommands(command: readonly string[], depth = 0): string[][] {
   if (depth > MAX_DEPTH || !command.length) return []
-  const cut = command.findIndex((t) => SEPARATORS.has(t))
-  if (cut >= 0) return [...simpleCommands(command.slice(0, cut), depth), ...simpleCommands(command.slice(cut + 1), depth + 1)]
+  if (command.some((t) => SEPARATORS.has(t))) {
+    const parts: string[][] = [[]]
+    for (const t of command) {
+      if (SEPARATORS.has(t)) parts.push([])
+      else parts.at(-1)!.push(t)
+    }
+    return parts.flatMap((p) => simpleCommands(p, depth))
+  }
   const next = (w: readonly string[]) => simpleCommands(w, depth + 1)
   const text = (w: readonly string[]) => next(w.length === 1 || isLine(w[0] ?? '') ? shellWords(w.join(' ')) : w)
   const w = command
   if (isLine(w[0]!)) return next([...shellWords(w[0]!), ...w.slice(1)])
-  if (ASSIGNMENT.test(w[0]!)) return next(w.slice(1))
+  if (ASSIGNMENT.test(w[0]!) || SHELL_WORDS.has(w[0]!)) return next(w.slice(1))
   const program = programName(w[0]!)
   if (SHELLS.has(program)) {
-    const at = w.findIndex((t, n) => n > 0 && /^-[a-z]*c$/i.test(t))
-    if (at > 0) return next(shellWords(w[at + 1] ?? ''))
+    // After a script file, a `-c` is the script's.
+    let at = 1
+    while (at < w.length && /^[-+]./.test(w[at]!) && !SHELL_COMMAND.test(w[at]!)) at += SHELL_VALUE_OPTS.test(w[at]!) ? 2 : 1
+    if (SHELL_COMMAND.test(w[at] ?? '')) {
+      const given = w.slice(at + 2)
+      // `sh -c 'exec "$@"' _ npx x`: what comes after the text is what it calls `$0`, `$1`...
+      return next(shellWords(uncommented(w[at + 1] ?? '')).flatMap((t) => (t === '$@' || t === '$*' ? given.slice(1) : /^\$(?:\d|\{\d+\})$/.test(t) ? (given[Number(t.replace(/\D/g, ''))] ?? []) : t)))
+    }
   } else if (program === 'cmd') {
-    const at = w.findIndex((t, n) => n > 0 && /^\/[ckr]$/i.test(t))
-    if (at > 0) return text(w.slice(at + 1))
+    // After a file, a `/c` is the file's.
+    const at = w.findIndex((t, n) => n > 0 && (/^\/[ckr]$/i.test(t) || !t.startsWith('/')))
+    // `n^px`: the sign only takes away the meaning of the next letter. In `x@^1` it is the version, which has to look unfixed.
+    if (at > 0 && w[at]!.startsWith('/')) return text(w.slice(at + 1).map((t) => t.replace(/(^|[^@])\^(?=.)/g, '$1')))
   } else if (program === 'powershell' || program === 'pwsh') {
-    const at = w.findIndex((t, n) => n > 0 && /^[-/]c(?:o(?:m(?:m(?:a(?:n(?:d)?)?)?)?)?)?$/i.test(t))
-    if (at > 0) return next(shellWords(w.slice(at + 1).join(' ').replace(/^\s*&\s*/, '')))
+    const isCommand = (t: string) => /^[-/]c(?:o(?:m(?:m(?:a(?:n(?:d)?)?)?)?)?)?$/i.test(t)
+    let at = 1
+    while (at < w.length && /^[-/]./.test(w[at]!) && !isCommand(w[at]!)) {
+      if (/^[-/]f(?:i(?:l(?:e)?)?)?$/i.test(w[at]!)) return [[...w]]
+      at += POWERSHELL_FLAGS.test(w[at]!) || /^-/.test(w[at + 1] ?? '') ? 1 : 2
+    }
+    // With no option, the text is a command to Windows PowerShell and a file to `pwsh`.
+    const from = isCommand(w[at] ?? '') ? at + 1 : program === 'powershell' ? at : w.length
+    if (from < w.length) return next(shellWords(uncommented(w.slice(from).join(' ')).replace(/^\s*&\s*/, '')))
   } else if (Object.hasOwn(LAUNCHERS, program)) {
     let n = 1
     for (; n < w.length; n++) {
       const t = w[n]!
-      if (program === 'env' && (t === '-S' || t === '--split-string')) return next([...shellWords(w[n + 1] ?? ''), ...w.slice(n + 2)])
+      const split = program === 'env' ? /^(?:-[iv0]*S|--split-string(?:=|$))(.*)$/s.exec(t) : null
+      if (split) return next([...shellWords(split[1] || (w[n + 1] ?? '')), ...w.slice(split[1] ? n + 1 : n + 2)])
       if (LAUNCHERS[program]!.has(t)) n++
       else if ((program === 'start' && t.startsWith('/')) || (program === 'wsl' && t === '~')) continue
       else if (!t.startsWith('-') && !(program === 'env' && ASSIGNMENT.test(t))) break
@@ -352,17 +479,21 @@ export function simpleCommands(command: readonly string[], depth = 0): string[][
     // `corepack pnpm@9.1.0 dlx x`.
     if (n > 0) return next([w[n]!.replace(/(.)@.*$/, '$1'), ...w.slice(n + 1)])
   } else if (program === 'node') {
-    const script = programName(w[1] ?? '')
-    if (script === 'npx-cli.js') return next(['npx', ...w.slice(2)])
-    if (script === 'npm-cli.js') return next(['npm', ...w.slice(2)])
-  } else if (/^python[\d.]*$|^py$/.test(program) && w[1] === '-m' && /^(?:uv|pipx)$/.test(w[2] ?? '')) return next(w.slice(2))
-  const inner = w.indexOf('--')
+    const at = nodeScript(w)
+    const script = programName(w[at] ?? '')
+    if (script === 'npx-cli.js') return next(['npx', ...w.slice(at + 1)])
+    if (script === 'npm-cli.js') return next(['npm', ...w.slice(at + 1)])
+  } else if (PYTHON.test(program) && w[1] === '-m' && /^(?:uv|pipx)$/.test(w[2] ?? '')) return next(w.slice(2))
   const runner = runnerAt(w, 0)
-  const sandbox = (args: readonly string[]) => args[0] === 'sandbox' && inner > 0
-  if ((program === 'specialist-agent' && sandbox(w.slice(1))) || (runner?.packages.some((p) => readSpec(p).pkg?.name === 'specialist-agent') && sandbox(runner.args))) return next(w.slice(inner + 1))
+  const args = runner ? runner.args : w.slice(1)
+  const inner = args.indexOf('--')
+  const starts = [program, ...(runner?.packages.slice(0, runner.packages.length - runner.along) ?? []).map((p) => readSpec(p).pkg?.name ?? '')]
+  if (inner > 0 && args[0] === 'sandbox' && starts.includes('specialist-agent')) return next(args.slice(inner + 1))
   const started = startedBy(w)
   if (started && !runner) return next(started)
-  return [[...w], ...(runner?.call ? next(shellWords(runner.call)) : []), ...(started ? next(started) : [])]
+  // A tool that starts what comes after `--` (`dotenv-cli -- npx x`, `mcp-proxy -- npx x`).
+  const behind = inner >= 0 && starts.some((x) => STARTERS.has(x)) ? next(args.slice(inner + 1)) : []
+  return [[...w], ...behind, ...(runner?.call ? next(shellWords(runner.call)) : []), ...(started ? next(started) : [])]
 }
 
 export interface CommandRuns {
@@ -380,28 +511,58 @@ export interface CommandRuns {
 /** The packages whose only work is to connect to the address they get. */
 const BRIDGES = new Set(['mcp-remote', 'mcp-proxy', 'supergateway'])
 
+type Downloads = Pick<CommandRuns, 'packages' | 'repos' | 'urls'>
+
+/**
+ * What a bridge gets: the address it connects to (a word of its own or the value of `--sse` and `--streamableHttp`, never the
+ * value of another option) and the command `supergateway --stdio` starts.
+ */
+function bridged(all: readonly string[], depth: number): Downloads {
+  const args = all.includes('--') ? all.slice(0, all.indexOf('--')) : all
+  const url = args.flatMap((x, n) => {
+    const m = /^(?:--(sse|streamableHttp)=)?(https?:\/\/.*)$/i.exec(x)
+    const before = args[n - 1] ?? ''
+    return m && (m[1] || !before.startsWith('-') || /^--(?:sse|streamableHttp)$/i.test(before)) ? [m[2]!] : []
+  })
+  const stdio = args.flatMap((x, n) => (x === '--stdio' ? (args[n + 1] ?? []) : x.startsWith('--stdio=') ? x.slice(8) : []))
+  const inside = stdio.map((x) => commandRuns(shellWords(x), depth + 1))
+  return {
+    urls: [...url.slice(0, 1), ...inside.flatMap((x) => x.urls)],
+    packages: inside.flatMap((x) => x.packages),
+    repos: inside.flatMap((x) => x.repos),
+  }
+}
+
 /** Everything a command runs, read by its words (a program and its arguments, as an AI starts them). */
 export function commandRuns(command: readonly string[], depth = 0): CommandRuns {
   const out: CommandRuns = { packages: [], repos: [], urls: [], images: [], programs: [] }
   if (depth > MAX_DEPTH) return out
   for (const w of simpleCommands(command)) {
     const call = runnerAt(w, 0)
+    const add = (x: Downloads) => {
+      for (const k of ['packages', 'repos', 'urls'] as const) out[k].push(...(x[k] as never[]))
+    }
     if (!call) {
+      const folder = packageFolder(w)
+      const pkg = folder ? readSpec({ eco: 'npm', spec: folder }).pkg : undefined
+      if (pkg) out.packages.push(pkg)
+      if (BRIDGES.has(pkg?.name ?? programName(w[0]!))) add(bridged(w.slice(pkg ? nodeScript(w) + 1 : 1), depth))
       out.programs.push([programName(w[0]!), ...w.slice(1)])
       const box = containerRun(w)
       if (box) {
         // What a container runs is of the image, so a program's name in it says nothing; a package it downloads does.
         const inside = commandRuns(box.command, depth + 1)
         out.images.push(box.image, ...inside.images)
-        for (const k of ['packages', 'repos', 'urls'] as const) out[k].push(...(inside[k] as never[]))
+        add(inside)
       }
       continue
     }
-    for (const spec of call.packages) {
+    for (const [n, spec] of call.packages.entries()) {
       const { pkg, repo } = readSpec(spec)
-      if (pkg) out.packages.push(pkg)
+      // A package that only comes along is a dependency of what runs; the repository it comes from still has an owner to judge.
+      if (pkg && n < call.packages.length - call.along) out.packages.push(pkg)
       if (repo) out.repos.push(repo)
-      if (pkg && BRIDGES.has(pkg.name)) out.urls.push(...call.args.filter((x) => /^https?:\/\//i.test(x)))
+      if (pkg && BRIDGES.has(pkg.name) && n < call.packages.length - call.along) add(bridged(call.args, depth))
     }
   }
   return out
