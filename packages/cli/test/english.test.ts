@@ -336,6 +336,10 @@ describe('the terminal in English', () => {
     sources = one({ forbidden: { items: ['caveman'], owners: [] } })
     expect(await send('backup pull with a policy', ['pull', url], {}, {}, other)).toBe(1)
     await send('backup pull, nothing new', ['pull'], {}, {}, other)
+    unread = false
+    await send('backup push, an item the policy refuses stays', ['push'], { dryRun: true }, {}, other)
+    sources = []
+    await send('backup push, an item that never came in stays', ['push'], { dryRun: true }, {}, other)
   }, 240_000)
 
   it('answers the connector in English', async () => {

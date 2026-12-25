@@ -180,6 +180,142 @@ describe('the private catalog and the team policy', { timeout: 180000 }, () => {
   })
 })
 
+describe('what a send takes out of the repository', { timeout: 180000 }, () => {
+  const entry = (id: string) => ({ id, name: id, repo: `ana/${id}`, kind: 'skill', env: ['ccpc'], deps: [], cats: [], i: { t: 'skilldir', url: `https://github.com/ana/${id}`, dir: id } })
+  const NAMES = ['sql-helper', 'remotion-video', 'frontend-ui']
+  const catalog = { items: NAMES.map(entry), packs: [] } as unknown as Catalog
+  const forbid = (...items: string[]): PolicySource[] => [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items, owners: [] }, required: [] } }]
+  const id = (n: string) => `claude:skill:${n}`
+  const store = (f: ReturnType<typeof computer>, ...names: string[]) => f.ctl.store(names.map(id), { ai: 'claude', noRouter: true })
+  const drop = (f: ReturnType<typeof computer>, name: string) => {
+    f.ctl.unstore([id(name)], { ai: 'claude' })
+    removeTree(join(f.home, '.claude', 'skills', name))
+  }
+  /** A computer where none of the skills is yet. */
+  const empty = () => {
+    const f = computer()
+    for (const n of NAMES) removeTree(join(f.home, '.claude', 'skills', n))
+    return f
+  }
+  const push = (f: ReturnType<typeof computer>, o = {}) => {
+    const plan = planPush(f.ctl, { git: f.git, catalog, ...o })
+    applyPush(f.ctl, plan)
+    return plan
+  }
+  const pull = (f: ReturnType<typeof computer>, o = {}) => applyPull(f.ctl, planPull(f.ctl, { git: f.git, catalog, ...o }))
+  const inRepo = (f: ReturnType<typeof computer>, url: string) => f.git(['-C', url, 'ls-tree', '-r', 'main', '--', 'library']).out
+
+  it('keeps, byte for byte, what the policy refuses here, and takes out what was here and left', () => {
+    const a = computer()
+    const url = bare(a)
+    store(a, 'sql-helper', 'remotion-video')
+    push(a, { url })
+    const whole = inRepo(a, url)
+
+    const b = empty()
+    const policies = forbid('sql-helper')
+    pull(b, { url, policies })
+    // Nothing changed here: there is nothing to send, and the plan still says what stays.
+    expect(planPush(b.ctl, { git: b.git, catalog, policies })).toMatchObject({ same: true, removed: [], kept: [{ id: id('sql-helper'), ai: 'claude', reason: 'policy' }] })
+    drop(b, 'remotion-video')
+    const plan = push(b, { policies })
+    expect(plan).toMatchObject({ removed: [{ id: id('remotion-video') }], kept: [{ id: id('sql-helper'), reason: 'policy' }], items: 0, subject: 'backup: 1 item, 0 profiles', body: `- ${id('remotion-video')}` })
+    expect(plan.files.map((f) => f.path)).not.toContain('library/claude/skill/sql-helper/SKILL.md')
+    expect(inRepo(b, url).trim().split('\n')).toEqual(whole.trim().split('\n').filter((l) => l.includes('sql-helper')))
+    // The policy is gone, and the item still never came in here.
+    expect(planPush(b.ctl, { git: b.git, catalog })).toMatchObject({ removed: [], kept: [{ reason: 'notHere' }] })
+    // Another computer gets it whole.
+    const c = empty()
+    pull(c, { url })
+    c.ctl.unstore([id('sql-helper')], { ai: 'claude' })
+    expect(readFileSync(join(c.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe(readFileSync(join(computer().home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8'))
+  })
+
+  it('an item that was here is kept too when the policy that refuses it came later', () => {
+    const a = computer()
+    const url = bare(a)
+    store(a, 'sql-helper', 'remotion-video')
+    push(a, { url })
+    drop(a, 'sql-helper')
+    drop(a, 'remotion-video')
+    expect(push(a, { policies: forbid('sql-helper') })).toMatchObject({ removed: [{ id: id('remotion-video') }], kept: [{ id: id('sql-helper'), reason: 'policy' }] })
+  })
+
+  it('two computers with different policies send in turn and neither takes out what is the other\'s', () => {
+    const a = computer()
+    const b = empty()
+    const url = bare(a)
+    const [forA, forB] = [forbid('frontend-ui'), forbid('sql-helper')]
+    const names = () => NAMES.filter((n) => inRepo(a, url).includes(`/${n}/`))
+    store(a, 'sql-helper', 'remotion-video')
+    push(a, { url, policies: forA })
+    pull(b, { url, policies: forB })
+    write(join(b.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'), skill('frontend-ui', 'From b.'))
+    store(b, 'frontend-ui')
+    expect(push(b, { policies: forB })).toMatchObject({ added: [{ id: id('frontend-ui') }], removed: [] })
+    expect(names()).toEqual(NAMES)
+
+    // a has a frontend-ui of its own, on; the one of b does not come in, and a's next send leaves it there.
+    pull(a, { policies: forA })
+    drop(a, 'remotion-video')
+    expect(push(a, { policies: forA })).toMatchObject({ removed: [{ id: id('remotion-video') }], kept: [{ id: id('frontend-ui'), reason: 'policy' }] })
+    expect(names()).toEqual(['sql-helper', 'frontend-ui'])
+
+    pull(b, { policies: forB })
+    drop(b, 'remotion-video')
+    expect(planPush(b.ctl, { git: b.git, catalog, policies: forB })).toMatchObject({ same: true, kept: [{ id: id('sql-helper'), reason: 'policy' }] })
+    drop(b, 'frontend-ui')
+    expect(push(b, { policies: forB })).toMatchObject({ removed: [{ id: id('frontend-ui') }], kept: [{ id: id('sql-helper') }] })
+    pull(a, { policies: forA })
+    drop(a, 'sql-helper')
+    expect(push(a, { policies: forA })).toMatchObject({ removed: [{ id: id('sql-helper') }], kept: [] })
+    expect(names()).toEqual([])
+  })
+
+  it('keeps an item of an AI that is not here, its place in the key order, and profiles.json that did not come in', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store([id('sql-helper'), 'claude:mcp:postgres'], { ai: 'claude', noRouter: true })
+    push(a, { url })
+    // Another computer sent an item of an AI b does not have, at a place b also uses, and a profiles.json that is no object.
+    const other = join(a.root, 'other')
+    a.git(['clone', '--quiet', url, other])
+    const file = join(other, 'manifest.json')
+    const m = JSON.parse(readFileSync(file, 'utf8'))
+    m.stored.push({ ...m.stored.find((s: { name: string }) => s.name === 'sql-helper'), id: 'cursor:skill:far', ai: 'cursor', name: 'far', lever: { mode: 'file', path: '~/.cursor/skills/far' }, storedPath: 'claude/skill/frontend-ui', instructionsFile: '~/.specialist-agent/library/claude/skill/frontend-ui/SKILL.md' })
+    m.keyOrders = { ...m.keyOrders, '~/.claude.json#mcpServers': ['postgres', 'x'] }
+    write(file, m)
+    write(join(other, 'library', 'claude', 'skill', 'frontend-ui', 'SKILL.md'), 'far away')
+    write(join(other, 'profiles.json'), '[]')
+    a.git(['-C', other, 'add', '-A'])
+    a.git(['-C', other, 'commit', '--quiet', '-m', 'far'])
+    a.git(['-C', other, 'push', '--quiet', 'origin', 'HEAD:main'])
+
+    const b = empty()
+    removeTree(join(b.home, '.cursor'))
+    const came = pull(b, { url })
+    expect(came).toMatchObject({ profiles: 'invalid' })
+    expect(came.items.find((i) => i.id === 'cursor:skill:far')!.status).toBe('aiMissing')
+    write(join(b.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'), skill('frontend-ui', 'From b.'))
+    store(b, 'frontend-ui')
+    const plan = push(b)
+    expect(plan.removed).toEqual([])
+    expect(plan.kept.map((k) => [k.id, k.reason])).toEqual([['claude:mcp:postgres', 'notHere'], ['cursor:skill:far', 'notHere'], ['profiles.json', 'notHere']])
+    const show = (p: string) => b.git(['-C', url, 'show', `main:${p}`]).out
+    const sent = JSON.parse(show('manifest.json'))
+    expect(sent.stored.find((s: { name: string }) => s.name === 'far').storedPath).toBe('claude/skill/frontend-ui-2')
+    expect(show('library/claude/skill/frontend-ui-2/SKILL.md')).toBe('far away')
+    expect(show('library/claude/skill/frontend-ui/SKILL.md')).toContain('From b.')
+    expect(sent.keyOrders['~/.claude.json#mcpServers']).toContain('postgres')
+    expect(show('profiles.json')).toBe('[]')
+    expect(planPush(b.ctl, { git: b.git, catalog }).same).toBe(true)
+    // Where the AI is, the item still comes in from its new place.
+    const c = empty()
+    write(join(c.home, '.cursor', 'mcp.json'), { mcpServers: {} })
+    expect(pull(c, { url }).items.find((i) => i.id === 'cursor:skill:far')).toMatchObject({ status: 'imported' })
+  })
+})
+
 describe('send, bring and history', { timeout: 180000 }, () => {
   it('goes to another computer and back, byte for byte, and never replaces what is there', () => {
     const a = computer()
@@ -214,15 +350,17 @@ describe('send, bring and history', { timeout: 180000 }, () => {
 
     // b sends; a has to bring it before sending again.
     const second = planPush(b.ctl, { git: b.git })
-    expect(second.removed.map((x) => x.id)).toEqual(['claude:mcp:postgres', 'claude:skill:crlf'])
+    expect(second.removed.map((x) => x.id)).toEqual(['claude:skill:crlf'])
+    // The connector was already in b's own file, so it never came into the library there.
+    expect(second.kept).toEqual([{ id: 'claude:mcp:postgres', ai: 'claude', reason: 'notHere' }])
     applyPush(b.ctl, second)
-    expect(gitBackupHistory(b.ctl, { git: b.git })!.map((x) => x.lines)).toEqual([['- claude:mcp:postgres', '- claude:skill:crlf'], ['+ claude:mcp:postgres', '+ claude:skill:crlf', '+ claude:skill:sql-helper', '+ profiles.json']])
+    expect(gitBackupHistory(b.ctl, { git: b.git })!.map((x) => x.lines)).toEqual([['- claude:skill:crlf'], ['+ claude:mcp:postgres', '+ claude:skill:crlf', '+ claude:skill:sql-helper', '+ profiles.json']])
     expect(gitBackupHistory(b.ctl, { git: b.git, limit: 1 })).toHaveLength(1)
     expect(() => planPush(a.ctl, { git: a.git })).toThrow(code('behind'))
     const back = planPull(a.ctl, { git: a.git })
     expect(back.changes).toBe(false)
     applyPull(a.ctl, back)
-    expect(planPush(a.ctl, { git: a.git }).added.map((x) => x.id)).toEqual(['claude:mcp:postgres', 'claude:skill:crlf'])
+    expect(planPush(a.ctl, { git: a.git })).toMatchObject({ added: [{ id: 'claude:skill:crlf' }], removed: [], changed: [], kept: [] })
   })
 
   it('a send somebody else got ahead of is refused, never forced, and tries again later', () => {

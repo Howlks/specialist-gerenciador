@@ -1,6 +1,6 @@
 // specialist-agent backup: the library and the profiles in a Git repository of the person's own. The rules are in the
 // core (`@specialist-agent/core/node/git-backup`); here are the plan, the question and the messages.
-import { GitBackupError, applyPull, applyPush, gitBackupHistory, planPull, planPush, type GitLeftOut, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
+import { GitBackupError, applyPull, applyPush, gitBackupHistory, planPull, planPush, type GitKept, type GitLeftOut, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { hasPrivateFolder } from '@specialist-agent/core/node/private-catalog'
@@ -25,6 +25,18 @@ const LEFT_OUT: Record<GitLeftOut['reason'], () => string> = {
   secretText: () => tx('tem uma chave ou senha escrita', 'has a key or password written in it'),
   link: () => tx('tem um atalho para outra pasta', 'has a link to another folder'),
   unreadable: () => tx('não deu para ler', 'could not be read'),
+}
+
+const KEPT: Record<GitKept['reason'], () => string> = {
+  policy: () => tx('mantido: a política do seu time não permite este item aqui', "kept: your team's policy does not allow it here"),
+  notHere: () => tx('mantido: não entrou na biblioteca deste computador', "kept: it did not come into this computer's library"),
+}
+
+function showKept(kept: readonly GitKept[]): void {
+  if (!kept.length) return
+  say()
+  say(`  ${tx('Continua no repositório', 'Stays in the repository')} (${kept.length})`)
+  for (const k of kept) say(`    ${k.id}: ${KEPT[k.reason]()}`)
 }
 
 const STATUS: Record<ImportStatus, () => string> = {
@@ -95,6 +107,7 @@ function showPush(p: PushPlan): void {
     say(`  ${c.yellow(tx('Fica de fora', 'Left out'))} (${p.leftOut.length})`)
     for (const l of p.leftOut) say(`    ${l.id}: ${LEFT_OUT[l.reason]()}`)
   }
+  showKept(p.kept)
   if (p.profilesPrivate) {
     say()
     say(`  ${tx(`profiles.json vai sem ${p.profilesPrivate} ${p.profilesPrivate === 1 ? 'referência' : 'referências'} a itens privados`, `profiles.json goes without ${p.profilesPrivate} ${p.profilesPrivate === 1 ? 'reference' : 'references'} to private items`)}`)
@@ -169,9 +182,13 @@ async function goAhead(flags: Flags, { confirm }: BackupDeps, question: string):
 
 async function push(ctl: ContextController, url: string | undefined, flags: Flags, deps: BackupDeps): Promise<number> {
   if (deps.privateUnread()) throw new GitBackupError('private')
-  const plan = planPush(ctl, { catalog: deps.catalog(), ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
+  const policies = deps.policies()
+  const plan = planPush(ctl, { catalog: deps.catalog(), policies, ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
   if (plan.same) {
     for (const l of plan.leftOut) say(c.yellow(`  ${tx('Fica de fora', 'Left out')}: ${l.id}: ${LEFT_OUT[l.reason]()}`))
+    showKept(plan.kept)
+    // Only the note of what is in the library here: the next send compares with it.
+    if (!flags.dryRun) applyPush(ctl, plan)
     say(`  ${tx('A cópia já está em dia: nada mudou desde o último envio.', 'The backup is up to date: nothing changed since the last send.')}`)
     return 0
   }
