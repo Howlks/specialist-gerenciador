@@ -260,7 +260,7 @@ ${donations}${courses}${usesAndServices}
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { title: "Privacy policy", description: `How ${cfg.brand.name} handles personal data.`, body: renumber(body) };
+    return { title: "Privacy policy", description: `What ${cfg.brand.name} reads on your computer, what stays in your browser, which services your browser and the manager contact, and how to delete your data.`, body: renumber(body) };
   }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
@@ -295,5 +295,5 @@ ${donations}${courses}${usesAndServices}
 <p>O ${n} é feito para quem configura ferramentas de programação e de IA, não para crianças e adolescentes. O site não tem chat nem perfil de publicidade e não coleta dados deles de propósito. A conta Google e os comentários seguem as idades mínimas do Google e do GitHub. Se você souber que temos dados de uma criança, escreva para o contato acima e nós apagamos.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return { title: "Política de privacidade", description: `Como o ${cfg.brand.name} trata dados pessoais.`, body: renumber(body) };
+  return { title: "Política de privacidade", description: `O que o ${cfg.brand.name} lê no seu computador, o que fica no seu navegador, com quais serviços o navegador e o gerenciador falam e como apagar os seus dados.`, body: renumber(body) };
 }

@@ -40,7 +40,7 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 <li>An affiliate program is dropped if the product becomes unsafe or misleading.</li>
 </ul>
 <p class="muted">This page follows the guidelines of Conar, Brazil's advertising self-regulation council, which treats affiliate commissions as advertising.</p>`;
-    return { title: "Transparency", description: `How ${cfg.brand.name} is funded.`, body };
+    return { title: "Transparency", description: `How ${cfg.brand.name} is funded, who keeps it, how affiliate links work and why nobody pays for a place in the catalog.`, body };
   }
   const body = `
 <p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
@@ -70,5 +70,5 @@ ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com a
 <li>O programa sai do ar se o produto ficar inseguro ou enganoso.</li>
 </ul>
 <p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>`;
-  return { title: "Transparência", description: `Como o ${cfg.brand.name} se mantém.`, body };
+  return { title: "Transparência", description: `Como o ${cfg.brand.name} se mantém, quem cuida dele, como funcionam os links de afiliado e por que ninguém paga por um lugar no catálogo.`, body };
 }

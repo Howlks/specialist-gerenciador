@@ -3,6 +3,7 @@ import config from '../../../data/config.json'
 import { cname, robotsTxt, sitemapXml } from '@/features/files/public-files'
 import { renumber, type LegalConfig } from '@/features/legal/common'
 import { driveShareText, privacyPage } from '@/features/legal/privacy'
+import { legalMetadata } from '@/features/legal/LegalPage'
 import { securityPage } from '@/features/legal/security'
 import { buildSecurityTxt } from '@/features/legal/security-txt'
 import { termsPage } from '@/features/legal/terms'
@@ -22,6 +23,17 @@ const NO_ACCOUNT = { account: { googleClientIdWeb: '', googleClientIdDesktop: ''
 const NO_SUPPORT = { funding: { githubSponsors: '', pix: { key: '' }, others: [] } }
 
 describe('legal pages', () => {
+  it('each page has a share card with the image of the site, and a description that says what it answers (R30)', () => {
+    for (const page of ['terms', 'privacy', 'transparency', 'security'] as const) {
+      for (const lang of ['pt', 'en'] as const) {
+        const meta = legalMetadata(page, lang)
+        expect(String(meta.description).length, `${page} ${lang}`).toBeGreaterThanOrEqual(70)
+        expect(String(meta.description).length, `${page} ${lang}`).toBeLessThanOrEqual(200)
+        expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, images: ['/og.png'], locale: lang === 'pt' ? 'pt_BR' : 'en_US' })
+        expect(meta.twitter).toEqual({ card: 'summary_large_image' })
+      }
+    }
+  })
   it('says what the program does: 8 checks with changes looked for daily, its own Node.js, and the settings of each AI it reads', () => {
     for (const lang of ['pt', 'en'] as const) {
       const all = [privacyPage(ctx(lang)), termsPage(ctx(lang)), securityPage(ctx(lang))].map((p) => p.body).join('\n')
