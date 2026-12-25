@@ -1,5 +1,19 @@
 {
   "notes": {
+    "3.69.2": {
+      "pt": [
+        "Uma atualização que esperou na fila é conferida de novo na vez dela. Se o que seria instalado mudou, ou se a política da equipe passou a proibir, nada muda e o registro diz o motivo.",
+        "Quando chega um catálogo novo, a versão que aparece em Instalados muda na hora, sem esperar a próxima verificação.",
+        "O comando `project` confere de novo os itens que sobram antes de guardar. O que mudou enquanto a pergunta estava aberta fica como está, e o comando diz o nome dele.",
+        "Na Fila, uma atualização que falhou não mostra mais \"O que mudou\", e os passos que não chegaram a rodar dizem \"não rodou\", no lugar do relógio."
+      ],
+      "en": [
+        "An update that waited in the queue is checked again when its turn comes. If what would be installed changed, or the team policy now forbids it, nothing changes and the log says why.",
+        "When a new catalog arrives, the version shown in Installed changes at once, without waiting for the next check.",
+        "The `project` command checks the extra items again before storing them. One that changed while the question was open stays as it is, and the command names it.",
+        "In Activity, an update that failed no longer shows \"What changed\", and the steps that never ran say \"did not run\" instead of showing the clock."
+      ]
+    },
     "3.69.1": {
       "pt": [
         "No terminal, o selo de segurança usa as mesmas palavras do site em `profile import`, `profile --explain` e `rules install`. Um item cujo código não foi lido agora aparece como \"Código não lido\", e não como \"Analisado\".",
