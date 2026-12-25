@@ -33,7 +33,7 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 
 ## Files
 
-- `.github/workflows/publicar-site.yml:63` — gate; `:12` — triggers; `:23` — `tag` input; `:37` — the job `changed` (R4a); `:107` — build step with `MANUTENCAO=1`
+- `.github/workflows/publicar-site.yml:63` — gate; `:12` — triggers; `:23` — `tag` input; `:38` — the job `changed` (R4a); `:107` — build step with `MANUTENCAO=1`
 - `.github/workflows/lancar-versao.yml:337` — calls publishing with the tag
 - `scripts/site-changed.mjs:21` — `siteChanged` (R4a); `:36` — `takeNewestData` (R4c)
 - `scripts/live-package.mjs:20` — `answers`; `:38` — `livePackage` (R3a)
