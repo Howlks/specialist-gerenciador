@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { INSTRUCTION_FILE } from "../packages/core/src/release-changes.ts";
 // The install lines and the registry packages a command runs: one rule with the site report (security-phase-2 R14).
 import { installationLines, packagesOf } from "../packages/core/src/security-layers.ts";
+import { quotedCommands, sendsSecret, wholeCommand } from "./secret-upload.mjs";
 
 export { packagesOf };
 
@@ -39,7 +40,7 @@ export const FINDING_LEVEL = {
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -386,6 +387,21 @@ export function withoutRustTests(lines) {
   return out;
 }
 
+// The first line with a shell command that sends a secret to the network (R29), or -1. A shell script is read as commands;
+// any other code, only the text of its strings on a line that runs something; instructions, both, except a table row and
+// a line that forbids it.
+function secretUploadLine(lines, kind) {
+  return lines.findIndex((l, n) => {
+    if (kind === "instrucoes") {
+      if (FORBIDDEN.test(l)) return false;
+      const inline = [...l.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
+      return inline.some(sendsSecret) || (!/^\s*\|/.test(l) && !inline.length && sendsSecret(wholeCommand(lines, n).replace(/^[\s>]*([-*+]\s+)?(\$\s+)?/, "")));
+    }
+    if (COMMENT.test(l)) return false;
+    return (kind === "shell" && sendsSecret(wholeCommand(lines, n))) || quotedCommands(l).some(sendsSecret);
+  });
+}
+
 // The first line of a Go, Ruby, Rust or PHP file that matches each language pattern, outside a comment.
 function langFindings(lang, lines) {
   const tests = {
@@ -478,6 +494,7 @@ function scanPackageJson(filePath, text, repo) {
   for (const [name, command] of scripts) {
     const n = lineOf(name);
     for (const p of PATTERNS) if (p.onde === "codigo" && !has(p.id) && p.re.test(command) && !isDefense(p.id, command, "codigo")) findings.push(finding(p.id, filePath, lines, n));
+    if (!has("envia-dados") && sendsSecret(command)) findings.push(finding("envia-dados", filePath, lines, n));
     const level = downloadLevel(command, repo);
     if (level && !has("baixa-e-executa")) findings.push(finding("baixa-e-executa", filePath, lines, n, level));
   }
@@ -529,7 +546,8 @@ export function scanFile(filePath, text, repo = "", { cited = false, instruction
     if (n >= 0) findings.push(finding(p.id, filePath, lines, n));
   }
   if (lang) for (const [id, n] of langFindings(lang, code)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
-  let n;
+  let n = findings.some((f) => f.id === "envia-dados") ? -1 : secretUploadLine(code, type === "instrucoes" ? type : SHELL.test(filePath) ? "shell" : "codigo");
+  if (n >= 0) findings.push(finding("envia-dados", filePath, lines, n));
   if (type === "instrucoes") {
     // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
     // The excerpt stays empty, because there is nothing to show.
