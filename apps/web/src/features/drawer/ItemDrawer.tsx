@@ -81,8 +81,9 @@ const plainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey
 /**
  * The header of an item. In the drawer (with `onClose`): the name as an h2, the link to the item page and the close
  * button. On the item page (without it): the name as the page's h1, with no close button and no link to itself.
+ * `onInstall` opens the install tab; without it (that tab is the one open) there is no "Instalar" button.
  */
-export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void }) {
+export function ItemHeader({ item, onClose, onInstall }: { item: Item; onClose?: () => void; onInstall?: () => void }) {
   const T = useT()
   const { setup } = useAppState()
   const { toggle } = useSetupActions()
@@ -125,17 +126,23 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
           {/* A risk marker, not decoration: the full warning opens the overview. */}
           {advancedItem(item) && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
         </div>
-        <Button
-          className={s.plug}
-          variant={on ? undefined : 'pri'}
-          icon={on ? 'check' : 'plug'}
-          aria-pressed={on}
-          disabled={blocked && !on}
-          aria-describedby={blocked ? reasonId : undefined}
-          onClick={() => toggle(item.id)}
-        >
-          {T.t(on ? 'dr.plugged' : 'dr.plug')}
-        </Button>
+        <div className={s.go}>
+          {onInstall && !blocked && (
+            <Button variant="pri" icon="dl" aria-label={T.t('dr.installAria', { x: T.name(item) })} onClick={onInstall}>
+              {T.t('dr.tab.install')}
+            </Button>
+          )}
+          <Button
+            variant={on || (onInstall && !blocked) ? undefined : 'pri'}
+            icon={on ? 'check' : 'plug'}
+            aria-pressed={on}
+            disabled={blocked && !on}
+            aria-describedby={blocked ? reasonId : undefined}
+            onClick={() => toggle(item.id)}
+          >
+            {T.t(on ? 'dr.plugged' : 'dr.plug')}
+          </Button>
+        </div>
       </div>
       {blocked && <BlockedReason item={item} id={reasonId} />}
     </>
@@ -301,6 +308,18 @@ function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
 /** The tab to show: the wanted one when the item has it (videos depend on the language), otherwise the overview. */
 export const shownTab = (tabs: readonly { id: DrawerTab }[], wanted: DrawerTab): DrawerTab => (tabs.some((t) => t.id === wanted) ? wanted : 'overview')
 
+/**
+ * What the header's "Instalar" does: opens the install tab and puts the focus on it, since the button leaves the
+ * screen. Undefined with that tab open.
+ */
+export const installAction = (tab: DrawerTab, onPick: (t: DrawerTab) => void, idPrefix: string) =>
+  tab === 'install'
+    ? undefined
+    : () => {
+        onPick('install')
+        document.getElementById(`${idPrefix}install`)?.focus()
+      }
+
 interface TabIds {
   /** Element id of each tab: `${idPrefix}${tab}`. */
   idPrefix: string
@@ -335,6 +354,7 @@ export function ItemDrawer() {
   const [picked, setPicked] = useState<{ id: string; tab: DrawerTab }>({ id: '', tab: 'overview' })
   const wanted = item && picked.id === item.id ? picked.tab : 'overview'
   const tab = item ? shownTab(drawerTabs(item, T), wanted) : 'overview'
+  const pick = (t: DrawerTab) => item && setPicked({ id: item.id, tab: t })
   return (
     <Drawer
       open={!!item}
@@ -345,8 +365,8 @@ export function ItemDrawer() {
       header={
         item && (
           <>
-            <ItemHeader item={item} onClose={closeItem} />
-            <ItemTabs item={item} tab={tab} onPick={(t) => setPicked({ id: item.id, tab: t })} idPrefix={TAB_PREFIX} panelId={PANEL} />
+            <ItemHeader item={item} onClose={closeItem} onInstall={installAction(tab, pick, TAB_PREFIX)} />
+            <ItemTabs item={item} tab={tab} onPick={pick} idPrefix={TAB_PREFIX} panelId={PANEL} />
           </>
         )
       }
