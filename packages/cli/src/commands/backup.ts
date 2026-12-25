@@ -1,17 +1,23 @@
 // specialist-agent backup: the library and the profiles in a Git repository of the person's own. The rules are in the
 // core (`@specialist-agent/core/node/git-backup`); here are the plan, the question and the messages.
-import { GitBackupError, applyPull, applyPush, gitBackupHistory, planPull, planPush, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
-import type { BackupLeftOut } from '@specialist-agent/core/node/drive-backup'
+import { GitBackupError, applyPull, applyPush, gitBackupHistory, planPull, planPush, type GitLeftOut, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
+import { indexCatalog } from '@specialist-agent/core/catalog'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { hasPrivateFolder } from '@specialist-agent/core/node/private-catalog'
+import type { PolicySource } from '@specialist-agent/core/policy'
+import type { Catalog } from '@specialist-agent/core/types'
 import type { ImportStatus } from 'specialist-context'
 import { UsageError, flagName, type Flags } from '../args.ts'
+import { USER_DIR, loadCliCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { say } from '../lang.ts'
+import { cliPolicy, refusalLine } from '../policy.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say as print, tilde, wrap } from '../ui.ts'
 
 const nothing = () => say('Nada mudou.', 'Nothing changed.')
 
-const LEFT_OUT: Record<BackupLeftOut['reason'], () => string> = {
+const LEFT_OUT: Record<GitLeftOut['reason'], () => string> = {
+  private: () => say('é de um catálogo privado ou não está no catálogo público', 'is from a private catalog or is not in the public one'),
   inPlace: () => say('fica no arquivo da IA, não na biblioteca', "stays in the AI's file, not in the library"),
   outsideHome: () => say('aponta para fora da pasta do usuário', 'points outside the home folder'),
   missing: () => say('a cópia sumiu da biblioteca', 'its copy is gone from the library'),
@@ -62,6 +68,8 @@ function problem(e: GitBackupError): string[] {
       return [say(`Não deu para ler ou gravar um arquivo (${more}).`, `Could not read or write a file (${more}).`)]
     case 'partial':
       return [say(`Parou no meio: parte dos itens já entrou na biblioteca (${more}). Rode de novo.`, `It stopped halfway: some items are already in the library (${more}). Run it again.`)]
+    case 'private':
+      return [say(`O catálogo privado deste computador está com problema, então não dá para saber o que é privado. Corrija com ${CLI} private update ou tire com ${CLI} private remove.`, `The private catalog of this computer has a problem, so what is private is not known. Fix it with ${CLI} private update or take it out with ${CLI} private remove.`)]
     case 'git':
       return [say('O git recusou:', 'git refused:'), ...more.split(/\r?\n/)]
   }
@@ -87,6 +95,10 @@ function showPush(p: PushPlan): void {
     print(`  ${c.yellow(say('Fica de fora', 'Left out'))} (${p.leftOut.length})`)
     for (const l of p.leftOut) print(`    ${l.id}: ${LEFT_OUT[l.reason]()}`)
   }
+  if (p.profilesPrivate) {
+    print()
+    print(`  ${say(`profiles.json vai sem ${p.profilesPrivate} ${p.profilesPrivate === 1 ? 'referência' : 'referências'} a itens privados`, `profiles.json goes without ${p.profilesPrivate} ${p.profilesPrivate === 1 ? 'reference' : 'references'} to private items`)}`)
+  }
   if (p.stripped.length) {
     print()
     print(`  ${say('Vai sem o valor destes campos', 'Goes without the value of these fields')}`)
@@ -98,14 +110,20 @@ function showPush(p: PushPlan): void {
   print()
 }
 
-function showPull(p: PullPlan): void {
+function showPull(p: PullPlan, catalog: Catalog): void {
   print()
   print(`  ${c.bold(say('Trazer de', 'Bring from'))} ${p.remote} ${c.dim(`(${p.branch})`)}`)
-  if (!p.result.items.length) print(c.dim(`    ${say('Nenhum item.', 'No items.')}`))
+  if (!p.result.items.length && !p.refused.length) print(c.dim(`    ${say('Nenhum item.', 'No items.')}`))
   for (const i of p.result.items) print(`    ${i.id}: ${STATUS[i.status]()}${i.error ? ` (${i.error})` : ''}`)
   if (p.result.profiles === 'written') print(`    profiles.json: ${STATUS.imported()}`)
   if (p.result.profiles === 'kept') print(`    profiles.json: ${say('fica o deste computador', "this computer's stays")}`)
   if (p.result.profiles === 'invalid') print(`    profiles.json: ${STATUS.refused()}`)
+  if (p.refused.length) {
+    const { byId } = indexCatalog(catalog)
+    print()
+    print(`  ${c.yellow(say('Ficam de fora, recusados pela política', 'Left out, refused by the policy'))} (${p.refused.length})`)
+    for (const r of p.refused) print(wrap(`- ${r.id}: ${refusalLine(r.policy, byId)}`, 4))
+  }
   if (p.connectors.length) {
     print()
     print(`  ${say('Conectores que entram: confira o que eles rodam', 'Connectors coming in: check what they run')}`)
@@ -123,6 +141,12 @@ function showPull(p: PullPlan): void {
 
 export interface BackupDeps {
   git?: GitRunner
+  /** The public catalog with the private one joined. */
+  catalog: () => Catalog
+  /** The private catalog is there and cannot be used. */
+  privateUnread: () => boolean
+  /** The policies that apply here; throws `PolicyError` for a file with a problem. */
+  policies: () => PolicySource[]
   /** Asks for the confirmation; null when there is no terminal to ask in. */
   confirm: ((question: string) => Promise<boolean>) | null
 }
@@ -144,7 +168,8 @@ async function goAhead(flags: Flags, { confirm }: BackupDeps, question: string):
 }
 
 async function push(ctl: ContextController, url: string | undefined, flags: Flags, deps: BackupDeps): Promise<number> {
-  const plan = planPush(ctl, { ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
+  if (deps.privateUnread()) throw new GitBackupError('private')
+  const plan = planPush(ctl, { catalog: deps.catalog(), ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
   if (plan.same) {
     for (const l of plan.leftOut) print(c.yellow(`  ${say('Fica de fora', 'Left out')}: ${l.id}: ${LEFT_OUT[l.reason]()}`))
     print(`  ${say('A cópia já está em dia: nada mudou desde o último envio.', 'The backup is up to date: nothing changed since the last send.')}`)
@@ -159,9 +184,11 @@ async function push(ctl: ContextController, url: string | undefined, flags: Flag
 }
 
 async function pull(ctl: ContextController, url: string | undefined, flags: Flags, deps: BackupDeps): Promise<number> {
-  const plan = planPull(ctl, { ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
-  showPull(plan)
-  const refused = plan.result.items.some((i) => i.status === 'refused') || plan.result.profiles === 'invalid'
+  const policies = deps.policies()
+  const catalog = deps.catalog()
+  const plan = planPull(ctl, { catalog, policies, ...(url ? { url } : {}), ...(deps.git ? { git: deps.git } : {}) })
+  showPull(plan, catalog)
+  const refused = plan.refused.length > 0 || plan.result.items.some((i) => i.status === 'refused') || plan.result.profiles === 'invalid'
   if (!plan.changes) {
     // Only the note of which commit was seen: the next send compares with it.
     if (!flags.dryRun) applyPull(ctl, plan)
@@ -216,4 +243,12 @@ export async function backup(ctl: () => ContextController, rest: string[], flags
   }
 }
 
-export const cmdBackup = (rest: string[], flags: Flags) => backup(() => openController(), rest, flags, { confirm: isInteractive() ? async (q) => isYes(await ask(q)) : null })
+export function cmdBackup(rest: string[], flags: Flags): Promise<number> {
+  const found = loadCliCatalog()
+  return backup(() => openController(found.catalog), rest, flags, {
+    catalog: () => found.catalog,
+    privateUnread: () => hasPrivateFolder(USER_DIR) && (!found.privateCatalog || found.privateCatalog.problems.length > 0),
+    policies: cliPolicy,
+    confirm: isInteractive() ? async (q) => isYes(await ask(q)) : null,
+  })
+}

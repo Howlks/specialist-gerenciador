@@ -11,6 +11,10 @@ import { delimiter, dirname, isAbsolute, join } from 'node:path'
 import { maskSecrets, type ImportResult } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { linkerOf, namesOf, privateCheck, publicProfiles, type PrivateCheck } from '../backup/private.ts'
+import { indexCatalog } from '../catalog.ts'
+import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
+import type { Catalog } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { BackupError, buildBackup, parseBackup, restoreBackup, type BackupLeftOut, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
 
@@ -20,9 +24,10 @@ import { BackupError, buildBackup, parseBackup, restoreBackup, type BackupLeftOu
  * `public`: anyone can read the repository; `notOurs`: the repository holds something else; `behind`: another computer
  * sent something, bring it first; `empty`: nothing to bring; `library`: the library manifest cannot be read; `invalid`:
  * the copy is not readable; `too-big`: above 20 MB; `files`: a file here could not be read or written; `partial`: the
- * restore stopped halfway; `git`: git refused, with its message.
+ * restore stopped halfway; `private`: the private catalog of this computer has a problem, so what is private is not known;
+ * `git`: git refused, with its message.
  */
-export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'git'
+export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
 
 export class GitBackupError extends Error {
   readonly code: GitBackupErrorCode
@@ -171,6 +176,16 @@ export interface GitBackupOptions {
   url?: string
   git?: GitRunner
   now?: Date
+  /**
+   * The public catalog with the private one joined. A send takes out what is private by it; without one, everything
+   * linked to a catalog id stays here, because nothing says it is public.
+   */
+  catalog?: Catalog | null
+}
+
+export interface GitPullOptions extends GitBackupOptions {
+  /** The team policies (core/team-policy.md): an item they refuse does not come in. */
+  policies?: readonly PolicySource[]
 }
 
 /** The remote as it is now, in the working copy. */
@@ -305,6 +320,13 @@ export interface GitBackupChange {
   ai: string
 }
 
+/** An item that does not go; `private`: it comes from a private catalog, or its id is not in the public one. */
+export interface GitLeftOut {
+  id: string
+  ai: string
+  reason: BackupLeftOut['reason'] | 'private'
+}
+
 export interface PushPlan {
   remote: string
   branch: string
@@ -315,7 +337,9 @@ export interface PushPlan {
   added: GitBackupChange[]
   removed: GitBackupChange[]
   changed: GitBackupChange[]
-  leftOut: BackupLeftOut[]
+  leftOut: GitLeftOut[]
+  /** Entries of profiles.json that name something private and do not go. */
+  profilesPrivate: number
   /** The connectors that go without the value of these fields. */
   stripped: StrippedConnector[]
   /** Every file that goes, with its size. */
@@ -344,7 +368,11 @@ export function carriesSecret(path: string, data: Buffer): boolean {
 /** Folders that are not the item's content and that git would not take. */
 const notContent = (path: string) => path.split('/').some((s) => s.toLowerCase() === '.git' || s === 'node_modules')
 
-function payloadOf(ctl: ContextController, now: Date): { files: Map<string, Buffer>; leftOut: BackupLeftOut[]; stripped: StrippedConnector[]; items: number; profiles: number } {
+/** The key orders of the connector files (`file#mcpServers` to names), without the private names. */
+const publicKeyOrders = (v: unknown, check: PrivateCheck): unknown =>
+  isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, names]) => [k, Array.isArray(names) ? names.filter((n) => !check.entry(String(n))) : names])) : v
+
+function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { files: Map<string, Buffer>; leftOut: GitLeftOut[]; stripped: StrippedConnector[]; items: number; profiles: number; profilesPrivate: number } {
   let backup: LibraryBackup
   try {
     backup = buildBackup(ctl, { computer: { id: '', name: '' }, now }).backup
@@ -352,10 +380,14 @@ function payloadOf(ctl: ContextController, now: Date): { files: Map<string, Buff
     if (e instanceof BackupError) throw new GitBackupError(e.code, e.message)
     throw e
   }
-  const leftOut = [...backup.leftOut]
+  const leftOut: GitLeftOut[] = [...backup.leftOut]
   const files = new Map<string, Buffer>()
   files.set('.gitattributes', Buffer.from('* -text\n'))
   const stored = recordsOf(backup.manifest).filter((record) => {
+    if (check.record(record)) {
+      leftOut.push({ id: String(record.id), ai: String(record.ai), reason: 'private' })
+      return false
+    }
     const mine = backup.files.filter((f) => inside(record, f.path) && !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
     if (mine.some(([path, data]) => carriesSecret(path, data)) || carriesSecret('', Buffer.from(JSON.stringify(record)))) {
       leftOut.push({ id: String(record.id), ai: String(record.ai), reason: 'secretText' })
@@ -365,26 +397,25 @@ function payloadOf(ctl: ContextController, now: Date): { files: Map<string, Buff
     return true
   })
   stored.sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : 1))
-  const manifest = Buffer.from(`${JSON.stringify({ ...backup.manifest, stored }, null, 2)}\n`)
+  const manifest = Buffer.from(`${JSON.stringify({ ...backup.manifest, stored, ...('keyOrders' in backup.manifest ? { keyOrders: publicKeyOrders(backup.manifest.keyOrders, check) } : {}) }, null, 2)}\n`)
   if (hasSecret(manifest.toString('utf8'))) throw new GitBackupError('library', 'secret in the manifest')
   files.set(MANIFEST, manifest)
   let profiles = 0
+  let profilesPrivate = 0
   if (backup.profiles !== null) {
-    const data = Buffer.from(backup.profiles)
-    if (carriesSecret('', data)) leftOut.push({ id: PROFILES, ai: '', reason: 'secretText' })
+    const { text, removed } = publicProfiles(backup.profiles, check)
+    if (text === null) leftOut.push({ id: PROFILES, ai: '', reason: 'unreadable' })
+    else if (carriesSecret('', Buffer.from(text))) leftOut.push({ id: PROFILES, ai: '', reason: 'secretText' })
     else {
-      files.set(PROFILES, data)
-      try {
-        const p: unknown = JSON.parse(backup.profiles)
-        profiles = isObj(p) && isObj(p.profiles) ? Object.keys(p.profiles).length : 0
-      } catch {
-        // Goes as it is, like the file here.
-      }
+      files.set(PROFILES, Buffer.from(text))
+      profilesPrivate = removed
+      const p: unknown = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text)
+      profiles = isObj(p) && isObj(p.profiles) ? Object.keys(p.profiles).length : 0
     }
   }
   const out = new Set(leftOut.map((l) => `${l.id}\n${l.ai}`))
   leftOut.sort((a, b) => a.id.localeCompare(b.id))
-  return { files, leftOut, stripped: backup.stripped.filter((s) => !out.has(`${s.id}\n${s.ai}`)), items: stored.length, profiles }
+  return { files, leftOut, stripped: backup.stripped.filter((s) => !out.has(`${s.id}\n${s.ai}`)), items: stored.length, profiles, profilesPrivate }
 }
 
 /** An item of a copy as a text to compare: its record without the date and its files. */
@@ -401,12 +432,13 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
  * What a send would do: compares this computer's library and profiles with the repository. Changes only the working copy.
  * It refuses a public repository, one that holds something else, and one another computer has sent to since.
  */
-export function planPush(ctl: ContextController, { url: asked, git = systemGit(), now = new Date() }: GitBackupOptions = {}): PushPlan {
+export function planPush(ctl: ContextController, { url: asked, git = systemGit(), now = new Date(), catalog = null }: GitBackupOptions = {}): PushPlan {
   const { url, config } = askedUrl(ctl, asked)
   for (const k of ['user.name', 'user.email']) if (!git(['config', '--get', k]).out.trim()) throw new GitBackupError('noIdentity', k)
   const privacy = remotePrivacy(ctl, url, git)
   if (privacy === 'public') throw new GitBackupError('public', url)
-  const next = payloadOf(ctl, now)
+  const check = privateCheck(catalog)
+  const next = payloadOf(ctl, now, check)
   const remote = openRemote(ctl, git, url, config)
   const before = remote.head ? filesIn(remote.clone) : new Map<string, Buffer>()
   const old = manifestOf(before)
@@ -433,6 +465,7 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
     removed,
     changed,
     leftOut: next.leftOut,
+    profilesPrivate: next.profilesPrivate,
     stripped: next.stripped,
     files: [...next.files].map(([path, d]) => ({ path, size: d.length })).sort((a, b) => (a.path < b.path ? -1 : 1)),
     items: next.items,
@@ -440,7 +473,8 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
     // Only the dates in the manifest changed: nothing to send.
     same: !!remote.head && !lines.length,
     subject: `backup: ${count(next.items, 'item')}, ${count(next.profiles, 'profile')}`,
-    body: lines.map((l) => `${l.sign} ${l.id}`).join('\n'),
+    // An item an older send carried and that is private now goes out without its name in the message.
+    body: lines.filter((l) => !check.entry(l.id)).map((l) => `${l.sign} ${l.id}`).join('\n'),
     payload: next.files,
     head: remote.head,
     git,
@@ -506,6 +540,8 @@ export interface PullPlan {
   /** What would happen to each item (`imported`: comes in; `exists` and `aiMissing`: stay out; `refused`: not safe). */
   result: ImportResult
   connectors: IncomingConnector[]
+  /** What the team policy refuses: it does not come in. */
+  refused: { id: string; ai: string; policy: RefusedItem }[]
   /** Something new comes in. */
   changes: boolean
   backup: LibraryBackup
@@ -518,13 +554,25 @@ const toGit = (e: unknown): never => {
 }
 
 /** What bringing the copy would do. Changes only the working copy; the copy is read as something a stranger wrote. */
-export function planPull(ctl: ContextController, { url: asked, git = systemGit() }: GitBackupOptions = {}): PullPlan {
+export function planPull(ctl: ContextController, { url: asked, git = systemGit(), catalog = null, policies = [] }: GitPullOptions = {}): PullPlan {
   const { url, config } = askedUrl(ctl, asked)
   const remote = openRemote(ctl, git, url, config)
   if (!remote.head) throw new GitBackupError('empty', url)
   const files = filesIn(remote.clone)
-  const manifest = manifestOf(files)
-  if (!manifest) throw new GitBackupError('notOurs', url)
+  const whole = manifestOf(files)
+  if (!whole) throw new GitBackupError('notOurs', url)
+  const refused: PullPlan['refused'] = []
+  const byId = policies.length && catalog ? indexCatalog(catalog).byId : {}
+  const link = linkerOf(policies.length ? catalog : null)
+  // Judged by the id the copy gives and by the one its name has in this computer's catalog: the copy may leave its own out.
+  const stored = (whole.stored as unknown[]).filter((r) => {
+    if (!isObj(r)) return true
+    const ids = new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? [])])
+    const [policy] = refusedItems([...ids], byId, policies)
+    if (policy) refused.push({ id: String(r.id), ai: String(r.ai), policy })
+    return !policy
+  })
+  const manifest = { ...whole, stored }
   let backup: LibraryBackup
   let result: ImportResult
   try {
@@ -557,7 +605,7 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       const runs = [c.command, ...(Array.isArray(c.args) ? c.args : []), c.url].filter((x) => typeof x === 'string').join(' ')
       return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
     })
-  return { remote: url, branch: remote.branch, result, connectors, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
+  return { remote: url, branch: remote.branch, result, connectors, refused, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
 }
 
 /** Brings the copy in after the person confirmed. Nothing here is replaced; the items wait in the library. */

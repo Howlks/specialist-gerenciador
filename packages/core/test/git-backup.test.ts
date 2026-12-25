@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
 import { applyPull, applyPush, carriesSecret, checkRemote, gitBackupConfig, gitBackupHistory, planPull, planPush, remotePrivacy, systemGit, type GitRunner } from '../src/node/git-backup.ts'
+import type { PolicySource } from '../src/policy.ts'
+import type { Catalog } from '../src/types.ts'
 import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
 import { removeTree } from './temp-folder.ts'
 
@@ -89,6 +91,92 @@ describe('no secret leaves', { timeout: 120000 }, () => {
     expect(all).toContain('gh-mcp')
     expect(all).toContain('${HOST}')
     for (const s of ['segredo', KEY, 'q8Zr71LmTx04bWvY', f.home, f.home.replace(/\\/g, '\\\\')]) expect(all).not.toContain(s)
+  })
+})
+
+describe('the private catalog and the team policy', { timeout: 180000 }, () => {
+  const entry = (id: string, more = {}) => ({ id, name: id, repo: `ana/${id}`, kind: 'skill', env: ['ccpc'], deps: [], cats: [], i: { t: 'skilldir', url: `https://github.com/ana/${id}`, dir: id }, ...more })
+  const catalog = {
+    items: [entry('sql-helper'), entry('remotion-video'), entry('acme-review', { private: true, i: { t: 'skilldir', dir: 'review-rules' } }), entry('acme-db', { private: true, kind: 'mcp', i: { t: 'cmd', c: ['claude mcp add acme-postgres -- npx acme-db'] } })],
+    packs: [{ id: 'acme-start', name: 'Acme', mods: ['acme-review'], private: true }],
+  } as unknown as Catalog
+
+  function team() {
+    const f = computer()
+    write(join(f.home, '.claude', 'skills', 'review-rules', 'SKILL.md'), skill('review-rules', 'How Acme reviews.'))
+    const json = JSON.parse(readFileSync(join(f.home, '.claude.json'), 'utf8'))
+    json.mcpServers['acme-postgres'] = { command: 'npx', args: ['acme-db'] }
+    write(join(f.home, '.claude.json'), json)
+    write(join(f.home, '.specialist-agent', 'private-catalog', 'catalog.json'), catalog)
+    write(join(f.home, '.specialist-agent', 'private-catalog', 'config.json'), { version: 1, url: 'https://git.example.test/acme/catalog' })
+    write(join(f.home, '.specialist-agent', 'policy.json'), { version: 1, required: ['acme-review'] })
+    write(join(f.home, '.specialist-agent', 'profiles.json'), {
+      version: 1,
+      pinned: ['claude:skill:review-rules', 'sql-helper'],
+      profiles: { mine: { name: 'Mine', include: ['acme-review', 'remotion-video'], exclude: ['claude:mcp:acme-postgres'], catalogItems: ['sql-helper', 'acme-review'], tools: { 'acme-postgres': ['q'], postgres: ['q'] } }, 'acme-start': { name: 'Acme start' } },
+    })
+    return f
+  }
+  const PRIVATE = /acme|review-rules|policy\.json|private-catalog/i
+
+  it('nothing private leaves: item, name, id, connector, profile entry, message or policy file', () => {
+    const f = team()
+    // Stored without a catalog, so the record has no link: the name gives it away.
+    f.ctl.store(['claude:skill:review-rules', 'claude:mcp:acme-postgres', 'claude:mcp:postgres', 'claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const url = bare(f)
+    const plan = planPush(f.ctl, { url, git: f.git, catalog })
+    expect(plan.added.map((x) => x.id)).toEqual(['claude:mcp:postgres', 'claude:skill:sql-helper', 'profiles.json'])
+    expect(plan.leftOut).toEqual(['claude:mcp:acme-postgres', 'claude:skill:review-rules'].map((id) => ({ id, ai: 'claude', reason: 'private' })))
+    expect(plan.profilesPrivate).toBe(6)
+    applyPush(f.ctl, plan)
+    const all = f.git(['-C', url, 'log', '-p', '--all', '--text']).out
+    expect(all).toContain('sql-helper')
+    expect(all).toContain('"postgres"')
+    expect(all).not.toMatch(PRIVATE)
+    expect(readFileSync(join(f.home, '.specialist-agent', 'profiles.json'), 'utf8')).toMatch(PRIVATE)
+    expect(planPush(f.ctl, { git: f.git, catalog }).same).toBe(true)
+  })
+
+  it('an id the public catalog does not have stays too: the private catalog may have been removed', () => {
+    const f = team()
+    const linked = createContextController({ home: f.home, project: null, env: f.env, catalog })
+    linked.store(['claude:skill:review-rules', 'claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const url = bare(f)
+    const publicOnly = { items: catalog.items.filter((m) => !m.private), packs: [] } as unknown as Catalog
+    const ids = (c: Catalog | null) => planPush(f.ctl, { url, git: f.git, catalog: c }).added.map((x) => x.id).filter((id) => id !== 'profiles.json')
+    expect(ids(publicOnly)).toEqual(['claude:skill:sql-helper'])
+    expect(ids(null)).toEqual([])
+  })
+
+  it('an item sent before it was private leaves the repository, without its name in the message', () => {
+    const f = team()
+    removeTree(join(f.home, '.specialist-agent', 'profiles.json'))
+    f.ctl.store(['claude:skill:review-rules', 'claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const url = bare(f)
+    applyPush(f.ctl, planPush(f.ctl, { url, git: f.git, catalog: null }))
+    const plan = planPush(f.ctl, { git: f.git, catalog })
+    expect(plan).toMatchObject({ same: false, removed: [{ id: 'claude:skill:review-rules' }], body: '' })
+    applyPush(f.ctl, plan)
+    expect(f.git(['-C', url, 'show', '--name-only', '--format=%B', 'main']).out).toContain('backup: 1 item')
+    expect(f.git(['-C', url, 'ls-tree', '-r', '--name-only', 'main']).out).not.toMatch(PRIVATE)
+  })
+
+  it('pull leaves out what the policy refuses, also when the copy does not say which item it is', () => {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(['claude:skill:sql-helper', 'claude:skill:remotion-video'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git, catalog }))
+    const b = computer()
+    for (const n of ['sql-helper', 'remotion-video']) removeTree(join(b.home, '.claude', 'skills', n))
+    const policies: PolicySource[] = [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items: ['sql-helper'], owners: [] }, required: [] } }]
+    const plan = planPull(b.ctl, { url, git: b.git, catalog, policies })
+    expect(plan.refused).toMatchObject([{ id: 'claude:skill:sql-helper', ai: 'claude', policy: { id: 'sql-helper', reason: 'forbidden-item', file: '/policy.json' } }])
+    expect(plan.result.items).toMatchObject([{ id: 'claude:skill:remotion-video', status: 'imported' }])
+    applyPull(b.ctl, plan)
+    expect(b.ctl.library.read().stored.map((s) => s.id)).toEqual(['claude:skill:remotion-video'])
+    // Only the working copy of the remote has it.
+    expect(JSON.stringify(snapshot(b.home, outside))).not.toContain('Write SQL')
+    expect(planPull(computer().ctl, { url, git: b.git, catalog }).refused).toEqual([])
   })
 })
 

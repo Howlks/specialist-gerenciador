@@ -37,23 +37,31 @@ R17. Nothing local is replaced or deleted. The items go to the library, out of t
 R18. `history` makes no network request: the last 20 sends, or all with `--all`, with date, short hash, subject and item lines. Without a backup it says so and exits with 0.
 R19. Only `backup push` runs `git push`; no other command calls this code.
 
+**Private catalog and team policy**
+R20. `push` leaves out, listed as private, an item of the private catalog (`private-catalog.md`), by its link, its name or its folder, and one linked to an id the public catalog does not have. `profiles.json` goes without the pins, list entries, tools and profiles that name a private item or pack, and the key orders without its connectors; the plan says how many entries. An item an older send carried goes out of the repository, and the commit message does not name it. The private catalog's folder and the policy files are never read into a send.
+R21. When the private catalog is on this computer and has a problem, `push` stops with exit 1: what is private is not known. A `profiles.json` that is not JSON is left out.
+R22. `pull` follows the policies of the open project and of the machine (`team-policy.md`): a refused item does not come in, is listed with its reason and file, and makes the exit 1; the others go on. It is judged by the id the copy gives and by the one its name has in this computer's catalog. An invalid policy stops `pull`, also with `--dry-run`, before anything is read from the repository. `push` and `history` do not read the policies.
+
 ## Files
 
 - `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the manager's window can call; the address, the public check and the last gate for secrets
-- `packages/core/src/node/drive-backup.ts` — the content and the restore, shared with Drive; `packages/core/src/backup/secrets.ts` — the detectors and the connector cleaning
+- `packages/core/src/node/drive-backup.ts` — the content and the restore, shared with Drive; `packages/core/src/backup/secrets.ts` — the detectors and the connector cleaning; `packages/core/src/backup/private.ts` — what is private (R20)
 - `packages/cli/src/commands/backup.ts` — the plan, the question and the messages; `packages/cli/src/help-tools.ts` — its help
 
 ## Tests
 
-- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside
+- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22)
 - `packages/core/test/backup-secrets.test.ts` — the connector cleaning (R8)
-- `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history
+- `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history; the private catalog left out, an unreadable one, an invalid policy and a refused item (R20 to R22)
 
 ## Known failures
 
 - A secret with no known format, no telling name or in a sentence gets through. The plan lists each file before the question, and the repository must be private.
 - A secret inside a remote connector's address path (`https://host/s/<secret>`) is not recognized.
 - An item with a large `node_modules` or `.git` counts them toward the 20 MB, although they do not go.
+- An item sent before it became private stays in the repository's older commits.
+- Text the person wrote (a profile's description, a file of a public item) may mention a private name: only ids and names in their own fields are looked at.
+- A refused item is not in this library, so the next `push` from here takes it out of the repository; the plan shows it.
 - Codex connectors and plugin switches stay in the AI's own file, so they are listed as left out.
 - The executable bit of a script is not kept on Windows.
 - Outside this spec: the backup screen in the manager, merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).

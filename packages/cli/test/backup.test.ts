@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { systemGit } from '@specialist-agent/core/node/git-backup'
-import { createFakeHome, snapshot } from './small-home.ts'
+import { createFakeHome, skill, snapshot, write } from './small-home.ts'
+import { removeTree } from './temp-folder.ts'
 import { backup } from '../src/commands/backup.ts'
+import { loadCliCatalog } from '../src/context.ts'
 
 useManagerLanguage()
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
@@ -75,9 +77,46 @@ describe('backup', { timeout: 240000 }, () => {
     const url = join(f.root, 'copia.git')
     f.git('init', '--bare', '--quiet', url)
     const git = systemGit(f.env)
-    expect(await backup(() => f.ctl, ['push', url], {}, { git, confirm: async () => false })).toBe(0)
+    const known = { catalog: () => loadCliCatalog().publicCatalog, privateUnread: () => false, policies: () => [] }
+    expect(await backup(() => f.ctl, ['push', url], {}, { ...known, git, confirm: async () => false })).toBe(0)
     expect(f.git('-C', url, 'for-each-ref')).toBe('')
-    expect(await backup(() => f.ctl, ['push', url], {}, { git, confirm: async () => true })).toBe(0)
+    expect(await backup(() => f.ctl, ['push', url], {}, { ...known, git, confirm: async () => true })).toBe(0)
     expect(f.git('-C', url, 'for-each-ref')).toContain('refs/heads/')
+  })
+
+  it('push keeps the private catalog here; pull stops on an invalid policy and leaves out what a policy refuses', () => {
+    const a = computer()
+    write(join(a.home, '.claude', 'skills', 'acme-review', 'SKILL.md'), skill('acme-review', 'How Acme reviews.'))
+    const own = join(a.home, '.specialist-agent', 'private-catalog')
+    write(join(own, 'config.json'), JSON.stringify({ version: 1, url: 'https://git.example.test/acme/catalog', commit: '', connector: false }))
+    const items = [{ id: 'acme-review', name: 'Acme review', repo: 'acme/review-skill', kind: 'skill', env: ['ccpc'], sub: 'Our rules', i: { t: 'skilldir', url: 'https://github.com/acme/review-skill', dir: 'acme-review' } }]
+    write(join(own, 'catalog.json'), JSON.stringify({ version: 1, items, packs: [] }))
+    a.ctl.store(['claude:skill:acme-review', 'claude:skill:caveman'], { ai: 'claude', noRouter: true })
+    const url = join(a.root, 'copia.git')
+    a.git('init', '--bare', '--quiet', '-b', 'main', url)
+    const sent = a.run('push', url, '--yes')
+    expect(sent.code, sent.all).toBe(0)
+    expect(sent.out).toContain('claude:skill:acme-review: is from a private catalog')
+    expect(a.git('-C', url, 'log', '-p', '--all', '--text')).not.toMatch(/acme/i)
+    write(join(own, 'catalog.json'), '{ broken')
+    const unread = a.run('push', '--yes')
+    expect(unread.code).toBe(1)
+    expect(unread.all).toContain('private update')
+
+    const b = computer()
+    removeTree(join(b.home, '.claude', 'skills', 'caveman'))
+    const policy = join(b.project, 'specialist-policy.json')
+    write(policy, '{ broken')
+    const before = snapshot(b.home)
+    const stopped = b.run('pull', url, '--yes')
+    expect(stopped.code).toBe(1)
+    expect(stopped.all).toContain('The policy has problems')
+    expect(snapshot(b.home)).toEqual(before)
+    write(policy, JSON.stringify({ version: 1, forbidden: { items: ['caveman'] } }))
+    const pulled = b.run('pull', url, '--yes')
+    expect(pulled.code).toBe(1)
+    expect(pulled.all).toMatch(/refused by the policy \(1\)[\s\S]*claude:skill:caveman/)
+    expect(b.ctl.library.read().stored).toEqual([])
+    expect(existsSync(join(b.home, '.claude', 'skills', 'caveman'))).toBe(false)
   })
 })
