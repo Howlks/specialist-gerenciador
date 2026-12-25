@@ -113,6 +113,12 @@ export function editConfig(file: string, change: (data: Record<string, unknown>)
   }
 }
 
+/** The size and the date of a file, to know that another process wrote it; empty when it is missing. */
+export function fileStamp(file: string): string {
+  const st = statSync(file, { throwIfNoEntry: false })
+  return st ? `${st.size}-${st.mtimeMs}` : ''
+}
+
 export function isDir(p: string) {
   try {
     return statSync(p).isDirectory()

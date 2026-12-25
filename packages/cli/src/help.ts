@@ -2,7 +2,6 @@
 import type { Catalog } from '@specialist-agent/core/types'
 import { aiSentence } from '@specialist-agent/core/ais'
 import type { Command } from './args.ts'
-import { REMOVABLE } from '@specialist-agent/core/node/remove-from-ai'
 import { AIS } from 'specialist-context'
 import { aiNames, aiValues } from './context-controller.ts'
 import { newToolsHelp, newToolsRows } from './help-tools.ts'
@@ -30,7 +29,9 @@ function general(version: string) {
   row('catalog <id>', tx('Mostra tudo sobre um projeto', 'Show everything about a project'))
   row('combos [id]', tx('Combos prontos de projetos', 'Ready-made packs of projects'), 'packs')
   row(tx('install <alvos>', 'install <targets>'), tx('Instala projetos, combos ou um código SA-', 'Install projects, packs or an SA- code'))
-  row(tx('remove <itens>', 'remove <items>'), tx('Remove skills e conectores das outras IAs', 'Remove skills and connectors of the other AIs'))
+  row('list', tx('Mostra o que está instalado em cada IA, a versão e o que tem atualização', 'Show what each AI has installed, the version and what has an update'))
+  row(tx('update [itens]', 'update [items]'), tx('Mostra o que tem versão nova e o que muda, e atualiza', 'Show what has a newer version and what changes, and update'))
+  row(tx('remove <itens>', 'remove <items>'), tx('Remove skills, plugins, agentes e conectores de qualquer IA (--undo traz de volta)', 'Remove skills, plugins, agents and connectors from any AI (--undo brings them back)'))
   row(tx('rollback <id ou chave>', 'rollback <id or key>'), tx('Volta um item para a versão de antes da atualização', 'Take an item back to the version before the update'))
   row('pc', tx('Mostra o que roda bem no seu computador', 'Show what runs well on your computer'), 'doctor')
   row('pro', tx(`${BRAND} Pro (ainda não disponível) e como apoiar o projeto`, `${BRAND} Pro (not available yet) and how to support the project`))
@@ -93,14 +94,45 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--no-protocol', tx('não registra os links specialist-agent:// do site', "does not register the site's specialist-agent:// links"))
   },
   rollback() {
-    say(`  ${c.bold(tx(`${CLI} rollback <id ou chave>`, `${CLI} rollback <id or key>`))}`)
-    say(tx('  Volta um item para a versão guardada antes da última atualização feita pelo gerenciador.', '  Takes an item back to the version kept before the last update made by the manager.'))
-    say(tx('  Mostra para qual versão vai e o código do plano, e abre o gerenciador para você confirmar.', '  Shows the target version and the plan code, and opens the manager for you to confirm.'))
+    say(`  ${c.bold(tx(`${CLI} rollback <id ou chave> [--yes] [--dry-run]`, `${CLI} rollback <id or key> [--yes] [--dry-run]`))}`)
+    say(tx('  Volta um item para a versão guardada antes da última atualização, feita pela janela ou por este terminal.', '  Takes an item back to the version kept before its last update, made in the window or in this terminal.'))
+    say(tx('  Mostra para qual versão vai, o código do plano e os comandos, e pergunta antes de mudar.', '  Shows the target version, the plan code and the commands, and asks before changing anything.'))
     say(tx('  Aceita o id do catálogo ou a chave do item instalado, como skill:<nome>.', '  Takes the catalog id or the key of the installed item, such as skill:<name>.'))
     say()
     say('  ' + c.bold(tx('Exemplos', 'Examples')))
     say(`    ${CLI} rollback superpowers`)
-    say(`    ${CLI} rollback skill:roblox-game`)
+    say(`    ${CLI} rollback skill:roblox-game --dry-run`)
+  },
+  list() {
+    say(`  ${c.bold(tx(`${CLI} list [--ai <ia>] [--check] [--json]`, `${CLI} list [--ai <ai>] [--check] [--json]`))}`)
+    say(tx('  Mostra o que está instalado em cada IA, com a versão e se tem atualização, igual à janela. Não muda nada.', '  Shows what each AI has installed, with its version and whether it has an update, as the window does. It changes nothing.'))
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row(tx('--ai <ia>', '--ai <ai>'), aiValues())
+    row('--check', tx('verifica as versões agora (sem ela, vale a última verificação)', 'checks the versions now (without it, the last check counts)'))
+    row('--json', tx('imprime em JSON, sem caminhos nem comandos', 'prints JSON, without paths or commands'))
+    say()
+    say('  ' + c.bold(tx('Exemplos', 'Examples')))
+    say(`    ${CLI} list --ai cursor`)
+    say(`    ${CLI} list --check --json`)
+  },
+  update() {
+    say(`  ${c.bold(tx(`${CLI} update [<itens...> | --all] [--ai <ia>] [--dry-run] [--explain] [--yes]`, `${CLI} update [<items...> | --all] [--ai <ai>] [--dry-run] [--explain] [--yes]`))}`)
+    say(tx('  Verifica o que tem versão nova. Sem itens e sem --all, só mostra a lista. Com eles, mostra o que muda e a', '  Checks what has a newer version. Without items and without --all, it only lists. With them, it shows what changes and'))
+    say(tx('  segurança da versão nova, pergunta e atualiza, igual à janela. A versão de antes fica guardada para o rollback.', '  the security of the new version, asks and updates, as the window does. The version before is kept for rollback.'))
+    say(tx('  Um item bloqueado pela nossa revisão ou pela política não atualiza. Uma versão que você ignorou só volta pelo nome.', '  An item blocked by our review or by the policy is not updated. A version you skipped comes back only by its name.'))
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row('--all', tx('tudo o que tem versão nova', 'everything with a newer version'))
+    row(tx('--ai <ia>', '--ai <ai>'), aiValues())
+    row('--dry-run', tx('só mostra o que mudaria', 'only shows what would change'))
+    row('--explain', tx('mostra também o texto que mudou', 'also shows the text that changed'))
+    row('--yes', tx('atualiza sem perguntar', 'updates without asking'), '-y')
+    say()
+    say('  ' + c.bold(tx('Exemplos', 'Examples')))
+    say(`    ${CLI} update`)
+    say(`    ${CLI} update superpowers --dry-run --explain`)
+    say(`    ${CLI} update --all --ai codex`)
   },
   link() {
     say(`  ${c.bold(`${CLI} link <specialist-agent://...>`)}`)
@@ -176,18 +208,23 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   },
   remove() {
     say(`  ${c.bold(tx(`${CLI} remove <itens...> [--ai <ia>] [--yes] [--dry-run]`, `${CLI} remove <items...> [--ai <ai>] [--yes] [--dry-run]`))}`)
-    say(tx('  Remove skills e conectores MCP de qualquer IA menos o Claude Code. Antes, mostra o que sai e para onde vai, e pergunta.', '  Removes skills and MCP connectors of any AI but Claude Code. Shows what goes and where it goes first, and asks.'))
+    say(`  ${c.bold(tx(`${CLI} remove --undo [itens...] [--yes] [--dry-run]`, `${CLI} remove --undo [items...] [--yes] [--dry-run]`))}`)
+    say(tx('  Remove skills e conectores MCP de qualquer IA, e plugins, mods e agentes do Claude Code. Mostra o que sai e pergunta.', '  Removes skills and MCP connectors of any AI, and plugins, mods and agents of Claude Code. Shows what goes and asks.'))
     say(tx('  A pasta da skill vai para ~/.specialist-agent/trash; a configuração do conector é copiada para', "  The skill folder goes to ~/.specialist-agent/trash; the connector's settings are copied to"))
-    say(tx('  ~/.specialist-agent/removed antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.', "  ~/.specialist-agent/removed before leaving the AI's file. Claude Code items are removed in the window."))
+    say(tx('  ~/.specialist-agent/removed antes de sair do arquivo da IA. O --undo traz de volta a última remoção, ou o', "  ~/.specialist-agent/removed before leaving the AI's file. --undo brings back the last removal, or the"))
+    say(tx('  que você disser. Programas e pastas de aplicativos saem pela janela.', '  items you name. Programs and app folders are removed in the window.'))
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
-    row(tx('--ai <ia>', '--ai <ai>'), tx(`${REMOVABLE.join(', ')} (padrão: procura em todas)`, `${REMOVABLE.join(', ')} (default: looks in all of them)`))
+    row(tx('--ai <ia>', '--ai <ai>'), tx(`${aiValues()} (padrão: procura em todas)`, `${aiValues()} (default: looks in all of them)`))
+    row('--undo', tx('traz de volta o que o remove tirou', 'brings back what remove took out'))
     row('--yes', tx('remove sem perguntar', 'removes without asking'), '-y')
     row('--dry-run', tx('só mostra o que sairia', 'only shows what would be removed'))
     say()
     say('  ' + c.bold(tx('Exemplos', 'Examples')))
     say(`    ${CLI} remove cursor:mcp:figma`)
     say(`    ${CLI} remove codex-data --ai codex --dry-run`)
+    say(`    ${CLI} remove superpowers --ai claude`)
+    say(`    ${CLI} remove --undo superpowers`)
   },
   pc() {
     say(`  ${c.bold(tx(`${CLI} pc [opções]`, `${CLI} pc [options]`))}  ${c.dim('doctor')}`)

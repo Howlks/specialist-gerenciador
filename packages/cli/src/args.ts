@@ -8,7 +8,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'rules' | 'overlap' | 'backup' | 'analyze' | 'sandbox' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'list' | 'update' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'rules' | 'overlap' | 'backup' | 'analyze' | 'sandbox' | 'help' | 'version'
 
 /** Every name the parser accepts: each command and the aliases the help shows. */
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -17,6 +17,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   catalog: 'catalog',
   combos: 'combos', combo: 'combos', packs: 'combos',
   install: 'install',
+  list: 'list',
+  update: 'update',
   remove: 'remove',
   link: 'link',
   rollback: 'rollback',
@@ -53,7 +55,7 @@ export type Flag =
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
   | 'tools' | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
-  | 'sandbox' | 'network' | 'env'
+  | 'sandbox' | 'network' | 'env' | 'undo'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -99,6 +101,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   sandbox: ['sandbox'],
   network: ['network'],
   env: ['env'],
+  undo: ['undo'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', tools: 'playwright', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en', network: 'api.example.com', env: 'API_KEY' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
@@ -113,10 +116,12 @@ const ALLOWED: Record<Command, Flag[]> = {
   catalog: ['all', 'update', 'type', 'category', 'where', 'os'],
   combos: ['update'],
   install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced', 'ai', 'sandbox', 'network', 'folder', 'env'],
-  remove: ['ai', 'yes', 'dryRun'],
+  list: ['ai', 'check', 'json'],
+  update: ['all', 'ai', 'yes', 'dryRun', 'explain'],
+  remove: ['ai', 'yes', 'dryRun', 'undo'],
   // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --help and --version first (-v: only the version).
   link: [],
-  rollback: [],
+  rollback: ['yes', 'dryRun'],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['yes'],
   mcp: ['compact'],

@@ -21,7 +21,7 @@ import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
-import type { RunStep } from './jobs.ts'
+import type { Log, RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
@@ -79,11 +79,13 @@ interface OpsDeps {
   /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
   trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
+  /** Where each removed thing was kept (see Deps of the controller). */
+  onKept?: (entry: Entry, path: string) => void
   /** The context controller of the other AIs, made again for each read (tests: with a fake home). */
   controller?: () => ContextController
 }
 
-export function createOps({ ctx, claude, exec, trash, registry, controller = () => aiController(ctx) }: OpsDeps) {
+export function createOps({ ctx, claude, exec, trash, registry, onKept, controller = () => aiController(ctx) }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
@@ -279,13 +281,23 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     const toTrash = fn(T.trash, async (log, _job, _answer, signal) => {
       const r = await trash(e.path || '', signal)
       // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
-      if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
+      if (typeof r === 'string') onKept ? onKept(e, r) : log('! ' + T.keptInOwnTrash(r))
       return { ok: r !== false }
     })
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
     if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
-    if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
+    if (e.source === 'mcp') {
+      const out = async (log: Log) => {
+        const r = await claude.removeMcp(e.id, log)
+        if (r.ok && r.backup) {
+          log(T.connectorRemoved(ctx.claudeJson, r.backup))
+          onKept?.(e, r.backup)
+        }
+        return r
+      }
+      return [header, fn(T.remove(e.name), out), forget]
+    }
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
       const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []

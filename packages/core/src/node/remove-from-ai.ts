@@ -1,7 +1,7 @@
 // Removing the skills and MCP servers of every AI but Claude Code from the terminal (manager/manage-cursor-and-codex.md R8, R9).
 // A skill folder goes to ~/.specialist-agent/trash/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
 // ~/.specialist-agent/removed/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
-// Claude Code items are removed from the window, which also updates registry.json.
+// Claude Code items are the manager's: the terminal removes them with the window's own code, which also updates registry.json.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
@@ -30,7 +30,7 @@ export interface Removal {
 export interface RemovalPlan {
   removals: Removal[]
   /** One line per target that cannot be removed: when there is any, nothing is removed. */
-  problems: { target: string; text: string }[]
+  problems: { target: string; text: string; /** Not in these AIs: the caller looks in Claude Code. */ code?: 'claude' | 'not-found' }[]
 }
 
 export interface RemovalResult {
@@ -75,8 +75,8 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const present = new Set(ctl.present())
   const problems: RemovalPlan['problems'] = []
   const removals: Removal[] = []
-  const claudeText = (t: string) => T(`${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`, `${t} belongs to Claude Code: remove it in the window (${MANAGER_CLI} open).`)
-  if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target) })) }
+  const claudeText = (t: string) => T(`${t} é do Claude Code: use --ai claude.`, `${t} belongs to Claude Code: use --ai claude.`)
+  if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target), code: 'claude' as const })) }
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
   const all = REMOVABLE.map((x) => AI_NAME[x]).join(', ')
   if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T(`Nenhuma destas IAs está neste computador: ${all}.`, `None of these AIs is on this computer: ${all}.`) }] }
@@ -95,7 +95,7 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     const t = target.trim()
     const isId = AIS.some((x) => t.toLowerCase().startsWith(`${x}:`))
     if (/^claude:/i.test(t)) {
-      problems.push({ target, text: claudeText(target) })
+      problems.push({ target, text: claudeText(target), code: 'claude' })
       continue
     }
     const matches = (i: ContextItem) => (isId ? baseId(i.id) === t || i.id === t : i.name.toLowerCase() === t.toLowerCase() || folderOf(i).toLowerCase() === t.toLowerCase())
@@ -103,11 +103,13 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     // An exact id wins: the library names the second item with the same id `<id>#2`, and the first one must stay reachable.
     const exact = isId ? all.filter((i) => i.id === t) : []
     let found = exact.length ? exact : all.filter(matches)
+    // The name a person installed it by: the catalog's id.
+    if (!found.length && !isId) found = all.filter((i) => i.catalogId?.toLowerCase() === t.toLowerCase())
     // The same skill read from another AI's folder (Cursor also reads ~/.agents/skills) is not the one to remove.
     if (found.length > 1 && found.some((i) => i.manageable)) found = found.filter((i) => i.manageable)
     if (!found.length) {
       const inClaude = !isId && claudeItems().some(matches)
-      problems.push({ target, text: inClaude ? claudeText(target) : T(`Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.`, `Could not find ${target} among the skills and connectors of ${ais.map((x) => AI_NAME[x]).join(' and ')}.`) })
+      problems.push({ target, code: inClaude ? 'claude' : 'not-found', text: inClaude ? claudeText(target) : T(`Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.`, `Could not find ${target} among the skills and connectors of ${ais.map((x) => AI_NAME[x]).join(' and ')}.`) })
       continue
     }
     if (found.length > 1) {

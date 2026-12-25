@@ -165,8 +165,27 @@ export async function windowsDefault(run: Run): Promise<'chrome' | 'edge' | 'bra
   return 'outro'
 }
 
-export function createSystem(d: Deps): System {
-  const { os } = d
+/**
+ * Only renames, never copies: copying dozens of GB would freeze the agent and could fill the system disk. On another
+ * disk (EXDEV), the folder goes to `.sa-trash` next to it, on the same disk (name with a dot: out of the list). If the
+ * rename fails (folder in use), nothing was touched. Returns where the folder ended up: the system trash does not show it.
+ * The terminal removes with it too, so `remove --undo` knows where everything is.
+ */
+export function moveToOwnTrash(filePath: string, ownTrash: string): string | false {
+  const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(filePath)}`
+  for (const folder of [ownTrash, join(dirname(filePath), '.sa-trash')]) {
+    try {
+      mkdirSync(folder, { recursive: true })
+      renameSync(filePath, join(folder, name))
+      return join(folder, name)
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EXDEV') return false
+    }
+  }
+  return false
+}
+
+export function createSystem(d: Deps): System {  const { os } = d
   const exists = d.exists || existsSync
   const isFolder =
     d.isFolder ||
@@ -215,24 +234,8 @@ export function createSystem(d: Deps): System {
     return openFolder(dirname(filePath))
   }
 
-  /**
-   * Only renames, never copies: copying dozens of GB would freeze the agent and could fill the system disk. On another
-   * disk (EXDEV), the folder goes to `.sa-trash` next to it, on the same disk (name with a dot: out of the list). If the
-   * rename fails (folder in use), nothing was touched. Returns where the folder ended up: the system trash does not show it.
-   */
-  function moveToOwn(filePath: string): string | false {
-    const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(filePath)}`
-    for (const folder of [d.ownTrash, join(dirname(filePath), '.sa-trash')]) {
-      try {
-        mkdirSync(folder, { recursive: true })
-        renameSync(filePath, join(folder, name))
-        return join(folder, name)
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'EXDEV') return false
-      }
-    }
-    return false
-  }
+  const moveToOwn = (filePath: string) => moveToOwnTrash(filePath, d.ownTrash)
+
 
   async function trash(filePath: string, signal?: AbortSignal): Promise<boolean | string> {
     if (!filePath || !exists(filePath) || signal?.aborted) return false

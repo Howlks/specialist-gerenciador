@@ -1,10 +1,11 @@
 // Everything the app does in Claude Code: plugins, mods, skills and MCP connectors.
 // Uses the official command line (claude plugin ..., claude mcp ...) and, if it is missing, the files. What Claude Code
 // has installed is read through the specialist-context adapter, the same read as the context controller's.
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
-import { type ContextItem, MEASUREMENTS_FILE, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
+import { forgetMarketplace, lonelyMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
+import { type ContextItem, MEASUREMENTS_FILE, REMOVED_FOLDER, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
 import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
@@ -18,6 +19,8 @@ export interface StepResult {
   out?: string
   missing?: boolean
   needsApproval?: { command: string; sha256: string }
+  /** The copy of a removed connector's configuration. */
+  backup?: string
 }
 
 /** The JSON output sometimes comes with warnings before it. Takes from the first [ or { to the end. */
@@ -349,6 +352,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const { r, json, v } = await pluginCli(['plugin', 'uninstall', id], [], { timeout: 120000, onData })
     const ok = pluginOk(r, json)
     blameOld(ok, v, onData)
+    // The marketplace our install brought leaves with its last plugin. One the person added has no record: it stays.
+    const alone = ok && !pluginInstalled(ctx, id) ? lonelyMarketplace(ctx, id) : null
+    if (alone && (await cli(['plugin', 'marketplace', 'remove', alone], { onData })).ok) forgetMarketplace(ctx, alone)
     return { ok, missing: r.missing, out: r.out + r.err }
   }
 
@@ -421,23 +427,42 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out: '' }
     })
 
+  /** Keeps the configuration of a connector that is leaving, as the library does for the other AIs: `removed/claude/mcp/<name>-<date>.json`. */
+  function keepMcp(name: string, config: McpConfig): string {
+    const day = new Date()
+    const p = (n: number) => String(n).padStart(2, '0')
+    const stamp = `${day.getFullYear()}${p(day.getMonth() + 1)}${p(day.getDate())}-${p(day.getHours())}${p(day.getMinutes())}${p(day.getSeconds())}`
+    const base = join(ctx.data, REMOVED_FOLDER, 'claude', 'mcp', `${name.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'item'}-${stamp}`)
+    let file = `${base}.json`
+    for (let n = 2; existsSync(file); n++) file = `${base}-${n}.json`
+    // It may have a secret: mode 600 on Mac and Linux.
+    writeJson(file, config, { mode: 0o600 })
+    return file
+  }
+
   const removeMcp = (name: string, onData?: OnData): Promise<StepResult> =>
     isProtected(onData, async () => {
       const store = mcpOffToChange()
       const enabled = mcpOnToChange()[name]
+      const config = enabled ?? store[name]
+      const backup = config ? keepMcp(name, config) : undefined
       let out = ''
       // First out of Claude Code: if that fails, the saved copy stays (it may be the only one left of the configuration).
       if (enabled) {
         const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
         if (r.missing) editMcp((m) => delete m[name])
-        else if (!r.ok) return { ok: false, out: r.out + r.err }
+        else if (!r.ok) {
+          // Nothing left: the copy would only be a second place with the configuration.
+          if (backup) rmSync(backup, { force: true })
+          return { ok: false, out: r.out + r.err }
+        }
         out = r.out + r.err
       }
       if (store[name]) {
         delete store[name]
         writeStashed(store)
       }
-      return { ok: true, out }
+      return { ok: true, out, ...(backup ? { backup } : {}) }
     })
 
   return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, costs, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }

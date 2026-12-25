@@ -5,7 +5,7 @@ import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
 import { validDismissedTips } from '@specialist-agent/core/system-tips'
 import type { Registry, Settings } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
-import { readJson, writeJson } from './files.ts'
+import { fileStamp, readJson, writeJson } from './files.ts'
 
 export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, reportedGpu: null, contextWindow: null, accountHintClosed: false, dismissedTips: [] }
 
@@ -68,19 +68,34 @@ export type RegistryStore = ReturnType<typeof createRegistry>
 
 export function createRegistry(ctx: Pick<Ctx, 'registryFile'>) {
   // Only a file of this format counts: another one (an older version's, a hand edit) starts the registry empty.
-  const load = (): Registry => {
+  const read = (): Registry | null => {
     const r = readJson<Partial<Registry> | null>(ctx.registryFile, null)
-    return r?.version === 1 && r.items && typeof r.items === 'object' && !Array.isArray(r.items) ? (r as Registry) : { version: 1, items: {} }
+    return r?.version === 1 && r.items && typeof r.items === 'object' && !Array.isArray(r.items) ? (r as Registry) : null
   }
+  const load = (): Registry => read() ?? { version: 1, items: {} }
+  let stamp = fileStamp(ctx.registryFile)
   let r = load()
-  const save = () => writeJson(ctx.registryFile, r)
+  const save = () => {
+    writeJson(ctx.registryFile, r)
+    stamp = fileStamp(ctx.registryFile)
+  }
+  /** Takes what the terminal wrote while the agent runs. A file that is missing or cannot be read leaves what is in memory. */
+  const refresh = () => {
+    const now = fileStamp(ctx.registryFile)
+    if (!now || now === stamp) return
+    const other = read()
+    if (other) [r, stamp] = [other, now]
+  }
   return {
     get: () => r,
+    refresh,
     mark(id: string, via = 'mark') {
+      refresh()
       r.items[id] = { at: new Date().toISOString(), via }
       save()
     },
     unmark(id: string | null | undefined) {
+      refresh()
       if (id && r.items[id]) {
         delete r.items[id]
         save()

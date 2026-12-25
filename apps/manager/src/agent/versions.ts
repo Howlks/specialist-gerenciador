@@ -13,7 +13,7 @@ import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../sha
 import type { FetchLike } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { readJson, realPath, repoFromUrl, writeJson } from './files.ts'
+import { fileStamp, readJson, realPath, repoFromUrl, writeJson } from './files.ts'
 import type { RunStep } from './jobs.ts'
 
 /** How many previous versions are kept per item. */
@@ -178,13 +178,25 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     const ok = d?.version === 1
     return { version: 1, previous: ok && isRecord(d.previous) ? d.previous : {}, ignored: ok && isRecord(d.ignored) ? d.ignored : {} }
   }
+  let stamp = fileStamp(file)
   let data = read()
+  /**
+   * Takes what another process of this user (the terminal, or the agent) wrote since the last read or write here. What a
+   * failed write left only in memory, and a file that cannot be read, change nothing.
+   */
+  const refresh = () => {
+    const now = fileStamp(file)
+    if (unsaved || !now || now === stamp || readJson<Partial<VersionsFile> | null>(file, null)?.version !== 1) return
+    data = read()
+    stamp = now
+  }
   // The last write failed: what is in memory is not yet on disk and disappears if the agent restarts.
   let unsaved: { file: string; error: string } | null = null
   /** Writes everything that is in memory. A write that succeeds also takes what a previous one did not write. */
   const write = (): boolean => {
     try {
       writeJson(file, data)
+      stamp = fileStamp(file)
       unsaved = null
     } catch (e) {
       unsaved = { file, error: (e as NodeJS.ErrnoException).code || (e as Error).message || String(e) }
@@ -259,6 +271,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     /** Before updating: stores the version in use of each thing and returns the plan's SA- code. */
     async beforeUpdate(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
       const code = planCode(entries, byId)
+      refresh()
       for (const e of entries) preparing.add(e.key)
       try {
         for (const e of entries) {
@@ -282,6 +295,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     all,
     /** After rolling back: the used version leaves the top of the list. */
     markUsed(key: string) {
+      refresh()
       const l = data.previous[key]
       if (!l?.length) return
       l.shift()
@@ -291,6 +305,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     ignored: () => ({ ...data.ignored }),
     /** Without being able to save, the choice does not count and the error goes up: the window does not show a mark that disappears on restart. */
     ignore(key: string, version: string | null) {
+      refresh()
       const before = data.ignored[key]
       if (version) data.ignored[key] = version
       else delete data.ignored[key]
@@ -301,6 +316,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     },
     /** The file and the error of the last write, if it failed (the stored versions are only valid until the agent restarts); otherwise null. */
     unsaved: () => unsaved,
+    refresh,
     reload() {
       data = read()
     },

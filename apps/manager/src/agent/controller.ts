@@ -4,6 +4,7 @@ import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import { privateCheck } from '@specialist-agent/core/backup/private'
+import { MARKETPLACE_ADD, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-agent/core/node/private-catalog'
@@ -19,7 +20,7 @@ import { createClaude } from './claude.ts'
 import { createClaudeCode } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
-import { readJson, writeJson } from './files.ts'
+import { fileStamp, readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
 import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
@@ -58,6 +59,8 @@ interface Deps {
   openUrl: (url: string) => unknown
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
   trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
+  /** The terminal's: 	rash always keeps in the app's own folder, and where each thing went is told here instead of in the log. */
+  onKept?: (entry: Entry, path: string) => void
   /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
   /** After each job that changes what is installed (to sync the account). */
@@ -95,6 +98,7 @@ export function createController(d: Deps) {
   let community = loadCommunity(ctx)
   let tips = loadTips(ctx)
   let lastScan: ScanResult | null = null
+  let statusStamp = fileStamp(ctx.statusFile)
   let statuses: Record<string, StatusInfo> = readStatuses(readJson<unknown>(ctx.statusFile, null))
   let hw: Hardware | null = null
   let usage: UsageByDays | null = null
@@ -171,10 +175,23 @@ export function createController(d: Deps) {
   })
   const pushState = () => send('state', stateForWindow())
 
+  /** Takes what the terminal's `update`, `rollback`, `remove` and `list --check` wrote while the agent runs. */
+  function refreshFromDisk(): void {
+    registry.refresh()
+    versions.refresh()
+    const now = fileStamp(ctx.statusFile)
+    if (!now || now === statusStamp) return
+    const saved = readJson<unknown>(ctx.statusFile, null)
+    if ((saved as { version?: unknown } | null)?.version !== 1) return
+    statuses = readStatuses(saved)
+    statusStamp = now
+  }
+
   /** The things of a job in the queue, running or waiting. */
   const alive = () => new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
 
   async function rescan() {
+    refreshFromDisk()
     // Before the read: the things in a job and the newest stored version of each one. A job that ends in the middle
     // of the read leaves the read with the version from before it.
     const before = alive()
@@ -203,6 +220,7 @@ export function createController(d: Deps) {
       if (!keys) settings.set({ lastCheck: new Date().toISOString() })
       try {
         writeJson(ctx.statusFile, { version: 1, items: statuses })
+        statusStamp = fileStamp(ctx.statusFile)
       } catch {
         // without saving: checks again next time
       }
@@ -341,8 +359,18 @@ export function createController(d: Deps) {
     if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
   }
 
-  const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry })
+  /** An install step that adds a plugin marketplace records the one it brought, so the last removal can take it out. */
+  const jobExec = {
+    ...exec,
+    shell: async (...args: Parameters<typeof exec.shell>) => {
+      const record = MARKETPLACE_ADD.test(args[0]) ? watchMarketplaces(ctx) : null
+      const r = await exec.shell(...args)
+      record?.()
+      return r
+    },
+  }
+  const jobs = createJobs({ exec: jobExec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
+  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry, onKept: d.onKept })
 
   let retryPending = false
   /**
