@@ -26,6 +26,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-25 · Manager for every AI: install, turn off and remove by AI, Claude Code agents in Installed, Profiles, Usage and Tips, a warning before a change that costs the cache, and `CLAUDE_CONFIG_DIR` respected for agents (`specs/manager/manager-across-ais.md`) · #395
 - 2026-12-25 · Terminal in Portuguese and English: every command, question, plan and error, the connector and the agent's log follow the system language, `SA_LANG` or `--lang` (`specs/core/cli-commands.md`) · #394
 - 2026-12-25 · Launch content: a guide in plain words before each install, also through the AI (`specs/core/item-guide.md`, `specs/core/advisor.md`); shared setups, community profiles and creators pages (`specs/site/profile-showcase.md`); 32 items, 4 packs and agents as a kind of item (`specs/core/agents-in-catalog.md`) · #393
 - 2026-12-24 · Recommended products: `/recommended` by need, related products on item and pack pages, one data file for every affiliate program; a link becomes an affiliate one, with its notice, only when its id is filled in (`specs/site/recommended.md`) · #392 · 3.60.0
@@ -35,4 +36,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-18 · English names, slice 13b: the 3.2.0 agent API is gone (old paths, cookie, header, `pronto` event, link actions, window parameters and storage keys), so a 3.2.0 agent no longer answers the site (`specs/planned/english-names.md` R28) · #376 · 3.59.11
 - 2026-12-18 · English names, slice 13a: the site's redirect pages and old public file names are gone, so `/explorar`, `/apoie`, `/instalar.ps1` and the other Portuguese addresses answer 404 (`specs/planned/english-names.md` R28) · #375 · 3.59.10
 - 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #373 · 3.59.9
-- 2026-12-18 · English names, slice 12b: the user `SA_*` variables (`SA_NO_OPEN`, `SA_NO_START`, `SA_NO_INSTALL`, `SA_CONNECTOR_LIMIT`, `SA_CONNECTOR_PORT`, `SA_PACKAGE`, `SA_PROOF`, `SA_ISOLATION`) in the code and both installers; an old name is ignored (`specs/planned/english-names.md` R27) · #371 · 3.59.8
