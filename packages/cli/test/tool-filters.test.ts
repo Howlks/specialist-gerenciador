@@ -2,11 +2,12 @@
 // (per-tool-profile.md R15 to R17), through the real terminal on a fake home.
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { measurementKey, measurementsToDisk } from 'specialist-context'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { refusesRemoveAll } from '../src/agent/installation.ts'
 import { checkFlags, parseArgs } from '../src/args.ts'
+import { profile } from '../src/commands/profile.ts'
 import { contextTools } from '../src/mcp/context-tools.ts'
 import { prune } from '../src/mcp/tools.ts'
 import { createFakeHome, snapshot, write } from './small-home.ts'
@@ -33,12 +34,25 @@ function home() {
     return { code: p.status, out: p.stdout + p.stderr, flat: (p.stdout + p.stderr).replace(/\s+/g, ' ') }
   }
   const ctl = () => createContextController({ home: h.home, project: h.project, env: {}, os: 'linux', catalog: null })
-  return { h, root, run, ctl }
+  /** `profile` in Portuguese with a yes to its question, which a spawned terminal has nobody to answer. */
+  const confirmed = async (args: string[], flags: Record<string, string | true> = {}) => {
+    vi.stubEnv('SA_LANG', 'pt')
+    const lines: string[] = []
+    const log = vi.spyOn(console, 'log').mockImplementation((s = '') => void lines.push(String(s)))
+    try {
+      const code = await profile(ctl(), args, flags, { policy: NO_RULES, asking: { confirm: async () => true, inWindow: async () => false } })
+      return { code, flat: lines.join('\n').replace(/\s+/g, ' ') }
+    } finally {
+      log.mockRestore()
+      vi.unstubAllEnvs()
+    }
+  }
+  return { h, root, run, ctl, confirmed }
 }
 
 describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
-  it('context --tools: a line per tool, before and after the profile, not measured and unknown', () => {
-    const { run } = home()
+  it('context --tools: a line per tool, before and after the profile, not measured and unknown', async () => {
+    const { run, confirmed } = home()
     expect(() => parseArgs(['context', '--tools'])).toThrow(/--tools/)
     expect(() => checkFlags('profile', { tools: 'x' })).toThrow(/--tools/)
     const before = run('pt', 'context', '--tools', 'playwright')
@@ -46,7 +60,7 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
     expect(before.out).toMatch(/browser_click\s+ligada/)
     expect(before.out).toContain('Ligadas 3 de 3')
     expect(before.out).toContain('o ganho é pequeno')
-    expect(run('pt', 'profile', 'shots').code).toBe(0)
+    expect((await confirmed(['shots'])).code).toBe(0)
     const after = run('en', 'context', '--tools', 'Playwright')
     expect(after.out).toMatch(/browser_navigate\s+on/)
     expect(after.out).toMatch(/browser_click\s+off/)
@@ -58,8 +72,8 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
     expect(missing.out).toContain('Não achei "nope"')
   })
 
-  it('the profile says what leaves, what it did not find and what stays whole; --restore gives the files back', () => {
-    const { h, run } = home()
+  it('the profile says what leaves, what it did not find and what stays whole; --restore gives the files back', async () => {
+    const { h, run, confirmed } = home()
     const photo = () => Object.fromEntries(Object.entries(snapshot(h.root)).filter(([f]) => !f.startsWith('home/.specialist-agent') && !f.endsWith('.sa-bak')))
     const before = photo()
     const dry = run('pt', 'profile', 'shots', '--dry-run')
@@ -70,8 +84,8 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
     expect(photo()).toEqual(before)
     expect(run('en', 'profile', 'shots', '--ai', 'cursor', '--dry-run').flat).toMatch(/figma stays whole \(.*\): Cursor does not filter tools/)
     expect(run('en', 'profile', 'shots', '--explain').flat).toContain('settings.json')
-    run('pt', 'profile', 'shots')
-    expect(run('pt', 'profile', '--restore').flat).toContain('voltam todas as que o perfil tinha desligado')
+    await confirmed(['shots'])
+    expect((await confirmed([], { restore: true })).flat).toContain('voltam todas as que o perfil tinha desligado')
     expect(photo()).toEqual(before)
   })
 

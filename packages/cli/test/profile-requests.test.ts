@@ -2,8 +2,8 @@
 // home. No real window, agent or AI folder is touched.
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import type { ProfileRequest } from '@specialist-agent/manager/shared/types'
@@ -12,6 +12,7 @@ import { agentPaths } from '../src/agent/paths.ts'
 import { profile, type ProfileConfirm } from '../src/commands/profile.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools } from '../src/mcp/tools.ts'
+import { createFakeHome, snapshot, write } from './small-home.ts'
 import { tempFolder } from './temp-folder.ts'
 
 process.env.SA_LANG = 'pt'
@@ -19,32 +20,6 @@ const { catalog } = loadCliCatalog()
 const TOKEN = 'x'.repeat(40)
 const servers: Server[] = []
 
-function write(file: string, text: string): void {
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, text)
-}
-
-/** Every file under `root` with its text. */
-const snapshot = (root: string): Record<string, string> =>
-  Object.fromEntries(
-    readdirSync(root, { recursive: true, withFileTypes: true })
-      .filter((d) => d.isFile())
-      .map((d) => join(d.parentPath, d.name))
-      .map((f) => [relative(root, f), readFileSync(f, 'utf8')]),
-  )
-
-/** Claude Code and Cursor, each with a skill the video profile keeps and one it stores. */
-function createFakeHome() {
-  const root = tempFolder('sa-cli-requests-home-')
-  const home = join(root, 'home')
-  const skill = (folder: string, name: string, description: string) => write(join(home, folder, 'skills', name, 'SKILL.md'), `---\nname: ${name}\ndescription: ${description}\n---\n\n# ${name}\n`)
-  for (const folder of ['.claude', '.cursor']) {
-    skill(folder, 'video-cut', 'Edit video with ffmpeg.')
-    skill(folder, 'sql-helper', 'Postgres and SQL queries.')
-  }
-  mkdirSync(join(root, 'project'))
-  return { root, home, project: join(root, 'project') }
-}
 afterEach(() => {
   vi.restoreAllMocks()
   for (const s of servers.splice(0)) s.close()
@@ -215,7 +190,7 @@ describe('activate_profile and restore_profile in the connector (R4, R5)', () =>
     const back = (await t.restore_profile!({})) as Record<string, unknown>
     expect(back).toMatchObject({ active: true, command: 'specialist-agent profile --restore --ai claude', openSessions: { count: 1, tokens: 5000 }, notice: expect.stringMatching(/^Nothing was changed\..*openSessions/) })
     expect((back.enabled as string[]).length).toBeGreaterThan(0)
-    expect(await t.activate_profile!({ name: 'web' })).toMatchObject({ openSessions: { count: 1, tokens: 5000 } })
+    expect(await t.activate_profile!({ name: 'data' })).toMatchObject({ openSessions: { count: 1, tokens: 5000 } })
     expect(s.photo()).toEqual(applied)
     expect(request).not.toHaveBeenCalled()
   })
