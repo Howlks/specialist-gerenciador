@@ -197,6 +197,21 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('index.html').includes('href="/newsletter.xml"')).toBe(some)
     expect(html.includes('href="/newsletter.xml"')).toBe(some)
   })
+  it('the ecosystem report is exported in both languages only once one is published; with none, both addresses are out and nothing leads to them (ecosystem-report.md R7)', () => {
+    const quarters = (JSON.parse(readFileSync(join(ROOT, 'data/ecosystem-reports.json'), 'utf8')).reports as { quarter: string; published: boolean }[]).filter((r) => r.published).map((r) => r.quarter)
+    const some = quarters.length > 0
+    const left = all(OUT).map((f) => f.slice(OUT.length + 1).replaceAll('\\', '/')).filter((f) => /^(?:pt\/)?report(?:[./]|$)/.test(f))
+    if (!some) expect(left).toEqual([])
+    for (const at of ['', 'pt/'])
+      for (const page of some ? ['report', ...quarters.map((q) => `report/${q}`)] : []) {
+        expect(left, at + page).toEqual(expect.arrayContaining([`${at}${page}.html`, `${at}${page}/index.html`]))
+        expect(read(`${at}${page}.html`)).toContain(`<link rel="canonical" href="${config.brand.url}/${at}${page}"`)
+      }
+    expect(/\/report[</]/.test(read('sitemap.xml'))).toBe(some)
+    for (const [page, href] of [['index.html', '/report'], ['pt.html', '/pt/report']] as const) expect(read(page).includes(`href="${href}"`), page).toBe(some)
+    if (!some) expect(all(OUT).filter((f) => f.endsWith('.html') && /href="(?:\/pt)?\/report["/]/.test(readFileSync(f, 'utf8')))).toEqual([])
+    expect(/\/report\b/.test(read('llms.txt'))).toBe(false)
+  })
   it('the page of a pack with a cover points to it in the share image, and the cover file is exported (pack-cover.md R1, R4)', () => {
     const packs: { id: string; cover?: string }[] = JSON.parse(read('catalog.json')).packs
     const withCover = packs.filter((p) => p.cover)

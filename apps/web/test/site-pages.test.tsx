@@ -13,6 +13,7 @@ import { CreatorsIndex } from '@/features/community/CreatorsIndex'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
 import { ComparePage } from '@/features/compare/ComparePage'
 import { CreateSkillPage } from '@/features/create-skill/CreateSkillPage'
+import { EcosystemReportList, EcosystemReportPage } from '@/features/ecosystem/EcosystemReport'
 import { Explore } from '@/features/explore/Explore'
 import { Help } from '@/features/help/Help'
 import { Home } from '@/features/home/Home'
@@ -32,6 +33,7 @@ import { ITEMS } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'
 import { SITE_ROUTES } from '@/lib/seo'
 import { isSiteRoute } from '@/lib/site-path'
+import { REPORT } from './ecosystem-fixture'
 import { Providers } from './support'
 
 const SRC = join(__dirname, '..', 'src')
@@ -60,6 +62,8 @@ const PAGES: readonly (readonly [string, ReactElement])[] = [
   ['/items/superpowers', <ItemPage id="superpowers" />],
   ['/items/playwright-mcp', <ItemPage id="playwright-mcp" />],
   [`/items/${agent.id}`, <ItemPage id={agent.id} />],
+  ['/report', <EcosystemReportList quarters={[REPORT.quarter]} />],
+  [`/report/${REPORT.quarter}`, <EcosystemReportPage report={REPORT} />],
   ['/pack', <ReceivedPack />],
   [`/pack?c=${setupCode(['superpowers', 'playwright-mcp'])}&n=Setup%20da%20Ana`, <ReceivedPack />],
   [`/pack?c=${encodeProfile(CURATED_PROFILES[0]!)}`, <ReceivedPack />],

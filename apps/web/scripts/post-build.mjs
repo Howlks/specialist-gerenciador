@@ -2,7 +2,7 @@
 // After next build: checks what GitHub Pages needs and also leaves each page at <rota>/index.html.
 // Next writes the navigation data for /packs into a folder out/packs/; if the server treats /packs as
 // that folder, it finds the index.html in it. /terms.html and /terms keep working, and so do /pt/terms.html and /pt/terms.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { feedHashProblem } from "./feed-hash.mjs";
@@ -23,9 +23,12 @@ const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `news
 // export.test.ts checks there is one for each creator.
 const CREATORS_DIR = join(OUT, "creators");
 const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter((n) => n.endsWith(".html")).map((n) => `creators/${n.slice(0, -5)}`) : [];
-// The ecosystem report list and one page per published quarter (operations/ecosystem-report.md R7).
+// The ecosystem report list and one page per published quarter (operations/ecosystem-report.md R7). With none published,
+// the list goes out of the export in both languages, so both addresses answer 404: Next refuses a route with no page.
 const ECOSYSTEM = JSON.parse(readFileSync(fileURLToPath(new URL("../../../data/ecosystem-reports.json", import.meta.url)), "utf8"));
-const reportPages = ["report", ...ECOSYSTEM.reports.filter((r) => r.published === true).map((r) => `report/${r.quarter}`)];
+const quarters = ECOSYSTEM.reports.filter((r) => r.published === true).map((r) => r.quarter);
+const reportPages = quarters.length ? ["report", ...quarters.map((q) => `report/${q}`)] : [];
+if (!quarters.length) for (const page of ["report", "pt/report"]) for (const end of ["", ".html", ".txt"]) rmSync(join(OUT, page + end), { recursive: true, force: true });
 // Every page has its Portuguese twin under pt/ (site/language.md R17); the item reports already list theirs.
 const sitePages = [...CATALOG.items.map((m) => `items/${m.id}`), ...packPages, ...newsletterPages, "creators", ...creatorPages, ...reportPages];
 const foldered = [...itemReportPages, ...sitePages, ...sitePages.map((p) => `pt/${p}`)];
