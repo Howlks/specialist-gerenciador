@@ -47,6 +47,7 @@ export interface Leitura {
   binarios: number
   fonte: number
   ignorados: number
+  /** Symbolic links and Git LFS pointers: what they lead to is not read. */
   links: number
   parcial: boolean
   /** The files read as Claude Code agents, for their front matter (R4a). */
@@ -155,6 +156,9 @@ export function findAgents(paths: readonly string[], textOf: (p: string) => stri
 /** An agent of an `agents` folder, which the catalog's rules already read. */
 const inAgentsFolder = (p: string) => /(^|\/)agents\/.*\.md$/i.test(p) && !/(^|\/)SKILL\.md$/i.test(p)
 
+/** The few lines Git LFS keeps in the repository in place of a file: the text the AI would read is stored somewhere else. */
+const LFS_POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v\d+\r?\n(?:[^\r\n]+\r?\n)*?oid sha256:[0-9a-f]{64}(?:\r?\n|$)/
+
 /** Reads the wanted files up to 1,500, counts what stays out and runs the catalog's rules (R2 to R4). */
 export function readTree({ tree, links, parcial }: Tree, wanted: readonly string[], cited: ReadonlySet<string>, textOf: (p: string) => string | 'big' | null, repo = '', found?: ReturnType<typeof findAgents>): AnaliseLocal {
   const leitura: Leitura = {
@@ -177,6 +181,7 @@ export function readTree({ tree, links, parcial }: Tree, wanted: readonly string
     }
     const t = textOf(caminho)
     if (t === 'big') leitura.grandes++
+    else if (t && LFS_POINTER.test(t)) leitura.links++
     else if (t !== null) read.push({ caminho, texto: t })
   }
   const agentFiles = new Set(found ? read.filter((a) => found.agents.has(a.caminho) || (inAgentsFolder(a.caminho) && isAgentText(a.texto))).map((a) => a.caminho) : [])

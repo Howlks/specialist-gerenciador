@@ -324,6 +324,10 @@ export function parseBackup(text: string): LibraryBackup {
     if (!isObj(f) || !safePath(f.path) || typeof f.data !== 'string' || f.data.length % 4 !== 0 || !BASE64.test(f.data)) throw new BackupError('invalid', 'file')
     files.push({ path: f.path, data: f.data })
   }
+  // Two files that are one on some disks: which of them comes in would depend on the computer.
+  const seen = new Set<string>()
+  const double = files.find((f) => seen.size === seen.add(folded(f.path)).size)
+  if (double) throw new BackupError('invalid', double.path)
   const computer = isObj(raw.computer) ? raw.computer : {}
   const list = <T>(v: unknown, map: (x: Record<string, unknown>) => T): T[] => (Array.isArray(v) ? v.filter(isObj).map(map) : [])
   return {
@@ -337,6 +341,23 @@ export function parseBackup(text: string): LibraryBackup {
     files,
     stripped: list(raw.stripped, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), fields: strings(x.fields) })),
     leftOut: list(raw.leftOut, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), reason: String(x.reason ?? '') as BackupLeftOut['reason'] })),
+  }
+}
+
+/** The same path for a disk that takes no notice of case or of how an accent is written. */
+const folded = (p: string) => p.normalize('NFC').toLowerCase()
+
+/** The configuration of a copy's connector, read from the file that comes in: what `installJudge` judges it by (core/team-policy.md R21). Null for any other record. */
+export function copyConfigs(files: readonly BackupFile[]): (record: Record<string, unknown>) => unknown {
+  const byPath = new Map(files.map((f) => [folded(f.path), f.data]))
+  return ({ storedPath }) => {
+    const data = typeof storedPath === 'string' ? byPath.get(folded(storedPath)) : undefined
+    if (data === undefined) return null
+    try {
+      return JSON.parse(Buffer.from(data, 'base64').toString('utf8').replace(/^\ufeff/, '')) as unknown
+    } catch {
+      return null
+    }
   }
 }
 
@@ -391,9 +412,6 @@ export function shownConnector({ id, ai, name, config }: IncomingConfig): Incomi
   const runs = connectorRuns(config)
   return { id, ai, ...(id === `${ai}:mcp:${name}` ? {} : { name: showHidden(name, { exact: true }) }), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
 }
-
-/** The same path for a disk that takes no notice of case or of how an accent is written. */
-const folded = (p: string) => p.normalize('NFC').toLowerCase()
 
 /** The name a connector gets in the AI's file; any other item's own. */
 const keyOf = (r: StoredItem): string => (r.lever.mode === 'json' ? (r.lever.key.at(-1) ?? '') : r.name)

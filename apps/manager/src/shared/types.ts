@@ -62,6 +62,8 @@ export interface Entry {
   id: string
   name: string
   itemId: string | null
+  /** The other catalog items a connector is by what it runs, whatever its name: the policy judges them too (core/team-policy.md R21). */
+  runs?: string[]
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
@@ -108,6 +110,8 @@ export type ItemStatus = 'current' | 'update' | 'discontinued' | 'stale' | 'unkn
 export interface StatusInfo {
   status: ItemStatus
   latest?: string
+  /** The whole commit `latest` is the start of, for a skill or folder that follows the remote: the update goes to it. */
+  commit?: string
   reason?: string
   since?: string
   checkedAt?: string
@@ -433,16 +437,12 @@ export interface ProfileChange {
   stops?: { pt: string; en: string }[]
 }
 
-/** The ids the window showed in the confirmation: the job changes only those. */
+/** What the window showed in the confirmation, the connector tools included: the job changes only that. */
 export interface ChangeIds {
   enable: string[]
   store: string[]
-  /** What it does to the tools of each connector (toolMarks); missing: nothing. */
-  tools?: string[]
+  tools?: ProfileChange['tools']
 }
-
-/** One line per connector whose tools change, to tell whether the change is still the one that was shown. */
-export const toolMarks = (tools: ProfileChange['tools']): string[] => (tools ?? []).map((x) => `${x.connector}: ${x.off.join(', ')}`)
 
 /** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
 export interface RuleView {

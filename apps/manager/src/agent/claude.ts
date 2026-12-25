@@ -259,6 +259,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       commands: names('commands', '.md'),
       agents: names('agents', '.md'),
       mcp: Object.keys(mcp),
+      /** Their configurations, for the policy to judge what they run; never sent to the window. */
+      configs: Object.values(mcp) as unknown[],
     }
   }
 

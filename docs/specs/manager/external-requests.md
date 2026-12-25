@@ -38,7 +38,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 - `apps/manager/src/agent/rpc.ts:204` — `inWindow`; `:452` and `:456` — `decode` and `dismissRequest`; `:681` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:19` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
 - `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:128` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:156` — `jobAdded`, the new job closes the modal of the replaced request; `:63` — `withoutHandled` (R20); `:207` — `confirmBulk`
-- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:421` — `confirmPlan` closes only its own plan (R20)
+- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:420` — `confirmPlan` closes only its own plan (R20)
 - `apps/manager/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
 
 ## Tests

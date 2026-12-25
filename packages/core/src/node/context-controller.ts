@@ -21,6 +21,7 @@ import {
   createToolFilters,
   cursorPaths,
   language,
+  maskSecrets,
   mcpNamesCost,
   readMeasurements,
   toolCost,
@@ -44,10 +45,12 @@ import {
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
+import { connectorItems, connectorSummary } from '../connector-items.ts'
 import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
 import { canFilterTools } from '../ais.ts'
 import { createItemLinker } from './installed-links.ts'
+import { configsOf, storedConfig } from './connector-configs.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 
@@ -237,6 +240,24 @@ function withAgentNames(catalog: Catalog | null | undefined): Catalog | null | u
 }
 
 /**
+ * The items with what each connector runs (core/team-policy.md R21): `runs`, the catalog items it is under another name, and
+ * a description that says the command when the library's would show only an address or another package. A plugin
+ * answers for the connectors it brings.
+ */
+function withRuns(base: Adapter, items: readonly ContextItem[], catalog: Catalog | null | undefined): ContextItem[] {
+  if (!items.some((i) => i.kind === 'mcp' || i.kind === 'plugin')) return [...items]
+  const find = configsOf(base)
+  const servers = base.allServers?.() ?? []
+  const idsOf = (config: unknown) => (catalog ? connectorItems(config, catalog.items) : [])
+  return items.map((i): ContextItem => {
+    const configs = i.kind === 'mcp' ? [find(i)?.config ?? (i.inLibrary ? storedConfig(i.path) : null)] : i.kind === 'plugin' ? servers.filter((s) => s.plugin && s.plugin.id === i.name).map((s) => s.config) : []
+    const runs = [...new Set(configs.flatMap(idsOf))].filter((id) => id !== i.catalogId)
+    const description = i.kind === 'mcp' ? connectorSummary(configs[0], i.description) : null
+    return runs.length || description ? { ...i, ...(description ? { description: maskSecrets(description) } : {}), ...(runs.length ? { runs } : {}) } : i
+  })
+}
+
+/**
  * The library's controller with the manager's router and connector in each AI. The connector is left out of `servers()`,
  * so measuring never starts it, and `recommendations` also says when it runs without --compact.
  */
@@ -261,6 +282,12 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   /** A stashed item never went through the inventory: it gets its link here. */
   const withManagerLines = <T extends ChangeResult>(r: T): T => managerLines({ ...r, enable: r.enable.map(linked), store: r.store.map(linked), pinned: r.pinned.map(linked) })
+  /** The same, with what each connector runs. */
+  const behind = <T extends ChangeResult>(r: T): T => {
+    const mark = (list: ContextItem[]) => withRuns(bases[r.ai]!, list, options.catalog)
+    const done = withManagerLines(r)
+    return { ...done, enable: mark(done.enable), store: mark(done.store) }
+  }
 
   const toolFilters = () => createToolFilters({ root: ctl.root, environment: ctl.environment, lib: ctl.library, ...(options.now ? { now: options.now } : {}) })
 
@@ -317,7 +344,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   return {
     ...ctl,
-    items: (ai: Ai) => ctl.items(ai).map(linked),
+    items: (ai: Ai) => withRuns(bases[ai]!, ctl.items(ai).map(linked), options.catalog),
     /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex...). */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {
@@ -335,23 +362,29 @@ export function createContextController(options: ContextControllerOptions = {}) 
     },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
-    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
-    unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
+    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(behind),
+    unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(behind),
+    context: (...a: Parameters<typeof ctl.context>) => ctl.context(...a).map((s) => ({ ...s, items: withRuns(bases[s.ai]!, s.items, options.catalog) })),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
       return { ...r, router: r.router.map(managerLine) }
     },
     /** Whether the person's Claude Code already has a connector with this name: `claude mcp add` would refuse it. */
     hasClaudeConnector: (name: string) => bases.claude?.servers().some((s) => s.name === name) ?? false,
-    applyProfile: (...a: Parameters<typeof ctl.applyProfile>) => withManagerLines(ctl.applyProfile(...a)),
+    profilePlan: (...a: Parameters<typeof ctl.profilePlan>) => {
+      const p = ctl.profilePlan(...a)
+      const mark = (list: ContextItem[]) => withRuns(bases[a[1]]!, list.map(linked), options.catalog)
+      return { ...p, enable: mark(p.enable), store: mark(p.store) }
+    },
+    applyProfile: (...a: Parameters<typeof ctl.applyProfile>) => behind(ctl.applyProfile(...a)),
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
     explainProfile: (...a: Parameters<typeof ctl.explainProfile>) => {
       const x = ctl.explainProfile(...a)
-      return { ...x, change: withManagerLines(x.change) }
+      return { ...x, change: behind(x.change) }
     },
     restore: (...a: Parameters<typeof ctl.restore>) => {
       const r = ctl.restore(...a)
-      return r && withManagerLines(r)
+      return r && behind(r)
     },
     profileTools,
   }

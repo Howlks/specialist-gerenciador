@@ -15,7 +15,7 @@ import { AI_LABEL, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import { type Entry, type Lang, type PC, type Plan, isOtherAi } from '../shared/types.ts'
+import { type Entry, type Lang, type PC, type Plan, type StatusInfo, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
 import type { Claude } from './claude.ts'
@@ -179,7 +179,8 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
     itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, claudeDir: ctx.claudeDir, torch, seen: new Set(), has, join }).steps
 
-  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
+  /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
+  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
     if (isBlockedItem(m)) return []
     const T = texts(lang)
@@ -201,8 +202,17 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
     // On a detached HEAD (a folder that followed a released commit before) a pull has no branch to merge into, and in a
     // shallow clone the detached commit may sit below the shallow line, where git cannot see it is an ancestor: fetch the
     // remote HEAD and check it out, as the released commit does.
+    const shown = status?.status === 'update' ? status : null
+    const commit = /^[0-9a-f]{40}$/.test(shown?.commit ?? '') ? shown!.commit! : null
     const latest = (dir: string): RunStep[] => {
       const info = readGitInfo(dir)
+      if (commit && info?.commit && info.branch) {
+        return [
+          { k: 'exec', file: 'git', args: ['-C', dir, 'fetch', 'origin', 'HEAD'], label: T.pull },
+          { k: 'exec', file: 'git', args: ['-C', dir, 'merge', '--ff-only', commit], label: T.checkoutLatest },
+        ]
+      }
+      if (commit && info?.commit) return checkoutSteps(dir, commit, { shallow: isShallowRepository(dir) }).map((s, n) => toJobStep(s, { label: n ? T.checkoutLatest : T.pull }))
       if (!info?.commit || info.branch) return [{ k: 'exec', file: 'git', args: ['-C', dir, 'pull', '--ff-only', 'origin', 'HEAD'], label: T.pull }]
       return [
         { k: 'exec', file: 'git', args: ['-C', dir, 'fetch', ...(isShallowRepository(dir) ? ['--depth', '1'] : []), 'origin', 'HEAD'], label: T.pull },
@@ -240,7 +250,8 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
       }
       return steps
     }
-    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@${pinnedNpm(m, e.npm) ?? 'latest'}`], label: T.updating(e.name) }]
+    // The version the catalog installs, then the one the window showed.
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@${pinnedNpm(m, e.npm) ?? (/^\d[\w.+-]*$/.test(shown?.latest ?? '') ? shown!.latest : 'latest')}`], label: T.updating(e.name) }]
     if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
     return []
   }

@@ -4,7 +4,7 @@
 
 ## What it does
 
-A policy file, in the project's repository or on the machine, says which catalog items and owners are allowed, forbidden or required. The terminal and the MCP connector refuse what it forbids and say why. `project --check` applies it in CI, and `policy` compares it with the computer; both give an audit in JSON. It is a team rule, not a barrier: whoever edits the file changes the policy. The manager follows the machine's file. User guide: `docs/TEAMS.md`.
+A policy file, in the project's repository or on the machine, says which catalog items and owners are allowed, forbidden or required. The terminal and the MCP connector refuse what it forbids and say why. `project --check` applies it in CI, and `policy` compares it with the computer; both give an audit in JSON. It guides a team, it is not a wall: whoever edits the file changes the policy, and R21 says what gets past it. The manager follows the machine's file. User guide: `docs/TEAMS.md`.
 
 ## Rules
 
@@ -17,7 +17,7 @@ R5. The policy only tightens: an allowed or required item keeps every warning, t
 
 **Evaluation**
 R6. Each file decides on its own, the project's first, and one refusal is enough: `forbidden-item`, `forbidden-owner` or `not-allowed`. Forbidden beats allowed.
-R7. An item answers for every owner it comes from: the one of `repo`, of its clone address and of the plugin marketplaces and skills (`skills add`) its commands add (`itemOwners`). One forbidden owner refuses it; the allowed list needs all of them, or the item's id. A private catalog item is allowed only by its id, since its owner is the private file's own word.
+R7. An item answers for every owner it comes from: the one of `repo`, of its clone address, of the plugin marketplaces and skills (`skills add`) its commands add, and of the repositories its commands run or clone (`itemOwners`). One forbidden owner refuses it; the allowed list needs all of them, or the item's id. A private catalog item is allowed only by its id, since its owner is the private file's own word.
 R8. `buildPlan` takes `policy`. With any refused item, dependencies and packs included, the plan has `refused` (`id`, `reason`, `owner`, `scope`, `file`, `via`) and empty `items`: the whole request installs nothing, whoever runs the plan. It comes before any step, so a refused item at its analyzed commit (`install-plan.md` R25) is neither cloned nor fetched.
 
 **Where it applies**
@@ -27,8 +27,10 @@ R10. Connector: `install_plan` answers `refused` and empty `items`; `open_in_app
 R15. Changes of what the AI loads follow it too. `profile <name>`, `profile --restore`, `profile import`, the profile that `project` offers and `library return` never turn on a refused item; those and `library store` never stash a required one, and `remove` never takes one out, in any AI. The message says which file decided. The whole change stops, with nothing done and exit 1, also with `--dry-run` or `--all`. For a profile it gives the `profile pin <id>` that keeps the item on. `project` leaves a required extra item out of what it offers to stash. An item that is required and refused at once may leave. An invalid policy stops the change (R4). `backup pull` brings the rest and leaves a refused item out (`git-backup.md` R22); `overlap` does not suggest taking out a required one (`cross-project-overlap.md` R15).
 R16. Connector: `activate_profile` answers `refused` and `required`, with no `command`, for a profile the terminal would refuse. `search_catalog` and `recommend` answer from the same catalog without what an install would refuse (`withoutRefused`): an item or pack the policy refuses, or that brings a refused one along. `search_catalog` says only how many it left out (`hiddenByPolicy`), and when that was everything its message says the policy decided. `recommend` never turns on a refused item and never stashes a required one; it judges private items even when they are hidden from the AI. An invalid policy answers as in R10.
 R17. `analyze <address>` ends with what `install` would answer here (`repoRefusals`): each catalog item of that repository, by `repo` or clone address, that a policy refuses, or the repository itself, by its owner, when it is in no item; an item curation blocked, with its note; and the problems of an invalid policy. With none of these it says nothing. The reading and the exit code stay the same (`core/analyze-outside-item.md` R1). A folder has no address, so no policy judges it. The policy has no field for a security level: the level only warns (R5).
-R21. `rules install` and `rules remove` (`rules-and-instructions.md` R14) judge a rule by its name, as an item without an owner: a name in `forbidden.items`, or missing from `allowed.items` when `allowed` exists, does not install, and one in `required` is not removed. An invalid policy stops both (R4).
-R20. `sandbox` reads the policies of its working folder and of the machine at every start of a connector, so a rule made after the install counts. The item is the one whose `claude mcp add` line has the same npm package, at any version, or the same command. A forbidden one does not start, with the reason and the file on stderr, which is where the AI shows a connector's errors; so does a program in no item when `allowed` exists (judged by its own name), any program when the policy is invalid (R4), and any when the catalog cannot be read. Without a policy the catalog is not read.
+R22. `rules install` and `rules remove` (`rules-and-instructions.md` R14) judge a rule by its name, as an item without an owner: a name in `forbidden.items`, or missing from `allowed.items` when `allowed` exists, does not install, and one in `required` is not removed. An invalid policy stops both (R4).
+R20. `sandbox` reads the policies of its working folder and of the machine at every start of a connector, so a rule made after the install counts. The item is found by what the command runs (R21). A forbidden one does not start, with the reason and the file on stderr, which is where the AI shows a connector's errors; so does a program in no item when `allowed` exists (judged by its own name), any program when the policy is invalid (R4), and any when the catalog cannot be read. Without a policy the catalog is not read.
+
+R21. A connector is judged by the catalog items it is linked to and by what it runs, whatever its name here: npm or PyPI package, repository, address, or the program with its arguments. The same reader (`commandRuns`) takes both commands to one form: `npx`, `npm exec`, `pnpm dlx`, `pnpx`, `yarn dlx`, `bunx`, `uvx`, `uv tool run`, `pipx run` and their options; the version, the case, the extension of the program on Windows, an npm alias and the registry's own file address do not count; it looks inside `sh -c`, `cmd /c`, `env`, a bridge such as `mcp-remote` and our own `sandbox`. The match is exact: a package whose name only looks like it is another one. A plugin answers for the connectors it brings. It holds in `install` and `rules` (by the item asked for), `library return`, `remove`, `remove --undo` (by the copy kept of a connector, and by what the record says of a plugin), `update`, profiles, `project`, `backup pull`, the restore from Drive, the start in the sandbox, `policy` and the manager. The message names the item and, when it has another one, the name it has here. What still gets through, because nothing in the command says it: a local copy of the program; a wrapper script or a tool that starts another command (`dotenv-cli -- npx …`); a variable in the command or in the address; an encoded command (`powershell -EncodedCommand`); a fork published under another name; and an item whose catalog entry has no package, address or command (a plugin, one with only a page), found by its repository or by its link.
 
 **Check and audit**
 R11. `project --check` applies the policies to `specialist.json`, without reading the computer: it exits with 1 when a listed item or one of its dependencies is refused, a required one is not listed or a file is invalid. `--json` prints `{ version, ok, items, problems, warnings, policy }`.
@@ -42,18 +44,22 @@ R18. The window marks an installed item "Proibido" ("Forbidden") or "Exigido" ("
 
 ## Files
 
-- `packages/core/src/policy.ts:47` — `parsePolicy`; `:108` — `itemOwners`; `:138` — `policyRefusal`; `:173` — `refusedItems`; `:276` — `auditPolicy` (R2, R3, R6 to R8, R13)
+- `packages/core/src/policy.ts:49` — `parsePolicy`; `:111` — `itemOwners`; `:146` — `policyRefusal`; `:204` — `refusedItems`; `:307` — `auditPolicy` (R2, R3, R6 to R8, R13)
 - `packages/core/src/catalog-links.ts` — `buildMatchIndex`, `skillItem`; `packages/core/src/node/installed-links.ts` — `createItemLinker` (R19)
 - `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:66` — `loadPolicy`; `:77` — `PolicyError`; `:91` — `requirePolicy` (R1, R4)
 - `packages/core/src/plan.ts:442` — `buildPlan` (R8)
-- `packages/cli/src/policy.ts:17` — `cliPolicy`; `:27` — `printRefused`; `:47` — `stopBeforeManager` (R9); `:68` — `contextPolicy`; `:95` — `contextRefusals`; `:104` — `stopContextChange` (R15, R16); `commandRefusal` (R20)
+- `packages/cli/src/policy.ts:18` — `cliPolicy`; `:29` — `printRefused`; `:49` — `stopBeforeManager` (R9); `:70` — `contextPolicy`; `:100` — `contextRefusals`; `:115` — `stopContextChange` (R15, R16); `commandRefusal` (R20)
 - `apps/manager/src/shared/policy.ts:21` — `policyStops`; `:41` — `policyInfo`; `apps/manager/src/agent/policy.ts` — `createPolicy`, `PolicyRefused` (R14, R19); `apps/manager/src/interface/src/features/team/Policy.tsx` — `PlanPolicy`, `PolicyTag`, `TeamSection` (R14, R18)
 - `packages/cli/src/commands/analyze.ts` — `printInstallAnswer` (R17)
-- `packages/core/src/node/recommend.ts:154` — `recommend` (R16)
-- `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
+- `packages/core/src/node/recommend.ts:155` — `recommend` (R16)
+- `packages/cli/src/commands/policy.ts:30` — `printAudit`; `:59` — `machineSubject`; `:86` — `policy` (R12, R13)
 - `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:195` — `createTools` (R10)
 
+- `packages/core/src/command-runs.ts` — `commandRuns`, `runnerCalls`: the only reader of commands, also for `analyze` and the pinning; `packages/core/src/connector-items.ts` — `connectorItems`, `itemsBehind` (R21)
+
 ## Tests
+
+- `packages/core/test/connector-items.test.ts` — R21: each way found around it, the near names that pass, and what still gets through
 
 - `apps/manager/tests/agent/team-policy.test.ts` — R4, R14 and R19 with the real controller and server; `apps/manager/tests/interface/team-policy.test.tsx` — R14, R18 and R19 in the window
 - `packages/core/test/policy.test.ts` — R1 to R8, R17 and the audit lists; `packages/core/test/recommend.test.ts` — R16
@@ -64,7 +70,7 @@ R18. The window marks an installed item "Proibido" ("Forbidden") or "Exigido" ("
 ## Known failures
 
 - Decided on 2026-12-24, the conservative option in each: the owner check covers where the item really comes from (R7); a private item needs its id (R7); an id outside the catalog is a warning, so a new item does not stop every install, but a required one counts as missing.
-- Only an item linked to the catalog is judged (R15, R16): one installed under another name passes, and what the person does by hand goes through none of this.
+- What R21 lists still gets through, and what the person does by hand goes through none of this. A skill or an agent copied under another name is not recognised: only connectors are judged by content.
 - Without `--sandbox`, the AI starts a connector on its own and no policy is read then. Whoever edits the registered command can also take the launcher out of it (R20).
-- A command can install from an owner that `itemOwners` does not see (an npm package, for example): forbid the item by its id.
+- An npm or PyPI package does not say who its owner is: to forbid it, use the id of the item.
 - Outside this spec: the log of who installed what and when, planned after `manager/log.md`: a separate file, written only on the computer, off by default, exported by hand.

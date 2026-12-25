@@ -33,7 +33,7 @@ R19. `evaluation` in an item or a pack is an error: the score comes from `data/e
 - `scripts/validate.mjs:263` — `validateCatalog`
 - `scripts/validate.mjs:62` — `validateId`; `:71` — `validateAdvanced`; `:33` — `validateOneLines`; `:44` — `validatePinning` (R16, R17); `:242` — `validateTools` (R18)
 - `scripts/validate.mjs:116` — `validatePreview`; `:172` — `validateVideos`; `:199` — `validateVideoQuery`; `:209` — `validateFilters`
-- `packages/core/src/pinning.ts:111` — `unpinnedPackages`; `:133` — `installLines`; `:142` — `shownTexts`; `:13` — `COMMIT_RE`
+- `packages/core/src/pinning.ts:47` — `unpinnedPackages`; `:53` — `installLines`; `:62` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:211` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)

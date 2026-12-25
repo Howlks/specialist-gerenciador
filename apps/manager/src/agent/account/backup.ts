@@ -9,7 +9,7 @@ import { blockedNote } from '@specialist-agent/core/filters'
 import { refusalText } from '@specialist-agent/core/policy'
 import { showHidden } from '@specialist-agent/core/private-catalog'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
-import { BackupError, buildBackup, parseBackup, restoreBackup, shownConnector } from '@specialist-agent/core/node/drive-backup'
+import { BackupError, buildBackup, copyConfigs, parseBackup, restoreBackup, shownConnector } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { BackupEntry, BackupStore } from '@specialist-agent/sync/drive'
@@ -136,7 +136,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const backup = parseBackup(text)
       const policy = d.policy?.() ?? { files: [], sources: [] }
       if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
-      const { stored, refused, risk } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
+      const { stored, refused, risk } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources, configOf: copyConfigs(backup.files) })
       backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).

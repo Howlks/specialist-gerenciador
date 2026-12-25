@@ -1,6 +1,7 @@
 // What the install takes is fixed: an exact version for every package an install line downloads and runs right away
 // (npx, bunx, pnpm dlx, uvx, uv tool install) and the analyzed commit for a cloned repository (`planned/security-phase-2.md` R2, R4).
 // The build validation (scripts/validate.mjs) refuses a line without a version; the plan uses `security.commit`.
+import { runnerCalls, shellWords } from './command-runs.ts'
 import type { CatalogItem, InstallSpec, Step } from './types.ts'
 
 /**
@@ -35,100 +36,19 @@ export const pypiPinned = (spec: string, sep: '@' | '=='): boolean => {
   return at > 0 && PYPI_NAME.test(spec.slice(0, at)) && PYPI_VERSION.test(spec.slice(at + sep.length))
 }
 
-const SEPARATORS = new Set(['&&', '||', ';', '|'])
-const NPM_PACKAGE_OPTS = new Set(['-p', '--package'])
-const NPM_VALUE_OPTS = new Set(['-c', '--call', '--node-options', '--registry', '--cache', '--userconfig', '--prefix', '-w', '--workspace'])
-const UV_VALUE_OPTS = new Set(['--python', '-p', '--with-requirements', '--index', '--index-url', '-i', '--extra-index-url', '--default-index', '--constraints', '-c', '--overrides', '--find-links', '-f'])
-/** The extra packages uv downloads with the tool: each one needs `==<versão>` too (a comma separates several). */
-const UV_WITH_OPTS = new Set(['--with', '-w', '--with-editable'])
-
-/** The words of a command line; a quoted text is one word, without the quotes. */
-export const words = (line: string) => [...line.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^(["'])(.*)\1$/, '$2'))
-
 export interface Unpinned {
-  /** `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install`. */
+  /** `npx`, `npm exec`, `bunx`, `pnpm dlx`, `uvx`, `uv tool install`... (`command-runs.ts`). */
   runner: string
   /** The package as written, or empty when the line names none. */
   pkg: string
 }
 
-/** npx, bunx and pnpm dlx: the packages of `-p`/`--package`, or else the first word that is not an option. */
-function npmPackages(w: readonly string[], from: number): string[] {
-  const pkgs: string[] = []
-  for (let n = from; n < w.length; n++) {
-    const t = w[n]!
-    if (SEPARATORS.has(t)) break
-    if (t === '--') continue
-    const eq = /^(--package)=(.+)$/.exec(t)
-    if (eq) pkgs.push(eq[2]!)
-    else if (NPM_PACKAGE_OPTS.has(t)) pkgs.push(w[++n] ?? '')
-    else if (NPM_VALUE_OPTS.has(t)) n++
-    else if (t.startsWith('-')) continue
-    else {
-      // With -p, this word is the command to run, not a package.
-      if (!pkgs.length) pkgs.push(t)
-      break
-    }
-  }
-  return pkgs.length ? pkgs : ['']
-}
-
-/**
- * uvx and uv tool install: the `--from` source (with `==`) or else the first word that is not an option, plus every
- * `--with` package (with `==`). Returns the ones without an exact version.
- */
-function uvUnpinned(w: readonly string[], from: number, sep: '@' | '=='): string[] {
-  const bad: string[] = []
-  const withValue = (value: string) => {
-    for (const pkg of value.split(',').map((x) => x.trim()).filter(Boolean)) if (!pypiPinned(pkg, '==')) bad.push(pkg)
-  }
-  let source: string | null = null
-  let main: string | null = null
-  for (let n = from; n < w.length; n++) {
-    const t = w[n]!
-    if (SEPARATORS.has(t)) break
-    const eq = /^--from=(.+)$/.exec(t)
-    const withEq = /^(--with|--with-editable)=(.+)$/.exec(t)
-    if (eq) source = eq[1]!
-    else if (t === '--from') source = w[++n] ?? ''
-    else if (withEq) withValue(withEq[2]!)
-    else if (UV_WITH_OPTS.has(t)) withValue(w[++n] ?? '')
-    else if (UV_VALUE_OPTS.has(t)) n++
-    else if (t.startsWith('-')) continue
-    else if (main == null) {
-      main = t
-      // In uvx, what follows the package (or, with --from, the command) is the tool's own; `uv tool install` takes options after it.
-      if (sep === '@') break
-    }
-  }
-  if (source != null) {
-    if (!pypiPinned(source, '==')) bad.unshift(source)
-  } else if (main == null || !pypiPinned(main, sep)) bad.unshift(main ?? '')
-  return bad
-}
-
 /** The packages of a command line that run without an exact version (empty = every one is pinned, or there is none). */
-export const unpinnedPackages = (line: string): Unpinned[] => unpinnedWords(words(line))
+export const unpinnedPackages = (line: string): Unpinned[] => unpinnedWords(shellWords(line))
 
 /** The same, on words already split: a command and its `args`, as the item's `mcp` field keeps them. */
-export function unpinnedWords(w: readonly string[]): Unpinned[] {
-  const out: Unpinned[] = []
-  for (let n = 0; n < w.length; n++) {
-    const t = w[n]!
-    // A quoted command inside the line (`bash -c "npx foo"`, `powershell -Command '…'`) is read too.
-    if (/\s/.test(t)) out.push(...unpinnedPackages(t))
-    else if (t === 'npx' || t === 'bunx' || (t === 'pnpm' && w[n + 1] === 'dlx')) {
-      const runner = t === 'pnpm' ? 'pnpm dlx' : t
-      for (const pkg of npmPackages(w, n + (t === 'pnpm' ? 2 : 1))) if (!npmPinned(pkg)) out.push({ runner, pkg })
-    } else if (t === 'uvx') {
-      for (const pkg of uvUnpinned(w, n + 1, '@')) out.push({ runner: 'uvx', pkg })
-    } else if (t === 'uv' && w[n + 1] === 'tool' && w[n + 2] === 'install') {
-      for (const pkg of uvUnpinned(w, n + 3, '==')) out.push({ runner: 'uv tool install', pkg })
-    }
-  }
-  return out
-}
-
+export const unpinnedWords = (w: readonly string[]): Unpinned[] =>
+  runnerCalls(w).flatMap(({ runner, packages }) => packages.filter(({ eco, spec, sep }) => !(eco === 'npm' ? npmPinned(spec) : pypiPinned(spec, sep))).map(({ spec }) => ({ runner, pkg: spec })))
 /** The command lines of an install: `cmd`, the `one` lines and the `repo` commands after cloning. */
 export const installLines = (i: Partial<InstallSpec> | null | undefined): string[] =>
   [...(i?.c || []), ...(i?.all || []), i?.win, i?.mac].filter((x): x is string => typeof x === 'string' && !!x.trim())

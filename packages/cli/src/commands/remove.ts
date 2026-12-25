@@ -3,14 +3,16 @@
 // Claude Code item goes through the window's own code (core/cli-update-and-list.md R9 to R12), which keeps registry.json right.
 // A copy stays in ~/.specialist-agent (trash or removed), and `--undo` brings it back.
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
+import { connectorItems, itemsBehind } from '@specialist-agent/core/connector-items'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { knownMarketplaces, lonelyMarketplace } from '@specialist-agent/core/node/marketplaces'
 import { forgetRemoved, pickRemoved, readRemovals, recordRemoval, type Removed } from '@specialist-agent/core/node/removals'
 import { REMOVABLE, planRemoval, runRemoval, type Removal } from '@specialist-agent/core/node/remove-from-ai'
+import type { CatalogItem } from '@specialist-agent/core/types'
 import { localize } from '@specialist-agent/manager/agent/catalog'
 import type { Entry, Job } from '@specialist-agent/manager/shared/types'
 import { join } from 'node:path'
-import { AIS, AI_NAME, isProtected, type Ai, type ContextItem, type Lever } from 'specialist-context'
+import { AIS, AI_NAME, isProtected, readJson, type Ai, type ContextItem, type Lever } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { findEntries, kindOf, typedId } from '../installed.ts'
@@ -118,7 +120,7 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     return 1
   }
   // A required item stays (core/team-policy.md R15): the message names the policy file that asks for it.
-  const leave = [...plan.removals.map((r) => r.item), ...entries.map((e) => ({ id: typedId(e), name: e.name, catalogId: e.itemId ?? undefined }))]
+  const leave = [...plan.removals.map((r) => r.item), ...entries.map((e) => ({ id: typedId(e), name: e.name, catalogId: e.itemId ?? undefined, ...(e.runs ? { runs: e.runs } : {}) }))]
   if (stopContextChange({ leave }, readPolicy())) return 1
   say()
   say('  ' + c.bold(tx('Vai sair', 'Will be removed')))
@@ -189,8 +191,10 @@ const nameIn = (engine: Engine | null, r: Removed) => {
 /** The window of older versions removed without a record: said, instead of leaving the person looking for it. */
 const noRecord = () => tx('O que uma versão antiga da janela removeu não tem registro e não volta por aqui: procure na lixeira do sistema e em ~/.specialist-agent (trash e removed).', 'What the window of an older version removed has no record and does not come back from here: look in the system trash and in ~/.specialist-agent (trash and removed).')
 
-/** A rule's record has only its name, which is its id in the catalog and what the policy knows (core/team-policy.md R21). */
+/** A rule's record has only its name, which is its id in the catalog and what the policy knows (core/team-policy.md R22). */
 const catalogIdOf = (r: Removed) => (r.kind === 'rule' ? r.name : r.catalogId)
+/** Every catalog item that would come back: by its name and by what it runs, read from the kept copy of a connector (core/team-policy.md R21). */
+const behindRemoved = (r: Removed, items: readonly CatalogItem[]) => itemsBehind({ catalogId: catalogIdOf(r), runs: r.kind === 'connector' ? connectorItems(readJson(r.copy, null), items) : (r.runs ?? []) })
 /** A plugin that may not come back as it left: both versions, before the question. */
 const versions = (left: string | undefined, now: string | null) =>
   [
@@ -214,15 +218,18 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   const engine = problems.length ? null : await openEngine({ changes: !flags.dryRun, home })
   if (!problems.length && !engine) return 1
   for (const r of engine ? items : []) {
-    const item = engine!.c.index.byId[catalogIdOf(r) ?? '']
-    if (isBlockedItem(item)) problems.push(tx(`${nameIn(engine, r)}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${nameIn(engine, r)}: blocked by our review. ${blockedNote(item, 'en')}`))
+    const { byId } = engine!.c.index
+    const item = behindRemoved(r, Object.values(byId)).map((id) => byId[id]).find(isBlockedItem)
+    if (item) problems.push(tx(`${nameIn(engine, r)}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${nameIn(engine, r)}: blocked by our review. ${blockedNote(item, 'en')}`))
   }
   if (problems.length) {
     for (const p of problems) fail(wrap(p, 2))
     say(c.dim('  ' + unchanged))
     return 1
   }
-  if (stopContextChange({ enable: items.map((r) => ({ ...r, catalogId: catalogIdOf(r) })) }, readPolicy())) return 1
+  const policy = readPolicy()
+  const known = Object.values(policy.byId)
+  if (stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, catalogId: catalogIdOf(r), runs: behindRemoved(r, known) })) }, policy)) return 1
   say()
   say('  ' + c.bold(tx('Vai voltar', 'Will come back')))
   for (const r of items) {

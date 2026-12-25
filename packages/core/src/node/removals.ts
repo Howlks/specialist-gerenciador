@@ -15,6 +15,8 @@ interface Common {
   /** Without one, it is a program, an app folder or a mark. */
   ai?: Ai
   catalogId?: string
+  /** The other catalog items the connectors of a plugin are by what they run (core/team-policy.md R21): once out, nothing here says it. */
+  runs?: string[]
   /** The catalog item was in registry.json, with this origin. */
   mark?: string
 }

@@ -14,6 +14,7 @@ export function removedEntry(ctx: Ctx, registry: Pick<RegistryStore, 'get'>, e: 
     name: e.source === 'mcp' ? e.id : e.name,
     ...(e.ai ? { ai: e.ai } : {}),
     ...(e.itemId ? { catalogId: e.itemId } : {}),
+    ...(e.source === 'plugin' && e.runs ? { runs: e.runs } : {}),
     // registry.json holds what went into Claude Code and the programs: another AI's item has no mark of its own.
     ...(mark && (!e.ai || e.ai === 'claude') ? { mark } : {}),
   }

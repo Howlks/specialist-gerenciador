@@ -6,7 +6,7 @@
 import { mkdtempSync } from 'node:fs'
 import { lstat, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { INSTRUCTION_FILE, INSTRUCTION_TEXT_MAX, readReleaseChanges, startsToAsk } from '@specialist-agent/core/release-changes'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Entry, InstructionChange, InstructionSide, InstructionWhy, PreviousVersion, ReleaseView, StatusInfo } from '../shared/types.ts'
@@ -78,6 +78,68 @@ export async function removeStale(root: string, now = Date.now()): Promise<void>
   }
 }
 
+/** Links read on each side: past them, a link counts as the short text git keeps for it. */
+export const MAX_LINKS = 50
+
+/** An instruction file of one commit: the blob with its text and, behind a link, the path the text comes from. */
+interface Instruction {
+  blob: string
+  to?: string
+}
+
+/** The path a link leads to inside the repository, following the links on the way; null when it leaves it or never ends. */
+async function follow(path: string, target: (link: string) => Promise<string | null | undefined>): Promise<string | null> {
+  let parts = path.split('/')
+  for (let hops = 0, n = 1; n <= parts.length; n++) {
+    const text = await target(parts.slice(0, n).join('/'))
+    if (text === undefined) continue
+    if (text === null || ++hops > 20 || posix.isAbsolute(text)) return null
+    const next = posix.normalize(posix.join(...parts.slice(0, n - 1), text, ...parts.slice(n))).replace(/\/$/, '')
+    if (next === '..' || next.startsWith('../')) return null
+    parts = next.split('/')
+    n = 0
+  }
+  return parts.join('/')
+}
+
+/**
+ * The instruction files of a tree (`ls-tree -r -z`) as an AI finds them on disk: a file that is a link, or sits behind a folder
+ * that is one, has the text of the place the link leads to. `read` gives the text of a link's blob.
+ */
+export async function instructionsIn(list: string, read: (blob: string) => Promise<string | null>): Promise<Map<string, Instruction>> {
+  const files = new Map<string, string>()
+  const links = new Map<string, string>()
+  for (const line of list.split('\0')) {
+    // `<mode> blob <id>\t<path>`: -z writes the path as it is, with no quoting.
+    const m = /^(\d+) blob ([0-9a-f]+)\t(.+)$/s.exec(line)
+    if (m) (m[1] === '120000' ? links : files).set(m[3]!, m[2]!)
+  }
+  const out = new Map<string, Instruction>()
+  for (const [path, blob] of files) if (INSTRUCTION_FILE.test(path)) out.set(path, { blob })
+  const targets = new Map<string, Promise<string | null>>()
+  const target = async (path: string) => {
+    const blob = links.get(path)
+    if (!blob) return undefined
+    if (!targets.has(path)) targets.set(path, targets.size < MAX_LINKS ? read(blob) : Promise.resolve(null))
+    return targets.get(path)
+  }
+  // The links with an instruction's name first: they are the ones the limit must not leave out.
+  for (const path of [...links.keys()].sort((a, b) => Number(INSTRUCTION_FILE.test(b)) - Number(INSTRUCTION_FILE.test(a)))) {
+    const to = await follow(path, target)
+    const blob = to === null ? undefined : files.get(to)
+    if (INSTRUCTION_FILE.test(path)) {
+      const text = blob || to !== null ? to : await target(path)
+      out.set(path, { blob: blob ?? links.get(path)!, ...(text ? { to: text } : {}) })
+    }
+    if (blob || !to) continue
+    for (const [file, id] of files) {
+      const behind = path + file.slice(to.length)
+      if (file.startsWith(to + '/') && INSTRUCTION_FILE.test(behind)) out.set(behind, { blob: id, to: file })
+    }
+  }
+  return out
+}
+
 type Git = Pick<ExecLike, 'tool' | 'has'>
 type TextPart = { files: InstructionChange[]; more: number; fetched: string[] } | { why: InstructionWhy }
 
@@ -107,24 +169,26 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
       if (r.code !== 0) return { why: 'fetch-failed' }
     }
     const where = (c: string) => (fetch.includes(c) ? tmp! : o.folder!)
-    const tree = async (c: string): Promise<Map<string, string> | null | 'too-big'> => {
+    const tree = async (c: string): Promise<Map<string, Instruction> | null | 'too-big'> => {
       const r = await inFolder(where(c), ['ls-tree', '-r', '-z', c])
       if (r.code !== 0) return null
       // The runner keeps up to MAX_OUT characters: a list cut there would show files as added or removed that were not.
       if (r.out.length >= MAX_OUT) return 'too-big'
-      const out = new Map<string, string>()
-      for (const line of r.out.split('\0')) {
-        // `<mode> blob <id>\t<path>`: -z writes the path as it is, with no quoting.
-        const m = /^\d+ blob ([0-9a-f]+)\t(.+)$/s.exec(line)
-        if (m && INSTRUCTION_FILE.test(m[2]!)) out.set(m[2]!, m[1]!)
-      }
-      return out
+      return instructionsIn(r.out, async (blob) => {
+        const link = await inFolder(where(c), ['cat-file', 'blob', blob])
+        return link.code === 0 && link.out ? link.out : null
+      })
     }
     const before = await tree(o.from)
     const after = await tree(o.to)
     if (before === 'too-big' || after === 'too-big') return { why: 'too-many-files' }
     if (!before || !after) return { why: 'fetch-failed' }
-    const paths = [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p) !== after.get(p)).sort()
+    // A link to a file that is in the list by its own name shows only when the link itself is new, gone or leads elsewhere.
+    const listed = (p: string) => {
+      const [b, a] = [before.get(p), after.get(p)]
+      return !!b?.to && b.to === a?.to && INSTRUCTION_FILE.test(b.to)
+    }
+    const paths = [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p)?.blob !== after.get(p)?.blob && !listed(p)).sort()
     const side = async (c: string, blob: string | undefined): Promise<InstructionSide | null> => {
       if (!blob) return null
       const size = Number((await inFolder(where(c), ['cat-file', '-s', blob])).out.trim())
@@ -137,7 +201,8 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
     for (const path of paths.slice(0, MAX_FILES)) {
       const b = before.get(path)
       const a = after.get(path)
-      files.push({ path, status: !b ? 'added' : !a ? 'removed' : 'changed', before: await side(o.from, b), after: await side(o.to, a) })
+      const to = (a ?? b)!.to
+      files.push({ path: to ? `${path} → ${to}` : path, status: !b ? 'added' : !a ? 'removed' : 'changed', before: await side(o.from, b?.blob), after: await side(o.to, a?.blob) })
     }
     return { files, more: paths.length - files.length, fetched: fetch }
   } finally {

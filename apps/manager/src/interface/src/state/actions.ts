@@ -1,7 +1,6 @@
 // What the window does when the user clicks: calls the agent and updates the state.
 import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Ai, Hardware, HookView, HwError, InstallAi, OpenTarget, PermissionView, Plan, ProfileDraft, ProfileSaved, RequestOrigin, ScanState, Settings, StashedView } from '../../../shared/types'
-import { toolMarks } from '../../../shared/types'
 import type { Limits } from '@specialist-agent/core/sandbox'
 import { costsCache } from '@specialist-agent/core/cache-cost'
 import { DISMISSED_LIMIT, type SystemTip, projectScopeCommand } from '@specialist-agent/core/system-tips'
@@ -365,7 +364,7 @@ export function createActions(store: Store, api: SaApi) {
       if (m?.type !== 'profile' || !m.change || m.busy) return
       withNotify()
       set({ modal: { ...m, busy: true } })
-      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id), ...(m.change.tools?.length ? { tools: toolMarks(m.change.tools) } : {}) }
+      const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id), ...(m.change.tools ? { tools: m.change.tools } : {}) }
       const { target: request } = m
       const send = () => {
         if (request.mode === 'apply') return api.profileApply(request.id, request.ai, shown)

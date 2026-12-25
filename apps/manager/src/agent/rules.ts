@@ -108,7 +108,7 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
         rule = parseRule(ruleName(r.from.name), r.from.text)
         name = rule.name
       } else name = ruleName(r.do === 'remove' ? r.name : '')
-      // The policy knows a rule of the person's only by its name, as in the terminal (core/team-policy.md R21).
+      // The policy knows a rule of the person's only by its name, as in the terminal (core/team-policy.md R22).
       const judged = item ?? ({ id: name, name, repo: '', i: { t: 'info' } } as CatalogItem)
       stops = policy ? policyStops(r.do === 'install' ? { enable: [name] } : { leave: [name] }, { [name]: judged }, policy()) : []
       if (item && !stops.length) {

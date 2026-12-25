@@ -181,7 +181,7 @@ describe('base folder', () => {
       hw: null,
       pendingRequest: null,
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
-      ops: { updateSteps: (e: { key: string }) => (requests.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
+      statusInfo: () => null, ops: { updateSteps: (e: { key: string }) => (requests.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
       versions: { beforeUpdate: async () => '', unsaved: () => null },
       jobs: { add: (j: { targets: string[] }) => (queue.push(j), { id: '1', ...j }) },
     }

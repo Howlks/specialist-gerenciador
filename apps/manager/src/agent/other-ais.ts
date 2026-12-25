@@ -5,6 +5,8 @@
 import { basename, dirname, resolve } from 'node:path'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ais'
 import { type MatchIndex, connectorItem, one, skillItem } from '@specialist-agent/core/catalog-links'
+import { connectorItems } from '@specialist-agent/core/connector-items'
+import { storedConfig } from '@specialist-agent/core/node/connector-configs'
 import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import type { Removed } from '@specialist-agent/core/node/removals'
@@ -35,14 +37,22 @@ const TRANSPORT: Record<string, string> = { local: 'stdio', remote: 'http' }
 
 /** A connector's fields shown in Installed, the same for every AI (scan-installed.md R14). */
 export function connectorFields(c: { type?: string; url?: string; command?: string; args?: unknown }) {
+  // With both, which one runs depends on `type` and on the AI: the two show, the command first.
+  const both = c.command && c.url
   const words = [c.command, ...(Array.isArray(c.args) ? c.args.map(String) : [])].filter(Boolean).join(' ')
   const latest = /@latest\b/.test(words)
   return {
     version: latest ? 'latest' : null,
     transport: (c.type && (TRANSPORT[c.type] ?? c.type)) || (c.url ? 'http' : 'stdio'),
-    description: c.url || words,
+    description: both ? `${words} (url: ${c.url})` : c.url || words,
     alwaysLatest: latest || !!c.url,
   }
+}
+
+/** `runs` of an entry: the catalog items its connector, or each one a plugin brings, is under another name. */
+export function runsOf(configs: readonly unknown[], itemId: string | null, items: readonly CatalogItem[]): { runs?: string[] } {
+  const runs = [...new Set(configs.flatMap((c) => connectorItems(c, items)))].filter((id) => id !== itemId)
+  return runs.length ? { runs } : {}
 }
 
 const pathId = (p: string, ctx: Pick<Ctx, 'os'>) => {
@@ -71,6 +81,7 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
   } catch {
     return []
   }
+  const all = Object.values(byId)
   const read: { ai: Ai; items: ContextItem[]; configs: Map<string, McpConfig> }[] = []
   for (const ai of OTHER_AIS) {
     if (!here.includes(ai)) continue
@@ -98,7 +109,7 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
     for (const i of items) {
       const at = pathId(i.path, ctx)
       if (i.kind === 'skill' && !i.inLibrary && (owner.get(at) !== ai || pathId(dirname(i.path), ctx) === claudeSkills)) continue
-      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, configs.get(i.name), idx, byId)
+      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, configs.get(i.name), idx, byId, all)
       // The same name twice in the AI (two of its skill folders, or one stashed and one put there again): the first one counts.
       if (seen.has(e.key)) continue
       seen.add(e.key)
@@ -123,10 +134,11 @@ export function claudeItems(ctx: AiCtx): ContextItem[] {
  * `items` are `claudeItems`; `present` are the keys already in the list. The agents have their own entries (agent-entries.ts). A stashed plugin stays in Claude Code's list, turned off.
  */
 export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>): Entry[] {
+  const all = Object.values(byId)
   const out = new Map<string, Entry>()
   for (const i of items) {
     if (!shown(i) || !i.inLibrary) continue
-    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, undefined, idx, byId)
+    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, undefined, idx, byId, all)
     const key = e.key.replace(/^claude:/, '')
     if (!present.has(key) && !out.has(key)) out.set(key, { ...e, key })
   }
@@ -172,7 +184,7 @@ function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string
 /** A connector the file no longer has (stashed) shows by the library's description, which carries no secret. */
 const configFrom = (description: string): McpConfig => (/^https?:\/\//.test(description) ? { url: description } : { command: description })
 
-function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: MatchIndex, byId: Record<string, CatalogItem>): Entry {
+function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: MatchIndex, byId: Record<string, CatalogItem>, all: readonly CatalogItem[]): Entry {
   const itemId = connectorItem(idx, i.name)
   return {
     key: `${ai}:mcp:${i.name}`,
@@ -186,6 +198,7 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: M
     ...(i.inLibrary ? { stored: true } : {}),
     scope: 'user',
     ...connectorFields(c ?? configFrom(i.description)),
+    ...runsOf([c ?? (i.inLibrary ? storedConfig(i.path) : null)], itemId, all),
     tokens: i.cost ?? i.tokens,
     // The library does not say it for a stashed one: without the measured tools, the number is the estimate (R18).
     tokensEstimated: i.estimated ?? !i.tools,

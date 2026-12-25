@@ -13,7 +13,7 @@ import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { listDirs, readJson } from './files.ts'
-import { claudeItems, connectorFields, otherAiEntries, storedClaudeEntries } from './other-ais.ts'
+import { claudeItems, connectorFields, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -80,6 +80,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         updatedAt: p.lastUpdated || null,
         description: inv?.description || null,
         ...((p.scope || 'user') === 'user' ? costs?.get(p.id) : {}),
+        ...runsOf(inv?.configs ?? [], itemId, cat.items),
         inventory: inv ? { skills: inv.skills, commands: inv.commands, agents: inv.agents, mcp: inv.mcp } : NO_INV,
         can: { toggle: true, update: mkt !== 'builtin' && mkt !== 'skills-dir', remove: mkt !== 'builtin', open: !!p.installPath },
       }
@@ -131,6 +132,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         kind: 'mcp',
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
+        ...runsOf([s.config], itemId, cat.items),
         // A connector kept aside is not in the library's read: it has no number until it is on.
         ...costs?.get(s.name),
         can: { toggle: true, update: false, remove: true, open: false },

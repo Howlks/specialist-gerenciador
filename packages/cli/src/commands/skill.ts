@@ -192,7 +192,7 @@ const LEFT_OUT: [keyof Omit<FolderRead['read'], 'lidos' | 'maisLidos' | 'parcial
   ['binarios', (n) => tx(`${n} são programas compilados, que não dá para ler`, `${n} are compiled programs, which cannot be read`)],
   ['fonte', (n) => tx(`${n} são código numa linguagem que a leitura não cobre`, `${n} are code in a language the reading does not cover`)],
   ['ignorados', (n) => tx(`${n} são código em pasta de teste, exemplo ou build, que a leitura pula`, `${n} are code in a test, example or build folder, which the reading skips`)],
-  ['links', (n) => tx(`${n} atalhos (links) não foram seguidos`, `${n} shortcuts (links) were not followed`)],
+  ['links', (n) => tx(`${n} atalhos (links) ou guardados no Git LFS não foram seguidos`, `${n} shortcuts (links) or files kept in Git LFS were not followed`)],
 ]
 
 /** The rest of the skill's folder (R16): what was read, what was left out, the packages not checked and the findings. */

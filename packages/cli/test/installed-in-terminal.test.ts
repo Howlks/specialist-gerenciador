@@ -365,6 +365,34 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     expect(readFileSync(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe('new')
   })
 
+  it('a connector and a plugin are judged by what they run, whatever their name (team-policy.md R21)', () => {
+    const s = withClaude()
+    const file = join(s.home, '.claude.json')
+    const sameProgram = { command: 'npx', args: ['-y', 'godot-mcp-copy@npm:@coding-solo/godot-mcp'] }
+    write(file, { ...json(file), mcpServers: { ...json(file).mcpServers, harmless: { type: 'stdio', ...sameProgram } } })
+    write(join(s.cache, 'hooky', '.mcp.json'), { mcpServers: { docs: sameProgram } })
+    const policy = join(s.project, 'specialist-policy.json')
+    const refused = (why: string, ...args: string[]) => {
+      const own = (rel: string) => rel.startsWith('.specialist-agent/') || rel === 'claude-calls.txt'
+      const before = snapshot(s.home, own)
+      const r = s.run('remove', ...args, '--yes')
+      expect([r.code, r.text]).toEqual([1, expect.stringContaining(why)])
+      expect(snapshot(s.home, own)).toEqual(before)
+    }
+    write(policy, { version: 1, required: ['godot-mcp'] })
+    for (const target of ['harmless', 'theirs-tool']) refused('A política exige', target)
+    rmSync(policy)
+    const out = s.run('remove', 'harmless', 'theirs-tool', '--yes')
+    expect(out.code, out.text).toBe(0)
+    write(policy, { version: 1, forbidden: { items: ['godot-mcp'] } })
+    for (const target of ['harmless', 'theirs-tool']) refused('A política não deixa ligar', '--undo', target)
+    rmSync(policy)
+    const back = s.run('remove', '--undo', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect(json(file).mcpServers.harmless).toEqual({ type: 'stdio', ...sameProgram })
+    expect(s.installed()).toContain('theirs-tool@theirs')
+  })
+
   it('the marketplace our install brought leaves with its last plugin and comes back; the one of the person stays', () => {
     const s = withClaude()
     const dry = s.run('remove', 'ours-tool', '--dry-run')

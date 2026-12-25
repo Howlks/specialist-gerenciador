@@ -19,7 +19,7 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, parseBackup, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, copyConfigs, parseBackup, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -510,6 +510,9 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
   return files
 }
 
+/** What each connector of the repository runs, by its own file there. */
+const configsIn = (files: ReadonlyMap<string, Buffer>) => copyConfigs([...files].filter(([p]) => p.startsWith(LIBRARY)).map(([p, d]) => ({ path: p.slice(LIBRARY.length), data: d.toString('base64') })))
+
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /**
@@ -535,7 +538,7 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const is = new Map(recordsOf(manifestOf(next.files)).map((r) => [keyOf(r), r]))
   const had = new Set(config?.had.map(keyOf))
   const leftOut = new Map(next.leftOut.map((l) => [keyOf(l), l.reason]))
-  const judge = installJudge(catalog, policies)
+  const judge = installJudge(catalog, policies, configsIn(before))
   const kept: GitKept[] = []
   const stay: Record<string, unknown>[] = []
   const removed: GitBackupChange[] = []
@@ -683,14 +686,14 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       }),
     )
     judged = recordsOf(backup.manifest)
-    const allowed = withoutRefused(backup.manifest.stored as unknown[], { catalog, policies })
+    const allowed = withoutRefused(backup.manifest.stored as unknown[], { catalog, policies, configOf: configsIn(files) })
     refused = allowed.refused
     backup.manifest = { ...backup.manifest, stored: allowed.stored }
     result = restoreBackup(ctl, backup, { simulate: true, check: (_, incoming) => void (connectors = incoming.map(shownConnector)) })
   } catch (e) {
     return toGit(e)
   }
-  const judge = installJudge(catalog, policies)
+  const judge = installJudge(catalog, policies, configsIn(files))
   const incoming = new Set(result.items.filter((i) => i.status === 'imported').map(keyOf))
   const risk = [...new Set(judged.flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
   return { remote: url, branch: remote.branch, result, connectors, refused, risk, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }

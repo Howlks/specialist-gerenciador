@@ -33,7 +33,7 @@ function leftOut(engine: Engine, e: Entry, sources: ReturnType<typeof cliPolicy>
   const m = byId[e.itemId || '']
   const no = (text: string, problem = false): Left => ({ text, problem })
   if (isBlockedItem(m)) return no(tx(`bloqueado pela nossa revisão. ${blockedNote(m, 'pt')}`, `blocked by our review. ${blockedNote(m, 'en')}`).trim(), true)
-  const [refused] = contextRefusals({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined }] }, { sources, byId }).refused
+  const [refused] = contextRefusals({ enable: [{ id: e.key, name: e.name, catalogId: e.itemId ?? undefined, ...(e.runs ? { runs: e.runs } : {}) }] }, { sources, byId }).refused
   if (refused) return no(tx(`a política não deixa: ${refusalLine(refused, byId)}`, `the policy does not allow it: ${refusalLine(refused, byId)}`), true)
   const s = statusOf(engine, e)
   if (e.alwaysLatest) return no(statusText({ status: 'current', reason: 'latest' }))
@@ -51,7 +51,7 @@ const commandOf = (s: RunStep) => (s.k === 'shell' || s.k === 'copy' ? s.cmd! : 
 /** The commands of an update, as they will run. A plugin's belong to Claude Code, which its step runs. */
 function commandsOf({ c: ctl }: Engine, e: Entry): string[] {
   if (e.source === 'plugin') return [...(e.marketplace ? [`claude plugin marketplace update ${e.marketplace}`] : []), `claude plugin update ${e.id}${e.scope && e.scope !== 'user' ? ` --scope ${e.scope}` : ''}`]
-  return ctl.ops.updateSteps(e, ctl.index.byId[e.itemId || ''] ?? null, { lang: langOf(), pc: ctl.hw?.pc ?? null }).map(commandOf).filter((x): x is string => !!x)
+  return ctl.ops.updateSteps(e, ctl.index.byId[e.itemId || ''] ?? null, { lang: langOf(), pc: ctl.hw?.pc ?? null, status: ctl.statusInfo(e.key) }).map(commandOf).filter((x): x is string => !!x)
 }
 
 async function printPlan(engine: Engine, ready: readonly Entry[], explain: boolean): Promise<void> {

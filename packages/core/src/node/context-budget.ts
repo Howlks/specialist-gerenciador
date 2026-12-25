@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PROJECT_MANIFEST_FILE, pinMatch, type Ai, type ContextItem } from 'specialist-context'
+import { itemsBehind } from '../connector-items.ts'
 import { heldItems, type PolicySource } from '../policy.ts'
 import type { CatalogItem } from '../types.ts'
 import { USAGE_INDEX_FILE, readUsageIndex, usesOfItem, usesSince } from '../usage-index.ts'
@@ -140,7 +141,7 @@ export function contextStatus(ctl: BudgetController, ai: Ai, { policy = [], poli
   const budget = budgetOf(ctl, ai)
   const uses = recentUses(ctl.root, ai, now)
   const pinned = pinMatch(ctl.profilesConfig().pinned)
-  const stays = (i: ContextItem) => pinned(i) || (!!i.catalogId && heldItems([i.catalogId], policyItems, policy).length > 0)
+  const stays = (i: ContextItem) => pinned(i) || heldItems(itemsBehind(i), policyItems, policy).length > 0
   const before = profile ? ctl.restore(ai, { simulate: true }) : null
   const cost = (i: ContextItem) => i.cost ?? i.tokens
   const weighing = items.filter((i) => cost(i) > 0)

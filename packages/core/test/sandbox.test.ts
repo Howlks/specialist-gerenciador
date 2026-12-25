@@ -18,11 +18,13 @@ describe('limits', () => {
 
   it('network: opens only the host and port of the list', () => {
     const list = ['api.example.com', 'one.example.com:443', 'localhost:8188']
-    const yes: [string, number][] = [['api.example.com', 443], ['API.example.com', 22], ['one.example.com', 443], ['localhost', 8188]]
-    const no: [string, number][] = [['one.example.com', 80], ['localhost', 80], ['127.0.0.1', 8188], ['example.com', 443], ['x.api.example.com', 443], ['api.example.com.evil.com', 443], ['', 443]]
+    const yes: [string, number][] = [['api.example.com', 443], ['API.example.com', 22], ['one.example.com', 443], ['localhost', 8188], ['127.0.0.1', 8188], ['[::1]', 8188]]
+    const no: [string, number][] = [['one.example.com', 80], ['localhost', 80], ['127.0.0.1', 80], ['[::1]', 80], ...['127.1', '0.0.0.0', '2130706433', '0x7f.1', '0x7f000001', '0177.0.0.1', '127.0.0.2', '127.0.0.1.', '::1', '[::ffff:127.0.0.1]', '[::ffff:7f00:1]', '[0:0:0:0:0:0:0:1]', '[::]', '10.0.0.1', '8.8.8.8'].map((h): [string, number] => [h, 8188]), ['example.com', 443], ['x.api.example.com', 443], ['api.example.com.evil.com', 443], ['', 443]]
     for (const [h, p] of yes) expect(allowsDestination(list, h, p), h).toBe(true)
     for (const [h, p] of no) expect(allowsDestination(list, h, p), h).toBe(false)
     expect(allowsDestination([], 'api.example.com', 443)).toBe(false)
+    // Only `localhost` with that port opens them: not another name, and not a list that never passes the check.
+    for (const other of [[], ['localhost'], ['api.example.com'], ['localtest.example.com:8188'], ['127.0.0.1:8188']]) for (const h of ['127.0.0.1', '[::1]']) expect(allowsDestination(other, h, 8188), other.join()).toBe(false)
   })
 
   it('env: takes names, and not the ones the launcher sets (R4)', () => {
@@ -51,6 +53,15 @@ describe('limits', () => {
     const table = () => 'Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 100 /w/a/s.sock\n0000000000000000: 00000002 00000000 00010000 0001 01 101 /w/ab/s.sock\n0000000000000000: 00000003 00000000 00000000 0001 03 102\n0000000000000000: 00000002 00000000 00010000 0001 01 103 @/w/a/abstract\n'
     if (process.platform !== 'win32') expect(socketsIn(['/w/a'], table)).toEqual(['/w/a/s.sock'])
     expect(socketsIn([], table)).toEqual([])
+  })
+
+  it.skipIf(process.platform === 'win32')('refuses a folder whose path ends in a space, also behind a link: the launcher would open the one without it', () => {
+    const at = realpathSync(tempFolder('sa-space-'))
+    mkdirSync(join(at, 'work '))
+    mkdirSync(join(at, 'work'))
+    symlinkSync(join(at, 'work '), join(at, 'link'))
+    expect(splitList(limitFlags({ ...NO_LIMITS_OPEN, folders: [join(at, 'work ')] })[1])).toEqual([join(at, 'work')])
+    for (const p of ['work ', 'link']) expect(checkFolders([join(at, p)], { home: join(at, 'none') })).toEqual({ folders: [], problems: [{ code: 'space', value: join(at, p) }] })
   })
 
   it('reads only an npx command with one package at an exact version (R20)', () => {

@@ -51,6 +51,8 @@ export function checkFolders(list: readonly string[], { home = homedir(), protec
     else if (SHARED.includes(path) || SYSTEM.some((s) => isInside(s, path))) bad('system')
     else if (guarded.some((g) => isInside(path, g) || isInside(g, path))) bad('protected')
     else if (path.includes(',')) bad('comma')
+    // The launcher reads the list back without the blanks around each path: it would open another folder.
+    else if (path !== path.trim()) bad('space')
     else if (!folders.includes(path)) folders.push(path)
   }
   return { folders, problems }

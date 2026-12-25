@@ -2,6 +2,7 @@
 // the analysis outside the catalog use. Each finding falls in one layer, and each layer says whether it ran for the item.
 // The install lines and the registry packages the analysis queries live here too, so the scripts and the report read the
 // same rule (`scripts/security-rules.mjs` imports them).
+import { readSpec, runnerCalls, shellWords } from './command-runs.ts'
 import { installLines } from './pinning.ts'
 import { INSTRUCTION_FILE } from './release-changes.ts'
 import type { InstallSpec } from './types.ts'
@@ -19,9 +20,6 @@ export const installationLines = (i: unknown): string[] => {
   return [...installLines(spec), typeof spec.pkgs === 'string' && spec.pkgs ? `uv pip install ${spec.pkgs}` : ''].filter(Boolean)
 }
 
-const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?(?![\w.\-:+/])/g
-const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:(?:==|@)([\w.]+))?(?![\w.\-:+/])/g
-
 export interface RegistryPackage {
   eco: 'npm' | 'PyPI'
   nome: string
@@ -30,28 +28,22 @@ export interface RegistryPackage {
 }
 
 /**
- * The npm and PyPI packages a command text runs through `npx`, `bunx`, `pnpm dlx` or `uvx`: the ones the analysis queries.
- * Local paths and git or URL addresses are left out: a name followed by ":", "+" or "/" (github:owner/repo,
- * git+https://..., https://..., owner/repo) is not a registry package.
+ * The npm and PyPI packages a command text downloads and runs, through any runner `command-runs.ts` reads: the ones the
+ * analysis queries. Local folders and git or URL addresses are left out: they are not in a registry.
  */
 export function packagesOf(text: unknown): RegistryPackage[] {
   const list: RegistryPackage[] = []
-  const add = (eco: RegistryPackage['eco'], nome: string | undefined, version: string | undefined) => {
-    const versao = version && /^\d/.test(version) ? version : null
-    if (nome && !list.some((p) => p.eco === eco && p.nome === nome)) list.push({ eco, nome, versao })
-  }
-  const t = String(text || '')
-  for (const m of t.matchAll(NPX)) add('npm', m[2], m[3])
-  for (const m of t.matchAll(UVX)) {
-    if (!m[2]) add('PyPI', m[3], m[4])
-    else if (!/[/:]/.test(m[2])) {
-      const from = /^([\w.-]+?)(?:\[[^\]]*\])?(?:==([\w.]+))?$/.exec(m[2])
-      if (from) add('PyPI', from[1], from[2])
+  for (const { runner, packages } of runnerCalls(shellWords(String(text || '')))) {
+    // It installs a tool for later; the analysis reads what starts right away.
+    if (runner === 'uv tool install') continue
+    for (const spec of packages) {
+      const { pkg } = readSpec(spec)
+      if (!pkg || list.some((p) => p.eco === pkg.eco && p.nome === pkg.written)) continue
+      list.push({ eco: pkg.eco, nome: pkg.written, versao: pkg.version && /^\d[\w.+-]*$/.test(pkg.version) ? pkg.version : null })
     }
   }
   return list
 }
-
 /** The plan runs a registry package the analysis queries (`itemPackages` in the scripts). */
 export const runsPackage = (i: unknown): boolean => packagesOf(installationLines(i).join('\n')).length > 0
 

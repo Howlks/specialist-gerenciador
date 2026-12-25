@@ -226,6 +226,18 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(same.ok && same.risk).toEqual([])
   })
 
+  test('a connector in the copy that runs a forbidden item does not come back, whatever its name (core/team-policy.md R21)', async () => {
+    const google = fakeGoogle()
+    await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')
+    const [[id]] = google.backups()
+    const item = { id: 'gh-tools', name: 'GH tools', kind: 'mcp', repo: 'acme/gh', i: { t: 'cmd', c: ['claude mcp add --scope user gh-tools -- npx -y github-mcp@1.0.0'] } }
+    const source = { scope: 'machine' as const, file: 'policy.json', policy: { version: 1 as const, forbidden: { items: ['gh-tools'], owners: [] }, required: [] } }
+    const policy = () => ({ files: [{ scope: 'machine' as const, file: 'policy.json', sha256: null, valid: true, problems: [] }], sources: [source] })
+    const { call } = await agent(google, createFakeHome().home, 'Desktop', 'pc-desktop-2', { catalog: () => ({ items: [item], packs: [] }) as never, policy })
+    const r = await call<RestoreResult>('backupPlan', [id])
+    expect(r.ok && r.items.find((i) => i.id === 'claude:mcp:github')).toMatchObject({ status: 'refused', error: expect.stringContaining('política da equipe') })
+  })
+
   test('lists every copy without the key, newest first, marking this computer’s (R12)', async () => {
     const google = fakeGoogle()
     google.put('pc-outro', '2026-11-02T10:00:00.000Z')

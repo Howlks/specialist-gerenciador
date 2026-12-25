@@ -9,7 +9,7 @@ import { cmdSandbox } from '../src/commands/sandbox.ts'
 import { TOOLS } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
 import { bwrapArgs, keyringFilter, programEnv } from '@specialist-agent/core/node/sandbox-linux'
-import { isPublic, startProxy } from '../src/sandbox/proxy.ts'
+import { isPublic, startProxy, writtenHost } from '../src/sandbox/proxy.ts'
 import { refused } from '@specialist-agent/core/node/sandbox-ready'
 import { sandboxReady } from '../src/sandbox/ready.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -131,6 +131,10 @@ describe('install --sandbox', () => {
 
 describe('proxy', () => {
   it('knows the addresses of the internet from the ones of this computer and the local network (R19)', () => {
+    for (const h of ['127.0.0.1', '[::1]', 'localhost', 'a.example']) expect(writtenHost(`http://${h}:8188/x?y`), h).toBe(h)
+    expect(writtenHost('http://127.0.0.1')).toBe('127.0.0.1')
+    // What `URL` would turn into 127.0.0.1 or [::1] is no host at all.
+    for (const h of ['127.1', '2130706433', '0x7f.1', '0177.0.0.1', '127%2E0.0.1', '127.0.0.1.', 'x@127.0.0.1', '[0:0:0:0:0:0:0:1]', '/127.0.0.1']) expect(writtenHost(`http://${h}:8188/`), h).toBe('')
     for (const ip of ['1.1.1.1', '172.32.0.1', '2606:4700::1111']) expect(isPublic(ip), ip).toBe(true)
     for (const ip of ['127.0.0.1', '0.0.0.0', '10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '224.0.0.1', '255.255.255.255', '::1', '::', '::ffff:127.0.0.1', '::ffff:7f00:1', 'fe80::1', 'fd00::1', '64:ff9b::7f00:1', '2002:7f00:1::', '2001::1', 'x']) expect(isPublic(ip), ip).toBe(false)
   })
