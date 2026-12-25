@@ -39,7 +39,7 @@ R19. A `previewHash` that is not 64 lowercase hex prints a warning and the mode 
 - `data/maintenance.json` — configuration
 - `package.json:12` — `build` calls the script at the end
 - `.github/workflows/publicar-site.yml:47` — build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:332` — calls "Publish site"
+- `.github/workflows/lancar-versao.yml:337` — calls "Publish site"
 
 ## Tests
 - `tests/test-maintenance.mjs` — the preview hash, the gate in the head, the gate script run in a fake browser (no key, right key, kept hash, wrong key, `off`, old hash), the site with the gate, `/maintenance.html` and the whole sitemap, the bad hash fallback (R14 to R19); the repository's `data/maintenance.json` read by `run`, its hash in the gate, and no file meaning off (R1, R11, R14); when it acts (the boolean, `MANUTENCAO=1`, an Action without the variable), the bilingual notice with the brand and the e-mail of the config, the sitemap, the live pages (`/pt/` legal pages included) and the public files, the removed navigation data, and the exit code without the export.

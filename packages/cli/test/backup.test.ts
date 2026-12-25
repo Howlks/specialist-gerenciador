@@ -1,7 +1,7 @@
 // `backup` in the terminal (docs/specs/core/git-backup.md): the real program and the real git, over fake home folders and
 // a bare repository in a temporary folder. What goes in and comes out is tested in packages/core/test/git-backup.test.ts.
 import { spawnSync } from 'node:child_process'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -63,6 +63,28 @@ describe('backup', { timeout: 240000 }, () => {
     const before = snapshot(b.home)
     expect(b.run('push', join(a.root, 'outra.git'), '--yes').all).toContain('already uses another repository')
     expect(snapshot(b.home)).toEqual(before)
+  })
+
+  it('a name or a message of the repository never writes to the terminal', () => {
+    const a = computer()
+    a.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const url = join(a.root, 'copia.git')
+    a.git('init', '--bare', '--quiet', '-b', 'main', url)
+    expect(a.run('push', url, '--yes').code).toBe(0)
+    const dir = join(a.root, 'other')
+    a.git('clone', '--quiet', url, dir)
+    const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
+    m.stored[0].id = 'claude:skill:x\u001b[2J\u202e'
+    m.stored.push({ ...m.stored[0], id: 'y\r', ai: 'no\u001b[1A' })
+    write(join(dir, 'manifest.json'), JSON.stringify(m))
+    a.git('-C', dir, 'commit', '--quiet', '-am', 'x\u001b[8m')
+    a.git('-C', dir, 'push', '--quiet', 'origin', 'HEAD:main')
+    const b = computer()
+    removeTree(join(b.home, '.claude', 'skills', 'sql-helper'))
+    const all = b.run('pull', url, '--yes').all + b.run('history').all
+    expect(all).toContain('claude:skill:x<U+001B>[2J<U+202E>: comes in')
+    expect(all).toContain('y<U+000D>: refused')
+    expect(all.replace(/\r\n/g, '\n')).not.toMatch(/[\u001b\r\u202e]/)
   })
 
   it('refuses a missing or unknown action, an address with a password and flags of another action', () => {

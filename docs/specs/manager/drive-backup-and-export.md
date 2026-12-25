@@ -31,7 +31,7 @@ R17. Every text exists in Portuguese and English.
 
 ## Files
 
-- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:54` — `toTilde`; `:75` — `fromTilde`; `:80` — `expandConnector`; `:121` — `cleanConnector`; `:197` — `cleanStrings` (R4 to R7, R14)
+- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:54` — `toTilde`; `:75` — `fromTilde`; `:80` — `expandConnector`; `:121` — `cleanConnector`; `:200` — `cleanStrings` (R4 to R7, R14)
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
 - `packages/core/src/node/drive-backup.ts:162` — `buildBackup`; `:303` — `parseBackup`; `:359` — `restoreBackup` (R2 to R9, R13 to R15)
 - `packages/core/src/backup/refused.ts:35` — `withoutRefused` (R13a)

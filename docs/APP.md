@@ -45,7 +45,7 @@ Any program that installs things needs care. The agent follows these rules, and 
 - **Closed window.** Strict content policy (CSP), `frame-ancestors 'none'` and `X-Frame-Options: DENY` (it does not open inside another site), plus `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - **Only what is in the catalog.** The window asks "install this catalog item", never a loose command, and each argument is checked before use. Requests that come from outside (`specialist-agent://` link from the site, MCP connector) only open the plan or the confirmation: nothing is installed, removed or disabled without the user confirming in the window.
 - **No administrator.** The agent runs as the user, in the home folder.
-- **Checked package.** Install and update only download from this repository's Releases and check the sha256 published by the site. The Release also carries `SHA256SUMS.txt`, and npm receives the same file.
+- **Checked package.** Install and update only download from this repository's Releases and check the sha256 published by the site. The Release also carries `SHA256SUMS.txt` and the bill of materials (`.sbom.cdx.json`, CycloneDX), and npm receives the same file.
 
 ## Screens
 

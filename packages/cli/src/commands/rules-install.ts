@@ -8,9 +8,9 @@ import { readInstructions } from '@specialist-agent/core/node/instructions'
 import { RuleSourceError, downloadRule, ruleStop } from '@specialist-agent/core/node/rule-source'
 import { RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, ruleName, type Rule, type RulePlan, type RuleProblem, type RuleTarget } from '@specialist-agent/core/node/rules-install'
 import { heldItems, policyRefusal, refusalText } from '@specialist-agent/core/policy'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import { suggest } from '@specialist-agent/core/resolve'
 import type { CatalogItem } from '@specialist-agent/core/types'
-import { visibleText } from '@specialist-agent/core/visible-text'
 import { AI_NAME, formatTokens, type Ai } from 'specialist-context'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
@@ -219,7 +219,7 @@ export async function changeRule(open: () => ContextController, action: 'install
   for (const p of plan.problems) if (p.problem === 'noUserFile') say(c.dim(wrap(problemText(p, name), 4)))
   if (rule) {
     say()
-    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${visibleText(line)}`)
+    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${showHidden(line)}`)
     say()
   }
   if (plan.targets.every((t) => t.action === 'same')) {

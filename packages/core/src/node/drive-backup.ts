@@ -105,7 +105,7 @@ function placesOf(ctl: ContextController, ai: unknown): Places {
     const { dir, json } = claudePaths(ctl.environment)
     // The configuration file first: moved, it is inside the folder.
     pairs.push([portable(json), '~/.claude.json'], [portable(dir), '~/.claude'])
-  } else if (typeof ai === 'string' && USUAL_FOLDER[ai]) pairs.push([portable(ctl.folder(ai as Ai)), USUAL_FOLDER[ai]])
+  } else if (typeof ai === 'string' && Object.hasOwn(USUAL_FOLDER, ai)) pairs.push([portable(ctl.folder(ai as Ai)), USUAL_FOLDER[ai]!])
   const same = (p: string) => p
   if (pairs.some(([here]) => !here) || pairs.every(([here, usual]) => here === usual)) return { toCopy: same, toHere: same }
   const change = (list: readonly (readonly [string, string])[]) => (p: string) => {

@@ -4,14 +4,16 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { constants, homedir } from 'node:os'
 import { join } from 'node:path'
 import { CONNECTORS_DIR, npxCommand, packageFolder, prepareArgs, type NpxCommand } from '@specialist-agent/core/sandbox'
+import { PolicyError } from '@specialist-agent/core/node/policy'
 import { socketsIn } from '@specialist-agent/core/node/sandbox'
 import { UsageError, type Flags } from '../args.ts'
 import { say as tx } from '../lang.ts'
+import { commandRefusal } from '../policy.ts'
 import { problemText, readLimits } from '../sandbox/limits.ts'
 import { bwrapArgs, INSIDE, programEnv, startBwrap } from '@specialist-agent/core/node/sandbox-linux'
 import { BRIDGE, startProxy, type Proxy } from '../sandbox/proxy.ts'
 import { sandboxReady } from '../sandbox/ready.ts'
-import { CLI, quoteArg } from '../ui.ts'
+import { CLI, quoteArg, tilde } from '../ui.ts'
 
 /** After the AI closes the conversation, the program has this long to end on its own. */
 const GRACE = 3000
@@ -38,6 +40,9 @@ export async function cmdSandbox(command: string[], flags: Flags, { platform = p
   let proxy: Proxy | null = null
   try {
     if (!command.length) throw new UsageError(tx(`Diga o programa depois de --. Exemplo: ${CLI} sandbox -- npx -y pacote@1.2.3`, `Say which program after --. Example: ${CLI} sandbox -- npx -y package@1.2.3`))
+    // First of all: the answer is the same on every system, and nothing of a forbidden connector is looked at.
+    const forbidden = policyStop(command)
+    if (forbidden) return refuse({ why: forbidden })
     if (platform !== 'linux') return refuse((await sandboxReady(platform)) as { why: string })
     const limits = readLimits(flags, { exact: true })
     const sockets = socketsIn(limits.folders)
@@ -65,6 +70,17 @@ export async function cmdSandbox(command: string[], flags: Flags, { platform = p
     return 1
   } finally {
     proxy?.close()
+  }
+}
+
+/** The team policy, read at every start: a rule made after the connector was installed counts too (core/team-policy.md R20). */
+function policyStop(command: readonly string[]): string | null {
+  try {
+    return commandRefusal(command)
+  } catch (err) {
+    if (!(err instanceof PolicyError)) throw err
+    const problems = err.files.map((f) => `${tilde(f.file)}: ${f.problems.map((p) => tx(p.pt, p.en)).join('; ')}`)
+    return tx('a política da equipe tem problemas: ', 'the team policy has problems: ') + problems.join('; ')
   }
 }
 

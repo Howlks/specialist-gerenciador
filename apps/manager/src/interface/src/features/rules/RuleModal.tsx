@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { ruleGoes, ruleStops } from '../../../../shared/rule-plan'
 import type { Ai, RuleApplyResult, RulePlanResult, RuleRequest, RuleTargetView } from '../../../../shared/types'
-import { visibleText } from '@specialist-agent/core/visible-text'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import { Banner, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Select } from '../../components/Field'
@@ -96,7 +96,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
   const problems = plan ? ruleStops(plan) : []
   const goes = !!plan && !plan.stops && ruleGoes(plan) && (!plan.warn || read === plan.mark)
   const same = !!plan && !plan.stops && !problems.length && plan.targets.length > 0 && plan.targets.every((x) => x.action === 'same')
-  const errorText = (r: { error: string; detail: string }) => tl(`ri.err.${r.error}`, visibleText(r.detail))
+  const errorText = (r: { error: string; detail: string }) => tl(`ri.err.${r.error}`, showHidden(r.detail))
 
   async function pickFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -138,7 +138,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
           </p>
           {result.failed.map((x) => (
             <Banner key={x.file} tone="bad" icon="alert" alert>
-              {who(x.ais)}: {x.why === null ? t('ri.fileChanged', x.file) : t('ri.notWritten', x.file, visibleText(x.why))}
+              {who(x.ais)}: {x.why === null ? t('ri.fileChanged', x.file) : t('ri.notWritten', x.file, showHidden(x.why))}
             </Banner>
           ))}
           <ul className={s.targets}>
@@ -273,7 +273,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
           <section className={s.whole}>
             <h3>{t('ri.whole', fmtNum(plan.tokens ?? 0))}</h3>
             <pre tabIndex={0} role="region" aria-label={t('ri.wholeLabel')}>
-              {visibleText(plan.text)}
+              {showHidden(plan.text)}
             </pre>
           </section>
         )}

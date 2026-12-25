@@ -18,7 +18,7 @@ R8. Runs `agent setup` (shortcuts, autostart, `specialist-agent://` link) and th
 R9. Variables: `SA_SITE` changes the site; `SA_PACKAGE` uses a local `.tgz` and skips the download; `SA_NO_START` does not turn on autostart; `SA_NO_OPEN` does not open the window. `SA_NODE_PROPRIO` (force its own Node) is no longer read: its own Node is always used (R3).
 R10. Messages in Portuguese or English, by the system language. On Windows, also by the time zone.
 R11. The `.sh` downloads only `https` URLs (anything else stops it). It uses `curl` with TLS 1.2 or newer; without `curl`, `wget`, with `--secure-protocol=TLSv1_2` when that `wget` knows the option (BusyBox does not). Without either, it stops.
-R12. The `.sh` supports `x64` and `arm64`, only on Mac and Linux, and requires `tar`. The `.ps1` supports `x64` and `arm64` and requires `tar.exe`.
+R12. The `.sh` supports `x64` and `arm64`, only on Mac and Linux, and requires `tar`. The `.ps1` supports `x64` and `arm64` and requires the `tar.exe` of Windows, called by its path in `System32`: another one in front in the `PATH` (Git's, in a Git Bash terminal) takes `C:` for a computer's name and the install stops.
 R13. The `.ps1` stays ASCII only: accents go as `\uXXXX`. In the Portuguese message only the `\uXXXX` becomes a letter; the backslash of a path (`\.specialist-agent\logs`) stays as it is.
 R14. An error in any step stops the script, and each failing step prints its own message (in the `.ps1`, an unexpected error prints "Algo deu errado: <error>"). A failure ends with a non-zero exit code: the `.ps1` run as a file exits with 1; under `irm | iex`, where `exit` would close the window, it throws. The temporary folder is deleted at the end, on success or on error.
 R15. The `.sh` warns when `~/.local/bin` is not in the `PATH`.
@@ -28,7 +28,7 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 
 ## Files
 - `apps/web/public/install.ps1:24` — `Texto`, the Portuguese message; `:28`, `NodeEmDia`; `:30`, `VersaoValida`
-- `apps/web/public/install.ps1:43` — own Node; `:106`, `app.json` check; `:127`, version and target; `:179`, exit code
+- `apps/web/public/install.ps1:43` — own Node; `:106`, `app.json` check; `:129`, version and target; `:181`, exit code
 - `apps/web/public/install.sh:47` — `buscar`, https only; `:62`, `node_em_dia`; `:68`, `versao_valida`
 - `apps/web/public/install.sh:94` — musl exception; `:102`, own Node; `:149`, `app.json` check
 - `apps/web/src/features/app/links.ts:16` — command per system
@@ -37,7 +37,7 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `packages/cli/src/commands/agent.ts:98` — `agent setup`
 
 ## Tests
-- `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACKAGE` and `SA_NO_OPEN`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:125`.
+- `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACKAGE` and `SA_NO_OPEN`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:129`.
 - `apps/web/test/logic.test.ts:231` — command for each system
 - `apps/web/test/agent-installers.test.ts` — what the scripts must and must not do, by reading their text (R3, R6, R11, R14), and that the site's install text says the Node is always its own (R3). Runs `node_em_dia` and `versao_valida` in real `sh` when there is one. Windows only: runs in PowerShell the message function with every Portuguese message (R13), `NodeEmDia` and `VersaoValida` (R4, R7), and the whole `.ps1` offline in a temporary home, as a file and through `iex`, for the message and the exit code (R14)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule; an uppercase sha256 is refused by both

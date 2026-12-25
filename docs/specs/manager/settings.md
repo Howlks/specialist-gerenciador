@@ -41,7 +41,7 @@ R22. In a narrow window (760 px or less) a settings row keeps its text at a read
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
 - `apps/manager/src/agent/start.ts:92` — `base` on start; `:99` system and per-call language; `:166` version switch without a window
 - `apps/manager/src/agent/controller.ts:275` — automatic check
-- `apps/manager/src/agent/update.ts:141` — version switch without asking
+- `apps/manager/src/agent/update.ts:197` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
 - `apps/manager/src/interface/src/state/actions.ts:122` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
 - `apps/manager/src/interface/src/features/settings/Settings.module.css` — the row in a narrow window (R22)

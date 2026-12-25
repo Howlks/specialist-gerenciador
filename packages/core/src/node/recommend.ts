@@ -128,8 +128,8 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
   }
   return advice
 }
-/** Ids that go into a command line as they are, in any terminal. An item with another id is only counted. */
-export const PLAIN_ID = /^[\w:@.#/+-]+$/
+/** Ids that go into a command line as they are, in any terminal, and never as an option (`--all`). An item with another id is only counted. */
+export const PLAIN_ID = /^\w[\w:@.#/+-]*$/
 
 function change(items: readonly ContextItem[], reason: string, ai: Ai, action: 'return' | 'store'): AdvisedChange | null {
   const weight = (i: ContextItem) => i.cost ?? i.tokens
