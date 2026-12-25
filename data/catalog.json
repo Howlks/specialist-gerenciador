@@ -258,7 +258,7 @@
     "ccpc"
    ],
    "chat": "builtin",
-   "sub": "Oficial da Anthropic",
+   "sub": "Oficial da Anthropic: arquivos do Word, Excel, PowerPoint e PDF",
    "what": "O pacote oficial que cria Word, Excel, PowerPoint e PDF de verdade, e traz exemplos como o criador de skills.",
    "powers": [
     "Cria e edita arquivos de Word, Excel, PowerPoint e PDF de verdade",
@@ -300,7 +300,7 @@
    ],
    "en": {
     "name": "Anthropic's official skills",
-    "sub": "Official, from Anthropic",
+    "sub": "Official, from Anthropic: Word, Excel, PowerPoint and PDF files",
     "what": "The official bundle that creates real Word, Excel, PowerPoint and PDF files, plus examples like the skill creator.",
     "run": "Ask Claude Code for a document, a spreadsheet or a presentation.",
     "powers": [
@@ -11594,7 +11594,7 @@
   {
    "id": "central",
    "name": "Central de comando dos agentes",
-   "goal": "Claude Code pelo celular, HUD de contexto, relatório de uso e painel dos subagentes.",
+   "goal": "Controlar o Claude Code pelo celular, HUD de contexto, relatório de uso e painel dos subagentes.",
    "theme": "terminal",
    "pitch": "Veja o que seus agentes fazem, quanto gastam e onde estão, num painel só.",
    "mods": [
@@ -11605,7 +11605,7 @@
    ],
    "en": {
     "name": "Agent command center",
-    "goal": "Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.",
+    "goal": "Control Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.",
     "pitch": "See what your agents are doing, how much they spend and where they are, in a single dashboard."
    }
   },

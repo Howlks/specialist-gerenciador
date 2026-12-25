@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { handleMessage } from "../packages/cli/src/mcp/server.ts";
 import { createTools } from "../packages/cli/src/mcp/tools.ts";
+import { recommend } from "../packages/core/src/node/recommend.ts";
+import { itemSteps } from "../packages/core/src/plan.ts";
+import { searchRequest } from "../packages/core/src/request-search.ts";
 import { home as HOME_TEXTS } from "../apps/web/src/lib/i18n/texts/home.ts";
 
 const catalog = JSON.parse(readFileSync(new URL("../catalog/catalog.json", import.meta.url), "utf8"));
@@ -99,4 +102,30 @@ test("a partial answer names the words no project mentions, and a kind returns o
   const mcp = await search("test my website in a browser", "en", { kind: "mcp" });
   assert.ok(mcp.items.length > 0 && mcp.items.every((m) => m.kind === "mcp"));
   assert.deepEqual(mcp.packs, []);
+});
+
+test("`recommend` installs only what `search_catalog` answers, in the same order, in every AI: the two never contradict each other", () => {
+  const nothing = { items: () => [], profiles: () => [], find: () => ({ items: [], profile: null }) };
+  const requests = [
+    ...REQUESTS.flatMap(([pt, en]) => [pt, en]),
+    ...["voz", "video", "3d-landing", "app"].flatMap((slug) => HOME_TEXTS[`demo.r.${slug}`] ?? []),
+    ...["book a flight to Lisbon", "receita de bolo de cenoura", "xyzzy qwerty", ""],
+  ];
+  const wrong = [];
+  for (const task of requests) {
+    const found = searchRequest(task, catalog).items.map((m) => m.id);
+    for (const ai of ["claude", "cursor", "codex"]) {
+      const install = recommend(nothing, task, { ai, os: "win", catalog }).install.map((i) => i.id);
+      const places = install.map((id) => found.indexOf(id));
+      if (places.includes(-1)) wrong.push(`${ai}, ${task}: ${install.filter((id) => !found.includes(id))} is not in the search`);
+      if (places.some((p, i) => i > 0 && p < places[i - 1])) wrong.push(`${ai}, ${task}: another order`);
+      // Something the search answers and this AI can install is never "nothing".
+      const could = found.some((id) => {
+        const m = catalog.items.find((x) => x.id === id);
+        return !m.advanced && !m.security?.reviewed?.blocked && ["app", "cli", "lib"].includes(m.kind) && itemSteps(m, { os: "win", base: "", home: "", torch: "cpu", seen: new Set() }).status !== "skip" && !catalog.packs.some((p) => p.advanced && p.mods.includes(id));
+      });
+      if (could && !install.length) wrong.push(`${ai}, ${task}: nothing, and the search has ${found}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
 });
