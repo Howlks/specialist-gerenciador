@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Data-only build: checks the catalog, the courses and the config and builds in catalog/ the public files
 // that the site publishes and that the CLI and the app use. The site itself is built afterwards, by Next (npm run build).
-// Usage: node scripts/data.mjs   (without internet, the CLI counts as "ainda não publicado no npm")
+// Usage: node scripts/data.mjs   (without internet, the CLI counts as "ainda não publicado no npm"; with SA_PUBLISH=1, which
+// only "Publish site" sets, an answer the site needs and does not get stops the build)
 //   catalog/catalog.json  catalog with stats and security seal
 //   catalog/app.json      app feed for the computer (only public data), with the sha256 of catalog/catalog.json
 //   catalog/courses.json   public courses (titles and preview videos)
@@ -35,12 +36,13 @@ import { evaluationProblems } from "./evaluations.mjs";
 import { repository } from "./community.mjs";
 import { buildAppFeed, githubOf } from "./feed-app.mjs";
 import { checkProfiles } from "./profiles.mjs";
+import { missingParts, publicFetch } from "./public-fetch.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const write = (p, value) => {
-  mkdirSync(dirname(join(ROOT, p)), { recursive: true });
-  writeFileSync(join(ROOT, p), JSON.stringify(value, null, 1) + "\n");
+const writeIn = (folder, p, text) => {
+  mkdirSync(dirname(join(folder, p)), { recursive: true });
+  writeFileSync(join(folder, p), text);
 };
 /** The text the site routes serve for a public file (`apps/web/src/app/catalog.json/route.ts`): the catalog hash is of it. */
 const jsonText = (value) => JSON.stringify(value, null, 1) + "\n";
@@ -60,7 +62,7 @@ export async function npmVersion(f = globalThis.fetch, ms = 5000) {
 /** The product's own repository (from the core): the site shows its stars and forks (docs/specs/site/github-stars.md). */
 export { PRODUCT_REPO };
 
-/** Stars and forks of the product repository, from the public GitHub API without a token. Offline or error: null. */
+/** Stars and forks of the product repository, from the public GitHub API. Offline or error: null. */
 export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
   const none = { repo, stars: null, forks: null };
   try {
@@ -78,8 +80,8 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
 export const RELEASES = 30;
 
 /**
- * The newest releases of the product (version 3 or newer, no draft or pre-release), from the public GitHub API without a
- * token: `{ version, date, url }`, newest first. What each one brought is curation's text, in data/release-notes.json. Offline or error: an empty list (site/news.md R3).
+ * The newest releases of the product (version 3 or newer, no draft or pre-release), from the public GitHub API:
+ * `{ version, date, url }`, newest first. What each one brought is curation's text, in data/release-notes.json. Offline or error: an empty list (site/news.md R3).
  */
 export async function releaseList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
   try {
@@ -150,7 +152,7 @@ export function publicTips(raw, config, itemIds, now = new Date()) {
 }
 
 /**
- * The contributors list from the public GitHub API without a token, plus the authors of the packs the showcase shows
+ * The contributors list from the public GitHub API, plus the authors of the packs the showcase shows
  * (itemIds: the ids of the catalog items) and of the approved `profiles` and `tips` the site shows. Any error: null.
  */
 export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}, itemIds = new Set(), { profiles = [], tips = [] } = {}) {
@@ -358,7 +360,11 @@ export function readInputs(root = ROOT) {
   };
 }
 
-export async function main() {
+/** The waits between the tries of the publish; any other build asks once, so it is as fast as before without internet. */
+const PUBLISH_WAITS = [2000, 5000, 15000];
+
+/** `out` is the folder the files are written in and `exit` ends the run: the tests give their own. */
+export async function main({ env = process.env, fetch = globalThis.fetch, wait, out = ROOT, exit = process.exit } = {}) {
   let output;
   try {
     output = generateData(readInputs());
@@ -385,14 +391,25 @@ export async function main() {
   // The feed carries each profile's code, not the decoded profile: a reader decodes it (profile-showcase R5).
   const profiles = readCommunityProfiles(community, output.catalog).map(({ profile: _profile, ...entry }) => entry);
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
+  const publishing = env.SA_PUBLISH === "1";
+  const token = (env.GITHUB_TOKEN || "").trim();
+  const warn = (text) => console.warn(`${publishing ? "::warning::" : ""}public data: ${text}`);
+  const net = publicFetch({ fetch, token, warn, wait, ...(publishing ? { waits: PUBLISH_WAITS, ms: 15000 } : {}) });
   const giscusId = String(readJson("data/config.json", ROOT)?.community?.giscus?.categoryId ?? "");
   const [version, repo, contributors, discussions, releases] = await Promise.all([
-    npmVersion(),
-    repoStats(),
-    contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds, { profiles, tips: tips.tips }),
-    discussionInfo(globalThis.fetch, 5000, PRODUCT_REPO, process.env.GITHUB_TOKEN || "", giscusId),
-    releaseList(),
+    npmVersion(net.fetch),
+    repoStats(net.fetch),
+    contributorList(net.fetch, 5000, PRODUCT_REPO, community, itemIds, { profiles, tips: tips.tips }),
+    discussionInfo(net.fetch, 5000, PRODUCT_REPO, token, giscusId),
+    releaseList(net.fetch),
   ]);
+  // The live site has these parts: better to keep it than to publish one without them (data-pipeline R23a).
+  const missing = publishing ? missingParts({ releases, contributors, version }, net.failed) : [];
+  if (missing.length) {
+    console.error(`::error::The site was not published, and the one online stays as it is. Without an answer: ${missing.map(([what, why]) => `${what} (${why})`).join("; ")}. Run the workflow again later.`);
+    return exit(1);
+  }
+  const write = (p, value) => writeIn(out, p, jsonText(value));
   write("catalog/catalog.json", output.catalog);
   write("catalog/app.json", { ...output.app, ...githubOf(repo) });
   write("catalog/courses.json", output.courses);
@@ -403,7 +420,7 @@ export async function main() {
   write("catalog/newsletter.json", output.newsletter);
   write("catalog/tips.json", tips);
   write("catalog/numbers.json", numbers);
-  writeFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), output.marketplace);
+  writeIn(out, ".claude-plugin/marketplace.json", output.marketplace);
   console.log(
     `Dados gerados em catalog/: ${output.catalog.items.length} projetos, ${output.catalog.packs.length} packs, ` +
       `${output.courses.courses.length} cursos, ${communityFeed.packs.length} packs e ${profiles.length} perfis da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${version ||"ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,

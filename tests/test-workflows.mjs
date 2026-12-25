@@ -629,6 +629,9 @@ test("the site build reads the Discussions categories with the workflow token (c
   const site = byFile["publicar-site.yml"];
   assert.equal(site.permissions.discussions, "read");
   assert.match(site.text, /- name: Build the data and the site[^\n]*\n\s+env:\n\s+GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+  // A publish without the public data stops (data-pipeline R23a), and no other workflow sets that.
+  assert.match(site.text, /\n\s+SA_PUBLISH: "1"\n/);
+  assert.deepEqual(workflows.filter((w) => w.text.includes("SA_PUBLISH: ")).map((w) => w.file), ["publicar-site.yml"]);
   // The release calls it: the caller grants the same permission.
   assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
 });

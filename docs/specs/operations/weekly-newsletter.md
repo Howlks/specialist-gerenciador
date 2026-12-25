@@ -27,7 +27,7 @@ R14. A draft names the commit of today's side in `commit`, a line of its header 
 
 - `scripts/newsletter.mjs:50` — `compare`, what changed between the two sides (R3 to R5); `:100` — `sections`, the template (R2 to R5); `:136` — `draft`, the header and what is written again (R2, R7); `:151` — `load`, one side from its five data files (R1, R6); `:275` — `main`, the two commits and the exit code (R1, R6, R14)
 - `packages/core/src/newsletter.ts:98` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:81` — `newsletterWithCommit` and `:84` — `newsletterWithRobot`, the `commit` and `robot` lines (R7, R14); `:234` — `newsletterBlocks`, the blocks of the body (R10); `:288` — `newsletterIssues`, the published files and what stops the build (R9, R11)
-- `scripts/data.mjs:321` — `readNewsletterFiles`, the `.md` files of the folder; `:234` — `gonePage`, the pages the catalog no longer has (R11)
+- `scripts/data.mjs:323` — `readNewsletterFiles`, the `.md` files of the folder; `:236` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:68` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:46` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
