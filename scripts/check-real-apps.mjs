@@ -188,11 +188,13 @@ function checkApp(ai, app, ci) {
   const env = environmentFor(home, own);
   const ask = (args) => run(`${app.bin} ${args}`, { cwd, env });
   const lists = () => ({ mcp: ask(app.mcp).text, skills: app.skills && ask(app.skills).text });
-  const manager = (args, always = false) => {
-    const p = spawnSync(process.execPath, [MAIN, ...args, "--ai", ai], { cwd, env, encoding: "utf8", timeout: 240_000 });
+  const manager = (args, always = false, main = [MAIN]) => {
+    const p = spawnSync(process.execPath, [...main, ...args, "--ai", ai], { cwd, env, encoding: "utf8", timeout: 240_000 });
     if (p.status || always) show(`${p.stdout}${p.stderr}`);
   };
   const cli = (...args) => manager([...args, "--yes"]);
+  // A change of profile asks a person first, and there is no terminal here: see `changeProfile`.
+  const profile = (...args) => manager(args, true, [fileURLToPath(import.meta.url), "--change-profile"]);
   /** The rule and the filter (R7): their rows. */
   const rulesAndFilter = () => {
     const login = "not proven (it only shows it after a login)";
@@ -229,11 +231,11 @@ function checkApp(ai, app, ci) {
       mkdirSync(join(home, ".specialist-agent"), { recursive: true });
       writeFileSync(join(home, ".specialist-agent", "profiles.json"), JSON.stringify({ version: 1, profiles: { check: { name: "Check", keywords: ["check"], tools: { playwright: ["browser_navigate", KEPT] } } } }));
       const installed = question();
-      manager(["profile", "check"], true);
-      const profile = question();
-      manager(["profile", "--restore"]);
+      profile("check");
+      const filtered = question();
+      profile("--restore");
       removeRule();
-      const v = sentVerdicts([before, installed, profile, question()]);
+      const v = sentVerdicts([before, installed, filtered, question()]);
       return [["rule", v.rule], ["tool filter of a profile", v.filter]];
     } finally {
       model.stop();
@@ -261,9 +263,20 @@ function checkApp(ai, app, ci) {
   }
 }
 
+/**
+ * `profile <args>` of the command line with "yes" as the answer to its question, which only an interactive terminal can give.
+ * Everything else is the command itself: what it shows, the second look at the computer and what it writes.
+ */
+async function changeProfile(args) {
+  const [{ parseArgs }, { openController }, { profile }] = await Promise.all(["args", "context-controller", "commands/profile"].map((name) => import(`../packages/cli/src/${name}.ts`)));
+  const { positional, flags } = parseArgs(args);
+  return profile(openController(), positional, flags, { asking: { confirm: async () => true, inWindow: async () => false } });
+}
+
 function main(args) {
   const log = args.find((a) => a.startsWith("--serve-model="))?.slice(14);
   if (log) return serveModel(log);
+  if (args[0] === "--change-profile") return changeProfile(args.slice(1));
   const win = process.platform === "win32";
   const ci = process.env.CI === "true";
   const install = args.includes("--install");
@@ -298,4 +311,4 @@ function main(args) {
   return failed ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) process.exitCode = await main(process.argv.slice(2));
