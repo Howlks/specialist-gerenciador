@@ -123,5 +123,6 @@ export const isYes = (a: unknown) => /^(s|sim|y|yes)$/.test(norm(a))
 export function quoteArg(a: unknown): string {
   const s = String(a)
   if (/^[\w@%+=:,./\\~-]+$/.test(s)) return s
-  return '"' + s.replace(/"/g, '\\"') + '"'
+  // Backslashes before a quote, or before the closing one, are doubled: "C:\\My Files\\" would swallow the quote.
+  return '"' + s.replace(/(\\*)"/g, '$1$1\\"').replace(/\\+$/, '$&$&') + '"'
 }
