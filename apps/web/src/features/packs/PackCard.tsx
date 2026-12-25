@@ -160,8 +160,11 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
   )
 }
 
-/** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). `first`: the first card of the packs list. */
-export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4; first?: boolean }) {
+/**
+ * nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). `first`: the first card of the packs list.
+ * `brief`: without the example and the videos, for the row of the home page, where the cards have one height (site/packs.md R8).
+ */
+export function PackCard({ pack, level = 3, first, brief }: { pack: Pack; level?: 3 | 4; first?: boolean; brief?: boolean }) {
   const H = `h${level}` as const
   const child = (level + 1) as 4 | 5
   const T = useT()
@@ -194,11 +197,11 @@ export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4
         })}
       </div>
       <VerdictRow k={k} text={T.t(`pk.${k}`)} />
-      <PackExample packId={pack.id} />
+      {!brief && <PackExample packId={pack.id} />}
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
       {/* Only with something inside (site/preview-and-videos.md R8): with videos and no preview, it is the videos alone. */}
-      {(pack.preview || videos.length > 0) && (
+      {!brief && (pack.preview || videos.length > 0) && (
         <details className={media.more}>
           <summary>{T.t(pack.preview ? 'pv.more' : 'vd.h')}</summary>
           <div className={media.moreBody}>

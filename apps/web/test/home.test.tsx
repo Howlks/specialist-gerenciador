@@ -75,6 +75,8 @@ describe('home: packs (R14)', () => {
     const how = within(section).getByText('Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.')
     expect(within(section).getByLabelText('O que você quer fazer com IA?').getAttribute('aria-describedby')).toBe(how.id)
     expect(HOME_PACKS).toBe(4)
+    // One height: no example and no videos box, which only the first pack has (site/packs.md R8).
+    expect(section.querySelector('details, a[href^="/examples/"]')).toBeNull()
     expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
     expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
   })
