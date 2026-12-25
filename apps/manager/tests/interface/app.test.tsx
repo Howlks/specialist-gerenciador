@@ -254,11 +254,12 @@ describe('window in demo mode', () => {
   test.each(['antigravity', 'vscode', 'gemini-cli', 'windsurf', 'opencode'] as const)('%s: its chip, its item off, on and removed, and the plan into it (manage-cursor-and-codex R1, R2, R7, R15)', async (ai) => {
     const { api, store } = await mount()
     const name = AI_NAME[ai]
-    fireEvent.click(within(screen.getByRole('group', { name: 'Filtrar por IA' })).getByRole('button', { name: new RegExp('^' + name.replace(/[()]/g, '\\$&')) }))
+    const pattern = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filtrar por IA' })).getByRole('button', { name: new RegExp('^' + pattern) }))
     expect(screen.queryByText('Superpowers')).toBeNull()
     const own = () => store.get().scan.entries.find((e) => e.ai === ai)
     const row = () => screen.getByText(own()!.name).closest('[role="row"]') as HTMLElement
-    expect(within(row()).getByText(new RegExp('^' + name.replace(/[()]/g, '\\$&') + ' · '))).toBeTruthy()
+    expect(within(row()).getByText(new RegExp('^' + pattern + ' · '))).toBeTruthy()
     // The sample one of OpenCode starts stashed: it only turns on.
     if (own()!.enabled) {
       fireEvent.click(within(row()).getByRole('switch'))
