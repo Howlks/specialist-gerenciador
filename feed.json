@@ -7,6 +7,16 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "release:3.60.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.60.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.60.0 · Manager release: Specialist Agent 3.60.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0. Recommend products by need, with affiliate links that turn on by id\n\nManager release: Specialist Agent 3.60.0. Recommend products by need, with affiliate links that turn on by id",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "change:2026-12-23:updated:anthropic-skills:seal",
    "url": "https://specialistagent.com.br/items/anthropic-skills",
    "title": "Selo mudou: Skills oficiais da Anthropic · Seal changed: Anthropic's official skills",
@@ -219,8 +229,8 @@
   {
    "id": "release:3.56.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.50.0 a 3.56.0 · Manager release: Specialist Agent 3.50.0 to 3.56.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.50.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.50.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
+   "title": "Versão do gerenciador: Specialist Agent 3.51.0 a 3.56.0 · Manager release: Specialist Agent 3.51.0 to 3.56.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.51.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.51.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
