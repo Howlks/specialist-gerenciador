@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { TrustedRoot } from '@sigstore/protobuf-specs'
+import { askAgain, type Get } from '@specialist-agent/core/ask-again'
 import { errorTextWithoutPath } from './log.ts'
 
 const ISSUER = 'https://token.actions.githubusercontent.com'
@@ -96,16 +97,19 @@ export async function checkSignature(r: SignatureRequest): Promise<void> {
 }
 
 async function downloadSignature({ url, fetch }: SignatureRequest): Promise<string> {
-  let body: string
-  try {
-    const answer = await fetch(`${url}.sigstore.json`, { redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT) })
+  const attempt = async (get: Get) => {
+    const answer = await get(`${url}.sigstore.json`, { redirect: 'follow' })
     if (answer.status === 404) throw new SignatureError('invalid', 'the release has no signature file')
     if (!answer.ok) throw new SignatureError('unchecked', `the signature download answered ${answer.status}`)
     if (Number(answer.headers.get('content-length')) > MAX_SIGNATURE) {
       void answer.body?.cancel().catch(() => undefined)
       throw new SignatureError('invalid', 'the signature file is over the size limit')
     }
-    body = await answer.text()
+    return answer.text()
+  }
+  let body: string
+  try {
+    body = await askAgain(attempt, { fetch: fetch as Get, tryMs: TIMEOUT, totalMs: 2 * TIMEOUT })
   } catch (e) {
     if (e instanceof SignatureError) throw e
     throw new SignatureError('unchecked', `the signature could not be downloaded: ${errorTextWithoutPath(e)}`)

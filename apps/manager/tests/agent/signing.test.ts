@@ -3,6 +3,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { hiccupServer, ok, status } from '@specialist-agent/core/test/hiccup-server'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import { checkBundle, checkSignature, RELEASE_IDENTITY, trustedRoot, type Root } from '../../src/agent/signing'
 
@@ -88,6 +89,18 @@ describe('the signature next to the package', () => {
     }) as unknown as typeof fetch
     await expect(ask(offline)).rejects.toMatchObject({ code: 'unchecked' })
     await expect(ask(answering('', { status: 503 }))).rejects.toMatchObject({ code: 'unchecked' })
+  })
+
+  test('a hiccup is asked again; a missing file and a refused one are not (core/download-retry.md)', async () => {
+    const server = await hiccupServer([status(503), ok(BUNDLE)])
+    // The answer came: what is refused now is the signature of another project, and no longer the download.
+    await expect(ask(server.fetch)).rejects.toMatchObject({ code: 'invalid', message: expect.stringContaining('not accepted') })
+    expect(server.asked).toHaveLength(2)
+    await server.close()
+    const missing = await hiccupServer([status(404), ok(BUNDLE)])
+    await expect(ask(missing.fetch)).rejects.toMatchObject({ code: 'invalid', message: expect.stringContaining('no signature') })
+    expect(missing.asked).toHaveLength(1)
+    await missing.close()
   })
 
   test('a page instead of a signature, one over the size limit and one of another project are refused', async () => {

@@ -183,7 +183,7 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
   const app = { ...rule(), id: 'some-app', name: 'Some app', kind: 'app', i: { t: 'info', msg: 'x' } } as unknown as CatalogItem
 
   /** One run over a fake home, with a fake catalog and a fake download; what it printed and how many downloads it made. */
-  function setup(item = rule(), body = TEXT) {
+  function setup(item = rule(), body = TEXT, answer: ResponseInit = {}) {
     vi.stubEnv('SA_LANG', 'en')
     useManagerLanguage(process.env, 'en')
     const f = createFakeHome()
@@ -199,7 +199,7 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
         home: f.home,
         confirm: yes === null ? null : async () => yes,
         catalog: async () => ({ catalog }),
-        fetch: (async () => (downloads++, new Response(body))) as unknown as typeof fetch,
+        fetch: (async () => (downloads++, new Response(body, answer))) as unknown as typeof fetch,
       })
     }
     return { f, go, out: () => lines.join('\n').replace(/\s+/g, ' '), downloads: () => downloads, items: () => createContextController({ home: f.home, project: f.project, catalog, env: {}, os: 'linux' }).items('claude') }
@@ -223,6 +223,20 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
     expect(await own.go(join(own.f.project, 'rule-tone.md'), { yes: true })).toBe(0)
     expect(own.downloads()).toBe(0)
     expect(readFileSync(join(own.f.home, '.claude', 'rules', 'rule-tone.md'), 'utf8')).toBe(fromCatalog)
+  })
+
+  it('without an answer from GitHub, says so in both languages, that later is enough, and writes nothing (core/download-retry.md R9)', async () => {
+    // It asks for an hour: not asked again now.
+    const t = setup(rule(), 'busy', { status: 503, headers: { 'retry-after': '3600' } })
+    const before = snapshot(t.f.root)
+    expect(await t.go('rule-tone', { yes: true })).toBe(1)
+    expect(t.out()).toContain('The GitHub server did not answer (503). Trying again later is enough.')
+    useManagerLanguage(process.env, 'pt')
+    vi.stubEnv('SA_LANG', 'pt')
+    expect(await t.go('rule-tone', { yes: true })).toBe(1)
+    expect(t.out()).toContain('O servidor do GitHub não respondeu (503). Basta tentar de novo mais tarde.')
+    expect(t.downloads()).toBe(2)
+    expect(snapshot(t.f.root)).toEqual(before)
   })
 
   it.each(AIS)('goes into %s, and out, with the files as they were', async (ai) => {

@@ -5,7 +5,6 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { request } from 'node:http'
 import { type Server as NetServer, createServer as createNetServer } from 'node:net'
-import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentFeed, cleanVersions, currentVersion, isBadVersion } from '../../src/agent/update'
 import { createSettings } from '../../src/agent/store'
@@ -20,34 +19,10 @@ import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
 import type { AppUpdateState } from '../../src/shared/types'
 import { removeTree, tempFolder } from '../temp-folder'
+import { createTgz } from './tgz'
 
 const tmp = (p = 'sa-agente-') => tempFolder(p)
 const noLog = createLog({ dir: null })
-
-/** .tgz in npm format, to test without depending on the system's tar. */
-function createTgz(files: Record<string, string>): Buffer {
-  const blocks: Buffer[] = []
-  for (const [name, content] of Object.entries(files)) {
-    const body = Buffer.from(content)
-    const header = Buffer.alloc(512)
-    header.write(name, 0, 100)
-    header.write('0000644\0', 100)
-    header.write('0000000\0', 108)
-    header.write('0000000\0', 116)
-    header.write(body.length.toString(8).padStart(11, '0') + '\0', 124)
-    header.write('00000000000\0', 136)
-    header.write('        ', 148)
-    header.write('0', 156)
-    header.write('ustar\0', 257)
-    header.write('00', 263)
-    let sum = 0
-    for (const b of header) sum += b
-    header.write(sum.toString(8).padStart(6, '0') + '\0 ', 148)
-    blocks.push(header, body, Buffer.alloc((512 - (body.length % 512)) % 512))
-  }
-  blocks.push(Buffer.alloc(1024))
-  return gzipSync(Buffer.concat(blocks))
-}
 
 /**
  * Request as the browser makes it: the window cookie carries the port in its name and the request says it comes from the window itself
@@ -507,7 +482,7 @@ describe('agent update', () => {
     }) as unknown as typeof fetch
     expect(await base(dir, network).check()).toMatchObject({ status: 'error', failure: 'check' })
     const http = (async () => new Response('x', { status: 503 })) as unknown as typeof fetch
-    expect(await base(dir, http).check()).toMatchObject({ status: 'error', failure: 'check' })
+    expect(await base(dir, http).check()).toMatchObject({ status: 'error', failure: 'no-answer' })
     const invalid = (async () => new Response('{"app":{}}')) as unknown as typeof fetch
     expect(await base(dir, invalid).check()).toMatchObject({ status: 'error', failure: 'check' })
     // good feed with no new version is still "latest"

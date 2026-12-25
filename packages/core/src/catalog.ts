@@ -1,4 +1,5 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
+import { NoAnswerError, askAgain, type Get } from './ask-again.ts'
 import { connectorToolsProblems } from './connector-tools.ts'
 import { createScorer } from './filters.ts'
 import { textsIn, type CoreLang } from './lang.ts'
@@ -329,9 +330,9 @@ export function normalizeCatalog(cat: Catalog): Catalog {
 
 export class CatalogError extends Error {
   readonly details: string[]
-  /** `hash`: the catalog downloaded fine but could not be checked against the site feed (R23). */
-  readonly code?: 'hash'
-  constructor(message: string, details: string[] = [], code?: 'hash') {
+  /** `hash`: the catalog downloaded fine but could not be checked against the site feed (R23); `noAnswer`: the server did not answer in any of the tries. */
+  readonly code?: 'hash' | 'noAnswer'
+  constructor(message: string, details: string[] = [], code?: 'hash' | 'noAnswer') {
     super(message)
     this.name = 'CatalogError'
     this.details = details
@@ -425,28 +426,38 @@ export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_
 }
 
 /**
- * GET over https only. Follows each redirect by hand, checking the new address before any request goes to it, and
- * returns the body read up to `maxBytes`. `what` names the file in the messages ("o catálogo", "o app.json").
+ * GET over https only, asked again from the first address when the server had a hiccup (core/download-retry.md).
+ * Follows each redirect by hand, checking the new address before any request goes to it, and returns the body read up to
+ * `maxBytes`. `what` names the file in the messages ("o catálogo", "o app.json").
  */
 async function getHttps(url: string, what: string, fetchImpl: typeof fetch, timeoutMs: number, maxBytes: number, lang: CoreLang): Promise<string> {
   const T = textsIn(lang)
-  let u: URL
+  let first: URL
   try {
-    u = new URL(url)
+    first = new URL(url)
   } catch {
     throw new CatalogError(T(`endereço inválido: ${url}`, `invalid address: ${url}`))
   }
-  if (u.protocol !== 'https:') throw new CatalogError(T(`${what} só pode ser baixado por https`, `${what} can only be downloaded over https`))
+  if (first.protocol !== 'https:') throw new CatalogError(T(`${what} só pode ser baixado por https`, `${what} can only be downloaded over https`))
   if (typeof fetchImpl !== 'function') throw new CatalogError(T('este Node não consegue baixar arquivos; use o Node 18 ou mais novo', 'this Node cannot download files; use Node 18 or newer'))
-  const signal = AbortSignal.timeout(timeoutMs)
+  try {
+    return await askAgain((get) => getOnce(first, get, maxBytes, lang), { fetch: fetchImpl as Get, tryMs: timeoutMs, totalMs: 2 * timeoutMs })
+  } catch (err) {
+    if (err instanceof NoAnswerError) throw new CatalogError(T(`o servidor não respondeu (${err.message}); basta tentar de novo mais tarde`, `the server did not answer (${err.message}); trying again later is enough`), [], 'noAnswer')
+    if (err instanceof CatalogError) throw err
+    const why = err instanceof Error && err.message ? err.message : ''
+    throw new CatalogError(T(`não consegui conectar (${why || 'erro de rede'})`, `could not connect (${why || 'network error'})`))
+  }
+}
+
+/** One try of `getHttps`, with all of its checks. */
+async function getOnce(first: URL, get: Get, maxBytes: number, lang: CoreLang): Promise<string> {
+  const T = textsIn(lang)
+  let u = first
   let res: Response
   // Follows the redirects by hand: each new address must be https before any request goes to it.
   for (let hop = 0; ; hop++) {
-    try {
-      res = await fetchImpl(u.href, { signal, redirect: 'manual', headers: { accept: 'application/json' } })
-    } catch (err) {
-      throw new CatalogError(T(`não consegui conectar (${err instanceof Error && err.message ? err.message : 'erro de rede'})`, `could not connect (${err instanceof Error && err.message ? err.message : 'network error'})`))
-    }
+    res = await get(u.href, { redirect: 'manual', headers: { accept: 'application/json' } })
     // A browser hides the address of a manual redirect: it cannot be checked, so it is refused.
     if (res.type === 'opaqueredirect' || res.status === 0) throw new CatalogError(T('o endereço redirecionou para um lugar que não dá para conferir / the address redirected somewhere that cannot be checked', 'the address redirected somewhere that cannot be checked'))
     if (res.status < 300 || res.status > 399 || res.status === 304) break

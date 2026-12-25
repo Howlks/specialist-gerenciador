@@ -45,7 +45,7 @@ R25. With `chatgpt` chosen in the `target` group and the `relevance` order, a co
 - `packages/core/src/filters.ts:581` and `:591` — `statusOf` and `failedRules`; `:652` — `filterEntries`
 - `packages/core/src/filters.ts:723` — `toParams`; `:741` — `fromParams`
 - `packages/core/src/filters.ts:699` — `facetValues`
-- `packages/core/src/catalog.ts:603` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/catalog.ts:614` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:183` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)

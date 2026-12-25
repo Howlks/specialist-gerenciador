@@ -157,6 +157,11 @@ describe('window in demo mode', () => {
     expect(await screen.findByText(/assinatura da versão 9\.9\.9 não existe ou não confere/)).toBeTruthy()
     act(() => store.set({ update: { status: 'error', failure: 'signature-unchecked', version: '9.9.9', percent: null, manual: false } }))
     expect(await screen.findByText(/Não consegui conferir a assinatura da versão 9\.9\.9/)).toBeTruthy()
+    // Neither is a download that got no answer; a check that got none (no version) stays in Settings.
+    act(() => store.set({ update: { status: 'error', failure: 'no-answer', version: '9.9.9', percent: null, manual: false } }))
+    expect(await screen.findByText('O servidor não respondeu, e nada mudou aqui. Basta tentar de novo mais tarde.')).toBeTruthy()
+    act(() => store.set({ update: { status: 'error', failure: 'no-answer', version: null, percent: null, manual: false } }))
+    await waitFor(() => expect(screen.queryByText(/O servidor não respondeu/)).toBeNull())
   })
 
   test('Cursor and Codex in Installed: source line, AI chips with counts and filter, no usage (manager-across-ais R9, R10)', async () => {
