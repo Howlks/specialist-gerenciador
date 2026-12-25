@@ -29,7 +29,7 @@ export function connectorShape(config: unknown): ConnectorShape {
   const command = Array.isArray(config.command) ? list(config.command) : typeof config.command === 'string' && config.command.trim() ? [config.command] : []
   return {
     command: command.length ? [...command, ...list(config.args)] : [],
-    urls: [config.url, config.httpUrl, config.serverUrl].filter((x): x is string => typeof x === 'string' && x.trim() !== ''),
+    urls: [config.url, config.httpUrl, config.serverUrl, config.serverURL].filter((x): x is string => typeof x === 'string' && x.trim() !== ''),
   }
 }
 
