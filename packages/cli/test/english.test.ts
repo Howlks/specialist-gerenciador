@@ -110,7 +110,7 @@ describe('the terminal in English', () => {
       ['report', '--overwrite'], ['report', '--file', 'a.md', '--json'], ['skill', 'dance'], ['skill', 'create', 'a', 'b'], ['skill', 'create', 'a', '--ai', 'claude'],
       ['skill', 'create', 'a', '--project'], ['skill', 'create'], ['skill', 'create', '--from', 'missing.json'], ['skill', 'validate'], ['skill', 'validate', 'missing'], ['skill', 'publish'],
       ['analyze'], ['analyze', 'missing'], ['analyze', 'http://github.com/a/b'], ['analyze', 'https://github.com/a/b', '--offline'], ['analyze', '.', '--nope'],
-      ['rules', 'dance'], ['rules', 'list', 'x'], ['rules', 'list', '--yes'], ['rules', 'unify', '--ai', 'claude'], ['overlap', 'x'], ['overlap', '--folder'], ['overlap', '--folder', 'missing'],
+      ['rules', 'dance'], ['rules', 'list', 'x'], ['rules', 'list', '--yes'], ['rules', 'unify', '--ai', 'claude'], ['rules', 'install'], ['rules', 'install', 'a.md', 'b.md'], ['rules', 'install', 'missing.md'], ['rules', 'install', 'Bad Name.md'], ['rules', 'remove'], ['overlap', 'x'], ['overlap', '--folder'], ['overlap', '--folder', 'missing'],
       ['backup'], ['backup', 'dance'], ['backup', 'push', 'a', 'b'], ['backup', 'push', '--all'], ['backup', 'history', 'x'], ['backup', 'history', '--yes'],
       ['private', 'dance'], ['private', 'add'], ['private', 'add', 'http://x'], ['private', 'add', 'https://ana:pw@example.test/x'], ['private', 'add', 'https://example.test/x', 'y'], ['private', '--connector'], ['private', 'update', '--yes'],
       ['policy', 'x'], ['project', '--json'],
@@ -252,6 +252,30 @@ describe('the terminal in English', () => {
     put(join(folder, '.cursorrules'), 'Text.\n')
     await rules(() => ctl, [], {}, answer(true))
     inEnglish('rules')
+
+    const source = join(folder, 'tone.md')
+    for (const text of ['', '---\nglobs: a\n---\nx', '<!-- specialist-agent:rule:x -->', 'x'.repeat(70_000), `ghp_${'a1B2'.repeat(9)}`]) {
+      put(source, text)
+      expect(await rules(() => ctl, ['install', source], {}, answer(true))).toBe(1)
+      inEnglish('rules install, a file that does not work')
+    }
+    put(source, 'Be kind.\n')
+    await rules(() => ctl, ['install', source], { ai: 'cursor' }, answer(true))
+    inEnglish('rules install in the settings of Cursor')
+    await rules(() => ctl, ['install', source], { ai: 'all', dryRun: true }, answer(true))
+    inEnglish('rules install --dry-run')
+    await rules(() => ctl, ['install', source], { ai: 'all' }, answer(false))
+    inEnglish('rules install, no')
+    await rules(() => ctl, ['install', source], {}, { ...answer(true), confirm: null })
+    inEnglish('rules install without a terminal')
+    expect(await rules(() => ctl, ['install', source], { ai: 'all', project: true }, answer(true))).toBe(0)
+    inEnglish('rules install --project')
+    await rules(() => ctl, ['install', source], { ai: 'all', project: true }, answer(true))
+    inEnglish('rules install again')
+    expect(await rules(() => ctl, ['remove', 'tone'], { ai: 'all', project: true }, answer(true))).toBe(0)
+    inEnglish('rules remove')
+    await rules(() => ctl, ['remove', 'tone'], {}, answer(true))
+    inEnglish('rules remove, absent')
 
     const nine = 'Writes long meeting notes about sales, support, hiring and money'
     put(join(h, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', nine))

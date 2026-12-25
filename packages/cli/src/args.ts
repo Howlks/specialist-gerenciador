@@ -125,7 +125,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   analyze: ['yes', 'offline'],
   policy: ['json', 'update'],
   private: ['yes', 'connector'],
-  rules: ['ai', 'yes', 'dryRun'],
+  rules: ['ai', 'yes', 'dryRun', 'project'],
   overlap: ['ai', 'folder'],
   backup: ['yes', 'dryRun', 'all'],
   help: [],
