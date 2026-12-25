@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
+import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, localize as localizeItem, parseCatalogText, type CatalogItem as CoreItem } from '@specialist-agent/core/catalog'
 import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
@@ -88,21 +88,8 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
   }
 }
 
-/** Item in the chosen language: swaps the texts for those of the "en" block when they exist. */
-export function localize(m: CatalogItem, lang: string): CatalogItem {
-  if (lang !== 'en' || !m.en) return m
-  const e = m.en
-  const i = m.i
-  return {
-    ...m,
-    name: e.name || m.name,
-    sub: e.sub || m.sub,
-    what: e.what || m.what,
-    run: e.run || m.run,
-    note: e.note || m.note,
-    i: { ...i, ...(i.msg ? { msg: e.msg || i.msg } : {}), ...(i.msgWin ? { msgWin: e.msgWin || i.msgWin } : {}), ...(i.msgMac ? { msgMac: e.msgMac || i.msgMac } : {}) },
-  }
-}
+/** Item in the chosen language (the core's rule), with the manager's item type. */
+export const localize = (m: CatalogItem, lang: string): CatalogItem => localizeItem(m as unknown as CoreItem, lang) as unknown as CatalogItem
 
 /** Connector name in "claude mcp add [options] NAME ...". */
 export function mcpNameFromCommand(cmd: string): string | null {

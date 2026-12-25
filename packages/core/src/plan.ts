@@ -1,11 +1,12 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
-import { AI_KINDS, AI_LABEL, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
-import { isNew, securityLevel } from './catalog.ts'
+import { AI_KINDS, AI_LABEL, aiRecipe, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
+import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
+import type { CoreLang } from './lang.ts'
 import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
-import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
+import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
 import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
@@ -60,6 +61,17 @@ export const TXT = {
   ...RECIPE_TXT,
 }
 export type PlanTexts = typeof TXT
+export const STEP_TX_EN: PlanTexts = {
+  blocked: 'blocked by curation',
+  noOs: (os) => 'no version for ' + OS_NAMES[os],
+  noCmd: (os) => 'no install command for ' + OS_NAMES[os],
+  linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
+  opened: (name) => `I opened the ${name} page. `,
+  openHint: 'Download and install it from there.',
+  agents: (list) =>
+    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
+  ...RECIPE_TXT_EN,
+}
 
 export interface StepContext {
   os: OS
@@ -203,7 +215,7 @@ export interface PlanNotice {
  * The plan warnings, without text: the terminal shows them with `planWarnings` and the manager, in the window language.
  * They only look at the items not skipped.
  */
-export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, { pc }: { pc: Partial<PC> | null; torch: string }): PlanNotice[] {
+export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, { pc, lang = 'pt' }: { pc: Partial<PC> | null; torch: string; lang?: CoreLang }): PlanNotice[] {
   const out: PlanNotice[] = []
   const add = (k: PlanNoticeKind, list: PlanNotice['items']) => {
     if (list.length) out.push({ k, items: list })
@@ -211,7 +223,7 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   const active = items.filter((it) => it.status !== 'skip').map((it) => it.m)
   add('risk', active.filter((m) => securityLevel(m) === 'risk').map((m) => ({ m })))
   if (pc) {
-    const judged = active.filter((m) => m.env.includes('app') || m.req.from).map((m) => ({ m, v: verdict(m, pc, index.byId) }))
+    const judged = active.filter((m) => m.env.includes('app') || m.req.from).map((m) => ({ m, v: verdict(m, pc, index.byId, lang) }))
     const pick = (k: string) => judged.filter((x) => x.v.k === k)
     add('no', pick('no').map((x) => ({ m: x.m, d: reason(x.v.d) })))
     add('slow', pick('slow').map((x) => ({ m: x.m, d: reason(x.v.t) })))
@@ -223,14 +235,32 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   return out
 }
 
-/** Plan warnings in Portuguese, for the terminal. */
-export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string }): string[] {
-  return planNotices(items, cat, index, opts).map((n) => noticeText(n, cat, opts.torch))
+/** Plan warnings as text, for the terminal. */
+export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string; lang?: CoreLang }): string[] {
+  return planNotices(items, cat, index, opts).map((n) => noticeText(n, cat, opts.torch, opts.lang))
 }
 
-function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'>, torch: string): string {
-  const list = names(items.map((x) => x.m))
-  const withWhy = items.map((x) => `${x.m.name} (${x.d})`).join(', ')
+function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'>, torch: string, lang: CoreLang = 'pt'): string {
+  const list = names(items.map((x) => (lang === 'en' ? localize(x.m, lang) : x.m)))
+  const withWhy = items.map((x) => `${localize(x.m, lang).name} (${x.d})`).join(', ')
+  if (lang === 'en') {
+    switch (k) {
+      case 'risk':
+        return `The security analysis found risk in: ${list}. Read the item's alerts before installing.`
+      case 'no':
+        return `Do not run well on your PC: ${withWhy}. You can install them, but they will fail or be very slow.`
+      case 'slow':
+        return `At the limit on your PC: ${withWhy}.`
+      case 'none':
+        return `Unknown whether they run on your PC: ${list}. Check with: ${CLI} pc`
+      case 'models':
+        return `Download AI models of several GB the first time: ${list}. Leave free space on the disk.`
+      case 'new':
+        return `New projects, with fewer than ${cat.starThreshold} stars: ${list}. Check the code before installing.`
+      case 'torch':
+        return `Programs with PyTorch will use the build for ${torch === 'cuda' ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`
+    }
+  }
   switch (k) {
     case 'risk':
       return `A análise de segurança achou risco em: ${list}. Leia os alertas do item antes de instalar.`
@@ -251,6 +281,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
 
 export interface PlanOptions {
   os: OS
+  /** Language of the warnings, and of the step texts when `tx`, `prereqTx` and `localize` are not given (default `pt`). */
+  lang?: CoreLang
   /** Folder where the programs live (e.g.: ~/SpecialistAgent). */
   base: string
   /** Home folder (the skills go in ~/.claude/skills). */
@@ -294,7 +326,9 @@ export interface Plan {
 
 /** Builds the full plan. opts.has and opts.hasPrereq check the computer (in the tests they are fakes). */
 export function buildPlan(requested: readonly string[], cat: Catalog, index: CatalogIndex, opts: PlanOptions): Plan {
-  const { os, pc = null, base, home, ai = 'claude' } = opts
+  const { os, pc = null, base, home, ai = 'claude', lang = 'pt' } = opts
+  const tx = opts.tx ?? (lang === 'en' ? STEP_TX_EN : undefined)
+  const prereqTx = opts.prereqTx ?? (lang === 'en' ? PRE_TX_EN : undefined)
   const has = opts.has || (() => false)
   const hasPrereq = opts.hasPrereq || (() => null)
   const { ids, why } = resolveDeps(requested, index.byId)
@@ -305,7 +339,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     .map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
-      ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join, ai }),
+      ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, torch, seen, has, tx, join: opts.join, ai }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
@@ -316,8 +350,8 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const prereqs = neededPrereqs(list, os).map((id) => ({ id, label: labels[id] || id, found: hasPrereq(id) }))
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))
-  const preSteps = prereqSteps(missing, os, { has, isRoot: !!opts.isRoot, wantBrew, tx: opts.prereqTx }, labels)
-  const notices = planNotices(items, cat, index, { pc, torch })
+  const preSteps = prereqSteps(missing, os, { has, isRoot: !!opts.isRoot, wantBrew, tx: prereqTx }, labels)
+  const notices = planNotices(items, cat, index, { pc, torch, lang })
   return {
     os,
     ai,
@@ -328,7 +362,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     prereqs,
     prereqSteps: preSteps,
     notices,
-    warnings: notices.map((n) => noticeText(n, cat, torch)),
+    warnings: notices.map((n) => noticeText(n, cat, torch, lang)),
     installsClaude: missing.includes('claude'),
     hasPrereq,
     labels,

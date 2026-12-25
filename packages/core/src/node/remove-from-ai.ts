@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
+import { textsIn, type CoreLang } from '../lang.ts'
 import { MANAGER_CLI, type ContextController } from './context-controller.ts'
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
@@ -69,15 +70,16 @@ const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowe
  * Finds each target (an id `<ai>:<kind>:<name>` or a name) among the skills and servers of Cursor and Codex, or of the
  * AI asked for. A target that is missing, ambiguous, in the library, not manageable or from Claude Code is a problem.
  */
-export function planRemoval(ctl: ContextController, targets: readonly string[], { ai, now = new Date() }: { ai?: Ai | 'all'; now?: Date } = {}): RemovalPlan {
+export function planRemoval(ctl: ContextController, targets: readonly string[], { ai, now = new Date(), lang = 'pt' }: { ai?: Ai | 'all'; now?: Date; lang?: CoreLang } = {}): RemovalPlan {
+  const T = textsIn(lang)
   const present = new Set(ctl.present())
   const problems: RemovalPlan['problems'] = []
   const removals: Removal[] = []
-  const claudeText = (t: string) => `${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`
+  const claudeText = (t: string) => T(`${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`, `${t} belongs to Claude Code: remove it in the window (${MANAGER_CLI} open).`)
   if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target) })) }
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
-  if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: 'O Cursor e o Codex não estão neste computador.' }] }
-  for (const x of ais) if (!present.has(x)) problems.push({ target: x, text: `O ${AI_NAME[x]} não está neste computador (${ctl.folder(x)}).` })
+  if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T('O Cursor e o Codex não estão neste computador.', 'Cursor and Codex are not on this computer.') }] }
+  for (const x of ais) if (!present.has(x)) problems.push({ target: x, text: T(`O ${AI_NAME[x]} não está neste computador (${ctl.folder(x)}).`, `${AI_NAME[x]} is not on this computer (${ctl.folder(x)}).`) })
   // Every present AI is read, also when --ai asks for one: a shared skill folder belongs to one of them and is read by both.
   const everywhere = new Map(REMOVABLE.filter((x) => present.has(x)).map((x) => [x, ctl.items(x).filter((i) => i.kind === 'skill' || i.kind === 'mcp')]))
   const items = new Map(ais.filter((x) => present.has(x)).map((x) => [x, everywhere.get(x)!]))
@@ -100,11 +102,11 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     if (found.length > 1 && found.some((i) => i.manageable)) found = found.filter((i) => i.manageable)
     if (!found.length) {
       const inClaude = !isId && claudeItems().some(matches)
-      problems.push({ target, text: inClaude ? claudeText(target) : `Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.` })
+      problems.push({ target, text: inClaude ? claudeText(target) : T(`Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.`, `Could not find ${target} among the skills and connectors of ${ais.map((x) => AI_NAME[x]).join(' and ')}.`) })
       continue
     }
     if (found.length > 1) {
-      problems.push({ target, text: `${target} é mais de um item: ${found.map((i) => i.id).join(', ')}. Use o id ou --ai.` })
+      problems.push({ target, text: T(`${target} é mais de um item: ${found.map((i) => i.id).join(', ')}. Use o id ou --ai.`, `${target} is more than one item: ${found.map((i) => i.id).join(', ')}. Use the id or --ai.`) })
       continue
     }
     let item = found[0]!
@@ -117,8 +119,8 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     if (seen.has(item.id)) continue
     seen.add(item.id)
     const owner = item.ai as RemovableAi
-    if (item.inLibrary) problems.push({ target, text: `${item.id} está guardado na biblioteca: devolva antes (${MANAGER_CLI} library return ${baseId(item.id)}).` })
-    else if (!item.manageable) problems.push({ target, text: `${item.id} não pode ser removido${item.reason ? ` (${item.reason})` : ''}.` })
+    if (item.inLibrary) problems.push({ target, text: T(`${item.id} está guardado na biblioteca: devolva antes (${MANAGER_CLI} library return ${baseId(item.id)}).`, `${item.id} is stored in the library: return it first (${MANAGER_CLI} library return ${baseId(item.id)}).`) })
+    else if (!item.manageable) problems.push({ target, text: T(`${item.id} não pode ser removido${item.reason ? ` (${item.reason})` : ''}.`, `${item.id} cannot be removed${item.reason ? ` (${item.reason})` : ''}.`) })
     else {
       const alsoIn = item.kind === 'skill' ? readers(item).filter((x) => x !== owner) : []
       removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn })

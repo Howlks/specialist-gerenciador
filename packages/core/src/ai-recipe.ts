@@ -29,6 +29,11 @@ export const RECIPE_TXT = {
   sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que o Cursor e o Codex leem: vale nos dois que estiverem neste computador.`,
 }
 export type RecipeTexts = typeof RECIPE_TXT
+export const RECIPE_TXT_EN: RecipeTexts = {
+  noRecipe: (ai) => `No recipe for ${ai}`,
+  claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
+  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
+}
 
 /** The skills folder `skills add -a <ai> -g` uses, inside the home folder: the same for both (see the top of the file). */
 const SKILL_FOLDER: Record<OtherAi, readonly string[]> = { cursor: ['.agents', 'skills'], codex: ['.agents', 'skills'] }

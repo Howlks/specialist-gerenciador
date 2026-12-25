@@ -32,6 +32,14 @@ export const PRE_TXT = {
   dockerLinux: 'Instale o Docker seguindo o guia da página que abri.',
 }
 export type PrereqTexts = typeof PRE_TXT
+export const PRE_TX_EN: PrereqTexts = {
+  noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,
+  docker: 'Open Docker Desktop once before using it. It may ask you to restart the computer.',
+  espeak: 'eSpeak NG is missing (used for some voices). I opened the page: download and install the .msi file.',
+  before: (label) => `Install ${label} before using it.`,
+  distro: (names) => `Install ${names} with your distribution's package manager.`,
+  dockerLinux: 'Install Docker following the guide on the page I opened.',
+}
 
 export interface PrereqEnv {
   /** Says whether a program exists on the computer. */

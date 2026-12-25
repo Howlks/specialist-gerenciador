@@ -1,7 +1,5 @@
 // Language: Portuguese in Brazil (or with the system in Portuguese), English in the rest of the world.
-import type { PlanTexts } from '@specialist-agent/core/plan'
-import type { PrereqTexts } from '@specialist-agent/core/prereqs'
-import type { Lang, OS } from '../shared/types.ts'
+import type { Lang } from '../shared/types.ts'
 
 export const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha', 'Brazil/East', 'Brazil/West', 'Brazil/Acre', 'Brazil/DeNoronha']
 
@@ -120,27 +118,7 @@ const EN: Texts = {
 }
 
 // Texts of the core install steps, in English (the core uses Portuguese by default).
-const OS_EN: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
-export const STEP_TX_EN: PlanTexts = {
-  blocked: 'blocked by curation',
-  noOs: (os) => 'no version for ' + OS_EN[os],
-  agents: (list) =>
-    `Copy to ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
-  noCmd: (os) => 'no install command for ' + OS_EN[os],
-  linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
-  opened: (name) => `I opened the ${name} page. `,
-  openHint: 'Download and install it from there.',
-  noRecipe: (ai) => `No recipe for ${ai}`,
-  claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
-  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
-}
-export const PRE_TX_EN: PrereqTexts = {
-  noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,
-  docker: 'Open Docker Desktop once before using it. It may ask you to restart the computer.',
-  espeak: 'eSpeak NG is missing (used for some voices). I opened the page: download and install the .msi file.',
-  before: (label) => `Install ${label} before using it.`,
-  distro: (names) => `Install ${names} with your distribution's package manager.`,
-  dockerLinux: 'Install Docker following the guide on the page I opened.',
-}
+export { STEP_TX_EN } from '@specialist-agent/core/plan'
+export { PRE_TX_EN } from '@specialist-agent/core/prereqs'
 
 export const texts = (lang: Lang): Texts => (lang === 'en' ? EN : PT)
