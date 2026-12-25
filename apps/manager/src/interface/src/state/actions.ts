@@ -102,6 +102,16 @@ export function createActions(store: Store, api: SaApi) {
     set(plan ? { modal: { ...now, plan, ai, limits: null, busy: false }, destination: ai } : { modal: { ...now, ai: m.ai, busy: false } })
   }
 
+  /** The same plan again: a rule of it that did not download gets another try (R25). */
+  async function planAgain() {
+    const m = get().modal
+    if (m?.type !== 'plan' || m.busy) return
+    set({ modal: { ...m, busy: true } })
+    const plan = await orWarning(m.limits ? api.plan(m.ids, m.ai, m.limits) : api.plan(m.ids, m.ai))
+    const now = get().modal
+    if (now?.type === 'plan' && now.ids === m.ids) set({ modal: { ...now, ...(plan ? { plan } : {}), busy: false } })
+  }
+
   let limitsTimer: ReturnType<typeof setTimeout> | undefined
   /** The limits of the connectors as they are typed: the button waits for the plan of the last ones (R24). */
   function planLimits(limits: Limits | null) {
@@ -227,6 +237,7 @@ export function createActions(store: Store, api: SaApi) {
     applyScan,
     openPlan,
     planFor,
+    planAgain,
     planLimits,
     /** The items the screens show as missing are again the Claude Code ones. */
     installInClaude: () => set({ destination: 'claude' }),

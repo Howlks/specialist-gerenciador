@@ -261,6 +261,7 @@ export const screens = {
   'plan.ruleText': (x) => `Whole text of the rule ${x}`,
   'plan.ruleRisk': 'The security analysis found a risk in a rule of this plan. Read the whole text before you install it.',
   'plan.ruleProject': 'this AI only reads the rules of a project. Open the rule on its own in Discover to choose the project.',
+  'plan.ruleRetry': 'The text of a rule did not come. The rest can be installed without it.',
   'plan.ruleNoAi': 'this AI is not on this computer yet. Install the AI and open the plan again.',
   'plan.manual': 'you finish it on the page or folder shown',
   'plan.why': (n) => `comes along because ${n} needs it`,

@@ -261,6 +261,7 @@ export const screens = {
   'plan.ruleText': (x) => `Texto inteiro da regra ${x}`,
   'plan.ruleRisk': 'A análise de segurança encontrou risco em uma regra deste plano. Leia o texto inteiro antes de instalar.',
   'plan.ruleProject': 'esta IA só lê regras de um projeto. Abra a regra sozinha no Descobrir para escolher o projeto.',
+  'plan.ruleRetry': 'O texto de uma regra não veio. O resto pode ser instalado sem ela.',
   'plan.ruleNoAi': 'esta IA ainda não está neste computador. Instale a IA e abra o plano de novo.',
   'plan.manual': 'você termina pela página ou pasta indicada',
   'plan.why': (n) => `vem junto porque ${n} precisa`,

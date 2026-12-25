@@ -5,7 +5,8 @@ import { planRuleGoes, ruleStops } from '../../../../shared/rule-plan'
 import type { PlanRule } from '../../../../shared/types'
 import { showHidden } from '@specialist-agent/core/private-catalog'
 import { Banner } from '../../components/Blocks'
-import { useI18n, useUi } from '../../state/context'
+import { Button } from '../../components/Button'
+import { useActions, useI18n, useUi } from '../../state/context'
 import { RuleText, Target } from '../rules/RuleParts'
 import s from '../rules/Rules.module.css'
 
@@ -36,6 +37,18 @@ export function RuleRisk({ acked, onAck }: { acked: boolean; onAck: (v: boolean)
         {t('adv.ack')}
       </label>
     </>
+  )
+}
+
+/** A rule whose text did not come: the rest can go without it, or it gets another try. */
+export function RuleRetry({ rules, busy }: { rules: readonly PlanRule[]; busy: boolean }) {
+  const { t } = useI18n()
+  const { planAgain } = useActions()
+  if (!rules.some((r) => r.error === 'network' || r.error === 'status')) return null
+  return (
+    <Banner tone="warn" icon="alert" action={<Button small disabled={busy} onClick={() => void planAgain()}>{t('rl.retry')}</Button>}>
+      {t('plan.ruleRetry')}
+    </Banner>
   )
 }
 

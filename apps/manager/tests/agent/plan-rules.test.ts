@@ -22,7 +22,7 @@ const link = { ...rule('rule-a'), id: 'page', name: 'page', kind: 'app', i: { t:
 
 type Added = { steps: RunStep[]; targets: string[]; meta: { elsewhere: string[] } }
 
-function agent({ level, offline = false }: { level?: string; offline?: boolean } = {}) {
+function agent({ level, offline = false, failing = [] }: { level?: string; offline?: boolean; failing?: string[] } = {}) {
   const f = fakeHome()
   put(join(f.home, '.claude', 'CLAUDE.md'), 'Mine.\n')
   put(join(f.home, '.codex', 'config.toml'), '')
@@ -33,7 +33,7 @@ function agent({ level, offline = false }: { level?: string; offline?: boolean }
   const urls: string[] = []
   const fetch = async (url: string) => {
     urls.push(url)
-    if (offline) throw new TypeError('fetch failed')
+    if (offline || failing.some((id) => url.includes(id))) throw new TypeError('fetch failed')
     return new Response(TEXT[/(rule-\w)\.md$/.exec(url)![1]!])
   }
   const exec = { has: () => false, which: () => null, tool: async () => ({ code: 0, out: '', err: '' }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
@@ -120,6 +120,19 @@ test('a rule that cannot go is skipped with its reason and the rest installs: no
   await a.call('install', [IDS, false, taken.fingerprint])
   expect((await a.run(a.added[0]!)).ok).toEqual([true])
   expect(readFileSync(join(a.home, '.claude', 'rules', 'rule-a.md'), 'utf8')).toBe('By hand.\n')
+})
+
+test('a download that failed is not kept: the next plan of the same items has the rule', async () => {
+  const failing = ['rule-a']
+  const a = agent({ failing })
+  const p = await a.call<Plan>('plan', [IDS])
+  expect(status(p)).toEqual([['rule-a', 'skip'], ['rule-b', 'install'], ['page', 'manual']])
+  failing.length = 0
+  const again = await a.call<Plan>('plan', [IDS])
+  expect(status(again).slice(0, 2)).toEqual([['rule-a', 'install'], ['rule-b', 'install']])
+  // Only the one that was missing is downloaded.
+  expect(a.urls.map((u) => /(rule-\w)\.md$/.exec(u)![1])).toEqual(['rule-a', 'rule-b', 'rule-a'])
+  expect(again.fingerprint).not.toBe(p.fingerprint)
 })
 
 test('the risk seal asks for the check, and without the window key nothing is downloaded or run', async () => {

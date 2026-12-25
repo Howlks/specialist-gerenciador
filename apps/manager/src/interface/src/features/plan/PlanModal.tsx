@@ -18,7 +18,7 @@ import { PlanPolicy } from '../team/Policy'
 import { ConnectorLimits } from './ConnectorLimits'
 import { DestinationPicker } from './Destination'
 import { PlanItems, type PlanLine } from './PlanItems'
-import { PlanRules, RuleRisk, useRuleReason } from './PlanRules'
+import { PlanRules, RuleRetry, RuleRisk, useRuleReason } from './PlanRules'
 import { planWarnings } from './planWarnings'
 import s from './Plan.module.css'
 
@@ -70,7 +70,7 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
   const prefix = (k: string) => (k === 'note' || k === 'fn' ? 'i ' : k === 'open' ? '→ ' : k === 'copy' ? '(terminal) $ ' : '$ ')
   const cmds = plan.steps
     .filter((st) => st.k !== 'mkdir')
-    .map((st) => (st.k === 'header' ? '\n# ' + st.label : prefix(st.k) + stepText(st)))
+    .map((st) => (st.k === 'header' ? '\n# ' + stepText(st) : prefix(st.k) + stepText(st)))
     .join('\n')
     .trim()
   const runs = plan.steps.filter((st) => RUNS.includes(st.k)).length
@@ -102,6 +102,7 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
             </Chips>
           </div>
         )}
+        {plan.rules && <RuleRetry rules={plan.rules} busy={busy} />}
         {plan.rules && <PlanRules rules={plan.rules} />}
         <AdvancedPlanNotice items={advItems} packs={advPacks} acked={acked} onAck={(on) => setAckedPlan(on ? plan : null)} />
         {ruleRisk && !advanced && <RuleRisk acked={acked} onAck={(on) => setAckedPlan(on ? plan : null)} />}
