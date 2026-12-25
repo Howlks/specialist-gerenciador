@@ -54,7 +54,8 @@ export async function report(flags: Flags, o: ReportOptions = {}): Promise<numbe
 
   let catalog: Catalog | null = null
   try {
-    catalog = (await getCatalog(flags, log)).catalog
+    // The report is made to be shown to others: a private item counts as outside the catalog (core/private-catalog.md).
+    catalog = (await getCatalog(flags, log)).publicCatalog
   } catch (err) {
     log(c.yellow(tx(`  Não consegui ler o catálogo (${err instanceof Error ? err.message : String(err)}): todos os itens saem como fora do catálogo.`, `  Could not read the catalog (${err instanceof Error ? err.message : String(err)}): every item shows as outside the catalog.`)))
   }

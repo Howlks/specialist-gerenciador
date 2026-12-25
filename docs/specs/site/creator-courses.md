@@ -21,11 +21,11 @@ R8. On the community page, after the creators and only when there is one, "Curso
 
 - `data/creator-courses.json` — the curated list (R1)
 - `packages/core/src/creator-courses.ts:75` — `creatorCourseProblems`; `:102` — `readCreatorCourses`; `:127` — `catalogChannels` (R1 to R3)
-- `scripts/data.mjs:290` — `creatorCourseProblems`, the build check (R2)
+- `scripts/data.mjs:276` — `creatorCourseProblems`, the build check (R2)
 - `apps/web/src/features/community/creator-courses.ts:10` — `CREATOR_COURSES`; `:16` — `coursesOfChannel` (R3)
 - `apps/web/src/features/community/CourseList.tsx:32` — `CourseList`: one course with its button and notice, and "por <name>" (R4, R8)
 - `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage`: the courses section and the request (R4, R6)
-- `apps/web/src/features/community/CommunityHub.tsx:52` — `CommunityHub`: "Cursos dos criadores" (R8)
+- `apps/web/src/features/community/CommunityHub.tsx:53` — `CommunityHub`: "Cursos dos criadores" (R8)
 - `apps/web/src/features/community/Creators.tsx:30` — `Creators`: "tem curso" (R5)
 - `apps/web/src/features/community/submit.ts:63` — `creatorCourseUrl` (R6); `:69` — `creatorCourseFormUrl` (R8)
 - `.github/ISSUE_TEMPLATE/creator-course.yml` — the request form (R6)

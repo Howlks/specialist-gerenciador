@@ -21,7 +21,7 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.loading::before{animation:none}}
 .who{display:flex;gap:12px;align-items:center;min-width:0}
-.photo{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:var(--raise);display:grid;place-items:center;overflow:hidden;font:700 20px/1 var(--display);color:var(--copper);flex:none}
+.photo{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:var(--raise);display:grid;place-items:center;overflow:hidden;font:700 20px/1 var(--display);color:var(--copper-2);flex:none}
 .photo img{width:100%;height:100%;object-fit:cover}
 .whoText{display:flex;flex-direction:column;gap:1px;min-width:0}
 .whoText b,.whoText span{overflow-wrap:anywhere}
@@ -32,7 +32,7 @@
 .pc{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--raise)}
 .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
 .group h4{font:700 11.5px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:4px}
-.count{font-weight:600;letter-spacing:0;color:var(--faint)}
+.count{font-weight:600;letter-spacing:0;color:var(--muted)}
 .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px}
 .items li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 .items a,.chips a,.packs a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}

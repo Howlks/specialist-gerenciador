@@ -5,7 +5,8 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { MIN_VOTES, profileImportCommand, type CommunityTask } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
-import Link from 'next/link'
+import { Avatar } from '@/components/Avatar'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
 import { Button } from '@/components/Button'
@@ -77,11 +78,14 @@ interface CardProps {
   note: string
   profile: SharedProfile
   code: string
+  /** The heading level of the name: 2 on /profiles, 3 inside a section of the pack page. */
+  level?: 2 | 3
   children?: ReactNode
 }
 
-function Card({ id, task, by, name, note, profile, code, children }: CardProps) {
+function Card({ id, task, by, name, note, profile, code, level = 2, children }: CardProps) {
   const T = useT()
+  const H = `h${level}` as const
   const view = useMemo(() => profileView(profile), [profile])
   return (
     <article className={s.card} aria-labelledby={`profile-${id}`}>
@@ -89,13 +93,13 @@ function Card({ id, task, by, name, note, profile, code, children }: CardProps) 
         <span className={s.task}>{T.t(`pf.task.${task}`)}</span>
         {by}
       </div>
-      <h3 id={`profile-${id}`}>{name}</h3>
+      <H id={`profile-${id}`}>{name}</H>
       <p className={s.note}>{note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />
       <details className={s.details}>
         <summary>{T.t('pf.previewQ')}</summary>
-        <ProfilePreview view={view} />
+        <ProfilePreview view={view} level={level === 2 ? 3 : 4} />
       </details>
       {children}
       <ProfileCommand code={code} name={name} />
@@ -107,10 +111,10 @@ function Card({ id, task, by, name, note, profile, code, children }: CardProps) 
   )
 }
 
-export function ProfileCard({ profile }: { profile: ShowcaseProfile }) {
+export function ProfileCard({ profile, level }: { profile: ShowcaseProfile; level?: 2 | 3 }) {
   const T = useT()
   const { name, note } = textOf(profile, T.lang === 'en')
-  return <Card id={profile.id} task={profile.task} by={<span>{T.t('pf.curated')}</span>} name={name} note={note} profile={profile} code={profile.code} />
+  return <Card id={profile.id} task={profile.task} by={<span>{T.t('pf.curated')}</span>} name={name} note={note} profile={profile} code={profile.code} level={level} />
 }
 
 /** "4 de 5 dizem que funcionou", or both numbers while there are fewer than three votes (R15). */
@@ -138,7 +142,7 @@ export function CommunityProfileCard({ entry }: { entry: SharedCommunityProfile 
   const { author, createdAt, profile } = entry
   const by = (
     <span className={s.author}>
-      {author.avatar && <img src={avatarSrc(author.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
+      {author.avatar && <Avatar src={avatarSrc(author.avatar, 44)} size={22} lazy />}
       {[author.login && T.t('pf.by', { x: author.login }), createdAt && T.data(createdAt)].filter(Boolean).join(' · ') || T.t('pf.community')}
     </span>
   )

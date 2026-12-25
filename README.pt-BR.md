@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>O gerenciador de pacotes para agentes de IA que programam.</b><br>
-Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para o Claude Code, o Cursor e o Codex num lugar só.</p>
+Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para o Claude Code, o Cursor, o Codex e outros agentes de IA num lugar só.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="versão no npm"></a>
@@ -17,7 +17,7 @@ Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps
 O Specialist Agent é um gerenciador de pacotes grátis e de código aberto que resolve isso, no Windows, no Mac e no Linux:
 
 - **Achar**: um catálogo com curadoria de projetos conhecidos do GitHub e packs prontos, cada um com as suas estrelas, licença, última atualização e uma verificação de segurança.
-- **Instalar**: um clique no site ou um comando no terminal, para o Claude Code, o Cursor e o Codex.
+- **Instalar**: um clique no site ou um comando no terminal, para o Claude Code, o Cursor, o Codex e outros agentes de IA.
 - **Gerenciar**: uma tela local mostra o que está instalado e o que tem atualização; ligue, desligue, atualize, volte a versão ou remova com um botão.
 - **Conferir o seu PC**: o que roda bem, o que roda no limite e o que não roda, e um aviso de risco antes de ferramentas avançadas.
 - **Manter o contexto enxuto**: `specialist-agent context` mostra o que cada agente carrega em toda sessão e o custo em tokens.
@@ -53,10 +53,11 @@ Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: comp
 - **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com um botão, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.pt-BR.md](docs/APP.pt-BR.md).
 - **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
 - **Conta Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/ACCOUNT.pt-BR.md](docs/ACCOUNT.pt-BR.md).
-- **184 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
+- **189 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
 - **Conferência do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa de vídeo e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, idioma, tamanho, internet, conta ou chave, e o que já está instalado. Cada valor mostra quantos sobram, a busca tolera erros de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
+- **Equipes**: um catálogo privado de vocês ao lado do público e uma política de itens permitidos, proibidos e obrigatórios, conferida no CI. Veja [docs/TEAMS.pt-BR.md](docs/TEAMS.pt-BR.md).
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
 - **Dicas da comunidade**: uma dica curta sobre um item, enviada como issue e aprovada pela curadoria, aparece no item, no site e no gerenciador.
 - **Análise de segurança**: 8 verificações automáticas por projeto, mostradas no site e no gerenciador.
@@ -124,7 +125,8 @@ As Actions que publicam, lançam versão ou gravam no repositório ficam desliga
 |---|---|
 | A cada recurso novo | A Action **Lançar versão** escolhe o próximo número pelos commits, roda os testes, instala de verdade no Windows, no Mac e no Linux, cria a Release com o pacote do agente, publica o mesmo pacote no npm e atualiza o site. Os gerenciadores instalados se atualizam sozinhos. |
 | A cada push | **Validar** roda os testes, confere os tipos e testa a instalação nos três sistemas. **Publicar o site** publica o site quando ele ou os dados mudam. |
-| Toda segunda-feira | **Atualizar catálogo** busca estrelas, colaboradores, licença e datas e roda a verificação de segurança. |
+| Toda segunda-feira | **Atualizar catálogo** busca estrelas, colaboradores, licença e datas. |
+| Todo dia | **Verificação de segurança** procura mudanças em cada projeto e confere de novo os que mudaram. |
 | Toda segunda-feira | **Painel de números** acrescenta os números públicos da semana (downloads, estrelas, issues, packs) em `data/numbers.json`. |
 | Toda quinta-feira | **Descobrir projetos** abre uma issue com projetos populares para a curadoria revisar. Nada entra sozinho. |
 | Toda sexta-feira | **Newsletter semanal** escreve o rascunho do boletim da semana em `data/newsletter/`. Uma pessoa revisa e publica. |
@@ -136,13 +138,13 @@ Como publicar e o que configurar uma vez só: [docs/PUBLISHING.md](docs/PUBLISHI
 
 ## Como o projeto se mantém
 
-O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/support?lang=pt)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
+O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
 
 O Specialist Agent é um projeto pessoal mantido por Herbert Vicente Cotta Julio, pessoa física. Howlks é o nome da organização dele no GitHub, não uma empresa: as doações são presentes para essa pessoa e não compram nada em troca. O código é fornecido como está, sob a [licença MIT](LICENSE), e os projetos do catálogo pertencem aos seus autores (veja os [termos](https://specialistagent.com.br/terms)).
 
 ## Selo para o seu projeto
 
-Um projeto do catálogo pode pôr o selo no README dele. O selo leva à página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/badge](https://specialistagent.com.br/badge?lang=pt):
+Um projeto do catálogo pode pôr o selo no README dele. O selo leva à página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/badge](https://specialistagent.com.br/pt/badge):
 
 [![Instalar com Specialist Agent](https://specialistagent.com.br/badge/install-pt.svg)](https://specialistagent.com.br/explore?item=superpowers)
 
@@ -162,7 +164,7 @@ O selo em inglês é `https://specialistagent.com.br/badge/install.svg` ("Instal
 
 ## Apoio
 
-Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/support?lang=pt). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
+Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/pt/support). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
 
 ## Aviso
 

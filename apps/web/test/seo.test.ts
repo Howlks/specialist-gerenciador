@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest'
 import { sitemapXml } from '@/features/files/public-files'
 import { ITEMS, PACKS, itemById, packById } from '@/lib/catalog'
-import { CATEGORY, homeTitle, itemJsonLd, itemMetadata, itemRoute, jsonLd, packCover, packJsonLd, packMetadata, packRoute, packsJsonLd, pageTitle, ROUTE_DESCRIPTIONS, routeMetadata, siteJsonLd, SITE_ROUTES } from '@/lib/seo'
+import { CATEGORY, homeTitle, itemJsonLd, itemMetadata, itemRoute, jsonLd, packCover, packJsonLd, packMetadata, packRoute, packsJsonLd, pageTitle, ROUTE_DESCRIPTIONS, ROUTE_DESCRIPTIONS_PT, routeMetadata, siteJsonLd, SITE_ROUTES } from '@/lib/seo'
 import { TEXTS } from '@/lib/i18n/texts'
-import { EN } from './support'
+import { EN, PT } from './support'
 
 const brand = { name: 'Specialist Agent', slogan: 'Slogan', sloganEn: 'Slogan', url: 'https://example.org', prefixoCodigo: 'SA' }
 
@@ -23,7 +23,7 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     const m = routeMetadata(brand, route, route === '/' ? undefined : 'Page')
     expect(m.alternates?.canonical).toBe(route)
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, route))
-    expect(m.alternates?.languages).toEqual({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })
+    expect(m.alternates?.languages).toEqual({ 'pt-BR': route === '/' ? '/pt' : `/pt${route}`, en: route, 'x-default': route })
   })
 
   it('og:url is the route; og:title is "<page> · <brand>", the brand name on the home page', () => {
@@ -59,10 +59,31 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(m.description).toBe(EN.tx(item, 'what'))
     expect(m.alternates?.canonical).toBe('/items/superpowers')
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/items/superpowers'))
-    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/items/superpowers?lang=pt', en: '/items/superpowers?lang=en', 'x-default': '/items/superpowers' })
+    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/pt/items/superpowers', en: '/items/superpowers', 'x-default': '/items/superpowers' })
     expect(m.openGraph).toMatchObject({ url: '/items/superpowers', title: `${EN.name(item)} · Specialist Agent`, description: EN.tx(item, 'what') })
     // Without its own description, the slogan stays.
     expect(routeMetadata(brand, '/explore', 'Explorar').description).toBe(ROUTE_DESCRIPTIONS['/explore'])
+  })
+
+  it('under /pt: the canonical is the Portuguese address, the texts and the locale are Portuguese, and both addresses share the alternates (R6, R9)', () => {
+    const both = { ...brand, slogan: 'Slogan em português', sloganEn: 'Slogan in English' }
+    for (const route of ['/', ...SITE_ROUTES]) {
+      const m = routeMetadata(both, route, route === '/' ? undefined : 'Página', undefined, undefined, 'pt')
+      const address = route === '/' ? '/pt' : `/pt${route}`
+      expect(m.alternates?.canonical).toBe(address)
+      expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, address))
+      expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, route))
+      expect(m.openGraph).toMatchObject({ url: address, locale: 'pt_BR', alternateLocale: ['en_US'] })
+    }
+    expect(routeMetadata(both, '/', undefined, undefined, undefined, 'pt').openGraph).toMatchObject({ title: 'Specialist Agent · Gerenciador de pacotes para agentes de IA', description: 'Slogan em português' })
+    expect(pageTitle('nav.explore', 'pt')).toBe('Explorar')
+    const item = itemById('superpowers')!
+    expect(itemMetadata(brand, item, 'pt')).toMatchObject({ title: PT.name(item), description: PT.tx(item, 'what') })
+    const pack = packById('agencia')!
+    expect(packMetadata(brand, pack, 'pt')).toMatchObject({ title: PT.tx(pack, 'name'), description: PT.tx(pack, 'pitch') })
+    const [trail, code] = (itemJsonLd(brand, item, 'pt') as { '@graph': Record<string, unknown>[] })['@graph']
+    expect((trail!.itemListElement as { name: string; item: string }[]).map((x) => [x.name, x.item])).toEqual([['Início', 'https://example.org/pt'], ['Explorar', 'https://example.org/pt/explore'], [PT.name(item), 'https://example.org/pt/items/superpowers']])
+    expect(code!.url).toBe('https://example.org/pt/items/superpowers')
   })
 
   it('an item or pack page uses its en block and falls back to Portuguese, text by text (site/language.md R10)', () => {
@@ -84,6 +105,7 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(brand.url, ''))
     const items = locs.filter((l) => l.startsWith('/items/'))
     expect(items).toEqual(ITEMS.map((m) => `/items/${m.id}`))
+    expect(locs.filter((l) => l.startsWith('/pt/items/'))).toEqual(ITEMS.map((m) => `/pt/items/${m.id}`))
     for (const m of ITEMS) expect(sitemapAlternates(xml, itemRoute(m.id)), m.id).toEqual(routeMetadata(brand, itemRoute(m.id), m.name).alternates?.languages)
   })
 
@@ -93,7 +115,7 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(m.title).toBe(EN.tx(pack, 'name'))
     expect(m.description).toBe(EN.tx(pack, 'pitch'))
     expect(m.alternates?.canonical).toBe('/packs/agencia')
-    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/packs/agencia?lang=pt', en: '/packs/agencia?lang=en', 'x-default': '/packs/agencia' })
+    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/pt/packs/agencia', en: '/packs/agencia', 'x-default': '/packs/agencia' })
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/packs/agencia'))
     // The share image is the pack's cover: its own, its theme's, or /og.png without one (pack-cover.md R4).
     expect(m.openGraph).toMatchObject({ url: '/packs/agencia', title: `${EN.tx(pack, 'name')} · Specialist Agent`, description: EN.tx(pack, 'pitch'), images: [pack.cover ?? '/og.png'] })
@@ -138,6 +160,10 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
       expect(d!.length, route).toBeLessThanOrEqual(160)
       expect(routeMetadata(brand, route, 'Page').description, route).toBe(d)
     }
+    // The Portuguese page of the same routes has its own too, within the same limit.
+    expect(Object.keys(ROUTE_DESCRIPTIONS_PT)).toEqual(Object.keys(ROUTE_DESCRIPTIONS))
+    for (const [route, d] of Object.entries(ROUTE_DESCRIPTIONS_PT)) expect(d.length, route).toBeLessThanOrEqual(160)
+    expect(new Set(Object.values(ROUTE_DESCRIPTIONS_PT)).size).toBe(Object.keys(ROUTE_DESCRIPTIONS).length)
     const all = Object.values(ROUTE_DESCRIPTIONS)
     expect(new Set(all).size).toBe(all.length)
     expect(all.join(' ')).not.toMatch(/\b(guarantee|best|#1|number one|rank)/i)

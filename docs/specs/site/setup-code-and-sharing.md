@@ -40,7 +40,7 @@ R19. The box also has "Enviar meu pack" ([community.md](community.md) R10), so t
 - `apps/web/src/features/setup/MySetup.tsx:86` — share box and "Limpar"
 - `apps/web/src/features/setup/Share.tsx:16` — `packLinkOf`, link and copy
 - `apps/web/src/lib/external-scripts.ts:70` — `copy`
-- `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=`
+- `apps/web/src/features/layout/UrlEffects.tsx:48` — `?setup=`
 - `apps/web/src/features/layout/Frame.tsx:38` — where `UrlEffects` is mounted
 - `apps/web/src/features/packs/ImportCode.tsx:19` — paste the code
 - `apps/web/src/features/setup/useSetup.ts:29` — `add` and the toasts

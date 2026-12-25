@@ -251,8 +251,12 @@ describe('the tabs with content (R4, R6, R7)', () => {
 describe('"Segurança" (R3)', () => {
   const fake = (security: Item['security']): Item => ({ ...itemById('superpowers')!, security })
 
+  const READ = { id: 'conteudo', ok: true }
+
   it('the effective seal, "Não lido" and the findings per level', () => {
-    expect(notRead(fake({ level: 'ok', checkedAt: '2026-11-01' }))).toBe(false)
+    expect(notRead(fake({ level: 'ok', checks: [READ] }))).toBe(false)
+    // An analysis that does not say whether it read the code: nobody claims it did.
+    expect(notRead(fake({ level: 'ok', checkedAt: '2026-11-01' }))).toBe(true)
     expect(notRead(fake(undefined))).toBe(true)
     expect(notRead(fake({ level: 'ok', reading: { coverage: 'none' } }))).toBe(true)
     expect(notRead(fake({ level: 'ok', reading: { coverage: 'none' }, reviewed: { level: 'warning' } }))).toBe(false)
@@ -302,7 +306,7 @@ describe('"Segurança" (R3)', () => {
     expect(reviewed).toContain('no commit abc1234')
     expect(reviewed).toContain('Atenção: 2 · Bom saber: 1')
     expect(reviewed).not.toContain('Risco')
-    const clean = lineOf(fake({ level: 'ok', checkedAt: '2026-11-02' }))
+    const clean = lineOf(fake({ level: 'ok', checkedAt: '2026-11-02', checks: [READ] }))
     expect(clean).toContain('Analisado')
     expect(clean).toContain(PT.t('security.when', { d }))
     expect(clean).not.toContain('no commit')

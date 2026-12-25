@@ -1,5 +1,5 @@
 // Site button. With href it becomes a link (internal via next/link, external in a new tab when asked).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import s from './Button.module.css'

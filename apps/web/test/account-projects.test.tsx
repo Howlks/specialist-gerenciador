@@ -259,7 +259,7 @@ describe('no request and the referrer (R19, R21)', () => {
   })
 
   it('the links to repositories elsewhere (item header, setup, the star link) never use noreferrer, and no layout hides the referrer', () => {
-    const files = ['features/drawer/ItemDrawer.tsx', 'features/setup/SetupGroups.tsx', 'features/layout/GitHubStars.tsx', 'features/account/AuthorSection.tsx']
+    const files = ['features/drawer/ItemDrawer.tsx', 'features/setup/SetupGroups.tsx', 'features/layout/GitHubStars.tsx', 'features/account/AuthorSection.tsx', 'features/layout/SiteRoot.tsx']
     for (const f of files) expect(readFileSync(join(SRC, f), 'utf8'), f).not.toMatch(/noreferrer|no-referrer/)
     const layouts = readdirSync(join(SRC, 'app'), { recursive: true, encoding: 'utf8' }).filter((f) => /(^|[\\/])layout\.tsx$/.test(f))
     expect(layouts).toContain(join('(site)', 'layout.tsx'))

@@ -6,6 +6,7 @@ import { changeState, readState } from '@/lib/state'
 import { UrlEffects, packAddress } from '@/features/layout/UrlEffects'
 import { ImportCode } from '@/features/packs/ImportCode'
 import { MySetup } from '@/features/setup/MySetup'
+import { CURATED_PROFILES } from '@/features/profiles/data'
 import { packLinkOf } from '@/features/setup/Share'
 import { PT, Providers } from './support'
 
@@ -114,6 +115,46 @@ describe('?setup= leads to the pack page (R14 to R16)', () => {
     expect(location.pathname).toBe('/pack')
     expect(router.replace).not.toHaveBeenCalled()
     expect(readState().setup).toEqual([])
+  })
+})
+
+describe('shared links and the two addresses of the site (language.md R17, R18; shared-pack.md R7, R15)', () => {
+  const code = setupCode(['ollama'])
+
+  it('an old ?setup= link under /pt opens the pack page in Portuguese, with its other parameters', async () => {
+    history.replaceState(null, '', `/pt/explore?setup=${code}&n=Ana`)
+    render(<Providers address="pt"><UrlEffects /></Providers>)
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/pt/pack?c=${code}&n=Ana`))
+  })
+
+  it('on /pt/pack itself the old link is rewritten in place and stays under /pt', async () => {
+    history.replaceState(null, '', `/pt/pack?setup=${code}`)
+    render(<Providers address="pt"><UrlEffects /></Providers>)
+    await waitFor(() => expect(location.search).toBe(`?c=${code}`))
+    expect(location.pathname).toBe('/pt/pack')
+    expect(router.replace).not.toHaveBeenCalled()
+  })
+
+  it('a whole link of either address pasted, with a setup or a profile, opens under the address of the page', () => {
+    const profile = CURATED_PROFILES[0]!.code
+    render(<Providers address="pt"><ImportCode /></Providers>)
+    for (const c of [code, profile]) {
+      for (const link of [`https://specialistagent.com.br/pack?c=${c}&n=Ana`, `https://specialistagent.com.br/pt/pack?c=${c}`, `https://specialistagent.com.br/?setup=${c}`]) {
+        router.push.mockReset()
+        fireEvent.change(screen.getByLabelText(PT.t('pk.codeL')), { target: { value: link } })
+        fireEvent.click(screen.getByRole('button', { name: PT.t('pk.codeBtn') }))
+        expect(router.push, link).toHaveBeenCalledWith(`/pt/pack?c=${encodeURIComponent(c)}`)
+      }
+    }
+  })
+
+  it('the link to send never has /pt: it opens in the language of whoever receives it', () => {
+    stubClipboard(() => Promise.resolve())
+    history.replaceState(null, '', '/pt/setup')
+    act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
+    render(<Providers address="pt"><MySetup /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+    expect((screen.getByLabelText('Link do setup') as HTMLInputElement).value).toBe(`${location.origin}/pack?c=${code}`)
   })
 })
 

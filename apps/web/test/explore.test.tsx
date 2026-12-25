@@ -1,4 +1,6 @@
 // Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { languageScript } from '@/lib/i18n/language-script'
@@ -8,6 +10,7 @@ import { emptyFilter } from '@specialist-agent/core/filters'
 import { changeState } from '@/lib/state'
 import { ITEM_ENTRIES, toSave } from '@/features/explore/filters'
 import { Explore } from '@/features/explore/Explore'
+import { PAGE_SIZE } from '@/features/explore/useShowMore'
 import { Packs } from '@/features/packs/Packs'
 import { PACKS, itemById } from '@/lib/catalog'
 import { packRoute } from '@/lib/seo'
@@ -248,6 +251,37 @@ describe('Explore', () => {
     expect(screen.getByRole('checkbox', { name: /Roda no meu PC/ })).toBeTruthy()
     const order = screen.getByRole('combobox', { name: 'Ordenar por' })
     expect(within(order).getAllByRole('option').map((o) => o.textContent)).toEqual(expect.arrayContaining(['Relevância', 'Mais estrelas', 'Atualizados há pouco', 'Menores primeiro', 'Nome (A a Z)']))
+  })
+})
+
+describe('Explore: 24 cards at a time (R38)', () => {
+  const cards = (c: HTMLElement) => c.querySelectorAll('article').length
+  afterEach(() => history.replaceState(null, '', '/'))
+
+  it('the page shows 24, and "Mostrar mais" adds the next ones with the focus on the first', () => {
+    const { container } = render(<Providers><Explore /></Providers>)
+    const total = count()
+    expect(total).toBeGreaterThan(48)
+    expect(cards(container)).toBe(24)
+    expect(screen.getByText(`Mostrando 24 de ${total}`)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais 24' }))
+    expect(cards(container)).toBe(48)
+    const first = container.querySelectorAll('article')[24]!
+    expect(first.contains(document.activeElement)).toBe(true)
+  })
+
+  it('going back finds the same number of cards; another filter starts at 24', () => {
+    const first = render(<Providers><Explore /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais 24' }))
+    first.unmount()
+    const { container } = render(<Providers><Explore /></Providers>)
+    expect(cards(container)).toBe(48)
+    fireEvent.click(within(group(/^Tipo$/)).getByRole('button', { name: /Skill/ }))
+    expect(cards(container)).toBe(Math.min(24, count()))
+    fireEvent.click(within(group(/^Tipo$/)).getByRole('button', { name: /Skill/ }))
+  })
+  it('the CSS that hides the rest before the first paint has the same number as the page size', () => {
+    expect(readFileSync(join(__dirname, '../src/features/explore/Explore.module.css'), 'utf8')).toContain(`.whole article:nth-child(n+${PAGE_SIZE + 1})`)
   })
 })
 

@@ -2,7 +2,7 @@
 // The page of one catalog item, /items/<id> (site/item-page.md): the drawer's header, tabs and panel on a page of its own,
 // from the drawer's components. Its tab ids and the ids inside its panel differ from the drawer's, and its section
 // headings are h2 under the h1, so the drawer can still open over it (?item=).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useState } from 'react'
 import { itemById } from '@/lib/catalog'
 import { itemRoute } from '@/lib/seo'

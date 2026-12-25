@@ -1,0 +1,14 @@
+// The hosted connector on Cloudflare's free plan (docs/HOSTED-SERVERS.md). "npm run connector:deploy" publishes it;
+// no workflow does. No id and no secret goes here.
+{
+  "name": "specialist-agent-connector",
+  "main": "dist/entry.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No request log: a query of a person never lands in the account's logs (hosted-connector.md R6).
+  "observability": { "enabled": false },
+  "assets": { "directory": "dist/assets", "binding": "ASSETS", "run_worker_first": true },
+  // 300 requests a minute for one address, counted in memory by Cloudflare. ChatGPT and Claude call from shared addresses.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "7301", "simple": { "limit": 300, "period": 60 } }]
+}

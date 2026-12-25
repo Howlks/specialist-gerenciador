@@ -8,7 +8,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'analyze' | 'sandbox' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'rules' | 'overlap' | 'backup' | 'analyze' | 'sandbox' | 'help' | 'version'
 
 /** Every name the parser accepts: each command and the aliases the help shows. */
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -32,6 +32,11 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   skill: 'skill',
   analyze: 'analyze',
   sandbox: 'sandbox',
+  policy: 'policy',
+  private: 'private',
+  rules: 'rules',
+  overlap: 'overlap',
+  backup: 'backup',
   help: 'help',
   version: 'version',
 }
@@ -47,8 +52,8 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'lang' | 'offline'
-  | 'sandbox' | 'network' | 'folder' | 'env'
+  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
+  | 'sandbox' | 'network' | 'env'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -86,14 +91,15 @@ const FLAGS: Record<Flag, readonly string[]> = {
   noFail: ['no-fail'],
   from: ['from'],
   explain: ['explain'],
+  connector: ['connector'],
+  folder: ['folder'],
   lang: ['lang'],
   offline: ['offline'],
   sandbox: ['sandbox'],
   network: ['network'],
-  folder: ['folder'],
   env: ['env'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', lang: 'en', network: 'api.example.com', folder: '~/projects/site', env: 'API_KEY' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en', network: 'api.example.com', env: 'API_KEY' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
 
 /** The flag as messages show it: its first name (`--dry-run`), whatever name was typed. */
@@ -116,13 +122,18 @@ const ALLOWED: Record<Command, Flag[]> = {
   context: ['ai', 'measure', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
   profile: ['ai', 'dryRun', 'restore', 'update', 'format', 'explain'],
-  project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write'],
+  project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write', 'json'],
   report: ['ai', 'file', 'overwrite', 'json', 'noFail', 'update'],
   // geo reads its own arguments (commands/geo.ts): run.ts sends it there before this parser, so nothing typed is shown back.
   geo: [],
   skill: ['yes', 'dryRun', 'ai', 'project', 'from'],
   analyze: ['yes', 'offline'],
   sandbox: ['network', 'folder', 'env'],
+  policy: ['json', 'update'],
+  private: ['yes', 'connector'],
+  rules: ['ai', 'yes', 'dryRun'],
+  overlap: ['ai', 'folder'],
+  backup: ['yes', 'dryRun', 'all'],
   help: [],
   version: [],
 }

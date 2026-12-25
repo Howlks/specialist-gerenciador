@@ -69,7 +69,7 @@ describe('routes (R20)', () => {
   it('the language link goes to the same report, and a link goes back to the item page', () => {
     const { container, unmount } = show(withSecurity(PLUGIN, security()))
     expect(container.querySelector('a[hreflang="en"]')?.getAttribute('href')).toBe('/security/superpowers')
-    expect(screen.getByRole('link', { name: 'Ver a página do item' }).getAttribute('href')).toBe('/items/superpowers?lang=pt')
+    expect(screen.getByRole('link', { name: 'Ver a página do item' }).getAttribute('href')).toBe('/pt/items/superpowers')
     unmount()
     const english = show(withSecurity(PLUGIN, security()), 'en')
     expect(english.container.querySelector('a[hreflang="pt-BR"]')?.getAttribute('href')).toBe('/pt/security/superpowers')

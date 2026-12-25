@@ -7,6 +7,8 @@ import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import type { CoreLang } from './lang.ts'
 import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } from './prereqs.ts'
+import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
+import { isPrivate, type Bilingual } from './private-catalog.ts'
 import { resolveDeps } from './resolve.ts'
 import { CONNECTORS_DIR, connectorCommand, limitFlags, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
 import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
@@ -54,7 +56,7 @@ export const TXT = {
   noOs: (os: OS) => 'sem versão para ' + OS_NAMES[os],
   noCmd: (os: OS) => 'sem comando de instalação para ' + OS_NAMES[os],
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
-  opened: (name: string) => `Abri a página do ${name}. `,
+  opened: (name: string) => `A página do ${name} abre no navegador. `,
   openHint: 'Baixe e instale por lá.',
   sandboxClaude: 'o isolamento só cobre o Claude Code',
   sandboxNone: 'este sistema não tem isolamento',
@@ -71,7 +73,7 @@ export const STEP_TX_EN: PlanTexts = {
   noOs: (os) => 'no version for ' + OS_NAMES[os],
   noCmd: (os) => 'no install command for ' + OS_NAMES[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
-  opened: (name) => `I opened the ${name} page. `,
+  opened: (name) => `The ${name} page opens in your browser. `,
   openHint: 'Download and install it from there.',
   sandboxClaude: 'the sandbox only covers Claude Code',
   sandboxNone: 'this system has no sandbox',
@@ -253,9 +255,9 @@ export interface PlannedItem extends ItemPlan {
 
 /**
  * Plan warning type: risk in the security analysis, does not run on the PC, at the limit, unknown whether it runs,
- * large models, new project and PyTorch version.
+ * large models, new project, PyTorch version and items of the private catalog, which nobody at Specialist Agent read.
  */
-export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch'
+export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch' | 'private'
 
 export interface PlanNotice {
   k: PlanNoticeKind
@@ -284,6 +286,7 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
   add('models', active.filter((m) => m.models).map((m) => ({ m })))
   add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
   add('torch', active.filter(hasTorch).map((m) => ({ m })))
+  add('private', active.filter(isPrivate).map((m) => ({ m })))
   return out
 }
 
@@ -291,6 +294,12 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
 export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string; lang?: CoreLang }): string[] {
   return planNotices(items, cat, index, opts).map((n) => noticeText(n, cat, opts.torch, opts.lang))
 }
+
+/** The private items' warning, in both languages (the other warnings are written by each interface). */
+export const privateNotice = (list: string): Bilingual => ({
+  pt: `Itens privados, sem verificação do Specialist Agent: ${list}. Confira o código antes de instalar.`,
+  en: `Private items, not checked by Specialist Agent: ${list}. Check the code before installing.`,
+})
 
 function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'>, torch: string, lang: CoreLang = 'pt'): string {
   const list = names(items.map((x) => (lang === 'en' ? localize(x.m, lang) : x.m)))
@@ -309,6 +318,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
         return `Download AI models of several GB the first time: ${list}. Leave free space on the disk.`
       case 'new':
         return `New projects, with fewer than ${cat.starThreshold} stars: ${list}. Check the code before installing.`
+      case 'private':
+        return privateNotice(list).en
       case 'torch':
         return `Programs with PyTorch will use the build for ${torch === 'cuda' ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`
     }
@@ -328,6 +339,8 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'
       return `Projetos novos, com menos de ${cat.starThreshold} estrelas: ${list}. Confira o código antes de instalar.`
     case 'torch':
       return `Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`
+    case 'private':
+      return privateNotice(list).pt
   }
 }
 
@@ -367,6 +380,8 @@ export interface PlanOptions {
   ai?: InstallAi
   /** Registers the connectors with limits (`sandboxed-connector.md` R12). */
   sandbox?: PlanSandbox | null
+  /** The policies that apply (`core/team-policy.md` R8). Without it, nothing changes. */
+  policy?: readonly PolicySource[]
 }
 
 export interface PrereqStatus {
@@ -383,6 +398,8 @@ export interface Plan {
   home: string
   torch: string
   items: PlannedItem[]
+  /** What the policy refuses. With any, `items` is empty: the whole request installs nothing. */
+  refused: RefusedItem[]
   prereqs: PrereqStatus[]
   prereqSteps: Step[]
   /** The warnings without text, for whoever shows them in another language. */
@@ -400,7 +417,10 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const prereqTx = opts.prereqTx ?? (lang === 'en' ? PRE_TX_EN : undefined)
   const has = opts.has || (() => false)
   const hasPrereq = opts.hasPrereq || (() => null)
-  const { ids, why } = resolveDeps(requested, index.byId)
+  const resolved = resolveDeps(requested, index.byId)
+  const why = resolved.why
+  const refused = refusedItems(resolved.ids, index.byId, opts.policy ?? [], why)
+  const ids = refused.length ? [] : resolved.ids
   const torch = torchFor(os, pc)
   const seen = new Set<string>()
   const items: PlannedItem[] = ids
@@ -428,6 +448,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     home,
     torch,
     items,
+    refused,
     prereqs,
     prereqSteps: preSteps,
     notices,

@@ -1,5 +1,5 @@
 // Calculations made from the state: status, counts, usage and what is busy.
-import { AIS, AI_NAME } from 'specialist-context/browser'
+import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import type { CatalogItem } from '../../../shared/catalog'
 import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isAgentEntry, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
@@ -22,9 +22,9 @@ export const isInClaude = (e: Entry) => !isOtherAi(e) && (['plugin', 'skill', 'm
 /** The kind of an entry for the cache warning (cache-cost-warning.md R6). */
 export const cacheKind = (e: Entry) => (isAgentEntry(e) ? 'agent' : e.source === 'plugin' || e.source === 'mcp' ? e.source : 'skill')
 
-/** Every AI the context controller reads, in its order, with the names their makers use. */
-export const ENTRY_AIS: readonly Ai[] = AIS
-export const AI_LABEL: Readonly<Record<Ai, string>> = AI_NAME
+/** Every AI of the core's list, in its order, with the names their makers use (filters-and-search.md R23). */
+export const ENTRY_AIS: readonly Ai[] = INSTALL_AIS
+export { AI_LABEL }
 
 /** The entry is in the AI: its own, one of a folder that AI also reads, or one that belongs to no AI (a program, "já tenho"). */
 export const isInAi = (e: Entry, ai: Ai) => !e.ai || e.ai === ai || !!e.alsoIn?.includes(ai)

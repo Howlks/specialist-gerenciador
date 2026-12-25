@@ -23,7 +23,7 @@ R12. With a published issue, every page of the `(site)` group names the feed in 
 
 ## Files
 
-- `apps/web/src/app/(site)/newsletter/[[...week]]/page.tsx` — the list and the issues in one route, the pages to generate and the metadata (R1 to R3, R7)
+- `apps/web/src/app/(site)/newsletter/[[...week]]/page.tsx`, with `apps/web/src/features/site-routes/newsletter.tsx` — the list and the issues in one route, the pages to generate and the metadata (R1 to R3, R7)
 - `apps/web/src/lib/newsletter.server.ts` — `NEWSLETTERS`, the issues of `catalog/newsletter.json`, read on the server only
 - `apps/web/src/lib/newsletter.ts` — `weekParts`, `weekLabel`, `issueTitle`, `titleLang`, `linkTarget`, `weekFriday` (R1, R5, R6, R11)
 - `apps/web/src/features/newsletter/NewsletterList.tsx` — the list, its empty state and the link to the feed (R1, R12)
@@ -32,7 +32,7 @@ R12. With a published issue, every page of the `(site)` group names the feed in 
 - `apps/web/src/lib/seo.ts` — `newsletterRoute`, `newsletterMetadata`, `NEWSLETTER_FEED` (R7, R10)
 - `apps/web/src/features/files/public-files.ts` — `sitemapXml`, the list and one address per issue; `apps/web/src/app/sitemap.xml/route.ts` gives it the weeks (R8)
 - `apps/web/src/features/layout/PageTitle.tsx` and `page-title.ts` — the tab title an issue gives for its own route (R7)
-- `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/features/layout/Frame.tsx` and `Footer.tsx` — whether there is an issue, down to the link; the layout names the feed in the head (R9, R12)
+- `apps/web/src/features/layout/SiteRoot.tsx`, `apps/web/src/features/layout/Frame.tsx` and `Footer.tsx` — whether there is an issue, down to the link; the layout names the feed in the head (R9, R12)
 - `apps/web/src/lib/i18n/texts/newsletter.ts` — the screen texts (R6)
 - `apps/web/scripts/post-build.mjs` — `newsletter/index.html` and each `newsletter/<week>/index.html`, and the build stops without them (`site/routes-and-static-export.md` R7, R9)
 

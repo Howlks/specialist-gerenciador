@@ -33,13 +33,13 @@ R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whos
 R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup" is disabled, with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note under it, named by `aria-describedby`; one already in the setup can still come out. The card's add button reads "Bloqueado pela curadoria" and is disabled, and the one-click Install (R19) is disabled with the same reason. `useSetupActions` never adds it (drawer, card, pack, code or link), the setup scripts leave it out even when saved before it was blocked or pulled as a dependency (`forInstall`), and the item's script prints that it was skipped. A pack's add skips it and names it (`site/packs.md` R11).
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:55` — `drawerTabs`, the tabs of an item (R8); `:82` — `ItemHeader`, also the item page's (R6); `:323` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:57` — `drawerTabs`, the tabs of an item (R8); `:84` — `ItemHeader`, also the item page's (R6); `:328` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
 - `apps/web/src/features/setup/useSetup.ts:14` — add to the setup; `apps/web/src/features/setup/resolve.ts:45` — `forInstall` (R24)
 - `apps/web/src/features/security/security.ts:57` — `isBlocked`; `:60` — `blockedReason`; `apps/web/src/features/security/BlockedReason.tsx:7` — `BlockedReason` (R24)
-- `apps/web/src/features/drawer/ItemDrawer.tsx:222` — `packsWith`, the packs that bring an item (R23)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:224` — `packsWith`, the packs that bring an item (R23)
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/recommended/Related.tsx:36` — `RelatedToItem`, the recommended products (R15, R20)
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, a connector's tools (R9)
@@ -47,7 +47,7 @@ R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup"
 - `apps/web/src/features/drawer/ItemFacts.tsx:26` — `ItemFacts`, details sheet; `:58` — `HowToUse`
 - `apps/web/src/features/drawer/Comments.tsx:21` — giscus
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`, in the Details tab
-- `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
+- `apps/web/src/features/layout/UrlEffects.tsx:56` — `?item=`
 
 ## Tests
 - `apps/web/test/drawer.test.tsx` — header and "Adicionar ao setup" (R6, R12), the packs row and its absence (R23), tab roles and keys (R7), "Vídeos" only with videos and the overview on another item (R5, R8), no placeholder in any tab of each kind (R10), the language switch (R11), Esc over the lightbox closes only the lightbox (R4)

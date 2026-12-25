@@ -152,6 +152,6 @@ ${donations}${courses}
 <h2 id="contato">12. Contato</h2>
 <p>Responsável: ${responsibleParty(cfg, lang)}. Fale com a gente ${contactPhrase(cfg, lang, "em")}.</p>`;
   const title = lang === "en" ? "Terms of use" : "Termos de uso";
-  const description = lang === "en" ? `Terms of use for ${cfg.brand.name}.` : `Termos de uso do ${cfg.brand.name}.`;
+  const description = lang === "en" ? `Terms of use for ${cfg.brand.name}: what the site and the manager do on your computer, who answers for each project of the catalog, and what donations are.` : `Termos de uso do ${cfg.brand.name}: o que o site e o gerenciador fazem no seu computador, quem responde por cada projeto do catálogo e o que são as doações.`;
   return { title, description, body: renumber(body) };
 }

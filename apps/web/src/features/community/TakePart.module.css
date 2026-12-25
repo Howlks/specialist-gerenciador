@@ -4,7 +4,7 @@
 .level ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .step{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 8px;margin:0 -8px;border-radius:10px;color:var(--ink);text-decoration:none}
 .step:hover{background:var(--panel)}
-.step:hover b{color:var(--copper)}
+.step:hover b{color:var(--copper-2)}
 .step:focus-visible{outline:2px solid var(--copper);outline-offset:-2px}
 .step svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--copper)}
 .step b{display:block;font-size:15px;line-height:1.35}

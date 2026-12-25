@@ -34,13 +34,13 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 
 ## Files
 
-- `.claude-plugin/marketplace.json` — marketplace, generated; `packages/core/src/web-install.ts:192` — `HOUSE_MARKETPLACE`, its top and this plugin's entry
+- `.claude-plugin/marketplace.json` — marketplace, generated; `packages/core/src/web-install.ts:212` — `HOUSE_MARKETPLACE`, its top and this plugin's entry
 - `plugins/specialist-agent/.claude-plugin/plugin.json` — plugin manifest
 - `plugins/specialist-agent/.mcp.json` — connector registration
 - `plugins/specialist-agent/bin/conector.mjs` — launcher: pinned `CLI_VERSION`, `--compact` only past `LAST_WITHOUT_COMPACT`, chooses `cmd /c npx` or `npx` and passes on the exit code
 - `scripts/version.mjs` — `pinConnector`, called by `apply` (R13)
 - `plugins/specialist-agent/README.md` — install and Node requirement
-- `packages/core/src/node/context-controller.ts:74` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
+- `packages/core/src/node/context-controller.ts:75` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
 - In the library: `isProtected` in [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L76) (R6), the plugins in the inventory in [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts#L146) and [plugin-servers.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/plugin-servers.ts) (R10), `find` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592) (R9)
 
 ## Tests

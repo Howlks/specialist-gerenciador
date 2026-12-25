@@ -51,9 +51,11 @@ One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PIC
 | A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Release** | Picks the next number, builds the agent package once (job `pacote`, with the version applied), runs the tests, really installs that same package on Windows, Mac and Linux (**Install test**), creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
 | The site or the data change | **Publish site** | Builds the site and publishes it on the domain. |
 | Every push and pull request | **Validate** | Tests, types and the real installation on the three systems. |
-| Every Monday | **Update catalog** | Stars, dates, licenses and the security analysis; then publishes the site. |
+| Every Monday | **Update catalog** | Stars, dates and licenses; then publishes the site. |
+| Every day | **Security check** | Looks for changes in each project and analyzes again the ones that changed; then publishes the site. |
 | A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site. |
 | A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site. |
+| A link issue changes, and every day | **Social links** | Builds `data/social.json` with the approved videos and posts, hides the ones whose page is gone; then publishes the site. |
 | Every Monday | **Numbers dashboard** | Adds one line to `data/numbers.json` with the week's public numbers: npm and Release downloads, stars, forks, open issues, packs submitted and approved, catalog size. Nothing is published yet. |
 | Every Friday | **Weekly newsletter** | Writes the draft of the week to `data/newsletter/<week>.md` with `published: false`: the seals and findings that changed, the items and packs in and out, the biggest star gains. Then it opens the issue "Newsletter draft · Rascunho da newsletter" with the link to the file and the steps to publish, and closes the one of the week before. A person reviews it, completes it and publishes it in a pull request. Nothing is published yet. |
 | Every Tuesday | **Suggest videos** | Comments new YouTube videos about a sixth of the catalog items on the "Video suggestions · Sugestões de vídeos" issue, for the curation; nothing is published. A daily cleanup deletes its comments after 28 days (by day 29), even with the automation off. |
@@ -158,7 +160,7 @@ The site is exported as static pages, so any of them works. On Cloudflare Pages 
 
 ## Cookie-free visit statistics
 
-Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it.
+Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it. The home page says "no telemetry", so change that text in the same commit and update `tests/test-no-counts.mjs`, which fails until then.
 
 ## Site address
 

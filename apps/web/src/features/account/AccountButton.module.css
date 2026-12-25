@@ -3,7 +3,7 @@
 .link:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 .labeled{padding:3px 12px 3px 3px;border:1px solid var(--line2);background:var(--raise)}
 .labeled:hover{border-color:var(--copper)}
-.avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--raise);display:grid;place-items:center;overflow:hidden;font:700 14px/1 var(--display);color:var(--copper);flex:none}
+.avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--raise);display:grid;place-items:center;overflow:hidden;font:700 14px/1 var(--display);color:var(--copper-2);flex:none}
 .link:hover .avatar{border-color:var(--copper)}
 .labeled .avatar{width:28px;height:28px}
 .avatar img{width:100%;height:100%;object-fit:cover}

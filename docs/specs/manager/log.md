@@ -4,7 +4,7 @@
 
 ## What it does
 
-The agent writes a log to disk to diagnose problems. Each event is a JSON line. No line carries the secret code, account tokens, the path of the user's folders or content from the user's files (R9). The window does not show the log; Settings opens the data folder where it lives. Who asked for each change (the audit) is a separate log, planned after this one (`planned/team-policy.md`); the source of each job is already in its `job` line (R8).
+The agent writes a log to disk to diagnose problems. Each event is a JSON line. No line carries the secret code, account tokens, the path of the user's folders or content from the user's files (R9). The window does not show the log; Settings opens the data folder where it lives. Who asked for each change (the audit) is a separate log, planned after this one (`core/team-policy.md`); the source of each job is already in its `job` line (R8).
 
 ## Rules
 

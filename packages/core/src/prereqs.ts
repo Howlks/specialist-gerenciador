@@ -26,19 +26,19 @@ const LINUX_PKG: Record<string, string> = { git: 'git', node: 'nodejs npm', ffmp
 export const PRE_TXT = {
   noWinget: (label: string) => `Falta o ${label} e não achei o winget. Instale o "Instalador de Aplicativo" pela Microsoft Store e rode de novo.`,
   docker: 'Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o computador.',
-  espeak: 'Falta o eSpeak NG, usado nas vozes em português. Abri a página: baixe e instale o arquivo .msi.',
+  espeak: 'Falta o eSpeak NG, usado nas vozes em português. A página dele abre no navegador: baixe e instale o arquivo .msi.',
   before: (label: string) => `Instale o ${label} antes de usar.`,
   distro: (names: string) => `Instale ${names} pelo gerenciador de pacotes da sua distribuição.`,
-  dockerLinux: 'Instale o Docker seguindo o guia da página que abri.',
+  dockerLinux: 'Instale o Docker seguindo o guia da página que abre no navegador.',
 }
 export type PrereqTexts = typeof PRE_TXT
 export const PRE_TX_EN: PrereqTexts = {
   noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,
   docker: 'Open Docker Desktop once before using it. It may ask you to restart the computer.',
-  espeak: 'eSpeak NG is missing (used for some voices). I opened the page: download and install the .msi file.',
+  espeak: 'eSpeak NG is missing (used for some voices). Its page opens in your browser: download and install the .msi file.',
   before: (label) => `Install ${label} before using it.`,
   distro: (names) => `Install ${names} with your distribution's package manager.`,
-  dockerLinux: 'Install Docker following the guide on the page I opened.',
+  dockerLinux: 'Install Docker following the guide on the page that opens in your browser.',
 }
 
 export interface PrereqEnv {

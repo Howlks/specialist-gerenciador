@@ -2,7 +2,7 @@
 // Pack card: theme, items (marking what is already installed or in the setup), whether it runs on the PC, "Instalar"
 // (the pack page) and "Adicionar ao setup". The pack page (site/pack-page.md) reuses its pieces: usePackState, PackTags,
 // PackRisk and PackActions.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { Fragment, type CSSProperties } from 'react'
 import { CATALOG, itemColor, themeColor, isAdvancedEntry, itemById, type Pack } from '@/lib/catalog'
 import { COVER_SIZE, packCover, packRoute } from '@/lib/seo'

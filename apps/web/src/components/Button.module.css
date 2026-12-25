@@ -2,7 +2,7 @@
 .btn:hover{border-color:var(--faint)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn svg{width:16px;height:16px;flex:none}
-.btn[aria-pressed="true"]{border-color:var(--copper);color:var(--copper)}
+.btn[aria-pressed="true"]{border-color:var(--copper);color:var(--copper-2)}
 .pri{background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
 .pri:hover{background:var(--copper-2);border-color:var(--copper-2)}
 .sm{padding:5px 10px;font-size:13px;border-radius:8px}

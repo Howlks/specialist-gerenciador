@@ -1,7 +1,7 @@
 'use client'
 // The ecosystem report, /report and /report/<quarter> (operations/ecosystem-report.md R7 to R9): the written summary, the
 // numbers, the fixed notice and the method with its limits. No project is named, here or in what the page receives.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import type { EcosystemReport } from '@specialist-agent/core/ecosystem-report'
 import { Empty } from '@/components/Empty'
 import { Notice } from '@/components/Notice'

@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import config from '../../../data/config.json'
 import { itemById, packById } from '@/lib/catalog'
 import { EXAMPLES, MAKING_OF, MAKING_OF_ANCHOR, MAKING_OF_COMMON, exampleCaption, exampleClip, exampleForPack, exampleHref, madeWithPack } from '@/features/examples/examples'
 import { makingOfFeed } from '@/features/examples/making-of-feed'
@@ -34,6 +35,18 @@ describe('examples: registry (R1)', () => {
 })
 
 describe('examples: pages (R2 to R5)', () => {
+  it('each page has its canonical, the two languages and a share image that exists (R13)', () => {
+    for (const x of EXAMPLES) {
+      const html = page(x.slug)
+      const url = `${config.brand.url}${exampleHref(x.slug)}`
+      expect(html).toContain(`<link rel="canonical" href="${url}">`)
+      for (const [lang, href] of [['pt-BR', `${url}?lang=pt`], ['en', `${url}?lang=en`], ['x-default', url]]) expect(html).toContain(`<link rel="alternate" hreflang="${lang}" href="${href}">`)
+      const image = /<meta property="og:image" content="([^"]+)">/.exec(html)![1]!
+      expect(image.startsWith(`${config.brand.url}/`)).toBe(true)
+      expect(existsSync(join(PUBLIC, image.slice(config.brand.url.length))), image).toBe(true)
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+    }
+  })
   it('each page exists with the shell, and its bar names the catalog pack', () => {
     for (const x of EXAMPLES) {
       const html = page(x.slug)
@@ -86,7 +99,8 @@ describe('examples: pages (R2 to R5)', () => {
   it('no page loads anything from another origin', () => {
     for (const x of EXAMPLES) {
       for (const f of files(join(PUBLIC, 'examples', x.slug)).filter((p) => /\.(html|css|js|mjs)$/.test(p))) {
-        const text = readFileSync(f, 'utf8')
+        // The canonical and the alternates name an address; the browser loads nothing from them (R13).
+        const text = readFileSync(f, 'utf8').replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '')
         const urls = [...text.matchAll(/(?:src|href)\s*=\s*["'](https?:)?\/\/[^"']+/gi), ...text.matchAll(/url\(\s*["']?https?:\/\//gi), ...text.matchAll(/(?:import|from)\s*\(?\s*["']https?:\/\//gi), ...text.matchAll(/fetch\(\s*["']https?:\/\//gi)]
         expect(urls.map((m) => m[0]), f).toEqual([])
       }

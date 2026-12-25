@@ -1,7 +1,8 @@
 // The advisor's catalog side (core/advisor.md R3 to R6): the match with the task, what never comes in and the order. The
 // library side, with a real controller in a fake home, is in packages/cli/test/controller.test.ts.
 import { describe, expect, it } from 'vitest'
-import { MAX_CHANGES, MAX_INSTALL, recommend, taskMatch, type AdvisorController } from '../src/node/recommend.ts'
+import { MAX_CHANGES, MAX_INSTALL, recommend, taskWords, type AdvisorController } from '../src/node/recommend.ts'
+import { searchRequest } from '../src/request-search.ts'
 import type { Catalog, CatalogItem } from '../src/types.ts'
 
 const item = (id: string, over: Record<string, unknown> = {}): CatalogItem =>
@@ -20,10 +21,10 @@ const ask = (cat: Catalog | null, ctl = controller(), ai: 'claude' | 'codex' = '
 const ids = (r: ReturnType<typeof ask>) => r.install.map((i) => i.id)
 
 describe('the match with the task', () => {
-  it("a word in the name or category is worth 2, in the description 1, and the words are the person's own", () => {
+  it("the words are the person's own, from the name, the categories and the description", () => {
     const m = item('cutter', { sub: 'Corta legendas', en: { sub: 'Cuts captions' } })
-    expect(taskMatch(m, 'vídeos com captions', [{ video: 'Vídeo' }])).toEqual({ points: 3, words: ['vídeos', 'captions'] })
-    expect(taskMatch(m, 'xyzzy')).toEqual({ points: 0, words: [] })
+    expect(taskWords(m, 'vídeos com captions', [{ video: 'Vídeo' }])).toEqual(['vídeos', 'captions'])
+    expect(taskWords(m, 'xyzzy')).toEqual([])
   })
 })
 
@@ -40,27 +41,28 @@ describe('what to install', () => {
       item('windows', { os: { win: 1, mac: 0, linux: 0 } }),
     ])
     const have = controller({ items: [ctx('have', { catalogId: 'have' })] })
-    expect(ids(ask(cat, have)).sort()).toEqual(['good', 'plugin'])
-    expect(ask(cat, have).install.find((i) => i.id === 'good')).toMatchObject({ security: 'warning', tokens: null, insideAi: true, reason: 'Matches the task (video).' })
-    expect(ids(ask(cat, have, 'codex'))).not.toContain('plugin')
+    const video = (ai: 'claude' | 'codex' = 'claude') => ask(cat, have, ai, 'a video')
+    expect(ids(video()).sort()).toEqual(['good', 'plugin'])
+    expect(video().install.find((i) => i.id === 'good')).toMatchObject({ security: 'warning', tokens: null, insideAi: true, reason: 'Matches the task (video).' })
+    expect(ids(video('codex'))).toEqual(['good'])
   })
 
-  it('orders by points, then the pack of the theme, then stars, and stops at the limit', () => {
+  it('is the search of the catalog for the same words, in its order, and stops at the limit', () => {
     const many = Array.from({ length: 8 }, (_, n) => item(`v${n}`, { gh: { stars: n } }))
-    const packs = [{ id: 'p', name: 'Pacote', en: { name: 'Pack' }, theme: 'video', mods: ['v0'] }]
-    const r = ask(catalog([...many, item('edit', { gh: { stars: 0 } })], packs))
-    expect(ids(r)).toEqual(['edit', 'v0', 'v7', 'v6', 'v5'])
+    const packs = [{ id: 'p', name: 'Pacote', en: { name: 'Pack' }, goal: 'edit a video', theme: 'video', mods: ['v0'] }]
+    const cat = catalog(many, packs)
+    const r = ask(cat, controller(), 'claude', 'a video')
+    expect(ids(r)).toEqual(searchRequest('a video', cat).items.slice(0, MAX_INSTALL).map((m) => m.id))
     expect(r.install).toHaveLength(MAX_INSTALL)
-    expect(r.install[1]!.reason).toBe('Matches the task (video), and is in the "Pack" pack.')
+    expect(r.install.find((i) => i.id === 'v0')!.reason).toBe('Matches the task (video), and is in the "Pack" pack.')
   })
 
-  it('without a profile, one word in common is not enough; without a catalog, nothing to install', () => {
+  it('the profile does not change what to install; without a catalog, nothing to install', () => {
     const cat = catalog([item('one'), item('edit')])
-    expect(ids(ask(cat, controller({ profile: false })))).toEqual(['edit'])
+    expect(ids(ask(cat, controller({ profile: false })))).toEqual(ids(ask(cat)))
     expect(ids(ask(null))).toEqual([])
   })
 })
-
 describe('what to turn on and stash', () => {
   it('keeps on what the task finds and a connector that only lists names, and orders by weight', () => {
     const store = [ctx('small', { cost: 5 }), ctx('big', { cost: 50 }), ctx('useful'), ctx('names', { kind: 'mcp', tokens: 10, fullTokens: 900 }), ctx('full', { kind: 'mcp', cost: 20, tokens: 20, fullTokens: 20 })]
@@ -85,5 +87,36 @@ describe('what to turn on and stash', () => {
 
   it('no profile for the task: nothing is turned on or stashed', () => {
     expect(ask(null, controller({ profile: false, store: [ctx('a')], enable: [ctx('b')] }))).toMatchObject({ profile: null, turnOn: null, stash: null })
+  })
+})
+
+describe('the team policy (core/team-policy.md R16)', () => {
+  const policy = (p: object) => [{ scope: 'project' as const, file: '/p.json', policy: { version: 1 as const, forbidden: { items: [], owners: [] }, required: [], ...p } }]
+  const withPolicy = (cat: Catalog, p: object, ctl = controller(), policyItems?: Record<string, CatalogItem>) => recommend(ctl, 'a video', { ai: 'claude', os: 'linux', catalog: cat, policy: policy(p), policyItems })
+
+  it('an item it refuses, or that brings a refused one along, is not suggested', () => {
+    const cat = catalog([item('good'), item('bad'), item('needs-bad', { deps: ['bad'] })])
+    expect(ids(withPolicy(cat, {})).sort()).toEqual(['bad', 'good', 'needs-bad'])
+    expect(ids(withPolicy(cat, { forbidden: { items: ['bad'], owners: [] } }))).toEqual(['good'])
+    expect(ids(withPolicy(cat, { allowed: { items: ['needs-bad'], owners: [] } }))).toEqual([])
+  })
+
+  it('a short allowed list does not change the weight of the words', () => {
+    const cat = catalog([item('good', { sub: 'video captions' }), ...Array.from({ length: 9 }, (_, n) => item(`v${n}`))])
+    const task = 'video captions for a wedding'
+    const search = (allowed: Catalog) => searchRequest(task, cat, { allowed }).items.map((m) => m.id)
+    expect(search(cat)).toEqual(['good'])
+    expect(search({ ...cat, items: cat.items.slice(0, 1) })).toEqual(['good'])
+    // Without the best answer, the next ones answer.
+    expect(search({ ...cat, items: cat.items.slice(1, 3) })).toEqual(ids(recommend(controller(), task, { ai: 'claude', os: 'linux', catalog: cat, policy: policy({ allowed: { items: ['v0', 'v1'], owners: [] } }) })))
+  })
+
+  it('a refused item is not turned on and a required one is not stashed, also when the AI does not see it in the catalog', () => {
+    const enable = [ctx('bad', { catalogId: 'bad' }), ctx('fine')]
+    const store = [ctx('must', { catalogId: 'must' }), ctx('extra')]
+    const r = withPolicy(catalog([]), { forbidden: { items: ['bad'], owners: [] }, required: ['must'] }, controller({ enable, store }), { bad: item('bad'), must: item('must') })
+    expect(r.turnOn!.items.map((i) => i.name)).toEqual(['fine'])
+    expect(r.stash!.items.map((i) => i.name)).toEqual(['extra'])
+    expect(r.turnOn!.command + r.stash!.command).not.toMatch(/bad|must/)
   })
 })

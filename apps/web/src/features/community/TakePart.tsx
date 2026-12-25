@@ -1,7 +1,7 @@
 'use client'
 // "Como participar" on the community page (docs/specs/site/community-hub.md R16): what each person can do, from one
 // click to becoming a creator, each step a link to the page or the GitHub form that does it. Nothing is counted here.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'

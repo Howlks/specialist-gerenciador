@@ -3,12 +3,13 @@
 // The search, the count and the active filters stay stuck under the header (FilterShell). With a search, the packs it
 // finds come first, in a row above the items (PackMatches).
 import { useMemo } from 'react'
-import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, type FilterContext } from '@specialist-agent/core/filters'
+import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, toParams, type FilterContext } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOG, STAR_THRESHOLD, itemById } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { SectionHeader } from '@/components/Section'
+import { Button } from '@/components/Button'
 import { Empty } from '@/components/Empty'
 import { ItemCard, ItemGrid } from '../catalog/ItemCard'
 import { useAccount } from '../account/AccountProvider'
@@ -19,6 +20,7 @@ import { ExploreTabs } from './ExploreTabs'
 import { PackMatches } from './PackMatches'
 import { TrendingWeek } from './TrendingWeek'
 import { useFilters } from './useFilters'
+import { PAGE_SIZE, useShowMore } from './useShowMore'
 import s from './Explore.module.css'
 
 const ATR = new Map(ITEM_ENTRIES.map((e) => [e.id, e.attrs]))
@@ -50,6 +52,7 @@ export function Explore() {
   const ctx = useFilterContext()
   const r = useMemo(() => filterEntries(ITEM_ENTRIES, f, ctx), [f, ctx])
   const total = r.list.length
+  const { shown, more, grid } = useShowMore(toParams(f).toString(), total, ready)
   return (
     <div className="screen">
       <ExploreTabs current="items" />
@@ -83,7 +86,17 @@ export function Explore() {
           <TrendingWeek items={r.list.flatMap((e) => itemById(e.id) ?? [])} onSeeAll={() => change((x) => ({ ...x, order: 'trending' }))} />
         )}
         {total ? (
-          <ItemGrid>{r.list.flatMap((e) => itemById(e.id) ?? []).map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
+          <>
+            <div ref={grid} className={ready ? undefined : s.whole}>
+              <ItemGrid>{r.list.slice(0, shown).flatMap((e) => itemById(e.id) ?? []).map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
+            </div>
+            {shown < total && (
+              <div className={s.more}>
+                <p className="note">{T.t('ex.shown', { n: shown, total })}</p>
+                <Button onClick={more}>{T.t('ex.more', { n: Math.min(PAGE_SIZE, total - shown) })}</Button>
+              </div>
+            )}
+          </>
         ) : (
           <Empty>
             <span>

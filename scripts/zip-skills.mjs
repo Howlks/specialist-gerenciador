@@ -148,7 +148,7 @@ export function folderZip(item, folder, entries, blobs, license) {
   ];
   const unsafe = files.find((f) => !safeEntry(f.name));
   if (unsafe) return { reason: `unsafe path ${JSON.stringify(unsafe.name)}` };
-  return { skill, zip: zipFiles(files, ZIP_DATE) };
+  return { skill, files, zip: zipFiles(files, ZIP_DATE) };
 }
 
 /** Why an item has no .zip before anything is fetched, or '' when it may have one. */
@@ -162,9 +162,10 @@ export function itemReason(item, packs) {
 
 /**
  * Writes `<out>/skills/<id>/*.zip` and `<out>/skills/index.json` from the public catalog. `remote` gives the address
- * git fetches a repository from (GitHub; the tests give a local folder). Returns the index.
+ * git fetches a repository from (GitHub; the tests give a local folder). `onSkill` gets the files of each .zip, for the
+ * hosted connector (scripts/connector.mjs). Returns the index.
  */
-export function zipSkills({ catalog, out, remote = (repo) => `https://github.com/${repo}.git`, log = console.log }) {
+export function zipSkills({ catalog, out, remote = (repo) => `https://github.com/${repo}.git`, log = console.log, onSkill = () => {} }) {
   const dest = join(out, "skills");
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(dest, { recursive: true });
@@ -199,6 +200,7 @@ export function zipSkills({ catalog, out, remote = (repo) => `https://github.com
         const file = skillZipFile(item.id, r.skill, item.security.commit);
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), r.zip);
+        onSkill({ item, skill: r.skill, files: r.files });
         index.skills.push({ id: item.id, skill: r.skill, file, bytes: r.zip.length, license: item.gh.license });
         log(`${item.id} ${folder}: ${file} (${r.zip.length} bytes)`);
       }

@@ -1,0 +1,104 @@
+// The team policy in the terminal (core/team-policy.md): which policies apply here, and what a refused request prints.
+import { homedir } from 'node:os'
+import { requirePolicy, type PolicyError } from '@specialist-agent/core/node/policy'
+import { heldItems, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { resolveDeps } from '@specialist-agent/core/resolve'
+import type { CatalogIndex, CatalogItem } from '@specialist-agent/core/types'
+import type { ContextItem } from 'specialist-context'
+import { USER_DIR } from './context.ts'
+import { cliCatalogOrNull } from './context-controller.ts'
+import { say as tx } from './lang.ts'
+import { c, fail, say, tilde, wrap } from './ui.ts'
+
+/** The policies of the open project and of this machine. Throws `PolicyError` when a file is there and is not valid. */
+export const cliPolicy = (folder: string = process.cwd()): PolicySource[] => requirePolicy({ home: homedir(), root: USER_DIR, project: folder })
+
+/** One refused item: name, id, reason, what pulled it in and the file that decided. */
+export function refusalLine(r: RefusedItem, byId: Record<string, CatalogItem | undefined>): string {
+  const why = refusalText(r)
+  const via = r.via ? tx(`, vem junto com ${r.via}`, `, comes with ${r.via}`) : ''
+  return `${byId[r.id]?.name ?? r.id} (${r.id}): ${tx(why.pt, why.en)}${via} [${tilde(r.file)}]`
+}
+
+/** The whole request stops: nothing is installed, not even the items the policy allows. */
+export function printRefused(refused: readonly RefusedItem[], byId: Record<string, CatalogItem | undefined>): void {
+  say()
+  fail('  ' + tx('Recusados pela política:', 'Refused by the policy:'))
+  for (const r of refused) say(wrap('- ' + refusalLine(r, byId), 4))
+  say('  ' + tx('Nada foi instalado.', 'Nothing was installed.'))
+}
+
+/** An invalid policy is never ignored: the path and every problem. */
+export function printPolicyError(err: PolicyError): void {
+  fail('  ' + tx('A política tem problemas, e nada instala nem muda até ela ser corrigida:', 'The policy has problems, and nothing installs or changes until it is fixed:'))
+  for (const f of err.files) {
+    say('    ' + tilde(f.file))
+    for (const p of f.problems) say(c.dim(wrap('- ' + tx(p.pt, p.en), 6)))
+  }
+}
+
+/**
+ * Before a request goes to the manager, which does not know the project folder nor the private catalog yet: the reason
+ * it cannot go, already printed (true), or false when it can.
+ */
+export function stopBeforeManager(ids: readonly string[], index: Pick<CatalogIndex, 'byId'>, sources: readonly PolicySource[] = cliPolicy()): boolean {
+  const all = resolveDeps(ids, index.byId)
+  const refused = refusedItems(all.ids, index.byId, sources, all.why)
+  if (refused.length) {
+    printRefused(refused, index.byId)
+    return true
+  }
+  const own = all.ids.filter((id) => isPrivate(index.byId[id]))
+  if (!own.length) return false
+  fail('  ' + tx(`O gerenciador ainda não mostra itens do catálogo privado: ${own.join(', ')}.`, `The manager does not show private catalog items yet: ${own.join(', ')}.`))
+  say('  ' + tx('Instale pelo terminal:', 'Install from the terminal:') + ` specialist-agent install ${ids.join(' ')}`)
+  return true
+}
+
+/** The policies and the catalog items they judge by. */
+export interface ContextPolicy {
+  sources: readonly PolicySource[]
+  byId: CatalogIndex['byId']
+}
+
+/** The policies for a change of what is on, stashed or installed; the catalog is read only when there is one. */
+export function contextPolicy(sources: readonly PolicySource[] = cliPolicy()): ContextPolicy {
+  const catalog = sources.length ? cliCatalogOrNull() : null
+  return { sources, byId: catalog ? indexCatalog(catalog).byId : {} }
+}
+
+type Touched = Pick<ContextItem, 'id' | 'name' | 'catalogId'>
+const idsOf = (items: readonly Touched[]) => [...new Set(items.flatMap((i) => (i.catalogId ? [i.catalogId] : [])))]
+
+/** What the policies do not let happen: turning on a refused item, and taking a required one out (stash or removal). */
+export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly Touched[]; leave?: readonly Touched[] }, { sources, byId }: ContextPolicy) {
+  return { refused: refusedItems(idsOf(enable), byId, sources), required: heldItems(idsOf(leave), byId, sources) }
+}
+
+/**
+ * Before a change of what the AI loads (core/team-policy.md R15): the reason it cannot happen, already printed (true), or
+ * false when it can. Nothing of the change is done, not even the part the policy allows. `pinHint` is for a profile,
+ * where pinning the item keeps it on.
+ */
+export function stopContextChange(change: Parameters<typeof contextRefusals>[0], policy: ContextPolicy, { pinHint = false } = {}): boolean {
+  const { refused, required } = contextRefusals(change, policy)
+  if (!refused.length && !required.length) return false
+  say()
+  if (refused.length) {
+    fail('  ' + tx('A política não deixa ligar:', 'The policy does not let these turn on:'))
+    for (const r of refused) say(wrap('- ' + refusalLine(r, policy.byId), 4))
+  }
+  if (required.length) {
+    fail('  ' + tx('A política exige estes itens, e eles não podem sair:', 'The policy requires these items, so they cannot leave:'))
+    for (const r of required) say(wrap(`- ${policy.byId[r.id]?.name ?? r.id} (${r.id}): ${tx('exigido por', 'required by')} ${tilde(r.file)}`, 4))
+    if (pinHint) {
+      const held = new Set(required.map((r) => r.id))
+      const pins = [...new Set((change.leave ?? []).filter((i) => i.catalogId && held.has(i.catalogId)).map((i) => i.id))]
+      say(wrap(tx('Para o perfil deixar esses itens ligados', 'To have the profile keep them on') + `: specialist-agent profile pin ${pins.join(' ')}`, 2))
+    }
+  }
+  say('  ' + tx('Nada mudou.', 'Nothing changed.'))
+  return true
+}

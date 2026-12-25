@@ -1,8 +1,7 @@
 import { CommunityHub } from '@/features/community/CommunityHub'
-import { publicConfig } from '@/lib/data.server'
-import { pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, '/community', pageTitle('nav.community'))
+export const metadata = pageMetadata('/community', 'en')
 
 export default function Page() {
   return <CommunityHub />

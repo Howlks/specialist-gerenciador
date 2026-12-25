@@ -2,7 +2,8 @@
 // On opening any page: detects the PC on the first visit, takes the old links (/#explorar) to the
 // new pages and takes a shared link (?setup=SA-...) to the pack page.
 import { useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useLocalPath, useSiteRouter } from '@/lib/i18n/site-path'
+import { plainRoute } from '@/lib/site-path'
 import { itemExists, packById } from '@/lib/catalog'
 import { useLanguage } from '@/lib/i18n/LanguageProvider'
 import { useDrawer } from '../drawer/DrawerProvider'
@@ -32,8 +33,9 @@ export function packAddress(u: URL): string {
 }
 
 export function UrlEffects() {
-  const router = useRouter()
+  const router = useSiteRouter()
   const { ready } = useLanguage()
+  const local = useLocalPath()
   const { openItem } = useDrawer()
   const done = useRef(false)
   // only on the first page open, after the language is known (the warning comes out in the right language)
@@ -46,7 +48,7 @@ export function UrlEffects() {
     const code = u.searchParams.get('setup')
     if (code) {
       const target = packAddress(u)
-      if (u.pathname.replace(/\/+$/, '') === '/pack') history.replaceState(history.state, '', target)
+      if (plainRoute(u.pathname.replace(/\/+$/, '')) === '/pack') history.replaceState(history.state, '', local(target))
       else router.replace(target)
       return
     }
@@ -57,6 +59,6 @@ export function UrlEffects() {
     if (pack && packById(pack)) setTimeout(() => document.getElementById(`pack-${pack}`)?.scrollIntoView({ block: 'center' }), 300)
     const destination = hashRoute(u.hash)
     if (destination) router.replace(destination + u.search)
-  }, [ready, router, openItem])
+  }, [ready, router, local, openItem])
   return null
 }

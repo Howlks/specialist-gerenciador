@@ -2,7 +2,7 @@
 // Send and open a pack through Google Drive (docs/specs/site/drive-share.md). Both buttons only exist with the feature
 // configured and the account connected; the drive.file access is asked in the click, never before.
 import { useCallback, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useSiteRouter } from '@/lib/i18n/site-path'
 import { isAccountError } from '@specialist-agent/sync/google'
 import { findCode } from '@/lib/codes'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -103,7 +103,7 @@ export function OpenFromDrive({ onCode }: { onCode?: (code: string) => void }) {
 
 /** The router only exists here, so a page without the feature never needs it. */
 function PickToPackPage({ driveFile, email }: { driveFile: DriveFile; email: string }) {
-  const router = useRouter()
+  const router = useSiteRouter()
   return <PickButton driveFile={driveFile} email={email} onCode={(code) => router.push(`/pack?c=${encodeURIComponent(code)}`)} />
 }
 

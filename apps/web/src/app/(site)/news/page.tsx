@@ -1,9 +1,8 @@
 import { NewsPage } from '@/features/news/NewsPage'
-import { publicConfig } from '@/lib/data.server'
 import { NEWS_PAGE } from '@/features/news/news.server'
-import { NEWS_ROUTE, pageTitle, routeMetadata } from '@/lib/seo'
+import { pageMetadata } from '@/features/site-routes/metadata'
 
-export const metadata = routeMetadata(publicConfig().brand, NEWS_ROUTE, pageTitle('nav.news'), pageTitle('news.sub'))
+export const metadata = pageMetadata('/news', 'en')
 
 export default function Page() {
   return <NewsPage entries={NEWS_PAGE} />

@@ -3,5 +3,5 @@
 @media (max-width:480px){.fields{grid-template-columns:1fr}}
 .fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
 .help{font-size:14px;color:var(--muted)}
-.help summary{cursor:pointer;color:var(--copper);font-weight:600}
+.help summary{cursor:pointer;color:var(--copper-2);font-weight:600}
 .help ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px}

@@ -15,7 +15,7 @@ R4. Every affiliate link opens a new tab with exactly `rel="sponsored nofollow n
 R5. Commission never changes what shows: products are in alphabetical order everywhere, the catalog items of `free` come before them, and no catalog order, filter, star, seal or curation rule reads this file.
 R6. The page is in the `(site)` group and changes language like the others (`?lang=`, [routes-and-static-export.md](routes-and-static-export.md) R1), so it has no address under `/pt/`, which holds only the legal pages. A `ptOnly` product (sold only in Brazil) does not show in English, and a need with no product to show has no section. The lead says none of the products is needed to use Specialist Agent; when no link is an affiliate link, the page says so. Texts do not use "seguro", "segura", "safe" or "secure".
 R7. On an item (page and drawer, overview tab) and on a pack ("Instalar" tab), at most three products that relate to it show, by name, with the way to `/recommended`. A product relates to an item by `items`, by `categories` or when the item asks for at least `vram` GB of GPU memory; with `when: "wont-run"`, only if the verdict is `no` or `slow`. It relates to a pack that `packs` names or that has an item it relates to through `wont-run`. With an `itemUrl`, `{vram}` becomes the memory the item asks for. With nothing related, the block is not there.
-R8. `/support` lists only the products with an affiliate link, each marked, or says no program is on, and links to `/recommended`. The footer links to `/recommended`. The transparency page has the same rules in both languages ([legal-pages.md](legal-pages.md)).
+R8. `/support` lists only the products with an affiliate link, each marked, and always links to `/recommended`. The footer links to `/recommended`. The transparency page has the same rules in both languages ([legal-pages.md](legal-pages.md)).
 R9. With the Amazon id filled in, the footer, `/support` and `/recommended` show the sentence of the Amazon agreement ([trending-week.md](trending-week.md) R5).
 R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU product, by name, with an affiliate link, or empty (`cloudOffer`; [../manager/catalog-and-feed.md](../manager/catalog-and-feed.md) R8). The Amazon id never goes into the feed: the program forbids its links in computer software.
 
@@ -23,13 +23,13 @@ R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU p
 
 - `data/affiliates.json` — programs, needs and products (R1)
 - `packages/core/src/affiliates.ts:101` — `affiliateUrl`; `:167` — `affiliateProblems`; `:208` — `readRecommendations`; `:245` — `cloudOffer`; `:258` — `relatesTo` (R1 to R3, R5, R7, R10)
-- `scripts/data.mjs:236` — `citable`, the ids the build check accepts (R2)
+- `scripts/data.mjs:222` — `citable`, the ids the build check accepts (R2)
 - `scripts/feed-app.mjs:25` — `buildAppFeed` (R10)
 - `apps/web/src/features/recommended/products.ts:16` — `amazonOn`; `:19` — `inLanguage`; `:29` — `relatedToItem`; `:36` — `relatedToPack` (R6, R7, R9)
 - `apps/web/src/features/recommended/ProductLink.tsx:10` — `AFFILIATE_REL`; `:19` — `ProductLink` (R4)
 - `apps/web/src/features/recommended/Recommended.tsx:34` — `Recommended`, the page (R5, R6)
 - `apps/web/src/features/recommended/Related.tsx:36` — `RelatedToItem`; `:41` — `RelatedToPack` (R7)
-- `apps/web/src/features/support/Support.tsx:75` — `Affiliates` (R8)
+- `apps/web/src/features/support/Support.tsx:66` — `Affiliates` (R8)
 - `apps/web/src/lib/i18n/texts/recommended.ts:1` — the `rec.*` texts
 
 ## Tests

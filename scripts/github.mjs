@@ -10,8 +10,8 @@
 //   node scripts/github.mjs weekly-list <review|candidates|newsletter> <body-file>
 //                                                             closes the earlier open lists and opens this week's
 //   node scripts/github.mjs standing-issue videos <body-file> prints the number of the open standing issue (opens it if missing)
-//   node scripts/github.mjs back-to-review <issue> [tip|profile]
-//                                                             an approved pack (tip, profile) edited by someone else goes back to review
+//   node scripts/github.mjs back-to-review <issue> [tip|profile|social]
+//                                                             an approved pack (tip, profile, link) edited by someone else goes back to review
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +31,9 @@ export const LABELS = {
   "in-review": { color: "FBCA04", description: "Pack or tip under curation review · Pack ou dica em análise pela curadoria", old: ["em-analise"] },
   // A tip about a catalog item (community-tips R1): the tips robot reads it once it is approved.
   tip: { color: "C2E0C6", description: "Tip about a catalog item · Dica sobre um item do catálogo", old: [] },
+  // A video or post about an item, and the request to take one out (social-links R1, R9).
+  social: { color: "FAD8C7", description: "Video or post about a catalog item · Vídeo ou post sobre um item do catálogo", old: [] },
+  "link-removal": { color: "D93F0B", description: "Request to take a link off an item page · Pedido para tirar um link da página do item", old: [] },
   curation: { color: "FFB25E", description: "Projects to evaluate · Projetos para avaliar", old: ["curadoria"] },
   claim: { color: "8250DF", description: "Author claim on a catalog item · Pedido de autoria de um item do catálogo", old: [] },
   report: { color: "D93F0B", description: "Problem report on a catalog item or pack · Aviso de problema num item ou pack do catálogo", old: [] },
@@ -93,7 +96,11 @@ export const BACK_TO_REVIEW_TIP =
 export const BACK_TO_REVIEW_PROFILE =
   "This profile was edited after approval and is back in curation review.\n\n---\n\nO perfil foi editado depois de aprovado e voltou para a análise da curadoria.";
 
-const BACK_TO_REVIEW_TEXT = { pack: BACK_TO_REVIEW, tip: BACK_TO_REVIEW_TIP, profile: BACK_TO_REVIEW_PROFILE };
+/** The same comment on an approved link or removal request (social-links R4). */
+export const BACK_TO_REVIEW_SOCIAL =
+  "This link was edited after approval and is back in curation review.\n\n---\n\nO link foi editado depois de aprovado e voltou para a análise da curadoria.";
+
+const BACK_TO_REVIEW_TEXT = { pack: BACK_TO_REVIEW, tip: BACK_TO_REVIEW_TIP, profile: BACK_TO_REVIEW_PROFILE, social: BACK_TO_REVIEW_SOCIAL };
 
 /** A small REST client for the repository. A 404 on a single read gives null; any other error throws. */
 export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.fetch } = {}) {
@@ -226,7 +233,7 @@ export async function standingIssue(gh, kind, body) {
 }
 
 /**
- * An approved pack (or a tip or a profile, by `kind`) goes back to review: the approval label leaves under any name,
+ * An approved pack (or a tip, a profile or a link, by `kind`) goes back to review: the approval label leaves under any name,
  * in-review comes in, and a comment says why.
  */
 export async function backToReview(gh, n, kind = "pack") {

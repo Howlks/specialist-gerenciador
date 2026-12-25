@@ -3,6 +3,7 @@ import config from '../../../data/config.json'
 import { cname, robotsTxt, sitemapXml } from '@/features/files/public-files'
 import { renumber, type LegalConfig } from '@/features/legal/common'
 import { driveShareText, privacyPage } from '@/features/legal/privacy'
+import { legalMetadata } from '@/features/legal/LegalPage'
 import { securityPage } from '@/features/legal/security'
 import { buildSecurityTxt } from '@/features/legal/security-txt'
 import { termsPage } from '@/features/legal/terms'
@@ -22,6 +23,27 @@ const NO_ACCOUNT = { account: { googleClientIdWeb: '', googleClientIdDesktop: ''
 const NO_SUPPORT = { funding: { githubSponsors: '', pix: { key: '' }, others: [] } }
 
 describe('legal pages', () => {
+  it('each page has a share card with the image of the site, and a description that says what it answers (R30)', () => {
+    for (const page of ['terms', 'privacy', 'transparency', 'security'] as const) {
+      for (const lang of ['pt', 'en'] as const) {
+        const meta = legalMetadata(page, lang)
+        expect(String(meta.description).length, `${page} ${lang}`).toBeGreaterThanOrEqual(70)
+        expect(String(meta.description).length, `${page} ${lang}`).toBeLessThanOrEqual(200)
+        expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, images: ['/og.png'], locale: lang === 'pt' ? 'pt_BR' : 'en_US' })
+        expect(meta.twitter).toEqual({ card: 'summary_large_image' })
+      }
+    }
+  })
+  it('says what the program does: 8 checks with changes looked for daily, its own Node.js, and the settings of each AI it reads', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const all = [privacyPage(ctx(lang)), termsPage(ctx(lang)), securityPage(ctx(lang))].map((p) => p.body).join('\n')
+      expect(all).not.toMatch(/robô passa cada projeto|bot runs every project|quando o computador não tem|computer doesn't have it|computer has no Node/)
+      expect(all).toContain(lang === 'pt' ? 'cópia própria do Node.js' : 'its own copy of Node.js')
+      for (const folder of ['~/.claude.json', '~/.cursor', '~/.codex', '~/.agents/skills']) expect(all).toContain(folder)
+      const screen = ['nums.checks', 'faq.sealA', 'how.trustD', 'trust.1T', 'trust.1D'].map((k) => (TEXTS as unknown as Record<string, string[]>)[k]![lang === 'pt' ? 0 : 1]!)
+      for (const text of screen) expect(text).not.toMatch(/8 verificações todo dia|automáticas todo dia|que rodam todo dia|segurança, todo dia|8 checks every day|automatic checks every day|which run every day|checks, every day/)
+    }
+  })
   it('privacy shows the responsible party and covers the desktop app', () => {
     for (const lang of ['pt', 'en'] as const) {
       for (const pg of [privacyPage(ctx(lang)).body, termsPage(ctx(lang)).body]) {
@@ -64,6 +86,17 @@ describe('legal pages', () => {
     const off = { community: { ...cfg.community, tips: false } }
     for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang, off)).body).not.toMatch(/Dicas da comunidade|Community tips/)
   })
+  it('links to videos and posts: the section only with community.social on, with the removal route (social-links R11)', () => {
+    const [pt, en] = [privacyPage(ctx('pt')).body, privacyPage(ctx('en')).body]
+    expect(pt).toMatch(/<h2 id="links">\d+\. Links para vídeos e posts<\/h2>/)
+    expect(pt).toContain('Pedir remoção')
+    expect(pt).toContain('as sugestões de links')
+    expect(en).toMatch(/<h2 id="links">\d+\. Links to videos and posts<\/h2>/)
+    expect(en).toContain('Request removal')
+    for (const body of [pt, en]) expect(consecutive(numbers(body))).toBe(true)
+    const off = { community: { ...cfg.community, social: false } }
+    for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang, off)).body).not.toMatch(/Links para vídeos|Links to videos|link suggestions|sugestões de links/)
+  })
   it('courses section only with a student area; numbering always in order', () => {
     expect(privacyPage(ctx('pt')).body).not.toContain('Cursos</h2>')
     const student = privacyPage(ctx('pt', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body
@@ -72,13 +105,13 @@ describe('legal pages', () => {
     // giscus and the tips are on in data/config.json, so Comments and then Community tips come right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
     expect(student).toContain('<h2>10. Dicas da comunidade</h2>')
-    expect(consecutive(numbers(student)) && numbers(student).length === 15).toBe(true)
+    expect(consecutive(numbers(student)) && numbers(student).length === 16).toBe(true)
     expect(privacyPage(ctx('en', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
     const noSupport = privacyPage(ctx('pt', { courses: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).body
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
-    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 14).toBe(true)
+    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 15).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
     const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).body
@@ -232,7 +265,7 @@ describe('public files', () => {
   })
   it('sitemap with the pages in both languages, robots and CNAME', () => {
     const sm = sitemapXml(config.brand.url, '2026-11-01')
-    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/?lang=en', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge', '/packs/agencia']) expect(sm).toContain(`<loc>${config.brand.url}${u}</loc>`)
+    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/pt', '/pt/explore', '/pt/packs/agencia', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge', '/packs/agencia']) expect(sm).toContain(`<loc>${config.brand.url}${u}</loc>`)
     expect(sm).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sm).toContain(`hreflang="en" href="${config.brand.url}/security"`)
     expect(robotsTxt(config.brand.url)).toContain(`Sitemap: ${config.brand.url}/sitemap.xml`)
@@ -250,7 +283,7 @@ describe('no ads, and comments only when turned on', () => {
       expect(pg).toMatch(/afiliado|affiliate/)
       expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
     }
-    expect(transparencyPage(ctx('pt')).body).toContain('href="/support"')
+    expect(transparencyPage(ctx('pt')).body).toContain('href="/pt/support"')
   })
   it('the legal pages name only the support channels turned on in funding (R21)', () => {
     for (const lang of ['pt', 'en'] as const) {

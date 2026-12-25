@@ -15,6 +15,8 @@ export const explore = {
   "ex.hidden": ["{n} projetos novos escondidos", "{n} new projects hidden"],
   "ex.hidden.1": ["1 projeto novo escondido", "1 new project hidden"],
   "ex.show": ["mostrar", "show"],
+  "ex.shown": ["Mostrando {n} de {total}", "Showing {n} of {total}"],
+  "ex.more": ["Mostrar mais {n}", "Show {n} more"],
   "trend.h": ["Em alta na semana", "Trending this week"],
   "trend.sub": ["Os projetos que mais ganharam estrelas no GitHub na última rodada semanal do catálogo.", "The projects that gained the most GitHub stars in the catalog's last weekly run."],
   "trend.gain": ["+{n} estrelas", "+{n} stars"],

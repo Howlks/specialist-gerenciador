@@ -8,6 +8,7 @@ import { account } from './account'
 import { drive } from './drive'
 import { explore } from './explore'
 import { drawer } from './drawer'
+import { help } from './help'
 import { home } from './home'
 import { examples } from './examples'
 import { packs } from './packs'
@@ -24,12 +25,14 @@ import { share } from './share'
 import { news } from './news'
 import { compare } from './compare'
 import { createSkill } from './create-skill'
+import { calculator } from './calculator'
 import { installWithAI } from './install-with-ai'
 import { recommended } from './recommended'
 
 export const TEXTS = {
   ...common,
   ...home,
+  ...help,
   ...examples,
   ...findPacks,
   ...pc,
@@ -52,6 +55,7 @@ export const TEXTS = {
   ...share,
   ...compare,
   ...createSkill,
+  ...calculator,
   ...installWithAI,
   ...recommended,
 }

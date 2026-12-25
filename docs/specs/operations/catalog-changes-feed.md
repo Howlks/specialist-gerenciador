@@ -32,7 +32,7 @@ R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 - `.github/workflows/atualizar-catalogo.yml` and `.github/workflows/seguranca.yml` — where it runs (R8)
 - `apps/web/src/features/files/changes-feed.ts:79` — `changesFeedXml` (R9 to R11, R13)
 - `apps/web/src/app/feed.xml/route.ts` — the `/feed.xml` route
-- `apps/web/src/app/(site)/layout.tsx` — the `alternate` link (R12)
+- `apps/web/src/features/layout/SiteRoot.tsx` — the `alternate` link (R12)
 
 ## Tests
 

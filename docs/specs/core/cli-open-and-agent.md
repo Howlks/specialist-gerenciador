@@ -39,7 +39,7 @@ R28. Stopping the agent (`agent stop`, `agent uninstall`, the `agent stop` of th
 
 ## Files
 
-- `packages/cli/src/commands/open.ts:27` — `cmdOpen`; `:42` — `openAt` and the exits
+- `packages/cli/src/commands/open.ts:28` — `cmdOpen`; `:45` — `openAt` and the exits
 - `packages/cli/src/agent/open.ts:34` — `ensureInstallation`; `:49` — `openManager`; `:79` — `askAgent`
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health` (`:27`, R26), `agentFromState`, `agentWithoutState`, `waitForAgent`; `:63` — `agentFromStatePatiently` (R12); `:111` — `postAgent` (R27); `:147` — `shutDown`, which waits for the process to end (R28)

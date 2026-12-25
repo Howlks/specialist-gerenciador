@@ -14,7 +14,7 @@ R3. `changes` compares with the newest earlier report, among the items in both: 
 R4. The report counts, it does not accuse. No project is named or linked, at any level (decided when built: the earlier plan cited the items with level `risk`). Findings are called patterns found by an automatic reading.
 R5. The summary tells what a table alone would hide: a project the reading put at `risk` and the review lowered, with the reason the review recorded (`data/security-review.json`). The texts say "the curation's review", not "a person's": the data does not record who did it. A report is born a draft: `published: false`, `summary` and `summaryEn` empty. A person writes both and changes `published`. A draft never reaches the site. The site build stops when a published report lacks either summary, or when a quarter is wrong or repeated.
 R6. Counting the same quarter again redoes the numbers and keeps `published`, `summary` and `summaryEn`.
-R7. `/report` lists the published ones, newest first; `/report/<quarter>` shows one. Both come from one route file. With none published, `/report` says so, is noindex, and has no footer link and no sitemap line.
+R7. `/report` lists the published ones, newest first; `/report/<quarter>` shows one. Each has its twin under `/pt` ([language.md](../site/language.md) R17), and both come from one route file. With none published, `apps/web/scripts/post-build.mjs` takes the list out of the export: `/report` and `/pt/report` answer 404, with no footer link and no sitemap line.
 R8. The page shows, per kind, how many projects there are and how many had code read, how many were read in full and in part, and the method with its limits: no code is run, what is left out, an install can bring something other than the repository read, and the catalog is a hand-picked selection.
 R9. Every text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure". The page says that a pattern does not prove bad intent and that a well-written attack can go unnoticed.
 R10. No Action runs it: a person does, once per quarter.
@@ -25,14 +25,14 @@ R10. No Action runs it: a person does, once per quarter.
 - `scripts/ecosystem-report.mjs` — `withQuarter` and the command (R1, R6)
 - `data/ecosystem-reports.json` — the reports, drafts included
 - `apps/web/src/lib/ecosystem.server.ts` — the published ones, at build time (R5)
-- `apps/web/src/app/(site)/report/[[...quarter]]/page.tsx`, `apps/web/src/features/ecosystem/EcosystemReport.tsx` — pages (R7, R8)
+- `apps/web/src/app/(site)/report/[[...quarter]]/page.tsx` and its twin in `(site-pt)/pt`, `apps/web/src/features/site-routes/report.tsx`, `apps/web/src/features/ecosystem/EcosystemReport.tsx` — pages (R7, R8)
 - `apps/web/src/lib/i18n/texts/ecosystem.ts` — texts (R9)
 
 ## Tests
 
 - `tests/test-ecosystem-report.mjs` — made-up items: totals, the review over the automatic level, one count per item, the change between two quarters, the rewrite that keeps the summary, drafts out and a published report without a summary refused, wrong arguments write nothing (R1 to R6).
 - `apps/web/test/ecosystem-report.test.tsx` — the page parts, no project named, only published reports, the empty list, footer and sitemap, the words of R9 (R4, R5, R7 to R9).
-- `apps/web/test/routes.test.ts` — the route and its copies in the export (R7).
+- `apps/web/test/routes.test.ts` — the route and its twin; `apps/web/test/site-pages.test.tsx` — headings and links in both addresses; `apps/web/test/export.test.ts` — with none published, no file, link or sitemap line in either language (R7).
 
 ## Known failures
 

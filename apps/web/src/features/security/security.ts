@@ -1,6 +1,6 @@
 // Security seal of each item: comes from the daily automatic check (m.security). The curation review overrides the check.
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
-import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { blockedNote, codeNotRead, isBlockedItem, sealMarks, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import { pinnedCommit } from '@specialist-agent/core/pinning'
 import { readingTip } from '@specialist-agent/core/security-reading'
 import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
@@ -63,6 +63,9 @@ export function blockedReason(m: Item, T: Translator): string {
   return T.t('security.label.blocked') + (note ? `: ${note}` : '')
 }
 
+/** What the item's seal says: the level, and "Código não lido" when the code was not read (the core's rule, R3). */
+export const sealOf = (m: Item) => sealMarks(m, securityLevel(m))
+
 export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risk')
 
 export type CheckStatus = 'ok' | 'no' | 'na'
@@ -97,10 +100,10 @@ export function reviewNote(m: Item, T: Translator): string {
 }
 
 /**
- * The daily check does not cover the item: no seal, or no code read (`security.reading.coverage` `none`) and no curation
+ * The daily check does not cover the item: no seal, or no code read (`codeNotRead`) and no curation
  * review. The pack page shows "Não lido" instead of a seal (site/pack-page.md R3).
  */
-export const notRead = (m: Item): boolean => !securityLevel(m) || (m.security?.reading?.coverage === 'none' && !review(m))
+export const notRead = (m: Item): boolean => !securityLevel(m) || (codeNotRead(m) && !review(m))
 
 /** How many findings of each level the item has (site/pack-page.md R3). */
 export function findingCounts(m: Item): Record<FindingLevel, number> {

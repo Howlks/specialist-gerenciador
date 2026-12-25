@@ -2,7 +2,7 @@
 // format check and the security read, the AIs' folders and "Criar skill". Every check and every write is the agent's,
 // through the same core functions as the terminal: this screen only asks and shows what the agent answers.
 import { useEffect, useId, useRef, useState } from 'react'
-import { AI_NAME } from 'specialist-context/browser'
+import { AI_LABEL } from '@specialist-agent/core/ais'
 import type { Ai, SkillAnswers, SkillCreateResult, SkillPreview, SkillProject, SkillTo } from '../../../../shared/types'
 import { Spinner, Tag } from '../../components/Badges'
 import { Banner, Note, PathText } from '../../components/Blocks'
@@ -222,7 +222,7 @@ export function CreateBody() {
           {present.map((ai) => (
             <label key={ai} className={s.check}>
               <input type="checkbox" checked={to.ais.includes(ai)} onChange={() => toggleAi(ai)} />
-              {AI_NAME[ai]}
+              {AI_LABEL[ai]}
             </label>
           ))}
         </fieldset>

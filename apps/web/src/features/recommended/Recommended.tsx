@@ -1,7 +1,7 @@
 'use client'
 // /recommended (site/recommended.md): paid products grouped by need, each with the free way first, by name and never by
 // commission. Affiliate links carry the notice; a program with no id shows the plain link.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'

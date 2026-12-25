@@ -5,6 +5,7 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import { useLocalPath } from '@/lib/i18n/site-path'
 import { Icon } from '@/components/Icon'
 import { useToast } from '@/components/Toast'
 import s from './ShareMenu.module.css'
@@ -33,7 +34,8 @@ export function ShareMenu({ path, name }: { path: string; name: string }) {
   const { brand } = useConfig()
   const notify = useToast()
   const ref = useRef<HTMLDetailsElement>(null)
-  const url = shareUrl(brand.url, path)
+  // The address of the page the person is on: the Portuguese one on /pt (R1).
+  const url = shareUrl(brand.url, useLocalPath()(path))
   const text = T.t('share.text', { x: name, brand: brand.name })
   // Esc and a click outside close the menu, and Esc gives the focus back to the button (R4).
   useEffect(() => {

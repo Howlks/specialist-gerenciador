@@ -4,9 +4,10 @@
 // may carry a secret) and runs each change of the AIs' files as a queue job, only for the plan the window showed.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import { type ContextController, createContextController, pinMatch } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
-import { AIS, AI_NAME, type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
+import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -50,7 +51,7 @@ export function readIds(v: unknown): ChangeIds | null {
   return enable && store ? { enable, store } : null
 }
 
-export const readAiName = (v: unknown): Ai | null => AIS.find((ai) => ai === v) ?? null
+export const readAiName = (v: unknown): Ai | null => INSTALL_AIS.find((ai) => ai === v) ?? null
 
 const ids = (r: { enable: readonly { id: string }[]; store: readonly { id: string }[] }) =>
   JSON.stringify([r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort()])
@@ -71,7 +72,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
    */
   function readingOnce(): ContextController {
     const ctl = controller()
-    for (const ai of AIS) {
+    for (const ai of INSTALL_AIS) {
       const adapter = ctl.adapters[ai]
       const read = adapter.inventory
       let first: ContextItem[] | null = null
@@ -218,7 +219,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
   const remove = (id: string, lang: Lang) =>
     write(lang, (ctl) => {
       const active = Object.entries(ctl.library.read().profiles).find(([, s]) => s?.active === id)
-      if (active) return { ok: false, code: 'active', detail: AI_NAME[active[0] as Ai] ?? active[0] }
+      if (active) return { ok: false, code: 'active', detail: AI_LABEL[active[0] as Ai] ?? active[0] }
       if (!Object.hasOwn(ctl.profilesConfig().profiles, id)) return { ok: false, code: 'default', detail: id }
       ctl.deleteProfile(id)
     })
@@ -245,7 +246,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
           if (r.store.length) log(T.profileOff(r.store.map((i) => i.name).join(', ')))
           for (const x of r.errors) log(`! ${x.id}: ${x.error}`)
           log(T.profileSavings(r.savings))
-          if (r.restartNeeded) log(T.newSession(AI_NAME[ai]))
+          if (r.restartNeeded) log(T.newSession(AI_LABEL[ai]))
           return { ok: !r.errors.length }
         }),
     }
@@ -257,7 +258,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
       const ctl = controller()
       const p = ctl.profiles().find((x) => x.id === id)
       if (!p || !ctl.present().includes(ai)) return null
-      const title = texts(lang).profileApply(p.name, AI_NAME[ai])
+      const title = texts(lang).profileApply(p.name, AI_LABEL[ai])
       const target = `profile:${ai}`
       return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.applyProfile(id, ai, { simulate }))] }
     })
@@ -266,7 +267,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
   /** The job that goes back to the state before the first profile (R17); null with no active profile in the AI. */
   function restoreJob(ai: Ai, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
     if (!controller().library.read().profiles[ai]) return null
-    const title = texts(lang).profileRestore(AI_NAME[ai])
+    const title = texts(lang).profileRestore(AI_LABEL[ai])
     const target = `profile:${ai}`
     return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }
   }

@@ -1,7 +1,7 @@
 'use client'
 // "Funciona com": the AIs the catalog projects work with, each with its count, opening Explore filtered by it.
 // The count is the one Explore shows for that value with no other filter (projects under the star threshold stay out).
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { TARGETS, emptyFilter, filterEntries, toParams } from '@specialist-agent/core/filters'
 import { valueLabel } from '@specialist-agent/core/filter-texts'
 import { STAR_THRESHOLD } from '@/lib/catalog'

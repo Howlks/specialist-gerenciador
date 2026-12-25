@@ -1,6 +1,6 @@
 'use client'
 // "Enviar meu pack": opens a new GitHub issue with the code and the item list already filled in.
-import { useRouter } from 'next/navigation'
+import { useSiteRouter } from '@/lib/i18n/site-path'
 import { setupCode } from '@/lib/codes'
 import { useConfig } from '@/lib/config-context'
 import { readState } from '@/lib/state'
@@ -14,7 +14,7 @@ import { submitPackUrl } from './submit'
 export function SubmitButton({ pri, lg }: { pri?: boolean; lg?: boolean }) {
   const T = useT()
   const notify = useToast()
-  const router = useRouter()
+  const router = useSiteRouter()
   const { community } = useConfig()
   const submit = () => {
     const { setup } = readState()

@@ -6,10 +6,13 @@ import { createServer as createHttp } from 'node:http'
 import { createServer, type AddressInfo, type Server } from 'node:net'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { findBwrap, sandboxReady, trial } from '../src/sandbox/ready.ts'
 import { tempFolder } from './temp-folder.ts'
+
+// Each start runs the trial first, and an attempt that hangs waits 4 s: 5 s is short on a busy machine.
+vi.setConfig({ testTimeout: 60_000 })
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const linux = process.platform === 'linux'
@@ -319,7 +322,7 @@ except OSError as e: print('refused',e.errno)`
     expect(size).toBeGreaterThan(0)
     await wait(1000)
     expect(statSync(join(WORK, file)).size).toBe(size)
-  }, 30_000)
+  })
 
   it('stdout carries only the program, stdin reaches it whole, and the exit code comes back', async () => {
     const p = open(['--network', `localhost:${port}`, '--', 'node', '-e', 'let n=0;process.stdin.on("data",(d)=>n+=d.length).on("end",()=>{console.log(n);process.exit(5)})'])

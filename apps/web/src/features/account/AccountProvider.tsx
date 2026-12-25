@@ -212,9 +212,10 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   const sync = useCallback(() => run(false), [run])
   const autoSync = useCallback(() => run(true), [run])
 
-  // On open: prepares Google (the click on "Entrar" cannot wait for the script) and resumes the session.
+  // On open: resumes the session. Google is contacted only for someone who already signed in on this browser: its script
+  // sets a cookie, so for everyone else it waits for the click on "Entrar" (R19).
   useEffect(() => {
-    void login.prepare().catch(() => undefined)
+    if (login.lastUser()) void login.prepare().catch(() => undefined)
     setProfile(storedProfile())
     const s = login.session()
     setUser(s?.user ?? login.lastUser())

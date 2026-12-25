@@ -1,6 +1,6 @@
 'use client'
 // Frequently asked questions on the home page: short answers, each with the page that says more.
-import Link from 'next/link'
+import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink, type LegalPage } from '@/lib/pages'
 import type { Key } from '@/lib/i18n/texts'
