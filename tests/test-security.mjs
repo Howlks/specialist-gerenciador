@@ -552,7 +552,7 @@ test("scan: Go, Ruby, Rust and PHP calls give their finding; in a comment or onl
   }
   assert.deepEqual(scanFile("src/a.rs", ["#[cfg(test)]", "mod tests {", "    fn t() {}", after].join("\n")).map((f) => [f.id, f.linha]), [["apaga-arquivos", 4]], "without a closing brace, the whole file is read");
   assert.deepEqual(scanFile("src/a.rs", ["/* #[cfg(test)]", "mod tests { */", after, "fn x() {}"].join("\n")).map((f) => f.id), ["apaga-arquivos"], "an attribute inside a comment does not hide code");
-  assert.equal(RULES_VERSION, 5);
+  assert.equal(RULES_VERSION, 6);
   for (const id of ["pos-instalacao", "binario"]) assert.ok(FINDING_IDS.includes(id), id);
 });
 
@@ -618,7 +618,7 @@ test("scan: install scripts, cited files, binaries and the not-read counters on 
     const base = pathToFileURL(root).href;
     const all = await withEnv(() => scanRepo("dono/repo", { base }));
     assert.equal(all.files, 5, "package.json, SKILL.md, run.sh, src/z.js and the cited vendor/setup.js");
-    assert.deepEqual(all.reading, { large: 1, overLimit: 0, binaries: 1, otherSource: 2 });
+    assert.deepEqual(all.reading, { large: 1, overLimit: 0, binaries: 1, otherSource: 2, links: 0, submodules: 0, lfs: 0 });
     const where = (id) => all.findings.filter((a) => a.id === id).map((a) => a.file);
     assert.deepEqual(where("credenciais"), ["vendor/setup.js"], "the cited file is read; the other vendor file is not");
     assert.deepEqual(where("binario"), ["bin/tool.exe"]);
@@ -689,7 +689,7 @@ test("coverage: conteudo is null with nothing read; cobertura and via in the fou
   const stats = { stars: 900, contributors: 5, license: "MIT", push: "2026-10-20" };
   const hoje = Date.parse("2026-11-01");
   const opts = { today: "2026-11-01", rules: RULES_VERSION };
-  const zero = { large: 0, overLimit: 0, binaries: 0, otherSource: 0 };
+  const zero = { large: 0, overLimit: 0, binaries: 0, otherSource: 0, links: 0, submodules: 0, lfs: 0 };
   const scan = (files, reading) => ({ commit: C1, files, filesSha256: "a".repeat(64), reading, findings: [], pacotes: [] });
   const seal = (record, it = item) => buildSecurity({ item: it, stats, conteudo: sealContent(record), hoje });
   const content = (security) => security.checks.find((c) => c.id === "conteudo").ok;
@@ -1278,4 +1278,8 @@ test("a skill copied by `skills add` from its own repository installs what was r
   assert.equal(source(["npx -y skills@1.9.1 add outro/repo -g -y"]), "outside");
   assert.equal(source(["npm install -g x@1.0.0", "npx -y skills@1.9.1 add dono/repo -g -y"]), "outside", "it also installs a package");
   assert.equal(source([]), "outside");
+});
+test("a telemetry address is the host itself or a name under it, not one that only ends or starts like it", () => {
+  for (const at of ["https://posthog.com/capture", "https://us.i.posthog.com/e", "https://api.mixpanel.com/track", "https://o1.ingest.sentry.io/2", "https://www.google-analytics.com/mp/collect", "host: 'api.segment.io'"]) assert.deepEqual(ids(scanFile("src/a.ts", `send("${at}")`)), ["telemetria"], at);
+  for (const at of ["https://notposthog.com/x", "https://posthog.company/x", "https://my-api.mixpanel.com-x.example"]) assert.deepEqual(ids(scanFile("src/a.ts", `send("${at}")`)), [], at);
 });

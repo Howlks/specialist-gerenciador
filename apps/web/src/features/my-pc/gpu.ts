@@ -56,8 +56,11 @@ export function parseGPU(raw: string): DetectedGpu {
   return { brand: '', vram: '', gpu: '', lap: 0, note: '' }
 }
 
+/** A phone or a tablet; phone-script.ts runs it too, before the first paint. */
+export const PHONE_UA = /iPhone|iPad|iPod|Android/i
+
 export function detectOS(ua: string): PCSystem {
-  if (/iPhone|iPad|iPod|Android/i.test(ua)) return 'mobile'
+  if (PHONE_UA.test(ua)) return 'mobile'
   if (/Windows/i.test(ua)) return 'win'
   if (/Macintosh|Mac OS X/i.test(ua)) return 'mac'
   if (/Linux|X11|CrOS/i.test(ua)) return 'linux'

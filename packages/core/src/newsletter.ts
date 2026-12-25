@@ -13,6 +13,8 @@ export interface NewsletterFile {
   titleEn: string
   /** What the `commit` line says, as typed: the draft script writes it and reads it back (R14). Empty without one. */
   commit: string
+  /** The mark the draft script leaves on what it wrote (R7), as typed. Empty without one. */
+  robot: string
   /** The text after the header, with `\n` line ends; the whole text when there is no header. */
   body: string
   /** Why the header cannot be read, as the end of a build message; null when it can. */
@@ -41,22 +43,22 @@ export interface NewsletterIssue {
 
 // The opening line, the lines between and the closing line.
 const HEADER_RE = /^(\s*---[ \t]*\n)([\s\S]*?)(\n---[ \t]*(?:\n|$))/
-const KEYS = ['week', 'title', 'titleEn', 'published', 'commit'] as const
+const KEYS = ['week', 'title', 'titleEn', 'published', 'commit', 'robot'] as const
 type Key = (typeof KEYS)[number]
 
 /**
- * The values of a header. Its lines are the four keys a person fills in and the `commit` of the draft script, in any
+ * The values of a header. Its lines are the four keys a person fills in and the `commit` and `robot` of the draft script, in any
  * letter case, once each, and blank lines; anything else is a header the build does not guess at (a mistyped closing
  * line would swallow the text under it).
  */
 function headerValues(header: string): { values: Record<Key, string>; problem: string | null } {
-  const values: Record<Key, string> = { week: '', title: '', titleEn: '', published: '', commit: '' }
+  const values: Record<Key, string> = { week: '', title: '', titleEn: '', published: '', commit: '', robot: '' }
   const seen = new Set<Key>()
   for (const raw of header.split('\n')) {
     const line = raw.trim()
     if (!line) continue
     const set = keyOf(line)
-    if (!set) return { values, problem: `the header has a line that is not \`week\`, \`title\`, \`titleEn\`, \`published\` or \`commit\`: "${line.slice(0, 40)}"` }
+    if (!set) return { values, problem: `the header has a line that is not \`week\`, \`title\`, \`titleEn\`, \`published\`, \`commit\` or \`robot\`: "${line.slice(0, 40)}"` }
     if (seen.has(set.key)) return { values, problem: `the header has \`${set.key}\` twice` }
     seen.add(set.key)
     values[set.key] = set.value.replace(/\s+/g, ' ').trim()
@@ -76,12 +78,17 @@ function keyOf(line: string): { key: Key; value: string } | null {
  * (R14). The other lines of the header and the text after it stay as they are. For a text with `\n` line ends and no
  * BOM, as the draft script writes it; one with no header comes back as it is.
  */
-export function newsletterWithCommit(text: string, commit: string): string {
+export const newsletterWithCommit = (text: string, commit: string): string => withLastLine(text, 'commit', commit)
+
+/** The same for `robot: <mark>`, the mark of what the draft script wrote (R7). */
+export const newsletterWithRobot = (text: string, mark: string): string => withLastLine(text, 'robot', mark)
+
+function withLastLine(text: string, key: Key, value: string): string {
   const header = HEADER_RE.exec(text)
   if (!header) return text
   const [all, open, lines, close] = header
-  const kept = lines.split('\n').filter((line) => keyOf(line)?.key !== 'commit')
-  return open + [...kept, ...(commit ? [`commit: ${commit}`] : [])].join('\n') + close + text.slice(all.length)
+  const kept = lines.split('\n').filter((line) => keyOf(line)?.key !== key)
+  return open + [...kept, ...(value ? [`${key}: ${value}`] : [])].join('\n') + close + text.slice(all.length)
 }
 
 /** A value without one pair of quotes around all of it. */
@@ -93,7 +100,7 @@ export function readNewsletter(text: string): NewsletterFile {
   // A BOM, by its code: an invisible character does not belong in the source.
   const clean = (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw).replace(/\r\n/g, '\n')
   const header = HEADER_RE.exec(clean)
-  const unread = { published: null, week: '', title: '', titleEn: '', commit: '', body: (header ? clean.slice(header[0].length) : clean).replace(/^\n+/, '') }
+  const unread = { published: null, week: '', title: '', titleEn: '', commit: '', robot: '', body: (header ? clean.slice(header[0].length) : clean).replace(/^\n+/, '') }
   if (!header) return { ...unread, problem: 'no header: a `---` line, the keys and a `---` line' }
   const { values, problem } = headerValues(header[2])
   if (problem) return { ...unread, problem }
@@ -106,6 +113,7 @@ export function readNewsletter(text: string): NewsletterFile {
     title: unquoted(values.title),
     titleEn: unquoted(values.titleEn),
     commit: unquoted(values.commit),
+    robot: unquoted(values.robot),
     problem: published === null ? 'the header has no `published: true` or `published: false`' : null,
   }
 }

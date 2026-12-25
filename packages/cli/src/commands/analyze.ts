@@ -63,6 +63,7 @@ export const FINDING_SENTENCE: Readonly<Record<string, Pair>> = {
   'pacote-recente': { pt: 'Roda um pacote novo ou com versão recém-publicada.', en: 'Runs a new package, or one with a version just published.' },
   'pos-instalacao': { pt: 'Roda um script sozinho quando o pacote é instalado (npm install).', en: 'Runs a script on its own when the package is installed (npm install).' },
   binario: { pt: 'Traz programas já compilados, que a análise não lê.', en: 'Ships compiled programs, which the analysis does not read.' },
+  'instrucao-nao-lida': { pt: 'Tem instruções ou configurações que a análise não conseguiu ler.', en: 'Has instructions or settings the analysis could not read.' },
 }
 
 const UNKNOWN_FINDING: Pair = { pt: 'Ponto para revisar.', en: 'Something to review.' }

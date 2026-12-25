@@ -2,8 +2,9 @@
 // legal pages and the link to the other language, the content and the footer.
 import type { ReactNode } from 'react'
 import { PAGE_ORDER, PAGES, type LegalPage } from '@/lib/pages'
-import { CubeParts } from '@/components/Logo'
-import { BackToTop } from '../layout/BackToTop'
+import { CubeParts } from '@/components/CubeParts'
+import { TEXTS } from '@/lib/i18n/texts'
+import { TopButton } from '../layout/TopButton'
 import { UI } from './common'
 import s from './LegalLayout.module.css'
 
@@ -37,7 +38,7 @@ export function LegalShell({ lang, current, otherHref, brand, children }: { lang
         <main>{children}</main>
         <footer className={s.footer}>{ui.footer(brand)}</footer>
       </div>
-      <BackToTop lang={lang} />
+      <TopButton label={TEXTS['ui.backToTop'][lang === 'en' ? 1 : 0]} />
     </div>
   )
 }

@@ -13,14 +13,14 @@ afterEach(cleanup)
 
 const COMMIT = 'c0ffee1' + '0'.repeat(33)
 
-async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogItem) {
+async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogItem, installed?: { npm: string; version: string }) {
   const api = createDemoApi()
   const boot = await api.boot()
   const store = createStore({ ...initialState(boot), lang })
   const item = pick(boot.catalog.items as CatalogItem[])
   render(
     <AppProvider store={store} api={api}>
-      <SecuritySection item={item} />
+      <SecuritySection item={item} installed={installed} />
     </AppProvider>,
   )
   return item
@@ -67,6 +67,23 @@ describe('the label next to the seal', () => {
     await show('pt', unread('warning'))
     expect(screen.getByText('Revise antes')).toBeTruthy()
     expect(screen.getAllByText('Código não lido')).toHaveLength(1)
+  })
+
+  test('an npm program at another version than the one the app installs never shows as analyzed', async () => {
+    const pinned = (level: string) => (items: CatalogItem[]) => ({ ...withSecurity((s) => ({ ...s, level }) as typeof s)(items), i: { t: 'cmd', c: ['npm install -g sobe@1.2.3'] } }) as CatalogItem
+    await show('pt', pinned('ok'), { npm: 'sobe', version: '1.3.0' })
+    expect(screen.queryByText('Analisado')).toBeNull()
+    expect(screen.queryByText('Pode instalar uma versão mais nova')).toBeNull()
+    expect(screen.getByText('Versão não analisada')).toBeTruthy()
+    expect(screen.getByText(/Você tem a versão 1\.3\.0, e o app instala a 1\.2\.3/)).toBeTruthy()
+    cleanup()
+    await show('en', pinned('warning'), { npm: 'sobe', version: '1.3.0' })
+    expect(screen.getByText('Version not analyzed')).toBeTruthy()
+    expect(screen.getByText('Review first')).toBeTruthy()
+    cleanup()
+    await show('pt', pinned('ok'), { npm: 'sobe', version: '1.2.3' })
+    expect(screen.getByText('Analisado')).toBeTruthy()
+    expect(screen.queryByText('Versão não analisada')).toBeNull()
   })
 
   test('risco: no second pill, the seal already says it', async () => {

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { buildPlan, itemSteps, planNotices, planWarnings, planWeight } from '../src/plan.ts'
+import { pinnedNpm } from '../src/pinning.ts'
 import type { Catalog } from '../src/types.ts'
 
 const H = '/casa/ana'
@@ -52,6 +53,22 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
   const unknownPc = planNotices(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })
   expect(unknownPc.find((n) => n.k === 'none')?.items.map((x) => x.m.id)).toEqual(['pesado'])
   expect(planWarnings(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })).toContain('Não sei se rodam no seu PC: PESADO. Veja com: specialist-agent pc')
+})
+it('a program that updates itself is told with its own note, one warning per item, in both languages', () => {
+  const cat = fakeCatalog([
+    { id: 'sobe', selfUpdate: 1, note: 'Se atualiza sozinho. O app instala a 1.2.3.', en: { note: 'It updates itself. The app installs 1.2.3.' }, i: { t: 'cmd', c: ['npm install -g sobe@1.2.3'] } },
+    { id: 'quieto', note: 'Nada a dizer.', i: { t: 'cmd', c: ['npm install -g quieto@1.0.0'] } },
+  ])
+  const index = indexCatalog(cat)
+  const items = cat.items.map((m) => ({ m, status: 'install' as const }))
+  expect(planNotices(items, cat, index, { pc: null, torch: 'cpu' }).filter((n) => n.k === 'updates').map((n) => n.items.map((x) => x.m.id))).toEqual([['sobe']])
+  expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu' })).toContain('SOBE: Se atualiza sozinho. O app instala a 1.2.3.')
+  expect(planWarnings(items, cat, index, { pc: null, torch: 'cpu', lang: 'en' })).toContain('SOBE: It updates itself. The app installs 1.2.3.')
+  expect(planNotices([{ m: cat.items[0]!, status: 'skip' }], cat, index, { pc: null, torch: 'cpu' })).toEqual([])
+  expect(pinnedNpm(cat.items[0]!, 'sobe')).toBe('1.2.3')
+  expect(pinnedNpm(cat.items[0]!, 'sob')).toBeNull()
+  expect(pinnedNpm({ i: { c: ['npm install -g sobe'] } }, 'sobe')).toBeNull()
+  expect(pinnedNpm({ i: { c: ['npm install -g @a/b@2.0.0-rc.1'] } }, '@a/b')).toBe('2.0.0-rc.1')
 })
 it('the repo and skilldir clone says which address the existing folder must have to be reused', () => {
   const cat = fakeCatalog([

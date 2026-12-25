@@ -6,6 +6,7 @@ import { Frame } from './Frame'
 import { Analytics } from '@/features/analytics/Analytics'
 import { filterWaitScript } from '@/features/explore/filter-script'
 import { noticeScript } from './notice-script'
+import { phoneScript } from './phone-script'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import type { Language } from '@/lib/i18n/detect'
@@ -50,6 +51,7 @@ export function SiteRoot({ lang, children }: { lang: Language; children: ReactNo
         <script dangerouslySetInnerHTML={{ __html: lang === 'pt' ? portugueseScript() : languageScript() }} />
         <script dangerouslySetInnerHTML={{ __html: filterWaitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: noticeScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: phoneScript() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         {/* The plain-text map for AI assistants, with the full catalog in llms-full.txt (site/seo.md R19, R21). */}
         <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />

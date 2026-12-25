@@ -42,7 +42,7 @@ describe('dictionary', () => {
   })
   it('security: the 8 checks and the 24 warnings, the same ids as the check', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
-    expect(SECURITY_IDS.findings).toHaveLength(24)
+    expect(SECURITY_IDS.findings).toHaveLength(25)
     // Every item has its repository read now (catalog-security R4): the check text no longer leaves programs out.
     expect(TEXTS['security.cd.conteudo'].join(' ')).not.toMatch(/Programas não passam|Apps aren't scanned|skills e dos plugins/)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)

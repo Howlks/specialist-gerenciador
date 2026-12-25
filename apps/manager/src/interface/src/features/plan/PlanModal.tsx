@@ -51,7 +51,7 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, to, note: withTok(i.id, t('plan.manual')) }
     return { key: i.id, icon: 'check', tone: 'ok', name, to, note: withTok(i.id, [plan.sandbox?.limits && plan.sandbox.ids.includes(i.id) && t('lim.tag'), i.why && t('plan.why', tx(byId[i.why], 'name'))].filter(Boolean).join(' · ') || undefined) }
   })
-  const warns = planWarnings(plan, byId, catalog, (m) => tx(m, 'name'), t)
+  const warns = planWarnings(plan, byId, catalog, tx, t)
   // Advanced use: the marked items that will be installed and the advanced-use packs that apply to them
   // (even installing only part of the pack, through an SA- code or through "completar") or that come whole in the plan.
   // The check is for the plan it was made on: another plan (another AI, a changed catalog) starts over (R8).

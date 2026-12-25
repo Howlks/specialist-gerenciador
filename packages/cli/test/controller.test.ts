@@ -513,6 +513,19 @@ describe("the manager's router and connector over the library", { timeout: 30000
     expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).not.toContain('[mcp_servers.specialist-agent]')
   })
 
+  it('a connector with variables is registered with them in Cursor and Codex, and an existing one is left alone', () => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: null, env: {}, os: 'linux', catalog: null })
+    const config = { command: 'npx', args: ['-y', 'x@1.2.3'], env: { A_AUTOINSTALL: '0', A_AUTOUPDATE: '0' } }
+    expect(ctl.register('cursor', 'x', config).status).toBe('created')
+    expect(json(join(fakeHome.home, '.cursor', 'mcp.json')).mcpServers.x).toEqual(config)
+    expect(ctl.register('codex', 'x', config).status).toBe('created')
+    expect(ctl.adapters.codex.servers().find((s) => s.name === 'x')).toMatchObject({ config })
+    // Installing again does not add a variable to a connector that is already there: the item's page says to remove it first.
+    expect(ctl.register('cursor', 'x', { ...config, env: { ...config.env, B: '0' } }).status).toBe('exists')
+    expect(json(join(fakeHome.home, '.cursor', 'mcp.json')).mcpServers.x).toEqual(config)
+  })
+
   it("Cursor reads Claude Code's router: it keeps it when Claude Code's library empties, and gets no second one", () => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })

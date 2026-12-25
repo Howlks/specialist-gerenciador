@@ -36,7 +36,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/src/features/app/AppLinks.tsx:27` — attempt and fallback path; `:56` drawer and pack buttons, with the phone notice
 - `apps/web/src/features/app/links.ts:9` — local addresses; `:23` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:45` port
-- `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
+- `apps/web/src/features/app/AppCard.tsx:39` — manager card and phone notice (`:47`)
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
 - `apps/web/src/features/packs/PackCard.tsx:62` — `PackOneClick`: the pack buttons, on the pack page only
 - `apps/web/src/features/drawer/ItemDrawer.tsx:257` — item buttons, the manager row of `InstallWithAI`

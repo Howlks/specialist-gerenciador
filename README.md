@@ -146,6 +146,7 @@ The Actions that publish, release a version or write to the repository stay off 
 | Every Monday | **Numbers dashboard** adds the week's public numbers (downloads, stars, issues, packs) to `data/numbers.json`. |
 | Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | Every Friday | **Weekly newsletter** writes the draft of the week's newsletter to `data/newsletter/`. A person reviews and publishes it. |
+| First day of each quarter | **Ecosystem report** counts the quarter that ended into `data/ecosystem-reports.json`. A person reviews and publishes it. |
 | When a pack issue changes | **Community showcase** builds the list with the approved packs. |
 | When a tip issue changes | **Community tips** builds the list with the approved tips. |
 | When an author claims an item | **Author claim · Pedido de autoria** checks the proof and comments; curation approves. |

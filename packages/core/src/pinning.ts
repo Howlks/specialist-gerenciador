@@ -49,6 +49,7 @@ export const unpinnedPackages = (line: string): Unpinned[] => unpinnedWords(shel
 /** The same, on words already split: a command and its `args`, as the item's `mcp` field keeps them. */
 export const unpinnedWords = (w: readonly string[]): Unpinned[] =>
   runnerCalls(w).flatMap(({ runner, packages }) => packages.filter(({ eco, spec, sep }) => !(eco === 'npm' ? npmPinned(spec) : pypiPinned(spec, sep))).map(({ spec }) => ({ runner, pkg: spec })))
+
 /** The command lines of an install: `cmd`, the `one` lines and the `repo` commands after cloning. */
 export const installLines = (i: Partial<InstallSpec> | null | undefined): string[] =>
   [...(i?.c || []), ...(i?.all || []), i?.win, i?.mac].filter((x): x is string => typeof x === 'string' && !!x.trim())

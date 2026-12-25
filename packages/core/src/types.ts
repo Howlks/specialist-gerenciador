@@ -91,6 +91,8 @@ export interface CatalogItem {
   note?: string
   run?: string
   models?: unknown
+  /** The program, or another command of its package, replaces itself with newer versions: `note` says so, with the version the install takes and the author's switch (core/install-plan.md R15). */
+  selfUpdate?: number | boolean
   os: Record<OS, number | boolean>
   deps: string[]
   need: string[]
@@ -141,7 +143,7 @@ export interface PluginRef {
 }
 
 /** The configuration of an MCP server, before each AI's own shape: a command to start, or an address (`type: 'sse'`: on the old transport). */
-export type McpServerConfig = { command: string; args: string[] } | { url: string; type?: 'sse' }
+export type McpServerConfig = { command: string; args: string[]; env?: Record<string, string> } | { url: string; type?: 'sse' }
 
 /**
  * Advanced use, for items and packs: "advanced" turns on the warning, "risk" says the danger and how to protect yourself,
