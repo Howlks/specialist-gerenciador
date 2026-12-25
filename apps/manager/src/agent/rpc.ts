@@ -171,12 +171,12 @@ export function createRpc(d: RpcDeps) {
   }
   const T = () => texts(lang())
   /** The installed thing with its name in the language of the window, for the title and the steps of a job. */
-  const said = (e: Entry): Entry => ({ ...e, name: entryName(e, c.index.byId, lang()) })
+  const said = (e: Entry): Entry => ({ ...e, name: entryName(e, c.installedIndex.byId, lang()) })
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
-  const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
+  const policy = d.policy ?? createPolicy({ ctx, byId: () => c.installedIndex.byId })
   const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
   const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
   const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
@@ -393,7 +393,8 @@ export function createRpc(d: RpcDeps) {
     mark: async (id, on) => {
       inWindow(null)
       const item = text(id, 200)
-      if (!c.index.byId[item]) return null
+      // The mark of an item of a newer app can go, never come (core/catalog-validate-download.md R26).
+      if (!(yes(on) ? c.index : c.installedIndex).byId[item]) return null
       if (yes(on)) registry.mark(item, 'mark')
       else registry.unmark(item)
       await c.rescan()

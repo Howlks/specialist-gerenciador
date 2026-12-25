@@ -1,6 +1,8 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { securityLevel } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
@@ -45,6 +47,7 @@ type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'l
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
   let idxFor: Catalog | null = null
+  let seen: { asked: Catalog; cat: Catalog } | null = null
   const index = (cat: Catalog): MatchIndex => {
     if (idxFor !== cat || !idx) {
       idx = buildMatchIndex(cat)
@@ -202,7 +205,10 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   }
 
   /** Full list. registry = what the app installed or the user marked as "já tenho". */
-  async function scan(cat: Catalog, registry: Partial<Registry> = {}): Promise<ScanResult> {
+  async function scan(asked: Catalog, registry: Partial<Registry> = {}): Promise<ScanResult> {
+    // The same object for the same catalog, so the index is built once.
+    if (seen?.asked !== asked) seen = { asked, cat: withNewer(asked) }
+    const { cat } = seen
     const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
     // One read of Claude Code per scan: plugins and skills share the library's inventory.
     const claudeLists = async () => {
@@ -227,7 +233,12 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       if (found.has(itemId) || !m) continue
       list.push({ key: 'manual:' + itemId, source: 'manual', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, installedAt: rec.at || null, marked: true, can: { toggle: false, update: false, remove: true, open: false } })
     }
-    return { entries: list, claudeCli: p.cli, scannedAt: new Date().toISOString(), context: readContextInfo(ctx.settingsJson) }
+    // Of a newer app (core/catalog-validate-download.md R26): its analyzed commit and its commands are not followed here.
+    const entries = list.map((e): Entry => {
+      const m = e.itemId ? byId[e.itemId] : null
+      return m?.newer ? { ...e, can: { ...e.can, update: false }, newer: { ...(m.en?.name && e.name === m.name ? { nameEn: m.en.name } : {}), level: securityLevel(m) } } : e
+    })
+    return { entries, claudeCli: p.cli, scannedAt: new Date().toISOString(), context: readContextInfo(ctx.settingsJson) }
   }
 
   return { scan, index }

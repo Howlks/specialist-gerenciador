@@ -5,7 +5,7 @@ import { CatalogError, parseCatalogText } from '../catalog.ts'
 import { textsIn, type CoreLang } from '../lang.ts'
 import type { Catalog } from '../types.ts'
 
-export function readCatalogFile(path: string, opts: { checkFuture?: boolean; lang?: CoreLang } = {}): Catalog {
+export function readCatalogFile(path: string, opts: { checkFuture?: boolean; known?: Catalog | null; lang?: CoreLang } = {}): Catalog {
   const T = textsIn(opts.lang ?? 'pt')
   if (!existsSync(path)) throw new CatalogError(T(`não achei o catálogo em ${path}`, `could not find the catalog at ${path}`))
   return parseCatalogText(readFileSync(path, 'utf8'), T('o catálogo', 'the catalog'), opts)
@@ -27,7 +27,7 @@ export function loadCatalog({ path, cachePath, lang }: { path: string; cachePath
   const result: LoadedCatalog = { catalog: bundled, source: 'pacote', path }
   if (cachePath && existsSync(cachePath)) {
     try {
-      const cached = readCatalogFile(cachePath, { checkFuture: true })
+      const cached = readCatalogFile(cachePath, { checkFuture: true, known: bundled })
       // Compared as dates, not as text: the same instant can be written with or without milliseconds or with an offset.
       if ((Date.parse(cached.updatedAt || '') || 0) >= (Date.parse(bundled.updatedAt || '') || 0)) {
         return { catalog: cached, source: 'cache', path: cachePath }

@@ -31,7 +31,7 @@ export async function cmdOpen(targets: string[], flags: Flags): Promise<number> 
     const catalog = loadCliCatalog().catalog
     const destination = openDestination(targets, catalog)
     if (destination.unknown.length) {
-      reportUnknown(destination.unknown, (t) => suggest(t, catalog))
+      reportUnknown(destination.unknown, (t) => suggest(t, catalog), catalog.newer)
       return 1
     }
     const index = indexCatalog(catalog)

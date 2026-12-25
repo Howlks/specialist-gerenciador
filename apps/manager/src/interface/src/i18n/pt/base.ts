@@ -269,6 +269,9 @@ export const base = {
   'side.githubSr': (stars, forks) =>
     (stars == null ? '' : `, ${stars.toLocaleString('pt-BR')} ${stars === 1 ? 'estrela' : 'estrelas'}`) + (forks == null ? '' : `, ${forks.toLocaleString('pt-BR')} ${forks === 1 ? 'fork' : 'forks'}`) + '. Abre no navegador.',
   'disc.empty': 'Nada no catálogo agora.',
+  'newer.how': 'Atualize o app para ver tudo.',
+  'newer.tag': 'Precisa de app mais novo',
+  'newer.entry': 'O catálogo de hoje só instala e atualiza este item em uma versão mais nova do app. O que está instalado continua aqui: dá para desligar e remover.',
   got: 'Instalado',
   official: 'Oficial',
   new: 'Novo',

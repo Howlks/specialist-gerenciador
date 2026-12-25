@@ -3,6 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { privateCheck } from '@specialist-agent/core/backup/private'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
@@ -88,6 +89,8 @@ export function createController(d: Deps) {
   /** The public catalog with the private one of this computer joined: what the window shows and installs. */
   let catalog = publicCatalog
   let index = publicIndex
+  /** With the items of a newer app too: for what is already installed and for the policy, never to install (core/catalog-validate-download.md R26). */
+  let installedIndex = index
   let privateCatalog: PrivateCatalogInfo | null = null
   let privateStamp = ''
   joinPrivate()
@@ -112,6 +115,7 @@ export function createController(d: Deps) {
     // The same object when there is nothing to join: nothing downstream has to compare two catalogs.
     catalog = own && !own.problems.length ? (own.catalog as Catalog) : publicCatalog
     index = catalog === publicCatalog ? publicIndex : indexOf(catalog)
+    installedIndex = catalog.newer?.length ? indexOf(withNewer(catalog)) : index
     privateCatalog = own
       ? { url: own.config.url, items: own.items, packs: own.packs, problems: own.problems.slice(0, 5) }
       : hasPrivateFolder(ctx.data)
@@ -167,7 +171,7 @@ export function createController(d: Deps) {
     claudeCode: claudeCode.state(),
     privateCatalog,
     // Read on each state: the file may have changed on the disk (core/team-policy.md R1, R14).
-    policy: policyInfo(readPolicy(ctx), index.byId, lastScan?.entries || [], (file) => homeTilde(file, ctx.home)),
+    policy: policyInfo(readPolicy(ctx), installedIndex.byId, lastScan?.entries || [], (file) => homeTilde(file, ctx.home)),
   })
   const pushState = () => send('state', stateForWindow())
 
@@ -319,7 +323,7 @@ export function createController(d: Deps) {
   function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install'): boolean {
     // Roll back is per installed thing (key); the rest, per catalog item.
     // An install request comes from outside this window: it never reaches a private item (core/private-catalog.md R16).
-    const items = action === 'install' ? publicIndex : index
+    const items = action === 'install' ? publicIndex : installedIndex
     const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => items.byId[id])
     if (!known.length) return false
     pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
@@ -440,6 +444,9 @@ export function createController(d: Deps) {
     },
     get index() {
       return index
+    },
+    get installedIndex() {
+      return installedIndex
     },
     /** Without the private items: for the account, the report, the codes and the links. */
     get publicCatalog() {

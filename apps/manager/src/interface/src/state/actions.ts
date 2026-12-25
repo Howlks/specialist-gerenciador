@@ -9,7 +9,7 @@ import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
 import { busyKeys, cacheKind, idleEntries, statusOf } from './derived'
-import { failureText, outsideList, withoutHandled } from './request-actions'
+import { failureText, outsideText, withoutHandled } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
 
@@ -53,7 +53,7 @@ export function createActions(store: Store, api: SaApi) {
     const known = requests.filter((id) => get().byId[id])
     // Link from the site, the terminal or the connector with an id outside the catalog (or an invalid code): warns instead of vanishing.
     const outside = requests.filter((id) => !get().byId[id])
-    if (outside.length) toast(tr()('err.unknownIds', outsideList(outside)))
+    if (outside.length) toast(outsideText(outside, get().catalog.newer, tr(), get().lang))
     // The pending request that does not open (all outside) or whose plan fails has already warned: it leaves the agent, otherwise it comes back on every window.
     const discard = () => void api.dismissRequest().catch(() => undefined)
     if (!known.length) {

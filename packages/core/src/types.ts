@@ -127,6 +127,10 @@ export interface CatalogItem {
   skills?: string[]
   /** The ids of other items that do the same thing: with two of them on, a system tip offers to turn one off (manager/system-tips.md R18). */
   equivalents?: string[]
+  /** Its install type is of a newer app: only in `Catalog.newer`, never installed (core/catalog-validate-download.md R24). Only the reading of a catalog writes it. */
+  newer?: boolean
+  /** The names of the items of a newer app it depends on: the plan skips it (core/catalog-validate-download.md R25). Only the reading of a catalog writes it. */
+  needsNewer?: string[]
   /** Came from the user's private catalog; only `mergePrivateCatalog` writes it (core/private-catalog.md). */
   private?: boolean
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
@@ -203,6 +207,8 @@ export interface Catalog {
   themes?: Record<string, unknown>
   items: CatalogItem[]
   packs: Pack[]
+  /** The items of an install type only a newer app knows, set aside by the reading (core/catalog-validate-download.md R24). */
+  newer?: CatalogItem[]
   [field: string]: unknown
 }
 

@@ -192,7 +192,8 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
       }
     }
 
-    const git = entries.filter((e) => (e.source === 'skill' || e.source === 'folder') && e.commit && httpsRemote(e.remote))
+    // An item of a newer app is not compared: its released commit is one this version does not install (R26 of catalog-validate-download.md).
+    const git = entries.filter((e) => !e.newer && (e.source === 'skill' || e.source === 'folder') && e.commit && httpsRemote(e.remote))
     // A folder of an item with a released commit compares with it, without the network (R23): even a newer HEAD goes back to it.
     const released = new Map(git.map((e) => [e, releasedCommit(e, byId[e.itemId || ''])] as const))
     for (const e of git) {
@@ -208,7 +209,7 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
       tick(e.name)
     })
 
-    const npm = entries.filter((e) => e.npm)
+    const npm = entries.filter((e) => e.npm && !e.newer)
     if (npm.length) {
       const r = await exec.tool('npm', ['outdated', '-g', '--json'], { timeout: 60000 })
       const data = npmOutdated(r)

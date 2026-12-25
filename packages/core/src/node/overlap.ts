@@ -7,6 +7,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path'
 import { AI_NAME, claudePaths, fingerprint, isProtected, maskSecrets, readJson, type Ai, type ContextItem, type OS } from 'specialist-context'
 import { findOverlap, type OverlapGroup, type OverlapItem, type OverlapKind } from '../overlap.ts'
 import { indexCatalog } from '../catalog.ts'
+import { withNewer } from '../newer-types.ts'
 import { heldItems, requiredItems } from '../policy.ts'
 import type { Catalog } from '../types.ts'
 import { createContextController, type ContextController } from './context-controller.ts'
@@ -231,7 +232,7 @@ function requiredBy(home: string, projects: readonly string[], catalog: () => Ca
     return { project, sources, ids: requiredItems(sources).map((r) => r.id) }
   })
   const asked = read.some((r) => r.ids.length) ? catalog() : null
-  const byId = asked ? indexCatalog(asked).byId : {}
+  const byId = asked ? indexCatalog(withNewer(asked)).byId : {}
   const held = new Map(read.map((r) => [r.project, new Set(heldItems(r.ids, byId, r.sources).map((x) => x.id))]))
   return { catalog: asked, global: new Set([...held.values()].flatMap((s) => [...s])), of: (project: string) => held.get(project) ?? new Set<string>(), invalid: [...invalid] }
 }

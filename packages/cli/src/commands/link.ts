@@ -2,6 +2,7 @@
 // on the site. Checks the link against the allowlist, starts the agent if it is stopped and opens the manager
 // with the plan (install) or the confirmation (remove and disable). Nothing is done without the user confirming in the window.
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { requestPath, readLink } from '@specialist-agent/core/link'
 import { type Flags, UsageError } from '../args.ts'
 import { loadCliCatalog } from '../context.ts'
@@ -16,7 +17,9 @@ export async function cmdLink(rest: string[], flags: Flags): Promise<number> {
   // A link comes from outside this computer: it never reaches the private catalog.
   const { publicCatalog } = loadCliCatalog()
   const index = indexCatalog(publicCatalog)
-  const request = readLink(rest[0], index)
+  // What is installed can leave or be turned off even when only a newer app installs it (core/catalog-validate-download.md R26).
+  const installed = readLink(rest[0], indexCatalog(withNewer(publicCatalog)))
+  const request = readLink(rest[0], index) ?? (installed && installed.action !== 'install' ? installed : null)
   if (!request) {
     fail(tx('  Link inválido: só vale specialist-agent://install, remove ou disable, com itens do catálogo, combo:<id> ou um código SA-.', '  Invalid link: only specialist-agent://install, remove or disable work, with catalog items, combo:<id> or an SA- code.'))
     return 1

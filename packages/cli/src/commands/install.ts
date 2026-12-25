@@ -10,9 +10,9 @@ import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, hasTorch, type Plan, type PlanSandbox } from '@specialist-agent/core/plan'
 import type { PolicySource } from '@specialist-agent/core/policy'
 import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/resolve'
-import type { Catalog, OS, PC } from '@specialist-agent/core/types'
+import type { Catalog, CatalogItem, OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
-import { catalogNote, claudeDir, defaultBase, getCatalog, packageVersion } from '../context.ts'
+import { catalogNote, claudeDir, defaultBase, getCatalog, needsNewerText, packageVersion } from '../context.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { cliPolicy, printRefused } from '../policy.ts'
@@ -56,8 +56,14 @@ async function readSandbox(flags: Flags, ai: InstallAi, os: OS, preview: boolean
   }
 }
 
-export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
+/** `newer`: the items only a newer app installs (core/catalog-validate-download.md R27). */
+export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[], newer: readonly CatalogItem[] = []) {
   for (const u of unknown) {
+    const known = newer.find((m) => m.id === u.target.toLowerCase())
+    if (known) {
+      fail('  ' + needsNewerText(known))
+      continue
+    }
     if (u.kind === 'code') fail(tx(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`, `  The code ${u.target} is not valid. Check that you copied all of it.`))
     else if (u.fromCode) fail(tx(`  O código tem "${u.target}", que não está neste catálogo. Rode com --update ou tire esse item.`, `  The code has "${u.target}", which is not in this catalog. Run with --update or remove this item.`))
     else {
@@ -83,7 +89,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   const index = indexCatalog(cat)
   const { ids, unknown, used } = resolveTargets(targets, index)
   if (unknown.length) {
-    reportUnknown(unknown, (t) => suggest(t, cat))
+    reportUnknown(unknown, (t) => suggest(t, cat), cat.newer)
     return 1
   }
   const here = currentOS(process.platform)

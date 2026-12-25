@@ -269,6 +269,7 @@ export const screens = {
   'rm.programNpm': 'Uninstalls the global npm package (npm uninstall -g).',
   'rm.manual': 'Only removes the installed mark. Nothing is deleted.',
   'err.plan': "Couldn't build the plan.",
+  'err.newerIds': (names) => `Needs a newer version of the app: ${names}. Update the app and try again.`,
   'err.unknownIds': (ids) => `Not in the catalog: ${ids}. Check the link or the code.`,
   'err.check': "Couldn't check right now.",
   'err.action': "Couldn't do that right now.",

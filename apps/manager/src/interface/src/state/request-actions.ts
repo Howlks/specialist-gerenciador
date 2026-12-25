@@ -1,5 +1,6 @@
 // Remove and disable requests that arrive from the site (specialist-agent:// links), roll back and skip version:
 // the window shows what will change and only calls the agent after the click on confirm.
+import type { Catalog } from '../../../shared/catalog'
 import type { SaApi, UrlSource } from '../../../shared/api'
 import { type Entry, type Job, type Lang, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi } from '../../../shared/types'
 import { AgentError } from '../api/http'
@@ -27,6 +28,13 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
 
 /** The ids outside the catalog in the warning: up to 5 names. */
 export const outsideList = (outside: readonly string[]) => outside.slice(0, 5).join(', ') + (outside.length > 5 ? '...' : '')
+
+/** The warning for ids that do not open: outside the catalog, or of a newer app (core/catalog-validate-download.md R27). */
+export function outsideText(outside: readonly string[], newer: Catalog['newer'], t: ReturnType<typeof translator>['t'], lang: Lang): string {
+  const names = (newer ?? []).filter((m) => outside.includes(m.id)).map((m) => (lang === 'en' && m.en?.name) || m.name)
+  const unknown = outside.filter((id) => !newer?.some((m) => m.id === id))
+  return [names.length ? t('err.newerIds', outsideList(names)) : '', unknown.length ? t('err.unknownIds', outsideList(unknown)) : ''].filter(Boolean).join(' ')
+}
 
 /** The source of a request from the window's address: the terminal's `open` comes as `app` (request-from-url.ts). */
 export const urlSource = (from: RequestOrigin): UrlSource => (from === 'app' ? 'terminal' : from)
@@ -67,9 +75,12 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
   /** As in the plan: ids outside the catalog become a warning instead of vanishing. Returns whether the modal opened. */
   function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, request = false, source?: UrlSource) {
     const requests = [...new Set(ids)]
-    const known = requests.filter((id) => get().byId[id])
-    const outside = requests.filter((id) => !get().byId[id])
-    if (outside.length) toast(t()('err.unknownIds', outsideList(outside)))
+    // What is installed of a newer app can still be turned off and removed. Before the first read, the modal waits for it.
+    const { scan, catalog } = get()
+    const can = (id: string) => !!get().byId[id] || (scan.scannedAt ? scan.entries.some((e) => !!e.newer && e.itemId === id) : !!catalog.newer?.some((m) => m.id === id))
+    const known = requests.filter(can)
+    const outside = requests.filter((id) => !can(id))
+    if (outside.length) toast(outsideText(outside, catalog.newer, t(), get().lang))
     if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(request ? { request } : {}), ...(source ? { source } : {}) } })
     return known.length > 0
   }

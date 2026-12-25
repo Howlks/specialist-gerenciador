@@ -56,6 +56,7 @@ export const winMcp = (cmd: string) => cmd.replace(/^(claude mcp add\b.*?\s--\s+
 /** Step texts. The app swaps them for another language (ctx.tx). */
 export const TXT = {
   blocked: 'bloqueado pela curadoria',
+  newer: (list: string) => (list ? `precisa de ${list}, que só uma versão mais nova do app instala` : 'precisa de uma versão mais nova do app'),
   noOs: (os: OS) => 'sem versão para ' + OS_NAMES[os],
   noCmd: (os: OS) => 'sem comando de instalação para ' + OS_NAMES[os],
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
@@ -74,6 +75,7 @@ export const TXT = {
 export type PlanTexts = typeof TXT
 export const STEP_TX_EN: PlanTexts = {
   blocked: 'blocked by curation',
+  newer: (list) => (list ? `needs ${list}, which only a newer version of the app installs` : 'needs a newer version of the app'),
   noOs: (os) => 'no version for ' + OS_NAMES[os],
   noCmd: (os) => 'no install command for ' + OS_NAMES[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
@@ -167,6 +169,8 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const ai = goesIntoAi(m.kind) ? ctx.ai || 'claude' : null
   // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
   if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
+  // Of an install type only a newer app knows, or in need of one (catalog-validate-download.md R24, R25).
+  if (m.newer || m.needsNewer?.length) return { status: 'skip', reason: T.newer((m.needsNewer ?? []).join(', ')), steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
   const toShell = (cmd: string, cwd: string): Step | null => {
     const k = marketplaceState(cmd, seen)

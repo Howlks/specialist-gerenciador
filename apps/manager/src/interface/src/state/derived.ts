@@ -60,7 +60,7 @@ export function counts(scan: ScanState, entries: readonly Entry[] = scan.entries
 /** Name in the chosen language. When a catalog item brings several plugins, shows which one it is. */
 export function nameOf(e: Entry, entries: Entry[], byId: Record<string, CatalogItem>, c: CatalogText): string {
   const m = e.itemId ? byId[e.itemId] : null
-  if (!m) return e.name
+  if (!m) return (c.lang === 'en' && e.newer?.nameEn) || e.name
   const twins = e.source === 'plugin' && entries.filter((x) => x.itemId === e.itemId && x.source === 'plugin').length > 1
   return twins ? `${c.tx(m, 'name')} · ${e.id.split('@')[0]}` : c.tx(m, 'name')
 }

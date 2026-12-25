@@ -43,7 +43,7 @@ R21. Only the English cookie and header count. The 3.2.0 cookie `sa_sessao_<port
 - `apps/manager/src/agent/start.ts:97` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:36` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
-- `apps/manager/src/agent/rpc.ts:453` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
+- `apps/manager/src/agent/rpc.ts:454` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
 
 ## Tests
 

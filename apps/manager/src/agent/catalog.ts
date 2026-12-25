@@ -14,7 +14,8 @@ export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
 
 const time = (c: { updatedAt?: string } | null | undefined) => Date.parse(c?.updatedAt || '') || 0
-const parse = (text: string, origin: string, checkFuture = true) => parseCatalogText(text, origin, { checkFuture }) as Catalog
+/** `known`: the catalog the app has, null without one; it is what lets an item of a newer app be set aside (core/catalog-validate-download.md R24). */
+const parseCache = (text: string, origin: string, known: Catalog | null) => parseCatalogText(text, origin, { checkFuture: true, known }) as Catalog
 
 /** The bundled catalog: next to the package (dist/catalog.json) or, in source, at the repository root. */
 export function bundledCatalogText(): string {
@@ -32,13 +33,13 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
   let best: { cat: Catalog; origin: 'bundled' | 'cache' } | null = null
   let bundledError: unknown = null
   try {
-    best = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
+    best = { cat: parseCatalogText(bundled, 'catálogo do app') as Catalog, origin: 'bundled' }
   } catch (e) {
     bundledError = e
   }
   if (existsSync(ctx.catalogCache)) {
     try {
-      const cat = parse(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache)
+      const cat = parseCache(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache, best?.cat ?? null)
       if (!best || time(cat) > time(best.cat)) best = { cat, origin: 'cache' }
     } catch {
       // broken cache: the one that came with the app stays
@@ -71,7 +72,7 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
   const site = current?.site
   if (!site || !httpsOrigin(site)) return null
   try {
-    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site })
+    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site, known: current })
     const cat = catalog as Catalog
     if (time(cat) <= time(current)) return null
     // Only a catalog that would be kept is checked: an older one asks for nothing more.
@@ -141,11 +142,12 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
   const idx: MatchIndex = { plugin: new Map(), pluginName: new Map(), mcp: new Map(), skill: new Map(), repo: new Map(), dir: new Map(), cmd: new Map(), npm: new Map(), mkt: new Map() }
   for (const m of cat.items) {
     const i = m.i || {}
-    const lines = [...(i.t === 'cmd' ? i.c || [] : []), ...(i.t === 'repo' ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
+    // An item of a newer app that this one never knew has only what recognizes it (core/catalog-validate-download.md R26).
+    const lines = [...(i.t === 'cmd' || m.newer ? i.c || [] : []), ...(i.t === 'repo' || m.newer ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
     for (const c of lines) indexCommand(idx, c, m.id)
     add(idx.repo, String(m.repo).toLowerCase(), m.id)
     if (i.url) add(idx.repo, repoFromUrl(i.url), m.id)
-    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile') add(idx.dir, String(i.dir).toLowerCase(), m.id)
+    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile' || (m.newer && i.t === 'info' && i.dir)) add(idx.dir, String(i.dir).toLowerCase(), m.id)
     if (i.t === 'skilldir') add(idx.skill, i.dir, m.id)
     for (const s of m.detect?.skills || []) add(idx.skill, s, m.id)
     for (const x of m.detect?.cmd || []) add(idx.cmd, x, m.id)

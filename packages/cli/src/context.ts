@@ -3,12 +3,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { newerNote } from '@specialist-agent/core/newer-types'
 import { catalogUrl, downloadCatalog, CatalogError, feedUrl, localizeCatalog } from '@specialist-agent/core/catalog'
 import { loadCatalog, saveCache, type LoadedCatalog } from '@specialist-agent/core/node/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { loadPrivateCatalog, type LoadedPrivate } from '@specialist-agent/core/node/private-catalog'
 import { BASE_DIR_NAME } from '@specialist-agent/core/plan'
-import type { Catalog } from '@specialist-agent/core/types'
+import type { Catalog, CatalogItem } from '@specialist-agent/core/types'
 import { claudePaths } from 'specialist-context'
 import type { Flags } from './args.ts'
 import { langOf, say as tx } from './lang.ts'
@@ -80,18 +81,30 @@ export function catalogNote(res: LoadedCatalog): string {
   return res.source === 'cache' ? tx(`${when}, cópia baixada em ${tilde(res.path)}`, `${when}, copy downloaded to ${tilde(res.path)}`) : when
 }
 
+/** How many items need a newer app (core/catalog-validate-download.md R27). */
+function sayNewer(res: LoadedCatalog, log: (line: string) => void): void {
+  const n = newerNote(res.catalog)
+  if (n) log(c.yellow(wrap(tx(`${n.pt} Atualize o specialist-agent para ver tudo.`, `${n.en} Update specialist-agent to see everything.`), 2)))
+}
+
+/** One item that only a newer app installs. */
+export const needsNewerText = (m: Pick<CatalogItem, 'id' | 'name'>): string =>
+  tx(`${m.name} (${m.id}) precisa de uma versão mais nova do app. Atualize o specialist-agent.`, `${m.name} (${m.id}) needs a newer version of the app. Update specialist-agent.`)
+
 /** Loads the catalog, with the texts in the terminal's language. With --update, downloads a new one first (never without asking). `log` gets the messages (`report --json`: stderr). */
 export async function getCatalog(flags: Flags, log: (line: string) => void = say): Promise<CliCatalog> {
   let res = loadCliCatalog()
   if (res.cacheProblem) log(c.yellow(tx(`  A cópia baixada do catálogo (${tilde(res.cacheProblem)}) está com problema; usei a que vem com o programa.`, `  The downloaded copy of the catalog (${tilde(res.cacheProblem)}) has a problem; using the one that ships with the program.`)))
   const inLang = (r: CliCatalog): CliCatalog => ({ ...r, catalog: localizeCatalog(r.catalog, langOf()), publicCatalog: localizeCatalog(r.publicCatalog, langOf()) })
   if (!flags.update) {
+    sayNewer(res, log)
     warnPrivate(res, log)
     return inLang(res)
   }
   const url = catalogUrl(res.catalog, process.env)
   if (!url) {
     log(c.yellow(wrap(tx('Não há endereço para baixar um catálogo novo. Defina a variável SPECIALIST_CATALOG_URL com um endereço https.', 'There is no address to download a new catalog from. Set the SPECIALIST_CATALOG_URL variable to an https address.'), 2)))
+    sayNewer(res, log)
     warnPrivate(res, log)
     return inLang(res)
   }
@@ -100,7 +113,7 @@ export async function getCatalog(flags: Flags, log: (line: string) => void = say
   if (fromEnv) log(c.yellow(tx('  Com SPECIALIST_CATALOG_URL, o catálogo baixado não é conferido com o app.json do site.', "  With SPECIALIST_CATALOG_URL, the downloaded catalog is not checked against the site's app.json.")))
   log(c.dim(tx(`  Baixando o catálogo de ${url}...`, `  Downloading the catalog from ${url}...`)))
   try {
-    const { catalog, text } = await downloadCatalog(url, fromEnv ? { lang: langOf() } : { expectedSite: res.catalog.site, feedUrl: feedUrl(res.catalog) ?? undefined, lang: langOf() })
+    const { catalog, text } = await downloadCatalog(url, fromEnv ? { known: res.publicCatalog, lang: langOf() } : { known: res.publicCatalog, expectedSite: res.catalog.site, feedUrl: feedUrl(res.catalog) ?? undefined, lang: langOf() })
     saveCache(text, CACHE_PATH)
     res = withPrivate({ catalog, source: 'cache', path: CACHE_PATH })
     log(c.green(tx(`  ✓ Catálogo atualizado: ${catalog.items.length} projetos, dados de ${fmtDate(catalog.updatedAt)}.`, `  ✓ Catalog updated: ${catalog.items.length} projects, data from ${fmtDate(catalog.updatedAt)}.`)))
@@ -110,6 +123,7 @@ export async function getCatalog(flags: Flags, log: (line: string) => void = say
     // Right after a publish the site's cache can serve the two files from different builds for some minutes (R11).
     if (err instanceof CatalogError && err.code === 'hash') log(c.dim(tx('  O site pode estar no meio de uma publicação: tente de novo em 15 minutos.', '  The site may be in the middle of a release: try again in 15 minutes.')))
   }
+  sayNewer(res, log)
   warnPrivate(res, log)
   return inLang(res)
 }
