@@ -7,7 +7,7 @@ import { BlockList, connect, isIP, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Duplex } from 'node:stream'
-import { allowsDestination, hostName } from '@specialist-agent/core/sandbox'
+import { LOOPBACK, allowsDestination, hostName } from '@specialist-agent/core/sandbox'
 import { INSIDE } from './linux.ts'
 
 const PRIVATE = new BlockList()
@@ -29,12 +29,18 @@ export interface Proxy {
   close: () => void
 }
 
+/** The host of an `http://` address, as written when it is loopback: `URL` turns `127.1`, `2130706433` and `0x7f.1` into 127.0.0.1. */
+export function writtenHost(url: string): string {
+  const host = new URL(url).hostname
+  return LOOPBACK.has(host) && /^http:\/\/([^/?#:[]+|\[[^\]]*\])(?::\d+)?(?:[/?#]|$)/i.exec(url)?.[1] !== host ? '' : host
+}
+
 /** `log` gets each refused host once. Nothing is written to disk. */
 export async function startProxy(list: readonly string[], log: (host: string) => void, resolve: Resolve = systemResolve): Promise<Proxy> {
   const dir = mkdtempSync(join(tmpdir(), 'sa-proxy-'))
   const told = new Set<string>()
   const refuse = (host: string, port: number) => {
-    const shown = `${hostName(host) ?? '?'}:${port}`
+    const shown = `${LOOPBACK.has(host) ? host : (hostName(host) ?? '?')}:${port}`
     // The program chooses these names: the count stops it from filling the log.
     if (told.has(shown) || told.size >= 50) return
     told.add(shown)
@@ -43,10 +49,13 @@ export async function startProxy(list: readonly string[], log: (host: string) =>
   /** The addresses to try. The connection goes to one of them, never to the name again: the answer could change in between. */
   const addresses = async (host: string, port: number): Promise<string[]> => {
     const name = hostName(host)
-    if (!name || !allowsDestination(list, name, port)) {
+    const loopback = LOOPBACK.get(host)
+    if ((!name && !loopback) || !allowsDestination(list, host, port)) {
       refuse(host, port)
       return []
     }
+    if (loopback) return [loopback]
+    if (!name) return []
     if (name === 'localhost') return ['127.0.0.1', '::1']
     const found = await resolve(name).catch(() => [])
     const open = found.filter(isPublic)
@@ -71,7 +80,7 @@ export async function startProxy(list: readonly string[], log: (host: string) =>
       const url = /^http:\/\//i.test(req.url ?? '') && URL.canParse(req.url!) ? new URL(req.url!) : null
       if (!url) return no(400)
       const port = Number(url.port || 80)
-      const ips = await addresses(url.hostname, port)
+      const ips = await addresses(writtenHost(req.url!), port)
       if (!ips.length) return no(403)
       const socket = await open(ips, port)
       if (!socket) return no(502)
@@ -90,7 +99,7 @@ export async function startProxy(list: readonly string[], log: (host: string) =>
     client.on('error', () => client.destroy())
     const no = (line: string) => void client.end(`HTTP/1.1 ${line}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
     void (async () => {
-      const m = /^([^:/\s]+):(\d{1,5})$/.exec(req.url ?? '')
+      const m = /^([^:/\s]+|\[::1\]):(\d{1,5})$/.exec(req.url ?? '')
       if (!m) return no('400 Bad Request')
       const ips = await addresses(m[1]!, Number(m[2]))
       if (!ips.length) return no('403 Forbidden')

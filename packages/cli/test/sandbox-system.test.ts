@@ -157,8 +157,10 @@ describe.runIf(works)('inside the real sandbox', () => {
         refused: {}, twice: await ask(way, get('http://localhost:${port}/one', 'x') + get('http://localhost:${otherPort}/two', 'x')),
         files: fs.readdirSync('/run/proxy'), swap: tryIt(() => fs.unlinkSync('/run/proxy/socket')),
       }
-      for (const to of ['localhost:${otherPort}', '127.0.0.1:${port}', '127.1:${port}', '2130706433:${port}', '0x7f.1:${port}', '[::1]:${port}', 'example.com:443', 'localhost.:${port}', 'localhost:${port}@example.com:443', 'listed.invalid.example.com:443'])
+      for (const to of ['localhost:${otherPort}', '127.0.0.1:${otherPort}', '[::1]:${otherPort}', '127.1:${port}', '0.0.0.0:${port}', '2130706433:${port}', '0x7f.1:${port}', '0x7f000001:${port}', '127.0.0.2:${port}', '[::ffff:127.0.0.1]:${port}', '[0:0:0:0:0:0:0:1]:${port}', '10.0.0.1:${port}', 'example.com:443', 'localhost.:${port}', 'localhost:${port}@example.com:443', 'listed.invalid.example.com:443'])
         for (const [n, w] of [['bridge', way], ['socket', sock]]) out.refused[n + ' ' + to] = first(await ask(w, connect(to)))
+      out.plainForms = {}
+      for (const h of ['127.1', '0.0.0.0', '2130706433', '0x7f.1', '0177.0.0.1', '127.0.0.2', '127%2E0.0.1', 'x@127.0.0.1', '[::ffff:127.0.0.1]', '[0:0:0:0:0:0:0:1]', '8.8.8.8']) out.plainForms[h] = first(await ask(way, get('http://' + h + ':${port}/form', 'x')))
       out.refusedPlain = first(await ask(way, get('http://localhost:${otherPort}/', 'localhost:${port}')))
       say(out)`)
     expect(r.listed).toMatch(/200 Connection Established[^]*hello/)
@@ -169,11 +171,38 @@ describe.runIf(works)('inside the real sandbox', () => {
     expect(r.child).toBe('refused')
     for (const [to, line] of Object.entries(r.refused)) expect(line, to).toMatch(/^HTTP\/1\.1 40[03] /)
     expect(r.refusedPlain).toMatch(/ 403 /)
+    for (const [h, line] of Object.entries(r.plainForms)) expect(line, h).toMatch(/^HTTP\/1\.1 40[03] /)
+    expect(seen.join()).not.toContain('/form')
     expect(r.twice).not.toMatch(/other/)
     expect(r.files).toEqual(['socket'])
     expect(r.swap).toMatch(/^refused:/)
     // The host of the address wins over the header the program wrote.
     expect(seen).toContain(`localhost:${port} /plain`)
+  })
+
+  it('a program that calls 127.0.0.1 or [::1] reaches the listed localhost port, and only when localhost is listed', async () => {
+    const six = createHttp((_q, s) => s.end('six'))
+    const port6 = await listen(six, 0, '::1')
+    const code = `
+      const at = new URL(process.env.HTTPS_PROXY), way = { host: at.hostname, port: Number(at.port) }
+      const get = (u) => fetch(u, { signal: AbortSignal.timeout(5000) }).then((x) => x.text().then((t) => x.status + ' ' + t), () => 'refused')
+      const tunnel = async (to) => (await ask(way, 'CONNECT ' + to + ' HTTP/1.1\\r\\nHost: x\\r\\n\\r\\nGET / HTTP/1.1\\r\\nHost: x\\r\\nConnection: close\\r\\n\\r\\n')).split('\\r\\n')[0]
+      say({
+        four: await get('http://127.0.0.1:${port}/'), six: await get('http://[::1]:${port6}/'), curl: sh('curl -s -m 5 http://127.0.0.1:${port}/'),
+        tunnel4: await tunnel('127.0.0.1:${port}'), tunnel6: await tunnel('[::1]:${port6}'), other: await tunnel('127.0.0.1:${otherPort}'), direct: await dial({ host: '127.0.0.1', port: ${port} }),
+      })`
+    try {
+      const yes = await inside(['--network', `localhost:${port},localhost:${port6}`], code)
+      expect(yes).toMatchObject({ four: '200 hello', six: '200 six', curl: 'hello' })
+      for (const k of ['tunnel4', 'tunnel6']) expect(yes[k], k).toMatch(/ 200 /)
+      expect(yes.other).toMatch(/ 403 /)
+      expect(yes.direct).toMatch(/^refused:/)
+      const no = await inside(['--network', 'listed.invalid'], code)
+      for (const k of ['four', 'six', 'curl', 'tunnel4', 'tunnel6', 'other']) expect(no[k], k).not.toMatch(/200|hello|six/)
+    } finally {
+      six.close()
+      six.closeAllConnections()
+    }
   })
 
   it('network list: the fetch of Node goes through the proxy by itself', async () => {

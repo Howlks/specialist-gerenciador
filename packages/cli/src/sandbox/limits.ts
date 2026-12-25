@@ -18,6 +18,7 @@ const WHY: Record<LimitProblemCode, () => string> = {
   system: () => tx('é uma pasta do sistema, usada por outros programas', 'is a system folder, used by other programs'),
   link: () => tx('passa por um link; use o caminho real', 'goes through a link; use the real path'),
   comma: () => tx('o caminho tem vírgula', 'the path has a comma'),
+  space: () => tx('o caminho termina com espaço', 'the path ends in a space'),
   socket: () => tx('um programa aberto recebe conexões por este arquivo, e a rede não ficaria fechada', 'a running program takes connections through this file, and the network would not be closed'),
 }
 
