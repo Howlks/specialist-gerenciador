@@ -209,8 +209,8 @@ function checkApp(ai, app, ci) {
     try {
       const settings = join(home, app.model.file);
       mkdirSync(dirname(settings), { recursive: true });
-      const current = existsSync(settings) ? JSON.parse(readFileSync(settings, "utf8")) : {};
-      writeFileSync(settings, JSON.stringify({ ...current, ...app.model.settings(model.url) }));
+      // The three items are out by now: nothing of theirs is lost.
+      writeFileSync(settings, JSON.stringify(app.model.settings(model.url)));
       const question = () => {
         writeFileSync(model.log, "");
         const r = run(`${app.bin} ${app.model.ask}`, { cwd, env: { ...env, ...app.model.env } });

@@ -101,7 +101,7 @@ describe('where each AI reads it (R15)', () => {
 /** Each AI as it is on a computer, with a text of the person where the AI has one file for everything. */
 const withEveryAi = () => {
   const s = setup()
-  for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/devin/mcp_config.json', '.config/opencode/opencode.json']) if (!existsSync(join(s.home, file))) write(join(s.home, file), '{}\n')
+  for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/devin/mcp_config.json', '.config/opencode/opencode.json']) write(join(s.home, file), '{}\n')
   for (const file of ['.gemini/GEMINI.md', '.copilot/copilot-instructions.md', '.config/opencode/AGENTS.md']) write(join(s.home, file), `# Mine${CRLF}Text.`)
   for (const file of ['GEMINI.md', '.github/copilot-instructions.md', 'AGENTS.md']) write(join(s.project, file), '# Ours\n')
   return s
