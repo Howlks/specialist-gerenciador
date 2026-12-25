@@ -31,8 +31,11 @@ export const silent: Answer = () => undefined
 export interface HiccupServer {
   /** A `fetch` that takes any address to this server, with its path: the downloads only accept https addresses. */
   fetch: typeof fetch
-  /** The addresses asked for, in order. */
+  /** The addresses asked for through `fetch`, in order. */
   asked: string[]
+  /** The address of the server, for another program, and the paths it got from anybody. */
+  base: string
+  hits: string[]
   close: () => Promise<void>
 }
 
@@ -41,7 +44,9 @@ export async function hiccupServer(answers: Answer[] | Record<string, Answer[]>)
   const asked: string[] = []
   const given = new Map<string, number>()
   const byPath = new Map(Object.entries(Array.isArray(answers) ? {} : answers))
+  const hits: string[] = []
   const server = createServer((req, res) => {
+    hits.push(req.url!)
     const key = Array.isArray(answers) ? '' : req.url!
     const list = Array.isArray(answers) ? answers : (byPath.get(key) ?? [status(404)])
     const n = given.get(key) ?? 0
@@ -60,6 +65,8 @@ export async function hiccupServer(answers: Answer[] | Record<string, Answer[]>)
   return {
     fetch: get as typeof fetch,
     asked,
+    base,
+    hits,
     close: () =>
       new Promise((done) => {
         server.close(() => done())

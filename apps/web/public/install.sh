@@ -11,6 +11,9 @@
 # To uninstall: specialist-agent agent uninstall
 set -eu
 
+# Everything is in one function, and only the last line runs it: when the download of this file is cut in the middle
+# (curl ... | sh), the function has no end and sh runs nothing at all.
+instalar() {
 SITE="${SA_SITE:-https://specialistagent.com.br}"
 RAIZ="$HOME/.specialist-agent"
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t specialist-agent)"
@@ -42,16 +45,121 @@ falha() {
   exit 1
 }
 
-# Downloads $1 into $2, only by https: curl with TLS 1.2 or newer; without curl, wget (with TLS 1.2 when it knows the
-# option: BusyBox wget does not). Returns non-zero when the download fails; baixar stops with a message instead.
+# One try: $1 into $2 in at most $3 seconds, only by https: curl with TLS 1.2 or newer; without curl, wget (with TLS 1.2
+# when it knows the option: BusyBox wget does not). Leaves the exit code in RC, the status in CODIGO, the headers in
+# $TMP/respostas and the error in $TMP/erro. Only options that old versions know
+# (curl --retry also repeats a 500), and no curl -f: with it, an old curl does not keep the headers of an error.
+pedir() {
+  RC=0
+  : >"$TMP/respostas"
+  if command -v curl >/dev/null 2>&1; then
+    CODIGO="$(curl -sSL --proto '=https' --tlsv1.2 --connect-timeout 20 --speed-limit 1 --speed-time 30 --max-time "$3" -D "$TMP/respostas" -w '%{http_code}' -o "$2" "$1" 2>"$TMP/erro")" || RC=$?
+    if [ "$RC" = 0 ]; then case "$CODIGO" in 2??) ;; *) RC=22; echo "HTTP $CODIGO" >"$TMP/erro" ;; esac; fi
+    return "$RC"
+  fi
+  command -v wget >/dev/null 2>&1 || falha "Preciso do curl ou do wget para baixar." "curl or wget is needed to download."
+  AJUDA="$(wget --help 2>&1 || true)"
+  ENDERECO="$1" ARQ_SAIDA="$2" SEGUNDOS="$3" PARADA="$3"
+  if [ "$PARADA" -gt 30 ]; then PARADA=30; fi
+  case "$AJUDA" in
+    *--secure-protocol*) set -- wget -S -t 1 -T "$PARADA" --secure-protocol=TLSv1_2 ;;
+    *)
+      set -- wget
+      case "$AJUDA" in *-cqS* | *"-S "*) set -- "$@" -S ;; esac
+      case "$AJUDA" in *"-T "*) set -- "$@" -T "$PARADA" ;; esac
+      ;;
+  esac
+  # wget has no limit for the whole download: timeout gives one, where there is one.
+  if timeout --foreground 5 true 2>/dev/null; then set -- timeout --foreground "$SEGUNDOS" "$@"
+  elif timeout 5 true 2>/dev/null; then set -- timeout "$SEGUNDOS" "$@"
+  elif timeout -t 5 true 2>/dev/null; then set -- timeout -t "$SEGUNDOS" "$@"; fi
+  LC_ALL=C "$@" -O "$ARQ_SAIDA" "$ENDERECO" >"$TMP/respostas" 2>&1 || RC=$?
+  cp "$TMP/respostas" "$TMP/erro"
+  CODIGO="$(sed -n -e 's/.*HTTP\/[0-9.]* \([0-9][0-9][0-9]\).*/\1/p' -e 's/.*HTTP ERROR response \([0-9][0-9][0-9]\).*/\1/p' "$TMP/respostas" | tail -n 1)"
+  # An old BusyBox says that half a file is a good one.
+  if [ "$RC" = 0 ]; then
+    TAMANHO="$(awk '/^[ \t]*HTTP\// { t = 0 } tolower($1) == "content-length:" { t = $2 + 0 } END { print t + 0 }' "$TMP/respostas")"
+    if [ "$(wc -c <"$ARQ_SAIDA")" -lt "$TAMANHO" ]; then RC=4; echo "connection closed" >>"$TMP/erro"; fi
+  fi
+  return "$RC"
+}
+
+# True when the failed try was a hiccup of the server: 429, 502, 503, 504, a time out or a connection that dropped. Any
+# other answer, a name that does not exist, a refused connection and a bad certificate are final.
+soluco() {
+  case "$CODIGO" in
+    429 | 502 | 503 | 504) MOTIVO="$CODIGO"; return 0 ;;
+    [45]??) return 1 ;;
+  esac
+  if command -v curl >/dev/null 2>&1; then
+    MOTIVO="curl $RC"
+    case "$RC" in
+      28) MOTIVO=timeout ;;
+      16 | 18 | 52 | 55 | 56 | 92) ;;
+      35) grep -qiE 'reset|SYSCALL|EOF|closed' "$TMP/erro" ;;
+      *) return 1 ;;
+    esac
+    return $?
+  fi
+  MOTIVO=timeout
+  case "$RC" in 124 | 143) return 0 ;; esac
+  if grep -qiE 'refused|resolve|bad address|certificate' "$TMP/erro"; then return 1; fi
+  if grep -qi 'timed out' "$TMP/erro"; then return 0; fi
+  MOTIVO="wget $RC"
+  grep -qiE 'reset by peer|closed|No data received|Read error|Broken pipe|error getting response' "$TMP/erro"
+}
+
+# The wait the last answer asked for in Retry-After (seconds or a date), in seconds; 0 without one, and with the wget of
+# BusyBox, which does not show the headers of an error.
+espera_pedida() {
+  awk -v agora="$(date +%s)" '
+    { sub(/\r$/, "") }
+    /^[ \t]*HTTP\// { v = "" }
+    tolower($0) ~ /^[ \t]*retry-after:/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+$/, "", v) }
+    END {
+      s = 0
+      n = split(v, p, /[ :]+/)
+      m = n == 8 ? index("JanFebMarAprMayJunJulAugSepOctNovDec", p[3]) : 0
+      if (v ~ /^[0-9]+$/) s = v + 0
+      else if (m) {
+        m = (m + 2) / 3; a = p[4] + 0
+        if (m <= 2) { a--; m += 12 }
+        s = (365 * a + int(a / 4) - int(a / 100) + int(a / 400) + int((153 * (m - 3) + 2) / 5) + p[2] - 719469) * 86400 + p[5] * 3600 + p[6] * 60 + p[7] - agora
+      }
+      print (s < 0 ? 0 : s > 9999 ? 9999 : s)
+    }' "$TMP/respostas"
+}
+
+# Downloads $1 into $2, and asks again, at most twice, only after a hiccup of the server. Limits: 30 s for a try and 60 s
+# for all of them; with "grande" (Node.js and the package), 30 minutes, and a download that stops for 30 s ends before.
+# Nothing of a failed try is kept. Returns non-zero when the download fails, with SEM_RESPOSTA set when the server did
+# not answer; baixar stops with a message instead.
 buscar() {
   case "$1" in https://*) ;; *) falha "Só baixo por https: $1" "Only https downloads: $1" ;; esac
-  if command -v curl >/dev/null 2>&1; then curl -fsSL --proto '=https' --tlsv1.2 -o "$2" "$1"
-  elif command -v wget >/dev/null 2>&1; then
-    if wget --help 2>&1 | grep -q -- '--secure-protocol'; then wget -q --secure-protocol=TLSv1_2 -O "$2" "$1"; else wget -q -O "$2" "$1"; fi
-  else falha "Preciso do curl ou do wget para baixar." "curl or wget is needed to download."; fi
+  CADA=30 TOTAL=60 SEM_RESPOSTA=""
+  if [ "${3:-}" = grande ]; then CADA=1800 TOTAL=1800; fi
+  FIM=$(($(date +%s) + TOTAL))
+  for PAUSA in 1 2 ""; do
+    SOBRA=$((FIM - $(date +%s)))
+    if [ "$SOBRA" -lt 1 ]; then SOBRA=1; elif [ "$SOBRA" -gt "$CADA" ]; then SOBRA=$CADA; fi
+    if pedir "$1" "$2" "$SOBRA"; then return 0; fi
+    rm -f "$2"
+    if ! soluco; then cat "$TMP/erro" >&2; return 1; fi
+    ESPERA="$(espera_pedida)"
+    # A server that asks for more than 10 s is not asked again now.
+    if [ -z "$PAUSA" ] || [ "$ESPERA" -gt 10 ]; then break; fi
+    if [ "$ESPERA" -lt "$PAUSA" ]; then ESPERA=$PAUSA; fi
+    if [ $(($(date +%s) + ESPERA)) -ge "$FIM" ]; then break; fi
+    sleep "$ESPERA"
+  done
+  SEM_RESPOSTA="$MOTIVO"
+  return 1
 }
-baixar() { buscar "$1" "$2" || falha "Não consegui baixar $1." "Could not download $1."; }
+baixar() {
+  buscar "$@" && return 0
+  if [ -n "$SEM_RESPOSTA" ]; then falha "O servidor não respondeu ($SEM_RESPOSTA): $1. Basta tentar de novo mais tarde." "The server did not answer ($SEM_RESPOSTA): $1. Trying again later is enough."; fi
+  falha "Não consegui baixar $1." "Could not download $1."
+}
 
 sha256de() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
@@ -116,7 +224,7 @@ if [ -z "$NODE" ]; then
     diga "Baixando o Node.js oficial (nodejs.org)..." "Downloading the official Node.js (nodejs.org)..."
     HASH="${LINHA%% *}"
     ARQUIVO="${LINHA##* }"
-    baixar "$BASE/$ARQUIVO" "$TMP/$ARQUIVO"
+    baixar "$BASE/$ARQUIVO" "$TMP/$ARQUIVO" grande
     [ "$(sha256de "$TMP/$ARQUIVO")" = "$HASH" ] || falha "O Node.js baixado não confere com o publicado. Nada foi instalado." "The downloaded Node.js does not match the published checksum. Nothing was installed."
     mkdir -p "$NOVO_NODE"
     tar -xzf "$TMP/$ARQUIVO" -C "$NOVO_NODE" --strip-components=1 || falha "Não consegui extrair o Node.js (disco cheio?). Nada foi instalado." "Could not extract Node.js (disk full?). Nothing was installed."
@@ -155,7 +263,7 @@ else
   RESTO="${INFO#* }"
   SHA="${RESTO%% *}"
   VERSAO_APP="${RESTO##* }"
-  baixar "$URL" "$TMP/pacote.tgz"
+  baixar "$URL" "$TMP/pacote.tgz" grande
   [ "$(sha256de "$TMP/pacote.tgz")" = "$SHA" ] || falha "O pacote baixado não confere com o publicado. O agente não foi instalado." "The downloaded package does not match the published checksum. The agent was not installed."
   PACOTE="$TMP/pacote.tgz"
 fi
@@ -189,3 +297,6 @@ case ":$PATH:" in
   *) diga "Para usar o comando specialist-agent no terminal, ponha ~/.local/bin no PATH." "To use the specialist-agent command in a terminal, add ~/.local/bin to your PATH." ;;
 esac
 printf '\n'
+}
+
+instalar "$@"
