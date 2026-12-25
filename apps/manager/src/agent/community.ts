@@ -3,7 +3,7 @@
 import { readLimited } from '@specialist-agent/core/catalog'
 import { readCommunityFeed } from '@specialist-agent/core/community'
 import type { CommunityFeed } from '../shared/types.ts'
-import { type FetchLike, httpsOrigin, siteFile, validDate } from './catalog.ts'
+import { type FetchLike, httpsOrigin, siteFile, siteText, validDate } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
@@ -27,10 +27,9 @@ export function loadCommunity(ctx: Pick<Ctx, 'communityCache'>): CommunityFeed {
 export async function refreshCommunity(ctx: Pick<Ctx, 'communityCache'>, site: string | undefined, fetchImpl: FetchLike, current?: CommunityFeed | null): Promise<CommunityFeed | null> {
   if (!site || !httpsOrigin(site)) return null
   try {
-    const res = await fetchImpl(siteFile(site, 'community.json'), { signal: AbortSignal.timeout(15000) })
-    if (!res.ok) return null
     // The core's capped read: it counts bytes while reading and stops past the limit, with or without a content-length.
-    const text = await readLimited(res, MAX_COMMUNITY_BYTES)
+    const text = await siteText(siteFile(site, 'community.json'), fetchImpl, (res) => readLimited(res, MAX_COMMUNITY_BYTES))
+    if (text === null) return null
     const feed = readCommunityFeed(JSON.parse(text), anyItem)
     if (!feed || !validDate(feed.generatedAt)) return null
     if (current?.generatedAt && validDate(current.generatedAt) && !(Date.parse(feed.generatedAt) > Date.parse(current.generatedAt))) return null

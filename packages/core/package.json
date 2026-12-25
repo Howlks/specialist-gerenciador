@@ -11,6 +11,7 @@
     "./test/as-shown": "./test/as-shown.ts",
     "./test/fake-home": "./test/fake-home.ts",
     "./test/only-judged": "./test/only-judged.ts",
+    "./test/hiccup-server": "./test/hiccup-server.ts",
     "./test/same-name-places": "./test/same-name-places.ts",
     "./*": "./src/*.ts"
   },

@@ -49,8 +49,8 @@ Known limits. A plugin's own connector (claude-mem, oh-my-claudecode, ruflo and 
 ## Files
 
 - `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
-- `packages/core/src/catalog.ts:246` — `validateCatalog`; `:315` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:642`, `:656`, `:664`, `:691` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
+- `packages/core/src/catalog.ts:247` — `validateCatalog`; `:316` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:653`, `:667`, `:675`, `:702` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validate.mjs:206` — build validation
 - `scripts/public-catalog.mjs:46` — `buildPublicCatalog` (defaults, risk gate, `tok`, `trending`)
 - `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok` (R21)

@@ -7,6 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PACKAGES_TOTAL_MS, RULES_VERSION, buildSecurity, checkPackages, githubAddress, queryPackage, type FoundPackage } from '../../../../scripts/security-read.mjs'
+import { fetchAgain, type Get } from '../ask-again.ts'
 import { packagesOf, securityLayers, type SecurityLayer } from '../security-layers.ts'
 import { MAX_ENTRIES, MAX_FILES, analisarAgente, analisarPasta, citedIn, findAgents, maybeAgents, readTree, wantedFiles, type AnaliseLocal, type Leitura } from './analise.ts'
 import { FILE_MAX_BYTES } from './skill-draft.ts'
@@ -252,13 +253,11 @@ export interface FinishOptions {
   signal?: AbortSignal
 }
 
-/** The same fetch, which `signal` also stops. */
-const stoppable = (fetchImpl: typeof fetch, signal: AbortSignal): typeof fetch => (url, init) => fetchImpl(url, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, signal]) : signal })
-
 /** The result of a reading (R8 to R12, R14): the packages, the facts, the 8 checks, the layers and the label. */
 export async function finishAnalysis(read: OutsideReading, { network, starThreshold = 500, fetch: anyFetch = globalThis.fetch, now = Date.now, signal }: FinishOptions): Promise<OutsideAnalysis> {
   signal?.throwIfAborted()
-  const fetchImpl = signal ? stoppable(anyFetch, signal) : anyFetch
+  // A hiccup of a registry is asked again, inside the time limit of each query (core/download-retry.md).
+  const fetchImpl = fetchAgain(anyFetch as Get, { signal }) as typeof fetch
   const facts = network && read.repo ? await repoFacts(read.repo, fetchImpl) : null
   const packages = network
     ? await checkPackages(read.pacotes, { query: (p) => queryPackage(p, { fetch: fetchImpl }), totalMs: PACKAGES_TOTAL_MS, now })

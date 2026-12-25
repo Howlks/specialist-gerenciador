@@ -148,7 +148,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (51)
+### core (52)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -174,6 +174,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Create a skill](core/create-skill.md)
 - [Cross-project overlap](core/cross-project-overlap.md)
+- [Downloads that ask again](core/download-retry.md)
 - [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)

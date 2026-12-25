@@ -527,7 +527,7 @@ export interface RulePlanView {
 }
 export type RuleErrorCode =
   | 'unreadable' | 'tooBig' | 'empty' | 'name' | 'reserved' | 'scoped' | 'marks' | 'secret'
-  | 'blocked' | 'notAnalyzed' | 'network' | 'status' | 'text' | 'changed'
+  | 'blocked' | 'notAnalyzed' | 'noAnswer' | 'network' | 'status' | 'text' | 'changed'
   | 'stored' | 'unknown' | 'planChanged'
 export type RulePlanResult = { ok: true; plan: RulePlanView } | { ok: false; error: RuleErrorCode; detail: string }
 export type RuleApplyResult =
@@ -832,10 +832,10 @@ export interface AppUpdateState {
   /** Without automatic update: the user updates through the install command. */
   manual: boolean
   /**
-   * Why it did not proceed: the check or the download failed, the package signature is wrong or could not be checked now, or
+   * Why it did not proceed: the check or the download failed, the server did not answer in any of the tries, the package signature is wrong or could not be checked now, or
    * there is a job in the queue and the switch was refused.
    */
-  failure?: 'check' | 'download' | 'signature' | 'signature-unchecked' | 'queue' | 'bad' | null
+  failure?: 'check' | 'download' | 'no-answer' | 'signature' | 'signature-unchecked' | 'queue' | 'bad' | null
 }
 
 /** `disco`: signing out could not delete the vault, so the user stays signed in. */

@@ -2,7 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, localize as localizeItem, parseCatalogText, type CatalogItem as CoreItem } from '@specialist-agent/core/catalog'
+import { askAgain, type Get } from '@specialist-agent/core/ask-again'
+import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, MAX_FEED_BYTES, readLimited, localize as localizeItem, parseCatalogText, type CatalogItem as CoreItem } from '@specialist-agent/core/catalog'
 import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
@@ -58,6 +59,16 @@ export const httpsOrigin = (site: string | undefined): string | null => {
     return null
   }
 }
+
+/** A small file of the site, asked again only for a hiccup of the server (core/download-retry.md). Null for an answer that is not the file. */
+export const siteText = (url: string, fetchImpl: FetchLike, read: (res: Response) => Promise<string>): Promise<string | null> =>
+  askAgain(
+    async (get) => {
+      const res = await get(url)
+      return res.ok ? read(res) : null
+    },
+    { fetch: fetchImpl as Get, tryMs: 15_000, totalMs: 30_000 },
+  )
 
 export const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
@@ -168,9 +179,9 @@ export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typ
 export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | undefined, fetchImpl: FetchLike, current?: Feed | null): Promise<Feed | null> {
   if (!site || !httpsOrigin(site)) return null
   try {
-    const res = await fetchImpl(siteFile(site, 'app.json'), { signal: AbortSignal.timeout(15000) })
-    if (!res.ok) return null
-    const raw = (await res.json()) as Feed
+    const text = await siteText(siteFile(site, 'app.json'), fetchImpl, (res) => readLimited(res, MAX_FEED_BYTES))
+    if (text === null) return null
+    const raw = JSON.parse(text) as Feed
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== 1) return null
     const generatedAt = Date.parse(raw.generatedAt || '')
     if (current?.generatedAt && validDate(current.generatedAt) && !(generatedAt > Date.parse(current.generatedAt))) return null

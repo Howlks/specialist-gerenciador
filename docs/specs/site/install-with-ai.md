@@ -47,9 +47,9 @@ R17. The address row shows the whole address with the copy button and says to ad
 ## Files
 
 - `packages/core/src/web-install.ts:15` — `WEB_AIS`; `:21` — `readAI` (R1); `:26` — `aiChoices`; `:31` — `effectiveAI` (R3); `:62` — `isOfferable` (R8); `:145` — `cursorLink`, `:149` — `vscodeLink` (R13); `:169` — `webPath` (R4); `:203` — `webPlan` (R5); `:222` — `noPathReasons` (R4); `:267` — `buildMarketplace` (R9)
-- `packages/core/src/catalog.ts:121` — `pluginProblem`, `:132` — `pluginProblems` (R7); `scripts/validate.mjs:301` — the same rule
-- `packages/core/src/catalog.ts:155` — `mcpProblem`, `:175` — `readMcpField`, `:182` — `mcpProblems` (R12); `scripts/validate.mjs:303` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
-- `packages/core/src/catalog.ts:217` — `skillsProblems` (R14); `scripts/validate.mjs:305`
+- `packages/core/src/catalog.ts:122` — `pluginProblem`, `:133` — `pluginProblems` (R7); `scripts/validate.mjs:301` — the same rule
+- `packages/core/src/catalog.ts:156` — `mcpProblem`, `:176` — `readMcpField`, `:183` — `mcpProblems` (R12); `scripts/validate.mjs:303` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
+- `packages/core/src/catalog.ts:218` — `skillsProblems` (R14); `scripts/validate.mjs:305`
 - `packages/core/src/web-install.ts:125` — `readSkillIndex` (R16)
 - `scripts/zip-skills.mjs:168` — `zipSkills` (R15); `scripts/security-rules.mjs:535` — `scanReads`; `.github/workflows/publicar-site.yml:68`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`

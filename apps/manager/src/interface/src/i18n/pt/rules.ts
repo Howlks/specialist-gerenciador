@@ -130,6 +130,7 @@ export const rules = {
   'ri.err.secret': 'O texto parece ter uma chave ou senha. Tire-a antes: a regra vai em toda conversa.',
   'ri.err.blocked': 'A curadoria bloqueou esta regra.',
   'ri.err.notAnalyzed': 'A análise de segurança ainda não leu o texto desta regra, e sem isso ela não instala.',
+  'ri.err.noAnswer': 'O servidor do GitHub não respondeu. Basta tentar de novo mais tarde.',
   'ri.err.network': 'Não deu para baixar a regra. Confira a internet e tente de novo.',
   'ri.err.status': (n) => `O GitHub não entregou o arquivo da regra (resposta ${n}).`,
   'ri.err.text': 'O arquivo baixado não é um texto em UTF-8.',
