@@ -61,6 +61,9 @@ const pathId = (p: string, ctx: Pick<Ctx, 'os'>) => {
   return ctx.os === 'win' ? full.toLowerCase() : full
 }
 
+/** What tells an item from another of the same name, wherever it is now: an action on a row whose key is another one's by now is refused (scan-installed.md R8). */
+export type MarkOf = (i: ContextItem, config: McpConfig | null) => string | undefined
+
 /** The id of the entry: the library's id without the `#2` of a repeated name. */
 const baseId = (id: string) => id.replace(/#\d+$/, '')
 
@@ -85,7 +88,7 @@ function ownKey(e: Entry, seen: Set<string>, home: string): void {
  * Code's own skills folder stays Claude Code's. A missing AI gives none; an AI whose read fails gives none and leaves
  * the others as they are.
  */
-export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIndex, byId: Record<string, CatalogItem>): Entry[] {
+export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIndex, byId: Record<string, CatalogItem>, markOf: MarkOf = () => undefined): Entry[] {
   let ctl: ContextController
   let here: readonly Ai[]
   try {
@@ -122,8 +125,11 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
     for (const i of items) {
       const at = pathId(i.path, ctx)
       if (i.kind === 'skill' && !i.inLibrary && (owner.get(at) !== ai || pathId(dirname(i.path), ctx) === claudeSkills)) continue
-      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, configOf(i), idx, byId, all, ctx.home, ctl.adapters[ai].serverLever?.(i.name))
+      const config = i.kind === 'skill' ? null : configOf(i)
+      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, config, idx, byId, all, ctx.home, ctl.adapters[ai].serverLever?.(i.name))
       ownKey(e, seen, ctx.home)
+      const mark = markOf(i, config)
+      if (mark) e.mark = mark
       const also = i.kind === 'skill' && !i.inLibrary ? (readers.get(at) ?? []).filter((x) => x !== ai) : []
       out.push(also.length ? { ...e, alsoIn: also } : e)
     }
@@ -145,7 +151,7 @@ export function claudeItems(ctx: AiCtx): ContextItem[] {
  * `items` are `claudeItems`; `present` are the keys already in the list. The agents have their own entries (agent-entries.ts). A stashed plugin stays in Claude Code's list, turned off.
  * `markOf`: what tells each one from another of the same name, on or off (R8).
  */
-export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>, home: string, markOf: (i: ContextItem, config: McpConfig | null) => string | undefined = () => undefined): Entry[] {
+export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>, home: string, markOf: MarkOf = () => undefined): Entry[] {
   const all = Object.values(byId)
   const seen = new Set(present)
   return items.flatMap((i) => {

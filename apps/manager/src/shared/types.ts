@@ -88,7 +88,7 @@ export interface Entry {
   file?: string
   /** Where the item is now, the library included: what tells two of the same name apart when one is switched or removed. */
   place?: string
-  /** A Claude Code connector or skill itself, on or off, among others of the same name: the open details follow it, and an action on another one is refused. */
+  /** A connector or skill itself, on or off, among others of the same name: the open details follow it, and an action on another one is refused. */
   mark?: string
   /** The other AIs that read the same skill folder: what happens to it happens in them too. */
   alsoIn?: Ai[]

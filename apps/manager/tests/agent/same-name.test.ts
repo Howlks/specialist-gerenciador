@@ -148,6 +148,24 @@ describe('one kept in the library and one put in the file again', () => {
     expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: { docs: server.address } })
     expect(readdirSync(join(a.home, '.specialist-agent/library/cursor/mcp'))).toHaveLength(1)
   })
+
+  test('Cursor: a window that still shows the list of before never moves the other one: its key may be of that one now', async () => {
+    const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: server.address } } })
+    await a.run('toggle', (await a.docs())[0]!.key, false)
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: { docs: server.command } })
+    await a.run('toggle', (await a.docs()).find((e) => e.enabled)!.key, false)
+    const [first, second] = (await a.docs()) as [Entry, Entry]
+    expect([first.key === second.key, first.mark === second.mark, !!first.mark]).toEqual([false, false, true])
+    // The first one comes back and leaves for good, so the second has the short key now.
+    expect((await a.run('toggle', first.key, true, null, first.mark)).state).toBe('done')
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: {} })
+    const [now] = (await a.docs()) as [Entry]
+    expect([now.key, now.mark]).toEqual([first.key, second.mark])
+    expect((await a.run('toggle', first.key, true, null, first.mark)).state).toBe('nothing')
+    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: {} })
+    expect((await a.run('toggle', now.key, true, null, now.mark)).state).toBe('done')
+    expect(JSON.stringify(a.read('.cursor/mcp.json'))).toContain(now.description === KEPT.url ? URL : 'godot-mcp')
+  })
 })
 
 test('the policy counts again when the job runs: what is on the disk may have changed since the list', async () => {

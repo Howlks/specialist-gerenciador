@@ -16,7 +16,7 @@ import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { listDirs, readJson } from './files.ts'
-import { claudeItems, connectorFields, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
+import { type MarkOf, claudeItems, connectorFields, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -236,13 +236,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
+    const markOf: MarkOf = (i, config) => (i.kind === 'skill' ? folderMark(i.path) : config ? claude.markOf?.(i.name, config) : undefined)
     const inClaude = claudeItems(ctx)
-    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key)), ctx.home, (i, config) => (i.kind === 'skill' ? folderMark(i.path) : claude.markOf?.(i.name, config))))
+    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key)), ctx.home, markOf))
     const clones = folders(cat, byId, registry, inClaude)
     const withAgents = new Set(clones.filter((e) => isAgentEntry(e) && e.enabled !== null).map((e) => e.itemId!))
     fromClaude.push(...looseAgentEntries(ctx, inClaude, withAgents))
     // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
-    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...clones]
+    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId, markOf), ...clones]
     // R10 of scan-installed.md: an item already found (Cursor and Codex included) does not become an app.
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))
