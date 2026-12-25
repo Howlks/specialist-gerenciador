@@ -36,7 +36,7 @@ R17. The agent joins the private catalog with `loadPrivateCatalog` and again aft
 ## Files
 
 - `packages/core/src/private-catalog.ts:29` — `isPrivate`; `:40` — `hasHiddenChars`; `:58` — `privateUrlProblem`; `:197` — `mergePrivateCatalog` (R1, R9 to R13)
-- `packages/core/src/node/private-catalog.ts:63` — `loadPrivateCatalog`; `:121` — `fetchPrivateCatalog`; `:179` — `savePrivateCatalog`; `:190` — `removePrivateCatalog` (R3 to R8)
+- `packages/core/src/node/private-catalog.ts:68` — `loadPrivateCatalog`; `:126` — `fetchPrivateCatalog`; `:184` — `savePrivateCatalog`; `:195` — `removePrivateCatalog` (R3 to R8)
 - `packages/cli/src/commands/private.ts:62` — `privateCatalog`, the command (R1 to R8)
 - `packages/cli/src/context.ts:68` — `loadCliCatalog`: `catalog`, `publicCatalog` and `privateCatalog` (R9, R14 to R16)
 - `packages/cli/src/policy.ts:46` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)

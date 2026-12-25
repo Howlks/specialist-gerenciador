@@ -3,7 +3,7 @@
 // temporary folder with no working tree, so none of its files, links or hooks ever reaches the disk as a file.
 // Access is the user's own Git access: nothing here reads, keeps or passes on a credential.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { MAX_CATALOG_BYTES } from '../catalog.ts'
@@ -30,12 +30,17 @@ export function privatePaths(root: string) {
 
 /** A regular file up to `max` bytes, as UTF-8; null when it is anything else (a link included) or cannot be read. */
 function readRegular(file: string, max: number): string | null {
+  let fd: number | null = null
   try {
-    const st = lstatSync(file)
-    if (!st.isFile() || st.size > max) return null
-    return decode(readFileSync(file))
+    // Size and content come from the same open file. Without O_NONBLOCK, a pipe with this name would hold the open.
+    fd = openSync(file, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0))
+    const st = fstatSync(fd)
+    if (!st.isFile() || st.size > max || lstatSync(file).isSymbolicLink()) return null
+    return decode(readFileSync(fd))
   } catch {
     return null
+  } finally {
+    if (fd !== null) closeSync(fd)
   }
 }
 
