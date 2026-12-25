@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkFlags, parseArgs } from '../src/args.ts'
 import { langOf, takeLang } from '../src/lang.ts'
+import { overwriteAnswer } from '../src/commands/pro.ts'
 import { isYes } from '../src/ui.ts'
 
 const world = (locale: string, timeZone = 'Europe/London') => () => ({ locale, timeZone })
@@ -35,5 +36,15 @@ describe('the language of the terminal', () => {
   it('a confirmation accepts yes in both languages', () => {
     for (const a of ['s', 'S', 'sim', 'y', 'YES']) expect(isYes(a)).toBe(true)
     for (const a of ['', 'n', 'no', 'não', 'ok']) expect(isYes(a)).toBe(false)
+  })
+})
+
+describe('the answer about a file that already exists', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('takes the letters of each language, and in English s is skip, never a yes', () => {
+    expect(['s', 'n', 't', 'p', ''].map(overwriteAnswer)).toEqual(['yes', 'no', 'all', 'none', 'no'])
+    vi.stubEnv('SA_LANG', 'en')
+    expect(['y', 'n', 'a', 's', 'skip', ''].map(overwriteAnswer)).toEqual(['yes', 'no', 'all', 'none', 'none', 'no'])
   })
 })
