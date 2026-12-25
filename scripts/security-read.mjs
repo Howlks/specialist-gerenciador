@@ -24,11 +24,11 @@ const toPosix = (p) => String(p).replace(/\\/g, "/");
  * The findings and packages of the files read (analyze-outside-item R4): `files` is `[{ caminho, texto }]` in reading
  * order, `cited` the paths an install script runs (catalog-security R22), `agentFiles` the ones a catalog item installs as
  * agents, read as instructions wherever they are (core/agents-in-catalog.md R6), and `paths` every path of the tree, for the
- * binaries (R23). Paths are relative to the repository root; a `\` is read as `/`. The findings are sorted the most
+ * binaries (R23). `unread` has the findings of what could not be read (scan-links), after the others of the same level. Paths are relative to the repository root; a `\` is read as `/`. The findings are sorted the most
  * severe first and cut at `max`; the packages are unique by ecosystem and name, in reading order, and `agentPackages` has
  * those each agent file runs (package-provenance R5).
  */
-export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles = new Set(), paths = [], max = MAX_FINDINGS } = {}) {
+export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles = new Set(), paths = [], unread = [], max = MAX_FINDINGS } = {}) {
   files = files.map((a) => ({ ...a, caminho: toPosix(a.caminho) }));
   cited = new Set([...cited].map(toPosix));
   paths = paths.map(toPosix);
@@ -36,7 +36,7 @@ export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles 
   for (const a of files) {
     for (const x of scanFile(a.caminho, a.texto, repo, { cited: cited.has(a.caminho), instruction: agentFiles.has(a.caminho) })) if (!repeated(findings, x)) findings.push(x);
   }
-  findings.push(...hookFindings(files), ...binaryFindings(paths));
+  findings.push(...hookFindings(files), ...binaryFindings(paths), ...unread);
   const ofAgents = {};
   for (const a of files) {
     const list = agentFiles.has(a.caminho) ? agentPackages(a.texto) : [];

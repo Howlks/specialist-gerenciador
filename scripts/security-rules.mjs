@@ -37,10 +37,11 @@ export const FINDING_LEVEL = {
   "pacote-recente": "warning",
   "pos-instalacao": "info",
   binario: "info",
+  "instrucao-nao-lida": "warning",
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -121,7 +122,7 @@ export function overallLevel(findings) {
 // error, not skipped for size, and with at least one file read. A record from before the file count (no `read`) still counts.
 const codeWasRead = (c) => !!c && !c.erro && !c.skipped && (c.regras != null || !!c.commit) && c.read !== 0;
 
-const NOT_READ = ["large", "overLimit", "binaries", "otherSource"];
+const NOT_READ = ["large", "overLimit", "binaries", "otherSource", "links", "submodules", "lfs"];
 // The checks that come from the repository's stats and the catalog entry, not from reading it (analyze-outside-item R10).
 const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial"];
 
@@ -130,7 +131,7 @@ const SKILLS_ADD = /\bskills(?:@[\w.-]+)?\s+add\s+(\S+)/;
 const installsSkillsOf = ({ i, repo } = {}) => i?.t === "cmd" && Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => SKILLS_ADD.exec(c)?.[1].toLowerCase() === String(repo).toLowerCase());
 
 /**
- * What the seal says was read (catalog-security R26): the four not-read counters, `read`, `coverage` and `source`.
+ * What the seal says was read (catalog-security R26): the not-read counters, `read`, `coverage` and `source`.
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
@@ -1134,6 +1135,44 @@ export const shouldScan = (item) => !!item && typeof item.repo === "string" && i
 export function binaryFindings(paths) {
   const first = [...paths].filter(isBinary).sort()[0];
   return first ? [{ id: "binario", level: "info", file: first }] : [];
+}
+
+// How scanFile reads a file, or null when it does not: two paths with the same kind get the same rules.
+const fileKind = (filePath, { cited = false, instruction = false } = {}) => {
+  if (isPackageJson(filePath)) return "package";
+  if (instruction || INSTRUCTIONS.test(filePath)) return "instrucoes";
+  if (CONFIG.test(filePath)) return CONFIG.exec(filePath)[2];
+  return cited || isCode(filePath) ? `codigo ${posix.extname(filePath).toLowerCase()}` : null;
+};
+
+/**
+ * The files links put at another path (`followLinks`) that the scan still has to read there (scan-links): the ones
+ * the rules read at that path and that are not read the same way at their own. `cited` and `agents` as in `readOrder`.
+ */
+export function linkedToRead(linked, { cited = new Set(), agents = new Set() } = {}) {
+  const kind = (p) => fileKind(p, { cited: cited.has(p), instruction: agents.has(p) });
+  const seen = new Set();
+  return linked.filter((a) => {
+    const k = kind(a.caminho);
+    // Several links to one text, read the same way: once.
+    const key = `${k} ${a.to}`;
+    if (!k || k === kind(a.to) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/**
+ * The finding of each path the scan could not read where the AI takes orders from (scan-links): an instruction, a
+ * hook or connector configuration, a package.json or a file its install scripts run. `files` were found but not read;
+ * `places` (a link that leads nowhere the scan can follow, a submodule) can also be a folder: one where instructions
+ * live, or one a plugin manifest names (`named`).
+ */
+export function unreadFindings({ files = [], places = [], cited = new Set(), agents = new Set(), named = new Set() }) {
+  const matters = (p) => cited.has(p) || !/^(codigo|null)/.test(String(fileKind(p, { instruction: agents.has(p) })));
+  const holds = (p) => INSTRUCTIONS.test(`${p}/x.md`) || [...named].some((n) => n === p || n.startsWith(`${p}/`));
+  const paths = new Set([...files.filter(matters), ...places.filter((p) => matters(p) || holds(p))]);
+  return [...paths].sort().map((file) => ({ id: "instrucao-nao-lida", level: FINDING_LEVEL["instrucao-nao-lida"], file }));
 }
 
 /** Every finding id the rules can write (the keys of FINDING_LEVEL): the site and the manager need a text for each one. */
