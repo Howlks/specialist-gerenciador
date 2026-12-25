@@ -36,6 +36,7 @@ import { executePlan, type Summary } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { cliPolicy, printRefused, stopContextChange } from '../policy.ts'
 import { CLI, ask as askTerminal, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
+import { sealText } from '../seal.ts'
 import { showChange } from './library.ts'
 import { langOf, say as tx } from '../lang.ts'
 
@@ -114,8 +115,8 @@ export function exportProfile(ctl: ContextController, catalog: Catalog | null, a
     say()
     say(c.dim(wrap(tx(`Perfil ${p.id}: ${out.enabled.length} ${out.enabled.length === 1 ? 'fica ligado' : 'ficam ligados'} e ${out.stashed.length} na biblioteca. Quem recebe vê tudo antes e confirma com: ${CLI} profile import <código>`, `Profile ${p.id}: ${out.enabled.length} ${out.enabled.length === 1 ? 'stays on' : 'stay on'} and ${out.stashed.length} in the library. Whoever gets it sees everything first and confirms with: ${CLI} profile import <code>`), 2)))
   }
-  if (leftOut.length) say(c.dim(wrap(tx(`${plural(leftOut.length, 'nome ficou', 'nomes ficaram')} de fora porque não ${leftOut.length === 1 ? 'é item' : 'são itens'} do catálogo (itens locais ou nomes soltos): ${leftOut.join(', ')}.`, `${plural(leftOut.length, 'name was', 'names were')} left out because it ${leftOut.length === 1 ? 'is not' : 'are not'} in the catalog (local items or loose names): ${leftOut.join(', ')}.`), 2)))
-  if (programs.length) say(c.dim(wrap(tx(`${plural(programs.length, 'programa ficou', 'programas ficaram')} de fora porque não ${programs.length === 1 ? 'entra' : 'entram'} no contexto da IA: ${programs.join(', ')}.`, `${plural(programs.length, 'program was', 'programs were')} left out because it ${programs.length === 1 ? 'entra' : 'entram'} in the AI's context: ${programs.join(', ')}.`), 2)))
+  if (leftOut.length) say(c.dim(wrap(tx(`${plural(leftOut.length, 'nome ficou', 'nomes ficaram')} de fora porque não ${leftOut.length === 1 ? 'é item' : 'são itens'} do catálogo (itens locais ou nomes soltos): ${leftOut.join(', ')}.`, `${plural(leftOut.length, 'name was', 'names were')} left out because ${leftOut.length === 1 ? 'it is not' : 'they are not'} in the catalog (local items or loose names): ${leftOut.join(', ')}.`), 2)))
+  if (programs.length) say(c.dim(wrap(tx(`${plural(programs.length, 'programa ficou', 'programas ficaram')} de fora porque não ${programs.length === 1 ? 'entra' : 'entram'} no contexto da IA: ${programs.join(', ')}.`, `${plural(programs.length, 'program was', 'programs were')} left out because ${programs.length === 1 ? 'it does' : 'they do'} not enter the AI's context: ${programs.join(', ')}.`), 2)))
   say()
   return 0
 }
@@ -130,9 +131,6 @@ export interface ImportDeps {
   hasPrereq?: (id: string) => boolean | null
   policy?: readonly PolicySource[]
 }
-
-const SEAL_TEXT: Record<ItemSeal, string> = { get ok() { return tx('analisado', 'analyzed') }, get warning() { return tx('atenção', 'review first') }, get risk() { return tx('risco', 'risk') }, get none() { return tx('sem selo', 'no seal') } }
-const SEAL_COLOR: Record<ItemSeal, (s: string) => string> = { ok: c.green, warning: c.yellow, risk: c.red, none: c.dim }
 
 const names = (list: readonly string[], max = 12) => (list.length > max ? tx(`${list.slice(0, max).join(', ')} e mais ${list.length - max}`, `${list.slice(0, max).join(', ')} and ${list.length - max} more`) : list.join(', '))
 const itemNames = (list: readonly ContextItem[]) => names(list.map((i) => i.name))
@@ -268,8 +266,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   say('  ' + c.bold(tx('Segurança dos itens a instalar', 'Security of the items to install')))
   if (!toInstall.length) say(c.dim(tx('    Nada a instalar.', '    Nothing to install.')))
   for (const x of toInstall) {
-    const s = seal(index.byId[x])
-    say(`    ${nameOf(x)}  ${c.dim(x)} · ${SEAL_COLOR[s](SEAL_TEXT[s])}${advanced.has(x) ? c.yellow(tx(' · uso avançado', ' · advanced use')) : ''}`)
+    say(`    ${nameOf(x)}  ${c.dim(x)} · ${sealText(index.byId[x])}${advanced.has(x) ? c.yellow(tx(' · uso avançado', ' · advanced use')) : ''}`)
   }
   printAdvanced(advItems, advPacks)
 

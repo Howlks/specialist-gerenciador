@@ -19,6 +19,7 @@ import { aiNames, listText, readAi } from '../context-controller.ts'
 import { printAdvanced } from '../install/print.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { cliPolicy } from '../policy.ts'
+import { sealText } from '../seal.ts'
 import { CLI, c, fail, say, tilde, wrap } from '../ui.ts'
 
 export interface RuleDeps {
@@ -147,17 +148,11 @@ async function catalogRule(word: string, flags: Flags, load: NonNullable<RuleDep
   return { item, advanced: flagged || securityLevel(item) === 'risk', warn: () => (flagged ? printAdvanced(isAdvancedItem(item, []) ? [item] : [], packs) : undefined) }
 }
 
-const SEAL: Record<string, () => string> = {
-  ok: () => c.green(tx('analisada, sem alertas', 'analyzed, no warnings')),
-  warning: () => c.yellow(tx('analisada, com avisos', 'analyzed, with warnings')),
-  risk: () => c.red(tx('analisada, com risco', 'analyzed, with risk')),
-}
-
 /** Where a catalog rule comes from: the exact text, its license and what the scan said. */
 function showSource(m: CatalogItem): void {
   say(`    ${c.bold(m.name)}  ${c.dim(m.id)}`)
   say(c.dim(`      https://github.com/${m.repo}/blob/${m.i.commit}/${m.i.file}`))
-  say(`      ${tx('Licença', 'License')}: ${licenseInfo(m.gh.license, langOf()).t}  ·  ${tx('Segurança', 'Security')}: ${(SEAL[securityLevel(m) ?? ''] ?? (() => c.yellow(tx('sem análise', 'not analyzed'))))()}`)
+  say(`      ${tx('Licença', 'License')}: ${licenseInfo(m.gh.license, langOf()).t}  ·  ${tx('Segurança', 'Security')}: ${sealText(m)}`)
 }
 
 export async function changeRule(open: () => ContextController, action: 'install' | 'remove', words: readonly string[], flags: Flags, { folder, confirm, catalog = getCatalog, fetch }: RuleDeps): Promise<number> {

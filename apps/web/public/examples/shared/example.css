@@ -29,7 +29,7 @@ html.sa-pending body{visibility:hidden}
 .sa-short{display:none}
 #sa-bar a:focus-visible,#sa-bar button:focus-visible{outline:2px solid #f2a372;outline-offset:2px}
 @media (max-width:760px){.sa-how span{display:none}.sa-how{width:32px;padding:0;justify-content:center}.sa-dot,.sa-pack{display:none}}
-@media (max-width:420px){.sa-long{display:none}.sa-short{display:inline}.sa-bar-row{gap:8px}.sa-made{font-size:12.5px}}
+@media (max-width:420px){.sa-long{display:none}.sa-short{display:inline}.sa-bar-row{gap:8px}.sa-made{flex:0 1 auto;white-space:normal;text-wrap:balance;font-size:12.5px}}
 
 /* Back to top (docs/specs/site/back-to-top.md R8): dark like the bar, bottom right, above the safe area. */
 .sa-top{position:fixed;z-index:999;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:40px;height:40px;display:grid;place-items:center;margin:0;padding:0;color:#e8eaed;background:rgba(14,15,18,.84);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px) scale(.9);transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1),visibility 0s linear .18s,border-color .12s}

@@ -28,7 +28,7 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:264` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
+- `packages/cli/test/controller.test.ts:265` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:318` — pinning applies to the profiles (R5)
 - `packages/cli/test/controller.test.ts:91-165` — `activate_profile` returns the `command` and the fake home stays the same (R8)
 - `packages/cli/test/manager-store.test.ts:60` — a 3.2.0 store, with its profiles file, is not read: no user profile and no pin (R1)
 - The library's own tests: "profiles" in `test/core/controller-pure.test.ts` and `test/core/controller-library.test.ts`.

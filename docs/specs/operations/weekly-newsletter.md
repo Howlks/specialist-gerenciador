@@ -31,7 +31,7 @@ R14. A draft names the commit of today's side in `commit`, a line of its header 
 - `scripts/changes.mjs:68` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:46` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
-- `apps/web/src/lib/i18n/texts/security.ts:4` — the words of the seals on the site; `:121` — `sealWords` (R3, R4)
+- `packages/core/src/seal-texts.ts` — the words of the seals, `sealWords` (R3, R4)
 - `.github/workflows/newsletter.yml` — the Action (R8, R13); `.github/workflows/robot-watch.yml` — its name in the list of the watch
 - `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:67` — `BOT_ISSUES`, its title
 - `data/newsletter/` — one file per week, written by the Action
