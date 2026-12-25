@@ -27095,7 +27095,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -27127,7 +27127,7 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
     "findings": [],
@@ -27136,8 +27136,8 @@
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 0,
-     "read": 0,
-     "coverage": "none",
+     "read": 32,
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -27209,7 +27209,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -27241,7 +27241,7 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
     "findings": [],
@@ -27250,8 +27250,8 @@
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 0,
-     "read": 0,
-     "coverage": "none",
+     "read": 33,
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -27324,7 +27324,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -27356,7 +27356,7 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
     "findings": [],
@@ -27364,9 +27364,9 @@
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 0,
-     "read": 0,
-     "coverage": "none",
+     "otherSource": 198,
+     "read": 25,
+     "coverage": "partial",
      "source": "repo"
     }
    }
@@ -27439,7 +27439,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -27471,7 +27471,7 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
     "findings": [],
@@ -27479,9 +27479,9 @@
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 0,
-     "read": 0,
-     "coverage": "none",
+     "otherSource": 25,
+     "read": 34,
+     "coverage": "partial",
      "source": "repo"
     }
    }
@@ -27552,7 +27552,7 @@
    },
    "security": {
     "level": "ok",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-25",
     "checks": [
      {
       "id": "origem",
@@ -27584,17 +27584,23 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
-    "findings": [],
+    "findings": [
+     {
+      "id": "pos-instalacao",
+      "level": "info",
+      "file": "package.json"
+     }
+    ],
     "reading": {
      "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 0,
-     "read": 0,
-     "coverage": "none",
+     "otherSource": 11,
+     "read": 41,
+     "coverage": "partial",
      "source": "repo"
     }
    }
