@@ -1,6 +1,6 @@
 // specialist-agent project: the specialist.json against Claude Code, in a fake home folder with fake executePlan,
 // askAgent and terminal questions. No real install command runs and the real ~/.claude is never read.
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
@@ -270,6 +270,36 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
     expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
     expect(text()).toMatch(/Itens: caveman/)
     expect(text()).toMatch(/library return claude:skill:caveman/)
+  })
+
+  it('an extra that changed while the question was open is left out and named, and the others go', async () => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    const skills = join(h.home, '.claude', 'skills')
+    answers.list = ['s']
+    answers.during = () => {
+      renameSync(join(skills, 'caveman'), join(h.home, 'moved-by-the-person'))
+      write(join(skills, 'caveman', 'SKILL.md'), skill('caveman', 'Another one.'))
+    }
+    const text = output()
+    expect(await run(h, {}), text()).toBe(1)
+    expect(answers.asked).toHaveLength(1)
+    expect(text().replace(/\s+/g, ' ')).toContain('Mudaram enquanto você decidia e ficam como estão: caveman.')
+    expect([existsSync(join(skills, 'caveman')), existsSync(join(skills, 'roblox-game'))]).toEqual([true, false])
+    expect(text()).toMatch(/library return claude:skill:roblox-game/)
+  })
+
+  it.each(['gone', 'pinned'])('with nothing left to store, because the only extra is now %s, nothing changes', async (how) => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    const at = join(h.home, '.claude', 'skills', 'caveman')
+    answers.list = ['s']
+    answers.during = () => (how === 'gone' ? rmSync(at, { recursive: true }) : write(join(h.home, '.specialist-agent', 'profiles.json'), { version: 1, pinned: ['caveman'], profiles: {} }))
+    const text = output()
+    expect(await run(h, {}), text()).toBe(1)
+    expect(text()).toContain('Nada foi guardado.')
+    expect(existsSync(at)).toBe(how === 'pinned')
+    expect(existsSync(join(h.home, '.specialist-agent', 'library'))).toBe(false)
   })
 })
 

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import { loadPolicy, type LoadedPolicy } from '@specialist-agent/core/node/policy'
+import { whatIsThere } from '@specialist-agent/core/node/remove-from-ai'
 import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
@@ -25,6 +26,7 @@ import {
   readTextStrict,
   writeText,
   type Catalog as ContextCatalog,
+  type ContextItem,
   type ProjectDiff,
   type ProjectEntry,
   type ProjectManifest,
@@ -203,12 +205,15 @@ function showCommitNotes(missing: readonly ProjectEntry[], catalog: Catalog): vo
  * store moves a pinned item too, so the pinned ones are left out here.
  */
 async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: ContextPolicy): Promise<number> {
-  const pinned = pinMatch(ctl.profilesConfig().pinned)
   // What the policy requires stays on, like a pinned item (core/team-policy.md R15).
   const required = new Set(heldItems(diff.extra.map((e) => e.id), policy.byId, policy.sources).map((r) => r.id))
-  const stash = diff.extra.filter((e) => !required.has(e.id)).flatMap((e) => e.items).filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
+  const storable = (items: readonly ContextItem[]) => {
+    const pinned = pinMatch(ctl.profilesConfig().pinned)
+    return items.filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
+  }
+  const stash = storable(diff.extra.filter((e) => !required.has(e.id)).flatMap((e) => e.items))
   if (!stash.length) return 0
-  const ids = stash.map((i) => i.id)
+  const seen = new Map(stash.map((i) => [i.id, whatIsThere(ctl, i)]))
   say()
   say(wrap(tx('Os itens que sobram podem ir para a biblioteca: deixam de carregar em toda conversa e nada é apagado.', 'The extra items can go to the library: they stop loading in every conversation and nothing is deleted.'), 2))
   say(wrap(tx(`Itens: ${stash.map((i) => i.name).join(', ')}`, `Items: ${stash.map((i) => i.name).join(', ')}`), 4))
@@ -216,10 +221,19 @@ async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: Con
     say(tx('  Nada foi guardado.', '  Nothing was stored.'))
     return 0
   }
+  // What goes is what was shown: the computer may have changed while the question was open.
+  const same = new Set(storable(ctl.items(AI)).filter((i) => seen.get(i.id) === whatIsThere(ctl, i)).map((i) => i.id))
+  const changed = stash.filter((i) => !same.has(i.id)).map((i) => i.name).join(', ')
+  if (changed) say(c.yellow(wrap(tx(`Mudaram enquanto você decidia e ficam como estão: ${changed}.`, `Changed while you were deciding, so they stay as they are: ${changed}.`), 2)))
+  const ids = stash.map((i) => i.id).filter((id) => same.has(id))
+  if (!ids.length) {
+    say(tx('  Nada foi guardado.', '  Nothing was stored.'))
+    return 1
+  }
   const results = ctl.store(ids, { ai: AI })
   results.forEach(showChange)
   say(c.dim(wrap(tx(`Para trazer de volta: ${CLI} library return ${ids.join(' ')}`, `To bring them back: ${CLI} library return ${ids.join(' ')}`), 2)))
-  return results.some((r) => r.errors.length) ? 1 : 0
+  return changed || results.some((r) => r.errors.length) ? 1 : 0
 }
 
 /** R23: the manifest's profile, shown like `profile --dry-run`, applied only after a yes (`--yes` is not an answer). */

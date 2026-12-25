@@ -65,7 +65,7 @@ function destination(ctl: ContextController, i: ContextItem, ai: RemovableAi, no
 }
 
 /** Which item is in that place now: a skill's folder or a server's configuration. Empty when it cannot be read. */
-function whatIsThere(ctl: ContextController, i: ContextItem): string {
+export function whatIsThere(ctl: ContextController, i: ContextItem): string {
   if (i.kind !== 'mcp') return folderMark(i.path)
   const config = configsOf(ctl.adapters[i.ai])(i)
   return config ? JSON.stringify(config) : ''

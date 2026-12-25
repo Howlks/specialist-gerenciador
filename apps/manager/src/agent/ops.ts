@@ -1,10 +1,11 @@
 // Builds the steps of each action: install, update, enable, disable and remove.
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
-import { checkoutSteps, pinnedNpm } from '@specialist-agent/core/pinning'
+import { checkoutSteps, pinnedCommit, pinnedNpm } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
@@ -193,8 +194,36 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     return r
   }
 
+  interface UpdateOptions { lang: Lang; pc: PC | null; status?: StatusInfo | null }
+
+  /** The steps of an update, judged again when its turn comes: the job may have waited in the queue. */
+  function updateSteps(e: Entry, m: CatalogItem | null | undefined, o: UpdateOptions): RunStep[] {
+    const steps = stepsToUpdate(e, m, o)
+    const first = steps.findIndex((s) => s.k !== 'header')
+    return steps.map((s, n) => (n === first ? { ...s, before: (log) => stillTheSame(e, m, o, log) } : s))
+  }
+
+  /** What the catalog makes an update install. A plugin's is its marketplace's, compared in its own step (`updatePlugin`). */
+  const fromCatalog = (e: Entry, m: CatalogItem | null | undefined) => {
+    const byRecipe = !!m && (e.source === 'folder' || (e.source === 'program' && !e.npm))
+    return { version: e.npm ? pinnedNpm(m, e.npm) : releasedCommit(e, m), recipe: byRecipe ? [m.i, pinnedCommit(m)] : null, newer: !!m?.newer }
+  }
+
+  /** Whether an update may still go in as it was shown, by the disk, the policy and the catalog of this moment. The log says why not. */
+  function stillTheSame(e: Entry, m: CatalogItem | null | undefined, { lang, status }: UpdateOptions, log: Log): boolean {
+    const byId = items()
+    const now = fromCatalog(e, byId[e.itemId || ''])
+    const shown = status?.status === 'update' ? status.latest : null
+    const other = !isDeepStrictEqual(now, fromCatalog(e, m)) || (!!now.version && !!shown && shown !== now.version && shown !== now.version.slice(0, 7))
+    const why = replacedOnDisk(e)
+      ? [texts(lang).replaced(e.name)]
+      : [...updateStops(afterUpdate(e, status), byId, readPolicy(ctx)).map((r) => r[lang]), ...(e.source !== 'plugin' && other ? [texts(lang).updateChanged(e.name)] : [])]
+    for (const w of why) log(`! ${w}\n`)
+    return !why.length
+  }
+
   /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
-  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
+  function stepsToUpdate(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: UpdateOptions): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
     // One a plugin runs under another name counts too (R14).
     // Neither does one of a newer app: without its item, the update would go past the analyzed commit (core/catalog-validate-download.md R26).
