@@ -10,7 +10,7 @@ import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
-import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { COMMIT_RE, installLines, npmPinned, words, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
 import { referenceProblems, referenceThemeProblems, staleSources } from "../packages/core/src/reference-setup.ts";
 import { coverProblems, readCovers } from "./covers.mjs";
 
@@ -215,6 +215,12 @@ export function validateFilters(item, where) {
   fromSet("targets", TARGETS);
   if (item.access !== undefined && !ACCESS_TYPES.includes(item.access)) errors.push(`${where}: "access" é um destes: ${ACCESS_TYPES.join(", ")}`);
   if (item.offline !== undefined && ![0, 1, true, false].includes(item.offline)) errors.push(`${where}: "offline" é 1 (funciona sem internet) ou 0 (precisa de internet)`);
+  // The plan and the item page say it with the note, so the note must name the version the commands install.
+  if (item.selfUpdate !== undefined) {
+    const versions = installLines(item.i).filter((l) => !/\bskills@\S+\s+add\b/.test(l)).flatMap(words).filter((x) => /.@\d/.test(x) && npmPinned(x)).map((x) => x.slice(x.lastIndexOf("@") + 1));
+    if (item.selfUpdate !== 1) errors.push(`${where}: "selfUpdate" só pode ser 1`);
+    if (!versions.length || !versions.every((v) => [item.note, item.en?.note].every((x) => String(x || "").includes(v)))) errors.push(`${where}: com "selfUpdate", "note" e "en.note" dizem a versão que o comando instala (${versions.join(", ") || "nenhuma fixa"})`);
+  }
   if (item.disk !== undefined && !(typeof item.disk === "number" && item.disk > 0 && item.disk <= 2000)) errors.push(`${where}: "disk" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
   return errors;
 }

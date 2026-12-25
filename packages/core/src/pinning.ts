@@ -133,6 +133,12 @@ export function unpinnedWords(w: readonly string[]): Unpinned[] {
 export const installLines = (i: Partial<InstallSpec> | null | undefined): string[] =>
   [...(i?.c || []), ...(i?.all || []), i?.win, i?.mac].filter((x): x is string => typeof x === 'string' && !!x.trim())
 
+/** The exact version of an npm package the item's commands install (`<package>@1.2.3`); null when no command names one. */
+export function installedVersionOf(i: Partial<InstallSpec> | null | undefined, pkg: string): string | null {
+  const spec = installLines(i).flatMap(words).find((x) => x.startsWith(pkg + '@') && npmPinned(x))
+  return spec ? spec.slice(pkg.length + 1) : null
+}
+
 type Texts = { run?: unknown; note?: unknown; msg?: unknown; msgWin?: unknown; msgMac?: unknown }
 
 /**

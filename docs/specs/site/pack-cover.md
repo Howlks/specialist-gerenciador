@@ -22,7 +22,7 @@ R8. The manager's Packs screen uses the same covers, read from the site at its f
 - `apps/web/public/covers/` — the cover files: one per pack and one per theme (R1)
 - `scripts/covers.mjs:41` — `readCovers`; `:21` — `pngSize`, from the first 24 bytes of the file (R1, R2)
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
-- `scripts/validate.mjs:261` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
+- `scripts/validate.mjs:267` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
 - `scripts/data.mjs:345` — `readInputs`, which reads the folder; `:266` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:281` — `packCover`; `:288` — `packMetadata` (R3, R4)

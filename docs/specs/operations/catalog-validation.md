@@ -19,7 +19,7 @@ R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `advanced` can only be `1` or `true`; `risk` is required, 20 to 500 characters, with `en.risk`; `network` only on an item, with `en.network`, also 20 to 500. `risk` or `network` without `advanced` is an error.
 R10. Videos: 1 to 6 on an item, 1 to 4 on a pack (`MAX_PACK_VIDEOS` from the core, the most the pack card shows); YouTube or Instagram `url`; `title` and `creator` up to 200 characters; `channel` from the same service; `checked` (YYYY-MM-DD); `language` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error. `videoQuery`, optional and only on an item (the search term of `operations/video-suggestions.md` R7), is text of 3 to 80 characters with no line break and no space at either end; on a pack it is an error.
 R11. Preview (item and pack): only the keys `before`, `after`, `task`, `taskEn`, `clip` and `credit`. `before` and `after` with different `src` and different content (SHA-256 of the files), webp, avif, png or jpg image at `/previas/<id>/<arquivo>`, where the folder is the item or pack id and the file follows the id format (the clip too); up to 400 KB; `before`, `after` and `clip` with `alt` and `altEn` (10 to 300); `task` and `taskEn` (20 to 500); `clip` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credit.autor` up to 120 characters and `credit.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
-R12. Filters: `uses` and `targets` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `access` from the list there; `offline` 0, 1, `true` or `false`; `disk` a number greater than 0 and up to 2000 (GB). `equivalents`: a non-empty list of ids of other items of the catalog, no repeats (`manager/system-tips.md` R18).
+R12. Filters: `uses` and `targets` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `access` from the list there; `offline` 0, 1, `true` or `false`; `disk` a number greater than 0 and up to 2000 (GB). With `selfUpdate` (only 1; `core/install-plan.md` R15), `note` and `en.note` name the exact version the commands install. `equivalents`: a non-empty list of ids of other items of the catalog, no repeats (`manager/system-tips.md` R18).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `theme` (when the catalog has `themes`), no `network`, no `cover` written by hand. The same run checks the files of `apps/web/public/covers/` (`site/pack-cover.md` R2, R3) and each reference setup: its `source`, `summary`, `missing` and theme, with `checked` not after the build clock (`today`, from `generateData`); a source older than 180 days does not fail and is listed after "Catálogo ok" (`core/reference-setups.md` R2 to R4).
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
 R15. A catalog without the top-level lists (`items`, `packs`) or maps (`kinds`, `categories`, `environments`, `prerequisites`), with an item or pack that is not an object, or stats without `repos` is reported as errors, never as an exception; the other checks only run once the shape is right.
@@ -29,10 +29,10 @@ R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` 
 
 ## Files
 
-- `scripts/validate.mjs:261` — `validateCatalog`
-- `scripts/validate.mjs:60` — `validateId`; `:69` — `validateAdvanced`; `:31` — `validateOneLines`; `:42` — `validatePinning` (R16, R17); `:240` — `validateTools` (R18)
+- `scripts/validate.mjs:267` — `validateCatalog`
+- `scripts/validate.mjs:60` — `validateId`; `:69` — `validateAdvanced`; `:31` — `validateOneLines`; `:42` — `validatePinning` (R16, R17); `:246` — `validateTools` (R18)
 - `scripts/validate.mjs:114` — `validatePreview`; `:170` — `validateVideos`; `:197` — `validateVideoQuery`; `:207` — `validateFilters`
-- `packages/core/src/pinning.ts:111` — `unpinnedPackages`; `:133` — `installLines`; `:142` — `shownTexts`; `:13` — `COMMIT_RE`
+- `packages/core/src/pinning.ts:111` — `unpinnedPackages`; `:133` — `installLines`; `:148` — `shownTexts`; `:13` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:211` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
