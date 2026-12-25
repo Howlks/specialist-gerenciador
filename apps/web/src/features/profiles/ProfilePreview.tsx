@@ -2,6 +2,7 @@
 // What a profile enables, stashes and installs, with each item's seal and the advanced-use mark, and its context
 // weight (docs/specs/site/profile-showcase.md R13, R14). It only reads the catalog: nothing installs from here.
 import type { PreviewItem } from '@specialist-agent/core/profile-showcase'
+import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Translator } from '@/lib/i18n/translate'
 import { Icon } from '@/components/Icon'
@@ -26,6 +27,12 @@ function Seal({ k }: { k: PreviewSeal }) {
   )
 }
 
+/** The item's name in the page language; the preview carries the Portuguese one. */
+const nameOf = (i: PreviewItem, T: Translator) => {
+  const item = itemById(i.id)
+  return item ? T.name(item) : i.name
+}
+
 function Items({ list }: { list: PreviewItem[] }) {
   const T = useT()
   const { openItem } = useDrawer()
@@ -34,7 +41,7 @@ function Items({ list }: { list: PreviewItem[] }) {
       {list.map((i) => (
         <li key={i.id}>
           <button type="button" className={s.itemName} onClick={() => openItem(i.id)}>
-            {i.name}
+            {nameOf(i, T)}
           </button>
           <Seal k={previewSeal(i)} />
           {i.advanced && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
@@ -74,7 +81,7 @@ export function ProfilePreview({ view, level = 3 }: { view: ProfileView; level?:
         <H className={s.previewH}>{T.t('pf.enabledH')}</H>
         <Items list={view.enabled} />
         {view.dependencies.length > 0 && (
-          <p className="note">{T.tn('pf.deps', view.dependencies.length, { x: view.dependencies.map((i) => i.name).join(', ') })}</p>
+          <p className="note">{T.tn('pf.deps', view.dependencies.length, { x: view.dependencies.map((i) => nameOf(i, T)).join(', ') })}</p>
         )}
       </div>
       {view.stashed.length > 0 && (

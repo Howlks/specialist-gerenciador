@@ -28,8 +28,8 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `apps/web/src/features/packs/PackPage.tsx:222` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
 - `apps/web/src/features/packs/pack-tabs.ts:60` — `packTabs`; `:65` — `tabFromUrl`; `:71` — `writeTabUrl` (R2 to R8)
 - `apps/web/src/features/packs/pack-tabs.ts:43` — `packCourses`; `:49` — `communityVariations` (R4, R6)
-- `apps/web/src/features/packs/PackCard.tsx:48` — `usePackState`; `:127` — `PackActions`: the card's pieces the page reuses (R2)
-- `apps/web/src/features/packs/PackCard.tsx:164` — `PackCard`, with the "Instalar" link (R10)
+- `apps/web/src/features/packs/PackCard.tsx:48` — `usePackState`; `:129` — `PackActions`: the card's pieces the page reuses (R2)
+- `apps/web/src/features/packs/PackCard.tsx:169` — `PackCard`, with the "Instalar" link (R10)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block in the header (R2)
 - `apps/web/src/features/community/Community.tsx:14` — `CommunityGrid`, the showcase's cards (R6)
 - `apps/web/src/features/profiles/data.ts:21` — `profileOfTheme`; `apps/web/src/features/profiles/ProfileCard.tsx:114` — `ProfileCard`, the card the "Modo" tab shows (R13)
@@ -37,10 +37,10 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:108` — `help` in the public config (R7)
-- `apps/web/src/lib/seo.ts:38` — `packRoute`; `:288` — `packMetadata`; `:242` — `routeMetadata`, with the image (R11)
+- `apps/web/src/lib/seo.ts:38` — `packRoute`; `:297` — `packMetadata`; `:242` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:28` — `sitemapXml` (R12)
 - `apps/web/src/features/layout/PageTitle.tsx:42` — `titleOf`, the tab title in the page language (R11)
-- `apps/web/scripts/post-build.mjs:18` — `packPages`: the `packs/<id>/` folders and the export check (R1)
+- `apps/web/scripts/post-build.mjs:19` — `packPages`: the `packs/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 
 ## Tests

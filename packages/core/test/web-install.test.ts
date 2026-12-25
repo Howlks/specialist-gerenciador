@@ -18,6 +18,7 @@ import {
   cursorLink,
   effectiveAI,
   isOfferable,
+  noPathReasons,
   marketplaceText,
   readAI,
   readSkillIndex,
@@ -28,6 +29,7 @@ import {
   type WebInstallItem,
   type WebInstallPack,
 } from '../src/web-install.ts'
+import type { CatalogItem } from '../src/types.ts'
 
 const item = (over: Partial<WebInstallItem>): WebInstallItem => ({ id: 'x', kind: 'plugin', env: ['ccpc'], i: { t: 'cmd', c: ['claude plugin install x@y'] }, ...over })
 
@@ -48,6 +50,28 @@ describe('the ia value (R1, R3)', () => {
     expect(effectiveAI('gerenciador', true)).toBe('gerenciador')
     expect(effectiveAI('claude', false)).toBe('claude')
     expect(effectiveAI('', true)).toBe('')
+  })
+})
+
+describe('why an item has no path (R4)', () => {
+  const full = (over: Record<string, unknown>) => ({ ...item({}), cats: [], repo: 'a/b', ...over }) as unknown as CatalogItem
+  const info = { t: 'info', msg: 'x' }
+
+  it('works with the AI, only in Claude Code, or neither', () => {
+    const works = full({ id: 'works', kind: 'mcp', i: info, targets: ['cursor'] })
+    const claude = full({ id: 'claude' })
+    const nowhere = full({ id: 'nowhere', kind: 'skill', i: info, env: ['ccpc'] })
+    expect(noPathReasons('cursor', [works, claude])).toEqual({ works: [works], claudeOnly: true, today: false })
+    // Nobody is sent to Claude Code when it has no path either.
+    expect(noPathReasons('cursor', [claude, nowhere])).toEqual({ works: [], claudeOnly: false, today: true })
+    expect(noPathReasons('claude', [nowhere])).toEqual({ works: [nowhere], claudeOnly: false, today: false })
+    expect(noPathReasons('cursor', [works])).toEqual({ works: [works], claudeOnly: false, today: false })
+  })
+
+  it('a program, a risk, an advanced-use item or a blocked one stays with the manager', () => {
+    for (const over of [{ kind: 'app' }, { security: { level: 'risk' } }, { advanced: 1 }, { security: { reviewed: { blocked: true } } }]) {
+      expect(noPathReasons('cursor', [full({ kind: 'mcp', i: info, targets: ['cursor'], ...over })]), JSON.stringify(over)).toEqual({ works: [], claudeOnly: false, today: true })
+    }
   })
 })
 

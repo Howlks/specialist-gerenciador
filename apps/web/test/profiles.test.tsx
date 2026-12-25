@@ -16,7 +16,7 @@ import { titleOf } from '@/features/layout/PageTitle'
 import { ImportCode } from '@/features/packs/ImportCode'
 import { Packs } from '@/features/packs/Packs'
 import { CURATED_PROFILES, previewSeal, profileView } from '@/features/profiles/data'
-import { costText } from '@/features/profiles/ProfilePreview'
+import { costText, ProfilePreview } from '@/features/profiles/ProfilePreview'
 import { ReceivedPack } from '@/features/packs/ReceivedPack'
 import { Profiles } from '@/features/profiles/Profiles'
 import { profileIdOf, wordsOf } from '@/features/profiles/profile-maker'
@@ -68,6 +68,12 @@ describe('route, title and links (R10)', () => {
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/profiles</loc>')
     expect(sm).toContain('hreflang="en" href="https://example.org/profiles"')
+  })
+  it('in English, the items have their English names', () => {
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><ProfilePreview view={profileView({ enabled: ['emil'], stashed: ['vercel-skills'] })} /></Providers>)
+    expect(screen.getByRole('button', { name: "Emil Kowalski's skills" })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Vercel skills' })).toBeTruthy()
   })
   it('the tab title follows the language', () => {
     expect(titleOf('/profiles', PT, 'SA')).toBe('Perfis · SA')

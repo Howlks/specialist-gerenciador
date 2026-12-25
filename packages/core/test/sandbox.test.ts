@@ -113,6 +113,28 @@ describe('plan with limits', () => {
     expect(plan({}, { ai: 'cursor' }).items[0]).toMatchObject({ status: 'skip', reason: STEP_TX_EN.sandboxClaude })
   })
 
+  it('a dependency only a skipped item asked for leaves the plan (install-plan.md R29)', () => {
+    const app = (id: string, ...deps: string[]) => item(id, { kind: 'cli', deps, i: { t: 'cmd', c: ['echo ' + id] } })
+    const some = [app('base'), app('engine', 'base'), app('shared'), { ...cmd('mcp', 'claude mcp add --scope user g -- npx -y g@1.2.3'), deps: ['engine', 'shared'] }, app('tool', 'shared')] as CatalogItem[]
+    const c = { items: some, packs: [], prerequisites: {}, starThreshold: 500 } as unknown as Catalog
+    const ids = (requested: string[], os: 'win' | 'linux') => buildPlan(requested, c, indexCatalog(c), { os, base: '/b', home: '/h', sandbox: { limits, can: true, launcher: 'x@1.0.0' } }).items.map((x) => x.m.id)
+    expect(ids(['mcp'], 'linux')).toEqual(['base', 'engine', 'shared', 'mcp'])
+    expect(ids(['mcp'], 'win')).toEqual(['mcp'])
+    expect(ids(['mcp', 'tool'], 'win')).toEqual(['shared', 'mcp', 'tool'])
+    expect(ids(['mcp', 'engine'], 'win')).toEqual(['base', 'engine', 'mcp'])
+    const registered = buildPlan(['mcp'], c, indexCatalog(c), { os: 'linux', base: '/b', home: '/h', sandbox: { limits, can: true, launcher: 'x@1.0.0', registered: () => true } })
+    expect(registered.items.map((x) => [x.m.id, x.status])).toEqual([['mcp', 'skip']])
+  })
+
+  it('a dependency that leaves the plan does not take the marketplace another item uses', () => {
+    const plugin = (id: string) => cmd(id, 'claude plugin marketplace add a/b', `claude plugin install ${id}@b`)
+    const some = [{ ...plugin('left'), kind: 'plugin' }, { ...cmd('mcp', 'claude mcp add --scope user g -- npx -y g@1.2.3'), deps: ['left'] }, { ...plugin('stays'), kind: 'plugin' }] as CatalogItem[]
+    const c = { items: some, packs: [], prerequisites: {}, starThreshold: 500 } as unknown as Catalog
+    const { items } = buildPlan(['mcp', 'stays'], c, indexCatalog(c), { os: 'win', base: '/b', home: '/h', sandbox: { limits, can: true, launcher: 'x@1.0.0' } })
+    expect(items.map((x) => x.m.id)).toEqual(['mcp', 'stays'])
+    expect(items[1]!.steps.map((x) => (x as { cmd?: string }).cmd)).toEqual(['claude plugin marketplace add a/b', 'claude plugin install stays@b'])
+  })
+
   it('is the plan of today without the option', () => {
     expect(plan(null).items[0]!.steps).toEqual([{ type: 'shell', cmd: 'claude mcp add --scope user npx -- npx -y @a/b@1.2.3 --flag', cwd: '/b', lenient: false }])
   })

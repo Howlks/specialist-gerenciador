@@ -13,7 +13,9 @@ import { ItemPanel } from '@/features/drawer/ItemDrawer'
 import { PackPage } from '@/features/packs/PackPage'
 import { isBlocked, securityLevel } from '@/features/security/security'
 import { _resetSkillIndex } from '@/features/app/skill-index'
-import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath } from '@specialist-agent/core/web-install'
+import { SetupGroups } from '@/features/setup/SetupGroups'
+import { itemAttributes } from '@specialist-agent/core/filters'
+import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath, type WebAI } from '@specialist-agent/core/web-install'
 import { PT, Providers } from './support'
 
 /** The config with the agent published (site/one-click.md R1). */
@@ -141,7 +143,7 @@ describe('the path (R4, R6)', () => {
   })
 
   it('an item only Claude Code takes falls to "Sem caminho nesta IA" and says so under another AI', () => {
-    const noLink = WITH_COMMANDS.find((m) => webPath('cursor', m, { packs: PACKS }).kind === 'none')!
+    const noLink = WITH_COMMANDS.find((m) => ['cursor', 'vscode'].every((ia) => webPath(ia as WebAI, m, { packs: PACKS }).kind === 'none' && !itemAttributes(m, { packs: PACKS }).target.includes(ia)))!
     for (const ia of ['cursor', 'vscode'] as const) {
       act(() => changeState((e) => ({ ...e, ia })))
       const r = renderBox([noLink])
@@ -150,6 +152,25 @@ describe('the path (R4, R6)', () => {
       expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
       r.unmount()
     }
+  })
+
+  it('an item that works with the AI but has no path here says so and links to the author, never "only in Claude Code"', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'cursor' })))
+    const works = ITEMS.find((m) => m.kind === 'mcp' && securityLevel(m) && !isBlocked(m) && webPath('cursor', m, { packs: PACKS }).kind === 'none' && itemAttributes(m, { packs: PACKS }).target.includes('cursor'))!
+    renderBox([works])
+    expect(document.body.textContent).toContain('Funciona com o Cursor, mas o site ainda não tem o caminho pronto. Siga o guia do autor:')
+    expect(screen.getByRole('link', { name: new RegExp(`^${works.name}`) }).getAttribute('href')).toBe(`https://github.com/${works.repo}`)
+    expect(screen.queryByText(PT.t('iwa.claudeOnly'))).toBeNull()
+    expect(screen.queryByText(PT.t('iwa.today'))).toBeNull()
+  })
+
+  it('GitHub MCP gives the author\'s Docker command and the link, with no token in either', () => {
+    const github = ITEMS.find((m) => m.id === 'github-mcp')!
+    const run = 'docker run -i --rm -p 127.0.0.1:8085:8085 -e GITHUB_OAUTH_CALLBACK_PORT=8085 ghcr.io/github/github-mcp-server'
+    expect(`${github.mcp!.command} ${github.mcp!.args!.join(' ')}`).toBe(run)
+    expect(webPath('claude', github, { packs: PACKS })).toMatchObject({ kind: 'commands', commands: [`claude mcp add --scope user github -- ${run}`] })
+    for (const ia of ['cursor', 'vscode'] as const) expect(webPath(ia, github, { packs: PACKS }).kind).toBe('link')
+    expect(JSON.stringify(github)).not.toMatch(/PERSONAL_ACCESS_TOKEN|YOUR_/)
   })
 
   it('a list goes item by item, with the items with no path together at the end (R5)', () => {
@@ -263,6 +284,24 @@ describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
       expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
       r.unmount()
     }
+  })
+
+  it('My setup offers the same files with the seal, and without the index says how to make the .zip (site/my-setup.md R3)', async () => {
+    vi.stubGlobal('fetch', serve(INDEX))
+    const r = render(<Providers><SetupGroups list={[ZIP_ITEM]} reason={{}} /></Providers>)
+    for (const e of INDEX.skills) {
+      const link = await screen.findByRole('link', { name: `Baixar ${e.file.slice(e.file.lastIndexOf('/') + 1)}` })
+      expect(link.getAttribute('href')).toBe(`/${e.file}`)
+      expect(link.parentElement!.textContent).toContain(PT.t(`security.b.${securityLevel(ZIP_ITEM)!}`))
+    }
+    expect(document.body.textContent).not.toContain('compacte em .zip')
+    r.unmount()
+    _resetSkillIndex()
+    vi.stubGlobal('fetch', serve(null, false))
+    render(<Providers><SetupGroups list={[ZIP_ITEM]} reason={{}} /></Providers>)
+    await act(async () => {})
+    expect(document.body.textContent).toContain('compacte em .zip')
+    expect(screen.queryByRole('link', { name: /^Baixar / })).toBeNull()
   })
 
   it('each whole file name before its download button, the seal next to it, and the upload steps once', async () => {

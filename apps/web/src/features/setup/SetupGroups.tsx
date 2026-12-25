@@ -1,9 +1,12 @@
 'use client'
 // The setup items split by where they work: Claude Code on the PC, programs, Claude in the browser and on the web.
-import type { CSSProperties, ReactNode } from 'react'
-import type { Item } from '@/lib/catalog'
+import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { isOfferable, type SkillZip } from '@specialist-agent/core/web-install'
+import { PACKS, type Item } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Rich } from '@/lib/i18n/Rich'
+import { useSkillIndex } from '../app/skill-index'
+import { SecuritySeal } from '../security/SecuritySeal'
 import { SetupRow } from './SetupRow'
 import s from './MySetup.module.css'
 import l from './SetupRow.module.css'
@@ -20,11 +23,34 @@ function Group({ color, title, sub, children }: { color: string; title: string; 
   )
 }
 
+/** The `.zip` files the site has for a skill (site/install-with-ai.md R15), with the seal of what was read. */
+function ReadyZips({ item, zips }: { item: Item; zips: readonly SkillZip[] }) {
+  const T = useT()
+  const files = zips.map((z, i) => {
+    const name = z.file.slice(z.file.lastIndexOf('/') + 1)
+    return (
+      <Fragment key={z.file}>
+        {i > 0 && ', '}
+        <a href={`/${z.file}`} download={name} aria-label={T.t('iwa.downloadAria', { x: name })}>
+          {name}
+        </a>
+      </Fragment>
+    )
+  })
+  return (
+    <>
+      <Rich text={T.t('set.chatFile')} parts={{ files }} /> <SecuritySeal item={item} />
+    </>
+  )
+}
+
 export function SetupGroups({ list, reason }: { list: Item[]; reason: Record<string, string> }) {
   const T = useT()
   const forClaude = list.filter((m) => !m.env.includes('app'))
   const programs = list.filter((m) => m.env.includes('app'))
   const chat = list.filter((m) => m.env.includes('chat'))
+  const zips = useSkillIndex(chat.some((m) => m.chat !== 'builtin'))
+  const zipsOf = (m: Item) => (isOfferable(m, PACKS) ? (zips.get(m.id) ?? []) : [])
   const web = list.filter((m) => m.env.includes('ccweb'))
   return (
     <>
@@ -47,6 +73,8 @@ export function SetupGroups({ list, reason }: { list: Item[]; reason: Record<str
                 <small>
                   {m.chat === 'builtin' ? (
                     T.t('set.chatBuiltin')
+                  ) : zipsOf(m).length > 0 ? (
+                    <ReadyZips item={m} zips={zipsOf(m)} />
                   ) : (
                     <Rich text={T.t('set.chatZip')} parts={{ link: <a href={`https://github.com/${m.repo}`} target="_blank" rel="noopener">github.com/{m.repo}</a> }} />
                   )}

@@ -75,6 +75,8 @@ describe('home: packs (R14)', () => {
     const how = within(section).getByText('Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.')
     expect(within(section).getByLabelText('O que você quer fazer com IA?').getAttribute('aria-describedby')).toBe(how.id)
     expect(HOME_PACKS).toBe(4)
+    // One height: no example and no videos box, which only the first pack has (site/packs.md R8).
+    expect(section.querySelector('details, a[href^="/examples/"]')).toBeNull()
     expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
     expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
   })
@@ -274,6 +276,8 @@ describe('home: three steps', () => {
     ])
     expect(container.querySelector('#instalar')!.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/install\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/install\.sh \| sh/)
     const connect = container.querySelector('#connect')!
+    // Someone with only ChatGPT cannot run the command: the step leads to what works there.
+    expect(within(connect as HTMLElement).getByRole('link', { name: 'Veja o que funciona no ChatGPT' }).getAttribute('href')).toBe('/explore?ai=chatgpt')
     expect([CONNECT_COMMAND, winMcp(CONNECT_COMMAND)]).toContain(connect.querySelector('p:not(.note)')!.textContent)
     expect(winMcp(CONNECT_COMMAND)).toContain('-- cmd /c npx -y specialist-agent mcp')
     expect(within(connect as HTMLElement).getByRole('button', { name: 'Copiar o comando que liga o especialista' })).toBeTruthy()

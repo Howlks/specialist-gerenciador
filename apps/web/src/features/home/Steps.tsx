@@ -147,6 +147,12 @@ function Connect() {
             <CopyLine text={command} okKey="app.copied" label={T.t('ask.copyCmd')} className={s.cmd} />
           </div>
           <p className="note">{T.t('ask.connectNote')}</p>
+          <p className="note">
+            {T.t('steps.3chat')}{' '}
+            <Link className="link" href="/explore?ai=chatgpt">
+              {T.t('steps.3chatLink')}
+            </Link>
+          </p>
         </>
       ) : (
         <p className="note">{T.t('steps.3noNpm')}</p>

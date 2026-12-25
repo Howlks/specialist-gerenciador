@@ -29,5 +29,7 @@ export const installWithAI = {
   "iwa.zipStep3": ["Envie o .zip e deixe a skill ligada.", "Upload the .zip and keep the skill on."],
   "iwa.zipNote": ["Cada .zip vem do commit que a análise de segurança leu, com a licença e a autoria do projeto dentro. O site só oferece o arquivo: nada muda no seu computador por aqui.", "Each .zip comes from the commit the security analysis read, with the project's license and authorship inside. The site only offers the file: nothing changes on your computer from here."],
   "iwa.addressNote": ["Copie o endereço e adicione como conector personalizado nas configurações do {x}. Alguns planos não têm essa opção. O site só mostra o endereço.", "Copy the address and add it as a custom connector in the settings of {x}. Some plans do not have this option. The site only shows the address."],
+  "iwa.works": ["Funcionam com o {x}, mas o site ainda não tem o caminho pronto. Siga o guia de cada autor:", "They work with {x}, but the site has no ready path yet. Follow each author's guide:"],
+  "iwa.works.1": ["Funciona com o {x}, mas o site ainda não tem o caminho pronto. Siga o guia do autor:", "It works with {x}, but the site has no ready path yet. Follow the author's guide:"],
   "iwa.claudeOnly": ["Hoje a instalação é só no Claude Code. Troque a IA para ver o caminho.", "Today it only installs in Claude Code. Change the AI to see the path."],
   "iwa.today": ["Hoje o caminho é o gerenciador ou o script de instalação deste site.", "Today the path is the manager or this site's install script."],} as const

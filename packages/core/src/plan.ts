@@ -423,6 +423,21 @@ export interface Plan {
   labels: Record<string, string>
 }
 
+/**
+ * The items without the dependencies that only skipped items asked for: the program of a connector that does not install
+ * is not needed. Dependencies come before who asks for them, so it reads from the end.
+ */
+function withoutOrphans(items: readonly PlannedItem[], requested: readonly string[]): PlannedItem[] {
+  const needed = new Set(requested)
+  const out: PlannedItem[] = []
+  for (const it of [...items].reverse()) {
+    if (!needed.has(it.m.id)) continue
+    if (it.status !== 'skip') (it.m.deps || []).forEach((d) => needed.add(d))
+    out.unshift(it)
+  }
+  return out
+}
+
 /** Builds the full plan. opts.has and opts.hasPrereq check the computer (in the tests they are fakes). */
 export function buildPlan(requested: readonly string[], cat: Catalog, index: CatalogIndex, opts: PlanOptions): Plan {
   const { os, pc = null, base, home, ai = 'claude', lang = 'pt' } = opts
@@ -435,14 +450,18 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const refused = refusedItems(resolved.ids, index.byId, opts.policy ?? [], why)
   const ids = refused.length ? [] : resolved.ids
   const torch = torchFor(os, pc)
-  const seen = new Set<string>()
-  const items: PlannedItem[] = ids
-    .map((id) => index.byId[id]!)
-    .map((m) => ({
+  const stepsOf = (list: readonly CatalogItem[]): PlannedItem[] => {
+    const seen = new Set<string>()
+    return list.map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
       ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, claudeDir: opts.claudeDir, torch, seen, has, tx, join: opts.join, ai, sandbox: opts.sandbox }),
     }))
+  }
+  const planned = stepsOf(ids.map((id) => index.byId[id]!))
+  const kept = withoutOrphans(planned, requested)
+  // The steps are made again without what left: it may have had the only line that adds a marketplace another item uses.
+  const items = kept.length < planned.length ? stepsOf(kept.map((it) => it.m)) : kept
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
   // Codex recipe does not need Claude Code.
