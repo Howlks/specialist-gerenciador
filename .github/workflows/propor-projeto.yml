@@ -22,14 +22,14 @@ permissions:
   contents: read
   issues: write
 
-concurrency:
-  group: propor-projeto-${{ github.event.issue.number || inputs.issue }}
-  cancel-in-progress: true
-
 jobs:
   read:
     name: Read the project · Ler o projeto
     if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && (contains(github.event.issue.labels.*.name, 'curation') || contains(github.event.issue.labels.*.name, 'curadoria')) && (github.event.action != 'labeled' || github.event.label.name == 'curation' || github.event.label.name == 'curadoria'))
+    # On the job, not on the workflow: another label on the issue skips the job and must not cancel the reading (gates-and-secrets.md R26).
+    concurrency:
+      group: propor-projeto-${{ github.event.issue.number || inputs.issue }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

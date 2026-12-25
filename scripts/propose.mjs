@@ -247,6 +247,9 @@ export async function propose(address, { token = "", fetch = globalThis.fetch, q
   if (r.erro) return { today, cloneFailed: true };
   const facts = await repoFacts(a.repo, { token, fetch });
   const repo = facts && /^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/.test(String(facts.nomeAtual)) ? facts.nomeAtual : a.repo;
+  // GitHub follows the old address of a renamed or transferred repository: the catalog knows it by the current one (R3).
+  const renamed = alreadyKnown(repo, { catalog, ignored });
+  if (renamed) return { today, known: renamed };
   const componentes = detectComponents(r.caminhos, r.manifestos, a.name);
   const read = { today, commit: r.commit, facts, componentes, files: r.files, reading: r.reading };
   // R8: with no component the findings of the reading are left out and no package is asked.

@@ -92,6 +92,21 @@ test("address: a repository in the catalog (any case) or rejected is not cloned 
   assert.equal(alreadyKnown("x/y", data), null);
 });
 
+test("address: the old address of a renamed repository of the catalog, or of a rejected one, gives the same answer and no card (R3)", async () => {
+  const data = { ...noData, catalog: { items: [{ id: "meu-item", repo: "Dono/Repo" }], packs: [] }, ignored: ["outro/Coisa"] };
+  const scan = async () => ({ commit: "a".repeat(40), files: 1, caminhos: ["skills/x/SKILL.md"], manifestos: [], pacotes: [], findings: [], reading: {} });
+  const github = (nameWithOwner) => async (url) => String(url).endsWith("/graphql")
+    ? { ok: true, json: async () => ({ data: { repository: { nameWithOwner, stargazerCount: 7, isArchived: false, pushedAt: "2026-12-01T00:00:00Z", licenseInfo: { spdxId: "MIT" } } } }) }
+    : { ok: true, headers: { get: () => null }, json: async () => [{}] };
+  const ask = (current) => propose("https://github.com/antigo/nome", { scan, data, today: TODAY, token: "t", fetch: github(current), noNet: true });
+  const moved = await ask("dono/repo");
+  assert.deepEqual(moved.known, { id: "meu-item" });
+  assert.match(commentBody(moved), /Already in the catalog as `meu-item`/);
+  assert.doesNotMatch(commentBody(moved), /Draft card/);
+  assert.deepEqual((await ask("Outro/coisa")).known, { ignorado: true });
+  assert.equal((await ask("novo/nome")).card.repo, "novo/nome", "a rename to a repository the catalog does not have is still read");
+});
+
 test("reading: the commit is the clone's rev-parse HEAD, the temp folder goes away, a missing repository and missing facts (R4, R5)", async () => {
   const s = sandbox();
   try {
@@ -278,6 +293,7 @@ test("Action file: triggers, permissions, label and gate, limit, concurrency, th
   assert.match(wf, /\npermissions:\n  contents: read\n  issues: write\n\n/);
   assert.match(wf, /timeout-minutes: 10/);
   assert.match(wf, /group: propor-projeto-\$\{\{ github\.event\.issue\.number \|\| inputs\.issue \}\}\n\s+cancel-in-progress: true/);
+  assert.doesNotMatch(wf, /\nconcurrency:/, "on the job: another label must not cancel a reading");
   const cond = /\n\s+if: (.+)\n/.exec(wf)[1];
   assert.match(cond, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && /);
   assert.match(cond, /contains\(github\.event\.issue\.labels\.\*\.name, 'curation'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'curadoria'\)/);

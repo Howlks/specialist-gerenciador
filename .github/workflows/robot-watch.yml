@@ -41,8 +41,9 @@ permissions:
 jobs:
   watch:
     name: Watch the run · Vigiar a execução
-    # A check of a pull request is not a robot: its author already sees it fail.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
+    # A check of a pull request is not a robot: its author already sees it fail. A skipped run says nothing, and every issue
+    # event ends in a few of them: they must not take the waiting place of a failure.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion != 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # One at a time for each workflow watched: two of its runs ending together would open two issues. On the job, so a
