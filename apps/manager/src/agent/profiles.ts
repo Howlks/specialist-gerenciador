@@ -321,7 +321,7 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
       refuse(plan)
       const T = texts(lang)
       const name = [...plan.enable, ...plan.store][0]?.name ?? id
-      const title = on ? T.libraryReturn(name, AI_NAME[ai]) : T.libraryStore(name, AI_NAME[ai])
+      const title = on ? T.libraryReturn(name, AI_LABEL[ai]) : T.libraryStore(name, AI_LABEL[ai])
       const target = `library:${id}`
       return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => moveOne(c, id, ai, on, simulate))] }
     })
