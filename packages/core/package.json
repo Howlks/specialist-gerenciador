@@ -9,6 +9,7 @@
   "exports": {
     "./node/*": "./src/node/*.ts",
     "./test/as-shown": "./test/as-shown.ts",
+    "./test/ai-stand-ins": "./test/ai-stand-ins.ts",
     "./test/fake-home": "./test/fake-home.ts",
     "./test/only-judged": "./test/only-judged.ts",
     "./test/hiccup-server": "./test/hiccup-server.ts",
