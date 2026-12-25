@@ -1,0 +1,8 @@
+:HL["/_next/static/chunks/1yfsx468ez_f8.css","style"]
+:HL["/_next/static/chunks/01hodcx8c08t9.css","style"]
+:HL["/_next/static/chunks/3urf8eokzppm-.css","style"]
+:HC["/",""]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"recommended","h":64,"c":"$Q3"}]]
+1:[["children",{"s":"(site)","h":48,"c":"$Q2"}]]
+0:{"b":"a3lZguLzb1sl6u0AYJjTZ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

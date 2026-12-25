@@ -55,6 +55,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/support?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/support"/>
   </url>
+  <url><loc>https://specialistagent.com.br/recommended</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/recommended?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/recommended?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/recommended"/>
+  </url>
   <url><loc>https://specialistagent.com.br/badge</loc><lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/badge?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/badge?lang=en"/>

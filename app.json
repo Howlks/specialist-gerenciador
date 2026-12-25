@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T21:30:25.226Z",
+ "generatedAt": "2026-12-25T04:54:05.569Z",
  "app": {
   "version": "3.59.13",
   "agent": {
@@ -12,11 +12,6 @@
   "notice": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
   "noticeEn": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you.",
   "cloud": {
-   "name": "RunPod",
-   "url": ""
-  },
-  "amazonTag": "",
-  "partsStore": {
    "name": "",
    "url": ""
   }
