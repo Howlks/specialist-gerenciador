@@ -43,7 +43,7 @@ describe('the limits of a connector (R24)', () => {
     fireEvent.change(within(box).getByRole('textbox', { name: 'Network addresses' }), { target: { value: 'api.github.com, x.com:443' } })
     fireEvent.change(within(box).getByRole('textbox', { name: 'Folders' }), { target: { value: '~/projects' } })
     await waitFor(() => expect(go().disabled).toBe(false), { timeout: 3000 })
-    expect(within(box).getByRole('region', { name: 'Plan commands' }).textContent).toContain('sandbox --network api.github.com,x.com:443 --folder ~/projects -- npx')
+    expect(within(box).getByRole('region', { name: 'Plan commands' }).textContent).toContain('sandbox --network api.github.com,x.com:443 --folder ~/projects --env COMFYUI_MCP_PANEL_AUTOINSTALL,COMFYUI_MCP_AUTOUPDATE -- npx')
     expect(within(box).getByText(/with limits/, { selector: 'small' })).toBeTruthy()
     fireEvent.click(go())
     await waitFor(() => expect(sent).toHaveLength(1))

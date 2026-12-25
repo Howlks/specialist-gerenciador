@@ -59,7 +59,8 @@ describe('the plan with a connector (R24)', () => {
     const [download, add] = commands(p)
     expect(download).toMatch(/^npm install .*--ignore-scripts/)
     expect(add).toContain('-- npx -y specialist-agent@4.0.0 sandbox --network api.github.com --folder ')
-    expect(add).toContain('--env TOKEN -- npx')
+    // The names of the variables the line itself sets go in too: without them the sandbox would drop them.
+    expect(add).toContain('--env TOKEN,COMFYUI_MCP_PANEL_AUTOINSTALL,COMFYUI_MCP_AUTOUPDATE -- npx')
     // The plan shown was another one: with the limits left out, nothing enters the queue.
     await expect(a.call('install', [[a.npx.id], false, p.fingerprint, null, 'claude'])).rejects.toThrow('plan-changed')
     expect(a.jobs).toEqual([])
@@ -69,7 +70,7 @@ describe('the plan with a connector (R24)', () => {
 
   test('empty lists are the most closed; a bad entry comes back by name and does not install', async () => {
     const a = agent()
-    expect(commands(await a.call<Plan>('plan', [[a.npx.id], 'claude', NONE]))[1]).toContain('sandbox -- npx')
+    expect(commands(await a.call<Plan>('plan', [[a.npx.id], 'claude', NONE]))[1]).toContain('sandbox --env COMFYUI_MCP_PANEL_AUTOINSTALL,COMFYUI_MCP_AUTOUPDATE -- npx')
     const lists = { network: ['https://x.com'], folders: ['~', '~/.claude', '~/none'], env: ['PATH'] }
     const p = await a.call<Plan>('plan', [[a.npx.id], 'claude', lists])
     expect(p.sandbox!.problems!.map((x) => x.code)).toEqual(['network', 'home', 'protected', 'missing', 'reserved'])

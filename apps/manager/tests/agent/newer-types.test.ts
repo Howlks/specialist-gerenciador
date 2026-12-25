@@ -128,7 +128,7 @@ describe('a catalog of a newer app in the agent', () => {
     const off = (await a.scan()).find((e) => e.itemId === SKILL)!
     expect([off.enabled, !!off.newer]).toEqual([false, true])
     await a.done(await a.call<Job>('remove', [now[REPO]!.key]))
-    expect(a.trash).toHaveBeenCalledWith(join(a.ctx.base, REPO_DIR), expect.anything())
+    expect(a.trash).toHaveBeenCalledWith(join(a.ctx.base, REPO_DIR))
     expect(a.registry.get().items[REPO]).toBeUndefined()
   })
 
