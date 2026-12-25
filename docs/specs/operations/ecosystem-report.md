@@ -36,7 +36,7 @@ R10. No Action runs it: a person does, once per quarter.
 
 ## Known failures
 
-- The 2026-Q4 report is a draft: it waits for a person to write the summary.
+- The 2026-Q4 report is a draft: its summary is written and waits for the owner's review, who then changes `published`.
 - A new `RULES_VERSION` changes the numbers without the projects having changed. The page says so, but does not separate the two causes.
 - `data/security.json` keeps only today's state: a quarter not counted in time cannot be counted later.
 - Outside this spec: a report of the user's machine (`core/security-report.md`); charts.
