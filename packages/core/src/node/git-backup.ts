@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
-import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
+import { connectorRuns, emptyFields, hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
@@ -685,8 +685,8 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       } catch {
         // The import refuses it with its own reason.
       }
-      const fill = ['env', 'headers'].flatMap((k) => (isObj(c[k]) ? Object.entries(c[k]).filter(([, v]) => v === '').map(([n]) => `${k}.${n}`) : []))
-      const runs = [c.command, ...(Array.isArray(c.args) ? c.args : []), c.url].filter((x) => typeof x === 'string').join(' ')
+      const fill = emptyFields(c)
+      const runs = connectorRuns(c)
       return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
     })
   const risk = [...new Set(recordsOf(manifest).flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
