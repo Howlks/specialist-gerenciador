@@ -193,9 +193,3 @@ export function readFrontmatter(file: string): Frontmatter | null {
   }
   return out
 }
-
-// "https://github.com/Dono/Projeto.git" or "git@github.com:Dono/Projeto" become "dono/projeto".
-export function repoFromUrl(url: string | null | undefined): string | null {
-  const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i.exec(String(url || '').trim())
-  return m ? `${m[1]}/${m[2]}`.toLowerCase() : null
-}

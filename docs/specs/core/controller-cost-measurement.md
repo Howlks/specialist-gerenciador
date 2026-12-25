@@ -18,7 +18,7 @@ R6. `--ai` takes one AI or `all` (`controller-library.md` R4). Without it, every
 ## Files
 
 - `packages/cli/src/commands/context.ts:78` — `context`; `:43` — `showSummary`, the table (R3, R4); `:20` — `state`
-- `packages/core/src/node/context-controller.ts:410` — `notCompact`; `:469` — `recommendations` (R5)
+- `packages/core/src/node/context-controller.ts:421` — `notCompact`; `:481` — `recommendations` (R5)
 - In the library: [tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/controller/tokens.ts), [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts), [measure.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/measure.ts) and `context` and `recommendations` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/controller.ts)
 
 ## Tests

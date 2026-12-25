@@ -31,6 +31,8 @@ vi.setConfig({ testTimeout: 60_000 })
 const catalog = loadCliCatalog().catalog
 const free = catalog.items.filter((m) => m.kind === 'skill' && !m.deps.length && m.i.t === 'cmd' && !(m.i.c ?? []).some((x) => /claude plugin install/.test(x)))
 const [A, B] = [free[0]!.id, free[1]!.id]
+/** The skill folder an item's install command makes, when it names one. */
+const folderOf = (m: (typeof catalog.items)[number]) => (m.i.c ?? []).map((c) => /skills(?:@[\w.]+)? add\s+\S+.*--skill\s+['"]?([\w.-]+)/.exec(c)?.[1]).find(Boolean)
 const MACHINE = join(state.home, '.specialist-agent', 'policy.json')
 
 const write = (file: string, content: string | object) => {
@@ -239,6 +241,23 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
     await refuses(() => library(ctl, ['store', 'caveman'], {}, rules), /requires these items, so they cannot leave: - Caveman \(caveman\): required by \/machine-policy\.json/)
     expect(await library(ctl, ['store', 'our-own-skill'], {}, rules)).toBe(0)
     expect(on(CAVEMAN)).toBe(true)
+  })
+
+  it('judges an item the library cannot link by its name: the folder its install command makes is enough (R19)', async () => {
+    const linked = catalog.items.find((m) => {
+      const name = folderOf(m)
+      return name && !catalog.items.some((o) => o.id === name || (o !== m && folderOf(o) === name))
+    })!
+    const name = folderOf(linked)!
+    const { h, ctl, rules, refuses, on } = setup({ required: [linked.id] })
+    const file = join(h.home, '.claude', 'skills', name, 'SKILL.md')
+    write(file, `---\nname: ${name}\ndescription: A skill.\n---\n`)
+    await refuses(() => library(ctl, ['store', name], {}, rules), /requires these items, so they cannot leave/)
+    await refuses(() => profile(ctl, ['video'], {}, { policy: rules }), /requires these items|cannot leave/)
+    expect(on(`claude:skill:${name}`)).toBe(true)
+    ctl.store([name], { ai: 'claude' })
+    const refused = () => ({ ...rules(), sources: [{ scope: 'machine' as const, file: '/machine-policy.json', policy: { version: 1 as const, forbidden: { items: [linked.id], owners: [] }, required: [] } }] })
+    await refuses(() => library(ctl, ['return', name], {}, refused), /does not let these turn on/)
   })
 
   it('a profile does not stash a required item; pinning it, as the message says, lets the profile apply', async () => {

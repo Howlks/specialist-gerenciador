@@ -174,7 +174,7 @@ export function createRpc(d: RpcDeps) {
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
-  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
+  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy })
   const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
   const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
   const place = () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: c.catalog })

@@ -4,14 +4,14 @@
 // changes, and only a queue job calls them.
 import { basename, dirname, resolve } from 'node:path'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ais'
+import { type MatchIndex, connectorItem, one, skillItem } from '@specialist-agent/core/catalog-links'
 import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import type { Ai, ContextItem, McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import { type Entry, isOtherAi } from '../shared/types.ts'
-import { type MatchIndex, one } from './catalog.ts'
 import type { Ctx } from './env.ts'
-import { realPath, repoFromUrl } from './files.ts'
+import { realPath } from './files.ts'
 import type { Log } from './jobs.ts'
 import type { Texts } from './lang.ts'
 
@@ -139,10 +139,9 @@ function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string
   // A stashed skill keeps the name of the folder it came from, not the one it has in the library.
   const folder = i.inLibrary && i.lever?.mode === 'file' ? basename(i.lever.path) : basename(i.path)
   const git = readGitInfo(realPath(i.path))
-  const repo = repoFromUrl(git?.url)
   // The link of scan-installed.md R9: by the skill's folder and, without it, by the git repository (R6).
   const bySkill = one(idx.skill.get(folder))
-  const itemId = bySkill || (repo ? one(idx.repo.get(repo)) : null)
+  const itemId = skillItem(idx, folder, git?.url)
   const m = itemId ? byId[itemId] : null
   return {
     key: `${ai}:skill:${folder}`,
@@ -170,7 +169,7 @@ function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string
 const configFrom = (description: string): McpConfig => (/^https?:\/\//.test(description) ? { url: description } : { command: description })
 
 function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: MatchIndex, byId: Record<string, CatalogItem>): Entry {
-  const itemId = one(idx.mcp.get(i.name))
+  const itemId = connectorItem(idx, i.name)
   return {
     key: `${ai}:mcp:${i.name}`,
     source: 'mcp',

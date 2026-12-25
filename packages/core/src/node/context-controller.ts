@@ -4,6 +4,7 @@
 // `specialist-router` router, which tells the AI to call `find_skills` on the `specialist-agent` connector, run as
 // `npx -y specialist-agent mcp --compact`. The library protects both names and removes them on restore like its own.
 import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
   MANAGER_SERVER_NAME,
@@ -42,6 +43,7 @@ import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
+import { createItemLinker } from './installed-links.ts'
 import { createToolFilters, toolsFor, type ConnectorItem, type ToolFilterChange, type Wanted } from './tool-filters.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
@@ -131,7 +133,7 @@ export const withFilterFile = (files: readonly string[], change: ProfileChangeRe
 /** The library writes its own connector's name in the router lines: here the connector is the manager's. */
 const managerLine = (line: string) => (line.startsWith(`${SERVER_NAME} (MCP`) ? MANAGER_SERVER_NAME + line.slice(SERVER_NAME.length) : line)
 /** A rule is read when the session starts, so changing one also asks for a new session. */
-const withManagerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine), restartNeeded: r.restartNeeded || [...r.enable, ...r.store].some((i) => i.kind === 'rule') })
+const managerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine), restartNeeded: r.restartNeeded || [...r.enable, ...r.store].some((i) => i.kind === 'rule') })
 
 const NOT_COMPACT = {
   pt: 'O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.',
@@ -245,17 +247,26 @@ export function createContextController(options: ContextControllerOptions = {}) 
   /** Connectors the profile keeps only through its `tools`: the library does not read that key, so it must not stash them. */
   const held = new Set<string>()
   const hold = (ai: Ai, i: ContextItem): ContextItem => (i.kind === 'mcp' && i.scope === 'user' && held.has(`${ai}:${i.name}`) ? { ...i, manageable: false } : i)
+  /** An item with the catalog's id by the manager's link, when the library's, by the name, has none (team-policy.md R19). */
+  const link = createItemLinker({ catalog: options.catalog, home: options.home || homedir() })
+  const linked = <T extends ContextItem>(i: T): T => {
+    const id = i.catalogId ? null : link(i)
+    return id ? { ...i, catalogId: id } : i
+  }
   const adapters = Object.fromEntries(
     (Object.keys(ROUTERS) as Ai[]).map((ai) => [
       ai,
       (env: Environment): Adapter => {
         const base = (bases[ai] = ROUTERS[ai].create(env))
-        return { ...base, inventory: (m) => withInstructions(ai, env, filters.weigh(ai, base, base.inventory(m), m).map((i) => hold(ai, i))), servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
+        return { ...base, inventory: (m) => withInstructions(ai, env, filters.weigh(ai, base, base.inventory(m), m).map((i) => linked(hold(ai, i)))), servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>
   const ctl = createController({ ...options, catalog: withAgentNames(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
   const filters = createToolFilters({ root: ctl.root, environment: ctl.environment, ...(options.now ? { now: options.now } : {}) })
+
+  /** A stashed item never went through the inventory: it gets its link here. */
+  const withManagerLines = <T extends ChangeResult>(r: T): T => managerLines({ ...r, enable: r.enable.map(linked), store: r.store.map(linked), pinned: r.pinned.map(linked) })
 
   /** The profile as the library must read it: a connector in `tools` counts as one in `include` (`exclude` still wins). */
   const withTools = (p: Profile): Profile => (p.tools ? { ...p, include: [...p.include, ...Object.keys(p.tools).map((k) => k.trim())] } : p)
@@ -451,6 +462,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   return {
     ...ctl,
+    items: (ai: Ai) => ctl.items(ai).map(linked),
     /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex): the AI counts as present when it exists. */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {

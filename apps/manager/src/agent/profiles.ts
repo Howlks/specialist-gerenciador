@@ -62,13 +62,11 @@ export interface ProfilesDeps {
   catalog: () => Catalog | null
   /** The team policy of this computer (core/team-policy.md R15). Without it, the one of `ctx`. */
   policy?: AgentPolicy
-  /** The scan's link of a thing to the catalog, which finds more than the context controller's: by the command that installed it, too. */
-  itemOf?: (contextId: string) => string | null | undefined
 }
 
-export function createProfiles({ ctx, catalog, policy: given, itemOf }: ProfilesDeps) {
+export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
   const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
-  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
+  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? [])
   /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
   const stopsOf = (r: ProfileChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
   const controller = (): ContextController => createContextController({ home: ctx.home, project: null, env: ctx.env, os: ctx.os, catalog: catalog() })
