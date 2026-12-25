@@ -52,7 +52,7 @@ export declare function buildSecurity(options: {
 export declare function scanReadFiles(
   files: readonly ReadFile[],
   repo?: string,
-  options?: { cited?: Iterable<string>; paths?: readonly string[]; max?: number },
+  options?: { cited?: Iterable<string>; agentFiles?: ReadonlySet<string>; paths?: readonly string[]; max?: number },
 ): { findings: ReadFinding[]; pacotes: FoundPackage[] };
 
 export declare function overallLevel(findings: readonly { level?: string }[]): "ok" | "warning" | "risk";
@@ -61,8 +61,9 @@ export declare function overallLevel(findings: readonly { level?: string }[]): "
 export declare const CODE: RegExp;
 export declare const IGNORE: RegExp;
 export declare function citedFiles(filePath: string, text: string): string[];
+export declare function isAgentText(text: string): boolean;
 export declare function isBinary(filePath: string): boolean;
 export declare function isOtherSource(filePath: string): boolean;
 export declare function isPackageJson(filePath: string): boolean;
 export declare function isRelevant(filePath: string): boolean;
-export declare function readOrder(cited?: ReadonlySet<string>): (a: { caminho: string }, b: { caminho: string }) => number;
+export declare function readOrder(cited?: ReadonlySet<string>, agents?: ReadonlySet<string>): (a: { caminho: string }, b: { caminho: string }) => number;

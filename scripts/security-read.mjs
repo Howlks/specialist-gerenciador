@@ -5,7 +5,7 @@ import { scanFile, hookFindings, binaryFindings, packagesInFile, agentPackages, 
 
 // The level of a list of findings, for the TypeScript modules that read through this file (core/create-skill.md R6), and
 // what the folder reading of analyze-outside-item R2 and R3 picks with, the same rules as the catalog's.
-export { buildSecurity, RULES_VERSION, overallLevel, CODE, IGNORE, citedFiles, isBinary, isOtherSource, isPackageJson, isRelevant, readOrder } from "./security-rules.mjs";
+export { buildSecurity, RULES_VERSION, overallLevel, CODE, IGNORE, citedFiles, isAgentText, isBinary, isOtherSource, isPackageJson, isRelevant, readOrder } from "./security-rules.mjs";
 
 // Today's limits (catalog-security R4, R11, R12).
 export const MAX_FINDINGS = 12;
