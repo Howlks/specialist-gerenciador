@@ -899,7 +899,7 @@ export type GitPullResult =
 export const canAnalyze = (e: Pick<Entry, 'itemId' | 'source'>) => !e.itemId && ['plugin', 'skill', 'agent', 'mcp', 'folder'].includes(e.source)
 
 /** Why there is no result. `no-files`: nothing to read there (a connector by address, a folder that is gone). */
-export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable'
+export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable' | 'stopped'
 
 /** What `install` would answer here for the repository: the team policy and the items curation blocked. */
 export interface AnalysisInstall {

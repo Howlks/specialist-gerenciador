@@ -95,6 +95,8 @@ export type AnalysisTarget = { key: string; name: string } | { url: string; name
 /** `failed`: the call itself broke. mark: the version and commit of the entry when it was analyzed. */
 export interface AnalysisState {
   busy?: boolean
+  /** "Parar" was asked, and the analysis has not ended yet. */
+  stopping?: boolean
   result?: AnalysisResult | { ok: false; error: 'failed' }
   mark?: string
 }

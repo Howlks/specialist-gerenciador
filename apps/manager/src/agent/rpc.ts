@@ -590,6 +590,7 @@ export function createRpc(d: RpcDeps) {
       inWindow(null)
       return (await analysis.run(target, yes(network))) ?? fail('target')
     },
+    stopAnalysis: async () => (inWindow(null), analysis.stop()),
     // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
     rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),
     unifyRules: async (project) => {

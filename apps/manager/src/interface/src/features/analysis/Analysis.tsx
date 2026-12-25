@@ -154,6 +154,7 @@ function Result({ a, connector = false }: { a: AnalysisView; connector?: boolean
 /** The state of one target: running, what stopped it, or the result. The short line is what a screen reader hears. */
 function Outcome({ id, connector, mark }: { id: string; connector?: boolean; mark?: string }) {
   const { t, tl } = useI18n()
+  const a = useActions()
   const state = useUi((st) => st.analyses[id])
   const r = state?.result
   return (
@@ -162,14 +163,30 @@ function Outcome({ id, connector, mark }: { id: string; connector?: boolean; mar
         {state?.busy ? (
           <>
             <Spinner />
-            <span>{t('ana.wait')}</span>
+            <span>{t(state.stopping ? 'ana.stopping' : 'ana.wait')}</span>
           </>
         ) : r?.ok ? (
           `${t('ana.done')} ${t(`ana.label.${r.analysis.label}`)}`
+        ) : r?.error === 'stopped' ? (
+          t('ana.err.stopped')
         ) : null}
       </div>
-      {r && !r.ok && (
-        <Banner tone="warn" icon="alert" alert>
+      {r && !r.ok && r.error === 'stopped' && (
+        <Banner icon="info">{t('ana.err.stopped')}</Banner>
+      )}
+      {r && !r.ok && r.error !== 'stopped' && (
+        <Banner
+          tone="warn"
+          icon="alert"
+          alert
+          action={
+            r.error === 'busy' && (
+              <Button small icon="x" onClick={() => void a.stopAnalysis(id)}>
+                {t('ana.stopOther')}
+              </Button>
+            )
+          }
+        >
           {tl(`ana.err.${r.error}`)}
         </Banner>
       )}
@@ -180,6 +197,31 @@ function Outcome({ id, connector, mark }: { id: string; connector?: boolean; mar
       )}
       {r?.ok && <Result a={r.analysis} connector={connector} />}
     </>
+  )
+}
+
+/** One button that starts and, while it runs, stops: the keyboard stays on it the whole time. */
+function AnalyzeButton({ id, onClick, submit, disabled, children }: { id: string; onClick?: () => void; submit?: boolean; disabled?: boolean; children: ReactNode }) {
+  const { t } = useI18n()
+  const a = useActions()
+  const state = useUi((st) => st.analyses[id])
+  const busy = !!state?.busy
+  return (
+    <Button
+      type={submit && !busy ? 'submit' : 'button'}
+      variant={submit && !busy ? 'pri' : undefined}
+      icon={busy ? 'x' : 'shield'}
+      disabled={!busy && disabled}
+      aria-disabled={state?.stopping || undefined}
+      onClick={(ev) => {
+        if (!busy) return onClick?.()
+        // It is "submit" again as soon as it stops: this click must not send the form.
+        ev.preventDefault()
+        void a.stopAnalysis(id)
+      }}
+    >
+      {busy ? t(state?.stopping ? 'ana.stoppingShort' : 'ana.stop') : children}
+    </Button>
   )
 }
 
@@ -194,9 +236,9 @@ export function EntryAnalysis({ entry: e, name }: { entry: Entry; name: string }
       <h3>{t('security.title')}</h3>
       <p className={d.small}>{t(connector ? 'ana.introConnector' : 'ana.intro')}</p>
       <ActionsRow>
-        <Button icon="shield" disabled={state?.busy} onClick={() => a.askAnalysis({ key: e.key, name })}>
+        <AnalyzeButton id={e.key} onClick={() => a.askAnalysis({ key: e.key, name })}>
           {t(state?.result?.ok ? 'ana.again' : 'ana.button')}
-        </Button>
+        </AnalyzeButton>
       </ActionsRow>
       <Outcome id={e.key} connector={connector} mark={entryMark(e)} />
     </div>
@@ -213,6 +255,7 @@ export function AddressDrawer() {
   const [refused, setRefused] = useState(false)
   const submit = (ev: FormEvent) => {
     ev.preventDefault()
+    if (state?.busy) return
     const found = githubAddress(url.trim())
     setRefused(!found)
     if (found) a.askAnalysis({ url: `https://github.com/${found.repo}`, name: found.repo })
@@ -243,9 +286,9 @@ export function AddressDrawer() {
             <small id="ana-url-hint">{t('ana.urlHint')}</small>
           )}
           <ActionsRow>
-            <Button type="submit" variant="pri" icon="shield" disabled={state?.busy || !url.trim()}>
+            <AnalyzeButton id={ADDRESS} submit disabled={!url.trim()}>
               {t('ana.go')}
-            </Button>
+            </AnalyzeButton>
           </ActionsRow>
         </form>
         {shown && !state?.busy && (

@@ -70,5 +70,5 @@ export class ToolError extends Error {
   }
 }
 
-/** Runs one of them: in a thread in the agent, directly in the tests. */
-export type RunTool = <T extends ToolTask>(task: T) => Promise<ToolResults[T['tool']]>
+/** Runs one of them: in a thread in the agent, directly in the tests. `signal` stops an analysis, which then throws. */
+export type RunTool = <T extends ToolTask>(task: T, signal?: AbortSignal) => Promise<ToolResults[T['tool']]>

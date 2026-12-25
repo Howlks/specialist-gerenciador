@@ -51,7 +51,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`; `:14` — `TIPS`; `apps/web/src/features/drawer/ItemDrawer.tsx:277` — the Details tab (R15); `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R21)
 - `apps/web/src/features/legal/common.ts:107` — `tipsOn`; `apps/web/src/features/legal/privacy.ts:70` — the section; `apps/web/src/features/legal/app.ts:10` — `tips.json` (R20)
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:148` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
-- `apps/manager/src/agent/tips.ts:41` — `loadTips`; `:48` — `refreshTips`; `:20` — `bundledTipsText`; `apps/manager/src/agent/controller.ts:96` — `loadTips`; `:386` — `refreshTips`, in the round; `apps/manager/src/agent/env.ts:70` — `tipsCache`; `apps/manager/src/agent/rpc.ts:158` — boot; `apps/manager/src/interface/src/state/events.ts:56` — the `tips` event; `apps/manager/src/interface/src/state/store.ts:253` — `tips` (R17)
+- `apps/manager/src/agent/tips.ts:41` — `loadTips`; `:48` — `refreshTips`; `:20` — `bundledTipsText`; `apps/manager/src/agent/controller.ts:98` — `loadTips`; `:400` — `refreshTips`, in the round; `apps/manager/src/agent/env.ts:70` — `tipsCache`; `apps/manager/src/agent/rpc.ts:158` — boot; `apps/manager/src/interface/src/state/events.ts:56` — the `tips` event; `apps/manager/src/interface/src/state/store.ts:255` — `tips` (R17)
 - `docs/CURATION.md` — how to approve a tip
 
 ## Tests
