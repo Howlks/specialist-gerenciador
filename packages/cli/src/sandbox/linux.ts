@@ -97,10 +97,19 @@ export function keyringFilter(cpu: NodeJS.Architecture = process.arch): Buffer |
   return out
 }
 
+/** `sandboxReady` refuses this processor before; here it stops a call that skipped it. */
+export class SandboxError extends Error {
+  readonly code = 'no-filter'
+  constructor(cpu: string) {
+    super(`no keyring filter for ${cpu}`)
+    this.name = 'SandboxError'
+  }
+}
+
 /** Starts `bwrap` with the filter in `FILTER_FD`. `args` are the ones of `bwrapArgs` plus the program. */
 export function startBwrap(file: string, args: string[], { stdio, ...opts }: Omit<SpawnOptions, 'stdio'> & { stdio: ('pipe' | 'inherit' | 'ignore')[] }): ChildProcess {
   const filter = keyringFilter()
-  if (!filter) throw new Error(`no filter for ${process.arch}`)
+  if (!filter) throw new SandboxError(process.arch)
   const p = spawn(file, args, { ...opts, stdio: [...stdio, 'pipe'] })
   const pipe = p.stdio[FILTER_FD] as Writable | null
   // bwrap may end before it reads the filter: the exit code already tells.
