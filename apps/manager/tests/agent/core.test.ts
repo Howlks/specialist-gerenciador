@@ -845,6 +845,16 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
     expect(Date.now() - t0).toBeLessThan(6000)
   })
 
+  test.runIf(process.platform === 'win32')('Windows without taskkill in reach: the process still ends when the time runs out, and nothing is thrown', async () => {
+    for (const SystemRoot of [process.env.SystemRoot, tmp()]) {
+      const exec = createExec({ os: 'win', env: { SystemRoot }, home: tmp(), path: tmp() })
+      const t0 = Date.now()
+      const r = await exec.run(process.execPath, ['-e', 'setTimeout(()=>{},60000)'], { timeout: 1500 })
+      expect(r.code).not.toBe(0)
+      expect(Date.now() - t0).toBeLessThan(20_000)
+    }
+  }, 60_000)
+
   describe('approval (fake clock)', () => {
     afterEach(() => vi.useRealTimers())
     const asksApproval = async () => {
