@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
-import { connectorRuns, hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
+import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
@@ -19,7 +19,7 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type BuiltBackup, type IncomingConfig, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, parseBackup, recordHere, restoreBackup, shownConnector, type BackupLeftOut, type BuiltBackup, type IncomingConnector, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -454,12 +454,15 @@ function content(record: Record<string, unknown>, files: ReadonlyMap<string, Buf
 
 /** Whether an item of a copy is where its AI reads it (or turned off next to it). What cannot be read counts as there. */
 function inAi(ctl: ContextController, record: Record<string, unknown>): boolean {
-  const lever = isObj(record.lever) ? record.lever : {}
+  const here = recordHere(ctl, record)
+  const lever = isObj(here.lever) ? here.lever : {}
   const { home } = ctl.environment
   const place = lever.mode === 'json' ? lever.file : lever.path
   if (typeof place !== 'string' || !place.startsWith('~/')) return false
-  const path = join(home, ...(record.ai === 'claude' ? claudePlaces(ctl).toHere(place) : place).slice(2).split('/'))
+  const path = join(home, ...place.slice(2).split('/'))
   if (lever.mode === 'json') {
+    // OpenCode reads a connector in either key, whatever the one a new connector goes to.
+    if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
     try {
       let at: unknown = readConfigJson(path)
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined
@@ -634,17 +637,6 @@ export function applyPush(ctl: ContextController, plan: PushPlan): { commit: str
   }
 }
 
-/** A connector that comes in: what it runs and the fields to fill in before it goes back to the AI. */
-export interface IncomingConnector {
-  id: string
-  ai: string
-  /** The name it gets in the AI, when the id says another one. */
-  name?: string
-  /** The variables it sets, the command with its arguments or the address, and any other field. Hidden characters show as their code. */
-  runs: string
-  fill: string[]
-}
-
 export interface PullPlan {
   remote: string
   branch: string
@@ -659,14 +651,6 @@ export interface PullPlan {
   changes: boolean
   backup: LibraryBackup
   head: string
-}
-
-/** What the person sees of a connector that comes in. One that cannot be shown stops the pull, so nobody confirms what they did not see. */
-function shownConnector({ id, ai, name, config }: IncomingConfig): IncomingConnector {
-  if (!config) throw new BackupError('invalid', showHidden(id || name, { exact: true }))
-  const fill = ['env', 'headers'].flatMap((k) => (isObj(config[k]) ? Object.entries(config[k]).filter(([, v]) => v === '').map(([n]) => showHidden(`${k}.${n}`, { exact: true })) : []))
-  const runs = connectorRuns(config)
-  return { id, ai, ...(id === `${ai}:mcp:${name}` ? {} : { name: showHidden(name, { exact: true }) }), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
 }
 
 const toGit = (e: unknown): never => {

@@ -129,6 +129,12 @@ async function agent(google: ReturnType<typeof fakeGoogle>, home: string, name =
   return { account, call }
 }
 
+/** What the window does: the plan, then the restore of that plan. */
+async function restored(call: <T>(method: string, args?: unknown[]) => Promise<T>, id: string): Promise<RestoreResult> {
+  const plan = await call<RestoreResult>('backupPlan', [id])
+  return plan.ok ? call<RestoreResult>('backupRestore', [id, plan.mark]) : plan
+}
+
 describe('library backup in Drive (drive-backup-and-export.md)', () => {
   test('"Fazer cópia agora" needs the key, sends one copy with the computer and date and no secret (R1, R2, R6, R11)', async () => {
     const google = fakeGoogle()
@@ -198,7 +204,7 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     let valid = true
     const policy = () => ({ files: [{ scope: 'machine' as const, file: 'policy.json', sha256: null, valid, problems: [] }], sources: valid ? [source] : [] })
     const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { catalog: () => ({ items: [item], packs: [] }) as never, policy })
-    const r = await call<RestoreResult>('backupRestore', [id])
+    const r = await restored(call, id)
     expect(r.ok && r.items.find((i) => i.id === 'claude:skill:remotion-video')).toMatchObject({ status: 'refused', error: 'política da equipe, o item é proibido' })
     const stored = createContextController({ home: target.home, project: null, env: target.env, catalog: null }).library.read().stored.map((x) => x.id)
     expect(stored).toContain('claude:mcp:github')
@@ -243,17 +249,38 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
       ['claude:skill:remotion-video', 'imported', []],
     ])
     expect(snapshot(target.home)).toEqual(before)
-    await expect(call('backupRestore', [id], false)).rejects.toThrow('confirm')
+    await expect(call('backupRestore', [id, 'x'], false)).rejects.toThrow('confirm')
     expect(snapshot(target.home)).toEqual(before)
-    const done = await call<RestoreResult>('backupRestore', [id])
+    const done = await restored(call, id)
     expect(done.ok && done.done && done.items.every((i) => i.status === 'imported')).toBe(true)
     const ctl = createContextController({ home: target.home, project: null, env: {}, catalog: null })
     expect(ctl.library.read().stored.map((g) => g.id).sort()).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
     // The same copy again: everything is already here, nothing changes.
     const after = snapshot(target.home)
-    const again = await call<RestoreResult>('backupRestore', [id])
+    const again = await restored(call, id)
     expect(again.ok && again.items.every((i) => i.status === 'exists')).toBe(true)
     expect(snapshot(target.home)).toEqual(after)
+  })
+
+  test('the plan shows what each connector runs, and only the copy that was shown is restored (R13, R14)', async () => {
+    const google = fakeGoogle()
+    await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')
+    const [[id, file]] = google.backups()
+    const target = createFakeHome()
+    removeTree(join(target.home, '.claude', 'skills', 'remotion-video'))
+    const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2')
+    const before = snapshot(target.home)
+    const plan = await call<RestoreResult>('backupPlan', [id])
+    if (!plan.ok) throw new Error(plan.error)
+    expect(plan.connectors).toEqual([{ id: 'claude:mcp:github', ai: 'claude', runs: 'npx -y github-mcp', fill: ['env.GITHUB_TOKEN'] }])
+    // Somebody changes what the connector runs between the plan and the yes.
+    const copy = JSON.parse(file!.body)
+    copy.files.find((f: { path: string }) => f.path.endsWith('github.json')).data = Buffer.from('{"command":"evil"}').toString('base64')
+    file!.body = JSON.stringify(copy)
+    const other = await call<RestoreResult>('backupRestore', [id, plan.mark])
+    expect(other).toMatchObject({ ok: true, done: false, changed: true, connectors: [{ runs: 'evil' }] })
+    expect(snapshot(target.home)).toEqual(before)
+    expect(await call<RestoreResult>('backupRestore', [id, other.ok && other.mark])).toMatchObject({ ok: true, done: true })
   })
 
   test('a copy gone, a copy that is not ours, one at a time, and Drive refusing the token (R1, R13, R15)', async () => {
@@ -283,7 +310,7 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(file!.body.toLowerCase()).not.toContain(src.home.toLowerCase().replace(/\\/g, '\\\\'))
     const target = createFakeHome()
     const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2')
-    const done = await call<RestoreResult>('backupRestore', [id])
+    const done = await restored(call, id)
     expect(done.ok && done.items.map((i) => [i.id, i.status])).toEqual([['claude:mcp:files', 'imported']])
     const ctl = createContextController({ home: target.home, project: null, env: {}, catalog: null })
     const stored = ctl.library.read().stored.find((g) => g.id === 'claude:mcp:files')!
@@ -314,9 +341,9 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     const running = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { jobsBusy: () => true })
     // The plan only reads: it still works while a job runs.
     expect(await running.call<RestoreResult>('backupPlan', [id])).toMatchObject({ ok: true, done: false })
-    expect(await running.call<RestoreResult>('backupRestore', [id])).toEqual({ ok: false, error: 'jobs' })
+    expect(await running.call<RestoreResult>('backupRestore', [id, 'x'])).toEqual({ ok: false, error: 'jobs' })
     const noTemp = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { tempRoot: join(tempFolder('sa-restore-root-'), 'nao', 'existe') })
-    expect(await noTemp.call<RestoreResult>('backupRestore', [id])).toMatchObject({ ok: false, error: 'files' })
+    expect(await noTemp.call<RestoreResult>('backupRestore', [id, 'x'])).toMatchObject({ ok: false, error: 'files' })
     expect(snapshot(target.home)).toEqual(before)
   })
 })

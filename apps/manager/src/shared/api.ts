@@ -33,6 +33,7 @@ import type {
   PlanRequest,
   ProfileChange,
   ProfileDraft,
+  ProfileRequest,
   ProfileSaved,
   ProfilesView,
   Progress,
@@ -129,8 +130,8 @@ export interface SaCalls {
   backupNow(): Promise<BackupResult>
   /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
   backupPlan(id: string): Promise<RestoreResult>
-  /** Restores that copy, never replacing anything here; only with the window key (R14). */
-  backupRestore(id: string): Promise<RestoreResult>
+  /** Restores that copy, only if the plan is still the one with this mark, never replacing anything here; only with the window key (R14). */
+  backupRestore(id: string, mark: string): Promise<RestoreResult>
   /** The Claude Code hooks and permission rules, with where each comes from; reads only (hooks-and-permissions.md R2). */
   hooksAndPermissions(): Promise<HooksView>
   /** Switches a user, project or local hook or rule off, as a queue job; only with the window key (R6). null: not switchable now. */
@@ -207,6 +208,8 @@ export interface SaEvents {
   usage: UsageByDays | null
   /** null: the pending request is gone (confirmed or discarded). */
   request: PlanRequest | null
+  /** Sent only to the windows that say they show it (`PROFILE_REQUESTS`); nothing is kept. */
+  profileRequest: ProfileRequest
   catalog: Catalog
   feed: Feed
   /** The community packs, when a newer file came from the site (community.md R2). */
@@ -249,5 +252,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
 

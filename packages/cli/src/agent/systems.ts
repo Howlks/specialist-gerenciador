@@ -166,7 +166,7 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'launcher' | 'auto
     `  $s.IconLocation = ${psText(a.icon)}`,
     '  $s.WorkingDirectory = $env:USERPROFILE',
     '  $s.WindowStyle = 7',
-    `  $s.Description = ${psText(tx('Gerenciador de pacotes de IA para o Claude Code', 'AI package manager for Claude Code'))}`,
+    `  $s.Description = ${psText(tx('Gerenciador de pacotes para agentes de IA', 'Package manager for AI agents'))}`,
     '  $s.Save()',
     '}',
     'function SemAtalho($pasta, $nome) {',
@@ -378,8 +378,8 @@ export function desktopOpenLinux(a: Pick<Target, 'node' | 'launcher'>, icon: str
   return `[Desktop Entry]
 Type=Application
 Name=${NAME}
-Comment=Gerenciador de pacotes de IA para o Claude Code
-Comment[en]=AI package manager for Claude Code
+Comment=Gerenciador de pacotes para agentes de IA
+Comment[en]=Package manager for AI agents
 Exec=${execDesktop([a.node, a.launcher, 'open'])}
 Icon=${icon}
 Terminal=false

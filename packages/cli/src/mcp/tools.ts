@@ -13,14 +13,14 @@ import { guideOfItem, guideOfPlan, type GuidePlace } from '@specialist-agent/cor
 import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
-import { buildPlan } from '@specialist-agent/core/plan'
+import { buildPlan, ruleCommand } from '@specialist-agent/core/plan'
 import { PolicyError } from '@specialist-agent/core/node/policy'
 import { refusalText, refusedItems, withoutRefused, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps, resolveTargets } from '@specialist-agent/core/resolve'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, OS, PC, VerdictKind } from '@specialist-agent/core/types'
-import type { Ai } from 'specialist-context'
+import { AI_NAME, type Ai } from 'specialist-context'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
@@ -30,6 +30,7 @@ import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
 import { cliPolicy } from '../policy.ts'
 import { tilde } from '../ui.ts'
+import { BUDGET_TOOLS, budgetTools } from './budget-tools.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
 import { RECOMMEND_TOOL, recommendTool } from './recommend-tool.ts'
 
@@ -40,39 +41,41 @@ export const TOOLS = [
   ...CATALOG_TOOLS,
   {
     name: 'check_pc',
-    short: 'Check which catalog apps run on this PC.',
-    description: "Detect this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
+    short: 'Which catalog apps run on this PC.',
+    description: "Read this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'install_plan',
-    short: 'Install commands and guide for items, packs (pack:<id>) or an SA- code. Runs nothing; explain, show advancedUse warnings and get a yes first.',
-    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies, with the guide of each one. Nothing is executed. Before asking to install, explain with the guide in plain words: what each item is, what changes on the computer and what the analysis read and did not read. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
+    short: 'Install commands and guide for items, pack:<id> or an SA- code. Runs nothing. Explain, show advancedUse warnings, get a yes first.',
+    description: 'Show the exact install commands for items, packs ("pack:<id>") or an SA- share code on this system, with dependencies and the guide of each one. Runs nothing. Before asking to install, explain with the guide in plain words: what each item is, what changes on the computer and what the analysis read and did not read. When advancedUse is not null, show its risk warnings and get an explicit yes first.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
-    short: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after explaining and the user agreed.',
-    description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after explaining the item with its guide (get_item or install_plan) and the user agreed to install.',
+    short: 'Send items to the manager, where the user confirms. Explain and get a yes first.',
+    description: 'Send items, packs or an SA- share code to the Specialist Agent manager, which shows the plan and asks the user to confirm before installing. Use only after explaining the item with its guide (get_item or install_plan) and the user agreed.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   ...CONTEXT_TOOLS,
   RECOMMEND_TOOL,
+  ...BUDGET_TOOLS,
 ]
 
 type Schema = Record<string, unknown>
-// Without the parameter descriptions: the short schema of compact mode.
-const noDescriptions = (e: unknown): unknown => {
-  if (Array.isArray(e)) return e.map(noDescriptions)
+// Without the parameter descriptions and limits (they only inform; the server clamps what it limits): the short schema of compact mode.
+const OUT_OF_SHORT = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
+const shortSchema = (e: unknown): unknown => {
+  if (Array.isArray(e)) return e.map(shortSchema)
   if (!e || typeof e !== 'object') return e
-  return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, noDescriptions(v)]))
+  return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string') && !(OUT_OF_SHORT.has(k) && typeof v === 'number')).map(([k, v]) => [k, shortSchema(v)]))
 }
 
 /**
  * The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every
  * conversation).
  */
-export const toolList = (compact = false) => TOOLS.map((t) => ({ name: t.name, description: compact ? t.short : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
+export const toolList = (compact = false) => TOOLS.map((t) => ({ name: t.name, description: compact ? t.short : t.description, inputSchema: compact ? shortSchema(t.inputSchema) : t.inputSchema }))
 
 /** Short response: without empty fields, nulls, tips and the detailed security check. */
 export function prune(v: unknown): unknown {
@@ -173,6 +176,21 @@ type Args = Record<string, unknown>
 type Output = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 
+/**
+ * The command the user runs. The manager window is Claude Code's by default, so another AI gets the terminal line first. The
+ * rules install from the terminal, one by one: each shows its whole text (rules-in-catalog R2).
+ */
+function howToInstall(ids: readonly string[], ai: Ai, isRule: (id: string) => boolean, skipped: ReadonlySet<string> = new Set()): string {
+  const rules = ids.filter(isRule)
+  const items = ids.filter((id) => !isRule(id) && (ai === 'claude' || !skipped.has(id)))
+  if (!items.length && !rules.length) return `Nothing to install in ${AI_NAME[ai]}: see the "reason" of each item.`
+  const list = items.join(' ')
+  return [
+    ...(items.length ? [ai === 'claude' ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${list}` : `To install in ${AI_NAME[ai]}, ask the user to run in a terminal: npx specialist-agent install ${list} --ai ${ai}`] : []),
+    ...(rules.length ? [`A rule installs only from a terminal, where it shows its whole text and asks. Ask the user to run: ${rules.map((id) => ruleCommand(id, ai)).join(' ; ')}`] : []),
+  ].join(' ')
+}
+
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
 export function createTools({
   catalog,
@@ -203,10 +221,14 @@ export function createTools({
   }
   const context: Tools = contextTools(getCtl, ai, readRules)
   const place: GuidePlace = { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join }
+  /** Where an install asked for in this conversation goes: the AI that called, or Claude Code while it is unknown. */
+  const target = () => ai() ?? 'claude'
+  const isRule = (id: string) => index.byId[id]?.i.t === 'rulefile'
   return {
     ...context,
+    ...budgetTools(getCtl, ai, readRules),
     ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
-    ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
+    ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang, target()), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
     check_pc() {
       const h = getPC()
       const apps = catalog.items.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
@@ -217,9 +239,10 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
+      const into = target()
       const policies = readPolicies(policy, lang)
       if ('error' in policies) return { ...policies, items: [] }
-      const plan = buildPlan(list, catalog, index, { ...place, policy: policies.sources, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
+      const plan = buildPlan(list, catalog, index, { ...place, ai: into, policy: policies.sources, pc: getPC(), lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
       if (plan.refused.length) return { system: os, refused: refusedOutput(plan.refused, lang), refusedMessage: REFUSED_MESSAGE, items: [], unknown }
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, place, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
@@ -232,6 +255,7 @@ export function createTools({
       const installable = list.filter((id) => !blocked.includes(id))
       return {
         system: os,
+        ai: into,
         blocked: blocked.length
           ? { mustShowUser: BLOCKED_MESSAGE, items: blocked.map((id) => ({ id, note: blockedNote(index.byId[id], lang) || null })) }
           : null,
@@ -248,13 +272,17 @@ export function createTools({
         items: plan.items.map((it, n) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map((s) => stepText(s, lang)), guide: guides[n]! })),
         ...guideForAll,
         howToInstall: installable.length
-          ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${installable.join(' ')}`
+          ? howToInstall(installable, into, isRule, new Set(plan.items.filter((it) => it.status === 'skip').map((it) => it.m.id)))
           : 'Nothing to install: curation blocked every item asked for.',
       }
     },
     async open_in_app({ ids }) {
-      const { ids: all, unknown } = expandIds(ids, index)
-      if (!all.length) return { error: 'No known ids.', unknown }
+      const { ids: known, unknown } = expandIds(ids, index)
+      if (!known.length) return { error: 'No known ids.', unknown }
+      // A rule installs only from the terminal (rules-in-catalog R2): alone it is never sent.
+      const all = known.filter((id) => !isRule(id))
+      const installableRules = known.filter((id) => isRule(id) && !isBlockedItem(index.byId[id]))
+      if (!all.length) return { sent: false, message: installableRules.length ? howToInstall(installableRules, target(), isRule) : 'Nothing to install: curation blocked every item asked for.' }
       // A blocked item is never sent to the manager (security-phase-2 R13), which would skip it anyway.
       const blocked = all.filter((id) => isBlockedItem(index.byId[id]))
       const list = all.filter((id) => !blocked.includes(id))

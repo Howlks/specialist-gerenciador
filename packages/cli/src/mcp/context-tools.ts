@@ -2,8 +2,9 @@
 // and sees what a profile would enable. Local ranking: no network and no model. No tool changes the disk.
 // The controller is the specialist-context library; the tools have its names, parameters and reply keys, so the
 // library's own texts (errors, notes, `howToEnable`) name them right.
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import type { ContextController, ProfileChangeResult } from '@specialist-agent/core/node/context-controller'
 import { DEFAULT_PROFILE_IDS, type Ai } from 'specialist-context'
+import { cacheCost } from '../cache-cost.ts'
 import { MCP_CLIENTS } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
 import { contextRefusals, type ContextPolicy } from '../policy.ts'
@@ -13,22 +14,29 @@ export const CONTEXT_TOOLS = [
   {
     name: 'find_skills',
     description:
-      "Find the user's stored skills, subagents, commands and MCP servers that fit a task. They live in the Specialist Agent library, out of the context, to save tokens. Local ranking, no network. Call it before work in a new area (video, web, data, games...); then call load_skill with an id.",
-    short: 'Find stored skills, agents and MCP servers for a task (local, no network).',
-    inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in a few words, e.g. "edit a video with captions"' }, limit: { type: 'number', minimum: 1, maximum: 10 } }, required: ['task'] },
+      "Find the user's stored skills, subagents, commands and MCP servers that fit a task: they are kept out of the context to save tokens. Call it before work in a new area (video, web, data, games...); then load_skill with an id.",
+    short: 'Find stored skills, agents and MCPs for a task.',
+    inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in a few words' }, limit: { type: 'number', minimum: 1, maximum: 10 } }, required: ['task'] },
   },
   {
     name: 'load_skill',
-    description: 'Return the instructions of one item found by find_skills (progressive disclosure): follow them for this task. For a skill, also lists its other files to read when needed.',
-    short: 'Load the instructions of an item from find_skills.',
+    description: 'Return the instructions of one item found by find_skills: follow them for this task. A skill also lists its other files, to read when needed.',
+    short: 'Load an item found by find_skills.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'activate_profile',
     description:
-      `Preview a task profile (${DEFAULT_PROFILE_IDS.join(', ')} or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned "command" in a terminal to apply it.`,
-    short: 'Preview a task profile (video, web, data, games...). Never changes anything: returns the command for the user to run.',
+      `Preview a task profile (${DEFAULT_PROFILE_IDS.join(', ')} or one of the user's) for this AI: what would turn on and what would be stored. Changes nothing: the user runs the returned "command" in a terminal.`,
+    short: 'Preview a task profile (video, web...). Changes nothing: the user runs the command.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+  },
+  {
+    name: 'restore_profile',
+    description:
+      'Preview going back to how this AI was before the first task profile. Changes nothing: the user runs the returned "command" in a terminal.',
+    short: 'Preview undoing the task profiles. Changes nothing: the user runs the command.',
+    inputSchema: { type: 'object', properties: {} },
   },
 ]
 
@@ -41,6 +49,31 @@ export const UNKNOWN_CLIENT = `Unknown MCP client. Clients served: ${MCP_CLIENTS
 export type ReadRules = () => ContextPolicy | { error: string; problems: string[] }
 
 export function contextTools(ctl: () => ContextController, ai: () => Ai | null, rules: ReadRules) {
+  /** The simulated change with the command, or why the policy stops it. It sends nothing to the window: the user runs the command. */
+  const preview = (r: ProfileChangeResult, command: string, what: 'apply the profile' | 'go back', policy: ContextPolicy) => {
+    // The terminal would refuse the command, so it is not offered (core/team-policy.md R15).
+    const stopped = contextRefusals({ enable: r.enable, leave: r.store }, policy)
+    if (stopped.refused.length || stopped.required.length)
+      return {
+        refused: stopped.refused.map((x) => ({ id: x.id, reason: x.reason, file: tilde(x.file) })),
+        required: stopped.required.map((x) => ({ id: x.id, file: tilde(x.file) })),
+        notice: `The team policy does not let the user ${what}: it would turn on a refused item or stash a required one. Tell the user which items and which file decided; do not look for another way.`,
+      }
+    const cost = cacheCost(ctl(), r)
+    return {
+      enabled: r.enable.map((i) => i.id),
+      stored: r.store.length,
+      savings: r.savings,
+      filtered: (r.toolFilters?.filtered ?? []).map((x) => ({ connector: x.connector, enabled: x.enabled.length, total: x.total })),
+      unfiltered: (r.toolFilters?.whole ?? []).map((x) => ({ connector: x.connector, reason: x.reason, ...(x.estimated ? {} : { tokens: x.tokens }) })),
+      restart: r.restartNeeded ? 'MCP servers, plugins and subagents change in a new session.' : null,
+      // Before it: how many open Claude Code sessions, this one included, read up to how many tokens again, once.
+      ...(cost ? { openSessions: cost } : {}),
+      command,
+      notice: `Nothing was changed. Ask the user to run "command" in a terminal to ${what}; the terminal or the open manager window asks them to confirm.${cost ? ' Tell them first: the open sessions in "openSessions" lose their prompt cache and read up to that many tokens again, once.' : ''}`,
+    }
+  }
+
   return {
     find_skills({ task, limit = 5 }: Args) {
       const text = String(task || '').trim()
@@ -70,26 +103,20 @@ export function contextTools(ctl: () => ContextController, ai: () => Ai | null, 
         const policy = rules()
         if ('error' in policy) return policy
         const r = ctl().applyProfile(String(name), who, { simulate: true })
-        // The terminal would refuse the command, so it is not offered (core/team-policy.md R15).
-        const stopped = contextRefusals({ enable: r.enable, leave: r.store }, policy)
-        if (stopped.refused.length || stopped.required.length)
-          return {
-            profile: r.profile,
-            refused: stopped.refused.map((x) => ({ id: x.id, reason: x.reason, file: tilde(x.file) })),
-            required: stopped.required.map((x) => ({ id: x.id, file: tilde(x.file) })),
-            notice: 'The team policy does not let this profile apply: it would turn on a refused item or stash a required one. Tell the user which items and which file decided; do not look for another way.',
-          }
-        return {
-          profile: r.profile,
-          enabled: r.enable.map((i) => i.id),
-          stored: r.store.length,
-          savings: r.savings,
-          filtered: (r.toolFilters?.filtered ?? []).map((x) => ({ connector: x.connector, enabled: x.enabled.length, total: x.total })),
-          unfiltered: (r.toolFilters?.whole ?? []).map((x) => ({ connector: x.connector, reason: x.reason, ...(x.estimated ? {} : { tokens: x.tokens }) })),
-          restart: r.restartNeeded ? 'MCP servers, plugins and subagents change in a new session.' : null,
-          command: `specialist-agent profile ${r.profile} --ai ${who}`,
-          notice: 'Nothing was changed. Ask the user to run "command" in a terminal to apply the profile.',
-        }
+        return { profile: r.profile, ...preview(r, `specialist-agent profile ${r.profile} --ai ${who}`, 'apply the profile', policy) }
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : String(e) }
+      }
+    },
+    restore_profile() {
+      const who = ai()
+      if (!who) return { error: UNKNOWN_CLIENT }
+      try {
+        const policy = rules()
+        if ('error' in policy) return policy
+        const r = ctl().restore(who, { simulate: true })
+        if (!r) return { active: false, notice: 'No task profile is active in this AI: there is nothing to go back to.' }
+        return { active: true, profile: ctl().library.read().profiles[who]?.active ?? null, ...preview(r, `specialist-agent profile --restore --ai ${who}`, 'go back', policy) }
       } catch (e) {
         return { error: e instanceof Error ? e.message : String(e) }
       }

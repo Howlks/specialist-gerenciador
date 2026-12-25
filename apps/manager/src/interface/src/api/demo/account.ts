@@ -23,6 +23,8 @@ const demoPlan = (id: string, done: boolean): RestoreResult => {
       { id: 'claude:skill:frontend-ui', ai: 'claude', status: 'exists', fields: [] },
       { id: 'codex:skill:codex-data', ai: 'codex', status: 'aiMissing', fields: [] },
     ],
+    connectors: [{ id: 'claude:mcp:github', ai: 'claude', runs: 'npx -y @modelcontextprotocol/server-github', fill: ['env.GITHUB_TOKEN'] }],
+    mark: 'd'.repeat(64),
     profiles: 'kept',
     router: [],
   }

@@ -84,7 +84,7 @@ describe('Criar screen', () => {
     await screen.findByText(/A leitura de segurança achou o que está na prévia/)
     expect(save.disabled).toBe(true)
     expect(save.getAttribute('aria-describedby')).toBe(screen.getByText(/A leitura de segurança achou/).id)
-    expect(screen.getByText(/Tem frases que tentam mudar as instruções do Claude\. \(linha 12\)/)).toBeTruthy()
+    expect(screen.getByText(/Tem frases que tentam mudar as instruções da IA\. \(linha 12\)/)).toBeTruthy()
     expect(screen.getByText('abc?def')).toBeTruthy()
     expect(document.body.textContent).not.toContain('\u202e')
     expect(document.body.textContent).not.toMatch(/\bseguro\b/i)

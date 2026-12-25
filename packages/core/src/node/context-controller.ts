@@ -4,10 +4,11 @@
 // `specialist-router` router, which tells the AI to call `find_skills` on the `specialist-agent` connector, run as
 // `npx -y specialist-agent mcp --compact`. The library protects both names and removes them on restore like its own.
 import { existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import {
   MANAGER_SERVER_NAME,
   SERVER_NAME,
+  TABLE_AIS,
   buildSecurityReport,
   claudePaths,
   codexPaths,
@@ -15,9 +16,11 @@ import {
   createCodexAdapter,
   createController,
   createCursorAdapter,
+  createTableAdapter,
   cursorPaths,
   findProfile,
   language,
+  readJson,
   readMeasurements,
   readTextStrict,
   MEASUREMENTS_FILE,
@@ -37,6 +40,7 @@ import {
   type RouterPlan,
   type SecurityReport,
   type Summary,
+  type TableAi,
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
@@ -50,7 +54,7 @@ export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 export const MANAGER_CLI = 'specialist-agent'
 
 // The router's description is what stays in the context all the time: it must be short.
-export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call find_skills (specialist-agent MCP).'
+export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call find_skills, or recommend for what to turn on or install (specialist-agent MCP).'
 
 const ROUTER_BODY = `# Specialist Agent: router
 
@@ -59,11 +63,12 @@ The user's skills, agents and MCP servers that are not needed every day stay in 
 1. Before work in a new area, call the MCP tool \`find_skills\` with the task in a few words.
 2. If an item fits, call \`load_skill\` with its id and follow the instructions it returns.
 3. If the task needs several items of one area, call \`activate_profile\` with the suggested profile: it changes nothing, it shows what the profile would turn on and the command the user runs in a terminal to apply it (MCP servers come back in a new session).
+4. If nothing stored fits, or the user asks what they need for a task, call \`recommend\` with the task: it says what to turn on, stash or install, and changes nothing. Explain it and ask the user first.
 
 Skip this for simple questions.
 `
 
-/** The router's SKILL.md (Claude Code, Codex and Cursor). */
+/** The router's SKILL.md (every AI). */
 export const managerRouterSkill = () => `---\nname: ${MANAGER_ROUTER_NAME}\ndescription: ${JSON.stringify(MANAGER_ROUTER_DESCRIPTION)}\n---\n\n${ROUTER_BODY}`
 
 /** Cursor's .mdc rule (Apply Intelligently: only the description stays in the context). */
@@ -114,13 +119,51 @@ function codexRouter(env: Environment, base: Adapter): RouterPlan {
   return { file: join(p.skills, MANAGER_ROUTER_NAME, 'SKILL.md'), text: managerRouterSkill(), alreadyVisible: routerIn([p.skills, p.legacySkills]), server: hasServer(base) ? null : registration, registration }
 }
 
+/** Any other AI: the library's plan with the manager's names, in the same folder and the AI's own server shape. */
+function tableRouter(env: Environment, base: Adapter): RouterPlan {
+  const registration = { lever: base.serverLever!(MANAGER_SERVER_NAME), value: base.serverValue!(managerServerCommand(env.os)) }
+  return {
+    file: join(dirname(dirname(base.router().file)), MANAGER_ROUTER_NAME, 'SKILL.md'),
+    text: managerRouterSkill(),
+    // Every user folder the AI reads, the other AIs' included.
+    alreadyVisible: base.inventory({}).some((i) => i.kind === 'skill' && i.scope === 'user' && i.name === MANAGER_ROUTER_NAME),
+    server: hasServer(base) ? null : registration,
+    registration,
+  }
+}
+
+/**
+ * OpenCode's adapter, writing a new connector as `mcp.<name>`. The library writes `mcp.servers.<name>`, and OpenCode 1.18.0
+ * and older refuse to start with it ("Configuration is invalid"); `mcp.<name>` works in every 1.x tried, 1.0.224 to 1.19.6,
+ * also next to a `mcp.servers`. A file that already has `mcp.servers` keeps that place: only newer versions open it.
+ * Goes away when specialist-context 3.1.1 is on npm: the library then writes it this way itself.
+ */
+function createOpenCodeAdapter(env: Environment): Adapter {
+  const base = createTableAdapter('opencode', env)
+  return {
+    ...base,
+    serverLever(name) {
+      const lever = base.serverLever!(name)
+      if (lever.mode !== 'json') return lever
+      const servers = readJson<{ mcp?: { servers?: { type?: unknown } } }>(lever.file, {})?.mcp?.servers
+      // With a `type` it is a connector called "servers", in the older shape.
+      const has = !!servers && typeof servers === 'object' && typeof servers.type !== 'string'
+      return has ? lever : { ...lever, key: ['mcp', name] }
+    },
+  }
+}
+
 type Router = (env: Environment, base: Adapter, options?: { project?: boolean }) => RouterPlan
 
 const ROUTERS: Record<Ai, { create: (env: Environment) => Adapter; router: Router }> = {
   claude: { create: createClaudeAdapter, router: claudeRouter },
   cursor: { create: createCursorAdapter, router: cursorRouter },
   codex: { create: createCodexAdapter, router: codexRouter },
+  ...(Object.fromEntries(TABLE_AIS.map((ai) => [ai, { create: (env: Environment) => (ai === 'opencode' ? createOpenCodeAdapter(env) : createTableAdapter(ai, env)), router: tableRouter }])) as Record<TableAi, { create: (env: Environment) => Adapter; router: Router }>),
 }
+
+/** The adapter of an AI as the library makes it (without the manager's router). */
+export const adapterOf = (ai: Ai, env: Environment): Adapter => ROUTERS[ai].create(env)
 
 /** The files a profile change touches, with the one that holds its tool filter. */
 export const withFilterFile = (files: readonly string[], change: ProfileChangeResult): string[] => {
@@ -367,6 +410,36 @@ export function createContextController(options: ContextControllerOptions = {}) 
     return { ...done, enable: [...done.enable, ...back.flatMap((r) => r.enable)], errors: [...done.errors, ...back.flatMap((r) => r.errors)], savings: done.savings + back.reduce((n, r) => n + r.savings, 0) }
   }
 
+  /** Storing by hand: a connector the profile's filter is inside of goes to the library with the person's own tools. */
+  function store(...[targets, options]: Parameters<typeof ctl.store>): ReturnType<typeof ctl.store> {
+    if (options?.simulate) return ctl.store(targets, options).map(withManagerLines)
+    return ctl.library.operation(() => {
+      const planned = ctl.store(targets, { ...options, simulate: true })
+      const released = new Map<Ai, () => void>()
+      try {
+        for (const r of planned) {
+          const putBack = filters.releaseStored(r.ai, r.store)
+          if (putBack) released.set(r.ai, putBack)
+        }
+        const done = ctl.store(targets, options)
+        // Nothing left the AI (every item failed): its filter goes back.
+        for (const r of done) if (!r.store.length) released.get(r.ai)?.()
+        return done.map((r) => withManagerLines(released.has(r.ai) ? asWeighed(r, planned) : r))
+      } catch (e) {
+        for (const putBack of released.values()) putBack()
+        throw e
+      }
+    })
+  }
+
+  /** The items and the savings by what they weighed with the filter on, which is what leaves the context. */
+  function asWeighed(r: ChangeResult, planned: readonly ChangeResult[]): ChangeResult {
+    const before = new Map(planned.find((p) => p.ai === r.ai)?.store.map((i) => [i.id, i]))
+    const items = r.store.map((i) => before.get(i.id) ?? i)
+    const sum = (list: readonly { tokens: number }[]) => list.reduce((n, i) => n + i.tokens, 0)
+    return { ...r, store: items, savings: r.savings - sum(r.store) + sum(items) }
+  }
+
   function restore(ai: Ai, { simulate = false }: { simulate?: boolean } = {}): ProfileChangeResult | null {
     const before = filters.current(ai)
     if (!before) {
@@ -451,7 +524,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   return {
     ...ctl,
-    /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex): the AI counts as present when it exists. */
+    /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex...). */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {
       notManagerServer(a[1])
@@ -468,8 +541,14 @@ export function createContextController(options: ContextControllerOptions = {}) 
     },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries).filter((r) => !keptByTools(summaries, r)), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
-    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
+    store,
     unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
+    importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
+      const r = ctl.importLibrary(...a)
+      return { ...r, router: r.router.map(managerLine) }
+    },
+    /** Whether the person's Claude Code already has a connector with this name: `claude mcp add` would refuse it. */
+    hasClaudeConnector: (name: string) => bases.claude?.servers().some((s) => s.name === name) ?? false,
     profilePlan: (name: Parameters<typeof ctl.profilePlan>[0], ai: Ai) => ctl.profilePlan(target(name), ai),
     applyProfile,
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
@@ -501,4 +580,18 @@ export function pinMatch(pins: readonly string[]): (item: PinnedItem) => boolean
     const name = item.name.toLowerCase()
     return set.some((a) => id === a || name === a || id.endsWith(':' + a) || (item.kind === 'plugin' && name.split('@')[0] === a))
   }
+}
+
+/**
+ * What was looked for when an AI is not on this computer, in both languages; `folder` is its folder and `shown` the way to
+ * write it. The library takes ~/.gemini as Antigravity's when only Antigravity's folders are there, and then looks for the
+ * two files Gemini CLI writes: saying "the folder was not found" would be false.
+ */
+export function lookedFor(ai: Ai, folder: string, shown = folder): { pt: string; en: string } {
+  if (ai === 'gemini-cli' && existsSync(folder))
+    return {
+      pt: `a pasta ${shown} só tem arquivos do Antigravity: procurei settings.json e oauth_creds.json nela e não achei nenhum dos dois`,
+      en: `the folder ${shown} has only Antigravity's files: settings.json and oauth_creds.json were looked for in it and neither was found`,
+    }
+  return { pt: `não achei a pasta ${shown}`, en: `the folder ${shown} was not found` }
 }

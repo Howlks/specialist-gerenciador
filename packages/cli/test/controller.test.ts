@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { MANAGER_SERVER_ARGS, createContextController, managerRouterRule, managerRouterSkill, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { snapshot, createFakeHome, write } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
-import { AIS, AI_NAME } from 'specialist-context'
+import { AIS, AI_NAME, type Ai } from 'specialist-context'
 import { profile } from '../src/commands/profile.ts'
 import { CLIENT_SUBSTRINGS, MCP_CLIENTS, aiOfClient, readAi } from '../src/context-controller.ts'
 import { loadCliCatalog } from '../src/context.ts'
@@ -33,6 +33,19 @@ function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
   const env = { ...process.env, NO_COLOR: '1', HOME: fakeHome.home, USERPROFILE: fakeHome.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: fakeHome.project, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
+}
+
+/** `profile` with a yes to its question, which the spawned terminal cannot answer. */
+async function confirmed(fakeHome: ReturnType<typeof createFakeHome>, args: string[], flags: Record<string, string | true> = {}) {
+  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, catalog })
+  const lines: string[] = []
+  const log = vi.spyOn(console, 'log').mockImplementation((s = '') => void lines.push(String(s)))
+  try {
+    const code = await profile(ctl, args, flags, { policy: () => ({ sources: [] }) as never, asking: { confirm: async () => true, inWindow: async () => false } })
+    return { code, out: lines.join('\n') }
+  } finally {
+    log.mockRestore()
+  }
 }
 
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
@@ -77,7 +90,7 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
   }
 
   it('a chat AI and an id without an adapter are unknown in --ai, and the error cites every AI of AIS', () => {
-    for (const name of ['chatgpt', 'claude-web', 'vscode', 'gemini-cli', 'opencode', 'windsurf']) {
+    for (const name of ['chatgpt', 'claude-web', 'copilot']) {
       expect(() => readAi(name)).toThrow(UsageError)
       expect(() => readAi(name)).toThrow(new RegExp(`IA desconhecida: ${name}\\.`))
     }
@@ -92,7 +105,11 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
   })
 
   it('aiOfClient keeps claude-code, cursor-vscode and codex-mcp-client, in the table order', () => {
-    expect(CLIENT_SUBSTRINGS.map(([, ai]) => ai)).toEqual(['claude', 'cursor', 'codex'])
+    expect(new Set(CLIENT_SUBSTRINGS.map(([, ai]) => ai))).toEqual(new Set(AIS))
+    // Cursor sends cursor-vscode: it is checked before VS Code.
+    expect(aiOfClient('Visual Studio Code')).toBe('vscode')
+    expect(aiOfClient('gemini-cli-mcp-client')).toBe('gemini-cli')
+    expect(aiOfClient('opencode')).toBe('opencode')
     expect(aiOfClient('claude-code')).toBe('claude')
     expect(aiOfClient('cursor-vscode')).toBe('cursor')
     expect(aiOfClient('codex-mcp-client')).toBe('codex')
@@ -121,7 +138,7 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
     const none = run(empty as ReturnType<typeof createFakeHome>, 'context')
     expect(none.code).toBe(0)
     for (const ai of AIS) expect(none.out).toContain(AI_NAME[ai])
-    for (const folder of ['.claude', '.cursor', '.codex']) expect(none.out).toContain(folder)
+    for (const folder of ['.claude', '.cursor', '.codex', '.gemini', '.copilot', 'devin', 'opencode']) expect(none.out).toContain(folder)
     const tip = run(empty as ReturnType<typeof createFakeHome>, 'profile')
     expect(tip.out).toContain(`--ai ${[...AIS, 'all'].join('|')}`)
   })
@@ -140,6 +157,21 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
     // The short field is ours only: it does not go to the client.
     expect(normal.result.tools.every((t: any) => Object.keys(t).sort().join() === 'description,inputSchema,name')).toBe(true)
     expect(toolList(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
+  })
+
+  it('tools/list keeps its ceiling, each tool once, with the rule that comes before a change (mcp-connector R23)', () => {
+    const tokens = (compact: boolean) => Math.ceil(JSON.stringify(toolList(compact)).length / 4)
+    expect(tokens(false)).toBeLessThanOrEqual(1375)
+    expect(tokens(true)).toBeLessThanOrEqual(610)
+    expect(new Set(TOOLS.map((t) => t.name)).size).toBe(TOOLS.length)
+    for (const compact of [false, true]) {
+      const text = (name: string) => toolList(compact).find((t) => t.name === name)!.description
+      for (const name of ['activate_profile', 'restore_profile', 'recommend', 'context_status']) expect(text(name), name).toMatch(/Changes nothing/)
+      for (const name of ['recommend', 'context_status']) expect(text(name), name).toMatch(/ask (the user )?first/)
+      expect(text('install_plan')).toMatch(/Runs nothing.*advancedUse.*yes first/s)
+      expect(text('open_in_app')).toMatch(/confirm/)
+    }
+    expect(JSON.stringify(toolList(true))).not.toMatch(/"(minimum|maximum|minItems|maxItems)":/)
   })
 
   it('a 3.2.0 tool name and an inherited name are not tools (english-names R28)', async () => {
@@ -171,7 +203,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
     ctl.store(['remotion-video', 'vid@mkt', 'game-designer', 'postgres'], { ai: 'claude' })
     ctl.store(['cursor-web'], { ai: 'cursor' })
-    let ai: 'claude' | 'cursor' | 'codex' | null = null
+    let ai: Ai | null = null
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => ai })
     const options = { compact: true, client: (n: string | undefined) => (ai = aiOfClient(n)) }
     const call = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', options)) as any).result.content[0].text)
@@ -246,7 +278,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
 })
 
 describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
-  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude') => {
+  const setup = (client: Ai | null = 'claude') => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
     ctl.pin(['caveman'])
@@ -301,6 +333,8 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
     }
     const codex: any = await setup('codex').tools.recommend!({ task: 'edit a video with captions' })
     for (const i of codex.install ?? []) expect(['plugin', 'mod'], i.id).not.toContain(i.kind)
+    expect(r.notice).toContain('open_in_app')
+    expect(codex.notice).toContain('npx specialist-agent install <ids> --ai codex')
   })
 
   it('without a task, the package.json of the open project picks the profile; a tie or no signal asks the user (advisor R9)', async () => {
@@ -324,6 +358,61 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
     const { tools } = setup()
     expect(await tools.recommend!({ task: 'xyzzy' })).toMatchObject({ profile: null, turnOn: null, stash: null, install: [], notice: expect.stringMatching(/Nothing to change/) })
     expect(await setup(null).tools.recommend!({ task: 'video' })).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
+  })
+})
+
+describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }, () => {
+  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude', env: Record<string, string> = {}) => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env, os: 'linux', catalog })
+    const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => client, policy: () => [] })
+    return { fakeHome, ctl, tools }
+  }
+
+  it('shows the total and the ceiling, proposes what to stash above it, and changes nothing; the commands do what they say', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    ctl.pin(['caveman'])
+    const within: any = await tools.context_status!({})
+    expect(within).toMatchObject({ ai: 'claude', budget: { tokens: 10_000, source: 'default' }, proposal: null, profile: null, beforeProfile: null, usageDays: null })
+    expect(within.total).toBe(ctl.context(['claude'])[0]!.total)
+    ctl.setBudget('claude', 20)
+    const before = snapshot(fakeHome.root)
+    const over: any = await tools.context_status!({})
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    expect(over.budget).toEqual({ tokens: 20, source: 'profiles' })
+    const names = over.proposal.items.map((i: any) => i.name)
+    expect(names).toContain('frontend-ui')
+    for (const name of ['caveman', 'hooky@mkt', 'proj-skill', 'specialist-agent']) expect(names).not.toContain(name)
+    expect(over.notice).toMatch(/Nothing was changed.*no usage data/)
+    expect(over.proposal.command).toMatch(/^specialist-agent library store .+ --ai claude$/)
+    const ids = over.proposal.items.map((i: any) => i.id)
+    ctl.store(ids, { ai: 'claude' })
+    const after = ctl.context(['claude'])[0]!
+    expect(after.items.filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
+  })
+
+  it('restore_profile previews going back, with the command, and the total before the profile agrees', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    const start = ctl.context(['claude'])[0]!.total
+    expect(await tools.restore_profile!({})).toMatchObject({ active: false })
+    ctl.applyProfile('video', 'claude')
+    const before = snapshot(fakeHome.root)
+    const r: any = await tools.restore_profile!({})
+    expect(r).toMatchObject({ active: true, profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
+    expect(r.enabled).toContain('claude:skill:frontend-ui')
+    const status: any = await tools.context_status!({})
+    expect(status.profile).toBe('video')
+    expect(status.beforeProfile).toBe(status.total - r.savings)
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    ctl.restore('claude')
+    expect(ctl.context(['claude'])[0]!.total).toBe(start)
+  })
+
+  it('tool search off is said; an unknown client is an error', async () => {
+    expect(await setup('claude', { ENABLE_TOOL_SEARCH: 'false' }).tools.context_status!({})).toMatchObject({ toolSearch: expect.stringMatching(/^ENABLE_TOOL_SEARCH=false/) })
+    expect((await setup().tools.context_status!({}) as any).toolSearch).toBeNull()
+    const { tools } = setup(null)
+    expect(await tools.context_status!({})).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
   })
 })
 
@@ -440,14 +529,17 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile enables and disables, and --restore leaves everything as before', () => {
+  it('profile enables and disables, and --restore leaves everything as before', async () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
     expect(photo()).toEqual(before)
-    const p = run(fakeHome, 'profile', 'video')
+    // Nobody to ask: the real terminal exits with 1 and changes nothing.
+    expect(run(fakeHome, 'profile', 'video')).toMatchObject({ code: 1, out: expect.stringContaining('Nada mudou') })
+    expect(photo()).toEqual(before)
+    const p = await confirmed(fakeHome, ['video'])
     expect(p.code).toBe(0)
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(p.out).toContain('roteador: specialist-agent (MCP)')
@@ -456,7 +548,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
-    const rollback = run(fakeHome, 'profile', '--restore')
+    const rollback = await confirmed(fakeHome, [], { restore: true })
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
@@ -535,7 +627,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(existsSync(join(fakeHome.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })
 
-  it('library stashes and restores by name, and pinning applies to the profiles', () => {
+  it('library stashes and restores by name, and pinning applies to the profiles', async () => {
     const fakeHome = createFakeHome()
     const toml = readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')
     expect(run(fakeHome, 'library', 'store', 'blender', '--ai', 'codex').code).toBe(0)
@@ -545,7 +637,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library', 'store').code).toBe(1)
     expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
     expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
-    run(fakeHome, 'profile', 'dados')
+    await confirmed(fakeHome, ['data'])
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
   })
 })

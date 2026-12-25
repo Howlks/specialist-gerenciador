@@ -132,6 +132,21 @@ describe('reading the computer', { timeout: 60000 }, () => {
     expect(usesByKey(join(f.home, '.specialist-agent', 'usage.json'), now)).toBeNull()
   })
 
+  it('the newer AIs: a copy of their own skill in a project, and the same connector under two names', () => {
+    const f = createFakeHome()
+    const text = skill('maps', 'Draws maps.')
+    write(join(f.home, '.config', 'opencode', 'skills', 'maps', 'SKILL.md'), text)
+    write(join(f.project, '.opencode', 'skills', 'maps', 'SKILL.md'), text)
+    write(join(f.home, '.config', 'opencode', 'opencode.json'), { mcp: { notes: { type: 'remote', url: 'https://notes.example/mcp' } } })
+    write(join(f.project, 'opencode.json'), { mcp: { wiki: { type: 'remote', url: 'https://notes.example/mcp' } } })
+    write(join(f.home, '.gemini', 'settings.json'), { mcpServers: { notes: { httpUrl: 'https://notes.example/mcp' } } })
+    write(join(f.project, '.gemini', 'settings.json'), { mcpServers: { notes: { httpUrl: 'https://notes.example/mcp' } } })
+    const report = analyzeOverlap({ home: f.home, project: f.project, env: f.env, os: 'linux', ais: ['opencode', 'gemini-cli'] })
+    const groups = (ai: string) => report.ais.find((a) => a.ai === ai)!.groups.map((g) => [g.type, g.names.join(' '), g.places.length]).sort()
+    expect(groups('opencode')).toEqual([['copy', 'maps', 2], ['similar', 'notes wiki', 2]])
+    expect(groups('gemini-cli')).toEqual([['copy', 'notes', 2]])
+  })
+
   it('each AI on its own, what is in the library stays out, and --folder replaces the list', () => {
     const f = computer()
     write(join(f.home, '.cursor', 'skills', 'sql-helper', 'SKILL.md'), skill('sql-helper', 'Write SQL queries for Postgres databases and data analysis.'))

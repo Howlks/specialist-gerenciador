@@ -2,7 +2,7 @@ name: Release · Lançar versão
 
 # For every new feature that reaches the product branch, releases a version of everything, on its own:
 #   1. picks the number from the commits (scripts/version.mjs);
-#   2. builds the agent package once (the same .tgz as npm), with the version applied, and its SHA256SUMS.txt (job "pacote");
+#   2. builds the agent package once (the same .tgz as npm), with the version applied, its SBOM and SHA256SUMS.txt (job "pacote");
 #   3. runs the tests and really installs that same .tgz on Windows, Mac and Linux with the site's command ("Install test");
 #   4. signs that same .tgz with a build provenance attestation (job "assinar"): no attestation, no release;
 #   5. writes the version and the sha256 of that .tgz to the config, creates the tag and the GitHub Release with the same file
@@ -90,7 +90,10 @@ jobs:
           mkdir -p release
           npm pack -w specialist-agent --pack-destination release
           test -f "release/specialist-agent-$VERSAO.tgz"
-          (cd release && sha256sum "specialist-agent-$VERSAO.tgz" > SHA256SUMS.txt)
+          # The bill of materials as a file of its own: the exact copy of the one inside the package.
+          tar -xzOf "release/specialist-agent-$VERSAO.tgz" package/dist/sbom.cdx.json > "release/specialist-agent-$VERSAO.sbom.cdx.json"
+          test -s "release/specialist-agent-$VERSAO.sbom.cdx.json"
+          (cd release && sha256sum "specialist-agent-$VERSAO.tgz" "specialist-agent-$VERSAO.sbom.cdx.json" > SHA256SUMS.txt)
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           ls -la release && cat release/SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -98,6 +101,7 @@ jobs:
           name: pacote
           path: |
             release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz
+            release/specialist-agent-${{ needs.versao.outputs.versao }}.sbom.cdx.json
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
@@ -267,6 +271,7 @@ jobs:
           files: |
             release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz
             release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz.sigstore.json
+            release/specialist-agent-${{ needs.versao.outputs.versao }}.sbom.cdx.json
             release/SHA256SUMS.txt
           make_latest: true
       # Without the secret the script stops; it never fails the release (docs/specs/operations/discord-notifications.md).
@@ -302,7 +307,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid tag: $TAG (use v3.2.0)"; exit 1; }
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern "*.tgz.sigstore.json" --pattern SHA256SUMS.txt --dir release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern "*.tgz.sigstore.json" --pattern "*.sbom.cdx.json" --pattern SHA256SUMS.txt --dir release
           cd release && sha256sum -c SHA256SUMS.txt
       # Also for a version published by hand: a Release without an attestation from this workflow does not reach npm.
       - name: Check the signature · Conferir a assinatura

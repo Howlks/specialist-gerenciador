@@ -13,7 +13,7 @@ flowchart LR
     subgraph pc["User's computer"]
         ger["Local manager<br/>agent on 127.0.0.1:47821<br/>and React window (PWA)"]
         cli["specialist-agent CLI<br/>terminal, link command<br/>and MCP connector"]
-        ias["Managed AIs<br/>Claude Code, Cursor and Codex<br/>(configuration files on disk)"]
+        ias["Managed AIs<br/>Claude Code, Cursor, Codex and 5 more<br/>(configuration files on disk)"]
     end
 
     site["specialistagent.com.br site<br/>Next static export<br/>on GitHub Pages"]
@@ -127,7 +127,7 @@ flowchart TB
 
 - `apps/manager` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
 - `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, the context controller's wiring) only runs in Node; the rest also runs in the browser.
-- The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-router` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
+- The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its eight adapters (Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-router` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
 - The library backup in Drive: `packages/core/src/backup/` holds the secret detector and the copy rules (pure), `packages/core/src/node/drive-backup.ts` builds and restores a copy through the library's export and import, `packages/sync/src/drive.ts` (`createBackupStore`) talks to the app's Drive folder and `apps/manager/src/agent/account/backup.ts` wires them to the signed-in account (`docs/specs/manager/drive-backup-and-export.md`).
 
 ## Install an item from the site in one click
@@ -210,6 +210,10 @@ sequenceDiagram
     T->>K: openController with home, current folder and catalog
     K->>K: present() keeps the AIs whose folder exists
     Note over K: default profiles in the code + the user's profiles.json<br/>an item enters by include, catalogItems, tags or words
+    K-->>T: the simulation in each AI
+    T-->>P: shows what would change and asks [s/N]<br/>(for one AI, an open window that shows it asks instead)
+    P->>T: yes (any other answer, or no terminal: nothing changes)
+    T->>K: works the change out again and applies it
 
     K->>CC: inventory(): skills, agents, commands, plugins, connectors
     K->>K: profilePlan: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)
@@ -239,8 +243,8 @@ sequenceDiagram
     opt through the AI, via the MCP connector
         P->>CC: asks to activate the profile
         CC->>T: activate_profile(name) tool over stdio (specialist-agent mcp)
-        T->>K: applyProfile, simulated, only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
-        K-->>CC: enabled, stashed, savings, restart
+        T->>K: applyProfile, simulated, only on the AI of clientInfo.name
+        K-->>CC: enabled, stashed, savings, restart, command
     end
 ```
 

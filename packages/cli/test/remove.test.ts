@@ -9,7 +9,7 @@ import { createFakeHome, snapshot, write } from '../../core/test/fake-home.ts'
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 function run(f: ReturnType<typeof createFakeHome>, input: string, ...args: string[]) {
-  const env = { ...process.env, NO_COLOR: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: 'pt', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, input, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
@@ -31,6 +31,12 @@ describe('remove', { timeout: 120000 }, () => {
     const no = run(f, 'n\n', 'remove', 'figma')
     expect(no.code).toBe(0)
     expect(no.out).toContain('Cancelado. Nada foi removido.')
+    // No terminal and nothing piped in: nobody said no, so it is an error and names --yes.
+    for (const args of [['remove', 'figma'], ['install', 'emil'], ['project', '--write']]) {
+      const nobody = run(f, '', ...args)
+      expect([args[0], nobody.code]).toEqual([args[0], 1])
+      expect(nobody.err).toContain('Sem terminal para perguntar: rode de novo com --yes.')
+    }
     expect(snapshot(f.home)).toEqual(before)
   })
 

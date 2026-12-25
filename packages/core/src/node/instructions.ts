@@ -6,8 +6,10 @@ import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from '
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import {
   AI_NAME,
+  TABLE_AIS,
   claudePaths,
   codexPaths,
+  createTableAdapter,
   estimateTokens,
   firstLine,
   isProtected,
@@ -22,6 +24,7 @@ import {
   type Environment,
   type ItemKind,
   type Scope,
+  type TableAi,
 } from 'specialist-context'
 
 export type InstructionsErrorCode = 'noAgents' | 'unreadable' | 'exists' | 'write'
@@ -284,6 +287,20 @@ export function claudeInstructions(env: Environment, base: readonly ContextItem[
   return [...others, ...out]
 }
 
+const isTableAi = (ai: Ai): ai is TableAi => (TABLE_AIS as readonly Ai[]).includes(ai)
+
+/**
+ * The instruction files the library reads for each of these AIs (its table-adapter.ts), to find one that cannot be read:
+ * the library says nothing about it. `user` starts at the home folder, or at the AI's own folder with `@/`.
+ */
+const INSTRUCTION_FILES: Record<TableAi, { user: string[]; project: string[] }> = {
+  antigravity: { user: ['.gemini/AGENTS.md', '.gemini/GEMINI.md', '@/AGENTS.md', '@/GEMINI.md'], project: ['AGENTS.md', 'GEMINI.md'] },
+  vscode: { user: ['@/copilot-instructions.md'], project: ['.github/copilot-instructions.md', 'AGENTS.md'] },
+  'gemini-cli': { user: ['@/GEMINI.md'], project: ['GEMINI.md'] },
+  windsurf: { user: ['.devin/global_rules.md'], project: ['AGENTS.md', '.devin/global_rules.md', '.windsurfrules'] },
+  opencode: { user: ['@/AGENTS.md'], project: ['AGENTS.md'] },
+}
+
 /** The instruction files an AI other than Claude Code reads and the library leaves out: .cursorrules, and one that cannot be read. */
 function otherInstructions(ai: Ai, env: Environment, base: readonly ContextItem[]): InstructionItem[] {
   const tx = TEXT[language()]
@@ -305,6 +322,11 @@ function otherInstructions(ai: Ai, env: Environment, base: readonly ContextItem[
   }
   if (ai === 'codex') unreadable(join(codexPaths(env).dir, 'AGENTS.md'), 'user')
   if (project && (ai === 'cursor' || ai === 'codex')) unreadable(join(project, 'AGENTS.md'), 'project')
+  if (isTableAi(ai) && (project || createTableAdapter(ai, env).present())) {
+    const { folder } = createTableAdapter(ai, env)
+    for (const f of INSTRUCTION_FILES[ai].user) unreadable(f.startsWith('@/') ? join(folder, f.slice(2)) : join(env.home, ...f.split('/')), 'user')
+    if (project) for (const f of INSTRUCTION_FILES[ai].project) unreadable(join(project, ...f.split('/')), 'project')
+  }
   return out
 }
 
@@ -331,7 +353,7 @@ export interface InstructionFile {
   manageable: boolean
   reason?: string
   imports: InstructionImport[]
-  /** Codex: the file is longer than what Codex still reads; the rest is ignored. */
+  /** Codex and Antigravity: the file is longer than what the AI reads; the rest is ignored. */
   truncated?: true
 }
 
@@ -382,7 +404,7 @@ export function readInstructions(ctl: InstructionSource, ais: readonly Ai[] = ct
       .map((i): InstructionFile => {
         covered.add(real(i.path))
         for (const x of i.imports ?? []) covered.add(real(x.path))
-        const text = ai === 'codex' && i.kind === 'instructions' && !i.unreadable ? readInstructionFile(i.path) : null
+        const text = (ai === 'codex' || ai === 'antigravity') && i.kind === 'instructions' && !i.unreadable ? readInstructionFile(i.path) : null
         return {
           id: i.id,
           ai,

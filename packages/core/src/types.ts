@@ -1,11 +1,13 @@
 // Types of the public catalog (catalog/catalog.json), the same one the site, the app and the terminal read.
+import type { OtherAi } from './ai-recipe.ts'
 import type { ConnectorTool, ToolsSource } from './connector-tools.ts'
+import type { Evaluation } from './evaluation.ts'
 
 export type { ConnectorTool, ToolsSource }
 
 export type OS = 'win' | 'mac' | 'linux'
 
-export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile' | 'rulefile'
 
 /** An agent file of an `agentfile` item: its path in the repository and what its header asks for, shown before installing. */
 export interface AgentFile {
@@ -38,6 +40,10 @@ export interface InstallSpec {
   all?: string[]
   /** agentfile: the agent files to copy (core/agents-in-catalog.md R1) */
   agents?: AgentFile[]
+  /** rulefile: the Markdown file in `repo`, the commit it is taken from and the SHA-256 of its bytes (core/rules-in-catalog.md R1) */
+  file?: string
+  commit?: string
+  sha256?: string
   venv?: boolean
   pipLocal?: boolean
 }
@@ -99,6 +105,8 @@ export interface CatalogItem {
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number
+  /** The measured score, written by the build from `data/evaluations.json` (core/eval-score.md R5); read it with `evaluationOf`. */
+  evaluation?: Evaluation
   /** The day the item entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
   added?: string
   /** The author claim, `{ login, since, reviewedAt? }` (operations/author-claim.md R6); the site shows the mark with `reviewedAt`. */
@@ -132,8 +140,8 @@ export interface PluginRef {
   folder: string
 }
 
-/** The configuration of an MCP server as Cursor, VS Code and Codex keep it: a command to start, or an address. */
-export type McpServerConfig = { command: string; args: string[] } | { url: string }
+/** The configuration of an MCP server, before each AI's own shape: a command to start, or an address (`type: 'sse'`: on the old transport). */
+export type McpServerConfig = { command: string; args: string[] } | { url: string; type?: 'sse' }
 
 /**
  * Advanced use, for items and packs: "advanced" turns on the warning, "risk" says the danger and how to protect yourself,
@@ -216,7 +224,7 @@ export type Step =
   /** Copies the agent files of a cloned repository to the `agents` folder of `claudeDir`, Claude Code's folder (core/agents-in-catalog.md R2). */
   | { type: 'agents'; home: string; claudeDir: string; item: string; from: string; agents: AgentFile[]; label: string }
   /** Registers an MCP server in the AI's user configuration (`~/.cursor/mcp.json` or the Codex `config.toml`); an existing key stays. */
-  | { type: 'mcp'; ai: 'cursor' | 'codex'; name: string; config: { command: string; args: string[] } | { url: string }; label?: string }
+  | { type: 'mcp'; ai: OtherAi; name: string; config: McpServerConfig; label?: string }
 
 /** The computer, as the terminal and the app detect it (or the user provides it). */
 export interface PC {

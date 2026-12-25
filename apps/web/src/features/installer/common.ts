@@ -1,5 +1,6 @@
 // Common pieces of the installer scripts (Windows and Mac). Everything comes out in ASCII, without curly quotes.
 import { neededPrereqs } from '@specialist-agent/core/prereqs'
+import { ruleCommand, STEP_TX_EN, TXT } from '@specialist-agent/core/plan'
 import type { Installation, Item, OperatingSystem } from '@/lib/catalog'
 import type { GpuBrand } from '@/lib/state'
 import { ascii } from '@/lib/format'
@@ -24,7 +25,7 @@ export const howToUse = (m: Item, os: OperatingSystem, c: Pick<ScriptContext, 'T
 
 /** Opening a page, a message only, or cloning and following the README count as a manual step. */
 export const isManualInstall = (i: Installation) =>
-  i.t === 'open' || i.t === 'info' || (i.t === 'repo' && !(i.all && i.all.length) && !i.pipLocal && !!(i.msg || i.msgWin || i.msgMac))
+  i.t === 'open' || i.t === 'info' || i.t === 'rulefile' || (i.t === 'repo' && !(i.all && i.all.length) && !i.pipLocal && !!(i.msg || i.msgWin || i.msgMac))
 
 /** Git, uv, Node.js... in the right order, only for the items that have a version for the system (core package rule). */
 export const prerequisites = (list: readonly Item[], os: OperatingSystem): string[] => neededPrereqs(list, os)
@@ -33,6 +34,7 @@ export const prerequisites = (list: readonly Item[], os: OperatingSystem): strin
 export function message(m: Item, os: OperatingSystem | '', T: Translator): string {
   const e = T.en && m.en ? m.en : {}
   const i = m.i
+  if (i.t === 'rulefile') return (T.en ? STEP_TX_EN : TXT).rule(ruleCommand(m.id))
   const k = os === 'win' ? 'msgWin' : os === 'mac' ? 'msgMac' : ''
   const ok = (x: unknown) => (typeof x === 'string' && x.trim() ? x : '')
   return (k && ok(e[k])) || ok(e.msg) || (k && ok(i[k])) || ok(i.msg) || ''

@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>O gerenciador de pacotes para agentes de IA que programam.</b><br>
-Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para o Claude Code, o Cursor, o Codex e outros agentes de IA num lugar só.</p>
+Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para Claude Code, Cursor, Codex e mais 5 agentes de IA num lugar só.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="versão no npm"></a>
@@ -17,7 +17,7 @@ Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps
 O Specialist Agent é um gerenciador de pacotes grátis e de código aberto que resolve isso, no Windows, no Mac e no Linux:
 
 - **Achar**: um catálogo com curadoria de projetos conhecidos do GitHub e packs prontos, cada um com as suas estrelas, licença, última atualização e uma verificação de segurança.
-- **Instalar**: um clique no site ou um comando no terminal, para o Claude Code, o Cursor, o Codex e outros agentes de IA.
+- **Instalar**: um clique no site ou um comando no terminal, para Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode ([o que funciona em cada um](#com-quais-ias-funciona)).
 - **Gerenciar**: uma tela local mostra o que está instalado e o que tem atualização; ligue, desligue, atualize, volte a versão ou remova com um botão.
 - **Conferir o seu PC**: o que roda bem, o que roda no limite e o que não roda, e um aviso de risco antes de ferramentas avançadas.
 - **Manter o contexto enxuto**: `specialist-agent context` mostra o que cada agente carrega em toda sessão e o custo em tokens.
@@ -44,19 +44,34 @@ O instalador põe um agente pequeno na sua pasta do usuário, cria o atalho e ab
 gh attestation verify specialist-agent-<versão>.tgz --repo Howlks/specialist-gerenciador
 ```
 
-Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: compare o sha256 com o `SHA256SUMS.txt` dela. Quando se atualiza, o agente faz as duas conferências sozinho. Os instaladores conferem só o sha256.
+Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: compare o sha256 com o `SHA256SUMS.txt` dela. Quando se atualiza, o agente faz as duas conferências sozinho e recusa uma versão sem assinatura. Os instaladores conferem só o sha256.
 
 <p align="center"><img src="docs/screenshots/pt-1-installed.png" alt="A tela Instalados do gerenciador: plugins, mods, skills, conectores e programas com versão, estado e usos" width="760"></p>
+
+## Com quais IAs funciona
+
+| IA | Skills | Conectores MCP | Plugins, mods e agentes |
+|---|---|---|---|
+| Claude Code | Sim | Sim | Sim |
+| Cursor | Sim | Sim | Não |
+| Codex | Sim | Sim, menos os SSE | Não |
+| Antigravity | Sim | Sim, menos os SSE | Não |
+| VS Code (Copilot) | Sim | Sim | Não |
+| Gemini CLI | Sim | Sim | Não |
+| Windsurf (Devin Desktop) | Sim | Sim | Não |
+| OpenCode | Sim | Sim, menos os SSE | Não |
+
+"Sim" quer dizer instalar, ligar, desligar e remover, pelo gerenciador ou com `--ai` no terminal. Alguns itens do catálogo não têm passos de instalação fora do Claude Code, e o plano avisa antes de rodar qualquer coisa. Menos no Antigravity, uma skill do catálogo instalada para uma IA que não é o Claude Code vai para `~/.agents/skills`, uma pasta que várias IAs leem: ela aparece em cada uma delas que estiver no computador. Plugins, mods e agentes instalam só no Claude Code. No Antigravity, as skills vão para a pasta que a documentação dele indica, mas o próprio programa ainda não confirmou que as lê.
 
 ## O que ele tem
 
 - **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com um botão, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.pt-BR.md](docs/APP.pt-BR.md).
 - **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
 - **Conta Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/ACCOUNT.pt-BR.md](docs/ACCOUNT.pt-BR.md).
-- **191 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
+- **196 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
 - **Conferência do PC**: diz o que roda bem, o que roda no limite e o que não roda.
-- **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa de vídeo e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, idioma, tamanho, internet, conta ou chave, e o que já está instalado. Cada valor mostra quantos sobram, a busca tolera erros de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
-- **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
+- **Filtros**: tipo, com qual IA funciona (as oito acima, Claude no navegador, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa de vídeo e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, idioma, tamanho, internet, conta ou chave, e o que já está instalado. Cada valor mostra quantos sobram, a busca tolera erros de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
+- **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo à sua IA.
 - **Equipes**: um catálogo privado de vocês ao lado do público e uma política de itens permitidos, proibidos e obrigatórios, conferida no CI. Veja [docs/TEAMS.pt-BR.md](docs/TEAMS.pt-BR.md).
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
 - **Dicas da comunidade**: uma dica curta sobre um item, enviada como issue e aprovada pela curadoria, aparece no item, no site e no gerenciador.
@@ -65,7 +80,7 @@ Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: comp
 
 ## Contexto: só o que a tarefa usa
 
-Cada skill, agente, comando, plugin e conector MCP instalado põe a sua descrição (e os esquemas das ferramentas) em toda conversa, mesmo quando a tarefa não usa. O Specialist Agent mostra esse custo e guarda o que não é preciso, no Claude Code, no Cursor e no Codex:
+Cada skill, agente, comando, plugin e conector MCP instalado põe a sua descrição (e os esquemas das ferramentas) em toda conversa, mesmo quando a tarefa não usa. O Specialist Agent mostra esse custo e guarda o que não é preciso, nas oito IAs acima:
 
 | Comando | O que faz |
 |---|---|
@@ -75,7 +90,7 @@ Cada skill, agente, comando, plugin e conector MCP instalado põe a sua descriç
 | `specialist-agent project` | compara o `specialist.json` do projeto (as skills, plugins, mods e conectores do catálogo que ele usa, com o commit do que vem de um repositório) com o Claude Code: o que falta, o que sobra ou o que está em outro commit; instala o que falta depois de um sim; `--check` só confere o arquivo, para CI; `--write` monta o arquivo a partir do que o Claude Code tem |
 | `specialist-agent report` | o relatório de segurança do que as IAs têm instalado: o selo de cada item do catálogo, o que está em risco, o que está fora do catálogo (não lido), segredos em texto puro, conectores por `http:` ou sem versão fixa, e os hooks e as regras de permissão do Claude Code (`bypassPermissions` e regras amplas ficam marcados); só lê, não mostra nenhum valor de segredo nem a pasta do usuário, e sai com 2 se houver risco; `--file` grava em Markdown, `--json` mostra em JSON. O gerenciador tem o mesmo relatório na tela Instalados |
 
-Com algo guardado, entram um roteador de uma linha (uma skill) e o conector MCP com `--compact`. A IA chama `find_skills` com a tarefa (ranking local, sem rede e sem modelo), `load_skill` para ler só as instruções que vai usar e `activate_profile` para trocar de perfil. Só os itens da pessoa mudam: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` e os conectores em `~/.claude.json`), Cursor (`~/.cursor/skills` e `~/.cursor/mcp.json`) e Codex (`~/.agents/skills` e `enabled = false` em `~/.codex/config.toml`). O que é do projeto só aparece na contagem.
+Com algo guardado, entram um roteador de uma linha (uma skill) e o conector MCP com `--compact`. A IA chama `find_skills` com a tarefa (ranking local, sem rede e sem modelo), `load_skill` para ler só as instruções que vai usar e `activate_profile` ou `restore_profile` para ver o que um perfil, ou voltar atrás, mudaria: você roda o comando e confirma. Só os itens da pessoa mudam: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` e os conectores em `~/.claude.json`), Cursor (`~/.cursor/skills` e `~/.cursor/mcp.json`) e Codex (`~/.agents/skills` e `enabled = false` em `~/.codex/config.toml`) e, nas outras cinco, a pasta de skills e o arquivo de conectores de cada uma. O que é do projeto só aparece na contagem.
 
 ## Como está organizado
 

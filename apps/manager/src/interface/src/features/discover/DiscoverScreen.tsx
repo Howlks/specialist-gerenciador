@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
-  SORT_ORDERS, CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, itemEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount, toParams,
+  CONTRIB_STEPS, DAY_STEPS, SCORE_STEPS, STAR_STEPS, hasScores, sortOrders, toggle, itemEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount, toParams,
   facetValues, type FilterContext, type Facet, type Filter, type SortOrder,
 } from '@specialist-agent/core/filters'
-import { daysLabel, groupLabel, orderLabel, valueLabel, filterText } from '@specialist-agent/core/filter-texts'
+import { daysLabel, groupLabel, orderLabel, valueLabel, filterText, scoreLabel } from '@specialist-agent/core/filter-texts'
 import type { Catalog as CoreCatalog } from '@specialist-agent/core/types'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { Got, Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
@@ -172,7 +172,7 @@ export function DiscoverBody() {
       <DestinationNote />
       <Toolbar>
         <SearchField grow inputRef={search} label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />
-        <Select label={filterText('order', lang)} value={f.order} onChange={(order) => change({ ...f, order: order as SortOrder })} options={SORT_ORDERS.map((o) => ({ value: o, label: orderLabel(o, lang) }))} />
+        <Select label={filterText('order', lang)} value={f.order} onChange={(order) => change({ ...f, order: order as SortOrder })} options={sortOrders(entries, f.order).map((o) => ({ value: o, label: orderLabel(o, lang) }))} />
         <Chip pressed={f.fits} count={r.counts.fits} onClick={() => change({ ...f, fits: !f.fits })}>
           <Icon name="cpu" />
           {t('disc.fits')}
@@ -209,6 +209,13 @@ export function DiscoverBody() {
               <Select label={filterText('days', lang)} value={String(f.days)} onChange={(v) => change({ ...f, days: Number(v) })} options={DAY_STEPS.map((d) => ({ value: String(d), label: `${daysLabel(d, lang)} (${r.counts.days[d] ?? 0})` }))} />
             </div>
           </Group>
+          {hasScores(entries) && (
+            <Group title={filterText('score', lang)}>
+              <div className={s.ranges}>
+                <Select label={filterText('score', lang)} value={String(f.minScore)} onChange={(v) => change({ ...f, minScore: Number(v) })} options={[...new Set([...SCORE_STEPS, f.minScore])].sort((x, y) => x - y).map((v) => ({ value: String(v), label: scoreLabel(v, lang) }))} />
+              </div>
+            </Group>
+          )}
           <Group title={filterText('more', lang)}>
             <Chips>
               <Chip pressed={f.funding} count={r.counts.funding} onClick={() => change({ ...f, funding: !f.funding })}>

@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "tips.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "tips.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -321,6 +321,16 @@ test("the package is signed in a job of its own, before the release, and only th
   const npm = rel.text.slice(rel.text.indexOf("\n  npm:\n"), rel.text.indexOf("\n  site:\n"));
   const verify = npm.indexOf('gh attestation verify "$PACOTE" --bundle "$PACOTE.sigstore.json" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/lancar-versao.yml"');
   assert.ok(verify > 0 && verify < npm.indexOf("npm publish "));
+});
+
+test("the SBOM goes out as a file of the Release, taken from inside the package and in the same checksum list (versioning-and-release R11)", () => {
+  const text = byFile["lancar-versao.yml"].text;
+  const file = "specialist-agent-$VERSAO.sbom.cdx.json";
+  assert.ok(text.includes(`tar -xzOf "release/specialist-agent-$VERSAO.tgz" package/dist/sbom.cdx.json > "release/${file}"`));
+  assert.ok(text.includes(`sha256sum "specialist-agent-$VERSAO.tgz" "${file}" > SHA256SUMS.txt`));
+  // In the run artifact and in the Release: `sha256sum -c` needs every file of the list, also in the npm job.
+  assert.equal(text.split("release/specialist-agent-${{ needs.versao.outputs.versao }}.sbom.cdx.json").length - 1, 2);
+  assert.match(text, /gh release download .*--pattern "\*\.sbom\.cdx\.json".*--pattern SHA256SUMS\.txt/);
 });
 
 test("the site is published after the showcase and the catalog only on success, with the gate (R17; community-showcase R18)", () => {

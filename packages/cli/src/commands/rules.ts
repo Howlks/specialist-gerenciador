@@ -4,12 +4,12 @@
 import { homedir } from 'node:os'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { InstructionsError, planUnify, readInstructions, writeUnify, type InstructionFile, type InstructionState } from '@specialist-agent/core/node/instructions'
-import { KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
+import { AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
 import { UsageError, flagName, flagText, type Flag, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
-import { changeRule } from './rules-install.ts'
+import { changeRule, type RuleDeps } from './rules-install.ts'
 
 const STATE: Record<InstructionState, () => string> = {
   on: () => tx('ligado', 'on'),
@@ -31,6 +31,7 @@ const short = (f: InstructionFile) => {
 }
 
 function showFile(f: InstructionFile): void {
+  const limit = f.ai === 'antigravity' ? '24 KB' : '32 KB'
   const tokens = f.state === 'library' ? c.dim(`(${formatTokens(f.cost)})`.padStart(8)) : formatTokens(f.tokens).padStart(8)
   const kind = f.kind === 'rule' ? tx('regra', 'rule') : tx('instruções', 'instructions')
   say(`    ${tokens}  ${kind.padEnd(14)}${short(f).padEnd(38)}  ${STATE[f.state]()}`)
@@ -39,7 +40,7 @@ function showFile(f: InstructionFile): void {
     const what = i.state === 'ok' ? `~${formatTokens(i.tokens)} tokens` : i.state === 'missing' ? c.yellow(tx('faltando', 'missing')) : c.yellow(tx('ilegível', 'unreadable'))
     say(c.dim(`              @ ${tilde(i.path)}: `) + what)
   }
-  if (f.truncated) say(c.yellow(`              ${tx('passa de 32 KB: o Codex só lê o começo', 'over 32 KB: Codex reads only the beginning')}`))
+  if (f.truncated) say(c.yellow(`              ${tx(`passa de ${limit}: o ${AI_NAME[f.ai]} só lê o começo`, `over ${limit}: ${AI_NAME[f.ai]} reads only the beginning`)}`))
 }
 
 function list(ctl: ContextController, flags: Flags): number {
@@ -66,17 +67,14 @@ function list(ctl: ContextController, flags: Flags): number {
   }
   say()
   if (view.ais.some((r) => r.files.some((f) => f.manageable))) say(c.dim(`  ${tx('Guardar ou devolver uma regra sua', 'Store or return a rule of yours')}: ${CLI} library store <id>  |  ${CLI} library return <id>`))
-  say(c.dim(`  ${tx('Instalar uma regra em cada IA', 'Install a rule in each AI')}: ${CLI} rules install ${tx('<arquivo.md>', '<file.md>')} --ai all`))
+  say(c.dim(`  ${tx('Instalar uma regra em cada IA', 'Install a rule in each AI')}: ${CLI} rules install ${tx('<arquivo.md | id>', '<file.md | id>')} --ai all`))
   say(c.dim(`  ${tx('Fazer o CLAUDE.md ler o AGENTS.md', 'Make CLAUDE.md read AGENTS.md')}: ${CLI} rules unify`))
   say()
   return 0
 }
 
-export interface UnifyDeps {
-  folder: string
+export interface UnifyDeps extends RuleDeps {
   home: string
-  /** Asks for the confirmation; null when there is no terminal to ask in. */
-  confirm: ((question: string) => Promise<boolean>) | null
 }
 
 export async function unify(flags: Flags, { folder, home, confirm }: UnifyDeps): Promise<number> {
@@ -129,7 +127,7 @@ export async function unify(flags: Flags, { folder, home, confirm }: UnifyDeps):
 const FLAGS: Record<'list' | 'unify' | 'install' | 'remove', readonly Flag[]> = {
   list: ['ai'],
   unify: ['yes', 'dryRun'],
-  install: ['ai', 'project', 'yes', 'dryRun'],
+  install: ['ai', 'project', 'yes', 'dryRun', 'update', 'advanced'],
   remove: ['ai', 'project', 'yes', 'dryRun'],
 }
 const isAction = (a: string): a is keyof typeof FLAGS => Object.hasOwn(FLAGS, a)
@@ -138,7 +136,7 @@ export async function rules(ctl: () => ContextController, rest: string[], flags:
   const [first, ...more] = rest
   const action = (first ?? 'list').toLowerCase()
   if (!isAction(action)) throw new UsageError(tx(`Ação desconhecida: ${first}. Use list, install, remove ou unify.`, `Unknown action: ${first}. Use list, install, remove or unify.`))
-  const wrong = (['ai', 'yes', 'dryRun', 'project'] as const).find((f) => flags[f] !== undefined && !FLAGS[action].includes(f))
+  const wrong = (['ai', 'yes', 'dryRun', 'project', 'update', 'advanced'] as const).find((f) => flags[f] !== undefined && !FLAGS[action].includes(f))
   if (wrong) throw new UsageError(tx(`A opção ${flagName(wrong)} não serve para rules ${action}.`, `The option ${flagName(wrong)} does not work with rules ${action}.`))
   if (action === 'install' || action === 'remove') return changeRule(ctl, action, more, flags, deps)
   if (more.length) throw new UsageError(tx(`O comando rules ${action} não recebe "${more[0]}".`, `The command rules ${action} does not take "${more[0]}".`))

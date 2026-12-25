@@ -5,7 +5,7 @@
 
 ## What it does
 
-Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else. The totals come back in the public catalog and feed the "Mais instalados" ("Most installed") order on the site and in the manager and the number in the item's details. No account, no machine id and no project name. The advisor (`planned/advisor.md`) collects nothing. The server is built here and stays off until someone publishes it (R23).
+Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else. The totals come back in the public catalog and feed the "Mais instalados" ("Most installed") order on the site and in the manager and the number in the item's details. No account, no machine id and no project name. The advisor (`core/advisor.md`) collects nothing. The server is built here and stays off until someone publishes it (R23).
 
 ## Rules
 
@@ -48,7 +48,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 - `apps/manager/src/agent/controller.ts:331` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
 - `apps/manager/src/agent/install-count.ts` (new) — builds and sends the request (R4, R7 to R9)
-- `apps/manager/src/agent/store.ts:13` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:367` — `settings` requires the key (R1, R2)
+- `apps/manager/src/agent/store.ts:13` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:370` — `settings` requires the key (R1, R2)
 - `apps/manager/src/agent/store.ts:8` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
@@ -77,4 +77,4 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - The R21 limit does not see who sends: a slow script can still inflate an id; R12 only hides small numbers. suspected: the Worker hosting records IP in its own log, outside the code (R20).
 - Outside this spec: replacing the fixed "Escolhas da curadoria" (Curated picks) list with `inst` changes `manager/installed-screen.md` R19; its own spec, once there is data.
 - Outside this spec: counting from the terminal (`core/cli-install.md`), with the same `contar` option; it is the next one to write and has no owner yet. Install from the site, with the skill .zip: `site/install-with-ai.md`. Controller in Cursor and Codex: `manager/manage-cursor-and-codex.md`.
-- Outside this spec: the advisor uses the per-item total as a tie-break for `instalar`, before stars (R5 of `planned/advisor.md` gains `inst`); it collects nothing.
+- Outside this spec: the advisor uses the per-item total as a tie-break for `install`, before stars (R7 of `core/advisor.md` gains `inst`); it collects nothing.

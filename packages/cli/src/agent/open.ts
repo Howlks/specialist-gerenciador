@@ -7,9 +7,10 @@ import { readState } from '@specialist-agent/manager/agent/state'
 import { createSystem } from '@specialist-agent/manager/agent/system'
 import { cmpVersion } from '@specialist-agent/manager/agent/status'
 import { ROUTES } from '@specialist-agent/manager/shared/routes'
+import type { ProfileRequest } from '@specialist-agent/manager/shared/types'
 import { type AgentPaths } from './paths.ts'
 import { WARNING_PREFIX, type Run, configure, copyPackage, readPreferences, markVersion, packageOf, folderVersion } from './installation.ts'
-import { agentFromState, callAgent, postAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
+import { type StateAgent, agentFromState, callAgent, postAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
 import { say as tx } from '../lang.ts'
 
 export interface Opening {
@@ -73,6 +74,21 @@ export async function openManager(o: Opening): Promise<Result> {
     if (!code || !system.openWindow(`${url}${ROUTES.enter}?c=${code}&to=${encodeURIComponent(o.goTo)}`)) o.say(tx(`Abra no navegador: ${url}`, `Open in the browser: ${url}`))
   }
   return { ok: true, port, installed, url }
+}
+
+/**
+ * Profile request for the manager (core/profile-requests.md R3): true when an open window shows it, and the user confirms
+ * there. An agent that is stopped, without such a window or that does not know the profile gives false, and nothing is kept.
+ */
+export async function askProfile(c: Pick<AgentPaths, 'state'>, request: ProfileRequest, find: (state: string) => Promise<StateAgent | null> = agentFromState): Promise<boolean> {
+  const ag = await find(c.state)
+  if (!ag) return false
+  try {
+    const r = await postAgent(ag.port, ag.token, ROUTES.request, request)
+    return r.ok && r.json?.window === true
+  } catch {
+    return false
+  }
 }
 
 /** Install request for the manager (the MCP connector uses it): the window shows the plan and the user confirms. */

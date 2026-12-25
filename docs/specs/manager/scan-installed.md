@@ -21,7 +21,7 @@ R10. The same item does not become an app if it already showed up from another s
 R11. Permissions per thing (`can`): plugin enables, updates and removes (`builtin` does not update or remove; `skills-dir` does not update); skill enables, removes and updates if it has a remote; MCP enables and removes; a folder linked to a catalog item removes and updates if it has a remote or is `pip` (the others neither remove nor update); app updates if it is `one` or npm and always removes (see `install-update-toggle-remove.md`, R14); manual only removes. `can.open`: plugin with `installPath`, skill and folder always, app with `path`; MCP and manual never. Cursor and Codex entries follow `manager-across-ais.md` R7 (read-only; a skill with a remote updates).
 R12. A standalone skill carries a token estimate, the library's count and the same number `specialist-agent context` shows: the skill's cost in the adapter's inventory, which is `listingCost` of the line `- name: description` (description cut at 1,536 characters, about 4 characters per token); a skill with `name-only` in `skillOverrides` counts only its name, and one with `disable-model-invocation` counts 0. A skill with `off` or `user-invocable-only` in `skillOverrides` stays enabled for the manager (its folder is in `~/.claude/skills`) but counts 0, because Claude Code leaves it out of its listing (the item's `tokens`). A disabled skill counts `listingCost` of its name and description, or 0 with `disable-model-invocation`. A plugin of user scope and a connector carry the library's cost too, read with the measurements of `context --measure`; one that counts a connector not measured yet has `tokensEstimated`. A disabled plugin has the cost it would have if the library gives one, and a connector kept aside has none. One scan reads the adapter's inventory once, shared by plugins, skills and connectors; the next scan reads again.
 R13. A plugin carries the inventory: skills, commands, agents and connectors inside it. The commit (`gitCommitSha`) comes from `installed_plugins.json`, matched by scope. The remote comes from `known_marketplaces.json`.
-R14. A connector with `@latest` in the command or with a URL is "sempre atual" (always current). With `@latest`, `version` is `'latest'`. `transport` is the configuration's `type`, or `http` with a URL, or `stdio`.
+R14. A connector with `@latest` in the command or with a URL is "sempre atual" (always current). With `@latest`, `version` is `'latest'`. `transport` is the configuration's `type`, or `http` with a URL, or `stdio`; the `local` and `remote` of OpenCode and GitHub Copilot are `stdio` and `http`, so the analysis and "Na web" treat them as in any AI.
 R15. Scans on start, on request (`scan`), after each job, after `mark` and when a new catalog arrives. Each read sends the `state` event. Changing the base folder in settings also rescans, at once.
 R16. `mark` writes or removes the item in `registry.json` (`via: mark`) and refuses an id outside the catalog. An install with result `ok` writes with `via: app`. Removing anything also removes the item from `registry.json` (`forget` step).
 R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plugins linked to the same item get the name `Item · nome`.
@@ -35,8 +35,8 @@ R18. A Claude Code skill or connector stashed in the library (by a profile, or b
 - `apps/manager/src/agent/catalog.ts:143` — catalog link indexes (R9)
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
-- `apps/manager/src/agent/ops.ts:264` — `forget` step on remove
-- `apps/manager/src/agent/rpc.ts:367` and `:390` — `settings` and `mark`
+- `apps/manager/src/agent/ops.ts:275` — `forget` step on remove
+- `apps/manager/src/agent/rpc.ts:370` and `:393` — `settings` and `mark`
 - `apps/manager/src/agent/controller.ts:177` — `rescan`
 
 ## Tests

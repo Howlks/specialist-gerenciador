@@ -14,8 +14,9 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync, realpathSync } from "
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { estimateTokens, parseFrontmatter } from "specialist-context";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, agentFilesOf, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, agentFilesOf, ruleFilesOf, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs";
 import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
 
@@ -54,7 +55,7 @@ async function head(repo) {
 // Shallow clone, without downloading large files, and reads only the files that matter (scanReadFiles).
 // The commit is the clone's own HEAD (40 hex), the one whose files were read; `git ls-remote` only decides whether to
 // read again. `base` replaces https://github.com (the tests use a local file:// repository).
-export async function scanRepo(repo, { base = "https://github.com", maxFiles = MAX_FILES, agentFiles = [] } = {}) {
+export async function scanRepo(repo, { base = "https://github.com", maxFiles = MAX_FILES, agentFiles = [], ruleFiles = [] } = {}) {
   const agents = new Set(agentFiles);
   const dir = mkdtempSync(join(tmpdir(), "sa-seg-"));
   try {
@@ -74,6 +75,18 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
       const t = await run("git", ["cat-file", "-p", a.blob], { cwd: r, timeout: 30000 });
       return t.code === 0 ? t.out : null;
     };
+    // A rule is read on its own, as an instruction, at the commit the catalog installs (core/rules-in-catalog.md R6).
+    const rules = {};
+    const ruleTokens = {};
+    for (const { file, commit: at } of ruleFiles) {
+      if (at !== commit && (await run("git", ["fetch", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "origin", at], { cwd: r })).code !== 0) continue;
+      const m = /^\d+ blob ([0-9a-f]+)\s+(\d+)\t/.exec((await run("git", ["ls-tree", "-l", "-z", at, "--", file], { cwd: r, timeout: 30000 })).out);
+      const texto = m && Number(m[2]) <= MAX_BLOB ? await readBlob({ blob: m[1] }) : null;
+      if (texto == null) continue;
+      const { findings } = scanReadFiles([{ caminho: file, texto }], repo, { agentFiles: new Set([file]) });
+      rules[file] = { commit: at, sha256: createHash("sha256").update(texto, "utf8").digest("hex"), findings };
+      ruleTokens[file] = estimateTokens(parseFrontmatter(texto).body.trim());
+    }
     // What is not read is counted (catalog-security R26): binaries, code in other languages, large files and the cut.
     const reading = { large: 0, overLimit: 0, binaries: tree.filter((a) => isBinary(a.caminho)).length, otherSource: tree.filter((a) => isOtherSource(a.caminho)).length };
     // The package.json files come first: the files their install scripts run are read wherever they are (R22).
@@ -106,6 +119,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
     const tokens = cloneTokens(readItems, { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
+    if (ruleFiles.length) tokens.rules = ruleTokens;
     // For the component detection of a suggested repository (submit-by-url R6): every path of the tree, the `.mcp.json`
     // and `plugin.json` files read, and the root marketplace, which the scan itself does not read. The daily record
     // (rescanRecord) does not keep them.
@@ -113,7 +127,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     const market = tree.find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
     const marketText = market ? await readBlob(market) : null;
     if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
-    return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, ...(agentPackages ? { agentPackages } : {}), tokens, caminhos: tree.map((a) => a.caminho), manifestos };
+    return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, ...(agentPackages ? { agentPackages } : {}), ...(ruleFiles.length ? { rules } : {}), tokens, caminhos: tree.map((a) => a.caminho), manifestos };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -280,11 +294,12 @@ async function main() {
       const commit = await head(repo);
       // A record from before the full commit (12 hex) never matches, so it is read again.
       const agentFiles = agentFilesOf(catalog.items, repo);
-      if (shouldSkip(before, commit, { rules: RULES_VERSION, force, agentFiles })) {
+      const ruleFiles = ruleFilesOf(catalog.items, repo);
+      if (shouldSkip(before, commit, { rules: RULES_VERSION, force, agentFiles, ruleFiles })) {
         unchanged++;
         continue;
       }
-      const r = await scanRepo(repo, { agentFiles });
+      const r = await scanRepo(repo, { agentFiles, ruleFiles });
       // Unable to download, the previous result stays: a network error must not erase an alert.
       if (r.erro && before && !before.erro) {
         console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.checkedAt || before.skippedAt})`);
@@ -294,6 +309,7 @@ async function main() {
       const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
       data.repos[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       if (agentFiles.length) data.repos[repo].agentFiles = agentFiles;
+      if (ruleFiles.length) data.repos[repo].rules = r.rules || {};
       if (r.agentPackages) data.repos[repo].agentPackages = r.agentPackages;
       doneItems++;
       const n = r.findings ? r.findings.filter((a) => a.level !== "info").length : 0;

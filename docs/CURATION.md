@@ -57,6 +57,10 @@ An issue with the `social` label suggests a public video or post about an item, 
 2. Approve with `approved`. The **Social links · Links das redes** Action writes `data/social.json` and "Publish site" publishes it. To take it down, remove `approved` or close the issue.
 3. An issue with `link-removal` asks for a link to go out. When it comes from whoever made the post, or the post exposes someone, approve it and **leave it open**: it blocks the address while it is open. A request by e-mail becomes a removal issue too, without the name of who asked.
 
+## Measured scores
+
+`data/evaluations.json` holds the measured score of a skill (`docs/specs/core/eval-score.md` R1, R2). The file does not exist until someone runs a real evaluation: at least 5 runs without and 5 with the skill, same task and same model. Never write a guess, a number from the author of the skill or one from another model. The data build stops on a missing field, an unknown one or an item that is not a skill.
+
 ## Creator courses
 
 An issue with the `course` label is a creator asking to show a course on their page and in "Creator courses" on the community page (`docs/specs/site/creator-courses.md`). Check that the channel is the one the catalog links and that the person speaks for it (a link to the issue from the channel's description or a pinned comment is enough), open the sales page, then add `{ "channel", "title", "url", "lang" }` to `data/creator-courses.json`, with `"en": { "title" }` when the course has an English title. Set `"affiliate": true` only when the link is an affiliate link of the person who keeps the project; the page then shows the affiliate notice. The `url` is the creator's own sales page, or the affiliate link their program gave: never a shortener, a redirect or a tracker of ours. The data build stops on a channel the catalog does not link and on a fourth course for one channel.
@@ -131,6 +135,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clones the repository and runs the steps |
 | `skilldir` | `url`, `dir` | Clones a skill into `~/.claude/skills` |
 | `agentfile` | `url`, `dir`, `agents` (`file`, `name`, `tools`, `model`) | Clones the repository and copies its agent files to `~/.claude/agents`; `tools` and `model` must repeat the file's header |
+| `rulefile` | `file`, `commit`, `sha256` (only for the kind `rule`) | Nothing by itself: gives the `rules install <id>` command, which downloads the file at that commit and checks its bytes. Read the whole text at the commit before writing the three fields |
 | `open` | `win`, `mac`, `msg` | Opens the download page (manual step) |
 | `info` | `msg` | Only shows an instruction (manual step) |
 

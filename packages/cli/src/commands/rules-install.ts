@@ -1,15 +1,22 @@
-// `specialist-agent rules install|remove`: a Markdown file of the person's as a rule of each AI, and out again
-// (docs/specs/core/rules-and-instructions.md R14 to R21). The rules of the files are in the core
+// `specialist-agent rules install|remove`: a Markdown file of the person's, or a rule of the catalog, as a rule of each AI,
+// and out again (docs/specs/core/rules-and-instructions.md R14 to R21, docs/specs/core/rules-in-catalog.md R3 to R5). The rules of the files are in the core
 // (`@specialist-agent/core/node/rules-install`).
+import { advancedPacksFor, isAdvancedItem, kindLabel, licenseInfo, securityLevel } from '@specialist-agent/core/catalog'
+import { blockedNote } from '@specialist-agent/core/filters'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { readInstructions } from '@specialist-agent/core/node/instructions'
+import { RuleSourceError, downloadRule, ruleStop } from '@specialist-agent/core/node/rule-source'
 import { RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, ruleName, type Rule, type RulePlan, type RuleProblem, type RuleTarget } from '@specialist-agent/core/node/rules-install'
 import { heldItems, policyRefusal, refusalText } from '@specialist-agent/core/policy'
+import { showHidden } from '@specialist-agent/core/private-catalog'
+import { suggest } from '@specialist-agent/core/resolve'
 import type { CatalogItem } from '@specialist-agent/core/types'
 import { AI_NAME, formatTokens, type Ai } from 'specialist-context'
 import { UsageError, flagName, flagText, type Flags } from '../args.ts'
+import { getCatalog } from '../context.ts'
 import { aiNames, listText, readAi } from '../context-controller.ts'
-import { say as tx } from '../lang.ts'
+import { printAdvanced } from '../install/print.ts'
+import { langOf, say as tx } from '../lang.ts'
 import { cliPolicy } from '../policy.ts'
 import { CLI, c, fail, say, tilde, wrap } from '../ui.ts'
 
@@ -18,6 +25,9 @@ export interface RuleDeps {
   folder: string
   /** Asks for the confirmation; null when there is no terminal to ask in. */
   confirm: ((question: string) => Promise<boolean>) | null
+  /** For tests: the catalog and the download of a catalog rule. */
+  catalog?: (flags: Flags) => Promise<Pick<Awaited<ReturnType<typeof getCatalog>>, 'catalog'>>
+  fetch?: typeof fetch
 }
 
 const nothing = () => tx('Nada mudou.', 'Nothing changed.')
@@ -34,6 +44,17 @@ const errorText = (e: RuleError): string =>
     scoped: () => tx(`O campo "${e.message}" faz a regra valer só em alguns casos, e cada IA escreve isso de um jeito. Tire o campo para a regra valer sempre.`, `The field "${e.message}" makes the rule apply only in some cases, and each AI writes that in its own way. Remove the field to have the rule always apply.`),
     marks: () => tx('O arquivo já tem as marcas do Specialist Agent. Use o arquivo original da regra.', 'The file already has the marks of Specialist Agent. Use the original file of the rule.'),
     secret: () => tx('O arquivo parece ter uma chave ou senha. Tire-a antes: a regra vai em toda conversa.', 'The file seems to have a key or password. Remove it first: the rule goes into every conversation.'),
+  })[e.code]()
+
+const sourceErrorText = (e: RuleSourceError, m: CatalogItem): string =>
+  ({
+    blocked: () => tx(`A curadoria bloqueou a regra ${m.id}. ${blockedNote(m, 'pt')}`, `Curation blocked the rule ${m.id}. ${blockedNote(m, 'en')}`).trim(),
+    notAnalyzed: () => tx(`A análise de segurança ainda não leu o texto da regra ${m.id}, e sem isso ela não instala.`, `The security scan has not read the text of the rule ${m.id} yet, and without that it does not install.`),
+    network: () => tx(`Não deu para baixar a regra (${e.message}). Confira a internet e tente de novo.`, `Could not download the rule (${e.message}). Check the internet and try again.`),
+    status: () => tx(`O GitHub não entregou o arquivo da regra (resposta ${e.message}).`, `GitHub did not hand over the file of the rule (answer ${e.message}).`),
+    tooBig: () => tx('O arquivo baixado passa de 64 KB.', 'The downloaded file is over 64 KB.'),
+    text: () => tx('O arquivo baixado não é um texto em UTF-8.', 'The downloaded file is not UTF-8 text.'),
+    changed: () => tx('O arquivo baixado não é o texto que a curadoria leu.', 'The downloaded file is not the text curation read.'),
   })[e.code]()
 
 function problemText({ ai, problem, file }: RulePlan['problems'][number], name: string): string {
@@ -60,19 +81,20 @@ const ACTION: Record<RuleTarget['action'], () => string> = {
   deleteFile: () => tx('apaga o arquivo, que só tem esta regra', 'deletes the file, which has only this rule'),
 }
 
-function showTarget(t: RuleTarget): void {
+function showTarget(t: RuleTarget, project: boolean): void {
   say(`    ${c.bold(names(t.ais))}  ${tilde(t.file)}`)
   say(c.dim(`      ${ACTION[t.action]()}`))
   const warn = (text: string) => say(c.yellow(wrap(text, 6)))
   if (t.over) warn(tx(`O arquivo fica com mais de ${t.over} bytes, e a IA só lê até aí: a regra pode não ser lida inteira.`, `The file ends up over ${t.over} bytes, and the AI reads only up to there: the rule may not be read in full.`))
   if (t.hides) warn(tx(`Com este arquivo novo, a IA deixa de ler ${tilde(t.hides)}.`, `With this new file, the AI stops reading ${tilde(t.hides)}.`))
+  if (!project && t.after !== null && t.ais.includes('vscode')) say(c.dim(wrap(tx('O VS Code e o Copilot CLI leem este arquivo nas sessões do Copilot. As sessões antigas do VS Code, do tipo "Local", não leem.', 'VS Code and Copilot CLI read this file in Copilot sessions. The older VS Code sessions, of the "Local" kind, do not.'), 6)))
   if (t.shared && t.action !== 'same') warn(tx('Outras IAs também leem o AGENTS.md do projeto: a mudança vale para elas.', 'Other AIs also read the AGENTS.md of the project: the change applies to them.'))
 }
 
-/** The team policy, which knows a rule only by its name: true when it stops the request, already printed. */
-function stoppedByPolicy(name: string, action: 'install' | 'remove', folder: string): boolean {
+/** The team policy, which knows the rule of a file only by its name: true when it stops the request, already printed. */
+function stoppedByPolicy(name: string, action: 'install' | 'remove', folder: string, known?: CatalogItem): boolean {
   const sources = cliPolicy(folder)
-  const item = { id: name, repo: '', i: { t: 'info' } } as CatalogItem
+  const item = known ?? ({ id: name, repo: '', i: { t: 'info' } } as CatalogItem)
   if (action === 'install') {
     const r = policyRefusal(item, sources)
     if (!r) return false
@@ -100,22 +122,76 @@ function chosenAis(ctl: ContextController, flags: Flags): { ais: Ai[]; all: bool
   return null
 }
 
-export async function changeRule(open: () => ContextController, action: 'install' | 'remove', words: readonly string[], flags: Flags, { folder, confirm }: RuleDeps): Promise<number> {
+/** A word that ends in `.md` or `.mdc`, or that has a slash, is a file; any other is the id of a catalog rule. */
+const isFile = (word: string) => /\.mdc?$/i.test(word) || /[\\/]/.test(word)
+
+/** The catalog rule of an id; null when there is none, already printed. */
+async function catalogRule(word: string, flags: Flags, load: NonNullable<RuleDeps['catalog']>): Promise<{ item: CatalogItem; advanced: boolean; warn: () => void } | null> {
+  const { catalog } = await load(flags)
+  const item = catalog.items.find((m) => m.id === word.toLowerCase())
+  if (!item) {
+    fail(wrap(`  ${tx(`Não achei a regra "${word}" no catálogo.`, `Could not find the rule "${word}" in the catalog.`)} ${nothing()}`, 2))
+    const tips = suggest(word, { ...catalog, items: catalog.items.filter((m) => m.kind === 'rule'), packs: [] })
+    if (tips.length) say(`  ${tx('Você quis dizer', 'Did you mean')}: ${tips.join(', ')}?`)
+    say(`  ${tx(`As regras do catálogo: ${CLI} catalog ${flagName('type')} rule. Para baixar o catálogo novo, use ${flagName('update')}. Um arquivo seu precisa terminar em .md ou .mdc.`, `The rules of the catalog: ${CLI} catalog ${flagName('type')} rule. To download the new catalog, use ${flagName('update')}. A file of yours has to end in .md or .mdc.`)}`)
+    return null
+  }
+  if (item.i.t !== 'rulefile') {
+    fail(wrap(tx(`${item.name} é do tipo ${kindLabel(item, catalog)}, não uma regra. Use ${CLI} install ${item.id}. ${nothing()}`, `${item.name} is of the type ${kindLabel(item, catalog)}, not a rule. Use ${CLI} install ${item.id}. ${nothing()}`), 2))
+    return null
+  }
+  const packs = advancedPacksFor([item.id], catalog.packs)
+  const flagged = isAdvancedItem(item, catalog.packs)
+  return { item, advanced: flagged || securityLevel(item) === 'risk', warn: () => (flagged ? printAdvanced(isAdvancedItem(item, []) ? [item] : [], packs) : undefined) }
+}
+
+const SEAL: Record<string, () => string> = {
+  ok: () => c.green(tx('analisada, sem alertas', 'analyzed, no warnings')),
+  warning: () => c.yellow(tx('analisada, com avisos', 'analyzed, with warnings')),
+  risk: () => c.red(tx('analisada, com risco', 'analyzed, with risk')),
+}
+
+/** Where a catalog rule comes from: the exact text, its license and what the scan said. */
+function showSource(m: CatalogItem): void {
+  say(`    ${c.bold(m.name)}  ${c.dim(m.id)}`)
+  say(c.dim(`      https://github.com/${m.repo}/blob/${m.i.commit}/${m.i.file}`))
+  say(`      ${tx('Licença', 'License')}: ${licenseInfo(m.gh.license, langOf()).t}  ·  ${tx('Segurança', 'Security')}: ${(SEAL[securityLevel(m) ?? ''] ?? (() => c.yellow(tx('sem análise', 'not analyzed'))))()}`)
+}
+
+/** A character nobody sees, or that would move the cursor or turn the line around, shows as its code: the text on the screen is the text that goes. */
+const visible = (line: string) => showHidden(line)
+
+export async function changeRule(open: () => ContextController, action: 'install' | 'remove', words: readonly string[], flags: Flags, { folder, confirm, catalog = getCatalog, fetch }: RuleDeps): Promise<number> {
   const install = action === 'install'
   const [word, extra] = words
-  if (!word) throw new UsageError(install ? tx('Diga o arquivo da regra: rules install <arquivo.md>.', 'Give the file of the rule: rules install <file.md>.') : tx('Diga o nome da regra: rules remove <nome>.', 'Give the name of the rule: rules remove <name>.'))
+  if (!word) throw new UsageError(install ? tx('Diga a regra: rules install <arquivo.md> ou rules install <id do catálogo>.', 'Give the rule: rules install <file.md> or rules install <catalog id>.') : tx('Diga o nome da regra: rules remove <nome>.', 'Give the name of the rule: rules remove <name>.'))
   if (extra !== undefined) throw new UsageError(tx(`O comando rules ${action} não recebe "${extra}".`, `The command rules ${action} does not take "${extra}".`))
+  const known = install && !isFile(word) ? await catalogRule(word, flags, catalog) : undefined
+  if (known === null) return 1
+  const wrong = install && !known && (['update', 'advanced'] as const).find((f) => flags[f])
+  if (wrong) throw new UsageError(tx(`A opção ${flagName(wrong)} só serve para uma regra do catálogo.`, `The option ${flagName(wrong)} only works with a rule of the catalog.`))
+  const item = known?.item
   let rule: Rule | null = null
   let name: string
   try {
-    if (install) rule = readRule(word)
-    name = rule?.name ?? ruleName(word)
+    if (item) {
+      name = item.id
+      const stop = ruleStop(item)
+      if (stop) throw new RuleSourceError(stop)
+    } else {
+      if (install) rule = readRule(word)
+      name = rule?.name ?? ruleName(word)
+    }
+    if (stoppedByPolicy(name, action, folder, item)) return 1
+    // Downloaded only after every reason to refuse that needs no download.
+    if (item) rule = await downloadRule(item, { fetch })
   } catch (e) {
-    if (!(e instanceof RuleError)) throw e
-    fail(wrap(`${errorText(e)} ${nothing()}`, 2))
-    return 1
+    if (e instanceof RuleError || (e instanceof RuleSourceError && item)) {
+      fail(wrap(`${e instanceof RuleError ? errorText(e) : sourceErrorText(e, item!)} ${nothing()}`, 2))
+      return 1
+    }
+    throw e
   }
-  if (stoppedByPolicy(name, action, folder)) return 1
   const ctl = open()
   const chosen = chosenAis(ctl, flags)
   if (!chosen) return 1
@@ -141,20 +217,26 @@ export async function changeRule(open: () => ContextController, action: 'install
 
   say()
   say(`  ${c.bold(install ? tx(`Vai instalar a regra ${name}`, `Will install the rule ${name}`) : tx(`Vai remover a regra ${name}`, `Will remove the rule ${name}`))}${rule ? c.dim(` (~${formatTokens(rule.tokens)} ${tx('tokens em toda conversa', 'tokens in every conversation')})`) : ''}`)
-  plan.targets.forEach(showTarget)
+  if (item) showSource(item)
+  for (const t of plan.targets) showTarget(t, project)
   for (const p of plan.problems) if (p.problem === 'noUserFile') say(c.dim(wrap(problemText(p, name), 4)))
   if (rule) {
     say()
-    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${line}`)
+    for (const line of rule.text.split('\n')) say(`    ${c.dim('|')} ${visible(line)}`)
     say()
   }
   if (plan.targets.every((t) => t.action === 'same')) {
     say(`  ${tx('A regra já está instalada.', 'The rule is already installed.')} ${nothing()}`)
     return 0
   }
+  known?.warn()
   if (flags.dryRun) {
     say(`  ${tx('Simulação.', 'Dry run.')} ${nothing()}`)
     return 0
+  }
+  if (flags.yes && known?.advanced && !flags.advanced) {
+    fail(wrap(tx(`A regra é de uso avançado. Leia o aviso acima e, para instalar sem perguntar, use ${flagName('yes')} ${flagName('advanced')}. ${nothing()}`, `The rule is for advanced use. Read the warning above and, to install without asking, use ${flagName('yes')} ${flagName('advanced')}. ${nothing()}`), 2))
+    return 1
   }
   if (!flags.yes) {
     if (!confirm) {
@@ -175,5 +257,6 @@ export async function changeRule(open: () => ContextController, action: 'install
     if (r.copy) say(c.dim(`    ${tx('cópia de como estava', 'copy of how it was')}: ${tilde(r.copy)}`))
   }
   if (results.some((r) => r.ok)) say(`  ${tx('Vale numa sessão nova da IA.', 'It applies in a new session of the AI.')}`)
+  if (item && !project && results.some((r) => r.ok && r.target.ais.includes('claude'))) say(c.dim(`  ${tx('Para tirar do contexto sem desinstalar', 'To take it out of the context without uninstalling')}: ${CLI} library store ${name}`))
   return results.every((r) => r.ok) ? 0 : 1
 }

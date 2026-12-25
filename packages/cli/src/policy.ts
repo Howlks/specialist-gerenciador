@@ -1,10 +1,11 @@
 // The team policy in the terminal (core/team-policy.md): which policies apply here, and what a refused request prints.
 import { homedir } from 'node:os'
 import { requirePolicy, type PolicyError } from '@specialist-agent/core/node/policy'
-import { heldItems, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
+import { heldItems, policyRefusal, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
+import { itemsOfCommand, npxCommand } from '@specialist-agent/core/sandbox'
 import type { CatalogIndex, CatalogItem } from '@specialist-agent/core/types'
 import type { ContextItem } from 'specialist-context'
 import { USER_DIR } from './context.ts'
@@ -67,6 +68,24 @@ export interface ContextPolicy {
 export function contextPolicy(sources: readonly PolicySource[] = cliPolicy()): ContextPolicy {
   const catalog = sources.length ? cliCatalogOrNull() : null
   return { sources, byId: catalog ? indexCatalog(catalog).byId : {} }
+}
+
+/**
+ * Why the policies do not let this connector start, or null (core/team-policy.md R20). A program in no catalog item is
+ * judged by its own name, so a list of what is allowed also covers it. With several items for one program, a forbidden
+ * one refuses, and one that is allowed is enough.
+ */
+export function commandRefusal(command: readonly string[], sources: readonly PolicySource[] = cliPolicy()): string | null {
+  if (!sources.length) return null
+  const catalog = cliCatalogOrNull()
+  if (!catalog) return tx('há uma política da equipe, e não consegui ler o catálogo para conferir este conector', 'there is a team policy, and the catalog to check this connector with could not be read')
+  const name = npxCommand(command)?.name ?? command[0]!
+  const items = itemsOfCommand(command, catalog.items)
+  const refused = (items.length ? items : [{ id: name, repo: '', i: { t: 'info' as const } }]).map((m) => policyRefusal(m, sources))
+  const r = refused.find((x) => x && x.reason !== 'not-allowed') ?? (refused.every(Boolean) ? refused[0] : null)
+  if (!r) return null
+  const why = refusalText(r)
+  return tx(`a política da equipe não deixa abrir ${r.id}: ${why.pt} [${tilde(r.file)}]`, `the team policy does not let ${r.id} start: ${why.en} [${tilde(r.file)}]`)
 }
 
 type Touched = Pick<ContextItem, 'id' | 'name' | 'catalogId'>

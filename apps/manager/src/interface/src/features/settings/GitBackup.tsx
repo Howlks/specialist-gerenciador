@@ -5,6 +5,7 @@ import type { GitBackupFailure, GitItem, GitPullView, GitPushView } from '../../
 import { Spinner } from '../../components/Badges'
 import { ActionsRow, Banner, PathText, SectionHeader } from '../../components/Blocks'
 import { Button } from '../../components/Button'
+import { ConnectorsIn } from '../../components/ConnectorsIn'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { SettingRow, SettingsList } from './SettingRow'
@@ -156,21 +157,7 @@ function PullDetails({ plan, done = false }: { plan: GitPullView; done?: boolean
       {plan.risk.length > 0 && !done && <Banner tone="warn" icon="alert">{t('w.risk', plan.risk.map((id) => tx(byId[id], 'name') || id).join(', '))}</Banner>}
       <Group title={t('gb.items', plan.items.length)} items={plan.items} why={(i) => `${done && i.status === 'imported' ? t('bk.went') : tl(`bk.st.${i.status}`)}${i.error ? `: ${i.error}` : ''}`} />
       <Group title={t('gb.refused', plan.refused.length)} items={plan.refused} why={(r) => t(`gb.by.${r.by}`, r.why[lang])} />
-      {plan.connectors.length > 0 && (
-        <section>
-          <h3>{t('gb.connectors')}</h3>
-          <ul>
-            {plan.connectors.map((c) => (
-              <li key={`${c.ai}:${c.id}:${c.name ?? ''}`}>
-                <code>{c.id}</code>
-                {c.name !== undefined && <strong>{t('gb.inAi', c.name)}</strong>}
-                <code className={s.runs}>{c.runs}</code>
-                {c.fill.length > 0 && <strong>{t('bk.fill', c.fill.join(', '))}</strong>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ConnectorsIn list={plan.connectors} />
       {plan.profiles !== 'none' && <p>{done && plan.profiles === 'written' ? t('bk.profWent') : tl(`bk.prof.${plan.profiles}`)}</p>}
       {plan.changes && !done && <p>{t('gb.router')}</p>}
     </>

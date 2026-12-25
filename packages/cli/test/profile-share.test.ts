@@ -126,7 +126,7 @@ function setup(catalog: Catalog | null = fakeCatalog()) {
     },
   }
   const photo = () => snapshot(fakeHome.root)
-  const run = (args: string[], flags: Record<string, string | true> = {}) => profile(ctl, args, flags, { catalog, deps })
+  const run = (args: string[], flags: Record<string, string | true> = {}) => profile(ctl, args, flags, { catalog, deps, asking: { confirm: async () => true, inWindow: async () => false } })
   return {
     fakeHome,
     ctl,

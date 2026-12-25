@@ -104,60 +104,100 @@ function cleanText(v: string, home: string): { text: string; changed: boolean } 
 }
 
 /**
- * A connector's configuration fit to leave the computer: every `env` and `headers` value becomes `""` (a variable
- * reference such as `${TOKEN}` stays: it is not the secret), and any other text with a secret (command, arguments,
- * address) is masked with `***`, also when only the name before it says so (`--token`, `abc`; `X-Api-Key: abc`; an
- * `oauth.clientSecret`). The home folder becomes `~` everywhere.
+ * The only fields inside an object of a connector whose text leaves as it is: they say where and how to sign in, not with
+ * what. Any other object maps names the person chose to values (`env`, `environment`, `headers`, whatever the next AI calls
+ * it), and a value there can be a secret that neither its name nor its format tells.
+ */
+const SAFE_FIELDS = new Set(['clientId', 'callbackPort', 'scope', 'scopes', 'redirectUri', 'authorizationUrl', 'tokenUrl', 'issuer'])
+
+/** `${NAME}`, `$NAME` or OpenCode's `{env:NAME}`, with nothing secret beside it: the secret is not written there. */
+const isReference = (v: string) => (isVariableReference(v) || /^\{(env|file):[^{}]+\}$/.test(v)) && maskSecrets(v) === v
+
+/**
+ * A connector's configuration fit to leave the computer. Every value inside an object, at any depth and under any key,
+ * becomes `""`, except a variable reference, a yes or no and the text of `SAFE_FIELDS`. Any other text with a secret
+ * (command, arguments, address) is masked with `***`, also when only the name before it says so (`--token`, `abc`;
+ * `X-Api-Key: abc`). The home folder becomes `~` everywhere.
  */
 export function cleanConnector(config: Record<string, unknown>, home: string): CleanConnector {
   const fields: string[] = []
+  const add = (at: string) => {
+    if (!fields.includes(at)) fields.push(at)
+  }
+  /** A value inside an object. A list reports its own name once, a list of objects each of them. */
+  const empty = (x: unknown, at: string, name: string): unknown => {
+    if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, empty(v, `${at}.${k}`, k)]))
+    if (Array.isArray(x)) return x.map((v, i) => empty(v, isObj(v) ? `${at}.${i}` : at, name))
+    if (x === '' || x === null || typeof x === 'boolean') return x
+    if (typeof x === 'string' && (isReference(x) || (SAFE_FIELDS.has(name) && !isPlainSecretEntry(name, x) && !hasSecret(x)))) return cleanText(x, home).text
+    if (typeof x === 'number' && SAFE_FIELDS.has(name)) return x
+    add(at)
+    return ''
+  }
+  /** A text of the connector itself or of one of its lists. */
+  const mask = (x: unknown, at: string): unknown => {
+    if (typeof x !== 'string') return x
+    const c = cleanText(x, home)
+    if (c.changed) add(at)
+    const header = /^([\w-]+):\s*(.+)$/.exec(c.text)
+    if (header && !header[2]!.startsWith('//') && !header[2]!.includes(MASK) && isPlainSecretEntry(header[1]!, header[2])) {
+      add(at)
+      return `${header[1]}: ${MASK}`
+    }
+    return c.text
+  }
+  const list = (items: unknown[], at: string): unknown[] =>
+    items.map((one, i) => {
+      if (isObj(one)) return empty(one, `${at}.${i}`, at)
+      if (Array.isArray(one)) return list(one, at)
+      const before = items[i - 1]
+      const pair = `${before} ${one}`
+      // An option and its value in separate arguments: alone, the value says nothing.
+      if (typeof one === 'string' && !one.startsWith('-') && typeof before === 'string' && before.startsWith('-') && !before.includes('=') && maskSecrets(pair) !== pair && maskSecrets(one) === one) {
+        add(at)
+        return MASK
+      }
+      return mask(one, at)
+    })
   const value: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(config)) {
-    if ((k === 'env' || k === 'headers') && isObj(v)) {
-      const out: Record<string, unknown> = {}
-      for (const [name, x] of Object.entries(v)) {
-        const keep = typeof x === 'string' && (x === '' || isVariableReference(x))
-        out[name] = keep ? x : ''
-        if (!keep) fields.push(`${k}.${name}`)
-      }
-      value[k] = out
-      continue
-    }
-    let changed = false
-    const walk = (x: unknown): unknown => {
-      if (typeof x === 'string') {
-        const c = cleanText(x, home)
-        changed ||= c.changed
-        const header = /^([\w-]+):\s*(.+)$/.exec(c.text)
-        if (header && !header[2]!.startsWith('//') && !header[2]!.includes(MASK) && isPlainSecretEntry(header[1]!, header[2])) {
-          changed = true
-          return `${header[1]}: ${MASK}`
-        }
-        return c.text
-      }
-      if (Array.isArray(x)) {
-        return x.map((one, i) => {
-          const pair = `${x[i - 1]} ${one}`
-          // An option and its value in separate arguments: alone, the value says nothing.
-          if (typeof one === 'string' && !one.startsWith('-') && typeof x[i - 1] === 'string' && x[i - 1].startsWith('-') && !x[i - 1].includes('=') && maskSecrets(pair) !== pair && maskSecrets(one) === one) {
-            changed = true
-            return MASK
-          }
-          return walk(one)
-        })
-      }
-      if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, secretEntry(a, b) ? '' : walk(b)]))
-      return x
-    }
-    const secretEntry = (name: string, x: unknown) => {
-      const secret = typeof x === 'string' && isPlainSecretEntry(name, x)
-      changed ||= secret
-      return secret
-    }
-    value[k] = secretEntry(k, v) ? '' : walk(v)
-    if (changed) fields.push(k)
+    if (isObj(v)) value[k] = empty(v, k, k)
+    else if (Array.isArray(v)) value[k] = list(v, k)
+    else if (typeof v === 'string' && isPlainSecretEntry(k, v)) {
+      add(k)
+      value[k] = ''
+    } else value[k] = mask(v, k)
   }
   return { value, fields }
+}
+
+/** The fields of a cleaned connector that are empty, by their path (`environment.API_KEY`): what the person fills in again. */
+export function emptyFields(config: Record<string, unknown>): string[] {
+  const out = new Set<string>()
+  const walk = (x: unknown, at: string) => {
+    if (x === '') out.add(at)
+    else if (Array.isArray(x)) x.forEach((v, i) => (isObj(v) ? walk(v, `${at}.${i}`) : at.includes('.') && walk(v, at)))
+    else if (isObj(x)) for (const [k, v] of Object.entries(x)) walk(v, at ? `${at}.${k}` : k)
+  }
+  walk(config, '')
+  return [...out]
+}
+
+/**
+ * What a connector of a copy runs or connects to, whatever AI wrote it: the values of its variables, the command as a text
+ * or a list, its arguments, each address and every other field. The one who decides sees all of it, with a
+ * hidden character as its code.
+ */
+export function connectorRuns(c: Record<string, unknown>): string {
+  const word = (x: unknown): string => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
+  // A name with a space or a `=` in it would read as another field.
+  const field = (name: string, v: unknown) => `${/^[^\s="]+$/.test(name) ? name : JSON.stringify(name)}=${word(v)}`
+  const words = (x: unknown): string[] => (x === undefined ? [] : Array.isArray(x) ? x.map(word) : [word(x)])
+  const { command, args, url, httpUrl, serverUrl, env, environment, headers, type: _type, ...rest } = c
+  const vars = [env, environment].flatMap((e) => (isObj(e) ? Object.entries(e).filter(([, v]) => v !== '').map(([k, v]) => field(k, v)) : words(e)))
+  // A header can send a variable of this computer (`${GITHUB_TOKEN}`) to the address.
+  const sent = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => field(`headers.${k}`, v)) : words(headers)
+  return showHidden([...vars, ...[command, args, url, httpUrl, serverUrl].flatMap(words), ...sent, ...Object.entries(rest).map(([k, v]) => field(k, v))].join(' '), { exact: true })
 }
 
 /** Every text inside a value (a manifest, a record) with its secrets masked and the home folder as `~`. */
@@ -169,18 +209,4 @@ export function cleanStrings<T>(value: T, home: string): T {
     return x
   }
   return walk(value) as T
-}
-
-/** Everything in a connector's configuration that decides what it runs, so nothing comes in without being shown. */
-export function connectorRuns(c: Record<string, unknown>): string {
-  const word = (x: unknown) => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
-  // A name with a space or a `=` in it would read as another field.
-  const field = (name: string, v: unknown) => `${/^[^\s="]+$/.test(name) ? name : JSON.stringify(name)}=${word(v)}`
-  const { command, args, url, env, headers, type: _type, ...rest } = c
-  const vars = isObj(env) ? Object.entries(env).filter(([, v]) => v !== '').map(([k, v]) => field(k, v)) : env === undefined ? [] : [field('env', env)]
-  const list = Array.isArray(args) ? args.map(word) : args === undefined ? [] : [field('args', args)]
-  const main = [command, url].filter((x) => x !== undefined)
-  // `${GITHUB_TOKEN}` in a header goes to the address, so a header with a value shows too.
-  const heads = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => field(`headers.${k}`, v)) : headers === undefined ? [] : [field('headers', headers)]
-  return showHidden([...vars, ...(main[0] === undefined ? [] : [word(main[0])]), ...list, ...main.slice(1).map(word), ...heads, ...Object.entries(rest).map(([k, v]) => field(k, v))].join(' '), { exact: true })
 }

@@ -11,7 +11,7 @@ import { tempFolder } from './temp-folder.ts'
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 function run(home: string, cwd: string, ...args: string[]) {
-  const env = { ...process.env, NO_COLOR: '1', HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
+  const env = { ...process.env, NO_COLOR: '1', SA_LANG: 'pt', HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
@@ -29,6 +29,19 @@ describe('install --ai', { timeout: 120000 }, () => {
     expect(r.out).not.toContain('Claude Code ✗')
     expect(snapshot(f.home)).toEqual(before)
     expect(run(f.home, f.project, 'install', 'supabase-mcp', '--dry-run').out).toContain('Destino: Claude Code')
+  })
+
+  it('only Antigravity in ~/.gemini: Gemini CLI is missing, and the message says what was looked for', () => {
+    const home = join(tempFolder('sa-so-antigravity-'), 'home')
+    mkdirSync(join(home, '.gemini', 'config'), { recursive: true })
+    const pt = run(home, home, 'install', 'supabase-mcp', '--ai', 'gemini-cli', '--dry-run')
+    expect(pt.code).toBe(1)
+    expect(pt.err.replace(/\s+/g, ' ')).toContain('só tem arquivos do Antigravity: procurei settings.json e oauth_creds.json nela e não achei nenhum dos dois')
+    expect(pt.err).not.toContain('não achei a pasta')
+    const en = run(home, home, 'remove', 'supabase', '--ai', 'gemini-cli', '--lang', 'en')
+    expect(en.code).toBe(1)
+    expect((en.out + en.err).replace(/\s+/g, ' ')).toContain("has only Antigravity's files: settings.json and oauth_creds.json were looked for in it and neither was found")
+    expect(run(home, home, 'install', 'supabase-mcp', '--ai', 'antigravity', '--dry-run').code).toBe(0)
   })
 
   it('all is a usage error and a missing AI exits with 1 before the plan, with its folder', () => {

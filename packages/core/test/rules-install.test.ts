@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
 import { RULE_AIS, RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, type Rule, type RulePlan } from '../src/node/rules-install.ts'
+import { createContextController } from '../src/node/context-controller.ts'
+import { readInstructions } from '../src/node/instructions.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
 
 const CRLF = String.fromCharCode(13, 10)
@@ -81,7 +83,7 @@ describe('where each AI reads it (R15)', () => {
     expect(planRuleInstall(s.env, rule(), { ais: ['codex'] }).targets[0]!.file).toBe(over)
   })
 
-  it('has the rows of the AIs the library does not have yet', () => {
+  it('goes to the file each of the other AIs reads', () => {
     const s = setup()
     const at = (ai: string, project = false) => planRuleInstall(s.env, rule(), { ais: [ai as Ai], project }).targets[0]
     expect(at('antigravity')).toMatchObject({ file: join(s.home, '.gemini', 'config', 'rules', 'style.md'), after: expect.stringMatching(/^---\ntrigger: always_on\n---\n/) })
@@ -93,6 +95,39 @@ describe('where each AI reads it (R15)', () => {
     expect(at('gemini-cli')!.file).toBe(join(s.home, '.gemini', 'GEMINI.md'))
     write(join(s.home, '.claude', 'CLAUDE.md'), 'Mine.\n')
     expect(at('opencode')).toMatchObject({ file: join(s.home, '.config', 'opencode', 'AGENTS.md'), hides: join(s.home, '.claude', 'CLAUDE.md') })
+  })
+})
+
+/** Each AI as it is on a computer, with a text of the person where the AI has one file for everything. */
+const withEveryAi = () => {
+  const s = setup()
+  for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/devin/mcp_config.json', '.config/opencode/opencode.json']) write(join(s.home, file), '{}\n')
+  for (const file of ['.gemini/GEMINI.md', '.copilot/copilot-instructions.md', '.config/opencode/AGENTS.md']) write(join(s.home, file), `# Mine${CRLF}Text.`)
+  for (const file of ['GEMINI.md', '.github/copilot-instructions.md', 'AGENTS.md']) write(join(s.project, file), '# Ours\n')
+  return s
+}
+
+describe.each(RULE_AIS as Ai[])('%s: the whole way (R15 to R17)', (ai) => {
+  it.each([false, true])('install, the same again, update and remove, byte for byte; the inventory lists it (project: %s)', (project) => {
+    const s = withEveryAi()
+    const own = (rel: string) => rel.startsWith('home/.specialist-agent')
+    const before = snapshot(s.root, own)
+    const install = (text: string) => planRuleInstall(s.env, rule(text), { ais: [ai], project })
+    if (ai === 'cursor' && !project) return expect(problems(install('One.'))).toEqual([['cursor', 'noUserFile']])
+    const plan = install('One.')
+    expect(plan.problems).toEqual([])
+    expect(applyRule(s.env, plan, { project })).toMatchObject([{ ok: true }])
+    const { file, before: text } = plan.targets[0]!
+    expect(read(file)).toContain('One.')
+    if (text !== null) expect(read(file).startsWith(text)).toBe(true)
+    const listed = readInstructions(createContextController({ ...s.env, catalog: null }), [ai]).ais.flatMap((r) => r.files.map((f) => f.path))
+    expect(listed).toContain(file)
+    expect(install('One.').targets[0]!.action).toBe('same')
+    expect(applyRule(s.env, install('Two.'), { project })).toMatchObject([{ ok: true }])
+    expect(read(file)).toContain('Two.')
+    expect(read(file)).not.toContain('One.')
+    expect(applyRule(s.env, planRuleRemoval(s.env, 'style', { ais: [ai], project }), { project })).toMatchObject([{ ok: true }])
+    expect(snapshot(s.root, own)).toEqual(before)
   })
 })
 

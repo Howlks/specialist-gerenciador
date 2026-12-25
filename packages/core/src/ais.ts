@@ -4,16 +4,24 @@
 // rest of the site follows. It imports nothing, so any module can read it.
 
 /** The AIs an item can be installed in (`core/controller-adapters.md` R24 has the whole vocabulary). */
-export const INSTALL_AIS = ['claude', 'cursor', 'codex'] as const
+export const INSTALL_AIS = ['claude', 'cursor', 'codex', 'antigravity', 'vscode', 'gemini-cli', 'windsurf', 'opencode'] as const
 export type InstallAi = (typeof INSTALL_AIS)[number]
 export type OtherAi = Exclude<InstallAi, 'claude'>
 
-export const AI_LABEL: Record<InstallAi, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+export const AI_LABEL: Record<InstallAi, string> = {
+  claude: 'Claude Code',
+  cursor: 'Cursor',
+  codex: 'Codex',
+  antigravity: 'Antigravity',
+  vscode: 'VS Code (Copilot)',
+  'gemini-cli': 'Gemini CLI',
+  windsurf: 'Windsurf (Devin Desktop)',
+  opencode: 'OpenCode',
+}
 
-/** VS Code also takes the site's connector link, so it is in the lists even without an adapter of its own. */
-export const OTHER_AIS: readonly string[] = [...new Set<string>([...INSTALL_AIS.filter((a) => a !== 'claude'), 'vscode'])]
+export const OTHER_AIS: readonly OtherAi[] = INSTALL_AIS.filter((a) => a !== 'claude')
 
-const EXTRA_LABEL: Record<string, string> = { vscode: 'VS Code', chatgpt: 'ChatGPT' }
+const EXTRA_LABEL: Record<string, string> = { chatgpt: 'ChatGPT' }
 
 /** The name of an AI by its id; the id itself when it has none. */
 export const aiLabel = (id: string): string => (AI_LABEL as Record<string, string>)[id] ?? EXTRA_LABEL[id] ?? id
@@ -21,15 +29,21 @@ export const aiLabel = (id: string): string => (AI_LABEL as Record<string, strin
 /** The name without what is in parentheses: "VS Code (Copilot)" is "VS Code". */
 export const shortAiName = (id: string): string => aiLabel(id).replace(/\s*\([^)]*\)/g, '')
 
-/** "Claude Code, Cursor and 3 more": the AIs of the list in a sentence, all of them or the first `max`. */
-export function aiSentence(lang: 'pt' | 'en', max = Infinity): string {
-  const all = ['claude', ...OTHER_AIS].map(shortAiName)
+/** "Claude Code, Cursor and 3 more": the AIs of the list (or of `ids`) in a sentence, all of them or the first `max`. */
+export function aiSentence(lang: 'pt' | 'en', max = Infinity, ids: readonly string[] = INSTALL_AIS): string {
+  const all = ids.map(shortAiName)
   // One name more is shorter than "and 1 more".
   const shown = all.length > max + 1 ? all.slice(0, max) : all
   const rest = all.length - shown.length
   const last = rest ? (lang === 'en' ? `${rest} more` : `mais ${rest}`) : shown.pop()!
   return `${shown.join(', ')} ${lang === 'en' ? 'and' : 'e'} ${last}`
 }
+
+/** What does not work in every AI of the list, for each text that names them all. */
+export const AI_LIMITS = {
+  pt: 'Plugins, mods e agentes instalam só no Claude Code. No Antigravity, as skills vão para a pasta que a documentação dele indica, mas o próprio programa ainda não confirmou que as lê.',
+  en: 'Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them.',
+} as const
 
 const words = (text: string) =>
   text

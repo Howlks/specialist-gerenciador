@@ -38,8 +38,8 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 - `scripts/check-agent.mjs:28` — shortcut list; `:69` — `windowsState` (PATH, links and desktop); `:99` — `leftovers`, what is left after a failed removal (R10); `:119` — check after removal; `:138` — preferences, desktop, links and PATH; `:163` — which Node the agent uses
 - `apps/web/public/install.sh`, `apps/web/public/install.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
-- `.github/workflows/lancar-versao.yml:121-128` — call before release, with the `pacote` artifact
-- `packages/cli/src/agent/installation.ts:248` — `configure`; `:583` — `remove`
+- `.github/workflows/lancar-versao.yml:125-132` — call before release, with the `pacote` artifact
+- `packages/cli/src/agent/installation.ts:266` — `configure`; `:601` — `remove`
 
 ## Tests
 

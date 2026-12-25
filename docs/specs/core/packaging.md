@@ -38,11 +38,11 @@ R18. The Sigstore library is CommonJS: a banner gives the three files of R4 a `r
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:25` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
-- `.github/workflows/lancar-versao.yml:91-93` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
+- `.github/workflows/lancar-versao.yml:91-96` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:121` — `proOwner` (R14): Sponsors without `pro.enabled`, Pro on, odd login and the repository's config.
+- `packages/cli/test/cli.test.ts:123` — `proOwner` (R14): Sponsors without `pro.enabled`, Pro on, odd login and the repository's config.
 - `apps/web/test/data.test.ts:80` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:409` — `loadCatalog` (R12): newer, older and broken copy.
 - `packages/cli/test/licenses.test.ts` — the package of each bundled module (plain, scoped, nested, Vite id, relative), the text with version and license, the build stopping on a package without a license, and a font family without its OFL (R7, R8).

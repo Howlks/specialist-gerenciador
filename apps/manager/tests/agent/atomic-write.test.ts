@@ -177,7 +177,7 @@ describe('agent files written through a temporary file and a rename', () => {
     const feed = { app: { version: '3.3.0', agent: { url, sha256: sha256(pkg) } } }
     const fakeFetch = (async (u: string) => (String(u).endsWith('.sigstore.json') ? new Response('', { status: 404 }) : String(u).endsWith('app.json') ? new Response(JSON.stringify(feed)) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
     let busy = false
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch, emit: () => undefined, log: createLog({ dir: null }), restart: () => undefined, busy: () => busy })
+    const a = createSelfUpdate({ signature: async () => undefined, version: '3.2.0', dir, auto: () => false, fetch: fakeFetch, emit: () => undefined, log: createLog({ dir: null }), restart: () => undefined, busy: () => busy })
     await a.check()
     await a.download()
     let before = photoByLink(current)

@@ -34,7 +34,7 @@ R16. How to take part: always there, right after the showcase. "Como participar"
 - `apps/web/src/features/community/TakePart.tsx` — `takePartLevels`, `TakePart` (R16)
 - `apps/web/src/features/community/hub.ts:9` — `DISCUSSION_LINKS`; `:11` — `discussionsUrl`; `:23` — `readContributors` (R6, R9)
 - `packages/core/src/discussions.ts:19` — `DISCUSSION_CATEGORIES`; `:56` — `matchDiscussionSlugs`; `:68` — `readDiscussionSlugs`; `:79` — `categoryNameById` (R6, R14)
-- `scripts/data.mjs:174` — `discussionInfo` (R14)
+- `scripts/data.mjs:175` — `discussionInfo` (R14)
 - `apps/web/src/lib/config.ts:125` — `giscus`, the category name the build read (R14)
 - `.github/workflows/publicar-site.yml` — `GITHUB_TOKEN` and `discussions: read` for the build (R14)
 - `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
@@ -42,7 +42,7 @@ R16. How to take part: always there, right after the showcase. "Como participar"
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:14` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:106` — `mergeContributors`; `:155` — `contributorList` (R8)
+- `scripts/data.mjs:107` — `mergeContributors`; `:156` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests

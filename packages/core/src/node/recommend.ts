@@ -2,7 +2,7 @@
 // to install from the catalog, each with the reason and its token weight. It only reads: no network, no disk change. The
 // profile and the plan are the specialist-context library's; what to install is the answer of the catalog search.
 import { terms, type Ai, type ContextItem, type Profile } from 'specialist-context'
-import { AI_KINDS, INSTALL_AIS, type InstallAi } from '../ai-recipe.ts'
+import { goesIntoAi } from '../ai-recipe.ts'
 import { isAdvancedItem, securityLevel } from '../catalog.ts'
 import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from '../filters.ts'
 import { itemSteps } from '../plan.ts'
@@ -44,7 +44,7 @@ export interface AdvisedInstall {
   id: string
   name: string
   kind: string
-  /** Goes into the AI (plugin, mod, skill, connector); false is a program that runs next to it. */
+  /** Goes into the AI (plugin, mod, skill, agent, connector); false is a program that runs next to it. */
   insideAi: boolean
   reason: string
   /** The catalog's estimate of what it weighs in every conversation, or null without one. */
@@ -114,11 +114,12 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     if (advice.length === MAX_INSTALL) break
     if (installed.has(m.id.toLowerCase()) || isBlockedItem(m) || securityLevel(m) === 'risk' || isAdvancedItem(m, cat.packs)) continue
     // A plugin, a skill, a connector or an agent must work in this AI; a program runs next to any of them.
-    const insideAi = AI_KINDS.includes(m.kind) || m.kind === 'agent'
+    // A rule installs with a command of its own, after the person reads the whole text (core/rules-in-catalog.md R2).
+    if (m.kind === 'rule') continue
+    const insideAi = goesIntoAi(m.kind)
     if (insideAi && !itemAttributes(m, cat).target.includes(targetOf(ai))) continue
     // Only what has an install for this system and this AI.
-    const into = (INSTALL_AIS as readonly string[]).includes(ai) ? (ai as InstallAi) : undefined
-    if (itemSteps(m, { os, base: '', home: '', torch: 'cpu', seen: new Set(), ai: into }).status === 'skip') continue
+    if (itemSteps(m, { os, base: '', home: '', torch: 'cpu', seen: new Set(), ai }).status === 'skip') continue
     const words = taskWords(m, task, names)
     const pack = packs.find((p) => p.mods.includes(m.id))
     const reason = `Matches the task${words.length ? ` (${words.join(', ')})` : ''}${pack ? `, and is in the "${text((pack.en as Record<string, unknown> | undefined)?.name) || pack.name}" pack` : ''}.`
@@ -127,8 +128,8 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
   }
   return advice
 }
-/** Ids that go into a command line as they are, in any terminal. An item with another id is only counted. */
-const PLAIN_ID = /^[\w:@.#/+-]+$/
+/** Ids that go into a command line as they are, in any terminal, and never as an option (`--all`). An item with another id is only counted. */
+export const PLAIN_ID = /^\w[\w:@.#/+-]*$/
 
 function change(items: readonly ContextItem[], reason: string, ai: Ai, action: 'return' | 'store'): AdvisedChange | null {
   const weight = (i: ContextItem) => i.cost ?? i.tokens
@@ -147,7 +148,7 @@ function change(items: readonly ContextItem[], reason: string, ai: Ai, action: '
 }
 
 /** A connector whose tools the AI only lists by name: stashing it saves next to nothing. */
-const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens === 'number' && i.tokens < i.fullTokens
+export const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens === 'number' && i.tokens < i.fullTokens
 
 /** What to turn on, stash and install for the task, or without one what to turn on and stash for the open project. Without a profile that fits, nothing is turned on or stashed. */
 export function recommend(ctl: AdvisorController, task: string, options: RecommendOptions): Recommendation {

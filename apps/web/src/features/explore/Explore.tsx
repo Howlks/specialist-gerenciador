@@ -3,7 +3,7 @@
 // The search, the count and the active filters stay stuck under the header (FilterShell). With a search, the packs it
 // finds come first, in a row above the items (PackMatches).
 import { useMemo } from 'react'
-import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, toParams, type FilterContext } from '@specialist-agent/core/filters'
+import { sortOrders, notEnoughDisk, filterEntries, activeFilterCount, toParams, type FilterContext } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOG, STAR_THRESHOLD, itemById } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
@@ -64,7 +64,7 @@ export function Explore() {
         ready={ready}
         r={r}
         entries={ITEM_ENTRIES}
-        orders={SORT_ORDERS}
+        orders={sortOrders(ITEM_ENTRIES, f.order)}
         placeholder={T.t('ex.qph')}
         searchLabel={T.t('ex.qaria')}
         count={T.tn('ex.count', total)}

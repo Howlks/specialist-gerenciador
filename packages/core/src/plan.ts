@@ -1,6 +1,6 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
-import { AI_KINDS, AI_LABEL, aiRecipe, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
+import { AI_LABEL, aiRecipe, goesIntoAi, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
 import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
@@ -29,9 +29,12 @@ export function marketplaceState(cmd: string, seen: Set<string>): 0 | 1 | 2 {
   return 1
 }
 
+/** The command that installs a rule: it shows the whole text and asks (core/rules-in-catalog.md R2). Cursor reads rules only from a project's files. */
+export const ruleCommand = (id: string, ai?: string | null) => `npx specialist-agent rules install ${id}${ai && ai !== 'claude' ? ` --ai ${ai}` : ''}${ai === 'cursor' ? ' --project' : ''}`
+
 /** Opening a page, a message only, or cloning and following the README count as a manual step. */
 export function isManual(i: InstallSpec): boolean {
-  return i.t === 'open' || i.t === 'info' || (i.t === 'repo' && !(i.all && i.all.length) && !i.pipLocal && !!(i.msg || i.msgWin || i.msgMac))
+  return i.t === 'open' || i.t === 'info' || i.t === 'rulefile' || (i.t === 'repo' && !(i.all && i.all.length) && !i.pipLocal && !!(i.msg || i.msgWin || i.msgMac))
 }
 
 export const runText = (m: Pick<CatalogItem, 'run'>, torch: string) => String(m.run || '').replace(/\{TORCH\}/g, torch)
@@ -58,6 +61,7 @@ export const TXT = {
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
   opened: (name: string) => `A página do ${name} abre no navegador. `,
   openHint: 'Baixe e instale por lá.',
+  rule: (cmd: string) => `Uma regra se instala pelo terminal, que mostra o texto inteiro antes de perguntar: ${cmd}`,
   sandboxClaude: 'o isolamento só cobre o Claude Code',
   sandboxNone: 'este sistema não tem isolamento',
   sandboxRemote: 'conector remoto: não dá para isolar',
@@ -75,6 +79,7 @@ export const STEP_TX_EN: PlanTexts = {
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `The ${name} page opens in your browser. `,
   openHint: 'Download and install it from there.',
+  rule: (cmd) => `A rule installs from the terminal, which shows the whole text before asking: ${cmd}`,
   sandboxClaude: 'the sandbox only covers Claude Code',
   sandboxNone: 'this system has no sandbox',
   sandboxRemote: 'remote connector: it cannot be sandboxed',
@@ -157,7 +162,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const claudeDir = ctx.claudeDir || usual
   const i = m.i
   const steps: Step[] = []
-  const ai = AI_KINDS.includes(m.kind) || m.kind === 'agent' ? ctx.ai || 'claude' : null
+  const ai = goesIntoAi(m.kind) ? ctx.ai || 'claude' : null
   // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
   if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
@@ -172,7 +177,6 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
   if (ai && ai !== 'claude') {
     if (ctx.sandbox && m.kind === 'mcp') return { status: 'skip', reason: T.sandboxClaude, steps, ai }
-    if (m.kind === 'agent') return { status: 'skip', reason: T.claudeOnly(AI_LABEL[ai]), steps, ai }
     const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
     return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
   }
@@ -209,6 +213,9 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     }
     case 'info':
       steps.push({ type: 'msg', text: i.msg || '' })
+      break
+    case 'rulefile':
+      steps.push({ type: 'msg', text: T.rule(ruleCommand(m.id, ctx.ai)) })
       break
     case 'pip': {
       const dir = join(base, i.dir!)

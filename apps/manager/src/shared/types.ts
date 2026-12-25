@@ -722,6 +722,9 @@ export interface PlanRequest {
   action?: RequestAction
 }
 
+/** The terminal asks the window to apply a profile or to go back (core/profile-requests.md): only the id and the AI, the plan comes from `profilePreview` or `restorePreview`. */
+export type ProfileRequest = { profile: { id: string; ai: Ai } } | { restore: { ai: Ai } }
+
 export interface Progress {
   kind: 'check' | 'usage'
   done: number
@@ -871,6 +874,9 @@ export type GitPushResult =
   | { ok: true; state: 'sent'; commit: string; items: number; profiles: number }
   | GitBackupFailure
 
+/** A connector that comes in from a copy, in Git or in Drive. `name`: its name in the AI, when the id says another one. */
+export type ConnectorIn = GitItem & { name?: string; runs: string; fill: string[] }
+
 export interface GitPullView {
   remote: string
   branch: string
@@ -880,7 +886,7 @@ export interface GitPullView {
   /** Catalog ids of what comes in and the security analysis found risk in. */
   risk: string[]
   /** What each connector that comes in runs, the fields to fill in, and its name in the AI when the id says another one. */
-  connectors: (GitItem & { name?: string; runs: string; fill: string[] })[]
+  connectors: ConnectorIn[]
   /** Something new comes in. */
   changes: boolean
   mark: string
@@ -940,9 +946,12 @@ export interface RestoreItem {
   fields: string[]
 }
 
-/** The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. */
+/**
+ * The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. `mark` says which plan it is;
+ * `changed`: a restore was asked for another one, so nothing was done.
+ */
 export type RestoreResult =
-  | { ok: true; done: boolean; copy: BackupCopy; items: RestoreItem[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: true; done: boolean; changed?: boolean; mark: string; copy: BackupCopy; items: RestoreItem[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {

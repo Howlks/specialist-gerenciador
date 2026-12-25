@@ -102,6 +102,8 @@ export function checkInstallation(item) {
   }
   if (i.t === "open") for (const url of [i.win, i.mac].filter(Boolean)) mark(checksOrigin(url, item.repo));
   if (i.t === "repo" || i.t === "skilldir" || i.t === "agentfile") mark(checksOrigin(i.url, item.repo));
+  // A rule is one file of the repository itself (core/rules-in-catalog.md R4).
+  if (i.t === "rulefile") mark(true);
   if (item.official && origem === null) origem = true;
   const unique = [];
   for (const a of findings) if (!unique.some((u) => u.id === a.id && u.level === a.level)) unique.push(a);
@@ -134,7 +136,7 @@ const installsSkillsOf = ({ i, repo } = {}) => i?.t === "cmd" && Array.isArray(i
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) || installsSkillsOf(item ?? {}) ? "repo" : "outside";
+  const source = ["repo", "skilldir", "agentfile", "rulefile"].includes(item?.i?.t) || installsSkillsOf(item ?? {}) ? "repo" : "outside";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
   const none = (reason) => ({ ...zero, read: 0, coverage: "none", ...(reason ? { reason } : {}), source });
   if (conteudo && conteudo.skipped) return none(conteudo.skipped);
@@ -236,7 +238,7 @@ const PATTERNS = [
   { id: "envia-dados", onde: "codigo", re: /(curl|wget|fetch\(|axios\.|requests\.(post|get)|Invoke-(WebRequest|RestMethod)|http\.request)[^\n]*(\.ssh\/id_|\.aws\/credentials|JSON\.stringify\(process\.env\)|os\.environ\)|\$\(env\)|\$\(printenv\))/i },
   { id: "apaga-arquivos", onde: "codigo", re: DELETES_HOME },
   { id: "ofuscado", onde: "codigo", re: /base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|eval\s*\(\s*Buffer\.from\([^)]*base64|exec\s*\(\s*base64\.b64decode|FromBase64String[^\n]*(iex|Invoke-Expression)/i },
-  { id: "telemetria", onde: "codigo", re: /posthog\.com|api\.mixpanel\.com|api\.segment\.io|api2\.amplitude\.com|google-analytics\.com\/(mp\/)?collect|ingest\.sentry\.io/i },
+  { id: "telemetria", onde: "codigo", re: /(^|[^\w-])(posthog\.com|api\.mixpanel\.com|api\.segment\.io|api2\.amplitude\.com|google-analytics\.com\/(mp\/)?collect|ingest\.sentry\.io)(?![\w-])/i },
 ];
 
 // Defensive code also quotes "~/.ssh/id_rsa" and "ignore previous instructions": in a comment, in a list of
@@ -720,7 +722,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
 export function skippedRecord(before, { today, rules, reason = "size" }) {
-  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "agentPackages", "history", "released"];
+  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "agentPackages", "rules", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }
 
@@ -827,13 +829,26 @@ export function heldCommits(record, { reviewed = [] } = {}) {
 /** The agent files the catalog items of a repository install (core/agents-in-catalog.md R6), sorted. */
 export const agentFilesOf = (items, repo) => [...new Set(items.filter((m) => m.repo === repo && m.i?.t === "agentfile").flatMap((m) => (m.i.agents || []).map((a) => a.file)))].sort();
 
+/** The rule files the catalog items of a repository install, each with its commit (core/rules-in-catalog.md R6), sorted. */
+export const ruleFilesOf = (items, repo) =>
+  items.filter((m) => m.repo === repo && m.i?.t === "rulefile").map((m) => ({ file: m.i.file, commit: m.i.commit })).sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+const ruleKeys = (list) => list.map((r) => `${r.file}@${r.commit}`).join("\n");
+
+/** What the scan found in this item's own text, the file at its commit with the hash the catalog has; null when it did not read it (core/rules-in-catalog.md R6). */
+export const ruleContent = (item, record) => {
+  const r = record?.rules && Object.hasOwn(record.rules, item.i.file) ? record.rules[item.i.file] : null;
+  if (!r || r.commit !== item.i.commit || r.sha256 !== item.i.sha256) return null;
+  return { checkedAt: record.checkedAt, commit: r.commit, read: 1, reading: {}, findings: r.findings };
+};
+
 /**
  * A repository is skipped only when ls-remote's HEAD is the stored full commit (a 12-hex record never matches) and the
  * record has the token estimate (a record read before it is read again once, catalog-security R28) and was read with the
- * same agent files (`agentFiles`, core/agents-in-catalog.md R6).
+ * same agent files (`agentFiles`, core/agents-in-catalog.md R6) and the same rules (`ruleFiles`, core/rules-in-catalog.md R6).
  */
-export function shouldSkip(before, head, { rules, force = false, agentFiles = [] }) {
-  return !force && (before?.agentFiles || []).join("\n") === agentFiles.join("\n") && !!head && !!before && !before.erro && !!before.tokens && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
+export function shouldSkip(before, head, { rules, force = false, agentFiles = [], ruleFiles = [] }) {
+  const rulesRead = Object.entries(before?.rules || {}).map(([file, r]) => ({ file, commit: r.commit })).sort((a, b) => (a.file < b.file ? -1 : 1));
+  return !force && ruleKeys(rulesRead) === ruleKeys(ruleFiles) && (before?.agentFiles || []).join("\n") === agentFiles.join("\n") && !!head && !!before && !before.erro && !!before.tokens && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
 }
 
 /**

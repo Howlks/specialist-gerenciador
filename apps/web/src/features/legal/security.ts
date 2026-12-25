@@ -45,7 +45,7 @@ ${checks}
 <li><b>${seal("warning")}</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
 <li><b>${seal("risk")}</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
 </ul>
-<p>Some notes are just for your information, such as a project that runs automatically on every Claude action. They show up as "good to know" and never change the badge.</p>
+<p>Some notes are just for your information, such as a project that runs automatically on every Claude Code action. They show up as "good to know" and never change the badge.</p>
 <p>Bots make mistakes too. When our curators review a warning, the project page shows their note, and the badge changes if the warning was wrong.</p>
 <h3>What each warning means</h3>
 <ul>
@@ -98,7 +98,7 @@ ${checks}
 <li><b>${seal("warning")}</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
 <li><b>${seal("risk")}</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
 </ul>
-<p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
+<p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude Code. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
 <p>Robôs também erram. Quando a curadoria confere um aviso, a página do projeto mostra a nota dela, e o selo muda se o aviso foi engano.</p>
 <h3>O que cada aviso quer dizer</h3>
 <ul>

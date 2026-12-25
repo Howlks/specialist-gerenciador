@@ -22,13 +22,17 @@ export function repoAddress(url: string): string {
 function gitFolder(dir: string): string | null {
   const dotGit = join(dir, '.git')
   try {
-    if (statSync(dotGit).isDirectory()) return dotGit
     const m = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))
     if (!m) return null
     const target = m[1]!.trim()
     return isAbsolute(target) ? target : resolve(dir, target)
   } catch {
-    return null
+    // Not readable as a file: the git folder itself, or nothing.
+    try {
+      return statSync(dotGit).isDirectory() ? dotGit : null
+    } catch {
+      return null
+    }
   }
 }
 

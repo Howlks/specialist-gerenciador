@@ -99,7 +99,7 @@ export interface GuideOptions {
   /** Claude Code's folder when `CLAUDE_CONFIG_DIR` moves it (default `~/.claude`). */
   claudeDir?: string
   join?: JoinPath
-  /** The AI the `skill`, `mcp`, `plugin` and `mod` items go into (default `claude`). */
+  /** The AI the `skill`, `mcp`, `plugin`, `mod` and `agent` items go into (default `claude`). */
   ai?: InstallAi
   /** Language of the messages the catalog writes for the user (default `pt`). */
   lang?: 'pt' | 'en'

@@ -31,6 +31,15 @@ export interface Security {
   packages?: unknown
 }
 
+/**
+ * The name of an installed thing in the language of the window. The scan writes the catalog's own name, in Portuguese,
+ * sometimes with which plugin it is after it.
+ */
+export function entryName(e: { name: string; itemId?: string | null }, byId: Record<string, { name: string; en?: { name?: string } } | undefined>, lang: string): string {
+  const m = e.itemId ? byId[e.itemId] : undefined
+  return lang === 'en' && m?.en?.name && (e.name === m.name || e.name.startsWith(`${m.name} · `)) ? m.en.name + e.name.slice(m.name.length) : e.name
+}
+
 export interface ItemEnglish {
   name?: string
   sub?: string

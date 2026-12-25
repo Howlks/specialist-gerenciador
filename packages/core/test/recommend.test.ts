@@ -1,5 +1,6 @@
 // The advisor's catalog side (core/advisor.md R3 to R6): the match with the task, what never comes in and the order. The
 // library side, with a real controller in a fake home, is in packages/cli/test/controller.test.ts.
+import { TABLE_AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
 import { MAX_CHANGES, MAX_INSTALL, recommend, taskWords, type AdvisorController } from '../src/node/recommend.ts'
 import { searchRequest } from '../src/request-search.ts'
@@ -17,7 +18,7 @@ const controller = (o: { profile?: boolean; items?: Ctx[]; enable?: Ctx[]; store
   find: () => ({ items: (o.found ?? []).map((id) => ({ id, name: id, kind: 'skill', ai: 'claude' as const, summary: '', enabled: true, score: 1 })), profile: o.profile === false ? null : { id: 'video', name: 'Vídeo' } }),
   profilePlan: () => ({ ai: 'claude' as const, enable: o.enable ?? [], store: o.store ?? [], pinned: [], profile: VIDEO }),
 })
-const ask = (cat: Catalog | null, ctl = controller(), ai: 'claude' | 'codex' = 'claude', task = 'edit a video') => recommend(ctl, task, { ai, os: 'linux', catalog: cat })
+const ask = (cat: Catalog | null, ctl = controller(), ai: Ai = 'claude', task = 'edit a video') => recommend(ctl, task, { ai, os: 'linux', catalog: cat })
 const ids = (r: ReturnType<typeof ask>) => r.install.map((i) => i.id)
 
 describe('the match with the task', () => {
@@ -45,6 +46,23 @@ describe('what to install', () => {
     expect(ids(video()).sort()).toEqual(['good', 'plugin'])
     expect(video().install.find((i) => i.id === 'good')).toMatchObject({ security: 'warning', tokens: null, insideAi: true, reason: 'Matches the task (video).' })
     expect(ids(video('codex'))).toEqual(['good'])
+  })
+
+  it('in the other AIs: connectors and skills with an install recipe there, never a plugin or an agent', () => {
+    const connector = (id: string, args: string) => item(id, { kind: 'mcp', i: { t: 'cmd', c: [`claude mcp add --scope user ${args}`] } })
+    const agent = item('crew', { kind: 'agent', i: { t: 'agentfile', url: 'https://github.com/a/crew', dir: 'crew', agents: [{ file: 'a.md', name: 'a' }] } })
+    const cat = catalog([
+      item('portable', { targets: ['cursor', 'codex'] }),
+      item('claude-only', { i: { t: 'cmd', c: ['claude skill add claude-only'] } }),
+      connector('remote', '--transport http remote https://mcp.example.com/mcp'),
+      connector('old', '--transport sse old https://mcp.example.com/sse'),
+      item('plug', { kind: 'plugin', i: { t: 'cmd', c: ['claude plugin install plug@x'] } }),
+      agent,
+    ])
+    for (const ai of TABLE_AIS) expect(ids(ask(cat, controller(), ai, 'a video')).sort(), ai).toEqual(['antigravity', 'opencode'].includes(ai) ? ['portable', 'remote'] : ['old', 'portable', 'remote'])
+    // An agent goes into Claude Code: it is not a program that runs next to it.
+    expect(ask(catalog([agent]), controller(), 'claude', 'a video').install).toMatchObject([{ id: 'crew', insideAi: true }])
+    expect(ids(ask(catalog([agent]), controller(), 'cursor', 'a video'))).toEqual([])
   })
 
   it('is the search of the catalog for the same words, in its order, and stops at the limit', () => {
@@ -78,6 +96,7 @@ describe('what to turn on and stash', () => {
     const r = ask(null, controller({ enable: [ctx('ok'), ctx('a b'), ctx('x;rm')] }))
     expect(r.turnOn).toMatchObject({ more: 2, command: 'specialist-agent library return claude:skill:ok --ai claude' })
     expect(ask(null, controller({ enable: [ctx('a&b')] })).turnOn).toBeNull()
+    expect(ask(null, controller({ enable: [ctx('x', { id: '--all' })] })).turnOn).toBeNull()
   })
 
   it('a long list stops at the limit and says how many are left', () => {

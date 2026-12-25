@@ -34,6 +34,7 @@ import { blockedReason, isBlocked } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
+import { Score } from '../media/Score'
 import { RelatedToItem } from '../recommended/Related'
 import { Comments } from './Comments'
 import { CommunityTips } from './CommunityTips'
@@ -216,6 +217,7 @@ function Overview({ item }: { item: Item }) {
       </dl>
       <RelatedToItem item={item} v={v} />
       <Preview preview={item.preview} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
+      <Score item={item} id={id(`score-${item.id}`)} level={level} headingClass={s.h} />
     </>
   )
 }

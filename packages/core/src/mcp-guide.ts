@@ -1,5 +1,6 @@
 // The item guide as the connectors return it (docs/specs/core/item-guide.md R14 to R18), one copy for the local connector
 // and the hosted one: the core's guide and sentences, in the connector's language. No `node:*`: it also runs in a Worker.
+import type { InstallAi } from './ais.ts'
 import { itemGuide, type ItemGuide } from './guide.ts'
 import { guideText } from './guide-texts.ts'
 import type { CoreLang as Lang } from './lang.ts'
@@ -30,9 +31,9 @@ function changes(g: ItemGuide, lang: Lang) {
   return { summary: t.intro, changes: t.changes.map((c) => (c.detail ? { text: c.text, detail: c.detail } : { text: c.text })), asksFor: t.notes }
 }
 
-/** The `guide` of `get_item`. */
-export function guideOfItem(m: CatalogItem, index: CatalogIndex, place: GuidePlace, lang: Lang) {
-  const g = itemGuide(m, { ...place, lang })
+/** The `guide` of `get_item`, for the AI that called. */
+export function guideOfItem(m: CatalogItem, index: CatalogIndex, place: GuidePlace, lang: Lang, ai: InstallAi = 'claude') {
+  const g = itemGuide(m, { ...place, lang, ai })
   const { whatItIs, howItWorks } = guideText(g, lang)
   return {
     whatItIs,
@@ -46,7 +47,7 @@ export function guideOfItem(m: CatalogItem, index: CatalogIndex, place: GuidePla
 
 /** The guides of `install_plan`, from the plan already built: one per item, and what is the same for all of them once. */
 export function guideOfPlan(items: readonly PlannedItem[], place: GuidePlace, lang: Lang) {
-  const guides = items.map((it) => itemGuide(it.m, { ...place, lang, plan: it }))
+  const guides = items.map((it) => itemGuide(it.m, { ...place, lang, ai: it.ai ?? 'claude', plan: it }))
   const howItWorks: Record<string, string> = {}
   for (const g of guides) {
     const { whatItIs, howItWorks: how } = guideText(g, lang)

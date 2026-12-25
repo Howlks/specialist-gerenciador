@@ -35,7 +35,7 @@ describe('the rules tab (R1 to R7)', () => {
     const { sent } = await setup()
     expect(await screen.findByRole('heading', { name: 'Claude Code' })).toBeTruthy()
     const panel = screen.getByRole('tabpanel')
-    expect(within(panel).getByRole('heading', { name: 'Codex' })).toBeTruthy()
+    for (const name of ['Codex', 'Gemini CLI']) expect(within(panel).getByRole('heading', { name })).toBeTruthy()
     expect(within(panel).getByText('Traz junto ~/.claude/estilo.md (~130 tokens)')).toBeTruthy()
     // A file that always loads has no button.
     expect(within(panel).queryByRole('button', { name: /Guardar CLAUDE\.md/ })).toBeNull()

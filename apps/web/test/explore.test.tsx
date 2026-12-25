@@ -77,6 +77,30 @@ describe('Explore', () => {
     expect(location.search).toBe('')
   })
 
+  it('the score filter and order only exist with a measured skill (core/eval-score.md R11)', () => {
+    const entry = ITEM_ENTRIES.find((e) => e.attrs.kind[0] === 'skill' && e.attrs.score === null)!
+    const measured = ITEM_ENTRIES.some((e) => e.attrs.score !== null)
+    const orders = () => screen.queryAllByRole('option', { name: 'Maior nota' }).length
+    if (!measured) {
+      const { unmount } = render(<Providers><Explore /></Providers>)
+      expect(orders()).toBe(0)
+      expect(screen.queryByLabelText('Nota medida')).toBeNull()
+      unmount()
+    }
+    entry.attrs.score = 99
+    try {
+      render(<Providers><Explore /></Providers>)
+      expect(orders()).toBeGreaterThan(0)
+      fireEvent.change(screen.getByLabelText('Nota medida'), { target: { value: '50' } })
+      expect(location.search).toContain('score=50')
+      expect(count()).toBeGreaterThan(0)
+      fireEvent.click(screen.getByRole('button', { name: /\+50 pontos ou mais/ }))
+      expect(location.search).not.toContain('score')
+    } finally {
+      entry.attrs.score = null
+    }
+  })
+
   it('opens with the filter from the link and accepts typos in the search', async () => {
     history.replaceState(null, '', '/explore?ai=cursor&new=1')
     render(<Providers><Explore /></Providers>)

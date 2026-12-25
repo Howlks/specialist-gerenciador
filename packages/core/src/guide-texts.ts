@@ -2,7 +2,7 @@
 // and the terminal. They are for someone who never installed a developer tool, so each technical word comes with what it is.
 // They say only what `guide.ts` found in the catalog and in the plan: when the data does not know, the sentence says so.
 // The seal is an analysis, never a promise of safety (`core/item-guide.md` R13).
-import { AI_LABEL } from './ai-recipe.ts'
+import { AI_LABEL, CLAUDE_ONLY_KINDS, sharesSkillFolder } from './ai-recipe.ts'
 import type { Lang } from './filter-texts.ts'
 import type { Effect, GuideLayer, GuideRead, ItemGuide, ProgramTool } from './guide.ts'
 import { OS_NAMES } from './hardware.ts'
@@ -40,6 +40,13 @@ export const KIND_GUIDE: Record<string, { what: Pair; how: Pair }> = {
     how: [
       'Cada agente é um arquivo de texto com instruções. O Claude Code chama o agente quando a tarefa combina com ele ou quando você pede. O arquivo também diz quais ferramentas o agente pode usar.',
       'Each agent is a text file with instructions. Claude Code calls the agent when the task matches or when you ask. The file also says which tools the agent can use.',
+    ],
+  },
+  rule: {
+    what: ['Uma regra: um texto que a IA lê no começo de toda conversa e segue enquanto trabalha.', 'A rule: a text the AI reads at the start of every conversation and follows while it works.'],
+    how: [
+      'A regra é um arquivo de texto, sem nada que rode. Ela ocupa um pouco de cada conversa, e dá para tirar quando quiser.',
+      'The rule is a text file, with nothing that runs. It takes a little of every conversation, and you can take it out whenever you want.',
     ],
   },
   mcp: {
@@ -181,6 +188,11 @@ const list = (words: string[], lang: Lang) => (words.length < 2 ? words.join('')
 function notesOf(g: ItemGuide, lang: Lang): string[] {
   const notes: string[] = []
   const say = (pt: string, en: string) => notes.push(lang === 'en' ? en : pt)
+  if (g.kind === 'skill' && g.status !== 'skip' && g.ai && sharesSkillFolder(g.ai))
+    say(
+      'A skill fica numa pasta que várias IAs leem: ela passa a valer também nas outras que estiverem neste computador, como Cursor, Codex e Gemini CLI.',
+      'The skill goes to a folder several AIs read: it also starts to work in the other ones on this computer, such as Cursor, Codex and Gemini CLI.',
+    )
   if (g.needs.length) {
     const names = list(g.needs.map((id) => PRE_LABELS[id] || id), lang)
     say(`Precisa ter antes no computador: ${names}. O plano de instalação mostra o que falta.`, `Needs these on the computer first: ${names}. The install plan shows what is missing.`)
@@ -271,6 +283,8 @@ function introOf(g: ItemGuide, lang: Lang): string {
   const say = (pt: string, en: string) => (lang === 'en' ? en : pt)
   if (g.skipped === 'blocked') return say('A curadoria bloqueou este item: ele não instala.', 'Curation blocked this item: it does not install.')
   if (g.skipped === 'os') return say(`Este item não tem versão para ${os}: nada muda no seu computador.`, `This item has no version for ${os}: nothing changes on your computer.`)
+  if (g.skipped && g.ai && g.ai !== 'claude' && CLAUDE_ONLY_KINDS.includes(g.kind))
+    return say(`Este item só existe para o Claude Code: nada muda no ${AI_LABEL[g.ai]}.`, `This item exists only for Claude Code: nothing changes in ${AI_LABEL[g.ai]}.`)
   if (g.skipped) {
     const where = g.ai && g.ai !== 'claude' ? AI_LABEL[g.ai] : os
     return say(`Não há uma instalação pronta deste item para ${where}: nada muda no seu computador.`, `There is no ready-made install of this item for ${where}: nothing changes on your computer.`)

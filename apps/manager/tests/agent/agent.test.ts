@@ -11,6 +11,7 @@ import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentF
 import { createSettings } from '../../src/agent/store'
 import { TOKEN_GENERATION, lockFile, lockOwner, ensureToken, writeState, readState, clearProcess, takeLock, releaseLock } from '../../src/agent/state'
 import { createEvents } from '../../src/agent/events'
+import { readProfileRequest } from '../../src/agent/profiles'
 import { createLog, errorText, errorTextWithoutPath } from '../../src/agent/log'
 import { safePath, extractTgz, sha256, isPackageUrl } from '../../src/agent/agent-package'
 import { SignatureError, type checkSignature, type SignatureRequest } from '../../src/agent/signing'
@@ -92,6 +93,10 @@ describe('agent server', () => {
     events,
     log: noLog,
     onRequest: (ids) => requests.push(ids),
+    onProfileRequest: (body) => {
+      const r = readProfileRequest(body)
+      return r ? { window: events.sendProfile(r) } : null
+    },
   })
   let port = 0
   const session = `${COOKIE}=${cookieValue(token)}`
@@ -151,6 +156,39 @@ describe('agent server', () => {
     expect(r.status).toBe(200)
     expect(requests.at(-1)).toEqual(['context7'])
     expect((await ask(port, '/api/request', { method: 'POST', headers: { ...json, authorization: 'Bearer errado' }, body: '{"ids":["a"]}' })).status).toBe(401)
+  })
+
+  // A profile request reaches only the windows that say they show it, and nothing is kept (core/profile-requests.md R1, R2).
+  test('a profile request goes to a window that shows it, and the answer says whether there is one', async () => {
+    const send = async (body: unknown) => {
+      const r = await ask(port, '/api/request', { method: 'POST', headers: { ...json, authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
+      return { status: r.status, body: JSON.parse(r.body) }
+    }
+    const open = (query: string) => {
+      let text = ''
+      const req = request({ host: '127.0.0.1', port, path: `/api/events${query}`, headers: { host: `127.0.0.1:${port}`, cookie: `${cookieName(port)}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } }, (res) => res.on('data', (p) => (text += p)))
+      req.on('error', () => {})
+      req.end()
+      return { text: () => text, close: () => req.destroy() }
+    }
+    const profile = { profile: { id: 'video', ai: 'claude' } }
+    const count = requests.length
+    const old = open('')
+    await expect.poll(old.text).toContain('event: ready')
+    expect(await send(profile)).toEqual({ status: 200, body: { ok: true, window: false } })
+    const shows = open('?profile-requests=1')
+    await expect.poll(shows.text).toContain('event: ready')
+    expect(shows.text()).not.toContain('profileRequest')
+    expect(await send(profile)).toEqual({ status: 200, body: { ok: true, window: true } })
+    expect(await send({ restore: { ai: 'claude' } })).toEqual({ status: 200, body: { ok: true, window: true } })
+    await expect.poll(shows.text).toContain(`event: profileRequest\ndata: ${JSON.stringify(profile)}\n\nevent: profileRequest\ndata: {"restore":{"ai":"claude"}}`)
+    expect(old.text()).not.toContain('profileRequest')
+    for (const bad of [{ profile: null }, { profile: { id: 'video' } }, { profile: { id: '../x', ai: 'claude' } }, { profile: { id: 'video', ai: 'other' } }, { profile: { id: 'video', ai: 'claude', path: '/x' } }, { restore: {} }, { restore: { ai: 'claude' }, profile: profile.profile }, { ids: ['context7'], ...profile }])
+      expect(await send(bad), JSON.stringify(bad)).toEqual({ status: 400, body: { error: 'profile' } })
+    expect(requests.length).toBe(count)
+    shows.close()
+    await expect.poll(async () => (await send(profile)).body.window).toBe(false)
+    old.close()
   })
 
   test('the window comes with a CSP without outside frames, and nothing leaves its folder', async () => {
@@ -343,7 +381,8 @@ describe('agent update', () => {
   const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
   const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
   const feed = (hash: string) => ({ app: { version: '3.3.0', agent: { url, sha256: hash } } })
-  // No signature file next to the package, as in every release before the first signed one.
+  // The package here is made up, so nobody signed it: these tests pass their own check. Without it, the 404 below is a refusal.
+  const signed = async () => undefined
   const fakeFetch = (hash: string) =>
     (async (u: string) => (String(u).endsWith('.sigstore.json') ? new Response('', { status: 404 }) : String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(hash))) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
 
@@ -357,7 +396,7 @@ describe('agent update', () => {
     const dir = tmp()
     const states: AppUpdateState[] = []
     let restarted = 0
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: (s) => states.push(s), log: noLog, restart: () => restarted++ })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: (s) => states.push(s), log: noLog, restart: () => restarted++ })
     expect((await a.check()).status).toBe('available')
     expect((await a.download()).status).toBe('ready')
     expect(existsSync(join(dir, 'versions', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
@@ -370,7 +409,7 @@ describe('agent update', () => {
   test('a downloaded version that left the disk is not installed: current.json stays and the download is offered again (R10)', async () => {
     const dir = tmp()
     let restarted = 0
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
     await a.check()
     expect((await a.download()).status).toBe('ready')
     const before = existsSync(join(dir, 'current.json')) ? readFileSync(join(dir, 'current.json'), 'utf8') : null
@@ -389,7 +428,7 @@ describe('agent update', () => {
     const dir = tmp()
     let free = false
     let restarted = 0
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => true, canRestart: () => free, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => true, canRestart: () => free, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
     await a.check()
     await new Promise((r) => setTimeout(r, 50))
     expect(a.get().status).toBe('ready')
@@ -414,7 +453,7 @@ describe('agent update', () => {
       await new Promise((r) => setTimeout(r, 30))
       return new Response(pkg)
     }) as unknown as typeof fetch
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => true, fetch: slow, emit: () => undefined, log: noLog, restart: () => undefined })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => true, fetch: slow, emit: () => undefined, log: noLog, restart: () => undefined })
     await Promise.all([a.check(), a.check()])
     await new Promise((r) => setTimeout(r, 200))
     expect(downloaded).toBe(1)
@@ -424,15 +463,15 @@ describe('agent update', () => {
 
   test('a package that does not match the sha256 does not get in', async () => {
     const dir = tmp()
-    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch('b'.repeat(64)), emit: () => undefined, log: noLog, restart: () => undefined })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => false, fetch: fakeFetch('b'.repeat(64)), emit: () => undefined, log: noLog, restart: () => undefined })
     await a.check()
     expect((await a.download()).status).toBe('error')
     expect(existsSync(join(dir, 'versions', '3.3.0'))).toBe(false)
     expect(a.install()).toBe(false)
   })
 
-  test('the signature: a good or missing one goes on, a wrong or unchecked one installs nothing and says why (agent-self-update R18 to R20)', async () => {
-    const attempt = async (signature: typeof checkSignature) => {
+  test('the signature: a good one goes on, a missing, wrong or unchecked one installs nothing and says why (agent-self-update R18 to R20)', async () => {
+    const attempt = async (signature?: typeof checkSignature) => {
       const dir = tmp()
       const warnings: string[] = []
       const a = base(dir, fakeFetch(sha256(pkg)), { signature, log: { ...noLog, warn: (m) => void warnings.push(m) } })
@@ -440,13 +479,14 @@ describe('agent update', () => {
       return { state: await a.download(), inside: existsSync(join(dir, 'versions', '3.3.0')), again: await a.check(), installed: a.install(), warnings }
     }
     let asked: SignatureRequest | null = null
-    const good = await attempt(async (r) => ((asked = r), 'verified'))
+    const good = await attempt(async (r) => void (asked = r))
     expect(good.state).toMatchObject({ status: 'ready' })
     expect(asked).toMatchObject({ url, sha256: sha256(pkg) })
     expect(good.warnings).toEqual([])
-    const absent = await attempt(async () => 'absent')
-    expect(absent.state).toMatchObject({ status: 'ready' })
-    expect(absent.warnings.join()).toContain('no signature')
+    // The real check, with a Release that has no signature file.
+    const missing = await attempt(undefined)
+    expect(missing.state).toMatchObject({ status: 'error', failure: 'signature', version: '3.3.0' })
+    expect([missing.inside, missing.installed]).toEqual([false, false])
     for (const [code, failure] of [['invalid', 'signature'], ['unchecked', 'signature-unchecked']] as const) {
       const r = await attempt(async () => {
         throw new SignatureError(code, 'x')
@@ -460,13 +500,13 @@ describe('agent update', () => {
   })
 
   test('running outside the installation, it only notifies', async () => {
-    const a = createSelfUpdate({ version: '3.2.0', dir: null, auto: () => true, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => undefined })
+    const a = createSelfUpdate({ signature: signed, version: '3.2.0', dir: null, auto: () => true, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => undefined })
     expect(await a.check()).toMatchObject({ status: 'available', manual: true })
     expect((await a.download()).status).toBe('available')
   })
 
   const base = (dir: string | null, fetchFn: typeof fetch, extra: Partial<Parameters<typeof createSelfUpdate>[0]> = {}) =>
-    createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fetchFn, emit: () => undefined, log: noLog, restart: () => undefined, ...extra })
+    createSelfUpdate({ signature: signed, version: '3.2.0', dir, auto: () => false, fetch: fetchFn, emit: () => undefined, log: noLog, restart: () => undefined, ...extra })
 
   test('a search that fails (network, HTTP error, invalid feed) becomes an error, not "up to date"', async () => {
     const dir = tmp()

@@ -25,7 +25,7 @@ R14. Action, id and combo are case-insensitive. The code is case-sensitive: only
 R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
 R16. Valid link: shows the action and the ids in the terminal and calls `openAt` with the `requestPath`. Invalid link: shows "Link inválido" and exits with 1.
 R17. The registered command: on Windows `"<node>" "<carregador>" link "%1"`; on Mac the applet receives the link through `on open location` and passes `quoted form` to `link`; on Linux `Exec=... "link" %u`, with `%u` unquoted.
-R18. On uninstall and with `--no-protocol`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`.
+R18. On uninstall and with `--no-protocol`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`; a file left with no entry, as `xdg-mime` creates it, is deleted.
 R19. On Mac, if `osacompile` fails, the install goes on without the link and warns that the links were not registered.
 R20. The site and every writer use the English actions. A 3.2.0 agent knows only the Portuguese ones, so a link from the site reaches it as an invalid link: it shows nothing and the site still counts the click as opened (`site/one-click.md` R6).
 
@@ -38,7 +38,7 @@ R20. The site and every writer use the English actions. A 3.2.0 agent knows only
 - `packages/cli/src/args.ts:182` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
-- `packages/cli/src/agent/installation.ts:205` — `registerProtocol` and `removeProtocol` (`:229`)
+- `packages/cli/src/agent/installation.ts:205` — `registerProtocol` and `removeProtocol` (`:252`)
 
 ## Tests
 

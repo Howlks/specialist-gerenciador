@@ -20,6 +20,7 @@ const { PolicyError } = await import('@specialist-agent/core/node/policy')
 const { library } = await import('../src/commands/library.ts')
 const { policy } = await import('../src/commands/policy.ts')
 const { profile } = await import('../src/commands/profile.ts')
+const { cmdSandbox } = await import('../src/commands/sandbox.ts')
 const { remove } = await import('../src/commands/remove.ts')
 const { project } = await import('../src/commands/project.ts')
 const { loadCliCatalog } = await import('../src/context.ts')
@@ -135,6 +136,56 @@ describe('install follows the policy', () => {
   })
 })
 
+describe('sandbox follows the policy at every start (R20)', () => {
+  const godot = ['npx', '-y', '@coding-solo/godot-mcp@0.1.1']
+  let err = ''
+  /** On a system without a sandbox, so what the policy lets through stops right after it, with another reason. */
+  const start = async (command: string[], lang = 'en') => {
+    vi.stubEnv('SA_LANG', lang)
+    err = ''
+    vi.spyOn(process.stderr, 'write').mockImplementation((x) => ((err += String(x)), true))
+    expect(await cmdSandbox(command, {}, { platform: 'win32' })).toBe(1)
+    expect(raw).toBe('')
+    expect(out).toEqual([])
+    return err
+  }
+  const PASSED = /Windows has no tool/
+
+  it('refuses a forbidden connector by item or by owner, at any version, with the file on stderr', async () => {
+    projectPolicy({ forbidden: { items: ['godot-mcp'] } })
+    expect(await start(godot)).toMatch(/not started: the team policy does not let godot-mcp start: .*specialist-policy\.json/)
+    expect(await start(['npx', '@coding-solo/godot-mcp@9.9.9', '--x'])).toMatch(/does not let godot-mcp start/)
+    expect(await start(godot, 'pt')).toMatch(/a política da equipe não deixa abrir godot-mcp/)
+    expect(await start(['npx', '-y', 'comfyui-mcp@0.52.206'])).toMatch(PASSED)
+    projectPolicy({ forbidden: { owners: [catalog.items.find((m) => m.id === 'godot-mcp')!.repo.split('/')[0]] } })
+    expect(await start(godot)).toMatch(/does not let godot-mcp start/)
+  })
+
+  it('refuses a command that is not npx when it is the one of a forbidden item', async () => {
+    projectPolicy({ forbidden: { items: ['jadx-ai-mcp'] } })
+    expect(await start(['jadx_mcp_server'])).toMatch(/does not let jadx-ai-mcp start/)
+    expect(await start(['jadx_mcp_server', 'other'])).toMatch(PASSED)
+  })
+
+  it('with a list of what is allowed, a program in no item is refused too', async () => {
+    projectPolicy({ allowed: { items: ['godot-mcp'] } })
+    expect(await start(godot)).toMatch(PASSED)
+    expect(await start(['npx', '-y', 'comfyui-mcp@0.52.206'])).toMatch(/does not let comfyui-mcp start/)
+    expect(await start(['npx', '-y', 'unknown-mcp@1.0.0'])).toMatch(/does not let unknown-mcp start/)
+    expect(await start(['node', 'server.js'])).toMatch(/does not let node start/)
+  })
+
+  it("an invalid policy, the machine's file included, stops it; without one nothing changes", async () => {
+    expect(await start(godot)).toMatch(PASSED)
+    write(MACHINE, '{')
+    try {
+      expect(await start(godot)).toMatch(/the team policy has problems: .*policy\.json/)
+    } finally {
+      removeTree(MACHINE)
+    }
+  })
+})
+
 describe('project --check with a policy (CI)', () => {
   const check = (flags = {}) => project({ check: true, ...flags }, { folder, catalog })
   it('passes when the manifest follows it', async () => {
@@ -245,7 +296,7 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
     const { ctl, rules, refuses, on } = setup(required)
     await refuses(() => profile(ctl, ['video'], {}, { policy: rules }), new RegExp(`profile pin ${CAVEMAN}`))
     ctl.pin([CAVEMAN])
-    expect(await profile(ctl, ['video'], {}, { policy: rules })).toBe(0)
+    expect(await profile(ctl, ['video'], {}, { policy: rules, asking: { confirm: async () => true, inWindow: async () => false } })).toBe(0)
     expect([on(CAVEMAN), on('claude:skill:our-own-skill')]).toEqual([true, false])
   })
 

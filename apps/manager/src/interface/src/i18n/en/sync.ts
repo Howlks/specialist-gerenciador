@@ -98,7 +98,7 @@ export const sync = {
   'upd.download': 'Download',
   'upd.downloading': (v, p) => `Downloading version ${v}${p == null ? '' : ` · ${p}%`}`,
   'upd.error': "Couldn't download the new version. I'll try again later.",
-  'upd.badSignature': (v) => `The signature of version ${v} does not match. Nothing was installed and you stay on the current version.`,
+  'upd.badSignature': (v) => `The signature of version ${v} is missing or does not match. Nothing was installed and you stay on the current version.`,
   'upd.signatureUnchecked': (v) => `Couldn't check the signature of version ${v}: no internet, or the service did not answer. Nothing was installed. Once online, check for the version again in Settings.`,
   'upd.errorCheck': "Couldn't check for a new version. Check your connection and try again.",
   'upd.busy': 'Version is ready, but a task is running. Restart when it finishes.',

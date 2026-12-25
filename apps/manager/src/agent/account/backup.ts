@@ -1,13 +1,15 @@
 // The library backup in the person's Drive (spec manager/drive-backup-and-export.md), in the agent: the tokens and the
 // Drive calls stay here, the window only asks. What a copy carries, the secret detector and the restore are the rules
 // of packages/core; the Drive requests are packages/sync's.
+import { createHash } from 'node:crypto'
 import { byNewest, copiesToPrune } from '@specialist-agent/core/backup/copies'
 import { privateCheck } from '@specialist-agent/core/backup/private'
 import { withoutRefused, type RefusedRecord } from '@specialist-agent/core/backup/refused'
 import { blockedNote } from '@specialist-agent/core/filters'
 import { refusalText } from '@specialist-agent/core/policy'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
-import { BackupError, buildBackup, parseBackup, restoreBackup } from '@specialist-agent/core/node/drive-backup'
+import { BackupError, buildBackup, parseBackup, restoreBackup, shownConnector } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { BackupEntry, BackupStore } from '@specialist-agent/sync/drive'
@@ -126,8 +128,8 @@ export function createDriveBackup(d: DriveBackupDeps) {
     })
   }
 
-  /** Downloads and checks a copy, then imports it in simulation (`plan`) or for real (R13 to R15). */
-  function restore(id: string, lang: Lang, simulate: boolean): Promise<RestoreResult> {
+  /** Downloads and checks a copy and gives its plan, or imports it when `mark` is still the one of the plan the person saw (R13 to R15). */
+  function restore(id: string, lang: Lang, mark: string | null): Promise<RestoreResult> {
     return exclusive(async (store) => {
       const text = await store.download(id)
       if (text === null) return { ok: false as const, error: 'missing' as const }
@@ -139,18 +141,29 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
       // The import itself runs without a pause, so no job starts in the middle of it.
-      if (!simulate && d.jobsBusy?.()) return { ok: false as const, error: 'jobs' as const }
-      const r = inLanguage(lang, () => restoreBackup(controller(), backup, { simulate, ...(d.tempRoot ? { tempRoot: d.tempRoot } : {}) }))
+      if (mark !== null && d.jobsBusy?.()) return { ok: false as const, error: 'jobs' as const }
+      const where = d.tempRoot ? { tempRoot: d.tempRoot } : {}
+      let connectors: ReturnType<typeof shownConnector>[] = []
+      const plan = inLanguage(lang, () => restoreBackup(controller(), backup, { ...where, simulate: true, check: (_, all) => void (connectors = all.map(shownConnector)) }))
+      const now = createHash('sha256').update(JSON.stringify([text, plan.items.map((i) => [i.id, i.ai, i.status]), plan.profiles, refused.map((x) => [x.id, x.ai]), connectors])).digest('hex')
+      // Another file under the same id, or something that changed here: the person sees the plan of now, and nothing is written.
+      const go = mark === now
+      const r = go ? inLanguage(lang, () => restoreBackup(controller(), backup, where)) : plan
+      // The copy may have been written by somebody else: a hidden character shows as its code.
+      const shown = (v: string) => showHidden(v, { exact: true })
       const fieldsOf = (itemId: string, ai: string) => backup.stripped.find((s) => s.id === itemId && s.ai === ai)?.fields ?? []
       const copy: BackupCopy = { id, computer: backup.computer.name, at: backup.at, size: Buffer.byteLength(text), here: backup.computer.id === device }
       return {
         ok: true as const,
-        done: !simulate,
+        done: go,
+        ...(mark !== null && !go ? { changed: true } : {}),
+        mark: now,
         copy,
         items: [
-          ...r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
-          ...refused.map((x) => ({ id: x.id, ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
+          ...r.items.map((i) => ({ id: shown(i.id) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: shown(i.error) } : {}), fields: fieldsOf(i.id, i.ai).map(shown) })),
+          ...refused.map((x) => ({ id: shown(x.id) || '?', ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
         ],
+        connectors: connectors.map((c) => ({ ...c, id: shown(c.id) || '?' })),
         profiles: r.profiles,
         router: r.router,
         ...(r.profilesError || r.routerError ? { problem: r.profilesError || r.routerError } : {}),
@@ -161,8 +174,8 @@ export function createDriveBackup(d: DriveBackupDeps) {
   return {
     list,
     backupNow,
-    plan: (id: string, lang: Lang) => restore(id, lang, true),
-    restore: (id: string, lang: Lang) => restore(id, lang, false),
+    plan: (id: string, lang: Lang) => restore(id, lang, null),
+    restore: (id: string, mark: string, lang: Lang) => restore(id, lang, mark),
   }
 }
 
