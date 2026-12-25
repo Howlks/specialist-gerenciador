@@ -67,6 +67,11 @@ describe('the items (R10, R11, R13)', () => {
     expect(list[5]).toContain('<pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>')
   })
 
+  it('names the code not read as the cards do, alone or next to the level', () => {
+    const xml = changesFeedXml('https://x.example', 'SA', { entries: [{ date: '2026-12-06', kind: 'updated', id: 'unread', name: 'Unread', changes: { seal: { from: 'risk+not-analyzed', to: 'not-analyzed' } } }] })
+    expect(xml).toContain('selo de Risco e Código não lido para Código não lido. Unread changed: seal from Risk and Code not read to Code not read.')
+  })
+
   it('only the 50 newest', () => {
     const many = { entries: Array.from({ length: 80 }, (_, n) => ({ date: '2026-12-05', kind: 'added', id: `item-${n}`, name: `Item ${n}` })) }
     const list = items(changesFeedXml(URL, 'SA', many))

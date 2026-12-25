@@ -1,15 +1,9 @@
 // What a news card says, in the language of a translator: the page and /feed.json use the same words (site/news.md R7, R8).
 import { itemById, packById } from '@/lib/catalog'
-import { hasKey } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
 import { issueTitle, titleLang } from '@/lib/newsletter'
+import { sealName } from '@/features/files/changes-feed'
 import type { NewsEntry } from '@/features/news/news'
-
-/** The seal name the site uses for a level, or a dash (R7). */
-const sealName = (T: Translator, level: string | null | undefined) => {
-  const key = `security.b.${level}`
-  return hasKey(key) ? T.t(key) : '—'
-}
 
 /** What a card says: the label over the title, the line under it and the link (R7). */
 export function cardText(e: NewsEntry, T: Translator): { label: string; title: string; titleLang?: string; detail?: string; action: string } {
@@ -35,7 +29,7 @@ export function cardText(e: NewsEntry, T: Translator): { label: string; title: s
   if (c.kind === 'removed') return { label: T.t('news.removed'), title, action }
   if (c.kind === 'stalled') return { label: T.t(c.reason === 'archived' ? 'news.archived' : 'news.stale'), title, action }
   const parts: string[] = []
-  if (c.changes?.seal) parts.push(T.t('news.sealFromTo', { a: sealName(T, c.changes.seal.from), b: sealName(T, c.changes.seal.to) }))
+  if (c.changes?.seal) parts.push(T.t('news.sealFromTo', { a: sealName(c.changes.seal.from, T.en ? 1 : 0), b: sealName(c.changes.seal.to, T.en ? 1 : 0) }))
   if (c.changes?.name) parts.push(T.t('news.nameFromTo', { a: c.changes.name.from ?? '—', b: c.changes.name.to ?? '—' }))
   return { label: T.t(c.changes?.seal ? 'news.seal' : 'news.changed'), title, detail: parts.join(' · ') || undefined, action }
 }
