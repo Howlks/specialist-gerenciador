@@ -140,16 +140,18 @@ function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, 
   if (os !== 'linux' || sandbox.can === false) return skip(T.sandboxNone)
   if (found.some((x) => x?.kind === 'remote')) return skip(T.sandboxRemote)
   const steps: Step[] = []
+  // A variable the catalog sets reaches the launcher; the program only gets the ones on the list, so it goes there too.
+  const limits: Limits = { ...sandbox.limits, env: [...new Set([...sandbox.limits.env, ...found.flatMap((x) => (x?.kind === 'npx' ? x.env : []))])] }
   for (const x of found) {
     if (x?.kind !== 'npx') return skip(T.sandboxOther)
     const dir = join(home, ...CONNECTORS_DIR, packageFolder(x.npx))
     steps.push(
       { type: 'mkdir', path: dir },
       { type: 'exec', file: 'npm', args: prepareArgs(dir, x.npx), cwd: base },
-      { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(sandbox.limits), '--', ...x.command], cwd: base },
+      { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(limits), '--', ...x.command], cwd: base },
     )
   }
-  return steps.length ? { status: 'install', steps, limits: sandbox.limits } : skip(T.sandboxOther)
+  return steps.length ? { status: 'install', steps, limits } : skip(T.sandboxOther)
 }
 
 /** Steps of an item for the chosen system. */

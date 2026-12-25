@@ -141,7 +141,7 @@ export interface PluginRef {
 }
 
 /** The configuration of an MCP server, before each AI's own shape: a command to start, or an address (`type: 'sse'`: on the old transport). */
-export type McpServerConfig = { command: string; args: string[] } | { url: string; type?: 'sse' }
+export type McpServerConfig = { command: string; args: string[]; env?: Record<string, string> } | { url: string; type?: 'sse' }
 
 /**
  * Advanced use, for items and packs: "advanced" turns on the warning, "risk" says the danger and how to protect yourself,

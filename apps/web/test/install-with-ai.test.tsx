@@ -203,7 +203,7 @@ describe('the marketplace row (R4, R11)', () => {
 
 describe('the Cursor and VS Code links (R4, R13)', () => {
   const LINKED = ITEMS.filter((m) => webPath('cursor', m, { packs: PACKS }).kind === 'link' && securityLevel(m) && !isBlocked(m))
-  const L1 = LINKED.find((m) => m.mcp && 'command' in m.mcp)!
+  const L1 = LINKED.find((m) => m.mcp && 'command' in m.mcp && !m.i.c?.some((c) => c.includes('--env')))!
   const AI_NAME = { cursor: 'Cursor', vscode: 'VS Code' } as const
   const linkOf = (ia: 'cursor' | 'vscode', m: Item) => {
     const path = webPath(ia, m, { packs: PACKS })
@@ -230,6 +230,15 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
       expect(screen.getByText(PT.t('iwa.linkNote', { x: AI_NAME[ia] }))).toBeTruthy()
       r.unmount()
     }
+  })
+
+  it('the switches the catalog sets show before the command and go in the link', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'vscode' })))
+    const m: Item = { ...L1, i: { t: 'cmd', c: ['claude mcp add --env A=0 --scope user x -- npx -y x@1.2.3'] }, mcp: { command: 'npx', args: ['-y', 'x@1.2.3'] } }
+    renderBox([m])
+    expect(screen.getByLabelText(`Comando do conector ${PT.name(m)}`).textContent).toBe('A=0 npx -y x@1.2.3')
+    expect(decodeURIComponent(linkOf('vscode', m))).toContain('"env":{"A":"0"}')
+    expect(screen.getByRole('link', { name: 'Abrir no VS Code' }).getAttribute('href')).toBe(linkOf('vscode', m))
   })
 
   it('a url field shows the address', () => {

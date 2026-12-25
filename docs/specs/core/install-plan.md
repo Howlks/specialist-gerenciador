@@ -39,15 +39,15 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 
 ## Files
 
-- `packages/core/src/plan.ts:156` — `itemSteps`
+- `packages/core/src/plan.ts:158` — `itemSteps`
 - `packages/core/src/filters.ts:77` — `isBlockedItem`; `:80` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:65` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:279` — `planNotices`; `:301` — `planWarnings`
-- `packages/core/src/plan.ts:421` — `buildPlan`
+- `packages/core/src/plan.ts:281` — `planNotices`; `:303` — `planWarnings`
+- `packages/core/src/plan.ts:423` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
 - `packages/core/src/catalog.ts:550` — `isNew`; `:553` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
-- `packages/core/src/ai-recipe.ts:152` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
+- `packages/core/src/ai-recipe.ts:180` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
 - `packages/core/src/pinning.ts:158` — `pinnedCommit`; `:172` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
