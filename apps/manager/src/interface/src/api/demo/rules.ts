@@ -26,11 +26,13 @@ export function demoRules({ en, run }: Deps): RulesCalls {
     const project = id === SHOP
     const files = claude(project)
     const codex = [file('codex:instructions:AGENTS.md', 'instructions', 'AGENTS.md', '~/.codex/AGENTS.md', 240, 'always')]
+    const gemini = [file('gemini-cli:instructions:GEMINI.md', 'instructions', 'GEMINI.md', '~/.gemini/GEMINI.md', 150, 'always')]
     const total = (l: RuleView[]) => l.reduce((n, f) => n + f.tokens, 0)
     return {
       ais: [
         { ai: 'claude', name: 'Claude Code', total: total(files), files },
         { ai: 'codex', name: 'Codex', total: total(codex), files: codex },
+        { ai: 'gemini-cli', name: 'Gemini CLI', total: total(gemini), files: gemini },
       ],
       others: project ? [{ path: '~/projetos/loja/.github/copilot-instructions.md', tokens: 90 }] : [],
       projects: [{ id: SHOP, path: '~/projetos/loja' }, { id: '2f0c5a7be2d94836', path: '~/projetos/site' }],
