@@ -108,6 +108,19 @@ describe('search', () => {
     expect(search('godo')).toEqual(expect.arrayContaining(['godot', 'godot-mcp']))
     expect(search('zzqxj')).toEqual([])
   })
+  it('a word the catalog knows is not a typo of another word (R7)', () => {
+    const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
+    const has = (id: string, start: RegExp) => { const f = one(id).search; return [...f.name, ...f.tags, ...f.text].some((w) => start.test(w)) }
+    // "voice" is one letter away from "voce", which is in almost every Portuguese text.
+    for (const id of search('voice')) expect(has(id, /voice|voic$/), id).toBe(true)
+    expect(search('voice')).not.toContain('spec-kit')
+    // Without its last letter it is still the same word: a plural finds the singular.
+    const entry = (id: string, ...text: string[]) => ({ ...one('ollama'), id, search: { name: [], tags: [], text } }) as Entry
+    const list = [entry('plural', 'jogos'), entry('singular', 'jogo'), entry('other', 'jogar', 'fogos')]
+    expect(ids(filterEntries(list, withChange({ q: 'jogos' }), ctx).list).sort()).toEqual(['plural', 'singular'])
+    // An unknown word keeps the tolerance.
+    expect(ids(filterEntries(list, withChange({ q: 'jogis' }), ctx).list)).toContain('plural')
+  })
   it('searches the name, the description and the tags, and the name weighs more', () => {
     expect(scoreSearch(one('ollama').search, 'ollama')).toBeGreaterThan(scoreSearch(one('open-webui').search, 'ollama'))
     expect(ids(filterEntries(ITEMS, withChange({ q: 'transcribe' }), ctx).list)).toContain('whisper')
