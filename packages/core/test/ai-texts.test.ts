@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sharesSkillFolder } from '../src/ai-recipe.ts'
 import { AI_LABEL, AI_LIMITS, INSTALL_AIS, OTHER_AIS, aiSentence } from '../src/ais.ts'
+import { verdict } from '../src/hardware.ts'
 
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8')
 
@@ -39,5 +40,14 @@ describe('the files that name the AIs (R23)', () => {
 
   it('aiSentence names only the ids it gets', () => {
     expect(aiSentence('en', Infinity, ['cursor', 'vscode'])).toBe('Cursor and VS Code')
+  })
+
+  it('the compatibility verdict of an add-on names no single AI, in both languages', () => {
+    const addon = { req: {}, os: ['win'], env: ['claude'] } as unknown as Parameters<typeof verdict>[0]
+    for (const lang of ['pt', 'en'] as const) {
+      const v = verdict(addon, null, undefined, lang)
+      expect(v.k).toBe('addon')
+      expect(v.d).not.toContain('Claude')
+    }
   })
 })
