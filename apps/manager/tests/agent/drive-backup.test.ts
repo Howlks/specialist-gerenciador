@@ -14,6 +14,7 @@ import { createAccount } from '../../src/agent/account/account'
 import { createDriveBackup, type DriveBackupDeps } from '../../src/agent/account/backup'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
+import { ToolError, type RunTool, runTool } from '../../src/agent/tools'
 import type { BackupList, BackupResult, RestoreResult } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
@@ -92,6 +93,9 @@ function sourceHome() {
   return { ...f, ctl }
 }
 
+/** The thread of tools.ts: what goes in and what comes out are copies, as in the agent. */
+const thread: RunTool = async (task) => structuredClone(await runTool(structuredClone(task)))
+
 const accounts: { stop(): void }[] = []
 afterEach(() => void accounts.splice(0).forEach((a) => a.stop()))
 
@@ -122,6 +126,11 @@ async function agent(google: ReturnType<typeof fakeGoogle>, home: string, name =
     computer: () => account.computer(),
     driveError: (e) => account.driveError(e),
     tempRoot: tempFolder('sa-restore-root-'),
+    tool: thread,
+    // The catalog a test gives goes to the thread too.
+    place: () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: (extra.catalog?.() ?? null) as never }),
+    jobsBusy: () => false,
+    holdJobs: (fn) => fn(),
     ...extra,
   })
   const rpc = createRpc({ c: { catalog: null }, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account, system: {}, autoLang: () => 'pt', backup } as never)
@@ -400,6 +409,50 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(await running.call<RestoreResult>('backupRestore', [id, 'x'])).toEqual({ ok: false, error: 'jobs' })
     const noTemp = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { tempRoot: join(tempFolder('sa-restore-root-'), 'nao', 'existe') })
     expect(await noTemp.call<RestoreResult>('backupRestore', [id, 'x'])).toMatchObject({ ok: false, error: 'files' })
+    expect(snapshot(target.home)).toEqual(before)
+  })
+
+  test('the plan and the import run in the thread, with no job starting meanwhile and nothing of the sign-in in its messages (R14a)', async () => {
+    const google = fakeGoogle()
+    await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')
+    const [[id]] = google.backups()
+    const target = createFakeHome()
+    removeTree(join(target.home, '.claude', 'skills', 'remotion-video'))
+    let held = false
+    const heldIn: boolean[] = []
+    const messages: string[] = []
+    const holdJobs: DriveBackupDeps['holdJobs'] = async (fn) => {
+      held = true
+      return fn().finally(() => (held = false))
+    }
+    const tool: RunTool = async (task) => {
+      heldIn.push(held)
+      const answer = await thread(task)
+      messages.push(JSON.stringify([task, answer]))
+      return answer
+    }
+    const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { tool, holdJobs })
+    expect(await restored(call, id)).toMatchObject({ ok: true, done: true })
+    expect([heldIn, held]).toEqual([[false, true], false])
+    expect(messages).toHaveLength(2)
+    // The access token, the refresh token and the client secret of the fake sign-in.
+    for (const m of messages) expect(m).not.toMatch(/"a1"|"r1"|"segredo"|Bearer|refreshToken|access_token|clientSecret/)
+  })
+
+  test('a copy with more than 3,000 items is refused, and a thread that ends without an answer says what may have happened (R9, R15)', async () => {
+    const google = fakeGoogle()
+    const target = createFakeHome()
+    const before = snapshot(target.home)
+    const stored = Array.from({ length: 100 }, (_, n) => ({ id: `claude:skill:s${n}`, ai: 'claude', kind: 'skill', name: `s${n}`, description: '', tags: [], at: '2026-12-25', storedPath: `claude/skill/s${n}`, lever: { mode: 'file', path: `~/.claude/skills/s${n}` } }))
+    // 100 records and 40 more files of each name with no record: 4,100 items.
+    const files = stored.flatMap((r) => ['', ...Array.from({ length: 40 }, (_, k) => `-${k + 2}`)].map((end) => ({ path: `${r.storedPath}${end}/SKILL.md`, data: Buffer.from(`---\nname: ${r.name}\ndescription: t${end}\n---\n`).toString('base64') })))
+    const id = google.put('pc-outro', '2026-12-25T10:00:00.000Z', JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored }, files }))
+    const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2')
+    expect(await call<RestoreResult>('backupPlan', [id])).toMatchObject({ ok: false, error: 'too-many' })
+    expect(await call<RestoreResult>('backupRestore', [id, 'x'])).toMatchObject({ ok: false, error: 'too-many' })
+    const dead = await agent(google, target.home, 'Desktop', 'pc-desktop-2', { tool: async () => Promise.reject(new ToolError(undefined, '1')) })
+    expect(await dead.call<RestoreResult>('backupPlan', [id])).toEqual({ ok: false, error: 'files' })
+    expect(await dead.call<RestoreResult>('backupRestore', [id, 'x'])).toEqual({ ok: false, error: 'partial' })
     expect(snapshot(target.home)).toEqual(before)
   })
 })
