@@ -91,6 +91,8 @@ export interface SaCalls {
   pickFolder(): Promise<string | null>
   decode(code: string): Promise<string[] | null>
   dismissRequest(): Promise<null>
+  /** The user said no to a profile request of the terminal in this window: it leaves the others too (core/profile-requests.md R6). */
+  dismissProfileRequest(request: ProfileRequest): Promise<null>
   webList(): Promise<WebRecord[]>
   /** Builds the item's .zip files when one is missing or out of date (on-the-web.md R10). */
   webExport(key: string): Promise<WebExportResult>
@@ -221,6 +223,8 @@ export interface SaEvents {
   request: PlanRequest | null
   /** Sent only to the windows that say they show it (`PROFILE_REQUESTS`); nothing is kept. */
   profileRequest: ProfileRequest
+  /** A profile request that a window answered with a no; with a yes, the job says it. */
+  profileAnswered: ProfileRequest
   catalog: Catalog
   feed: Feed
   /** The community packs, when a newer file came from the site (community.md R2). */
@@ -245,7 +249,7 @@ export interface SaApi extends SaCalls {
 const CALL_NAMES: Record<keyof SaCalls, true> = {
   boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
-  pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webMarkSent: true, webForget: true,
+  pickFolder: true, decode: true, dismissRequest: true, dismissProfileRequest: true, webList: true, webExport: true, webMarkSent: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
@@ -263,5 +267,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'profileAnswered', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
 

@@ -44,6 +44,17 @@ describe('pending request in the agent', () => {
     expect(events).toHaveLength(2)
   })
 
+  test('a no to a profile request goes to every window: only with the key, and only in the shape of the request (core/profile-requests.md R6)', async () => {
+    const sent: unknown[] = []
+    const rpc = createRpc({ c: { index: { byId: {} } }, ctx: createEnv({ home: tmp(), os: 'linux', env: {} }), settings: {}, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt', profileAnswered: (r: unknown) => sent.push(r) } as never)
+    const say = (r: unknown, confirmed = true) => rpc.call('dismissProfileRequest', [r], { languages: [], confirmed })
+    await say({ profile: { id: 'web', ai: 'claude' } })
+    await say({ restore: { ai: 'codex' } })
+    await expect(say({ restore: { ai: 'claude' } }, false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+    await expect(say({ restore: { ai: 'claude' }, more: 1 })).rejects.toThrow('profile')
+    expect(sent).toEqual([{ profile: { id: 'web', ai: 'claude' } }, { restore: { ai: 'codex' } }])
+  })
+
   test('a confirmed job removes from the request only the items it handles', async () => {
     const can = { toggle: true, update: true, remove: true, open: true }
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }

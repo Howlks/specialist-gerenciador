@@ -279,9 +279,11 @@ interface Wanted {
   ais: readonly Ai[]
   /** In the open project instead of the person's own folder. */
   project?: boolean
+  /** Files as the rules before this one leave them, when several go in the same plan: two of them can share a file. */
+  written?: ReadonlyMap<string, string>
 }
 
-function plan(env: Environment, name: string, { ais, project = false }: Wanted, make: (ai: Ai, place: Place, file: string, now: string | null, block: Found | null) => Omit<RuleTarget, 'ais' | 'file' | 'before' | 'shared'> | RuleProblem): RulePlan {
+function plan(env: Environment, name: string, { ais, project = false, written }: Wanted, make: (ai: Ai, place: Place, file: string, now: string | null, block: Found | null) => Omit<RuleTarget, 'ais' | 'file' | 'before' | 'shared'> | RuleProblem): RulePlan {
   const out: RulePlan = { name, targets: [], problems: [] }
   for (const ai of ais) {
     const place = placeOf(ai, env, project)
@@ -290,9 +292,9 @@ function plan(env: Environment, name: string, { ais, project = false }: Wanted, 
       continue
     }
     const files = 'folder' in place ? [join(place.folder, `${name}${place.ext}`)] : place.files
-    const read = files.map((file) => ({ file, now: readExact(file) }))
+    const read = files.map((file) => ({ file, now: written?.has(file) ? { text: written.get(file)! } : readExact(file) }))
     // The one that has the block; else the first with text, which is the one the AI reads; else the last.
-    const has = (r: ReturnType<typeof readExact>) => !!r && 'text' in r && findBlock(r.text, name) !== null
+    const has = (r: (typeof read)[number]['now']) => !!r && 'text' in r && findBlock(r.text, name) !== null
     const { file, now } = read.find((r) => has(r.now)) ?? read.find((r) => r.now && ('problem' in r.now || r.now.text.trim())) ?? read.at(-1)!
     const problem = (p: RuleProblem) => void out.problems.push({ ai, problem: p, file })
     if (project && !staysIn(env.project!, file)) {

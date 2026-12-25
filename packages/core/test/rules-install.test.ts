@@ -189,6 +189,16 @@ describe('install and remove (R16 to R19)', () => {
     applyRule(s.env, planRuleInstall(s.env, rule('One.', 'a'), { ais: ['codex'] }))
     applyRule(s.env, planRuleInstall(s.env, rule('Dotted.', 'a.b'), { ais: ['codex'] }))
     writeFileSync(s.codex, `${read(s.codex)}After.\n`)
+    // In one plan, each is planned over what the one before it leaves, and the second writes only over that.
+    const [c, d] = ['c', 'd'].map((n) => rule(`Text ${n}.`, n)) as [Rule, Rule]
+    const first = planRuleInstall(s.env, c, { ais: ['codex'] })
+    const second = planRuleInstall(s.env, d, { ais: ['codex'], written: new Map([[s.codex, first.targets[0]!.after!]]) })
+    expect(second.targets[0]).toMatchObject({ action: 'add', before: first.targets[0]!.after })
+    expect(applyRule(s.env, second)[0]).toMatchObject({ ok: false, error: 'changed' })
+    const alone = readFileSync(s.codex, 'utf8')
+    expect([...applyRule(s.env, first), ...applyRule(s.env, second)].map((r) => r.ok)).toEqual([true, true])
+    for (const n of ['d', 'c']) applyRule(s.env, planRuleRemoval(s.env, n, { ais: ['codex'] }))
+    expect(readFileSync(s.codex, 'utf8')).toBe(alone)
     const update = planRuleInstall(s.env, rule('Two.', 'a'), { ais: ['codex'] })
     expect(actions(update)).toEqual([['codex', 'update']])
     applyRule(s.env, update)

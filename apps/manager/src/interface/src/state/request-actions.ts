@@ -40,6 +40,10 @@ export function failureText(e: unknown, lang: Lang): string {
 
 const sameProfile = (x: ProfileRequest, y: ProfileRequest) => x.mode === y.mode && x.ai === y.ai && x.id === y.id
 
+const wantedProfile = (r: TerminalProfileRequest): ProfileRequest => ('profile' in r ? { mode: 'apply', ...r.profile } : { mode: 'restore', ai: r.restore.ai })
+/** The request as the terminal sent it; null for what only this window asks. */
+export const terminalRequest = (r: ProfileRequest): TerminalProfileRequest | null => (r.mode === 'apply' ? { profile: { id: r.id, ai: r.ai } } : r.mode === 'restore' ? { restore: { ai: r.ai } } : null)
+
 type Target = { action: RequestAction; ids: readonly string[] }
 const requestTarget = (r: PlanRequest): Target => ({ action: r.action || 'install', ids: r.ids })
 /** The action and the items of a modal that can come from a request (plan, bulk, roll back); null in the others. */
@@ -94,23 +98,31 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     if (!opened && request) void api.dismissRequest().catch(() => undefined)
   }
   /** "Perfis" with the confirmation of the request open over it (core/profile-requests.md R2). */
-  function openProfileRequest(r: ProfileRequest, ask: (r: ProfileRequest) => unknown) {
+  function openProfileRequest(r: ProfileRequest, ask: (r: ProfileRequest, asked: boolean) => unknown) {
     set({ view: 'profiles', drawer: null })
-    void ask(r)
+    void ask(r, true)
   }
   return {
     openRequest,
     openProfileRequest,
-    /** `specialist-agent profile` asks this window to confirm. Nothing is kept in the agent: closing the confirmation ends it. */
-    receiveProfileRequest(r: TerminalProfileRequest, ask: (r: ProfileRequest) => unknown) {
+    /** `specialist-agent profile` asks this window to confirm. Nothing is kept in the agent: closing the confirmation ends it, here and in the other windows. */
+    receiveProfileRequest(r: TerminalProfileRequest, ask: (r: ProfileRequest, asked: boolean) => unknown) {
       if (get().needWindow) return
-      const wanted: ProfileRequest = 'profile' in r ? { mode: 'apply', ...r.profile } : { mode: 'restore', ai: r.restore.ai }
+      const wanted = wantedProfile(r)
       const m = get().modal
       if (!m) return openProfileRequest(wanted, ask)
-      if (m.type === 'profile' && sameProfile(m.target, wanted)) return
+      // The same change already open here, even by a click: it is now the terminal's request, and its answer is the answer.
+      if (m.type === 'profile' && sameProfile(m.target, wanted)) return void (m.asked || set({ modal: { ...m, asked: true } }))
       // What the user is reading stays; the newest request waits for it to close.
       set({ nextProfile: wanted })
       toast(t()('req.waiting'))
+    },
+    /** Another window said no: the same request leaves this one, open or waiting (core/profile-requests.md R6). */
+    profileAnswered(r: TerminalProfileRequest) {
+      const wanted = wantedProfile(r)
+      const { modal: m, nextProfile } = get()
+      if (nextProfile && sameProfile(nextProfile, wanted)) set({ nextProfile: null })
+      if (m?.type === 'profile' && m.asked && !m.busy && sameProfile(m.target, wanted)) set({ modal: null })
     },
     /** The pending request of the agent, at boot or in the event. null: it left (confirmed or discarded in another window). */
     receiveRequest(r: PlanRequest | null, openPlan: OpenPlan) {

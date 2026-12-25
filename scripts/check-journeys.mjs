@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import { networkInterfaces, tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { windowJourney } from "./journey-window.mjs";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const WIN = process.platform === "win32";
@@ -181,6 +182,7 @@ class Machine {
     writeFileSync(join(pty, "package.json"), "{}\n");
     await must(`npm install ${NODE_PTY}`, { cwd: pty, timeout: 600_000 });
     this.pty = createRequire(join(pty, "package.json"))("node-pty");
+    this.tgz = join(tarballs, tgz);
     const exec = await must("git --exec-path");
     // Git for Windows brings its openssl, out of the PATH.
     const openssl = [join(exec, "..", "..", "..", "usr", "bin", "openssl.exe"), join(exec, "..", "..", "bin", "openssl.exe")].find((f) => WIN && existsSync(f)) ?? "openssl";
@@ -270,18 +272,25 @@ export function portOf(state) {
   return port;
 }
 
+/** The address of a new window, as `open` asks the agent for it: it works once. */
+async function entryOf(path, to = "/") {
+  const state = readJson(path(".specialist-agent", "agent.json"));
+  const base = `http://127.0.0.1:${portOf(state)}`;
+  const r = await fetch(`${base}/api/entry`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${state.token}` }, body: "{}", signal: AbortSignal.timeout(30_000) });
+  const { code } = await r.json();
+  return `${base}/enter?c=${code}&to=${encodeURIComponent(to)}`;
+}
+
 /** The window's side of the agent: the same requests, with the key a window opened by the terminal gets. */
 async function openWindow(path) {
   const state = readJson(path(".specialist-agent", "agent.json"));
-  const { token } = state;
   const port = portOf(state);
   const base = `http://127.0.0.1:${port}`;
   const post = async (route, headers, body) => {
     const r = await fetch(base + route, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(240_000) });
     return r.json();
   };
-  const { code } = await post("/api/entry", { authorization: `Bearer ${token}` }, {});
-  const entered = await fetch(`${base}/enter?c=${code}&to=%2F`, { redirect: "manual" });
+  const entered = await fetch(await entryOf(path), { redirect: "manual" });
   const headers = { cookie: entered.headers.get("set-cookie").split(";")[0], origin: base, "accept-language": "en" };
   const claim = /#sa-window=(.+)$/.exec(entered.headers.get("location"))[1];
   const { key } = await post("/api/window", headers, { code: claim });
@@ -813,6 +822,7 @@ const JOURNEYS = {
   rules, profile, backup,
   "private-catalog": privateCatalog,
   policy, reading,
+  window: (m, check) => windowJourney(m, check, { entryOf, openWindow, must, quote, read, readJson, show, write }),
 };
 export const JOURNEY_NAMES = Object.keys(JOURNEYS);
 

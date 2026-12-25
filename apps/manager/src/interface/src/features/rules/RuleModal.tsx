@@ -2,7 +2,7 @@
 // R12 to R15). The plan comes from the agent after each choice; the button runs the plan on screen, and nothing else.
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { ruleGoes, ruleStops } from '../../../../shared/rule-plan'
-import type { Ai, RuleApplyResult, RulePlanResult, RuleRequest, RuleTargetView } from '../../../../shared/types'
+import type { Ai, RuleApplyResult, RulePlanResult, RuleRequest } from '../../../../shared/types'
 import { showHidden } from '@specialist-agent/core/private-catalog'
 import { Banner, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
@@ -15,6 +15,7 @@ import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { advancedPacksOf, isAdvanced, securityLevel } from '../../lib/catalog'
 import { Loading } from '../profiles/parts'
 import { Reasons } from '../team/Policy'
+import { RuleText, Target } from './RuleParts'
 import s from './Rules.module.css'
 
 /** The limit of the core: a larger file is not even read. */
@@ -273,9 +274,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
         {plan?.text !== undefined && (
           <section className={s.whole}>
             <h3>{t('ri.whole', fmtNum(plan.tokens ?? 0))}</h3>
-            <pre tabIndex={0} role="region" aria-label={t('ri.wholeLabel')}>
-              {showHidden(plan.text)}
-            </pre>
+            <RuleText text={plan.text} label={t('ri.wholeLabel')} />
           </section>
         )}
         {plan?.warn && item && (
@@ -311,19 +310,5 @@ function Warn({ risk, children }: { risk: boolean; children: ReactNode }) {
       )}
       {children}
     </>
-  )
-}
-
-function Target({ target: x, who }: { target: RuleTargetView; who: string }) {
-  const { t, tl, fmtNum } = useI18n()
-  return (
-    <li>
-      <b>{who}</b>
-      <code>{x.file}</code>
-      <span>{tl(`ri.a.${x.action}`)}</span>
-      {x.over && <span className={s.warn}>{t('ri.over', fmtNum(x.over))}</span>}
-      {x.hides && <span className={s.warn}>{t('ri.hides', x.hides)}</span>}
-      {x.shared && x.action !== 'same' && <span className={s.warn}>{t('ri.shared')}</span>}
-    </li>
   )
 }

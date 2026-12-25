@@ -24,6 +24,7 @@ R3. The journeys:
 | `backup` | a bare Git repository on disk and two homes: push, change, the refusal of a computer that is behind, pull, history |
 | `private-catalog` | a Git server with https on `127.0.0.1` (`git http-backend`, a certificate made in the run): add, install, update, a broken catalog, remove; the backup leaves the private item out |
 | `policy` | the project's file refuses, the machine's requires, a broken file refuses everything |
+| `window` | the window in the Chrome of the machine, with no screen (`playwright-core`, installed by the script at a fixed version): two rules in a plan, one of them removed there and brought back by `remove --undo`, a profile request in two windows, and the limits of a connector (R8) |
 | `reading` | `analyze` of a public repository, `overlap`, `report`, `context` and `context --measure` with a real connector |
 
 R4. Where something leaves, the files of the AI have to be what they were before, compared by content. Left out of the comparison: the `.sa-bak` copy the manager keeps, the skills Codex writes for itself, and the format `claude plugin` gives `settings.json`, whose content is compared. No marketplace of ours stays.
@@ -31,9 +32,11 @@ R5. The exit code is 1 when a check fails or a journey checks nothing. A journey
 R6. The workflow "Real journeys" runs on Ubuntu and Windows every Wednesday (with `SA_AUTOMACAO`), and by hand on macOS too, whose machines are few, with `contents: read` and no secret. It is not a gate: a failure may come from a site or a program it uses, so it asks for a look.
 R7. A defect a journey finds is fixed with a test of its own in the package, so the next one is caught before.
 
+R8. In `window`, npm gets `specialist-agent` from the packed file, by a registry on `127.0.0.1` that sends every other package to the real one, so the launcher that runs is the one under test. On Linux the limits are typed in the window; then the command Claude Code would run, read from `.claude.json`, starts the connector, which has to answer with its tools. The system's own view of its process gives its network, variables and files, and a probe in its place, with the same limits, tries the home folder, another address and a variable. The same probe without limits does all of it. On Windows the plan says why there are no limits and the launcher refuses.
+
 ## Files
 
-- `scripts/check-journeys.mjs` — the journeys
+- `scripts/check-journeys.mjs` — the journeys; `scripts/journey-window.mjs` — `window` (R8)
 - `.github/workflows/journeys.yml` — the workflow
 
 ## Tests

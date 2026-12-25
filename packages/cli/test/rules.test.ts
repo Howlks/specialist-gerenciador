@@ -99,7 +99,7 @@ describe('rules', { timeout: 120000 }, () => {
     expect(run(f, [...install, '--yes']).out).toContain('already installed')
     const out = run(f, ['rules', 'remove', 'style', '--ai', 'all', '--yes'])
     expect(out.code, out.all).toBe(0)
-    const after = Object.fromEntries(Object.entries(snapshot(f.root)).filter(([k]) => !k.startsWith('home/.specialist-agent/removed/')))
+    const after = Object.fromEntries(Object.entries(snapshot(f.root)).filter(([k]) => !k.startsWith('home/.specialist-agent/removed/') && k !== 'home/.specialist-agent/removals.json'))
     expect(after).toEqual(before)
   })
 

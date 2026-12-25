@@ -75,7 +75,7 @@ export function pickRemoved(home: string, targets: readonly string[]): { items: 
   const missing: string[] = []
   for (const target of targets) {
     const t = target.trim().toLowerCase()
-    const found = batches.map((b) => b.items.filter((r) => [r.id, r.id.replace(/^claude:/, ''), r.name, r.catalogId, r.id.split(':').pop()].some((x) => x?.toLowerCase() === t))).find((x) => x.length)
+    const found = batches.map((b) => b.items.filter((r) => [r.id, r.id.replace(/^claude:/, ''), r.name, r.catalogId, r.id.split(':').pop(), r.kind === 'plugin' ? r.plugin.split('@')[0] : undefined].some((x) => x?.toLowerCase() === t))).find((x) => x.length)
     if (!found) missing.push(target)
     else items.push(...found.filter((r) => !items.includes(r)))
   }

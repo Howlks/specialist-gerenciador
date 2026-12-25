@@ -1,6 +1,7 @@
 // list, update, rollback, remove and remove --undo (core/cli-update-and-list.md): the real terminal with a fake home folder, a
 // local git repository in the place of GitHub's, a catalog that reviewed one of its commits and a fake `claude` command.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
@@ -86,27 +87,29 @@ function withSkill() {
 }
 
 /** The window's own code over the same home folder, with nothing passed about the record: what the agent does when a person clicks. */
-async function windowOf(s: ReturnType<typeof setup>) {
+async function windowOf(s: ReturnType<typeof setup>, web: (url: string) => string | null = () => null) {
   const ctx = createEnv({ home: s.home, env: s.env })
   const [settings, registry] = [createSettings(ctx), createRegistry(ctx)]
   const system = createSystem({ os: ctx.os, env: s.env, home: ctx.home, ownTrash: ctx.trashDir })
-  const offline: typeof fetch = async () => {
+  const offline: typeof fetch = async (url) => {
+    const text = web(String(url))
+    if (text !== null) return new Response(text)
     throw new TypeError('offline')
   }
   const c = createController({ ctx, here: dirname(CATALOG), settings, registry, lang: () => 'pt', version: '0.0.0', emit: () => undefined, exec: createExec({ os: ctx.os, env: s.env, home: ctx.home }), log: createLog({ dir: ctx.logsDir }), fetch: offline, openUrl: () => undefined, trash: system.trash })
   const rpc = createRpc({ c, ctx, settings, registry, system, autoLang: () => 'pt', fetch: offline, selfUpdate: {} as SelfUpdate, account: {} as Account })
   const click = async (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true })
   await c.rescan()
+  const done = async (made: Job) => {
+    await vi.waitFor(() => expect([c.jobs.busy(), c.jobs.list().find((j) => j.id === made.id)?.state]).toEqual([false, expect.stringMatching(/^(done|error|manual)$/)]), { timeout: 60_000, interval: 50 })
+    const { state, log } = c.jobs.list().find((j) => j.id === made.id)!
+    expect(state, log.join('\n')).toBe('done')
+  }
   return {
     click,
-    keys: () => c.entries.map((e) => e.key),
+    done,    keys: () => c.entries.map((e) => e.key),
     /** Clicks Remove and waits for the queue. */
-    remove: async (key: string) => {
-      const made = (await click('remove', key)) as Job
-      await vi.waitFor(() => expect([c.jobs.busy(), c.jobs.list().find((j) => j.id === made.id)?.state]).toEqual([false, expect.stringMatching(/^(done|error|manual)$/)]), { timeout: 60_000, interval: 50 })
-      const { state, log } = c.jobs.list().find((j) => j.id === made.id)!
-      expect(state, log.join('\n')).toBe('done')
-    },
+    remove: async (key: string) => done((await click('remove', key)) as Job),
   }
 }
 
@@ -554,6 +557,39 @@ describe('what the window removes comes back from the terminal', { timeout: 300_
       write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
       stays('bloqueado pela nossa revisão')
       expect(s.files()).toEqual(gone)
+    })
+
+    it('two that came in with a pack, in one file, come back as they were, one at a time or together', async () => {
+      const s = setup()
+      const catalog = json(CATALOG)
+      catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
+      const [text, codex] = ['Short answers.\n', join(s.home, '.codex', 'AGENTS.md')]
+      const items = catalog.items.filter((i: { i: { t: string } }) => i.i.t === 'rulefile').slice(0, 2)
+      for (const i of items) i.i.sha256 = createHash('sha256').update(text).digest('hex')
+      const ids: string[] = items.map((i: { id: string }) => i.id)
+      write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
+      write(codex, 'My own text.\r\n')
+      const w = await windowOf(s, (url) => (items.some((i: { i: { file: string } }) => url.endsWith(i.i.file)) ? text : null))
+      for (const ai of ['claude', 'codex']) {
+        const plan = (await w.click('plan', ids, ai)) as { fingerprint: string; rules: { plan?: unknown; error?: string }[] }
+        expect(plan.rules.map((r) => r.error)).toEqual([undefined, undefined])
+        await w.done((await w.click('install', ids, true, plan.fingerprint, undefined, ai)) as Job)
+      }
+      const files = () => snapshot(s.root, (rel) => rel.startsWith('home/.specialist-agent/'))
+      const before = files()
+      expect(ids.every((id) => readFileSync(codex, 'utf8').includes(`rule:${id}`))).toBe(true)
+      const remove = async (name: string) => {
+        const request = { do: 'remove', name, ais: ['claude', 'codex'], project: null }
+        const { plan } = (await w.click('rulePlan', request)) as { plan: { mark: string } }
+        expect(await w.click('ruleApply', request, plan.mark, false)).toMatchObject({ ok: true, failed: [] })
+      }
+      for (const id of ids) await remove(id)
+      for (const id of [...ids].reverse()) expect(s.run('remove', '--undo', '--yes').text).toContain(`✓ ${id}: voltou para o`)
+      expect(files()).toEqual(before)
+      for (const id of ids) await remove(id)
+      const both = s.run('remove', '--undo', ...[...ids].reverse(), '--yes')
+      expect(both.code, both.text).toBe(0)
+      expect(files()).toEqual(before)
     })
 
     it('one installed again, or whose copy is gone, stays out and nothing changes', () => {

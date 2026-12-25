@@ -31,6 +31,9 @@ describe('the record of the removals', () => {
     const a: Removed = { ...files(home, 'a'), catalogId: 'the-a' }
     recordRemoval(home, [a])
     for (const t of ['claude:skill:a', 'skill:a', 'A', 'the-a']) expect(pickRemoved(home, [t])).toEqual({ items: [a], missing: [] })
+    const plugin: Removed = { id: 'claude:plugin:tool@market', name: 'My tool', ai: 'claude', kind: 'plugin', plugin: 'tool@market', scope: 'user', enabled: true }
+    recordRemoval(home, [plugin])
+    for (const t of ['tool', 'tool@market']) expect(pickRemoved(home, [t]).items).toEqual([plugin])
     expect(pickRemoved(home, ['a', 'zz'])).toEqual({ items: [a], missing: ['zz'] })
   })
 

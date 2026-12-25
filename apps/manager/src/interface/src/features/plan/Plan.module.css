@@ -2,6 +2,11 @@
 .items { display: grid; gap: 6px }
 .items > div { display: flex; gap: 8px; align-items: center; font-size: 13px }
 .items small { color: var(--faint) }
+@media (max-width: 760px) {
+  .items > div { flex-wrap: wrap }
+  .items b { max-width: calc(100% - 24px) }
+  .items small { flex-basis: 100%; padding-left: 24px }
+}
 .ok { color: var(--ok); display: inline-flex }
 .no { color: var(--no); display: inline-flex }
 .slow { color: var(--slow); display: inline-flex }

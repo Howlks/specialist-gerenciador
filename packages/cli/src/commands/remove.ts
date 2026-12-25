@@ -228,7 +228,9 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   for (const r of items) {
     if (r.kind === 'rule') {
       say(wrap(tx(`${r.name} (regra)`, `${r.name} (rule)`), 4))
-      for (const t of ruleReturn(r, ctl)?.targets ?? []) showTarget(t, !!r.project)
+      // Two rules of one file: the second goes in over the first, and not over the file as it was.
+      const alone = items.filter((x) => x.kind === 'rule' && x.from === r.from).length === 1
+      for (const t of ruleReturn(r, ctl)?.targets ?? []) showTarget(alone ? t : { ...t, exact: undefined }, !!r.project)
       continue
     }
     const how = r.kind === 'files' ? tx(`de ${tilde(r.to)} para ${tilde(r.from)}`, `from ${tilde(r.to)} to ${tilde(r.from)}`) : r.kind === 'connector' ? tx(`a configuração guardada volta para ${tilde(leverFile(r.lever))}`, `the kept configuration goes back to ${tilde(leverFile(r.lever))}`) : r.kind === 'npm' ? tx('o npm baixa e instala de novo', 'npm downloads and installs it again') : r.kind === 'mark' ? tx('volta a marca de instalado', 'the installed mark comes back') : tx('o Claude Code baixa e instala de novo', 'Claude Code downloads and installs it again')

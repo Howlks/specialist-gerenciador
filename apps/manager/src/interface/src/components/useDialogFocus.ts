@@ -30,4 +30,9 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>) {
       if (before?.isConnected) before.focus()
     }
   }, [ref])
+  // The button that had the focus left with its step, or went disabled: the focus comes back to the box, not to the page under it.
+  useEffect(() => {
+    const el = ref.current
+    if (el && document.activeElement === document.body && [...document.querySelectorAll('[role=dialog]')].at(-1) === el) el.focus()
+  })
 }

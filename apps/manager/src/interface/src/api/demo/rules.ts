@@ -1,8 +1,8 @@
 // The demo of "Regras e sobreposição" (manager/rules-and-overlap.md R11): a sample computer, changed only in memory.
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ais'
 import type { SaCalls } from '../../../../shared/api'
-import { ruleGoes } from '../../../../shared/rule-plan'
-import type { Ai, Job, JobKind, OverlapView, ProfileChange, RulePlanResult, RuleRequest, RuleTargetView, RuleView, RulesView } from '../../../../shared/types'
+import { planRuleGoes, ruleGoes } from '../../../../shared/rule-plan'
+import type { Ai, Job, JobKind, JobStep, OverlapView, PlanRule, ProfileChange, RulePlanResult, RuleRequest, RuleTargetView, RuleView, RulesView } from '../../../../shared/types'
 
 type RulesCalls = Pick<SaCalls, 'rules' | 'unifyRules' | 'overlap' | 'libraryPreview' | 'libraryMove' | 'rulePlan' | 'ruleApply'>
 
@@ -28,7 +28,7 @@ interface Deps {
   run: (kind: JobKind, title: string, target: string, done: () => void) => Promise<Job>
 }
 
-export function demoRules({ en, run, textOf }: Deps): RulesCalls {
+export function demoRules({ en, run, textOf }: Deps) {
   const stored = new Set(['claude:rule:testes'])
   let unified = false
   /** What was installed from here, per place and AI. */
@@ -123,7 +123,8 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
     return { enable: on ? [item] : [], store: on ? [] : [item], pinned: [], savings, total: 3200 - savings, budget: null, restart: false, files: [f.path, `~/.specialist-agent/library/claude/rules/${f.name}.md`], security: null }
   }
 
-  return {
+  const write = (name: string, ai: Ai, project: string | null, text = '') => void mine.set(at(project, ai, name), { name, ai, project, text })
+  const calls: RulesCalls = {
     rules: async (project) => view(project),
     unifyRules: async (project) => {
       if (project !== SHOP) return { ok: false, error: 'noAgents', detail: '' }
@@ -141,7 +142,7 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
       const change = p.plan.targets.filter((x) => x.action !== 'same')
       for (const ai of change.flatMap((x) => x.ais)) {
         if (r.do === 'remove') mine.delete(at(r.project, ai, p.plan.name))
-        else mine.set(at(r.project, ai, p.plan.name), { name: p.plan.name, ai, project: r.project, text: p.plan.text ?? '' })
+        else write(p.plan.name, ai, r.project, p.plan.text)
       }
       return { ok: true, failed: [], done: change.map((x) => ({ ais: x.ais, file: x.file, ...(x.action === 'create' ? {} : { copy: `~/.specialist-agent/removed/${x.ais[0]}/rules/2026-12-25-${x.file.split('/').at(-1)}` }) })) }
     },
@@ -160,5 +161,21 @@ export function demoRules({ en, run, textOf }: Deps): RulesCalls {
         else stored.add(id)
       })
     },
+  }
+  return {
+    calls,
+    /** The rules of an install plan, as the agent's (install-plan-and-advanced-use.md R25). */
+    inPlan: async (ids: readonly string[], ai: InstallAi): Promise<PlanRule[]> => {
+      await new Promise((ok) => setTimeout(ok, 250))
+      return ids.map((id) => {
+        const r = rulePlan({ do: 'install', from: { id }, ais: [ai], project: null })
+        return r.ok ? { id, plan: r.plan } : { id, error: r.error, detail: r.detail }
+      })
+    },
+    step: ({ id, plan }: PlanRule): JobStep => {
+      const files = (plan?.targets ?? []).map((t) => t.file).join(', ')
+      return { k: 'fn', label: en() ? `Write the rule ${id} in ${files}` : `Escrever a regra ${id} em ${files}` }
+    },
+    write: (rules: readonly PlanRule[], ai: InstallAi) => rules.filter(planRuleGoes).forEach((r) => write(r.id, ai, null, r.plan?.text)),
   }
 }
