@@ -1221,3 +1221,10 @@ test("provenance: what the npm registry declares, without changing the seal (pac
   assert.equal(packages.length, 2);
   assert.deepEqual(rest, seal([]), "no level and no check changes");
 });
+test("a skill copied by `skills add` from its own repository installs what was read (catalog-security R26)", () => {
+  const source = (c, repo = "dono/repo") => readingCoverage({ repo, i: { t: "cmd", c } }, null).source;
+  assert.equal(source(["npx -y skills@1.9.1 add dono/repo --skill x -a claude-code -g -y"]), "repo");
+  assert.equal(source(["npx -y skills@1.9.1 add outro/repo -g -y"]), "outside");
+  assert.equal(source(["npm install -g x@1.0.0", "npx -y skills@1.9.1 add dono/repo -g -y"]), "outside", "it also installs a package");
+  assert.equal(source([]), "outside");
+});

@@ -125,12 +125,16 @@ const NOT_READ = ["large", "overLimit", "binaries", "otherSource"];
 // The checks that come from the repository's stats and the catalog entry, not from reading it (analyze-outside-item R10).
 const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial"];
 
+// `skills add <owner/repo>` copies the skill's files from the repository itself.
+const SKILLS_ADD = /\bskills(?:@[\w.-]+)?\s+add\s+(\S+)/;
+const installsSkillsOf = ({ i, repo } = {}) => i?.t === "cmd" && Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => SKILLS_ADD.exec(c)?.[1].toLowerCase() === String(repo).toLowerCase());
+
 /**
  * What the seal says was read (catalog-security R26): the four not-read counters, `read`, `coverage` and `source`.
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) ? "repo" : "outside";
+  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) || installsSkillsOf(item ?? {}) ? "repo" : "outside";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
   const none = (reason) => ({ ...zero, read: 0, coverage: "none", ...(reason ? { reason } : {}), source });
   if (conteudo && conteudo.skipped) return none(conteudo.skipped);
