@@ -54,7 +54,7 @@ R19. A connector stored by hand (`library store`, the window's switch) while the
 ## Files
 
 - In the library: [tool-filter-text.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.2/src/core/controller/tool-filter-text.ts), the cuts in each file (R5 to R6c, R10), and [tool-filters.ts](https://github.com/Howlks/specialist-agent/blob/v3.2.2/src/core/node/controller/tool-filters.ts), the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
-- `packages/core/src/node/context-controller.ts:280` — `createContextController`, the library's controller with the manager's router (R2, R8, R11, R15, R16); `:386` — `store` (R19)
+- `packages/core/src/node/context-controller.ts:282` — `createContextController`, the library's controller with the manager's router (R2, R8, R11, R15, R16); `:388` — `store` (R19)
 - `packages/cli/src/commands/context.ts:82` — `--tools` (R15); `packages/cli/src/commands/library.ts:54` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:97` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:463` — `storedItems` (R18)
 - `apps/manager/src/agent/profiles.ts:223` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
 

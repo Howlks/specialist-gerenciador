@@ -33,8 +33,8 @@ R18. `--compact` keeps the guide whole. Neither tool makes a network request or 
 
 **Profile, in the terminal**
 R19. `profile <id> --explain` prints and exits with 0 without changing anything, also without `--dry-run`. With `--restore`, without a name, with two names or with `pin`, `unpin`, `export` or `import`, it is a usage error. An unknown profile gives the error of `core/controller-profiles.md` R17.
-R20. The output has five parts, in order: what it is; how it works; what changes (`showChange`); the files and folders that change, without repetition, and the library folder; the security of what it enables: how many without alerts, with a warning, with a risk and without an analysis, with the names of the warnings and risks. What is already on is not counted. The titles and sentences follow the language of the terminal (`packages/cli/src/lang.ts`); the change itself (`showChange`) and the profile names come as the library gives them.
-R21. Without a catalog, every item counts as "sem análise", the output says the catalog did not load, and the other parts come out the same.
+R20. The output has five parts, in order: what it is; how it works; what changes (`showChange`); the files and folders that change, without repetition, and the library folder; the security of what it enables: how many of each seal, in the words of the site (`site/security-and-seals.md` R3): `Analisado`, `Código não lido`, `Revise antes`, `Risco` and `Sem selo`, each item once, with the names of the warnings and risks and `(código não lido)` after one whose code was not read. What is already on is not counted. The titles and sentences follow the language of the terminal (`packages/cli/src/lang.ts`); the change itself (`showChange`) and the profile names come as the library gives them.
+R21. Without a catalog, every item counts as "Sem selo", the output says the catalog did not load, and the other parts come out the same.
 
 ## Files
 

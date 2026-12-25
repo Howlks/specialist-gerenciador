@@ -45,6 +45,8 @@ import {
   type Summary,
   type TableAi,
 } from 'specialist-context'
+import { securityLevel } from '../catalog.ts'
+import { codeNotRead } from '../filters.ts'
 import { textsIn } from '../lang.ts'
 import { withNewer } from '../newer-types.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
@@ -401,7 +403,13 @@ export function createContextController(options: ContextControllerOptions = {}) 
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
     explainProfile: (...a: Parameters<typeof ctl.explainProfile>) => {
       const x = ctl.explainProfile(...a)
-      return { ...x, change: behind(x.change) }
+      // The library counts by the level alone: code nobody read is not "Analisado" (site/security-and-seals.md R3).
+      const unreadLevel = new Map(installed?.items.filter((m) => codeNotRead(m as { security?: unknown })).map((m) => [m.id.toLowerCase(), securityLevel(m)] as const))
+      const unread = x.change.enable.filter((i) => i.catalogId && unreadLevel.has(i.catalogId.toLowerCase()))
+      const flagged = x.security.flagged.map((f) => ({ ...f, codeNotRead: unread.some((i) => i.id === f.id) }))
+      const notAnalyzed = unread.filter((i) => unreadLevel.get(i.catalogId!.toLowerCase()) === 'ok').length
+      const counts = { ...x.security.counts, ok: x.security.counts.ok - notAnalyzed, 'not-analyzed': notAnalyzed }
+      return { ...x, change: behind(x.change), security: { counts, flagged } }
     },
     restore: (ai: Ai, o: Judged) => {
       const r = ctl.restore(ai, o)

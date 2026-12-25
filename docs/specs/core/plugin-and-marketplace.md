@@ -40,7 +40,7 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 - `plugins/specialist-agent/bin/conector.mjs` — launcher: pinned `CLI_VERSION`, `--compact` only past `LAST_WITHOUT_COMPACT`, chooses `cmd /c npx` or `npx` and passes on the exit code
 - `scripts/version.mjs` — `pinConnector`, called by `apply` (R13)
 - `plugins/specialist-agent/README.md` — install and Node requirement
-- `packages/core/src/node/context-controller.ts:94` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
+- `packages/core/src/node/context-controller.ts:96` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
 - In the library: `isProtected` in [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L76) (R6), the plugins in the inventory in [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts#L146) and [plugin-servers.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/plugin-servers.ts) (R10), `find` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592) (R9)
 
 ## Tests
@@ -48,8 +48,8 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 - `packages/cli/test/marketplace.test.ts` — marketplace name and owner, this plugin first with `source` in `./plugins/`, name and MIT license of `plugin.json`, exact content of `.mcp.json`, the launcher command per system (pinned version), `CLI_VERSION` equal to the CLI package version, and the link with the terminal help and the package name. `--compact` only for versions after `3.2.0`, and the CLI source accepts every argument the launcher passes (R3). Runs the launcher with a fake `npx` in the PATH and checks the arguments and the exit code.
 - `tests/test-version.mjs` — `pinConnector` writes the version and refuses a launcher without `CLI_VERSION`, and the release `git add` takes the launcher (R13).
 - No test: the plugin installed in a real Claude Code (Windows included); the test runs the launcher with a fake `npx`.
-- `packages/cli/test/controller.test.ts:217` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector; `:239` — a plugin of another project's scope, or turned off in this project, does not stand in for it (R7).
-- `packages/cli/test/controller.test.ts:171` — the manager's connector is never stored (R6).
+- `packages/cli/test/controller.test.ts:218` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector; `:240` — a plugin of another project's scope, or turned off in this project, does not stand in for it (R7).
+- `packages/cli/test/controller.test.ts:172` — the manager's connector is never stored (R6).
 - The library's own tests: plugin connectors in `.mcp.json`, `plugin.json` and the marketplace entry, and protected plugins, in `test/core/controller-adapters.test.ts` (R6, R9, R10).
 
 ## Known failures

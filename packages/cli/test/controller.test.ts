@@ -19,6 +19,7 @@ import { printHelp } from '../src/help.ts'
 import { tempFolder } from './temp-folder.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, toolList, prune, TOOLS } from '../src/mcp/tools.ts'
+import type { Catalog } from '@specialist-agent/core/types'
 import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
@@ -619,7 +620,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(r.out).toMatch(/Liga \(1\): remotion-video/)
     expect(r.out).toContain('profile --restore')
     expect(r.out).toMatch(/~[\\/]\.specialist-agent[\\/]library/)
-    expect(r.out).toMatch(/sem alertas \d+ · atenção \d+ · risco \d+ · sem análise \d+/)
+    expect(r.out).toMatch(/Analisado \d+ · Código não lido \d+ · Revise antes \d+ · Risco \d+ · Sem selo \d+/)
     expect(r.out).not.toMatch(/\bsegur[oa]\b|\bsafe\b|\bsecure\b/i)
     // It only reads: also without --dry-run, the fake home stays the same.
     expect(photo()).toEqual(before)
@@ -627,7 +628,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(photo()).toEqual(before)
   })
 
-  it('profile --explain without a catalog: every item is "sem análise" and the other parts come out the same (item-guide R21)', async () => {
+  it('profile --explain without a catalog: every item is "Sem selo" and the other parts come out the same (item-guide R21)', async () => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
     ctl.store(['remotion-video'], { ai: 'claude' })
@@ -640,8 +641,31 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     }
     const out = lines.join('\n')
     for (const p of ['O que é', 'Como funciona', 'O que muda', 'Arquivos e pastas que mudam']) expect(out).toContain(p)
-    expect(out).toContain('sem alertas 0 · atenção 0 · risco 0 · sem análise 1')
+    expect(out).toContain('Analisado 0 · Código não lido 0 · Revise antes 0 · Risco 0 · Sem selo 1')
     expect(out).toContain('O catálogo não carregou')
+  })
+
+  it('profile --explain: code nobody read is not "Analisado", also next to a warning (item-guide R20)', async () => {
+    const item = (id: string, security: object) => ({ id, name: id, repo: 'dono/' + id, kind: 'skill', env: ['ccpc'], cats: ['video'], gh: { stars: 1000 }, i: { t: 'cmd', c: ['npx -y skills@1.9.1 add dono/' + id] }, security })
+    const explain = async (security: object) => {
+      const fakeHome = createFakeHome()
+      const catalog = { version: 1, starThreshold: 500, categories: { video: 'Vídeo' }, kinds: { skill: 'Skill' }, environments: {}, prerequisites: {}, packs: [], items: [item('remotion-video', security)] } as unknown as Catalog
+      const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
+      ctl.store(['remotion-video'], { ai: 'claude' })
+      const lines: string[] = []
+      const log = vi.spyOn(console, 'log').mockImplementation((x: unknown = '') => void lines.push(String(x)))
+      try {
+        expect(await profile(ctl, ['video'], { explain: true, ai: 'claude' })).toBe(0)
+      } finally {
+        log.mockRestore()
+      }
+      return lines.join('\n')
+    }
+    expect(await explain({ level: 'ok', reading: { coverage: 'full' } })).toContain('Analisado 1 · Código não lido 0 · Revise antes 0 · Risco 0 · Sem selo 0')
+    expect(await explain({ level: 'ok', reading: { coverage: 'none' } })).toContain('Analisado 0 · Código não lido 1 · Revise antes 0 · Risco 0 · Sem selo 0')
+    const warned = await explain({ level: 'warning', reading: { coverage: 'none' } })
+    expect(warned).toContain('Analisado 0 · Código não lido 0 · Revise antes 1 · Risco 0 · Sem selo 0')
+    expect(warned).toContain('Revise antes: remotion-video (código não lido).')
   })
 
   it('profile --explain speaks English with SA_LANG=en (item-guide R20)', () => {
@@ -651,8 +675,8 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
       const r = run(fakeHome, 'profile', 'video', '--explain')
       expect(r.code, r.err).toBe(0)
       for (const p of ['What it is', 'How it works', 'What changes', 'Files and folders that change', 'Security of what it turns on']) expect(r.out).toContain(p)
-      expect(r.out).toMatch(/no alerts \d+ · warning \d+ · risk \d+ · not analyzed \d+/)
-      expect(r.out).not.toMatch(/\bsafe\b|\bsecure\b|Como funciona|sem análise/i)
+      expect(r.out).toMatch(/Analyzed \d+ · Code not read \d+ · Review first \d+ · Risk \d+ · No seal \d+/)
+      expect(r.out).not.toMatch(/\bsafe\b|\bsecure\b|Como funciona|sem selo/i)
       expect(run(fakeHome, 'profile', '--explain').err).toContain('Say which profile to explain')
     } finally {
       process.env.SA_LANG = 'pt'

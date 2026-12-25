@@ -21,18 +21,18 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 
 ## Files
 
-- `packages/core/src/skill-text.ts` — `MANAGER_ROUTER_NAME`; `packages/core/src/node/context-controller.ts:64` — `MANAGER_ROUTER_DESCRIPTION`; `:79` — `managerRouterSkill`; `:82` — `managerRouterRule`; `:85` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
-- `packages/core/src/node/context-controller.ts:94` — `claudeRouter`; `:109` — `cursorRouter`; `:122` — `codexRouter` (R3, R5)
-- `packages/core/src/node/context-controller.ts:155` — `managerLine` (R6); `packages/cli/src/commands/library.ts:47` — `routerLine` (R6); `packages/cli/src/agent/installation.ts:534` — `routerStays` (R6a)
+- `packages/core/src/skill-text.ts` — `MANAGER_ROUTER_NAME`; `packages/core/src/node/context-controller.ts:66` — `MANAGER_ROUTER_DESCRIPTION`; `:81` — `managerRouterSkill`; `:84` — `managerRouterRule`; `:87` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
+- `packages/core/src/node/context-controller.ts:96` — `claudeRouter`; `:111` — `cursorRouter`; `:124` — `codexRouter` (R3, R5)
+- `packages/core/src/node/context-controller.ts:157` — `managerLine` (R6); `packages/cli/src/commands/library.ts:47` — `routerLine` (R6); `packages/cli/src/agent/installation.ts:534` — `routerStays` (R6a)
 - `packages/cli/src/mcp/context-tools.ts:51` — `contextTools` (R8)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:172` — storing writes the manager's router and connector, never the library's, and returning leaves them; "router": false takes them out, keeps what the person changed and is told by `library router` (R1, R3, R4, R6); `:205` — the Cursor rule and `cmd /c npx` (R3, R5, R6)
-- `packages/cli/test/controller.test.ts:217` — an enabled plugin and an inline Codex table; `:239` — a plugin of another project or turned off in this one (R3); "Cursor reads Claude Code's router" — it keeps it when Claude Code's library empties (R4)
+- `packages/cli/test/controller.test.ts:173` — storing writes the manager's router and connector, never the library's, and returning leaves them; "router": false takes them out, keeps what the person changed and is told by `library router` (R1, R3, R4, R6); `:206` — the Cursor rule and `cmd /c npx` (R3, R5, R6)
+- `packages/cli/test/controller.test.ts:218` — an enabled plugin and an inline Codex table; `:240` — a plugin of another project or turned off in this one (R3); "Cursor reads Claude Code's router" — it keeps it when Claude Code's library empties (R4)
 - `packages/cli/test/manager-store.test.ts:87` — the router is the 3.2.0 one with the English name and tool names, plus `recommend`; `:73` — storing leaves the 3.2.0 router and files byte for byte (R1, R7, R9)
-- `packages/cli/test/controller.test.ts:91` — find, load, `howToEnable` and the unknown id (R8)
+- `packages/cli/test/controller.test.ts:92` — find, load, `howToEnable` and the unknown id (R8)
 - `packages/cli/test/agent.test.ts` — "uninstall without --all-data says where the router stays" (R6a)
 
 ## Known failures

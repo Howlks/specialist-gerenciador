@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { itemById, packById } from '@/lib/catalog'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ITEMS, itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { Rich } from '@/lib/i18n/Rich'
@@ -226,11 +226,26 @@ describe('scripts on Linux (scripts-and-zip R1)', () => {
 })
 
 describe('Explore', () => {
+  // The filter lives in the address and in the saved state: each test starts without one.
+  beforeEach(() => {
+    history.replaceState(null, '', '/explore')
+    act(() => changeState((e) => ({ ...e, f: null })))
+  })
   it('the count of hidden new projects disappears when the search finds nothing', () => {
     render(<Providers><Explore /></Providers>)
-    expect(screen.getByText(/projetos novos escondidos/)).toBeTruthy()
+    expect(screen.getByText(/estrelas estão escondidos/)).toBeTruthy()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzqqqxx' } })
-    expect(screen.queryByText(/novos? escondidos?/)).toBeNull()
+    expect(screen.queryByText(/escondidos?/)).toBeNull()
+  })
+  it('says why the count is lower than the catalog, and the button next to it shows every project', () => {
+    render(<Providers><Explore /></Providers>)
+    const few = ITEMS.filter((m) => m.gh.stars < 500).length
+    expect(few).toBeGreaterThan(1)
+    expect(screen.getByText(`${ITEMS.length - few} projetos`)).toBeTruthy()
+    const line = screen.getByText(new RegExp(`^${few} projetos com menos de 500 estrelas estão escondidos`))
+    fireEvent.click(within(line).getByRole('button', { name: 'Mostrar também' }))
+    expect(screen.getByText(`${ITEMS.length} projetos`)).toBeTruthy()
+    expect(screen.queryByText(/estrelas estão escondidos/)).toBeNull()
   })
 })
 

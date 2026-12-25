@@ -14,7 +14,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEWSLETTER_WEEK_RE, newsletterWithCommit, newsletterWithRobot, readNewsletter } from "../packages/core/src/newsletter.ts";
-import { sealWords } from "../apps/web/src/lib/i18n/texts/security.ts";
+import { sealWords } from "../packages/core/src/seal-texts.ts";
 import { compareCatalogs, sealOf } from "./changes.mjs";
 import { isMain } from "./is-main.mjs";
 import { isoWeek } from "./numbers.mjs";

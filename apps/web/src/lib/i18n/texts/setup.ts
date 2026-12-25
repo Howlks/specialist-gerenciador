@@ -60,7 +60,7 @@ export const setup = {
   "set.allInst": ["Tudo deste setup já está instalado. Marque a opção acima para incluir mesmo assim.", "Everything in this setup is already installed. Check the option above to include it anyway."],
   "set.emptyH": ["Seu setup está vazio", "Your setup is empty"],
   "set.emptySub": ["Adicione itens pelo catálogo ou carregue um pack pronto.", "Add items from the catalog or load a ready-made pack."],
-  "set.emptyExplore": ["Explorar mods", "Explore items"],
+  "set.emptyExplore": ["Explorar itens", "Explore items"],
   "set.emptyPacks": ["Ver packs", "See packs"],
   "steps.w1": ["Baixe o .zip e extraia.", "Download the .zip and extract it."],
   "steps.w2": ["Dê dois cliques em {f}. Se o Windows avisar, clique em Mais informações e Executar assim mesmo.", "Double-click {f}. If Windows warns you, click More info and then Run anyway."],

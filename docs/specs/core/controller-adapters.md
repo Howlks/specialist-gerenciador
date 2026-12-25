@@ -35,9 +35,9 @@ R12. In OpenCode a new connector goes in `mcp.<name>`, by the library's rule: Op
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:280` — `createContextController`: the adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:144` — `ROUTERS`, the library's adapter and the manager's router per AI; `:88` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:169` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
+- `packages/core/src/node/context-controller.ts:282` — `createContextController`: the adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:146` — `ROUTERS`, the library's adapter and the manager's router per AI; `:90` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:171` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
@@ -47,10 +47,10 @@ R12. In OpenCode a new connector goes in `mcp.<name>`, by the library's rule: Op
 
 - `packages/core/test/more-ais.test.ts` — each table AI: the manager's router and connector, registering, removing and the skill folders (R2, R9, R11), and where OpenCode's connector goes (R12)
 - `packages/cli/test/more-ais.test.ts` — `install`, `remove`, `context` and `library` with `--ai` of each table AI, in the real terminal on a fake home (R9, R11)
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:493` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:169` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:494` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:60` — a store written by 3.2.0 is not read (R5)
 - `packages/core/test/hooks-and-permissions.test.ts` — a project item id with the `project` segment (R5)
-- `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6); `packages/cli/test/english.test.ts`, in English
+- `packages/cli/test/controller.test.ts:265` — the terminal output in Portuguese (R6); `packages/cli/test/english.test.ts`, in English
 - `apps/manager/tests/agent/scan-on-library.test.ts` — the Installed scan equal to the adapter's items on a fake home (R8)
 - The adapters' own tests are in the library: `test/core/controller-adapters.test.ts` and, for the Codex `[[skills.config]]` of the project, `test/core/servers.test.ts`.
 - `packages/core/test/ai-recipe.test.ts` — `INSTALL_AIS` in the plan (R9)
@@ -60,6 +60,6 @@ R12. In OpenCode a new connector goes in `mcp.<name>`, by the library's rule: Op
 
 - The tests check the files on fake homes. That the apps load them was checked once, outside the suite, on 2026-12-25, on GitHub's Ubuntu and Windows, with each AI's own terminal program (`gemini`, `opencode`, `copilot`, `devin`, `agy`) listing one skill and two connectors; Antigravity's list of skills needs a login, so its skill is not proven. The windows of VS Code, Windsurf and Antigravity were not run, nor the OpenCode 2 beta.
 - The id Antigravity, Windsurf and Copilot send in `clientInfo.name` is not documented: the library matches on the product name (`more-ais-and-manifest.md` R16).
-- Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
-- Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
+- Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:64`).
+- Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:89`).
 - What the library does not read (Cursor commands, Codex prompts, Cursor and Codex hooks; the manager adds `.cursorrules`, `.claude/rules` and the `@` imports of `CLAUDE.md`, `rules-and-instructions.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v3.2.2/docs/areas/controller.md#ais-and-what-each-adapter-reads).
