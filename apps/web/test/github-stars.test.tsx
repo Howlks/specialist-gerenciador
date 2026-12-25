@@ -82,16 +82,29 @@ describe('GitHub counter', () => {
     expect(link.getAttribute('href')).toBe(`https://github.com/${REPO}`)
   })
 
-  it('a 0 from the API shows 0, in place of the build counts', async () => {
+  it('a small live number hides the counts, never a 0 on the screen (R8)', async () => {
     vi.stubGlobal('fetch', answer({ stargazers_count: 0, forks_count: 0 }))
     render(<Providers config={built}><GitHubStars /></Providers>)
-    await waitFor(() => expect(seen(screen.getByRole('link', { name: nameWith('0 estrelas e 0 forks') }))).toBe('GitHub00'))
+    await waitFor(() => expect(seen(screen.getByRole('link', { name: /Specialist Agent/ }))).toBe('GitHub'))
     expect(stored()).toMatchObject({ stars: 0, forks: 0 })
   })
 
+  it('a build count under 50: only the link, and the browser asks GitHub nothing (R8)', async () => {
+    const f = answer({ stargazers_count: 12, forks_count: 1 })
+    vi.stubGlobal('fetch', f)
+    render(<Providers config={buildPublicConfig({}, {}, { repo: REPO, stars: 49, forks: 3 })}><GitHubStars /></Providers>)
+    await settle()
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    await settle()
+    expect(f).not.toHaveBeenCalled()
+    expect(seen(screen.getByRole('link', { name: 'GitHub: Specialist Agent. Abre numa nova aba.' }))).toBe('GitHub')
+  })
+
   it('the request: the public API without If-None-Match, cookie or referrer, with the default cache; the answer kept with its time', async () => {
-    const f = answer({ stargazers_count: 7, forks_count: 2, owner: { login: 'x' } })
-    await expect(refreshCounts(REPO, f)).resolves.toEqual({ stars: 7, forks: 2 })
+    const f = answer({ stargazers_count: 57, forks_count: 2, owner: { login: 'x' } })
+    await expect(refreshCounts(REPO, f)).resolves.toEqual({ stars: 57, forks: 2 })
     expect(f).toHaveBeenCalledTimes(1)
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe(`https://api.github.com/repos/${REPO}`)
@@ -100,19 +113,19 @@ describe('GitHub counter', () => {
     const sent = Object.keys(init.headers as Record<string, string>).map((k) => k.toLowerCase())
     expect(sent).not.toContain('if-none-match')
     expect(sent).toEqual(['accept'])
-    expect(stored()).toEqual({ stars: 7, forks: 2, at: expect.any(Number), waitUntil: null })
+    expect(stored()).toEqual({ stars: 57, forks: 2, at: expect.any(Number), waitUntil: null })
     // within the minute, another page of the tab reuses it with no request
     _resetGitHubAsk()
-    await expect(refreshCounts(REPO, f)).resolves.toEqual({ stars: 7, forks: 2 })
+    await expect(refreshCounts(REPO, f)).resolves.toEqual({ stars: 57, forks: 2 })
     expect(f).toHaveBeenCalledTimes(1)
   })
 
   it('the answer kept in the tab shows at once on the next page, with no request within the minute', async () => {
     const f = answer({ stargazers_count: 99, forks_count: 9 })
     vi.stubGlobal('fetch', f)
-    keep({ stars: 8, forks: 3, at: Date.now() })
+    keep({ stars: 58, forks: 3, at: Date.now() })
     render(<Providers config={built}><GitHubStars /></Providers>)
-    expect(screen.getByRole('link', { name: nameWith('8 estrelas e 3 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('58 estrelas e 3 forks') })).toBeTruthy()
     await settle()
     expect(f).not.toHaveBeenCalled()
   })
@@ -128,12 +141,12 @@ describe('GitHub counter', () => {
     unmount()
 
     _resetGitHubAsk()
-    const earlier = { stars: 7, forks: 2, at: Date.now() - 2 * MINUTE }
+    const earlier = { stars: 57, forks: 2, at: Date.now() - 2 * MINUTE }
     keep(earlier)
     render(<Providers config={built}><GitHubStars /></Providers>)
     await settle()
     expect(refused).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('link', { name: nameWith('7 estrelas e 2 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('57 estrelas e 2 forks') })).toBeTruthy()
     expect(stored()).toEqual({ ...earlier, waitUntil: null, triedAt: expect.any(Number) })
   })
 
@@ -141,23 +154,23 @@ describe('GitHub counter', () => {
     const reset = Math.floor(Date.now() / 1000) + 600
     const limited = answer({ message: 'API rate limit exceeded' }, 403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) })
     vi.stubGlobal('fetch', limited)
-    keep({ stars: 7, forks: 2, at: Date.now() - 2 * MINUTE })
+    keep({ stars: 57, forks: 2, at: Date.now() - 2 * MINUTE })
     render(<Providers config={built}><GitHubStars /></Providers>)
     await settle()
-    expect(stored()).toMatchObject({ stars: 7, forks: 2, waitUntil: reset * 1000 })
+    expect(stored()).toMatchObject({ stars: 57, forks: 2, waitUntil: reset * 1000 })
     act(() => {
       window.dispatchEvent(new Event('focus'))
     })
     await settle()
     expect(limited).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('link', { name: nameWith('7 estrelas e 2 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('57 estrelas e 2 forks') })).toBeTruthy()
   })
 
   it('coming back to the tab after a minute asks again; within the minute it does not', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
     vi.setSystemTime(new Date('2026-12-05T12:00:00Z'))
-    keep({ stars: 1, forks: 0, at: Date.now() })
-    const f = answer({ stargazers_count: 2, forks_count: 0 })
+    keep({ stars: 51, forks: 0, at: Date.now() })
+    const f = answer({ stargazers_count: 52, forks_count: 0 })
     vi.stubGlobal('fetch', f)
     render(<Providers config={built}><GitHubStars /></Providers>)
     await settle()
@@ -174,7 +187,7 @@ describe('GitHub counter', () => {
     setVisibility('visible')
     expect(f).toHaveBeenCalledTimes(1)
     await settle()
-    expect(screen.getByRole('link', { name: nameWith('2 estrelas e 0 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('52 estrelas e 0 forks') })).toBeTruthy()
     // the window gets the focus right after: still fresh, no request
     act(() => {
       window.dispatchEvent(new Event('focus'))
@@ -185,8 +198,8 @@ describe('GitHub counter', () => {
   it('asks every 5 minutes while the tab is visible, and never while it is hidden', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
     vi.setSystemTime(new Date('2026-12-05T12:00:00Z'))
-    keep({ stars: 1, forks: 0, at: Date.now() })
-    let stars = 1
+    keep({ stars: 51, forks: 0, at: Date.now() })
+    let stars = 51
     const f = vi.fn(async () => ({ ok: true, status: 200, headers: headers(), json: async () => ({ stargazers_count: ++stars, forks_count: 0 }) }) as unknown as Response)
     vi.stubGlobal('fetch', f)
     render(<Providers config={built}><GitHubStars /></Providers>)
@@ -197,11 +210,11 @@ describe('GitHub counter', () => {
     advance(1)
     expect(f).toHaveBeenCalledTimes(1)
     await settle()
-    expect(screen.getByRole('link', { name: nameWith('2 estrelas e 0 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('52 estrelas e 0 forks') })).toBeTruthy()
     advance(5 * MINUTE)
     expect(f).toHaveBeenCalledTimes(2)
     await settle()
-    expect(screen.getByRole('link', { name: nameWith('3 estrelas e 0 forks') })).toBeTruthy()
+    expect(screen.getByRole('link', { name: nameWith('53 estrelas e 0 forks') })).toBeTruthy()
     // hidden: nothing runs, however long
     setVisibility('hidden')
     advance(30 * MINUTE)
@@ -263,14 +276,14 @@ describe('GitHub counter', () => {
     })
     try {
       const reset = Math.floor(Date.now() / 1000) + 10 * 60
-      const f = answer({ stargazers_count: 4, forks_count: 1 })
-      f.mockImplementationOnce(async () => ({ ok: true, status: 200, headers: headers(), json: async () => ({ stargazers_count: 3, forks_count: 1 }) }) as unknown as Response)
+      const f = answer({ stargazers_count: 54, forks_count: 1 })
+      f.mockImplementationOnce(async () => ({ ok: true, status: 200, headers: headers(), json: async () => ({ stargazers_count: 53, forks_count: 1 }) }) as unknown as Response)
       f.mockImplementation(async () => ({ ok: false, status: 403, headers: headers({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) }), json: async () => ({ message: 'API rate limit exceeded' }) }) as unknown as Response)
       vi.stubGlobal('fetch', f)
       render(<Providers config={built}><GitHubStars /></Providers>)
       await settle()
       expect(f).toHaveBeenCalledTimes(1)
-      expect(screen.getByRole('link', { name: nameWith('3 estrelas e 1 fork') })).toBeTruthy()
+      expect(screen.getByRole('link', { name: nameWith('53 estrelas e 1 fork') })).toBeTruthy()
       // within the minute: no request
       act(() => {
         window.dispatchEvent(new Event('focus'))
@@ -284,7 +297,7 @@ describe('GitHub counter', () => {
       })
       expect(f).toHaveBeenCalledTimes(2)
       await settle()
-      expect(screen.getByRole('link', { name: nameWith('3 estrelas e 1 fork') })).toBeTruthy()
+      expect(screen.getByRole('link', { name: nameWith('53 estrelas e 1 fork') })).toBeTruthy()
       // before the reset: no focus, visibility change or tick asks again
       advance(2 * MINUTE)
       act(() => {
@@ -303,27 +316,27 @@ describe('GitHub counter', () => {
   })
 
 
-  it('in English: singular, English digits and words, and a live 0', async () => {
+  it('in English: singular, English digits and words', async () => {
     keep({ stars: null, forks: null, at: Date.now() })
     render(
-      <Providers config={buildPublicConfig({}, {}, { repo: REPO, stars: 1, forks: 1200 })}>
+      <Providers config={buildPublicConfig({}, {}, { repo: REPO, stars: 1200, forks: 1 })}>
         <LanguageSwitch />
         <GitHubStars variant="band" />
       </Providers>,
     )
-    expect(screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 1 estrela e 1.200 forks. Abre numa nova aba.' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 1.200 estrelas e 1 fork. Abre numa nova aba.' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'to-en' }))
-    const link = screen.getByRole('link', { name: 'Star on GitHub: Specialist Agent, 1 star and 1,200 forks. Opens in a new tab.' })
-    expect(seen(link)).toBe('Star on GitHub11.2k')
+    const link = screen.getByRole('link', { name: 'Star on GitHub: Specialist Agent, 1,200 stars and 1 fork. Opens in a new tab.' })
+    expect(seen(link)).toBe('Star on GitHub1.2k1')
 
-    // the minute is over and the window gets the focus again: a live 0 replaces the build count
+    // the minute is over and the window gets the focus again: the live count replaces the build one
     await settle()
-    keep({ stars: 0, forks: 0, at: 0 })
-    vi.stubGlobal('fetch', answer({ stargazers_count: 0, forks_count: 1 }))
+    keep({ stars: 50, forks: 0, at: 0 })
+    vi.stubGlobal('fetch', answer({ stargazers_count: 60, forks_count: 0 }))
     act(() => {
       window.dispatchEvent(new Event('focus'))
     })
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Star on GitHub: Specialist Agent, 0 stars and 1 fork. Opens in a new tab.' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Star on GitHub: Specialist Agent, 60 stars and 0 forks. Opens in a new tab.' })).toBeTruthy())
   })
 })
 

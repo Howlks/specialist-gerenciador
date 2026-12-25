@@ -15,6 +15,9 @@ import s from './GitHubStars.module.css'
 
 export const GITHUB_SESSION_KEY = 'specialist-agent-github'
 
+/** Stars from which the counts show, and from which the browser asks for the live ones (site/github-stars.md R8). */
+export const SHOW_COUNTS_FROM = 50
+
 /** 842, 1,2 mil (pt) or 1.2k (en). */
 export function countLabel(n: number, lang: Language): string {
   if (n < 1000) return String(n)
@@ -132,9 +135,12 @@ export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' 
   const T = useT()
   const { github } = useConfig()
   const [fresh, setFresh] = useState<GitHubCounts | null>(null)
-  useEffect(() => join(github.repo, setFresh), [github.repo])
+  // With a small count nothing would show, so nothing is asked.
+  const small = github.stars !== null && github.stars < SHOW_COUNTS_FROM
+  useEffect(() => (small ? undefined : join(github.repo, setFresh)), [github.repo, small])
   // The last good live counts of this tab, each one falling back to the build one.
-  const counts = { stars: fresh?.stars ?? github.stars, forks: fresh?.forks ?? github.forks }
+  const stars = fresh?.stars ?? github.stars
+  const counts = stars !== null && stars >= SHOW_COUNTS_FROM ? { stars, forks: fresh?.forks ?? github.forks } : { stars: null, forks: null }
   const href = `https://github.com/${github.repo}`
   const parts = [
     counts.stars !== null && T.tn('gh.starsAria', counts.stars, { n: counts.stars.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),
