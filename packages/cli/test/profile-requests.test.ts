@@ -1,8 +1,9 @@
 // Profile requests from the terminal and the connector (core/profile-requests.md): a fake agent on a fake state, and a fake
 // home. No real window, agent or AI folder is touched.
+import type { Ai } from 'specialist-context'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
@@ -170,7 +171,7 @@ describe('profile <name> and profile --restore in the terminal (R3, R5)', () => 
 })
 
 describe('activate_profile and restore_profile in the connector (R4, R5)', () => {
-  const tools = (s: ReturnType<typeof setup>, ai: 'claude' | 'cursor' | null = 'claude') => {
+  const tools = (s: ReturnType<typeof setup>, ai: Ai | null = 'claude') => {
     const request = vi.fn(async () => true)
     return { request, t: createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => s.ctl, ai: () => ai, request }) }
   }
@@ -193,6 +194,31 @@ describe('activate_profile and restore_profile in the connector (R4, R5)', () =>
     expect(await t.activate_profile!({ name: 'data' })).toMatchObject({ openSessions: { count: 1, tokens: 5000 } })
     expect(s.photo()).toEqual(applied)
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['antigravity', '.gemini/config'],
+    ['vscode', '.copilot'],
+    ['gemini-cli', '.gemini'],
+    ['windsurf', '.config/devin'],
+    ['opencode', '.config/opencode'],
+  ] as const)('%s: the profile, going back, the context and the rule command are its own', async (ai, folder) => {
+    const s = setup()
+    write(join(s.h.home, folder, 'skills', 'taxes', 'SKILL.md'), `---\nname: taxes\ndescription: ${'Fills in the yearly tax form. '.repeat(20)}\n---\n`)
+    // The settings file is what says that these AIs are on the computer.
+    write(join(s.h.home, folder, ai === 'opencode' ? 'opencode.json' : ai === 'gemini-cli' ? 'settings.json' : ai === 'vscode' ? 'mcp-config.json' : 'mcp_config.json'), '{}\n')
+    s.ctl.setBudget(ai, 5)
+    const { t } = tools(s, ai)
+    const before = s.photo()
+    expect(await t.context_status!({})).toMatchObject({ ai, budget: { tokens: 5, source: 'profiles' }, usageDays: null, proposal: { command: expect.stringMatching(new RegExp(`^specialist-agent library store .*taxes.* --ai ${ai}$`)) } })
+    expect(await t.activate_profile!({ name: 'video' })).toMatchObject({ profile: 'video', stored: 1, command: `specialist-agent profile video --ai ${ai}` })
+    expect(await t.restore_profile!({})).toMatchObject({ active: false })
+    expect(s.photo()).toEqual(before)
+    expect(await s.run(['video'], { ai }, { yes: true })).toBe(0)
+    expect(await t.restore_profile!({})).toMatchObject({ active: true, profile: 'video', enabled: [expect.stringContaining('taxes')], command: `specialist-agent profile --restore --ai ${ai}` })
+    expect(await t.context_status!({})).toMatchObject({ profile: 'video', library: { items: 1 } })
+    expect(await s.run([], { restore: true, ai }, { yes: true })).toBe(0)
+    expect(existsSync(join(s.h.home, folder, 'skills', 'taxes', 'SKILL.md'))).toBe(true)
   })
 
   it('an unknown client gets the list of clients', async () => {

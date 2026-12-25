@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { AIS, AI_NAME } from 'specialist-context'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFakeHome, snapshot, write } from './small-home.ts'
 import { rules, unify } from '../src/commands/rules.ts'
@@ -190,10 +191,10 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
     const lines: string[] = []
     for (const k of ['log', 'error'] as const) vi.spyOn(console, k).mockImplementation((s = '') => void lines.push(String(s)))
     let downloads = 0
-    const go = (word: string, flags: Record<string, string | true> = {}, yes: boolean | null = true) => {
+    const go = (word: string, flags: Record<string, string | true> = {}, yes: boolean | null = true, action: 'install' | 'remove' = 'install') => {
       lines.length = 0
-      const ctl = createContextController({ home: f.home, project: f.project, catalog, env: {} })
-      return rules(() => ctl, ['install', word], flags, {
+      const ctl = createContextController({ home: f.home, project: f.project, catalog, env: {}, os: 'linux' })
+      return rules(() => ctl, [action, word], flags, {
         folder: f.project,
         home: f.home,
         confirm: yes === null ? null : async () => yes,
@@ -201,7 +202,7 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
         fetch: (async () => (downloads++, new Response(body))) as unknown as typeof fetch,
       })
     }
-    return { f, go, out: () => lines.join('\n').replace(/\s+/g, ' '), downloads: () => downloads, items: () => createContextController({ home: f.home, project: f.project, catalog, env: {} }).items('claude') }
+    return { f, go, out: () => lines.join('\n').replace(/\s+/g, ' '), downloads: () => downloads, items: () => createContextController({ home: f.home, project: f.project, catalog, env: {}, os: 'linux' }).items('claude') }
   }
 
   it('shows the source and the whole text, and installs the same file a local one gives', async () => {
@@ -222,6 +223,22 @@ describe('rules install <id> (docs/specs/core/rules-in-catalog.md R3 to R5)', { 
     expect(await own.go(join(own.f.project, 'rule-tone.md'), { yes: true })).toBe(0)
     expect(own.downloads()).toBe(0)
     expect(readFileSync(join(own.f.home, '.claude', 'rules', 'rule-tone.md'), 'utf8')).toBe(fromCatalog)
+  })
+
+  it.each(AIS)('goes into %s, and out, with the files as they were', async (ai) => {
+    const t = setup()
+    for (const file of ['.gemini/config/mcp_config.json', '.gemini/settings.json', '.copilot/mcp-config.json', '.config/devin/mcp_config.json', '.config/opencode/opencode.json']) write(join(t.f.home, file), '{}\n')
+    const files = () => Object.fromEntries(Object.entries(snapshot(t.f.root)).filter(([k]) => !k.startsWith('home/.specialist-agent/')))
+    const before = files()
+    // Cursor has no file for the user's rules.
+    const flags: Record<string, string | true> = { ai, yes: true, ...(ai === 'cursor' ? { project: true } : {}) }
+    expect(await t.go('rule-tone', flags), t.out()).toBe(0)
+    expect(t.out()).toContain(AI_NAME[ai])
+    const added = Object.entries(files()).filter(([k, v]) => before[k] !== v)
+    expect(added).toHaveLength(1)
+    expect(added[0]![1]).toContain('Short answers.')
+    expect(await t.go('rule-tone', flags, true, 'remove')).toBe(0)
+    expect(files()).toEqual(before)
   })
 
   it('each refusal exits with 1, says why and leaves the home as it was', async () => {
