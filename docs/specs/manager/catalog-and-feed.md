@@ -27,7 +27,7 @@ R15. The catalog is trusted as the site serves it over HTTPS. The hash of R2 cat
 ## Files
 
 - `apps/manager/src/agent/catalog.ts:29` — package or cached catalog
-- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:353` — `retryLater`, the round once more after a hash error (R2)
+- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:388` — `retryLater`, the round once more after a hash error (R2)
 - `apps/manager/src/agent/catalog.ts:82` — item translation
 - `apps/manager/src/agent/catalog.ts:211` — cached and package feed; `:220` — website feed; `:185` — the filter of the fields the window uses
 - `apps/manager/src/agent/controller.ts:259` — fetch round and daily read

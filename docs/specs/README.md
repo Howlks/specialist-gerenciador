@@ -146,7 +146,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (49)
+### core (50)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -159,9 +159,9 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [CLI: commands and flags](core/cli-commands.md)
 - [CLI: geo ask, other AIs with the user's own key](core/cli-geo-ask.md)
 - [CLI: install](core/cli-install.md)
+- [CLI: list, update, remove and bring back](core/cli-update-and-list.md)
 - [CLI: open and agent](core/cli-open-and-agent.md)
 - [CLI: pro](core/cli-pro.md)
-- [CLI: list, update, remove and bring back](core/cli-update-and-list.md)
 - [CLI: roll back](core/cli-rollback.md)
 - [Connector tools](core/connector-tools.md)
 - [Context budget](core/context-budget.md)

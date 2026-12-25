@@ -67,7 +67,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:59` — `FLAGS`, the flag names; `:110` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:61` — `FLAGS`, the flag names; `:113` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader

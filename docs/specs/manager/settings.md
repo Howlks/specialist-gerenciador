@@ -36,7 +36,7 @@ R22. In a narrow window (760 px or less) a settings row keeps its text at a read
 - `apps/manager/src/agent/store.ts:8` — defaults; `:11` — the valid value of each setting; `:48` — read and write
 - `apps/manager/src/agent/own-trash.ts:65` — the app's trash, with the extra folders (R20); `apps/manager/src/agent/agent-sources.ts:84` — `agentTrashFolders`, the `.sa-trash` in agents folders; `:68` — `projectAgentDirs`; `apps/manager/src/agent/controller.ts:68` — the user's and the known projects' agents folders
 - `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:265` `pickFolder`
-- `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
+- `apps/manager/src/agent/files.ts:134` — `canWriteIn`, the base folder's write test
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
 - `apps/manager/src/agent/start.ts:92` — `base` on start; `:99` system and per-call language; `:166` version switch without a window

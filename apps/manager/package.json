@@ -18,7 +18,8 @@
   "exports": {
     "./agent": "./src/agent/start.ts",
     "./agent/*": "./src/agent/*.ts",
-    "./shared/*": "./src/shared/*.ts"
+    "./shared/*": "./src/shared/*.ts",
+    "./interface/i18n/*": "./src/interface/src/i18n/*.ts"
   },
   "scripts": {
     "build": "vite build",

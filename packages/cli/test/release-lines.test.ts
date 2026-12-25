@@ -1,8 +1,8 @@
 // What a new version changes, in the terminal: the same sentences as the window's (core/cli-update-and-list.md R5), in both languages.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { InstructionWhy, ReleaseView } from '@specialist-agent/manager/shared/types'
-import { resources as en } from '../../../apps/manager/src/interface/src/i18n/en/resources.ts'
-import { resources as pt } from '../../../apps/manager/src/interface/src/i18n/pt/resources.ts'
+import { resources as en } from '@specialist-agent/manager/interface/i18n/en/resources'
+import { resources as pt } from '@specialist-agent/manager/interface/i18n/pt/resources'
 import { notesLines, releaseLines } from '../src/release-lines.ts'
 import { fmtDate } from '../src/ui.ts'
 

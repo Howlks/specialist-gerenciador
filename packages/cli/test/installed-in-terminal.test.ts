@@ -6,7 +6,7 @@ import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
-import { createFakeHome, snapshot, skill, write } from '../../core/test/fake-home.ts'
+import { createFakeHome, snapshot, skill, write } from '@specialist-agent/core/test/fake-home'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MAIN = join(HERE, '..', 'src', 'main.ts')
