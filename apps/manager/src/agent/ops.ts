@@ -181,11 +181,12 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     if (isBlockedItem(m)) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    const shown = status?.status === 'update' ? status : null
     if (e.source === 'plugin') {
       return [
         header,
         fn(T.updating(e.name), async (log, _job, sha) => {
-          const r = await claude.updatePlugin(e.id, log, sha, e.scope)
+          const r = await claude.updatePlugin(e.id, log, sha, e.scope, shown)
           if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
           return r
         }),
@@ -198,7 +199,6 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     // On a detached HEAD (a folder that followed a released commit before) a pull has no branch to merge into, and in a
     // shallow clone the detached commit may sit below the shallow line, where git cannot see it is an ancestor: fetch the
     // remote HEAD and check it out, as the released commit does.
-    const shown = status?.status === 'update' ? status : null
     const commit = /^[0-9a-f]{40}$/.test(shown?.commit ?? '') ? shown!.commit! : null
     const latest = (dir: string): RunStep[] => {
       const info = readGitInfo(dir)

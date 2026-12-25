@@ -71,11 +71,12 @@ export function cmpVersion(a: string, b: string): number {
 }
 
 /** Plugin: compares the installed version with the marketplace one; without a version, compares the commit. */
-export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string } } | null): StatusInfo | null {
+export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string }; mark?: string } | null): StatusInfo | null {
   if (!avail) return null
-  if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version } : { status: S.OK, latest: avail.version }
+  const mark = avail.mark ? { mark: avail.mark } : {}
+  if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version, ...mark } : { status: S.OK, latest: avail.version }
   const sha = avail.source?.sha
-  if (sha && entry.commit) return sha !== entry.commit ? { status: S.UPDATE, latest: sha.slice(0, 7) } : { status: S.OK }
+  if (sha && entry.commit) return sha !== entry.commit ? { status: S.UPDATE, latest: sha.slice(0, 7), ...mark } : { status: S.OK }
   return null
 }
 
