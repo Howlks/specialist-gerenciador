@@ -62,7 +62,7 @@ describe('home: numbers (R13)', () => {
     expect(within(band).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       `${ITEMS.length} projetos de IA conhecidos do GitHub`,
       `${shortNumber(totalStars(), 'pt')} estrelas somadas no GitHub`,
-      '8 verificações de segurança, todo dia',
+      '8 verificações de segurança por projeto',
       `${PACKS.length} packs prontos, instalados de uma vez`,
     ])
   })

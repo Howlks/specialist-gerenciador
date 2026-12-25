@@ -51,7 +51,8 @@ One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PIC
 | A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Release** | Picks the next number, builds the agent package once (job `pacote`, with the version applied), runs the tests, really installs that same package on Windows, Mac and Linux (**Install test**), creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
 | The site or the data change | **Publish site** | Builds the site and publishes it on the domain. |
 | Every push and pull request | **Validate** | Tests, types and the real installation on the three systems. |
-| Every Monday | **Update catalog** | Stars, dates, licenses and the security analysis; then publishes the site. |
+| Every Monday | **Update catalog** | Stars, dates and licenses; then publishes the site. |
+| Every day | **Security check** | Looks for changes in each project and analyzes again the ones that changed; then publishes the site. |
 | A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site. |
 | A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site. |
 | Every Monday | **Numbers dashboard** | Adds one line to `data/numbers.json` with the week's public numbers: npm and Release downloads, stars, forks, open issues, packs submitted and approved, catalog size. Nothing is published yet. |

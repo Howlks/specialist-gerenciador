@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>O gerenciador de pacotes para agentes de IA que programam.</b><br>
-Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para o Claude Code, o Cursor e o Codex num lugar só.</p>
+Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps de IA para o Claude Code, o Cursor, o Codex e outros agentes de IA num lugar só.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="versão no npm"></a>
@@ -17,7 +17,7 @@ Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps
 O Specialist Agent é um gerenciador de pacotes grátis e de código aberto que resolve isso, no Windows, no Mac e no Linux:
 
 - **Achar**: um catálogo com curadoria de projetos conhecidos do GitHub e packs prontos, cada um com as suas estrelas, licença, última atualização e uma verificação de segurança.
-- **Instalar**: um clique no site ou um comando no terminal, para o Claude Code, o Cursor e o Codex.
+- **Instalar**: um clique no site ou um comando no terminal, para o Claude Code, o Cursor, o Codex e outros agentes de IA.
 - **Gerenciar**: uma tela local mostra o que está instalado e o que tem atualização; ligue, desligue, atualize, volte a versão ou remova com um botão.
 - **Conferir o seu PC**: o que roda bem, o que roda no limite e o que não roda, e um aviso de risco antes de ferramentas avançadas.
 - **Manter o contexto enxuto**: `specialist-agent context` mostra o que cada agente carrega em toda sessão e o custo em tokens.
@@ -124,7 +124,8 @@ As Actions que publicam, lançam versão ou gravam no repositório ficam desliga
 |---|---|
 | A cada recurso novo | A Action **Lançar versão** escolhe o próximo número pelos commits, roda os testes, instala de verdade no Windows, no Mac e no Linux, cria a Release com o pacote do agente, publica o mesmo pacote no npm e atualiza o site. Os gerenciadores instalados se atualizam sozinhos. |
 | A cada push | **Validar** roda os testes, confere os tipos e testa a instalação nos três sistemas. **Publicar o site** publica o site quando ele ou os dados mudam. |
-| Toda segunda-feira | **Atualizar catálogo** busca estrelas, colaboradores, licença e datas e roda a verificação de segurança. |
+| Toda segunda-feira | **Atualizar catálogo** busca estrelas, colaboradores, licença e datas. |
+| Todo dia | **Verificação de segurança** procura mudanças em cada projeto e confere de novo os que mudaram. |
 | Toda segunda-feira | **Painel de números** acrescenta os números públicos da semana (downloads, estrelas, issues, packs) em `data/numbers.json`. |
 | Toda quinta-feira | **Descobrir projetos** abre uma issue com projetos populares para a curadoria revisar. Nada entra sozinho. |
 | Toda sexta-feira | **Newsletter semanal** escreve o rascunho do boletim da semana em `data/newsletter/`. Uma pessoa revisa e publica. |

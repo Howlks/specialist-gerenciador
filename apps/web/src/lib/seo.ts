@@ -2,6 +2,7 @@
 // Next replaces a page's `alternates` and `openGraph` whole instead of merging them with the layout's, so each page
 // gets the full objects from here.
 import type { Metadata } from 'next'
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { Item, Pack } from '@/lib/catalog'
 import type { PublicConfig } from '@/lib/config'
 import { TEXTS, type Key } from '@/lib/i18n/texts'
@@ -89,13 +90,13 @@ export const homeTitle = (brand: PublicConfig['brand']) => `${brand.name} · ${C
  * so no two pages share the slogan (site/seo.md R2). `/news` and `/profiles` pass theirs.
  */
 export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  '/explore': 'Search skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor and Codex. Each item shows its source, license and security scan result.',
-  '/packs': 'Ready-made packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, one per goal, installed in one go after you confirm the plan.',
+  '/explore': `Search skills, plugins, MCP servers, mods and AI apps for ${aiSentence('en', 3)}. Each item shows its source, license and security scan result.`,
+  '/packs': `Packs of skills, plugins, MCP servers and mods for ${aiSentence('en', 3)}, one per goal, installed in one go after you confirm the plan.`,
   '/community': 'Contributors, discussions, creator videos and community packs around Specialist Agent, the open source package manager for AI coding agents.',
   '/creators': 'The people around Specialist Agent: creators with videos about the projects in the catalog, and contributors of code, packs, profiles and tips.',
   '/pack': 'Someone shared an AI setup with you. See every item with its security scan result, then install it, copy it or start your own from it.',
   '/setup': 'Your setup: the skills, plugins and MCP servers you picked, checked against your PC, with the plan Specialist Agent runs to install them.',
-  '/how-it-works': 'How Specialist Agent installs packs for Claude Code, Cursor and Codex: pick, check your PC, confirm the plan, then update, turn off or remove.',
+  '/how-it-works': `How Specialist Agent installs packs for ${aiSentence('en', 3)}: pick, check your PC, confirm the plan, then update, turn off or remove.`,
   '/support': 'Specialist Agent is free, open source and has no ads. How to support it with a donation, and where the money goes.',
   '/recommended': 'Services and parts for AI agent work, grouped by need, with the free option first and every affiliate link labeled next to the button.',
   '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',

@@ -1,5 +1,6 @@
 // Public files generated at build: robots.txt, sitemap.xml, llms.txt, security.txt and CNAME.
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
+import { aiSentence } from '@specialist-agent/core/ais'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
@@ -86,9 +87,9 @@ function llmsIntro(brand: LlmsBrand): string[] {
     `# ${name}`,
     '',
     ...(summary ? [`> ${summary}`, ''] : []),
-    `${name} is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    `${name} is a free, open source package manager for AI coding agents (${aiSentence('en')}). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
     '',
-    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.`,
+    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes ${aiSentence('pt')}, com um plano para você confirmar antes.`,
     '',
   ]
 }

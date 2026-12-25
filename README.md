@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>The package manager for AI coding agents.</b><br>
-Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor and Codex in one place.</p>
+Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor, Codex and other AI agents in one place.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
@@ -17,7 +17,7 @@ Install, update, enable and disable skills, plugins, MCP servers, mods and AI ap
 Specialist Agent is a free, open source package manager that fixes this, for Windows, Mac and Linux:
 
 - **Find**: a curated catalog of well-known GitHub projects and ready-made packs, each with its stars, license, last update and a security check.
-- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor and Codex.
+- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor, Codex and other AI agents.
 - **Manage**: one local screen shows what is installed and what has an update; enable, disable, update, roll back or remove with a switch.
 - **Check your PC**: what runs well, what runs at the limit and what does not run, and a risk warning before advanced tools.
 - **Keep the context lean**: `specialist-agent context` shows what each agent loads every session and its token cost.
@@ -124,7 +124,8 @@ The Actions that publish, release a version or write to the repository stay off 
 |---|---|
 | With each new feature | The **Release** Action picks the next number from the commits, runs the tests, really installs on Windows, Mac and Linux, creates the Release with the agent package, publishes the same package to npm and updates the site. Installed managers update themselves. |
 | With each push | **Validate** runs the tests, checks the types and tests the install on the three systems. **Publish site** publishes the site when it or the data changes. |
-| Every Monday | **Update catalog** fetches stars, contributors, license and dates and runs the security check. |
+| Every Monday | **Update catalog** fetches stars, contributors, license and dates. |
+| Every day | **Security check** looks for changes in each project and checks again the ones that changed. |
 | Every Monday | **Numbers dashboard** adds the week's public numbers (downloads, stars, issues, packs) to `data/numbers.json`. |
 | Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | Every Friday | **Weekly newsletter** writes the draft of the week's newsletter to `data/newsletter/`. A person reviews and publishes it. |
