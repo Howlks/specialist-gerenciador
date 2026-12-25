@@ -100,6 +100,7 @@ describe('the terminal in English', () => {
       ['profile', 'export'], ['profile', 'export', 'web', '--format', 'x'], ['pro', 'dance'], ['pro', 'install', 'x'], ['rollback'], ['link', 'http://x'], ['link'], ['geo'], ['geo', 'ask'], ['geo', 'ask', 'missing.json'],
       ['report', '--overwrite'], ['report', '--file', 'a.md', '--json'], ['skill', 'dance'], ['skill', 'create', 'a', 'b'], ['skill', 'create', 'a', '--ai', 'claude'],
       ['skill', 'create', 'a', '--project'], ['skill', 'create'], ['skill', 'create', '--from', 'missing.json'], ['skill', 'validate'], ['skill', 'validate', 'missing'], ['skill', 'publish'],
+      ['sandbox'], ['sandbox', '--folder', '/', '--', 'x'], ['install', 'godot-mcp', '--network', 'x.com'], ['install', 'godot-mcp', '--sandbox', '--ai', 'cursor'], ['install', 'godot-mcp', '--sandbox', '--os', 'linux', '--dry-run', '--network', '*,localhost', '--folder', '/,~', '--env', '1,PATH'],
       ['analyze'], ['analyze', 'missing'], ['analyze', 'http://github.com/a/b'], ['analyze', 'https://github.com/a/b', '--offline'], ['analyze', '.', '--nope'],
     ]
     for (const args of wrong) {

@@ -20,6 +20,7 @@ import { cmdReport } from './commands/report.ts'
 import { cmdGeo } from './commands/geo.ts'
 import { cmdSkill } from './commands/skill.ts'
 import { cmdAnalyze } from './commands/analyze.ts'
+import { cmdSandbox } from './commands/sandbox.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -106,6 +107,8 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdSkill(rest, flags)
     case 'analyze':
       return cmdAnalyze(rest, flags)
+    case 'sandbox':
+      return cmdSandbox(rest, flags)
     default:
       return 1
   }
