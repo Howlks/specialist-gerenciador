@@ -27,7 +27,7 @@ R14. The issue data reaches the script through an environment variable, never pa
 R15. If `data/community.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
 R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
 R17. The repository it reads comes from `community.repository` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
-R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
+R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow". After an issue event it publishes only what is not online yet (`site-publishing-and-maintenance.md` R4a).
 R19. On every run, the Action ensures the `pack`, `profile`, `approved` and `in-review` labels, with a fixed color and an "English · Português" description, renaming an old Portuguese label in place (`scripts/github.mjs labels`, `github-surfaces.md` R2).
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
@@ -44,7 +44,7 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 - `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
 - `apps/web/src/app/community.json/route.ts` — the `/community.json` route (R22)
 - `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
-- `.github/workflows/publicar-site.yml:13` — publishing after the showcase
+- `.github/workflows/publicar-site.yml:16` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
 - `data/community.json` — showcase (0 packs today)
 - `docs/COMMUNITY.md` — how to turn on Discussions, giscus and support

@@ -26,7 +26,7 @@ R11. The Release carries the `.tgz`, its attestation `specialist-agent-<versão>
 R12. The `npm` job only runs with `SA_NPM=ligado`. It refuses a tag outside `vX.Y.Z`. It downloads the `.tgz`, its attestation, the bill of materials and `SHA256SUMS.txt` from the Release, checks them with `sha256sum -c` (every line needs its file) and with `gh attestation verify` (signed by `lancar-versao.yml` of this repository) and publishes that file. Without a valid attestation nothing goes to npm, also when the tag was typed by hand (R14), so a Release from before the signing cannot be published this way.
 R13. Publishing to npm uses OIDC (trusted publishing), with no stored token, with provenance (`publishConfig.provenance`).
 R14. A version that is already on npm is skipped. The `npm` field of "Run workflow" publishes an already released tag (format `vX.Y.Z`).
-R15. The `site` job calls "Publish site" on the new tag. It depends only on `versao` and `lancar`: with `SA_NPM` off, the version goes out in the Release and on the site, but not on npm. "Publish site" repeats the `SA_AUTOMACAO` gate and runs `npm run build` with `MANUTENCAO=1`, so `scripts/maintenance.mjs` applies maintenance mode there when `data/maintenance.json` has it on. The `testar` job does not set the variable: it tests the real site even with maintenance on.
+R15. The `site` job calls "Publish site", which builds the branch with the version commit already in it (`site-publishing-and-maintenance.md` R12). It depends only on `versao` and `lancar`: with `SA_NPM` off, the version goes out in the Release and on the site, but not on npm. "Publish site" repeats the `SA_AUTOMACAO` gate and runs `npm run build` with `MANUTENCAO=1`, so `scripts/maintenance.mjs` applies maintenance mode there when `data/maintenance.json` has it on. The `testar` job does not set the variable: it tests the real site even with maintenance on.
 R16. Permissions: the workflow has only `contents: write`; the `pacote` job switches to `contents: read`, the `assinar` job to only `id-token: write` and `attestations: write` (it has no checkout, no npm and no secret), and the `npm` job to `contents: read` and `id-token: write`. The `lancar` job runs in the GitHub environment `lancar` and the `npm` job in `npm`, whose protection rules (branches `v3` and `main`, the two that trigger a release; required reviewer) the owner sets (`docs/PUBLISHING.md`). One run at a time (`concurrency: lancar-versao`, without canceling the one running).
 R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step of the `pacote` job that builds the package.
 
@@ -36,7 +36,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step of the `
 - `scripts/link-agent-release.mjs:15` — arguments; `:17` — `PACKAGE_REPO`
 - `.github/workflows/lancar-versao.yml` — Action; `:36` permissions; `:64` `pacote` job; `:121` install test of the artifact; `:132` `assinar` job; `:230-241` rerun after the push (R9a); `:262` release step; `:279` `npm` job; `:308` its signature check
 - `tests/test-release-rerun.mjs` — runs the step that saves the version against a throwaway repository
-- `.github/workflows/publicar-site.yml:33` — site gate
+- `.github/workflows/publicar-site.yml:57` — site gate
 - `package.json:12` — `build` with `maintenance.mjs`
 - `docs/PUBLISHING.md` — step by step and the owner transition
 

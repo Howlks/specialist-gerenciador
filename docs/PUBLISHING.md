@@ -19,7 +19,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
 | **Release** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; set since 2026-12-04). |
-| **Publish site** | push that changes the site or the data, and after the three below | `SA_AUTOMACAO=ligada` (when called by Release, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
+| **Publish site** | push that changes the site or the data, and after the robots that save data | `SA_AUTOMACAO=ligada` (when called by Release, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
 | **Update catalog** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Catalog review · Revisar no catálogo") |
 | **Community showcase** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Community tips** | a tip issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
@@ -54,9 +54,9 @@ One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PIC
 | Every push and pull request | **Validate** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Update catalog** | Stars, dates and licenses; then publishes the site. |
 | Every day | **Security check** | Looks for changes in each project and analyzes again the ones that changed; then publishes the site. |
-| A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site. |
-| A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site. |
-| A link issue changes, and every day | **Social links** | Builds `data/social.json` with the approved videos and posts, hides the ones whose page is gone; then publishes the site. |
+| A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site, if something changed. |
+| A tip issue changes | **Community tips** | Builds `data/tips.json` with the approved tips; then publishes the site, if something changed. |
+| A link issue changes, and every day | **Social links** | Builds `data/social.json` with the approved videos and posts, hides the ones whose page is gone; then publishes the site: after an issue, if something changed; every day, always. |
 | Every Monday | **Numbers dashboard** | Adds one line to `data/numbers.json` with the week's public numbers: npm and Release downloads, stars, forks, open issues, packs submitted and approved, catalog size. Nothing is published yet. |
 | Every Friday | **Weekly newsletter** | Writes the draft of the week to `data/newsletter/<week>.md` with `published: false`: the seals and findings that changed, the items and packs in and out, the biggest star gains. Then it opens the issue "Newsletter draft · Rascunho da newsletter" with the link to the file and the steps to publish, and closes the one of the week before. A person reviews it, completes it and publishes it in a pull request. Nothing is published yet. |
 | First day of each quarter | **Ecosystem report** | Counts the quarter that just ended from its last commit and writes the numbers and their summary to `data/ecosystem-reports.json`, with `published: false`. A person reads it and publishes it in a pull request. Nothing is published yet. |
@@ -91,7 +91,7 @@ Do not start with step 2: from the moment the domain leaves the old repository, 
 3. `testar` (types and `npm test`) and `instalacao` (**Install test**, which installs that same artifact on Windows, Mac and Linux, after checking its sha256) run in parallel.
 4. `assinar` signs that same file with a build provenance attestation, in a job with nothing else in it, and keeps it as the run artifact `assinatura`. If the signing fails, or the attestation service is down, nothing is published: use "Re-run failed jobs" in the same run (not "Re-run all jobs"), within 7 days.
 5. `lancar` downloads the artifact and checks its sha256, brings the branch up to date (only commits that do not touch `apps/`, `packages/`, `package.json` or `package-lock.json` are accepted after the tested commit, such as the data robots'; anything else stops the release, and the push that brought it releases next), writes the version and the sha256 of that file to `data/config.json`, commits `chore(release)`, creates the tag and the Release with the same `.tgz`, its attestation (`specialist-agent-<versão>.tgz.sigstore.json`), the bill of materials and `SHA256SUMS.txt`. Nothing is packed again. If it fails after the push, "Re-run failed jobs" goes on from the tag already created.
-6. `npm` downloads the file from the Release, checks it against `SHA256SUMS.txt` and its attestation and publishes it; `site` publishes the site from the tag.
+6. `npm` downloads the file from the Release, checks it against `SHA256SUMS.txt` and its attestation and publishes it; `site` publishes the site from the branch, which already has the version commit.
 
 So the tested package, the Release asset, `SHA256SUMS.txt`, the sha256 in `/app.json` and the npm file are the same bytes.
 

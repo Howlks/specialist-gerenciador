@@ -22,6 +22,7 @@ R9. The mark says nothing about security: no text says "seguro", "segura", "safe
 R10. Triggers: an issue opened, edited, reopened or labeled, and "Run workflow" with the issue number. Issue runs only happen with `SA_AUTOMACAO=ligada`, on an issue with the `claim` label. It writes only when the run is the approval label being added (`approved`, or `aprovado` before the rename), or "Run workflow" on an issue that has one of them (`runPlan`: a pull request or an issue without `claim` gets no comment, and `--record` without the approval label writes nothing).
 R11. The issue data and the token reach the script through environment variables, never pasted into the command (`operations/gates-and-secrets.md` R27). On every run it creates or forces the `claim` label.
 R12. Permissions: `contents: write`, `issues: write`. 10-minute limit. One concurrency group for each claim, and one apart for its approval, on the job and without canceling the run in progress: with one group for all, a third claim would drop the one that waits (`operations/gates-and-secrets.md` R26). The push rebases first and tries once more (`operations/gates-and-secrets.md` R25).
+R12a. A recorded claim is a commit in `data/catalog.json`, so "Publish site" runs after it; a claim that is only checked publishes nothing (`operations/site-publishing-and-maintenance.md` R4a).
 R13. A network error reading the issue or the repository stops the script with exit code 1 and writes nothing; a repository that does not exist is a failed proof, commented.
 
 **On the site**
