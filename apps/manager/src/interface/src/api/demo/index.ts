@@ -2,12 +2,14 @@
 // In the real app the local agent answers, through the HTTP API (api/http.ts); this file is not even in the app build.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import { policyInfo } from '../../../../shared/policy'
+import { withRules } from '../../../../shared/rule-plan'
 import type { Catalog } from '../../../../shared/catalog'
-import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
+import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type InstallAi, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoPluginTokens, demoSettings, demoStatuses, demoUsage } from './data'
@@ -103,6 +105,13 @@ export function createDemoApi(): SaApi {
     emit('state', state())
   }
 
+  const rules = demoRules({ textOf: (id) => { const m = byId[id]; return m?.i.t === 'rulefile' ? (lang() === 'en' && m.en?.what) || m.what : null }, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) })
+  const planned = async (ids: string[], ai: InstallAi = 'claude', limits?: Limits, by?: typeof policy) => {
+    const p = withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, by), byId, os, lang(), desktopPkg.version, limits)
+    const list = p.items.filter((i) => i.status !== 'skip' && byId[i.id]!.i.t === 'rulefile').map((i) => i.id)
+    return list.length ? withRules(p, await rules.inPlan(list, ai), ai, rules.step) : p
+  }
+
   return {
     boot: async () => {
       if (phase === 'reading' && !loading) loading = firstRun()
@@ -117,15 +126,17 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids, ai, limits) => withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy), byId, os, lang(), desktopPkg.version, limits),
+    plan: async (ids, ai, limits) => planned(ids, ai, limits, policy),
     install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude', limits) => {
       mayChange({ enable: ids })
-      const p = withLimits(demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai), byId, os, lang(), desktopPkg.version, limits)
+      const p = await planned(ids, ai, limits)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
       const title = (en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`) + where
       return jobs.run('install', title, p.steps, ids, done(() => {
+        rules.write(p.rules ?? [], ai)
         for (const i of p.items) {
+          if (byId[i.id]!.i.t === 'rulefile') continue
           // An item that is only in another AI still gets its entry in the one it was installed in (manage-cursor-and-codex.md R17).
           if (i.status === 'skip' || entries.some((e) => e.itemId === i.id && isInAi(e, ai))) continue
           const m = byId[i.id]!
@@ -246,6 +257,7 @@ export function createDemoApi(): SaApi {
     pickFolder: async () => null,
     decode: async () => null,
     dismissRequest: async () => null,
+    dismissProfileRequest: async () => null,
     // "Na web" in the demo: keeps it only in memory, with no real file; nothing changes after an upload, so no skill shows "changed"
     webList: async () => webView(),
     webExport: async (key) => {
@@ -321,7 +333,7 @@ export function createDemoApi(): SaApi {
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...demoGit(),
     ...demoAnalysis(() => entries),
-    ...demoRules({ textOf: (id) => { const m = byId[id]; return m?.i.t === 'rulefile' ? (lang() === 'en' && m.en?.what) || m.what : null }, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...rules.calls,
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {

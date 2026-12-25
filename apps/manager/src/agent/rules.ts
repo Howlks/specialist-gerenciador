@@ -10,11 +10,13 @@ import { RuleError, applyRule, installedRules, parseRule, planRuleInstall, planR
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { type PolicyFiles, policyStops } from '../shared/policy.ts'
-import type { Lang, RuleApplyResult, RuleErrorCode, RulePlanResult, RuleRequest, RulesView, UnifyResult } from '../shared/types.ts'
+import type { InstallAi, Lang, PlanRule, RuleApplyResult, RuleErrorCode, RulePlanResult, RulePlanView, RuleRequest, RulesView, UnifyResult } from '../shared/types.ts'
 import { agentFileId } from './agent-sources.ts'
-import { ruleGoes } from '../shared/rule-plan.ts'
+import { planRuleGoes, ruleGoes } from '../shared/rule-plan.ts'
 import type { Ctx } from './env.ts'
 import { foldersToRead } from './hooks.ts'
+import type { RunStep } from './jobs.ts'
+import { texts } from './lang.ts'
 import { PolicyRefused } from './policy.ts'
 import { readAiName } from './profiles.ts'
 
@@ -70,11 +72,22 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
   }
 
   const controller = (project: string | null) => createContextController({ home: ctx.home, project, env: ctx.env, os: ctx.os, catalog: catalog() })
-  /** The last catalog rule downloaded: its bytes are the ones of its hash, so the confirmation does not download it again. */
-  let last: { sha256: string; rule: Rule } | null = null
+  /** The last catalog rules downloaded: the bytes are the ones of each hash, so the confirmation does not download them again. */
+  const downloaded = new Map<string, Rule>()
+  async function textOf(item: CatalogItem): Promise<Rule> {
+    const sha256 = item.i.sha256!
+    const have = downloaded.get(sha256)
+    if (have) return have
+    const get = network()
+    if (!get) throw new RuleSourceError('network', '')
+    const rule = await downloadRule(item, { fetch: get })
+    if (downloaded.size >= 50) downloaded.delete(downloaded.keys().next().value!)
+    downloaded.set(sha256, rule)
+    return rule
+  }
 
-  /** The rule and its plan, or why there is none. Writes nothing. Null: the project is no longer known. */
-  async function prepare(r: RuleRequest): Promise<Prepared | Refusal | null> {
+  /** The rule and its plan, or why there is none. Writes nothing. Null: the project is no longer known. `written`: what the rules before it leave in their files; `failed`: the downloads that did not come. */
+  async function prepare(r: RuleRequest, { written, failed }: { written?: ReadonlyMap<string, string>; failed?: ReadonlyMap<string, unknown> } = {}): Promise<Prepared | Refusal | null> {
     const project = r.project === null ? null : known().find((p) => p.id === r.project)
     if (project === undefined) return null
     const refuse = (error: RuleErrorCode, detail = ''): Refusal => ({ ok: false, error, detail })
@@ -97,13 +110,8 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
       const judged = item ?? ({ id: name, name, repo: '', i: { t: 'info' } } as CatalogItem)
       stops = policy ? policyStops(r.do === 'install' ? { enable: [name] } : { leave: [name] }, { [name]: judged }, policy()) : []
       if (item && !stops.length) {
-        if (last && last.sha256 === item.i.sha256) rule = last.rule
-        else {
-          const get = network()
-          if (!get) return refuse('network')
-          rule = await downloadRule(item, { fetch: get })
-          last = { sha256: item.i.sha256!, rule }
-        }
+        if (failed?.has(item.id)) throw failed.get(item.id)
+        rule = await textOf(item)
       }
     } catch (e) {
       if (e instanceof RuleSourceError) return refuse(e.code, e.message)
@@ -112,7 +120,7 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
     }
     const ctl = controller(project?.path ?? null)
     if (!project && r.ais.includes('claude') && readInstructions(ctl, ['claude']).ais.some((x) => x.files.some((f) => f.id === `claude:rule:${name}` && f.state === 'library'))) return refuse('stored', name)
-    const wanted = { ais: r.ais.filter((ai) => ctl.present().includes(ai)), project: !!project }
+    const wanted = { ais: r.ais.filter((ai) => ctl.present().includes(ai)), project: !!project, written }
     const env = ctl.environment
     const plan = stops.length ? { name, targets: [], problems: [] } : r.do === 'remove' ? planRuleRemoval(env, name, wanted) : planRuleInstall(env, rule!, wanted)
     return {
@@ -125,22 +133,61 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
     }
   }
 
+  const viewOf = ({ plan, rule, stops, warn, mark }: Prepared): RulePlanView => ({
+    name: plan.name,
+    ...(rule ? { text: rule.text, tokens: rule.tokens } : {}),
+    targets: plan.targets.map((t) => ({ ais: t.ais, file: tilde(t.file), action: t.action, shared: t.shared, ...(t.over ? { over: t.over } : {}), ...(t.hides ? { hides: tilde(t.hides) } : {}) })),
+    problems: plan.problems.map((x) => ({ ...x, file: x.file && tilde(x.file) })),
+    ...(stops.length ? { stops } : {}),
+    ...(warn ? { warn: true } : {}),
+    mark,
+  })
+
   async function rulePlan(r: RuleRequest): Promise<RulePlanResult | null> {
     const p = await prepare(r)
-    if (!p || 'ok' in p) return p
-    const { plan, rule } = p
-    return {
-      ok: true,
-      plan: {
-        name: plan.name,
-        ...(rule ? { text: rule.text, tokens: rule.tokens } : {}),
-        targets: plan.targets.map((t) => ({ ais: t.ais, file: tilde(t.file), action: t.action, shared: t.shared, ...(t.over ? { over: t.over } : {}), ...(t.hides ? { hides: tilde(t.hides) } : {}) })),
-        problems: plan.problems.map((x) => ({ ...x, file: x.file && tilde(x.file) })),
-        ...(p.stops.length ? { stops: p.stops } : {}),
-        ...(p.warn ? { warn: true } : {}),
-        mark: p.mark,
-      },
+    return !p || 'ok' in p ? p : { ok: true, plan: viewOf(p) }
+  }
+
+  /**
+   * The rules of an install plan, for every conversation of its AI, each planned over what the ones before it leave: two
+   * rules can go to the same file. `step` writes one of them, and only over the file the plan showed.
+   */
+  async function inPlan(ids: readonly string[], ai: InstallAi, lang: Lang): Promise<{ rules: PlanRule[]; step: (r: PlanRule) => RunStep }> {
+    const T = texts(lang)
+    const wanted = ids.flatMap((id) => catalog()?.items.find((m) => m.id === id && m.i.t === 'rulefile') ?? [])
+    // Every download at the same time; one that fails takes out only its rule.
+    const failed = new Map<string, unknown>()
+    await Promise.all(wanted.filter((m) => !ruleStop(m)).map((m) => textOf(m).catch((e: unknown) => failed.set(m.id, e))))
+    const ready = new Map<string, Prepared>()
+    const written = new Map<string, string>()
+    const rules: PlanRule[] = []
+    for (const { id } of wanted) {
+      const p = await prepare({ do: 'install', from: { id }, ais: [ai], project: null }, { written, failed })
+      if (!p || 'ok' in p) {
+        rules.push({ id, error: p?.error ?? 'unknown', ...(p?.detail ? { detail: p.detail } : {}) })
+        continue
+      }
+      const rule: PlanRule = { id, plan: viewOf(p) }
+      rules.push(rule)
+      if (!planRuleGoes(rule)) continue
+      ready.set(id, p)
+      for (const t of p.plan.targets) if (t.after !== null) written.set(t.file, t.after)
     }
+    const step = ({ id, plan: shown }: PlanRule): RunStep => ({
+      k: 'fn',
+      label: T.writeRule(id, (shown?.targets ?? []).map((t) => t.file).join(', ')),
+      run: (log) => {
+        const p = ready.get(id)!
+        const results = applyRule(p.env, p.plan)
+        for (const { target, ok, copy, error } of results) {
+          const file = tilde(target.file)
+          log(ok ? file : `! ${error === 'changed' ? T.ruleChanged(file) : T.ruleNotWritten(file, error ?? '')}`)
+          if (copy) log(T.ruleCopy(tilde(copy)))
+        }
+        return { ok: results.every((x) => x.ok) }
+      },
+    })
+    return { rules, step }
   }
 
   /** Planned again now: only the plan that was shown runs, and a file that changes in the meantime stays as it is (R13). */
@@ -220,7 +267,7 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
     }
   }
 
-  return { view, unify, plan: rulePlan, apply: ruleApply }
+  return { view, unify, plan: rulePlan, apply: ruleApply, inPlan }
 }
 
 export type Rules = ReturnType<typeof createRules>

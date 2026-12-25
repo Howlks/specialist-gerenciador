@@ -188,7 +188,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     emit: (s) => events.emit('account', s),
   })
   const profiles = createProfiles({ ctx, catalog: () => c.catalog })
-  const rpc = createRpc({ c, ctx, profiles, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
+  const rpc = createRpc({ c, ctx, profiles, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init), profileAnswered: (r) => events.emit('profileAnswered', r) })
   const uiDir = join(o.distDir, 'interface')
   const server = createLocalServer({
     port,

@@ -57,11 +57,11 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:231` — `tabOf`; `:234` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:132` — `installed` (filters and open tab); `:164` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:556` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/store.ts:133` — `installed` (filters and open tab); `:165` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:560` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:70` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:294` — `update`; `:309` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:72` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:311` — `update`; `:326` — `toggle` in the agent
 
 ## Tests
 

@@ -8,7 +8,7 @@ import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
+import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type PlanRule, type ProfileRequest, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
@@ -21,13 +21,14 @@ import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { openSessions } from '@specialist-agent/core/node/open-sessions'
 import { type AgentPolicy, type PolicyChange, PolicyRefused, createPolicy } from './policy.ts'
 import { policyStops } from '../shared/policy.ts'
-import { type Profiles, createProfiles, readAiName, readDraft, readIds } from './profiles.ts'
+import { type Profiles, createProfiles, readAiName, readDraft, readIds, readProfileRequest } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
 import { type Rules, createRules, readRuleRequest } from './rules.ts'
+import { planRuleGoes, withRules } from '../shared/rule-plan.ts'
 import { createAnalysis } from './analysis.ts'
 import { createGitBackup } from './git-backup.ts'
 import { checkLimits } from '@specialist-agent/core/node/sandbox'
@@ -69,6 +70,8 @@ interface RpcDeps {
   releases?: ReleaseReader
   /** Whether this computer applies the limits of a connector (tests: with a fake answer). */
   sandbox?: () => Promise<Ready>
+  /** Tells every window that a profile request was answered (core/profile-requests.md R6). */
+  profileAnswered?: (request: ProfileRequest) => void
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -207,8 +210,19 @@ export function createRpc(d: RpcDeps) {
     if (!ai || (ai !== 'claude' && !c.ops.destinations().includes(ai))) throw new ArgumentError('ai')
     return ai
   }
-  /** The plan, with what its connectors can be limited to. Only the window sends limits: a request carries ids, never a list (core/sandboxed-connector.md R17). */
+  /**
+   * The plan, with its catalog rules planned file by file (manager/install-plan-and-advanced-use.md R25). Their text is
+   * downloaded, so without the window key the plan only shows the command of each.
+   */
   async function planOf(ids: string[], ai: InstallAi, asked: unknown) {
+    const p = await planWithLimits(ids, ai, asked)
+    const list = p.items.filter((i) => i.status !== 'skip' && c.index.byId[i.id]?.i?.t === 'rulefile').map((i) => i.id)
+    if (!list.length || !callScope.current?.confirmed) return p
+    const { rules: planned, step } = await rules.inPlan(list, ai, lang())
+    return withRules(p, planned, ai, step)
+  }
+  /** The plan, with what its connectors can be limited to. Only the window sends limits: a request carries ids, never a list (core/sandboxed-connector.md R17). */
+  async function planWithLimits(ids: string[], ai: InstallAi, asked: unknown): Promise<ReturnType<typeof c.ops.installPlan>> {
     const build = (sandbox?: Parameters<typeof c.ops.installPlan>[3]['sandbox']) => c.ops.installPlan(ids, c.catalog, c.index, { ...opts(), ai, sandbox })
     const lists = asked === undefined || asked === null ? null : (readLimitLists(asked) ?? fail('limits'))
     const open = build()
@@ -284,11 +298,14 @@ export function createRpc(d: RpcDeps) {
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
+      const written = (p.rules ?? []).filter(planRuleGoes)
+      if (!yes(warningsRead) && written.some((r) => r.plan!.warn)) throw new ArgumentError('warnings')
       const source = handled('install', stringList(ids), from)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const title = ai === 'claude' ? T().install(n) : T().installIn(n, AI_LABEL[ai])
       // `elsewhere`: what went into another AI, which is not "já tenho" in registry.json (it holds Claude Code's and the programs).
-      const elsewhere = p.items.filter((i) => i.ai && i.ai !== 'claude').map((i) => i.id)
+      // Neither is a rule: the "Regras" screen reads the ones that are in each AI.
+      const elsewhere = [...p.items.filter((i) => i.ai && i.ai !== 'claude').map((i) => i.id), ...written.map((r) => r.id)]
       return c.jobs.add({ kind: 'install', title, steps: p.steps, targets: p.items.map((i) => i.id), meta: { source, ai, elsewhere } })
     },
     update: async (keys, from) => {
@@ -434,6 +451,12 @@ export function createRpc(d: RpcDeps) {
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.publicIndex.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
+    dismissProfileRequest: async (request) => {
+      const r = readProfileRequest(request) ?? fail('profile')
+      inWindow(null)
+      d.profileAnswered?.(r)
+      return null
+    },
     // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list, with what changed since the upload
     webList: async () => c.web.list(c.entryByKey),
     webExport: async (key) => {
@@ -669,9 +692,9 @@ export function createRpc(d: RpcDeps) {
 }
 
 /** What a plan runs, as the window shows it: SHA-256 of the steps without `run` and of each item with its status. */
-export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[]; ai?: string }): Promise<string> {
+export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[]; ai?: string; rules?: readonly PlanRule[] }): Promise<string> {
   const steps = p.steps.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'run')))
-  const data = new TextEncoder().encode(JSON.stringify({ ai: p.ai ?? 'claude', steps, items: p.items.map((i) => [i.id, i.status]) }))
+  const data = new TextEncoder().encode(JSON.stringify({ ai: p.ai ?? 'claude', steps, items: p.items.map((i) => [i.id, i.status]), ...(p.rules ? { rules: p.rules.map((r) => [r.id, r.plan?.mark ?? r.error]) } : {}) }))
   return Buffer.from(await crypto.subtle.digest('SHA-256', data)).toString('hex')
 }
 

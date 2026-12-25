@@ -82,7 +82,8 @@ type Modal =
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
   // change null: the plan is being read; failed: it did not come; busy: the confirmation is on its way.
-  | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean }
+  // asked: the terminal asked for it, in every window: an answer in one ends it in the others (core/profile-requests.md R6).
+  | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean; asked?: boolean }
   | { type: 'profileDelete'; id: string; error?: string }
   // The CLAUDE.md that reads AGENTS.md, in one project (rules-and-overlap.md R6).
   | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }

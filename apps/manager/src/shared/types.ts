@@ -577,6 +577,17 @@ export interface Plan {
   policyProblem?: { file: string; problems: { pt: string; en: string }[] }
   /** With a connector in the plan: the limits it can have here (install-plan-and-advanced-use.md R24). */
   sandbox?: PlanLimits
+  /** With a rule in the plan: its text and what happens to its file (install-plan-and-advanced-use.md R25). */
+  rules?: PlanRule[]
+}
+
+/** A catalog rule of an install plan: what `rulePlan` answers for the AI the plan goes to, in every conversation. */
+export interface PlanRule {
+  id: string
+  plan?: RulePlanView
+  /** Why there is no plan. */
+  error?: RuleErrorCode
+  detail?: string
 }
 
 /** `via`: the item that brought it in. */

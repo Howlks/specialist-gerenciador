@@ -11,7 +11,7 @@ import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
 import { busyKeys, cacheKind, canUpdate, idleEntries, statusOf } from './derived'
-import { failureText, outsideList, withoutHandled } from './request-actions'
+import { failureText, outsideList, withoutHandled, terminalRequest } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
 
@@ -260,6 +260,9 @@ export function createActions(store: Store, api: SaApi) {
       // Canceling the plan, the bulk confirmation or the roll back one of the pending request discards it in the agent:
       // otherwise it comes back in the next window. A URL request is not the pending one and discards nothing.
       if (m && 'request' in m && m.request) void api.dismissRequest().catch(() => undefined)
+      // A no to the terminal's profile request holds for the other windows too (core/profile-requests.md R6).
+      const answered = m?.type === 'profile' && m.asked ? terminalRequest(m.target) : null
+      if (answered) void api.dismissProfileRequest(answered).catch(() => undefined)
       set({ modal: null })
     },
     setFilter<K extends keyof Filters>(group: K, patch: Partial<Filters[K]>) {
@@ -332,8 +335,9 @@ export function createActions(store: Store, api: SaApi) {
     },
     loadProfiles,
     /** "Aplicar" and "Voltar ao estado de antes": the confirmation opens at once and its button waits for the plan (R15, R17). */
-    async askProfile(request: ProfileRequest) {
-      set({ modal: { type: 'profile', target: request, change: null } })
+    async askProfile(request: ProfileRequest, asked = false) {
+      const mark = asked ? { asked } : {}
+      set({ modal: { type: 'profile', target: request, change: null, ...mark } })
       const isOpen = () => {
         const m = get().modal
         return m?.type === 'profile' && m.target === request
@@ -343,7 +347,7 @@ export function createActions(store: Store, api: SaApi) {
         return request.mode === 'restore' ? api.restorePreview(request.ai) : api.libraryPreview(request.id, request.ai, request.mode === 'return')
       }
       const change = await read().catch(() => null)
-      if (isOpen()) set({ modal: { type: 'profile', target: request, change, failed: !change } })
+      if (isOpen()) set({ modal: { type: 'profile', target: request, change, failed: !change, ...mark } })
     },
     async confirmProfile() {
       const m = get().modal

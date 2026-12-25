@@ -175,14 +175,16 @@ describe('"Perfis"', () => {
 describe('a request of the terminal (core/profile-requests.md)', () => {
   async function withRequests() {
     let send: (r: SaEvents['profileRequest']) => void = () => undefined
+    let answered: (r: SaEvents['profileAnswered']) => void = () => undefined
     const m = await mount((api) => {
       const on = api.on.bind(api)
       api.on = ((ev: keyof SaEvents, fn: (d: never) => void) => {
         if (ev === 'profileRequest') send = fn as typeof send
+        if (ev === 'profileAnswered') answered = fn as typeof answered
         return on(ev, fn as never)
       }) as typeof api.on
     })
-    return { ...m, send: (r: SaEvents['profileRequest']) => act(() => send(r)) }
+    return { ...m, send: (r: SaEvents['profileRequest']) => act(() => send(r)), answered: (r: SaEvents['profileAnswered']) => act(() => answered(r)) }
   }
 
   test('goes to "Perfis" and opens the confirmation; the same one again changes nothing', async () => {
@@ -209,6 +211,35 @@ describe('a request of the terminal (core/profile-requests.md)', () => {
     const c = (await api.profilePreview('web', 'claude'))!
     await act(async () => void (await api.profileApply('web', 'claude', { enable: c.enable.map((i) => i.id), store: c.store.map((i) => i.id) })))
     expect(store.get().modal).toBeNull()
+  })
+
+  test('a no in one window leaves the others, open or waiting; what the person opened by a click stays (R6)', async () => {
+    const answers: unknown[] = []
+    const one = await withRequests()
+    one.api.dismissProfileRequest = async (r) => (answers.push(r), null)
+    const request = { profile: { id: 'web', ai: 'claude' as const } }
+    one.send(request)
+    fireEvent.click(within(await screen.findByRole('dialog', { name: /no Claude Code\?$/ })).getByRole('button', { name: 'Cancelar' }))
+    expect(answers).toEqual([request])
+    // The other window, with the event of that answer.
+    one.send(request)
+    await screen.findByRole('dialog', { name: /no Claude Code\?$/ })
+    one.answered({ restore: { ai: 'claude' } })
+    expect(one.store.get().modal).toMatchObject({ type: 'profile' })
+    one.answered(request)
+    expect(one.store.get().modal).toBeNull()
+    act(() => one.store.set({ modal: { type: 'erase' } }))
+    one.send(request)
+    expect(one.store.get().nextProfile).toMatchObject({ id: 'web' })
+    one.answered(request)
+    expect(one.store.get().nextProfile).toBeNull()
+    // Opened by a click: the no of another window is not about it, and closing it answers nothing.
+    act(() => one.store.set({ modal: { type: 'profile', target: { mode: 'apply', id: 'web', ai: 'claude' }, change: null } }))
+    one.answered(request)
+    expect(one.store.get().modal).toMatchObject({ type: 'profile' })
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(one.store.get().modal).toBeNull()
+    expect(answers).toHaveLength(1)
   })
 
   test('a window that cannot confirm ignores it', async () => {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import type { Limits } from '@specialist-agent/core/sandbox'
+import { planRuleGoes } from '../../../../shared/rule-plan'
 import type { InstallAi, Plan, RequestOrigin } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { Note } from '../../components/Blocks'
@@ -17,6 +18,7 @@ import { PlanPolicy } from '../team/Policy'
 import { ConnectorLimits } from './ConnectorLimits'
 import { DestinationPicker } from './Destination'
 import { PlanItems, type PlanLine } from './PlanItems'
+import { PlanRules, RuleRisk, useRuleReason } from './PlanRules'
 import { planWarnings } from './planWarnings'
 import s from './Plan.module.css'
 
@@ -28,6 +30,7 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
   const byId = useUi((st) => st.byId)
   const catalog = useUi((st) => st.catalog)
   const stepText = useStepText()
+  const ruleReason = useRuleReason()
   const active = plan.items.filter((i) => i.status !== 'skip')
   // Weight in the conversation (R23): the catalog's always-on estimate `tok` of each item that goes in.
   const tokOf = (id: string) => (typeof byId[id]?.tok === 'number' ? (byId[id]!.tok as number) : null)
@@ -44,7 +47,7 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
     const blocked = blockedReason(byId[i.id], t('security.label.blocked'), lang)
     // The AI of each line only where there is a choice of AI, and only for what goes into one (R15).
     const to = choice && i.ai ? AI_LABEL[i.ai] : undefined
-    if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || i.reason || t('plan.skip') }
+    if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || ruleReason(plan.rules?.find((r) => r.id === i.id)) || i.reason || t('plan.skip') }
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, to, note: withTok(i.id, t('plan.manual')) }
     return { key: i.id, icon: 'check', tone: 'ok', name, to, note: withTok(i.id, [plan.sandbox?.limits && plan.sandbox.ids.includes(i.id) && t('lim.tag'), i.why && t('plan.why', tx(byId[i.why], 'name'))].filter(Boolean).join(' · ') || undefined) }
   })
@@ -60,7 +63,10 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
     active.map((i) => i.id),
     catalog.packs,
   )
-  const mustAck = advItems.length + advPacks.length > 0
+  const advanced = advItems.length + advPacks.length > 0
+  // A rule with the risk seal asks for the check on its own window, and here too (R25).
+  const ruleRisk = (plan.rules ?? []).some((r) => r.plan?.warn && planRuleGoes(r))
+  const mustAck = advanced || ruleRisk
   const prefix = (k: string) => (k === 'note' || k === 'fn' ? 'i ' : k === 'open' ? '→ ' : k === 'copy' ? '(terminal) $ ' : '$ ')
   const cmds = plan.steps
     .filter((st) => st.k !== 'mkdir')
@@ -96,7 +102,9 @@ function PlanContent({ plan, from, ai, limits, busy }: { plan: Plan; from: Reque
             </Chips>
           </div>
         )}
+        {plan.rules && <PlanRules rules={plan.rules} />}
         <AdvancedPlanNotice items={advItems} packs={advPacks} acked={acked} onAck={(on) => setAckedPlan(on ? plan : null)} />
+        {ruleRisk && !advanced && <RuleRisk acked={acked} onAck={(on) => setAckedPlan(on ? plan : null)} />}
         {warns.length > 0 && (
           <div className={s.warns}>
             {warns.map((w) => (
