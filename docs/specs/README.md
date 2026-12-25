@@ -161,6 +161,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [CLI: install](core/cli-install.md)
 - [CLI: open and agent](core/cli-open-and-agent.md)
 - [CLI: pro](core/cli-pro.md)
+- [CLI: list, update, remove and bring back](core/cli-update-and-list.md)
 - [CLI: roll back](core/cli-rollback.md)
 - [Connector tools](core/connector-tools.md)
 - [Context budget](core/context-budget.md)

@@ -80,7 +80,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 ### Roll back, skip version and what's new
 
-- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
+- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after you confirm, in the window or in the terminal. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
 - **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
 - **What's new.** In the drawer and in each update in the **Fila** (Activity), **O que mudou** (What changed) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
@@ -159,7 +159,10 @@ To test straight from the code, before a release: `claude mcp add --scope user s
 | `specialist-agent agent start [--background]` | starts the agent in the terminal or in the background |
 | `specialist-agent agent stop` | stops the agent |
 | `specialist-agent agent setup` | creates the shortcuts, the autostart and the `specialist-agent://` links again (`--no-autostart`, `--no-desktop`, `--no-protocol`) |
-| `specialist-agent rollback <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
+| `specialist-agent rollback <id>` | shows the version from before the last update, asks and goes back to it |
+| `specialist-agent list` | what each AI has installed, the version and what has an update |
+| `specialist-agent update [items]` | shows what a newer version changes, asks and updates |
+| `specialist-agent remove <items>` | takes items out of any AI and keeps a copy; `remove --undo` brings them back |
 | `specialist-agent link <link>` | what the system runs on a `specialist-agent://` link from the site: checks it, starts the agent and opens the plan |
 | `specialist-agent agent uninstall [--all-data]` | uninstalls |
 

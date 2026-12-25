@@ -80,7 +80,7 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 
 ### Voltar versão, ignorar versão e novidades
 
-- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/previous-versions.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent rollback <id>` mostram para qual versão ele volta; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (ele recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes pip com as versões guardadas. Plugins e programas do sistema não têm como fixar uma versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/previous-versions.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent rollback <id>` mostram para qual versão ele volta; a volta só roda depois da sua confirmação, na janela ou no terminal. Skills e pastas voltam com `git reset --keep <commit>` (ele recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes pip com as versões guardadas. Plugins e programas do sistema não têm como fixar uma versão: o gerenciador abre a página da versão no GitHub para você baixar.
 - **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
 - **Novidades.** Na gaveta e em cada atualização na **Fila**, **O que mudou** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para itens que atualizam por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto simples.
 
@@ -153,7 +153,10 @@ Para testar direto do código, antes de uma versão: `claude mcp add --scope use
 | `specialist-agent agent start [--background]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agent stop` | desliga o agente |
 | `specialist-agent agent setup` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--no-autostart`, `--no-desktop`, `--no-protocol`) |
-| `specialist-agent rollback <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
+| `specialist-agent rollback <id>` | mostra a versão de antes da última atualização, pergunta e volta para ela |
+| `specialist-agent list` | o que cada IA tem instalado, a versão e o que tem atualização |
+| `specialist-agent update [itens]` | mostra o que a versão nova muda, pergunta e atualiza |
+| `specialist-agent remove <itens>` | tira itens de qualquer IA e guarda uma cópia; `remove --undo` traz de volta |
 | `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agent uninstall [--all-data]` | desinstala |
 

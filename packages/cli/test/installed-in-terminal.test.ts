@@ -25,7 +25,7 @@ function setup() {
   const f = createFakeHome()
   const bin = join(f.root, 'bin')
   mkdirSync(bin)
-  const system = process.platform === 'win32' ? [join(process.env.SystemRoot!, 'System32')] : ['/bin', '/usr/bin']
+  const system = process.platform === 'win32' ? [join(process.env.SystemRoot!, 'System32'), join(GIT, '..', 'usr', 'bin'), join(GIT, '..', '..', 'usr', 'bin')] /* git runs its own sh */ : ['/bin', '/usr/bin']
   const env: Record<string, string | undefined> = {
     ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH' && !/^(GIT_|XDG_|COPILOT_HOME|GEMINI_CLI_HOME|OPENCODE_CONFIG)/.test(k))),
     APPDATA: join(f.home, 'AppData', 'Roaming'), LOCALAPPDATA: join(f.home, 'AppData', 'Local'),

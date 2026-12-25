@@ -1,9 +1,8 @@
 // What a new version changes, in the terminal: the same sentences as the window's (core/cli-update-and-list.md R5), in both languages.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { InstructionWhy, ReleaseView } from '@specialist-agent/manager/shared/types'
 import { resources as en } from '../../../apps/manager/src/interface/src/i18n/en/resources.ts'
 import { resources as pt } from '../../../apps/manager/src/interface/src/i18n/pt/resources.ts'
-import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { notesLines, releaseLines } from '../src/release-lines.ts'
 import { fmtDate } from '../src/ui.ts'
 
@@ -18,13 +17,13 @@ const view: ReleaseView = {
 }
 const read = (v: ReleaseView, explain = false) => releaseLines(v, { explain }).map((l) => l.text)
 
-afterEach(() => useManagerLanguage(process.env, 'pt'))
+afterEach(() => vi.unstubAllEnvs())
 
 describe.each([['pt', pt], ['en', en]] as const)('the summary of a new version in %s', (lang, dict) => {
   const w = dict as unknown as Record<string, string & ((...a: unknown[]) => string)>
 
   it("has the window's sentences, in its order", () => {
-    useManagerLanguage(process.env, lang)
+    vi.stubEnv('SA_LANG', lang)
     expect(read(view)).toEqual([
       `${w['cl.asks.internet']} ${w['cl.because']} WebFetch`,
       `${w['cl.asks.terminal']} ${w['cl.because']} ${w['cl.hookEvent']!('Stop')}`,
@@ -46,7 +45,7 @@ describe.each([['pt', pt], ['en', en]] as const)('the summary of a new version i
   })
 
   it('--explain brings the text of both sides, without control characters', () => {
-    useManagerLanguage(process.env, lang)
+    vi.stubEnv('SA_LANG', lang)
     const lines = read(view, true)
     expect(lines).toContain(`${w['cl.before']}:`)
     expect(lines).toContain(w['cl.tooBig'])

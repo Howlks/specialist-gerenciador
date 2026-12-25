@@ -43,7 +43,7 @@ R28. Stopping the agent (`agent stop`, `agent uninstall`, the `agent stop` of th
 - `packages/cli/src/agent/open.ts:35` — `ensureInstallation`; `:50` — `openManager`; `:95` — `askAgent`
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health` (`:27`, R26), `agentFromState`, `agentWithoutState`, `waitForAgent`; `:63` — `agentFromStatePatiently` (R12); `:111` — `postAgent` (R27); `:147` — `shutDown`, which waits for the process to end (R28)
-- `packages/cli/src/commands/rollback.ts` — `agentRpc`, the call with the fallback to the old path (R27)
+- `packages/cli/src/agent/rpc.ts` — `agentRpc`, the call with the fallback to the old path (R27)
 - `apps/manager/src/agent/state.ts` — `takeLock`, `releaseLock`, `lockOwner`; `:75` — `processAlive` (R23, R28)
 - `copyTree` of the `specialist-context` library ([copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/copy.ts#L89)), the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:79` — `copyPackage` (R3)
 - `packages/cli/src/agent/installation.ts:250` — `configure`; `:334` — `managerNode`; `:359` — `deleteLaterLine` (the separate `cmd` and its tries, R16); `:533` — `retryRemovalLine` (the line to repeat the removal, R24); `:545` — `proveFolderFree` (the folder proof, R24); `:585` — `remove`
