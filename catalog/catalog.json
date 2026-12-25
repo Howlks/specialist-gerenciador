@@ -22,7 +22,8 @@
   "local": "IA local",
   "auto": "Automação",
   "docs": "Documentos",
-  "youtube": "Para YouTube"
+  "youtube": "Para YouTube",
+  "starters": "Modelos de site e app"
  },
  "kinds": {
   "plugin": "Plugin",
@@ -108,7 +109,8 @@
    "local": "Local AI",
    "auto": "Automation",
    "docs": "Documents",
-   "youtube": "For YouTube"
+   "youtube": "For YouTube",
+   "starters": "Site & app starters"
   },
   "kinds": {
    "plugin": "Plugin",
@@ -27022,6 +27024,577 @@
      "otherSource": 0,
      "read": 45,
      "coverage": "full",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "astrowind",
+   "name": "AstroWind",
+   "repo": "arthelokyo/astrowind",
+   "kind": "app",
+   "cats": [
+    "starters",
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Site de empresa pronto, com blog",
+   "what": "Um site completo para adaptar: página inicial, serviços, preços, contato e blog. Troque os textos e as cores, ou peça para a sua IA trocar.",
+   "powers": [
+    "Traz páginas prontas de início, serviços, preços, sobre e contato",
+    "Publica um blog a partir de arquivos de texto",
+    "Gera um site estático, que hospeda de graça em vários serviços"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/arthelokyo/astrowind",
+    "dir": "astrowind",
+    "all": [
+     "npm install"
+    ]
+   },
+   "run": "Na pasta astrowind: npm run dev. Abra http://localhost:4321.",
+   "note": "Precisa do Node 22.22.3 ou mais novo.",
+   "access": "free",
+   "en": {
+    "sub": "A ready-made business site, with a blog",
+    "what": "A complete site to adapt: home, services, pricing, contact and blog. Change the texts and colors, or ask your AI to do it.",
+    "run": "In the astrowind folder: npm run dev. Open http://localhost:4321.",
+    "note": "Needs Node 22.22.3 or later.",
+    "powers": [
+     "Comes with home, services, pricing, about and contact pages",
+     "Publishes a blog from text files",
+     "Builds a static site that several services host for free"
+    ]
+   },
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 6220,
+    "contributors": 66,
+    "funding": true,
+    "license": "MIT",
+    "push": "2026-09-12",
+    "created": "2022-06-24",
+    "archived": false,
+    "language": "Astro",
+    "size": 18540
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-21",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "findings": [],
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "astro-paper",
+   "name": "AstroPaper",
+   "repo": "satnaing/astro-paper",
+   "kind": "app",
+   "cats": [
+    "starters",
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Blog pronto, leve e com busca",
+   "what": "Um blog minimalista para escrever em arquivos de texto. Vem com busca, tema claro e escuro e cuidado com acessibilidade.",
+   "powers": [
+    "Publica cada texto a partir de um arquivo Markdown",
+    "Busca nos textos sem precisar de servidor",
+    "Traz tema claro e escuro, RSS e mapa do site"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/satnaing/astro-paper",
+    "dir": "astro-paper",
+    "all": [
+     "npx -y pnpm@12.23.0 install"
+    ]
+   },
+   "run": "Na pasta astro-paper: npx pnpm@12.23.0 dev. Abra http://localhost:4321.",
+   "note": "Precisa do Node 22.23.4 ou mais novo.",
+   "access": "free",
+   "en": {
+    "sub": "A ready-made blog, light and searchable",
+    "what": "A minimalist blog you write in text files. It comes with search, light and dark themes and care for accessibility.",
+    "run": "In the astro-paper folder: npx pnpm@12.23.0 dev. Open http://localhost:4321.",
+    "note": "Needs Node 22.23.4 or later.",
+    "powers": [
+     "Publishes each post from a Markdown file",
+     "Searches the posts with no server",
+     "Comes with light and dark themes, RSS and a sitemap"
+    ]
+   },
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 5264,
+    "contributors": 89,
+    "funding": true,
+    "license": "MIT",
+    "push": "2026-12-25",
+    "created": "2022-09-08",
+    "archived": false,
+    "language": "Astro",
+    "size": 9703
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-21",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "findings": [],
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "shadcn-admin",
+   "name": "Shadcn Admin",
+   "repo": "satnaing/shadcn-admin",
+   "kind": "app",
+   "cats": [
+    "starters",
+    "sites",
+    "design"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Telas prontas de painel administrativo",
+   "what": "As telas de um painel, prontas para ligar aos seus dados: visão geral, tabelas, usuários, tarefas e ajustes. Os dados que aparecem são de exemplo.",
+   "powers": [
+    "Traz telas de painel, usuários, tarefas, conversas e ajustes",
+    "Tem menu lateral, busca global e tema claro e escuro",
+    "Adapta as telas ao celular"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/satnaing/shadcn-admin",
+    "dir": "shadcn-admin",
+    "all": [
+     "npx -y pnpm@12.23.0 install"
+    ]
+   },
+   "run": "Na pasta shadcn-admin: npx pnpm@12.23.0 dev. Abra http://localhost:5173.",
+   "note": "São só as telas: não traz servidor nem banco de dados.",
+   "access": "free",
+   "en": {
+    "sub": "Ready-made admin dashboard screens",
+    "what": "The screens of a dashboard, ready to connect to your data: overview, tables, users, tasks and settings. The data shown is sample data.",
+    "run": "In the shadcn-admin folder: npx pnpm@12.23.0 dev. Open http://localhost:5173.",
+    "note": "Screens only: it brings no server and no database.",
+    "powers": [
+     "Comes with dashboard, users, tasks, chats and settings screens",
+     "Has a side menu, global search and light and dark themes",
+     "Adapts the screens to phones"
+    ]
+   },
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 17443,
+    "contributors": 24,
+    "funding": true,
+    "license": "MIT",
+    "push": "2026-12-24",
+    "created": "2024-01-26",
+    "archived": false,
+    "language": "TypeScript",
+    "size": 3431
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-21",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "findings": [],
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "nextjs-boilerplate",
+   "name": "Next.js Boilerplate",
+   "repo": "ixartz/Next-js-Boilerplate",
+   "kind": "app",
+   "cats": [
+    "starters",
+    "sites",
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Base de um app web com login e banco",
+   "what": "O começo de um app em Next.js, com login, banco de dados, formulários, testes e tradução já ligados. Para quem vai programar, sozinho ou com a IA.",
+   "powers": [
+    "Traz login e cadastro prontos, pelo serviço Clerk",
+    "Roda com um banco de dados local, sem instalar nada a mais",
+    "Já vem com testes, revisão de código e tradução das telas"
+   ],
+   "lvl": "advanced",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/ixartz/Next-js-Boilerplate",
+    "dir": "Next-js-Boilerplate",
+    "all": [
+     "npm install"
+    ]
+   },
+   "run": "Na pasta Next-js-Boilerplate: npm run dev. Abra http://localhost:3000.",
+   "note": "Precisa do Node 24 ou mais novo. Para usar o login em um app seu, crie uma conta no Clerk.",
+   "access": "free",
+   "en": {
+    "sub": "The base of a web app with sign-in and database",
+    "what": "The start of a Next.js app, with sign-in, database, forms, tests and translation already connected. For those who will code, alone or with AI.",
+    "run": "In the Next-js-Boilerplate folder: npm run dev. Open http://localhost:3000.",
+    "note": "Needs Node 24 or later. To use the sign-in in your own app, create a Clerk account.",
+    "powers": [
+     "Comes with sign-in and sign-up, through the Clerk service",
+     "Runs with a local database and nothing else to install",
+     "Already has tests, code checks and screen translation"
+    ]
+   },
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 13104,
+    "contributors": 41,
+    "funding": true,
+    "license": "MIT",
+    "push": "2026-12-19",
+    "created": "2020-07-22",
+    "archived": false,
+    "language": "TypeScript",
+    "size": 46272
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-21",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "findings": [],
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
+     "source": "repo"
+    }
+   }
+  },
+  {
+   "id": "next-enterprise",
+   "name": "Next.js Enterprise Boilerplate",
+   "repo": "Blazity/next-enterprise",
+   "kind": "app",
+   "cats": [
+    "starters",
+    "sites",
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Base de um app web para equipes",
+   "what": "O começo de um app em Next.js para equipes que programam com agentes: traz guias de tarefa, regras de código, testes e verificação automática.",
+   "powers": [
+    "Traz guias de tarefa para os agentes de código seguirem",
+    "Mostra cada componente isolado no Storybook",
+    "Já vem com testes de tela e verificação automática no GitHub"
+   ],
+   "lvl": "advanced",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/Blazity/next-enterprise",
+    "dir": "next-enterprise",
+    "all": [
+     "npx -y pnpm@12.23.0 install"
+    ]
+   },
+   "run": "Na pasta next-enterprise: npx pnpm@12.23.0 dev. Abra http://localhost:3000.",
+   "access": "free",
+   "en": {
+    "sub": "The base of a web app for teams",
+    "what": "The start of a Next.js app for teams that code with agents: it brings task guides, code rules, tests and automatic checks.",
+    "run": "In the next-enterprise folder: npx pnpm@12.23.0 dev. Open http://localhost:3000.",
+    "powers": [
+     "Brings task guides for coding agents to follow",
+     "Shows each component on its own in Storybook",
+     "Already has screen tests and automatic checks on GitHub"
+    ]
+   },
+   "added": "2026-12-25",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "stars": 7472,
+    "contributors": 16,
+    "funding": false,
+    "license": "MIT",
+    "push": "2026-12-25",
+    "created": "2023-04-21",
+    "archived": false,
+    "language": "JavaScript",
+    "size": 6550
+   },
+   "security": {
+    "level": "ok",
+    "checkedAt": "2026-12-21",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "findings": [],
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
+     "read": 0,
+     "coverage": "none",
      "source": "repo"
     }
    }

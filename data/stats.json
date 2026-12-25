@@ -1893,6 +1893,56 @@
    "created": "2025-10-13",
    "language": "Shell",
    "size": 5623
+  },
+  "arthelokyo/astrowind": {
+   "stars": 6220,
+   "contributors": 66,
+   "funding": true,
+   "license": "MIT",
+   "push": "2026-09-12",
+   "created": "2022-06-24",
+   "language": "Astro",
+   "size": 18540
+  },
+  "satnaing/astro-paper": {
+   "stars": 5264,
+   "contributors": 89,
+   "funding": true,
+   "license": "MIT",
+   "push": "2026-12-25",
+   "created": "2022-09-08",
+   "language": "Astro",
+   "size": 9703
+  },
+  "satnaing/shadcn-admin": {
+   "stars": 17443,
+   "contributors": 24,
+   "funding": true,
+   "license": "MIT",
+   "push": "2026-12-24",
+   "created": "2024-01-26",
+   "language": "TypeScript",
+   "size": 3431
+  },
+  "ixartz/Next-js-Boilerplate": {
+   "stars": 13104,
+   "contributors": 41,
+   "funding": true,
+   "license": "MIT",
+   "push": "2026-12-19",
+   "created": "2020-07-22",
+   "language": "TypeScript",
+   "size": 46272
+  },
+  "Blazity/next-enterprise": {
+   "stars": 7472,
+   "contributors": 16,
+   "funding": false,
+   "license": "MIT",
+   "push": "2026-12-25",
+   "created": "2023-04-21",
+   "language": "JavaScript",
+   "size": 6550
   }
  }
 }

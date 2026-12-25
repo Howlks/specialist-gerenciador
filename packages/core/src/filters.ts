@@ -91,7 +91,7 @@ export const FIXED_VALUES: Partial<Record<Facet, readonly string[]>> = {
 
 const CATEGORY_USES: Record<string, readonly string[]> = {
   code: ['code'], mods: ['code'], sites: ['web'], design: ['web'], video: ['video'], avatar: ['video'], youtube: ['video'], captions: ['video'],
-  dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
+  dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], starters: ['web'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
 }
 
 const KIND_ORDER = ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'cli', 'lib']

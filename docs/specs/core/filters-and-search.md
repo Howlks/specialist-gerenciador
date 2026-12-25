@@ -40,7 +40,7 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 - `packages/core/src/filters.ts:205` — `itemAttributes`; `:278` — `packAttributes`
 - `packages/core/src/filters.ts:353` — `matchScore` and `createScorer` (`:394`)
 - `packages/core/src/filters.ts:380` — `synonymScore`, a word's synonym value (R21); `:494` — `bestPacks` (R22)
-- `packages/core/src/find-pack.ts:135` — `searchSynonyms`, what each search word points to (R21)
+- `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
 - `packages/core/src/filters.ts:543` and `:553` — `statusOf` and `failedRules`; `:609` — `filterEntries`
 - `packages/core/src/filters.ts:673` — `toParams`; `:690` — `fromParams`
 - `packages/core/src/filters.ts:649` — `facetValues`
