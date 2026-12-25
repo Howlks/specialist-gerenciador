@@ -104,6 +104,18 @@ function scalar(raw: string): string | undefined {
   return /^[-?:,[\]{}&*!|>'"%@`]|:(\s|$)/.test(plain) ? undefined : plain
 }
 
+/**
+ * Whether a field that only describes hides nothing below it. A quote or a bracket left open takes the next lines into
+ * the value for some readers of YAML, a `tools` line among them, and an agent without `tools` gets every tool.
+ */
+function closed(first: string, rest: string[]): boolean {
+  if (/^[|>][+-]?(?:\s+#.*)?$/.test(first.trim())) return true
+  return [first, ...rest].every((line) => {
+    const value = line.trim().replace(/^(?:- +)*(?:[\w-]+ *: +)?/, '')
+    return !/^["'[{&*!?%@`]/.test(value) || /^(?:"[^"\\]*"|'[^']*')(?:\s+#.*)?$/.test(value)
+  })
+}
+
 /** The value of a compared field as a list: a text, a list between brackets or one item per line. */
 function values(first: string, rest: string[]): string[] | undefined {
   const lines = rest.filter((l) => l.trim())
@@ -146,7 +158,10 @@ export function readAgentHeader(text: string): AgentHeader | null {
   }
   const out: AgentHeader = {}
   for (const [key, { first, rest }] of fields) {
-    if (DESCRIPTIVE.has(key)) continue
+    if (DESCRIPTIVE.has(key)) {
+      if (!closed(first, rest)) return null
+      continue
+    }
     if (key !== 'name' && key !== 'tools' && key !== 'model') {
       ;(out.extra ??= []).push(key)
       continue

@@ -118,6 +118,24 @@ describe('the header', () => {
 
   const read = (header: string) => readAgentHeader(`---\n${header}\n---\nText.\n`)
   it.each([
+    'description: "x\ntools: Read\nvibe: y"',
+    "description: 'x\ntools: Read\nvibe: y'",
+    'description: !!str "x\ntools: Read\nvibe: y"',
+    'description: &a "x\ntools: Read\nvibe: y"',
+    'description:\n  "x\ntools: Read\nvibe: y"',
+    'services:\n  - name: "x\ntools: Read\nvibe: y"',
+    'services:\n  - - "x\ntools: Read\nvibe: y"',
+    'services: [a,\n  b,\ntools: Read',
+    'services: {a: 1,\n  b: 2',
+    'description: "x\\"\ntools: Read\nvibe: y"',
+  ])('refuses a descriptive value left open, which takes the tools line into it for some readers: %j', (header) => {
+    expect(read(`name: A\n${header}`)).toBeNull()
+  })
+  it('keeps the descriptive forms agents use', () => {
+    for (const header of ['color: "#0077B6"', "vibe: 'It works'  # ok", 'description: it\'s "quoted" [inside]', 'description: |\n  "open\n  text', 'services:\n  - name: X\n    url: https://x.dev'])
+      expect(read(`name: A\n${header}\ntools: Read`), header).toEqual({ name: 'A', tools: ['Read'] })
+  })
+  it.each([
     ['tools: "Read, Bash"', ['Read', 'Bash']],
     ["tools: 'Read'   # only this", ['Read']],
     ['tools: Read # , not Bash', ['Read']],
