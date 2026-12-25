@@ -2,7 +2,7 @@
 
 *In English: [TEAMS.md](TEAMS.md) (a versão de referência).*
 
-Duas coisas para uma equipe, as duas grátis e sem nenhum servidor nosso: um **catálogo privado**, com as skills, os plugins e os conectores de vocês ao lado dos públicos, e uma **política**, que diz o que pode ser instalado. As duas funcionam no terminal e no conector MCP. A janela do gerenciador ainda não lê nenhuma delas.
+Duas coisas para uma equipe, as duas grátis e sem nenhum servidor nosso: um **catálogo privado**, com as skills, os plugins e os conectores de vocês ao lado dos públicos, e uma **política**, que diz o que pode ser instalado. As duas funcionam no terminal, no conector MCP e na janela do gerenciador, que segue a política do computador e não conhece a da pasta de um projeto.
 
 ## Catálogo privado
 

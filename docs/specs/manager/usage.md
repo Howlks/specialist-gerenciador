@@ -44,7 +44,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:162` — incremental read; `:155` — `usable`, another version starts empty (R5)
 - `apps/manager/src/agent/usage.ts:214` — totals per window
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
-- `apps/manager/src/agent/controller.ts:232` — `refreshUsage`, one read at a time
+- `apps/manager/src/agent/controller.ts:285` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
 - `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
@@ -54,7 +54,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:504` — `loadTokens` (R13); `:132` — `loadAgentSources`; `:568` — `removeAgent`, with the line id (R21)
 - `apps/manager/src/agent/agent-sources.ts:114` — `resolveAgents`, the order of R19; `:23` — `agentFiles`; `:54` — `projectFolders`; `:11` — `BUILTIN_AGENTS`; `:144` — `also` (R19)
 - `apps/manager/src/agent/usage.ts:75` — `headCwd` and `:235` — `agentFolders`, the folder of each transcript; `:248` — `projectFolders`, every folder once, for the hooks tab (R23)
-- `apps/manager/src/agent/controller.ts:361` — `agentSources`, with the folders of the last usage read
+- `apps/manager/src/agent/controller.ts:417` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22); `:99` — one line per project of `also` (R21)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)

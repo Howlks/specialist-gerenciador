@@ -1,11 +1,15 @@
 // The agent state: catalog, what is installed, status, PC, usage and the queue.
 import { Worker } from 'node:worker_threads'
+import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
+import { privateCheck } from '@specialist-agent/core/backup/private'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
+import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-agent/core/node/private-catalog'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
+import type { Entry, Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, PrivateCatalogInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
 import { loadTips, refreshTips } from './tips.ts'
@@ -74,8 +78,15 @@ export function createController(d: Deps) {
   const ownTrash = createOwnTrash(ctx, web, () => agentTrashFolders([join(ctx.claudeDir, 'agents'), ...projectAgentDirs(agentFolders, ctx.home)]))
   const versions = createVersions({ ctx, exec, fetch: d.fetch })
 
-  let catalog: Catalog = loadCatalog(ctx).cat
-  let index = indexOf(catalog)
+  /** The public catalog alone: what leaves this computer, or comes from outside it, is compared with this one (core/private-catalog.md R16, R17). */
+  let publicCatalog: Catalog = loadCatalog(ctx).cat
+  let publicIndex = indexOf(publicCatalog)
+  /** The public catalog with the private one of this computer joined: what the window shows and installs. */
+  let catalog = publicCatalog
+  let index = publicIndex
+  let privateCatalog: PrivateCatalogInfo | null = null
+  let privateStamp = ''
+  joinPrivate()
   let feed = loadFeed(ctx)
   let community = loadCommunity(ctx)
   let tips = loadTips(ctx)
@@ -89,6 +100,46 @@ export function createController(d: Deps) {
   function send<E extends SaEvent>(channel: E, data: SaEvents[E]) {
     d.emit(channel, data)
   }
+
+  /** Joins the private catalog of the disk again, without running git; it never fails (R17). */
+  function joinPrivate(): void {
+    privateStamp = stampOfPrivate()
+    const own = loadPrivateCatalog(publicCatalog, ctx.data)
+    // The same object when there is nothing to join: nothing downstream has to compare two catalogs.
+    catalog = own && !own.problems.length ? (own.catalog as Catalog) : publicCatalog
+    index = catalog === publicCatalog ? publicIndex : indexOf(catalog)
+    privateCatalog = own
+      ? { url: own.config.url, items: own.items, packs: own.packs, problems: own.problems.slice(0, 5) }
+      : hasPrivateFolder(ctx.data)
+        ? { url: null, items: 0, packs: 0, problems: [{ pt: 'não consegui ler a configuração do catálogo privado', en: 'could not read the configuration of the private catalog' }] }
+        : null
+  }
+
+  /** The size and the date of its files: the terminal adds, updates and removes it while the agent runs. */
+  function stampOfPrivate(): string {
+    const p = privatePaths(ctx.data)
+    return [p.dir, p.config, p.catalog]
+      .map((f) => {
+        const st = statSync(f, { throwIfNoEntry: false })
+        return st ? (f === p.dir ? 'dir' : `${st.size}-${st.mtimeMs}`) : ''
+      })
+      .join('|')
+  }
+
+  /** Takes a change the terminal made to the private catalog, and sends the catalog to the windows. */
+  function refreshPrivate(): void {
+    if (stampOfPrivate() === privateStamp) return
+    joinPrivate()
+    send('catalog', catalog)
+  }
+
+  /** An installed thing of the private catalog, by its item or by a name of it: its name never leaves this computer. */
+  function privateEntries(): (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => boolean {
+    if (!privateCatalog) return () => false
+    const check = privateCheck(catalog)
+    return (e) => isPrivate(index.byId[e.itemId || '']) || check.entry(e.id) || check.entry(e.name)
+  }
+  const privateUnread = () => !!privateCatalog?.problems.length
 
   /** The previous version of each thing that can be rolled back. */
   function previous(): Record<string, PreviousInfo> {
@@ -110,6 +161,7 @@ export function createController(d: Deps) {
     checking,
     lastCheck: settings.get().lastCheck,
     claudeCode: claudeCode.state(),
+    privateCatalog,
   })
   const pushState = () => send('state', stateForWindow())
 
@@ -121,6 +173,7 @@ export function createController(d: Deps) {
     // of the read leaves the read with the version from before it.
     const before = alive()
     const since = versions.all()
+    refreshPrivate()
     lastScan = await scanner.scan(catalog, registry.get())
     // The Claude Code version for the banner: read once, again only when the claude on the PATH changed (claude-code-version.md R2).
     await claude.version().catch(() => null)
@@ -252,7 +305,9 @@ export function createController(d: Deps) {
   /** Request from the site, the terminal, the MCP connector or a call without the window key. */
   function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install'): boolean {
     // Roll back is per installed thing (key); the rest, per catalog item.
-    const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => index.byId[id])
+    // An install request comes from outside this window: it never reaches a private item (core/private-catalog.md R16).
+    const items = action === 'install' ? publicIndex : index
+    const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => items.byId[id])
     if (!known.length) return false
     pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
     send('request', pendingRequest)
@@ -295,10 +350,11 @@ export function createController(d: Deps) {
 
   async function round(again: boolean) {
     if (process.env.SA_NO_NET) return
-    const cat = await refreshCatalog(ctx, catalog, d.fetch, d.log, again ? undefined : retryLater)
+    const cat = await refreshCatalog(ctx, publicCatalog, d.fetch, d.log, again ? undefined : retryLater)
     if (cat) {
-      catalog = cat
-      index = indexOf(catalog)
+      publicCatalog = cat
+      publicIndex = indexOf(cat)
+      joinPrivate()
       send('catalog', catalog)
       await rescan()
     }
@@ -370,6 +426,24 @@ export function createController(d: Deps) {
     },
     get index() {
       return index
+    },
+    /** Without the private items: for the account, the report, the codes and the links. */
+    get publicCatalog() {
+      return publicCatalog
+    },
+    get publicIndex() {
+      return publicIndex
+    },
+    refreshPrivate,
+    /** The private catalog is here and cannot be used: what is private is not known. */
+    privateUnread: () => (refreshPrivate(), privateUnread()),
+    isPrivateEntry: (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => privateEntries()(e),
+    /** What the account may carry of this computer: nothing of the private catalog. null, that is, the last list stays: before the first read, and while what is private is not known. */
+    accountEntries(): Entry[] | null {
+      refreshPrivate()
+      if (!lastScan || privateUnread()) return null
+      const own = privateEntries()
+      return lastScan.entries.filter((e) => !own(e))
     },
     get feed() {
       return feed

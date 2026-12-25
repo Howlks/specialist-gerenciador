@@ -1,5 +1,5 @@
-// What of the library is private (docs/specs/core/git-backup.md): an item of the person's or the team's private catalog
-// never goes into a backup repository, not even its name. Pure: the callers give the catalog.
+// What of the library is private (docs/specs/core/git-backup.md R20, manager/drive-backup-and-export.md R9a): an item of the person's or the team's private catalog
+// never goes into a backup, in Git or in Drive, not even its name. Pure: the callers give the catalog.
 import { createCatalogLinker, type CatalogLinker } from 'specialist-context/browser'
 import { isPrivate } from '../private-catalog.ts'
 import type { Catalog } from '../types.ts'
@@ -48,6 +48,10 @@ export function privateCheck(catalog: Pick<Catalog, 'items' | 'packs'> | null): 
     },
   }
 }
+
+/** The key orders of the connector files (`file#mcpServers` to names), without the private names. */
+export const publicKeyOrders = (v: unknown, check: PrivateCheck): unknown =>
+  isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, names]) => [k, Array.isArray(names) ? names.filter((n) => !check.entry(String(n))) : names])) : v
 
 /**
  * profiles.json without what names a private item: the pins, each profile's lists and tools, and a profile that carries a

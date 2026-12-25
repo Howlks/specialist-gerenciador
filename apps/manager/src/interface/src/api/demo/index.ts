@@ -15,12 +15,13 @@ import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
 import { demoSecurityReport } from './security-report'
 import { demoSkill } from './skill'
+import { DEMO_PRIVATE, addDemoPrivate } from './team'
 import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -32,6 +33,8 @@ export function createDemoApi(): SaApi {
   const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
   // Sample weekly gains, so "Em alta esta semana" shows (community.md R13).
   for (const m of cat.items) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
+  const team = scenario('team')
+  if (team) addDemoPrivate(cat)
   const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
   // A released commit with its change summary, so the update and "O que mudou" show them (security-phase-2 R3).
   demoRelease(byId)
@@ -68,7 +71,7 @@ export function createDemoApi(): SaApi {
   const claudeUpdated = () => (claudeCode = { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: { kind: 'updated', version: CLAUDE_CODE_MIN, at: claudeAt() } })
   const state = (): ScanState => {
     if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null, claudeCode }
-    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null }
     return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
   }
   let loading: Promise<void> | null = null

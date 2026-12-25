@@ -236,6 +236,16 @@ export interface ScanState {
   claudeCode?: ClaudeCodeState | null
   /** The default model in Claude Code's settings.json and its context window (usage.md R25, R26). */
   context?: ContextInfo
+  /** The private catalog of this computer (core/private-catalog.md R17); null without one, absent in an older agent. */
+  privateCatalog?: PrivateCatalogInfo | null
+}
+
+/** Where the private catalog comes from, how much of it joined, and why it was left out (up to 5 problems). `url` null: its configuration cannot be read. */
+export interface PrivateCatalogInfo {
+  url: string | null
+  items: number
+  packs: number
+  problems: { pt: string; en: string }[]
 }
 
 export interface ContextInfo {
@@ -680,9 +690,10 @@ export interface AccountState {
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
  * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
  * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
- * (a file on this computer could not be read or written) and `partial` (the restore stopped after items went in).
+ * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in) and
+ * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {
@@ -697,7 +708,7 @@ export interface BackupCopy {
 export interface BackupLeftOutItem {
   id: string
   ai: string
-  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable'
+  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable' | 'private' | 'unknown'
 }
 
 /** A connector whose secret values stayed out: the field names to fill in again, never the values. */
@@ -710,7 +721,7 @@ export interface BackupStripped {
 export type BackupList = { ok: true; copies: BackupCopy[] } | { ok: false; error: BackupErrorCode }
 
 export type BackupResult =
-  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; stripped: BackupStripped[]; pruned: number }
+  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; profilesPrivate: number; stripped: BackupStripped[]; pruned: number }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 /** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */

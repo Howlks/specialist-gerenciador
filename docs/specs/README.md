@@ -175,7 +175,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
-- [Private catalog next to the public one](core/private-catalog.md) — partial
+- [Private catalog next to the public one](core/private-catalog.md)
 - [Reference setups](core/reference-setups.md)
 - [Rules and instruction files](core/rules-and-instructions.md)
 - [Security report](core/security-report.md)

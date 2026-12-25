@@ -1,8 +1,10 @@
 // Small tags: status, type, stars, "roda no seu PC", "instalado" and the loading circle.
 import type { CSSProperties, ReactNode } from 'react'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { cx } from '../lib/format'
 import { kindColor } from '../lib/catalog'
 import type { VerdictKind } from '../lib/verdict'
+import { useI18n } from '../state/context'
 import { Icon, type IconName } from './Icon'
 import s from './Badges.module.css'
 
@@ -37,6 +39,12 @@ export function Tag({ tone = 'plain', title, children }: { tone?: TagTone; title
       {children}
     </span>
   )
+}
+
+/** Marks an item or a pack of the private catalog (core/private-catalog.md R17). */
+export function PrivateTag({ of: x }: { of: { private?: unknown } | null | undefined }) {
+  const { t } = useI18n()
+  return isPrivate(x) ? <Tag title={t('priv.tip')}>{t('priv.tag')}</Tag> : null
 }
 
 /** Item type with the small colored square. */

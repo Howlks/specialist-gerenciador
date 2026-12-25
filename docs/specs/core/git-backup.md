@@ -16,7 +16,7 @@ R4. The working copy is `~/.specialist-agent/git-backup/`. It is only a cache: e
 
 **What goes**
 R5. The repository holds `manifest.json` (`version: 1`, `stored`, `keyOrders`), `profiles.json`, `library/<ai>/<kind>/<name>` and a `.gitattributes` with `* -text`. Active profiles, measurements, the account, the catalog and what the controller created do not go.
-R6. The content is the one `buildBackup` makes for Drive (`manager/drive-backup-and-export.md` R4 to R9): an item in the AI's own file, outside the home folder, with a secret file, a known key format or a link is left out with its reason; a connector goes without its `env` and `headers` values; the home folder becomes `~`. The limit is 20 MB in all.
+R6. The content is the one `buildBackup` makes for Drive (`manager/drive-backup-and-export.md` R4 to R9a): an item in the AI's own file, outside the home folder, with a secret file, a known key format or a link is left out with its reason; a connector goes without its `env` and `headers` values; the home folder becomes `~`. The limit is 20 MB in all.
 R7. Before anything leaves, every file is checked once more, binary and UTF-16 ones too, for a known key format and for a generated-looking value given to a name that says secret (`API_KEY=…`, `"clientSecret": "…"`). A match leaves the whole item, or `profiles.json`, out. An example value (`your-key`) or a variable reference does not count.
 R8. In a connector, a value that only its name tells is secret is also masked: `--token` and its value in separate arguments, a header argument, a nested field such as `oauth.clientSecret`. The Drive backup gets this too.
 R9. `.git` and `node_modules` inside an item do not go and do not take it out.

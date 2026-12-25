@@ -186,6 +186,9 @@ export function savePrivateCatalog(root: string, config: Omit<PrivateConfig, 've
 /** Whether there is anything of the private catalog on this computer, an unreadable configuration included. */
 export const hasPrivateFolder = (root: string): boolean => existsSync(privatePaths(root).dir)
 
+/** The private catalog is on this computer and cannot be used: what is private is not known, so no backup can be sent. */
+export const privateUnread = (own: LoadedPrivate | null, root: string): boolean => (own ? own.problems.length > 0 : hasPrivateFolder(root))
+
 /** Forgets the private catalog: removes its folder. What was installed from it stays. */
 export function removePrivateCatalog(root: string): void {
   removeTree(privatePaths(root).dir)

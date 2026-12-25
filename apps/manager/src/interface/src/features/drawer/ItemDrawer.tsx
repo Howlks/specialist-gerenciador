@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { videosToShow } from '@specialist-agent/core/media'
 import type { CatalogItem } from '../../../../shared/catalog'
 import type { Entry, Lang, ScanState } from '../../../../shared/types'
-import { Kind, Stars, Tag } from '../../components/Badges'
+import { Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
 import { Drawer } from '../../components/Drawer'
 import { Tabs, type TabItem } from '../../components/Tabs'
 import type { TextKey } from '../../i18n'
@@ -108,6 +108,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
         <>
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
+          <PrivateTag of={m} />
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />}

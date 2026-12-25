@@ -3,6 +3,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { isBlockedItem } from '@specialist-agent/core/filters'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
@@ -142,12 +143,12 @@ export function createRpc(d: RpcDeps) {
   const T = () => texts(lang())
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
-  const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
+  const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog })
   const backup =
     d.backup ??
-    createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+    createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
   const skills = createSkillMaker(ctx)
@@ -277,8 +278,9 @@ export function createRpc(d: RpcDeps) {
     changelog: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e) return null
-      const f = process.env.SA_NO_NET ? undefined : d.fetch
       const m = c.index.byId[e.itemId || ''] || null
+      // The repository of a private item is not asked about on the internet (core/private-catalog.md R17).
+      const f = process.env.SA_NO_NET || isPrivate(m) ? undefined : d.fetch
       const log = await whatsNew(e, m, c.statusInfo(e.key), c.versions.previous(e.key), f, lang())
       // A released commit adds its summary, what it starts to ask for and the instruction text (rollback-skip-whats-new.md R25).
       const release = log && (await releases(e, m, c.statusInfo(e.key), c.versions.previous(e.key)))
@@ -363,7 +365,7 @@ export function createRpc(d: RpcDeps) {
     pickFolder: async () => (inWindow(null), d.system.pickFolder(ctx.base, T().pickFolder)),
     decode: async (code) => {
       const t = text(code, 2000)
-      return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
+      return isSetupCode(t) ? decodeCode(t).filter((id) => c.publicIndex.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
     // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list, with what changed since the upload
@@ -374,7 +376,7 @@ export function createRpc(d: RpcDeps) {
       if (!e) return { ok: false, code: 'no-item' }
       // Only builds again what is missing or out of date: the .zip the user may be uploading right now stays as it is.
       const r = c.web.exportSkills(e, { onlyIfStale: true })
-      if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
+      if (r.ok && !c.isPrivateEntry(e)) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
       return r
     },
     webMarkSent: async (key, names, on) => {
@@ -388,7 +390,7 @@ export function createRpc(d: RpcDeps) {
       const before = c.web.get(k)
       const list = c.web.forget(k, only, c.entryByKey)
       const gone = (before?.files || []).filter((f) => !only || f.name === only)
-      if (before && gone.length) account.webSent(gone.map((f) => `${before.key}/${f.name}`), before.itemId, false)
+      if (before && gone.length && !c.isPrivateEntry({ id: before.key, name: before.name, itemId: before.itemId })) account.webSent(gone.map((f) => `${before.key}/${f.name}`), before.itemId, false)
       return list
     },
     updateCheck: async () => selfUpdate.check(),

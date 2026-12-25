@@ -51,6 +51,7 @@ function controller() {
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
     entries: [plugin],
+    isPrivateEntry: () => false,
     agentSources: (names: string[]) => (effects.push('agentSources'), names.map((name) => ({ name, kind: 'user', path: '/casa/.claude/agents/' + name + '.md' }))),
     rescan: async () => void effects.push('rescan'),
     // Like the real one: it only stores (and says it stored) when some id exists in the catalog.

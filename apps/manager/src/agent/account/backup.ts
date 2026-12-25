@@ -2,6 +2,7 @@
 // Drive calls stay here, the window only asks. What a copy carries, the secret detector and the restore are the rules
 // of packages/core; the Drive requests are packages/sync's.
 import { byNewest, copiesToPrune } from '@specialist-agent/core/backup/copies'
+import { privateCheck } from '@specialist-agent/core/backup/private'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
@@ -12,8 +13,10 @@ import type { Ctx } from '../env.ts'
 
 export interface DriveBackupDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
-  /** The catalog the agent has now (null before the first load). */
+  /** The catalog the agent has now, with the private one of this computer joined (null before the first load). */
   catalog: () => Catalog | null
+  /** The private catalog is on this computer and cannot be used: what is private is not known. */
+  privateUnread: () => boolean
   /** The signed-in account's copies in Drive; null when signed out. */
   store: () => BackupStore | null
   /** This computer: its fixed id and its name. */
@@ -75,14 +78,16 @@ export function createDriveBackup(d: DriveBackupDeps) {
 
   /**
    * "Fazer cópia agora" (R2 to R11): builds the copy (refused before any request when the library cannot be read or it
-   * is above 20 MB), sends it, then deletes only this computer's copies beyond the 5 newest. A deletion that fails
+   * is above 20 MB, and when what is private is not known), sends it, then deletes only this computer's copies beyond the 5 newest. A deletion that fails
    * leaves that copy for the next backup.
    */
   function backupNow(lang: Lang): Promise<BackupResult> {
     return exclusive(async (store) => {
+      // Asked first: it also takes a private catalog the terminal changed meanwhile, before the catalog below is read (R9a).
+      if (d.privateUnread()) return { ok: false as const, error: 'private' as const }
       const c = d.computer()
       const computer = { id: c.id, name: c.name.trim().slice(0, NAME_MAX) || (lang === 'en' ? 'Computer' : 'Computador') }
-      const built = inLanguage(lang, () => buildBackup(controller(), { computer, now: now() }))
+      const built = inLanguage(lang, () => buildBackup(controller(), { computer, check: privateCheck(d.catalog()), now: now() }))
       const at = built.backup.at
       const id = await store.upload(built.text, { device: computer.id, computer: computer.name, at })
       // The copy is saved from here on: a listing that fails only leaves the pruning for the next backup (R10).
@@ -105,7 +110,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
         }
       }
       const copy: BackupCopy = { id, computer: computer.name, at, size: built.bytes, here: true }
-      return { ok: true as const, copy, items: built.items, leftOut: built.backup.leftOut, stripped: built.backup.stripped, pruned }
+      return { ok: true as const, copy, items: built.items, leftOut: built.leftOut, profilesPrivate: built.profilesPrivate, stripped: built.backup.stripped, pruned }
     })
   }
 

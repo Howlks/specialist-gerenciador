@@ -117,6 +117,7 @@ async function agent(google: ReturnType<typeof fakeGoogle>, home: string, name =
   const backup = createDriveBackup({
     ctx,
     catalog: () => null,
+    privateUnread: () => false,
     store: () => account.backupStore(),
     computer: () => account.computer(),
     driveError: (e) => account.driveError(e),
@@ -172,6 +173,18 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     writeFileSync(f.ctl.library.file, '{ quebrado')
     expect(await call<BackupResult>('backupNow')).toMatchObject({ ok: false, error: 'library' })
     expect(google.g.uploads).toBe(0)
+  })
+
+  test('a private catalog with a problem: refused with no upload; a private item stays out and only the window hears its name (R9a)', async () => {
+    const google = fakeGoogle()
+    const f = sourceHome()
+    expect(await (await agent(google, f.home, 'Notebook', DEVICE, { privateUnread: () => true })).call<BackupResult>('backupNow')).toMatchObject({ ok: false, error: 'private' })
+    expect(google.g.uploads).toBe(0)
+    const own = { id: 'acme-video', name: 'Acme video', kind: 'skill', private: true, i: { t: 'skilldir', url: 'https://git.example/acme', dir: 'remotion-video' } }
+    const r = await (await agent(google, f.home, 'Notebook', DEVICE, { catalog: () => ({ items: [own], packs: [] }) as never })).call<BackupResult>('backupNow')
+    expect(r).toMatchObject({ ok: true, items: 1, leftOut: [{ id: 'claude:skill:remotion-video', reason: 'private' }] })
+    const [[, file]] = google.backups()
+    expect(file!.body).not.toMatch(/remotion-video|acme/i)
   })
 
   test('lists every copy without the key, newest first, marking this computer’s (R12)', async () => {

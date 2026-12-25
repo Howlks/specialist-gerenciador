@@ -12,14 +12,14 @@ import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
-import { linkerOf, namesOf, privateCheck, publicProfiles, type PrivateCheck } from '../backup/private.ts'
+import { linkerOf, namesOf, privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { indexCatalog, securityLevel } from '../catalog.ts'
 import { isBlockedItem } from '../filters.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type BuiltBackup, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -324,12 +324,8 @@ export interface GitBackupChange {
   ai: string
 }
 
-/** An item that does not go; `private`: it comes from a private catalog; `unknown`: its id is in no catalog of this computer. */
-export interface GitLeftOut {
-  id: string
-  ai: string
-  reason: BackupLeftOut['reason'] | 'private' | 'unknown'
-}
+/** An item that does not go, with the same reasons as in Drive. */
+export type GitLeftOut = BackupLeftOut
 
 /**
  * What the repository has and this send does not, and stays there as it is. `leftOut`: it is here and cannot go, for the
@@ -386,27 +382,19 @@ export function carriesSecret(path: string, data: Buffer): boolean {
 /** Folders that are not the item's content and that git would not take. */
 const notContent = (path: string) => path.split('/').some((s) => s.toLowerCase() === '.git' || s === 'node_modules')
 
-/** The key orders of the connector files (`file#mcpServers` to names), without the private names. */
-const publicKeyOrders = (v: unknown, check: PrivateCheck): unknown =>
-  isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, names]) => [k, Array.isArray(names) ? names.filter((n) => !check.entry(String(n))) : names])) : v
-
 function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { files: Map<string, Buffer>; leftOut: GitLeftOut[]; stripped: StrippedConnector[]; items: number; profiles: number; profilesPrivate: number } {
-  let backup: LibraryBackup
+  let built: BuiltBackup
   try {
-    backup = buildBackup(ctl, { computer: { id: '', name: '' }, now }).backup
+    built = buildBackup(ctl, { computer: { id: '', name: '' }, check, now })
   } catch (e) {
     if (e instanceof BackupError) throw new GitBackupError(e.code, e.message)
     throw e
   }
-  const leftOut: GitLeftOut[] = [...backup.leftOut]
+  const { backup } = built
+  const leftOut: GitLeftOut[] = [...built.leftOut]
   const files = new Map<string, Buffer>()
   files.set('.gitattributes', Buffer.from('* -text\n'))
   const stored = recordsOf(backup.manifest).filter((record) => {
-    const own = check.record(record)
-    if (own) {
-      leftOut.push({ ...changeOf(record), reason: own })
-      return false
-    }
     const mine = backup.files.filter((f) => inside(record, f.path) && !notContent(f.path)).map((f) => [f.path, Buffer.from(f.data, 'base64')] as const)
     if (mine.some(([path, data]) => carriesSecret(path, data)) || carriesSecret('', Buffer.from(JSON.stringify(record)))) {
       leftOut.push({ id: String(record.id), ai: String(record.ai), reason: 'secretText' })
@@ -416,18 +404,17 @@ function payloadOf(ctl: ContextController, now: Date, check: PrivateCheck): { fi
     return true
   })
   stored.sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : 1))
-  const manifest = Buffer.from(`${JSON.stringify({ ...backup.manifest, stored, ...('keyOrders' in backup.manifest ? { keyOrders: publicKeyOrders(backup.manifest.keyOrders, check) } : {}) }, null, 2)}\n`)
+  const manifest = Buffer.from(`${JSON.stringify({ ...backup.manifest, stored }, null, 2)}\n`)
   if (hasSecret(manifest.toString('utf8'))) throw new GitBackupError('library', 'secret in the manifest')
   files.set(MANIFEST, manifest)
   let profiles = 0
   let profilesPrivate = 0
   if (backup.profiles !== null) {
-    const { text, removed } = publicProfiles(backup.profiles, check)
-    if (text === null) leftOut.push({ id: PROFILES, ai: '', reason: 'unreadable' })
-    else if (carriesSecret('', Buffer.from(text))) leftOut.push({ id: PROFILES, ai: '', reason: 'secretText' })
+    const text = backup.profiles
+    if (carriesSecret('', Buffer.from(text))) leftOut.push({ id: PROFILES, ai: '', reason: 'secretText' })
     else {
       files.set(PROFILES, Buffer.from(text))
-      profilesPrivate = removed
+      profilesPrivate = built.profilesPrivate
       const p: unknown = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text)
       profiles = isObj(p) && isObj(p.profiles) ? Object.keys(p.profiles).length : 0
     }

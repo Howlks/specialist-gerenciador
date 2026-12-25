@@ -1,10 +1,10 @@
 # Private catalog next to the public one
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
-The user or the team points Specialist Agent at their own Git repository, with items and packs in the catalog's format. The terminal shows them next to the public ones, marked as private, and a pack can mix the two. Everything is free. Access is the user's own Git access: the project reads and keeps no credential. The terminal and the core are done; the manager side (R17) is not. User guide: `docs/TEAMS.md`.
+The user or the team points Specialist Agent at their own Git repository, with items and packs in the catalog's format. The terminal and the manager show them next to the public ones, marked as private, and a pack can mix the two. Everything is free. Access is the user's own Git access: the project reads and keeps no credential. User guide: `docs/TEAMS.md`.
 
 ## Rules
 
@@ -28,27 +28,31 @@ R13. The joined catalog also passes `validateCatalog`: `deps`, `req.from` and `m
 **Where it shows, and what never leaves the computer**
 R14. `catalog`, `combos`, `install` and `project` see the private items, marked "privado". They have no stars, no seal and no "novo" mark (`isNew` is false). The plan carries the `private` notice: "Itens privados, sem verificação do Specialist Agent: (names)".
 R15. The MCP connector does not show them, because what it answers goes to the AI's company. `private add --connector` turns it on, after its own warning: then the cards and packs carry `private: true` and `security` is `null`. `recommend` marks them with `private: true` too. Without it, `search_catalog`, `get_item`, `install_plan` and `recommend` answer as if the item did not exist, and the connector's controller does not know the private catalog. An item already installed is a local skill or connector like any other: `find_skills` finds it by its own name. A new choice applies when the connector starts again.
-R16. Nothing made to be shared carries a private id: the `SA-` code of `combos` leaves them out and says how many, `profile export` and `report` use only the public catalog, `project --write` leaves out a private item that was not already in the file, and `backup push` leaves out private items and what names them (`git-backup.md` R20). A `specialist-agent://` link never reaches them. `open`, `open_in_app` and the window step of `project` do not send them to the manager: the terminal installs.
+R16. Nothing made to be shared carries a private id: the `SA-` code of `combos` leaves them out and says how many, `profile export` and `report` use only the public catalog, `project --write` leaves out a private item that was not already in the file, and `backup push` leaves out private items and what names them (`git-backup.md` R20). A `specialist-agent://` link never reaches them. `open`, `open_in_app` and the window step of `project` do not send them to the manager: the terminal installs. In the manager, the account, the version code, the report, the links and the Drive backup use only the public one (R17).
 
-**Manager (not built)**
-R17. The agent joins the private catalog with `loadPrivateCatalog` and again after each new public one, without running `git`. The window marks the items as private, with no security section, and the Drive snapshot leaves them out. Until then the manager neither reads nor sends them.
+**Manager**
+R17. The agent joins the private catalog with `loadPrivateCatalog` at the start, after each new public one and whenever its files changed on the disk (looked at on each read of what is installed), without running `git`. The window marks items and packs "Privado" ("Private"), says in the drawer that nobody checked them, and shows no security tab, no "novo" and no form that sends a tip. A catalog with a problem stays out whole, and "Descobrir" shows up to 5 of its problems.
+R18. What the agent sends or receives knows only the public one: an install request from a link, the site or the connector never reaches a private item, a decoded code drops it, the `SA-` code of an update leaves it out, the security report does not know it, and nothing is asked on the internet about its repository. The account's snapshot of this computer leaves out what is linked to a private item, by its item or its name; while the catalog has a problem, the last snapshot stays. The Drive backup: `manager/drive-backup-and-export.md` R9a.
 
 ## Files
 
 - `packages/core/src/private-catalog.ts:29` — `isPrivate`; `:40` — `hasHiddenChars`; `:58` — `privateUrlProblem`; `:197` — `mergePrivateCatalog` (R1, R9 to R13)
-- `packages/core/src/node/private-catalog.ts:63` — `loadPrivateCatalog`; `:121` — `fetchPrivateCatalog`; `:179` — `savePrivateCatalog`; `:190` — `removePrivateCatalog` (R3 to R8)
+- `packages/core/src/node/private-catalog.ts:63` — `loadPrivateCatalog`; `:121` — `fetchPrivateCatalog`; `:179` — `savePrivateCatalog`; `:193` — `removePrivateCatalog` (R3 to R8); `privateUnread`, shared by both backups
 - `packages/cli/src/commands/private.ts:62` — `privateCatalog`, the command (R1 to R8)
 - `packages/cli/src/context.ts:68` — `loadCliCatalog`: `catalog`, `publicCatalog` and `privateCatalog` (R9, R14 to R16)
 - `packages/cli/src/policy.ts:46` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)
+- `apps/manager/src/agent/controller.ts` — `joinPrivate`, `refreshPrivate`, `accountEntries`; `apps/manager/src/interface/src/features/team/PrivateProblem.tsx:6` — `PrivateProblem`; `apps/manager/src/interface/src/components/Badges.tsx` — `PrivateTag` (R17, R18)
 
 ## Tests
 
 - `packages/core/test/private-catalog.test.ts` — R1, R9 to R14: what joins, what is dropped, impersonation and hostile content
 - `packages/cli/test/private.test.ts` — R1 to R8 with a real local repository and a fake home; R14 to R16
+- `apps/manager/tests/agent/private-catalog.test.ts` — R17 and R18 with the real controller; `apps/manager/tests/interface/private-items.test.tsx` — the marks, the drawer and the notice, in both languages
 
 ## Known failures
 
 - Decided on 2026-12-24, the conservative option in each: the items stay out of the connector unless asked for (R15); the repository is not kept, only its checked `catalog.json` (R3); an item of a public repository is refused, even for another skill of it (R11), so the pack uses the public id.
 - What an item's command does cannot be checked: a private item runs what its repository says, after the plan shows it and the person confirms.
-- An installed private item shows in the manager as an item outside the catalog, until R17.
+- Adding, updating and removing the private catalog is only in the terminal.
+- What the account sent before the catalog was added stays in Drive until the next sync replaces it.
 - Outside this spec: more than one private catalog, automatic update, and the security read of the private items (`planned/analyze-outside-item.md`).

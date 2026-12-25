@@ -53,15 +53,15 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/components/Table.tsx:9` — `Table` (the lean table of R28)
 - `apps/manager/src/interface/src/styles/app-tokens.css:4` — the window's text tones (R34)
 - `apps/manager/src/interface/src/components/Chip.tsx:6` — `Chips` with a group name (R33)
-- `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
+- `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:89` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:223` — `tabOf`; `:226` — `isFirstCheck`
 - `apps/manager/src/interface/src/state/store.ts:98` — `installed` (filters and open tab); `:130` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:519` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:60` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:229` — `update`; `:243` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:63` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:230` — `update`; `:244` — `toggle` in the agent
 
 ## Tests
 

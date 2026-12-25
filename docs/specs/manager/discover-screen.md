@@ -40,7 +40,7 @@ R20. An item curation blocked (`core/install-plan.md` R27): the card's button re
 - `apps/manager/src/interface/src/lib/verdict.ts:36` — the core's verdict with the window's text
 - `packages/core/src/filters.ts` — the filter
 - `packages/core/src/filter-texts.ts:85` — filter texts ("Limpar tudo", "Filtros")
-- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:34` — `DiscoverCard`, the blocked button; `apps/manager/src/interface/src/features/discover/Community.tsx:33` — `PackCard`, the blocked line, and `:125` — the trending button (R20)
+- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:35` — `DiscoverCard`, the blocked button; `apps/manager/src/interface/src/features/discover/Community.tsx:33` — `PackCard`, the blocked line, and `:125` — the trending button (R20)
 
 ## Tests
 
