@@ -3420,4 +3420,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/creators/willian-design"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/creators/willian-design"/>
   </url>
+  <url><loc>https://specialistagent.com.br/newsletter</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/pt/newsletter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/newsletter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/newsletter"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/pt/newsletter</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/pt/newsletter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/newsletter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/newsletter"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/newsletter/2026-W53</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/pt/newsletter/2026-W53"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/newsletter/2026-W53"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/newsletter/2026-W53"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/pt/newsletter/2026-W53</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/pt/newsletter/2026-W53"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/newsletter/2026-W53"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/newsletter/2026-W53"/>
+  </url>
 </urlset>

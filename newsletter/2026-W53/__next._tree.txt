@@ -1,0 +1,10 @@
+:HL["/_next/static/chunks/0xrtsr-7djvqr.css","style"]
+:HL["/_next/static/chunks/1fljtmnls0kmn.css","style"]
+:HL["/_next/static/chunks/3_6zed_ffdtqq.css","style"]
+:HC["/",""]
+:HL["/_next/static/chunks/0mwzo77lm_4if.css","style"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"week","t":"oc","k":"2026-W53","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"newsletter","h":262208,"c":"$Q3"}]]
+1:[["children",{"s":"(site)","h":262192,"c":"$Q2"}]]
+0:{"b":"_dtCxuz467r4h_9nvCowl","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

@@ -36,7 +36,7 @@ Em português: o Specialist Agent é um gerenciador de pacotes para agentes de I
 
 ## Packs
 
-- [Agency-quality websites](https://specialistagent.com.br/packs/agencia): Beautiful animated screens and websites. Works in all three versions of Claude.
+- [Agency-quality websites](https://specialistagent.com.br/packs/agencia): Beautiful animated screens and websites. Three of the four items also work in Claude in the browser.
 - [Agents as a game](https://specialistagent.com.br/packs/agentes-jogo): Watch your agents work as if in a game: a pixel art office, a little pet that reacts on your desktop, a HUD with context and tasks, and terminal themes.
 - [Essential mods kit](https://specialistagent.com.br/packs/mods-essenciais): A brake on dangerous commands with a replay of edits, a HUD with context, limits and agents, a live file tree, themes, a cache cost warning, a memory of your corrections and Anthropic's mod that points out what slipped by.
 - [Video factory for your channel](https://specialistagent.com.br/packs/canal): An explainer video with narration, images and animation, from a script.

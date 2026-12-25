@@ -7,6 +7,16 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "newsletter:2026-W53",
+   "url": "https://specialistagent.com.br/newsletter/2026-W53",
+   "title": "Newsletter: Lançamento: saiba o que muda antes de instalar · Newsletter: Launch: know what changes before you install",
+   "content_text": "Newsletter: Lançamento: saiba o que muda antes de instalar.\n\nNewsletter: Launch: know what changes before you install.",
+   "date_published": "2027-01-01T12:00:00Z",
+   "tags": [
+    "newsletter"
+   ]
+  },
+  {
    "id": "added:open-code-review",
    "url": "https://specialistagent.com.br/items/open-code-review",
    "title": "Novo no catálogo: Open Code Review · New in the catalog: Open Code Review",
@@ -130,7 +140,7 @@
    "id": "release:3.66.1",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.66.1",
    "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.66.1 · Manager release: Specialist Agent 3.60.0 to 3.66.1",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.66.1. Skills e conectores instalam em oito IAs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode. Plugins e agentes, só no Claude Code. Um perfil pode deixar ligadas só algumas ferramentas de um conector também no Antigravity, no VS Code, no Gemini CLI e no OpenCode. A IA só pode pedir a troca de perfil: quem confirma é você. O catálogo tem regras, os textos curtos que a IA lê em toda conversa. Elas instalam pelo terminal, e você pode usar as suas. A cópia da biblioteca num repositório Git ou no Drive agora vale para as cinco IAs novas e deixa de fora os valores secretos dos conectores de todas elas. Antes de trazer uma cópia, você vê o que cada conector roda. O programa recusa uma versão nova que venha sem o arquivo de assinatura. No Linux, um conector com rede e pastas limitadas segue a política da equipe toda vez que inicia.\n\nManager release: Specialist Agent 3.60.0 to 3.66.1. Skills and connectors install in eight AIs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode. Plugins and agents, only in Claude Code. A profile can keep on only some of a connector's tools in Antigravity, VS Code, Gemini CLI and OpenCode too. The AI can only ask to change the profile: you are the one who confirms. The catalog has rules, the short texts the AI reads in every conversation. They install from the terminal, and you can use your own. The backup of the library in a Git repository or in Drive now covers the five new AIs and leaves out the secret values of the connectors of all of them. Before you bring a copy in, you see what each connector runs. The program refuses a new version that comes without its signature file. On Linux, a connector with limited network and folders follows the team policy every time it starts.",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.66.1. A análise de segurança agora segue os atalhos (links) dentro dos repositórios. Quando ela não consegue ler alguma instrução de um item, ele aparece como \"Revise antes\", com o motivo, e não como analisado. Programas que se atualizam sozinhos avisam antes de instalar: a versão que chega depois não passa pela nossa análise. O aviso diz como desligar isso. O conector comfyui-mcp não instala mais o painel dele no ComfyUI nem se atualiza por conta própria. Se você já tinha instalado, remova e instale de novo para valer. Um programa instalado numa versão diferente da que analisamos agora aparece como \"Versão não analisada\". Skills e conectores instalam em oito IAs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode. Plugins e agentes, só no Claude Code. Um perfil pode deixar ligadas só algumas ferramentas de um conector também no Antigravity, no VS Code, no Gemini CLI e no OpenCode. A IA só pode pedir a troca de perfil: quem confirma é você. O catálogo tem regras, os textos curtos que a IA lê em toda conversa. Elas instalam pelo terminal, e você pode usar as suas. A cópia da biblioteca num repositório Git ou no Drive agora vale para as cinco IAs novas e deixa de fora os valores secretos dos conectores de todas elas. Antes de trazer uma cópia, você vê o que cada conector roda.\n\nManager release: Specialist Agent 3.60.0 to 3.66.1. The security analysis now follows the shortcuts (links) inside the repositories. When it cannot read some instruction of an item, the item shows as \"Review first\", with the reason, and not as analyzed. Programs that update themselves say so before the install: the version that arrives later does not go through our analysis. The notice says how to turn that off. The comfyui-mcp connector no longer installs its panel in ComfyUI nor updates itself. If you already had it, remove it and install it again for this to work. A program installed at a version other than the one we analyzed now shows as \"Version not analyzed\". Skills and connectors install in eight AIs: Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode. Plugins and agents, only in Claude Code. A profile can keep on only some of a connector's tools in Antigravity, VS Code, Gemini CLI and OpenCode too. The AI can only ask to change the profile: you are the one who confirms. The catalog has rules, the short texts the AI reads in every conversation. They install from the terminal, and you can use your own. The backup of the library in a Git repository or in Drive now covers the five new AIs and leaves out the secret values of the connectors of all of them. Before you bring a copy in, you see what each connector runs.",
    "date_published": "2026-12-25T12:00:00Z",
    "tags": [
     "app"
@@ -494,16 +504,6 @@
    "date_published": "2026-12-24T12:00:00Z",
    "tags": [
     "pack"
-   ]
-  },
-  {
-   "id": "change:2026-12-23:updated:anthropic-skills:seal",
-   "url": "https://specialistagent.com.br/items/anthropic-skills",
-   "title": "Selo mudou: Skills oficiais da Anthropic · Seal changed: Anthropic's official skills",
-   "content_text": "Selo mudou: Skills oficiais da Anthropic. De Analisado para Revise antes\n\nSeal changed: Anthropic's official skills. From Analyzed to Review first",
-   "date_published": "2026-12-23T12:00:00Z",
-   "tags": [
-    "item"
    ]
   }
  ]

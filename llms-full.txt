@@ -12,7 +12,7 @@ Every official pack with its items, then every catalog item. The same data as [c
 
 ### [Agency-quality websites](https://specialistagent.com.br/packs/agencia)
 
-Beautiful animated screens and websites. Works in all three versions of Claude.
+Beautiful animated screens and websites. Three of the four items also work in Claude in the browser.
 
 Items: [UI UX Pro Max](https://specialistagent.com.br/items/ui-ux-pro-max), [Frontend Design](https://specialistagent.com.br/items/frontend-design), [Emil Kowalski's skills](https://specialistagent.com.br/items/emil), [Impeccable](https://specialistagent.com.br/items/impeccable)
 
