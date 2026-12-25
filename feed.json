@@ -7,10 +7,60 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "added:astrowind",
+   "url": "https://specialistagent.com.br/items/astrowind",
+   "title": "Novo no catálogo: AstroWind · New in the catalog: AstroWind",
+   "content_text": "Novo no catálogo: AstroWind. Programa\n\nNew in the catalog: AstroWind. App",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:astro-paper",
+   "url": "https://specialistagent.com.br/items/astro-paper",
+   "title": "Novo no catálogo: AstroPaper · New in the catalog: AstroPaper",
+   "content_text": "Novo no catálogo: AstroPaper. Programa\n\nNew in the catalog: AstroPaper. App",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:shadcn-admin",
+   "url": "https://specialistagent.com.br/items/shadcn-admin",
+   "title": "Novo no catálogo: Shadcn Admin · New in the catalog: Shadcn Admin",
+   "content_text": "Novo no catálogo: Shadcn Admin. Programa\n\nNew in the catalog: Shadcn Admin. App",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:nextjs-boilerplate",
+   "url": "https://specialistagent.com.br/items/nextjs-boilerplate",
+   "title": "Novo no catálogo: Next.js Boilerplate · New in the catalog: Next.js Boilerplate",
+   "content_text": "Novo no catálogo: Next.js Boilerplate. Programa\n\nNew in the catalog: Next.js Boilerplate. App",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:next-enterprise",
+   "url": "https://specialistagent.com.br/items/next-enterprise",
+   "title": "Novo no catálogo: Next.js Enterprise Boilerplate · New in the catalog: Next.js Enterprise Boilerplate",
+   "content_text": "Novo no catálogo: Next.js Enterprise Boilerplate. Programa\n\nNew in the catalog: Next.js Enterprise Boilerplate. App",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "release:3.63.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.63.0",
    "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.63.0 · Manager release: Specialist Agent 3.60.0 to 3.63.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.63.0. Analyze loose agent files, by their front matter, in a folder or one by one Sign the package and check the signature before the agent updates itself Read the commands an agent file runs on its own The item says where its npm packages were built from The quarterly ecosystem report, with a first draft to review Analyze a folder or a GitHub repository from outside the catalog Weigh, count, tip and profile the Claude Code agents, the user's own included Name the pairs of items that do the same job\n\nManager release: Specialist Agent 3.60.0 to 3.63.0. Analyze loose agent files, by their front matter, in a folder or one by one Sign the package and check the signature before the agent updates itself Read the commands an agent file runs on its own The item says where its npm packages were built from The quarterly ecosystem report, with a first draft to review Analyze a folder or a GitHub repository from outside the catalog Weigh, count, tip and profile the Claude Code agents, the user's own included Name the pairs of items that do the same job",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.63.0.\n\nManager release: Specialist Agent 3.60.0 to 3.63.0.",
    "date_published": "2026-12-25T12:00:00Z",
    "tags": [
     "app"
@@ -400,7 +450,7 @@
    "id": "release:3.59.13",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.13",
    "title": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13 · Manager release: Specialist Agent 3.59.3 to 3.59.13",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)\n\nManager release: Specialist Agent 3.59.3 to 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13.\n\nManager release: Specialist Agent 3.59.3 to 3.59.13.",
    "date_published": "2026-12-18T12:00:00Z",
    "tags": [
     "app"
@@ -410,7 +460,7 @@
    "id": "release:3.59.2",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.2",
    "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2 · Manager release: Specialist Agent 3.56.1 to 3.59.2",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog\n\nManager release: Specialist Agent 3.56.1 to 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2.\n\nManager release: Specialist Agent 3.56.1 to 3.59.2.",
    "date_published": "2026-12-13T12:00:00Z",
    "tags": [
     "app"
@@ -454,56 +504,6 @@
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "item"
-   ]
-  },
-  {
-   "id": "added:ugc-video-ad",
-   "url": "https://specialistagent.com.br/items/ugc-video-ad",
-   "title": "Novo no catálogo: Anúncio UGC feito com IA · New in the catalog: UGC ad made with AI",
-   "content_text": "Novo no catálogo: Anúncio UGC feito com IA. Skill\n\nNew in the catalog: UGC ad made with AI. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:marketplace-listing",
-   "url": "https://specialistagent.com.br/items/marketplace-listing",
-   "title": "Novo no catálogo: Anúncio para Shopee e Mercado Livre · New in the catalog: Listing for Shopee and Mercado Livre",
-   "content_text": "Novo no catálogo: Anúncio para Shopee e Mercado Livre. Skill\n\nNew in the catalog: Listing for Shopee and Mercado Livre. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:customer-replies",
-   "url": "https://specialistagent.com.br/items/customer-replies",
-   "title": "Novo no catálogo: Respostas para clientes · New in the catalog: Customer replies",
-   "content_text": "Novo no catálogo: Respostas para clientes. Skill\n\nNew in the catalog: Customer replies. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:quote-builder",
-   "url": "https://specialistagent.com.br/items/quote-builder",
-   "title": "Novo no catálogo: Orçamento detalhado · New in the catalog: Itemized quote",
-   "content_text": "Novo no catálogo: Orçamento detalhado. Skill\n\nNew in the catalog: Itemized quote. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "pack:geo-brand-visibility",
-   "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
-   "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
-   "content_text": "Pack novo: GEO: sua marca nas respostas das IAs.\n\nNew pack: GEO: your brand in AI answers.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
    ]
   }
  ]

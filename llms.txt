@@ -1,10 +1,10 @@
 # Specialist Agent
 
-> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.
+> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor, Codex and other AIs, installed in one go.
 
-Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor, Codex and VS Code). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
 
-Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.
+Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex e VS Code, com um plano para você confirmar antes.
 
 ## Install
 
@@ -19,6 +19,7 @@ Em português: o Specialist Agent é um gerenciador de pacotes para agentes de I
 - [Packs](https://specialistagent.com.br/packs): ready-made sets of items for one goal
 - [How it works](https://specialistagent.com.br/how-it-works): install, the manager window and what runs on the computer
 - [Create a skill](https://specialistagent.com.br/create-skill): write a SKILL.md in the browser
+- [Profit calculator](https://specialistagent.com.br/marketplace-calculator): the profit of a sale on Shopee and Mercado Livre in Brazil, with the official rates (in Portuguese and English)
 - [Security](https://specialistagent.com.br/security): how items are scanned and reviewed
 - [News](https://specialistagent.com.br/news): what changed in the catalog
 
@@ -63,7 +64,7 @@ Em português: o Specialist Agent é um gerenciador de pacotes para agentes de I
 - [Art, 3D and sound for games](https://specialistagent.com.br/packs/jogos-arte): 3D models in Blender and from a photo, pixel art in Aseprite, images and sprites with transparent backgrounds, and music and sound effects generated on your PC.
 - [Game studio with agents](https://specialistagent.com.br/packs/games-agentes): A team of agents to make your game, skills for each engine and mods for games you already own.
 - [Dev with superpowers](https://specialistagent.com.br/packs/dev): Agents, commands, documents and a map of your code.
-- [Agent command center](https://specialistagent.com.br/packs/central): Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.
+- [Agent command center](https://specialistagent.com.br/packs/central): Control Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.
 - [Spend fewer tokens](https://specialistagent.com.br/packs/economia): See where your usage goes, avoid rewriting the cache for nothing and send simple tasks to cheaper models.
 - [No-code automation](https://specialistagent.com.br/packs/automacao): Workflows that connect apps and AI, with free local models.
 - [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc): Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
