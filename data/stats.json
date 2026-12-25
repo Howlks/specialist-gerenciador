@@ -1893,6 +1893,26 @@
    "created": "2025-10-13",
    "language": "Shell",
    "size": 5623
+  },
+  "alibaba/open-code-review": {
+   "stars": 60955,
+   "contributors": 255,
+   "funding": false,
+   "license": "Apache-2.0",
+   "push": "2026-12-25",
+   "created": "2026-05-18",
+   "language": "Go",
+   "size": 64182
+  },
+  "career-ops-hq/career-ops": {
+   "stars": 90522,
+   "contributors": 814,
+   "funding": true,
+   "license": "MIT",
+   "push": "2026-12-24",
+   "created": "2026-04-04",
+   "language": "JavaScript",
+   "size": 183866
   }
  }
 }
