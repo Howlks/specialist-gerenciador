@@ -171,13 +171,28 @@ export function createActions(store: Store, api: SaApi) {
     if (open?.count) toast(tr()('cache.warn', open.count, fmtNum(open.tokens, get().lang)))
   }
 
+  const markOf = (key: string) => {
+    const mark = get().scan.entries.find((x) => x.key === key)?.mark
+    return mark ? { mark } : {}
+  }
+
+  /** Nothing came into the queue: when that connector or skill is not in the agent's list any more, says so and shows the list of now. */
+  async function gone(key: string): Promise<null> {
+    if (!markOf(key).mark) return null
+    const scan = await api.scan().catch(() => null)
+    if (!scan || scan.entries.some((x) => x.key === key)) return null
+    toast(tr()('err.gone'))
+    applyScan(scan)
+    return null
+  }
+
   async function toggle(key: string) {
     const s = get()
     const e = s.scan.entries.find((x) => x.key === key)
     if (!e || busyKeys(s.jobs, s.pending).has(key)) return
     withNotify()
     set((st) => ({ pending: toggled(st.pending, key, true) }))
-    const job = await orWarning(api.toggle(key, e.enabled === false))
+    const job = await orWarning(api.toggle(key, e.enabled === false).then((j) => j ?? gone(key)))
     // Without a job (or with an error), the item cannot stay busy waiting for an event that does not come.
     if (!job) return set((st) => ({ pending: toggled(st.pending, key, false) }))
     // How many open sessions read everything again (cache-cost-warning.md R10): only for a change that was accepted.
@@ -186,7 +201,7 @@ export function createActions(store: Store, api: SaApi) {
 
   async function remove(key: string) {
     withNotify()
-    if (!(await orWarning(api.remove(key)))) return
+    if (!(await orWarning(api.remove(key).then((j) => j ?? gone(key))))) return
     set({ modal: null, drawer: null })
     toast(tr()('toast.queued'))
   }
@@ -226,7 +241,7 @@ export function createActions(store: Store, api: SaApi) {
       if (view === 'web') api.webList().then((web) => web && set({ web }), () => undefined)
     },
     openEntry(key: string) {
-      set({ drawer: { key } })
+      set({ drawer: { key, ...markOf(key) } })
       void loadDetails(key)
     },
     openItem: (id: string) => set({ drawer: { id } }),
@@ -377,7 +392,7 @@ export function createActions(store: Store, api: SaApi) {
     /** Only the newest ones stay when the list is full (R16). */
     dismissTip: (id: string) => saveSettings({ dismissedTips: [...(get().settings.dismissedTips ?? []).filter((x) => x !== id), id].slice(-DISMISSED_LIMIT.items) }).catch(() => toast(tr()('err.action'))),
     showDismissedTips: () => saveSettings({ dismissedTips: [] }).catch(() => toast(tr()('err.action'))),
-    askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
+    askRemove: (key: string) => set({ modal: { type: 'remove', key, ...markOf(key) } }),
     remove,
     /** warningsRead: the check of the "li os avisos" box of the plan (the agent requires it when there is advanced use). */
     async confirmPlan(warningsRead = false) {

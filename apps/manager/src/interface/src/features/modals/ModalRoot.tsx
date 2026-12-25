@@ -19,7 +19,7 @@ export function ModalRoot() {
   if (!modal) return null
   if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} busy={modal.busy} />
   if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
-  if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
+  if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} mark={modal.mark} />
   if (modal.type === 'tip') return <TipModal tip={modal.tip} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />

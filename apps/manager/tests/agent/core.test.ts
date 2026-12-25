@@ -371,7 +371,7 @@ test('scanner: finds plugins, skills, connectors, folders and marked items, enab
   expect(by['skill:minha']!.enabled).toBe(false)
   expect(by['mcp:playwright']!.itemId).toBe('playwright-mcp')
   expect(by['mcp:playwright']!.alwaysLatest).toBe(true)
-  expect(by['mcp:supabase']!.enabled).toBe(false)
+  expect(Object.values(by).find((e) => e.id === 'supabase')!.enabled).toBe(false)
   expect(by['folder:open-webui']!.itemId).toBe('open-webui')
   expect(by['manual:ollama']!.source).toBe('manual')
 })
@@ -393,12 +393,12 @@ test('claude: disabling a skill moves the folder; disabling a connector stores i
   expect((await claude.setMcp('m', true)).ok).toBe(true)
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
-  // The claude command fails to remove the connector: it stays enabled and is not stored as disabled.
+  // Turning off does not depend on the claude command (R11); removing one that is on does, and a failure keeps it on (R13).
   const failure: ExecLike = { ...noExec, tool: async () => ({ code: 1, out: '', err: 'erro' }) }
   const claudeFails = createClaude(ctx, failure)
-  expect((await claudeFails.setMcp('m', false)).ok).toBe(false)
+  expect((await claudeFails.removeMcp('m')).ok).toBe(false)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
-  expect(claudeFails.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
+  expect(claudeFails.listMcp()).toMatchObject([{ name: 'm', key: 'mcp:m', config: cfg, enabled: true }])
   // Removing a connector that is enabled and also saved (re-added by hand): if claude fails, the saved copy stays (R13).
   writeFileSync(ctx.disabledMcp, JSON.stringify({ m: cfg }))
   expect((await claudeFails.removeMcp('m')).ok).toBe(false)

@@ -177,7 +177,8 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
 
   /** Says in the log, in the person's language, why a connector was left as it was. */
   function connectorDone(e: Entry, r: StepResult, log: Log, T: Texts): StepResult {
-    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notAdded: T.connectorNotAdded(e.id) }[r.why])
+    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id) }[r.why])
+    if (r.copy) log(T.connectorKept(r.copy))
     return r
   }
 
@@ -272,7 +273,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
         }),
       ]
     }
-    if (e.source === 'mcp') return [header, fn(label, async (log) => connectorDone(e, await claude.setMcp(e.id, on, log, e.at), log, T))]
+    if (e.source === 'mcp') return [header, fn(label, async (log) => connectorDone(e, await claude.setMcp(e.id, on, log, e.mark), log, T))]
     if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
     return []
   }
@@ -293,7 +294,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
     if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
-    if (e.source === 'mcp') return [header, fn(T.remove(e.name), async (log) => connectorDone(e, await claude.removeMcp(e.id, { stored: e.enabled === false, at: e.at }, log), log, T)), ...(e.at ? [] : [forget])]
+    if (e.source === 'mcp') return [header, fn(T.remove(e.name), async (log) => connectorDone(e, await claude.removeMcp(e.id, { stored: e.enabled === false, mark: e.mark }, log), log, T)), forget]
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
       const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []

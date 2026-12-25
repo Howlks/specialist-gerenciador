@@ -1,31 +1,27 @@
 // The Claude Code connectors that are turned off (install-update-toggle-remove.md R11), in `disabled/mcp.json`: name to
 // configuration, the format every version reads. A stored configuration is never replaced: when the name is taken by a
-// different one, the next goes to the same file as `<name>__same-name-<id>`. A version older than this format shows that entry
+// different one, the next goes to the same file as `<name>-same-name-<8 hex>`. A version older than this format shows that entry
 // as a connector with that whole name, valid for Claude Code, so it can be seen, turned on and counted before an uninstall there too.
-import { randomBytes } from 'node:crypto'
+import { createHmac, randomBytes } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import type { McpConfig } from './claude.ts'
 import type { Ctx } from './env.ts'
 import { readJson, readJsonStrict, writeJson } from './files.ts'
 
-/** One stored configuration. `id`: only when the plain name was already taken. */
+/** One stored configuration; `slot` is its key in the file. */
 export interface Stashed {
   name: string
+  slot: string
   config: McpConfig
-  id?: string
 }
 
 type Store = Record<string, McpConfig>
 
 export const has = (o: object, name: string) => Object.hasOwn(o, name)
 
-const SAME_NAME = /^(.+)__same-name-([0-9a-f]{8})$/
-const slot = (name: string, id?: string) => (id === undefined ? name : `${name}__same-name-${id}`)
-const read = (key: string, config: McpConfig): Stashed => {
-  const m = SAME_NAME.exec(key)
-  return m ? { name: m[1]!, config, id: m[2]! } : { name: key, config }
-}
+const SAME_NAME = /^(.+)-same-name-[0-9a-f]{8}$/
+const entries = (store: Store): Stashed[] => Object.entries(store).map(([slot, config]) => ({ name: SAME_NAME.exec(slot)?.[1] ?? slot, slot, config }))
 
 export function createStashedMcp(ctx: Pick<Ctx, 'disabledMcp' | 'home'>) {
   // To change: a file that cannot be read stops the change, with the path in the error (never overwrites it).
@@ -33,35 +29,42 @@ export function createStashedMcp(ctx: Pick<Ctx, 'disabledMcp' | 'home'>) {
   // A connector's stored configuration may have a secret: mode 600 on Mac and Linux.
   const write = (store: Store) => writeJson(ctx.disabledMcp, store, { mode: 0o600 })
 
-  /** Everything stored, to show: a file that cannot be read gives none. */
-  const list = (): Stashed[] => Object.entries(readJson<Store | null>(ctx.disabledMcp, {}) || {}).map(([key, config]) => read(key, config))
+  const salt = randomBytes(16)
+  /**
+   * What tells one connector from another of the same name, on or stored: its name and its whole configuration. Keyed with
+   * a secret of this run, so it says nothing about a token in it, and an action on a connector that changed finds nothing.
+   */
+  const markOf = (name: string, config: unknown) => createHmac('sha256', salt).update(JSON.stringify([name, config])).digest('hex').slice(0, 12)
 
-  /** One stored configuration. Throws when the file cannot be read. */
-  function find(name: string, id?: string): McpConfig | undefined {
-    const store = toChange()
-    return has(store, slot(name, id)) ? store[slot(name, id)] : undefined
+  /** Everything stored, to show: a file that cannot be read gives none. */
+  const list = (): Stashed[] => entries(readJson<Store | null>(ctx.disabledMcp, {}) || {})
+
+  /** The stored one with that name and mark; without a mark, only when the name has exactly one. Throws when the file cannot be read. */
+  function find(name: string, mark?: string): Stashed | undefined {
+    const all = entries(toChange()).filter((s) => s.name === name)
+    if (mark === undefined) return all.length === 1 ? all[0] : undefined
+    return all.find((s) => markOf(s.name, s.config) === mark)
   }
 
   /** Stores a configuration beside the ones already there; one that is already stored is not repeated (null). Returns what was added. */
   function add(name: string, config: McpConfig): Stashed | null {
     const store = toChange()
-    if (Object.entries(store).some(([key, c]) => read(key, c).name === name && isDeepStrictEqual(c, config))) return null
-    const added: Stashed = has(store, name) ? { name, config, id: randomBytes(4).toString('hex') } : { name, config }
-    write({ ...store, [slot(name, added.id)]: config })
-    return added
+    if (entries(store).some((s) => s.name === name && isDeepStrictEqual(s.config, config))) return null
+    const slot = has(store, name) ? `${name}-same-name-${randomBytes(4).toString('hex')}` : name
+    write({ ...store, [slot]: config })
+    return { name, slot, config }
   }
 
   /** Takes one stored configuration out, and only it. */
-  function drop(name: string, id?: string): void {
+  function drop({ slot, config }: Stashed): void {
     const store = toChange()
-    if (!has(store, slot(name, id))) return
-    delete store[slot(name, id)]
+    if (!has(store, slot) || !isDeepStrictEqual(store[slot], config)) return
+    delete store[slot]
     write(store)
   }
 
-  /** What tells a stored one apart in the key of its entry, when the name alone does not; `idOf` reads the id back. */
-  const mark = (id?: string) => homeTilde(ctx.disabledMcp, ctx.home).replace(/\\/g, '/') + (id === undefined ? '' : `#${id}`)
-  const idOf = (m?: string) => (m?.includes('#') ? m.slice(m.lastIndexOf('#') + 1) : undefined)
+  /** The key of a stored connector's entry: its own from the moment it is stored, never the one of the connector that is on. */
+  const keyOf = (s: Stashed) => `mcp:${s.name}@${homeTilde(ctx.disabledMcp, ctx.home).replace(/\\/g, '/')}#${markOf(s.name, s.config)}`
 
-  return { list, find, add, drop, mark, idOf }
+  return { list, find, add, drop, markOf, keyOf }
 }

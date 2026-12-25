@@ -68,7 +68,7 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 |---|---|---|---|
 | Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
 | Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
-| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
+| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | a mesma configuração volta para o `~/.claude.json` | `claude mcp remove`, com uma cópia da configuração na lixeira do app |
 | Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira |
 
 ### Como ele sabe que tem atualização
