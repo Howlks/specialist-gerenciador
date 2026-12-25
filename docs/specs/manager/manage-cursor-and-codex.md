@@ -44,11 +44,11 @@ R21. `core/controller-adapters.md` R9 owns the AI vocabulary: the others cite it
 ## Files
 
 - `packages/core/src/ai-recipe.ts:180` — `aiRecipe`, the skill and connector recipe per AI; `:108` — `readMcpAdd` (R11, R12)
-- `packages/core/src/plan.ts:166`, `:458` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:225` — `Step` with `mcp` (R10, R12, R14)
+- `packages/core/src/plan.ts:166`, `:458` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:241` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:70` — `planRemoval`; `:139` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:375-396` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:78` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:73` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
-- `packages/cli/src/commands/remove.ts:83` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
+- `packages/cli/src/commands/remove.ts:84` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/agent/other-ais.ts` — `otherAiEntries`, `installDestinations`, `switchItem`, `removeConnectorOf`, `registerIn` (R1 to R5, R7, R13, R18)
 - `apps/manager/src/agent/ops.ts` — the steps of another AI's entry; `apps/manager/src/agent/rpc.ts` — `plan` and `install` with `ai`, and the 403 of R20 (R3, R7, R15)
 - `apps/manager/src/interface/src/features/plan/Destination.tsx` — "Instalar em"; `apps/manager/src/interface/src/features/usage/AiWeight.tsx` — "Peso por IA"; `apps/manager/src/interface/src/state/derived.ts` — `isInAi`, `installedIds`, `weightByAi`, `tokensText` (R15, R17 to R19)

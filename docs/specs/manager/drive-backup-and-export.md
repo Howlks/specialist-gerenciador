@@ -36,7 +36,7 @@ R17. Every text exists in Portuguese and English.
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
 - `packages/core/src/node/drive-backup.ts:201` — `buildBackup`; `:394` — `parseBackup`; `:694` — `restoreBackup` (R2 to R9, R13 to R15)
 - `packages/core/src/node/same-name.ts:10` — `shownIds`; `:76` — `lostRecords` (R3a)
-- `packages/core/src/backup/refused.ts:42` — `withoutRefused` (R13a)
+- `packages/core/src/backup/refused.ts:43` — `withoutRefused` (R13a)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)
 - `apps/manager/src/agent/account/backup.ts:55` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R14a, R15)
 - `apps/manager/src/agent/rpc.ts:517-520` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)

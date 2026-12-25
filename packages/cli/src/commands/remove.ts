@@ -16,6 +16,7 @@ import { join } from 'node:path'
 import { AIS, AI_NAME, isProtected, readJson, type Ai, type ContextItem, type Lever } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
+import { shownConfig } from '../connector-shown.ts'
 import { findEntries, kindOf, typedId } from '../installed.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { openEngine, printPolicyRefused, type Engine } from '../manager-engine.ts'
@@ -202,7 +203,7 @@ type Offers = ReadonlyMap<Removed, PluginOffer | null>
  */
 function comesBack(r: Removed, items: readonly CatalogItem[], offers: Offers) {
   const offer = offers.get(r)
-  const runs = r.kind === 'connector' ? connectorItems(readJson(r.copy, null), items) : r.kind === 'plugin' ? ((offer && offerRuns(offer, items)) ?? null) : (r.runs ?? [])
+  const runs = r.kind === 'connector' ? connectorItems(readJson(r.copy, null), items, r.name) : r.kind === 'plugin' ? ((offer && offerRuns(offer, items)) ?? null) : (r.runs ?? [])
   return { catalogId: catalogIdOf(r), runs }
 }
 /** A plugin that may not come back as it left: both versions, before the question. */
@@ -260,6 +261,11 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
     }
     const how = r.kind === 'files' ? tx(`de ${tilde(r.to)} para ${tilde(r.from)}`, `from ${tilde(r.to)} to ${tilde(r.from)}`) : r.kind === 'connector' ? tx(`a configuração guardada volta para ${tilde(leverFile(r.lever))}`, `the kept configuration goes back to ${tilde(leverFile(r.lever))}`) : r.kind === 'npm' ? tx('o npm baixa e instala de novo', 'npm downloads and installs it again') : r.kind === 'mark' ? tx('volta a marca de instalado', 'the installed mark comes back') : tx('o Claude Code baixa e instala de novo', 'Claude Code downloads and installs it again')
     say(wrap(`${nameIn(engine, r)} (${placeOf(r)}): ${how}`, 4))
+    if (r.kind === 'connector') say(wrap(tx('Roda: ', 'Runs: ') + shownConfig(readJson(r.copy, null), home), 6))
+    if (r.kind === 'plugin') {
+      const same = comesBack(r, Object.values(engine!.c.index.byId), offers).runs
+      if (same?.length) say(wrap(tx(`Os conectores dele rodam o mesmo que: ${same.join(', ')}`, `Its connectors run the same as: ${same.join(', ')}`), 6))
+    }
     if (r.kind === 'npm') say(c.dim(`      $ npm ${npmInstall(r).map(quoteArg).join(' ')}`))
     if (r.kind !== 'plugin') continue
     const now = offerVersion(offers.get(r))

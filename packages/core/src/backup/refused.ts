@@ -24,7 +24,8 @@ export function installJudge(asked: Catalog | null, policies: readonly PolicySou
   const byId = catalog ? indexCatalog(catalog).byId : {}
   const link = linkerOf(catalog)
   return (r) => {
-    const ids = [...new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? []), ...connectorItems(configOf(r), catalog?.items ?? [])])]
+    const config = configOf(r)
+    const ids = [...new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? []), ...['', ...namesOf(r)].flatMap((name) => connectorItems(config, catalog?.items ?? [], name))])]
     const items = ids.flatMap((id) => (Object.hasOwn(byId, id) && byId[id] ? [byId[id]] : []))
     const policy = refusedItems(ids, byId, policies)[0]
     const blocked = items.find(isBlockedItem)

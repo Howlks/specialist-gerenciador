@@ -253,10 +253,10 @@ function withRuns(base: Adapter, items: readonly ContextItem[], catalog: Catalog
   if (!items.some((i) => i.kind === 'mcp' || i.kind === 'plugin')) return [...items]
   const find = configsOf(base)
   const servers = base.allServers?.() ?? []
-  const idsOf = (config: unknown) => (catalog ? connectorItems(config, catalog.items) : [])
+  const idsOf = (config: unknown, name?: string) => (catalog ? connectorItems(config, catalog.items, name) : [])
   return items.map((i): ContextItem => {
     const configs = i.kind === 'mcp' ? [find(i)] : i.kind === 'plugin' ? servers.filter((s) => s.plugin && s.plugin.id === i.name).map((s) => s.config) : []
-    const runs = [...new Set(configs.flatMap(idsOf))].filter((id) => id !== i.catalogId)
+    const runs = [...new Set(configs.flatMap((c) => idsOf(c, i.kind === 'mcp' ? i.name : undefined)))].filter((id) => id !== i.catalogId)
     const description = i.kind === 'mcp' ? connectorSummary(configs[0], i.description) : null
     return runs.length || description ? { ...i, ...(description ? { description: maskSecrets(description) } : {}), ...(runs.length ? { runs } : {}) } : i
   })

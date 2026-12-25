@@ -30,7 +30,7 @@ R18. The site scripts (`site/scripts-and-zip.md`) follow R2: a `repo` or `skilld
 
 - `scripts/security.mjs:55-115` — `scanRepo`: clone commit, `files` and `filesSha256` (R1); `scripts/security-rules.mjs:754-882` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
 - `scripts/security-rules.mjs:158` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:18` — `sealOf`: seal from the released commit (R17)
-- `scripts/validate.mjs:36` and `packages/core/src/pinning.ts:87` — exact version (R4); `data/catalog.json` — migration of the 22 lines (R4)
+- `scripts/validate.mjs:37` and `packages/core/src/pinning.ts:87` — exact version (R4); `data/catalog.json` — migration of the 22 lines (R4)
 - `packages/core/src/plan.ts:238-260` — `repo` and `skilldir` steps (R2); `:177` — `isBlockedItem`, the plan with no steps (R13); `packages/core/src/pinning.ts:191` — `pinnedCommit` and `:205` — `checkoutSteps` (R2, R3); `packages/core/src/catalog.ts:284` — `security.commit` format (R16); `packages/core/src/filters.ts:58` — `securityLabel` (R13)
 - `apps/manager/src/agent/status.ts:100` and `apps/manager/src/agent/ops.ts:108` — status and update by `security.commit` (R3, built); `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:1` and `apps/manager/src/interface/src/i18n/pt/base.ts` — label and texts in the manager (R13, R15, built)
 - `packages/core/src/security-layers.ts` — the layers (R14); the report's files are in `site/security-and-seals.md`

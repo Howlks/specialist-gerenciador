@@ -14,7 +14,7 @@ R2. The agent does not have to run. When it runs and has a job, the terminal sto
 R3. Finds the item as `cli-update-and-list.md` R2 says. With several entries (an item in two AIs), the first one with a kept version.
 R4. Without a kept version: warns "Não há versão anterior guardada" and exits with 1. What was typed is shown escaped (`JSON.stringify`).
 R5. The version is kept before each update made by the window or the terminal, only when there is a valid commit, version or pip packages. Up to 5 per item are kept; `previous` shows only the newest. After a successful rollback, the version used leaves the top.
-R6. Shows: name, current version, target version, the date it was kept (`YYYY-MM-DD`), the plan's code, when there is one, and the commands. Without a version, each side shows the first 7 characters of the commit, or `?`.
+R6. Shows: name, current version, target version, the date it was kept (`YYYY-MM-DD`), the plan's code, when there is one, what each connector of the item runs (with no secret, and a hidden character as its code) or, for a plugin, the catalog items its connectors are, and the commands. Without a version, each side shows the first 7 characters of the commit, or `?`.
 R7. Asks `[y/N]`; `--yes` does not ask, `--dry-run` only shows, and without a terminal and without `--yes` it exits with 1 and changes nothing. An item the team policy refuses does not go back.
 R8. When the type does not roll back on its own (`how: page`), it prints the address of the version's page and changes nothing.
 R9. A failed rollback exits with 1 and the kept version stays kept.
@@ -32,6 +32,7 @@ R11. The window still opens a rollback from its address (`?rollback=`): a key of
 
 - `packages/cli/test/rollback.test.ts` — by key, name and id, and with the item in two AIs (R3)
 - `packages/cli/test/installed-in-terminal.test.ts` — the simulation and the rollback with a real git, no kept version, an npm program and a plugin's page (R4, R6, R7, R8)
+- `packages/cli/test/connector-shown.test.ts` — what a connector runs in the plan, in both languages and without a secret (R6)
 - `packages/cli/test/flags-and-errors.test.ts` — the errors of the call to the agent (R10), the usage message (R1) and the help
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — the window's address (R11)
 

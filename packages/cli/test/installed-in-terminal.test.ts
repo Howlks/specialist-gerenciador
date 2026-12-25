@@ -346,7 +346,10 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     const one = s.run('remove', '--undo', 'sql-helper', '--yes')
     expect(one.code, one.text).toBe(0)
     expect(existsSync(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'))).toBe(true)
-    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Vai voltar')
+    const plan = s.run('remove', '--undo', '--dry-run').text
+    expect(plan).toContain('Vai voltar')
+    expect(plan).toContain('Roda: npx -y postgres-mcp')
+    expect(s.run('remove', '--undo', '--dry-run', '--lang', 'en').text).toContain('Runs: npx -y postgres-mcp')
     const all = s.run('remove', '--undo', '--yes')
     expect(all.code, all.text).toBe(0)
     const after = snapshot(s.home, mine)
@@ -394,10 +397,16 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     const out = s.run('remove', 'harmless', 'theirs-tool', '--yes')
     expect(out.code, out.text).toBe(0)
     write(policy, { version: 1, forbidden: { items: ['godot-mcp'] } })
+    // What comes back shows before the question, under the name it has here.
+    rmSync(policy)
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Roda: npx -y godot-mcp-copy@npm:@coding-solo/godot-mcp')
+    write(policy, { version: 1, forbidden: { items: ['godot-mcp'] } })
     // A plugin is judged by what its marketplace has now (R23).
     write(join(s.home, '.claude', 'plugins', 'marketplaces', 'theirs', '.mcp.json'), { mcpServers: { docs: sameProgram } })
     for (const target of ['harmless', 'theirs-tool']) refused('A política não deixa ligar', '--undo', target)
     rmSync(policy)
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Os conectores dele rodam o mesmo que: godot-mcp')
+    expect(s.run('remove', '--undo', '--dry-run', '--lang', 'en').text).toContain('Its connectors run the same as: godot-mcp')
     const back = s.run('remove', '--undo', '--yes')
     expect(back.code, back.text).toBe(0)
     expect(json(file).mcpServers.harmless).toEqual({ type: 'stdio', ...sameProgram })

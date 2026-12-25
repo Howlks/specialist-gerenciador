@@ -4,6 +4,7 @@ import { rollbackSteps, versionPage } from '@specialist-agent/manager/agent/vers
 import { texts } from '@specialist-agent/manager/agent/lang'
 import type { BootData, Entry, Job, PreviousInfo } from '@specialist-agent/manager/shared/types'
 import { type Flags, UsageError } from '../args.ts'
+import { shownConnectors } from '../connector-shown.ts'
 import { findEntries, typedId, versionOf } from '../installed.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { openEngine, printPolicyRefused } from '../manager-engine.ts'
@@ -35,6 +36,7 @@ export async function cmdRollback(rest: string[], flags: Flags): Promise<number>
   say()
   say(tx(`  ${c.bold(e.name)}: ${versionOf(e) ?? '?'} → ${to} (guardada em ${prev.at.slice(0, 10)})`, `  ${c.bold(e.name)}: ${versionOf(e) ?? '?'} → ${to} (kept on ${prev.at.slice(0, 10)})`))
   if (prev.code) say(c.dim(tx(`  Código do plano: ${prev.code}`, `  Plan code: ${prev.code}`)))
+  for (const line of shownConnectors(e, ctl.entries)) say(wrap(line, 2))
   if (prev.how === 'page') {
     say(c.yellow(wrap(tx('Este tipo não volta sozinho: baixe a versão pela página dela. Nada mudou.', 'This type does not roll back on its own: download the version from its page. Nothing changed.'), 2)))
     say('  ' + versionPage(prev.repo!, to))

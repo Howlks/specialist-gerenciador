@@ -47,7 +47,7 @@ R29. A dependency that only skipped items asked for leaves the plan, with its ow
 - `packages/core/src/plan.ts:458` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
 - `packages/core/src/catalog.ts:567` — `isNew`; `:570` — `securityLevel`
-- `packages/core/src/types.ts:134` — type `Step`
+- `packages/core/src/types.ts:136` — type `Step`
 - `packages/core/src/ai-recipe.ts:180` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
 - `packages/core/src/pinning.ts:191` — `pinnedCommit`; `:205` — `checkoutSteps`; `:11` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)

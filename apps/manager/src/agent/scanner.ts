@@ -155,7 +155,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         kind: 'mcp',
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
-        ...runsOf([s.config], itemId, cat.items),
+        ...runsOf([s.config], itemId, cat.items, s.name),
         // A connector kept aside is not in the library's read: it has no number until it is on.
         ...(s.enabled ? costs?.get(s.name) : {}),
         can: { toggle: true, update: false, remove: true, open: false },
