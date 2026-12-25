@@ -3,6 +3,7 @@
 // My setup, the complete packs and the settings. Filled in the browser from the account state; nothing of it is in the
 // generated HTML.
 import { useState, type ReactNode } from 'react'
+import { Avatar } from '@/components/Avatar'
 import Link from '@/components/SiteLink'
 import type { Device } from '@specialist-agent/sync/profile'
 import { itemById, itemExists } from '@/lib/catalog'
@@ -169,7 +170,7 @@ function AccountCard({ account }: { account: AccountValue }) {
     <div className={s.stack}>
       <div className={s.who}>
         <span className={s.photo} aria-hidden="true">
-          {u.picture ? <img src={u.picture} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email).charAt(0).toUpperCase()}
+          <Avatar src={u.picture} fallback={(u.name || u.email).charAt(0).toUpperCase()} />
         </span>
         <div className={s.whoText}>
           {u.name && <b>{u.name}</b>}

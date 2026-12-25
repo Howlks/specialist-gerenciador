@@ -38,9 +38,9 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 ## Files
 
 - `apps/web/src/app/(site)/account/page.tsx` — route and metadata (R1)
-- `apps/web/src/features/account/AccountPage.tsx:28` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
+- `apps/web/src/features/account/AccountPage.tsx:29` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
 - `apps/web/src/features/account/account-page.ts:8` — `firstSyncPending` (R5); `groupInstalled`, `deviceCode`, `installedCount` and `packsComplete` (R7, R8, R11, R13)
-- `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, the avatar link and the expired pill (R3)
+- `apps/web/src/features/account/AccountButton.tsx:12` — `AccountButton`, the avatar link and the expired pill (R3)
 - `apps/web/src/features/account/AccountProvider.tsx:291` — `signIn`, which asks for the toast of R13
 - `apps/web/src/components/Toast.tsx:7` — the toast with an optional link (R13)
 - `packages/core/src/catalog.ts:647` — `completePacks` (R11)

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Avatar } from '@/components/Avatar'
 import { buildPublicConfig, discordInvite } from '@/lib/config'
 import { changeState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
@@ -150,6 +151,26 @@ describe('community page: sections (R3 to R12)', () => {
 
     render(<Providers config={buildPublicConfig({ community: { discord: 'https://discord.gg/abc/../evil' } })}><CommunityHub /></Providers>)
     expect(section('Discord')).toBeNull()
+  })
+
+  it('a picture that does not load gives its place to the plain circle, and a new address is tried again (R10)', () => {
+    const plain = <i data-testid="plain" />
+    const { container, rerender } = render(<Avatar src={AVATAR} size={32} fallback={plain} />)
+    fireEvent.error(container.querySelector('img')!)
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByTestId('plain')).toBeTruthy()
+    rerender(<Avatar src={`${AVATAR}&s=64`} size={32} fallback={plain} />)
+    expect(container.querySelector('img')!.getAttribute('src')).toBe(`${AVATAR}&s=64`)
+    rerender(<Avatar src="" fallback={plain} />)
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it('a picture that failed before the page was live also gives its place (R10)', () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    const { container } = render(<Avatar src={AVATAR} fallback={<i data-testid="plain" />} />)
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByTestId('plain')).toBeTruthy()
+    complete.mockRestore()
   })
 
   it('the contributors: a link to each GitHub profile, the avatar at s=64 with no referrer and the marks (R9, R10)', () => {

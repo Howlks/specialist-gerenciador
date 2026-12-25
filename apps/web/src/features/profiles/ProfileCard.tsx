@@ -5,6 +5,7 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { MIN_VOTES, profileImportCommand, type CommunityTask } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
+import { Avatar } from '@/components/Avatar'
 import Link from '@/components/SiteLink'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
@@ -141,7 +142,7 @@ export function CommunityProfileCard({ entry }: { entry: SharedCommunityProfile 
   const { author, createdAt, profile } = entry
   const by = (
     <span className={s.author}>
-      {author.avatar && <img src={avatarSrc(author.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
+      {author.avatar && <Avatar src={avatarSrc(author.avatar, 44)} size={22} lazy />}
       {[author.login && T.t('pf.by', { x: author.login }), createdAt && T.data(createdAt)].filter(Boolean).join(' · ') || T.t('pf.community')}
     </span>
   )

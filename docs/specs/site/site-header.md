@@ -22,7 +22,7 @@ R9. The first Tab stop of every page of the `(site)` group is "Pular para o cont
 - `apps/web/src/components/Logo.tsx:37` — `Logo`, `current` on the home page (R3)
 - `apps/web/src/features/layout/SkipLink.tsx` — `SkipLink` (R9)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the menu sheet (R6)
-- `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, `short` in the row (R4) and `label` in the menu, a link to `/account` (R6)
+- `apps/web/src/features/account/AccountButton.tsx:12` — `AccountButton`, `short` in the row (R4) and `label` in the menu, a link to `/account` (R6)
 - `apps/web/src/lib/i18n/texts/common.ts:99-103` — `nav.menu`, `nav.menuSetup`, `nav.language`, `nav.pc`, `nav.account`
 
 ## Tests

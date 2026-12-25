@@ -2,6 +2,7 @@
 // The community page (docs/specs/site/community-hub.md): the showcase only with packs, otherwise the invitation to send
 // the first one; how to take part, always; the creators from the catalog videos and their courses; the shared packs always; the
 // discussions, Discord and the contributors only when their config or data is there. Outside links only, no widget or script.
+import { Avatar } from '@/components/Avatar'
 import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -30,7 +31,7 @@ function Contributors({ list }: { list: Contributor[] }) {
       {list.map((c) => (
         <li key={c.login}>
           <a className={s.person} href={`https://github.com/${c.login}`} {...OUT}>
-            {c.avatar ? <img src={avatarSrc(c.avatar, 64)} alt="" width={32} height={32} loading="lazy" referrerPolicy="no-referrer" /> : <span className={s.noAvatar} aria-hidden="true" />}
+            <Avatar src={c.avatar && avatarSrc(c.avatar, 64)} size={32} lazy fallback={<span className={s.noAvatar} aria-hidden="true" />} />
             <span className={s.login}>{c.login}</span>{' '}
             <span className={s.roles}>
               {c.roles.map((r, i) => (

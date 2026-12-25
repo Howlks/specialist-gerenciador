@@ -2,6 +2,7 @@
 // /creators (docs/specs/site/creator-page.md R8, R9): every creator of the catalog videos, with a language filter, and
 // the people who contributed, each with links to what they really have on the site. Build data only, nothing fetched.
 import { useState } from 'react'
+import { Avatar } from '@/components/Avatar'
 import Link from '@/components/SiteLink'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -74,7 +75,7 @@ function PersonCard({ person: p }: { person: Person }) {
   return (
     <li className={s.creator}>
       <a className={s.face} href={`https://github.com/${p.login}`} target="_blank" rel="noopener noreferrer">
-        {p.avatar ? <img src={avatarSrc(p.avatar, 80)} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" /> : <span className={s.noAvatar} aria-hidden="true" />}
+        <Avatar src={p.avatar && avatarSrc(p.avatar, 80)} size={40} lazy fallback={<span className={s.noAvatar} aria-hidden="true" />} />
         <span className={s.creatorName}>{p.login}</span>
         <span className="sr"> {T.t('hub.newTab')}</span>
       </a>

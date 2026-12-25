@@ -3,6 +3,7 @@
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { setupCode } from '@/lib/codes'
+import { Avatar } from '@/components/Avatar'
 import { Button } from '@/components/Button'
 import { packPath } from '../share/pack-link'
 import { SubmitButton } from './SubmitButton'
@@ -25,7 +26,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
     <article className={s.pack}>
       <h3>{pack.title}</h3>
       <div className={s.author}>
-        {pack.author.avatar && <img src={avatarSrc(pack.author.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
+        {pack.author.avatar && <Avatar src={avatarSrc(pack.author.avatar, 44)} size={22} lazy />}
         <span>
           {pack.author.login && T.t('comm.by', { x: pack.author.login })}
           {pack.createdAt && ` · ${T.data(pack.createdAt)}`}
