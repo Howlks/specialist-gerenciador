@@ -5,6 +5,7 @@
 //   dist/specialist-agent.mjs   terminal, MCP connector and the agent
 //   dist/hw-worker.mjs          thread that reads the GPU
 //   dist/usage-worker.mjs       thread that counts skill usage
+//   dist/tools-worker.mjs       thread that compares the projects
 //   dist/interface/             the window (React), served by the agent on 127.0.0.1
 //   dist/icons/                 shortcut icons
 //   dist/catalog.json           the bundled catalog
@@ -41,6 +42,7 @@ const nodeBuild = await build({
     'specialist-agent': join(PKG, 'src', 'main.ts'),
     'hw-worker': join(MANAGER, 'src', 'agent', 'workers', 'hw-worker.ts'),
     'usage-worker': join(MANAGER, 'src', 'agent', 'workers', 'usage-worker.ts'),
+    'tools-worker': join(MANAGER, 'src', 'agent', 'workers', 'tools-worker.ts'),
   },
   outdir: DIST,
   outExtension: { '.js': '.mjs' },

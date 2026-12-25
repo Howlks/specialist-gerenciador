@@ -94,6 +94,22 @@ describe('install follows the policy', () => {
     expect(await run(['link', `specialist-agent://install?ids=${A}`])).toBe(1)
   })
 
+  it('a refused connector stays refused with --sandbox: the limits do not replace the policy', async () => {
+    projectPolicy({ forbidden: { items: ['godot-mcp'] } })
+    for (const flags of [['--yes'], ['--dry-run'], ['--dry-run', '--os', 'linux']]) {
+      out = []
+      expect(await run(['install', 'godot-mcp', B, '--sandbox', ...flags])).toBe(1)
+      expect(text()).toMatch(/Refused by the policy/)
+      expect(text()).toContain('Nothing was installed')
+      expect(text()).not.toContain('claude mcp add')
+    }
+    expect(execute).not.toHaveBeenCalled()
+    projectPolicy({ forbidden: { items: [A] } })
+    out = []
+    expect(await run(['install', 'godot-mcp', '--sandbox', '--dry-run', '--os', 'linux'])).toBe(0)
+    expect(text()).toMatch(/claude mcp add .* sandbox /)
+  })
+
   it("the machine's file counts too, and an invalid one stops every install", async () => {
     write(MACHINE, { version: 1, allowed: { items: [B] } })
     expect(await run(['install', A, '--dry-run'])).toBe(1)

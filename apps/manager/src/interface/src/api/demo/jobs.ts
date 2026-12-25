@@ -1,7 +1,9 @@
 // Simulated demo jobs: the steps advance on their own and the log appears little by little.
 import { AI_LABEL, INSTALL_AIS, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi, aiRecipe, goesIntoAi } from '@specialist-agent/core/ai-recipe'
 import { planNotices } from '@specialist-agent/core/plan'
+import { refusalText, refusedItems } from '@specialist-agent/core/policy'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
+import type { PolicyFiles } from '../../../../shared/policy'
 import type { Hardware, Job, JobKind, JobStep, Lang, OS, Plan } from '../../../../shared/types'
 
 type Emit = (job: Job) => void
@@ -37,7 +39,9 @@ function otherAiSteps(m: CatalogItem, ai: Exclude<InstallAi, 'claude'>, os: OS, 
   }
 }
 
-export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, CatalogItem>, os: OS, lang: Lang, base: string, hw: Hardware, ai: InstallAi = 'claude'): Plan {
+export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, CatalogItem>, os: OS, lang: Lang, base: string, hw: Hardware, ai: InstallAi = 'claude', policy?: PolicyFiles): Plan {
+  const refused = policy ? refusedItems(ids, byId, policy.sources) : []
+  if (refused.length) return { ...demoPlan([], cat, byId, os, lang, base, hw, ai), refused: refused.map((r) => ({ id: r.id, name: byId[r.id]!.name, why: refusalText(r), via: r.via })) }
   const inAi = (m: CatalogItem) => goesIntoAi(m.kind)
   const other = new Map(ai === 'claude' ? [] : ids.flatMap((id) => (byId[id] && inAi(byId[id]!) ? [[id, otherAiSteps(byId[id]!, ai, os, lang, base)] as const] : [])))
   const items = ids

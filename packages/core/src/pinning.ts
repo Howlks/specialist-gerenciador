@@ -43,7 +43,7 @@ const UV_VALUE_OPTS = new Set(['--python', '-p', '--with-requirements', '--index
 const UV_WITH_OPTS = new Set(['--with', '-w', '--with-editable'])
 
 /** The words of a command line; a quoted text is one word, without the quotes. */
-const words = (line: string) => [...line.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^(["'])(.*)\1$/, '$2'))
+export const words = (line: string) => [...line.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^(["'])(.*)\1$/, '$2'))
 
 export interface Unpinned {
   /** `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install`. */

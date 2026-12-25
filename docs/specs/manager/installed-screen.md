@@ -23,7 +23,7 @@ R12. The version shows `v<versão>`, `latest`, the first 7 characters of the com
 R13. Uses follow the period chosen on the Usage screen and show the number or `0`. They show `—` when usage has not loaded yet, when the item is a mod or a plugin without an inventory, when the source is not plugin, skill or MCP, and for a Cursor or Codex entry (`manager-across-ais.md` R10).
 R14. Row actions: update (if there is an update and `can.update`), open the folder (if there is a folder) and details. The whole row opens the drawer.
 R15. A busy item (job in the queue or recent click) shows the indicator and does not accept another enable/disable. The click leaves the busy state when a job event with that item arrives, or at once, if the call comes back without a job (403 `confirm` or `null`).
-R16. An item with the `risk` seal carries the mark on the row. A disabled item carries "desativado" (disabled). A long name is cut with an ellipsis, in either language, but the marks and the busy indicator stay visible after it, and the full name goes in the name's `title`.
+R16. An item with the `risk` seal carries the mark on the row. A disabled item carries "desativado" (disabled). A long name is cut with an ellipsis and goes whole in its `title`; the marks and the busy indicator stay visible after it, or below it on a narrow screen.
 R17. A catalog item with several plugins shows `<nome> · <plugin>`.
 R18. Below the list, the first system tips (`system-tips.md` R12).
 R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with a fixed list of popular items, also only those not archived and that run on the PC, under the label "Escolhas da curadoria" (Curated picks): it is a hand-made list, not an install count (that one is `planned/install-ranking.md`).
@@ -46,22 +46,22 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:140` and `:150` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:143` and `:153` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:28` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
 - `apps/manager/src/interface/src/components/Table.tsx:9` — `Table` (the lean table of R28)
 - `apps/manager/src/interface/src/styles/app-tokens.css:4` — the window's text tones (R34)
 - `apps/manager/src/interface/src/components/Chip.tsx:6` — `Chips` with a group name (R33)
-- `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
+- `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:89` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:225` — `tabOf`; `:228` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:98` — `installed` (filters and open tab); `:130` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:519` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:228` — `tabOf`; `:231` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:125` — `installed` (filters and open tab); `:157` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:533` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:60` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:229` — `update`; `:243` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:70` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:271` — `update`; `:286` — `toggle` in the agent
 
 ## Tests
 

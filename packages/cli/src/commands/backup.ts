@@ -5,7 +5,7 @@ import { indexCatalog } from '@specialist-agent/core/catalog'
 import { blockedNote } from '@specialist-agent/core/filters'
 import { planWarnings } from '@specialist-agent/core/plan'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { hasPrivateFolder } from '@specialist-agent/core/node/private-catalog'
+import { privateUnread } from '@specialist-agent/core/node/private-catalog'
 import type { PolicySource } from '@specialist-agent/core/policy'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { ImportStatus } from 'specialist-context'
@@ -285,7 +285,7 @@ export function cmdBackup(rest: string[], flags: Flags): Promise<number> {
   const found = loadCliCatalog()
   return backup(() => openController(found.catalog), rest, flags, {
     catalog: () => found.catalog,
-    privateUnread: () => hasPrivateFolder(USER_DIR) && (!found.privateCatalog || found.privateCatalog.problems.length > 0),
+    privateUnread: () => privateUnread(found.privateCatalog, USER_DIR),
     policies: cliPolicy,
     confirm: isInteractive() ? async (q) => isYes(await ask(q)) : null,
   })

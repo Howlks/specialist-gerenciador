@@ -13,6 +13,8 @@ import type { Settings, Theme } from '../../../../shared/types'
 import { AccountCard } from '../account/AccountCard'
 import { useUpdateLine } from '../updates/UpdateBanner'
 import { TopBar } from '../shell/TopBar'
+import { TeamSection } from '../team/Policy'
+import { GitBackupSection } from './GitBackup'
 import { OwnTrashRow } from './OwnTrashRow'
 import { SettingRow, SettingsList, SwitchRow, legalClass } from './SettingRow'
 
@@ -124,6 +126,8 @@ export function SettingsBody() {
         <NotifyRow on={st.notify} save={(notify) => void a.saveSettings({ notify })} />
         {!update.manual && <SwitchRow title={t('upd.setting')} sub={t('upd.settingSub')} checked={st.autoUpdate} onChange={() => flip('autoUpdate')} />}
       </SettingsList>
+      <GitBackupSection />
+      <TeamSection />
       <SectionHeader title={t('set.about')} />
       <SettingsList>
         <SettingRow title={`Specialist Agent ${version}`} sub={update.manual ? t('upd.manualSub') : updateLine(update) || t('set.aboutSub')}>

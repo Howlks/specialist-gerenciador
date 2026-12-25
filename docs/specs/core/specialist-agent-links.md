@@ -35,7 +35,7 @@ R20. The site and every writer use the English actions. A 3.2.0 agent knows only
 - `packages/core/src/link.ts:39` — `readLink`
 - `packages/core/src/link.ts:85` — `buildLink` and `requestPath` (`:90`)
 - `packages/cli/src/commands/link.ts:11` — the `link` command
-- `packages/cli/src/args.ts:176` — `checkFlags`, which always accepts `--help` and `--version`
+- `packages/cli/src/args.ts:182` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
 - `packages/cli/src/agent/installation.ts:205` — `registerProtocol` and `removeProtocol` (`:229`)

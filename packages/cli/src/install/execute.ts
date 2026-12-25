@@ -3,7 +3,6 @@ import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { AI_LABEL, type OtherAi } from '@specialist-agent/core/ai-recipe'
-import { OS_NAMES } from '@specialist-agent/core/hardware'
 import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
@@ -245,7 +244,10 @@ function printSummary(s: Summary, plan: Plan, { noFolder = false, withLeftovers 
   say('  ' + c.bold(tx('Resumo', 'Summary')))
   if (s.ok.length) say(c.green(wrap(tx(`Prontos: ${list(s.ok)}`, `Done: ${list(s.ok)}`), 4)))
   if (s.manual.length) say(c.yellow(wrap(tx(`Termine pela página ou pasta indicada: ${list(s.manual)}`, `Finish on the page or folder shown: ${list(s.manual)}`), 4)))
-  if (s.skipped.length) say(c.dim(wrap(plan.ai === 'claude' ? tx(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, `Skipped, no version for ${OS_NAMES[plan.os]}: ${list(s.skipped)}`) : tx(`Pulados, sem versão para ${OS_NAMES[plan.os]} ou sem receita para o ${AI_LABEL[plan.ai]}: ${list(s.skipped)}`, `Skipped, no version for ${OS_NAMES[plan.os]} or no recipe for ${AI_LABEL[plan.ai]}: ${list(s.skipped)}`), 4)))
+  if (s.skipped.length) {
+    const why = s.skipped.map((it) => it.m.name + (it.reason ? ` (${it.reason})` : '')).join(', ')
+    say(c.dim(wrap(tx(`Pulados: ${why}`, `Skipped: ${why}`), 4)))
+  }
   if (s.failed.length) say(c.red(wrap(tx(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um${withLeftovers ? ' e o que ficou no lugar' : ''}.`, `With a problem: ${list(s.failed)}. Scroll up to see the error of each one${withLeftovers ? ' and what was left in place' : ''}.`), 4)))
   if (noFolder) return
   say(tx(`    Tudo ficou na pasta ${tilde(plan.base)}`, `    Everything is in the folder ${tilde(plan.base)}`))

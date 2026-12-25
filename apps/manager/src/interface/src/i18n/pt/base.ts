@@ -105,6 +105,7 @@ export const base = {
   's.unknown': 'Sem dados',
   'sd.current': 'Você tem a versão mais nova.',
   'sd.update': 'Saiu uma versão nova. Clique em Atualizar.',
+  'sd.updateRefused': 'Saiu uma versão nova, mas a política deste computador não deixa atualizar.',
   'sd.discontinued': 'O projeto foi arquivado pelos autores e não recebe mais correções. Procure uma alternativa.',
   'sd.stale': 'O projeto não recebe mudanças há mais de um ano. Pode continuar funcionando, mas fique de olho.',
   'sd.unknown': 'Não dá para saber a versão deste item automaticamente. Atualize pelo próprio programa.',

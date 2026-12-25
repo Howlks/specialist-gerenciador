@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent",
-  "version": "3.59.13",
+  "version": "3.61.0",
   "description": "Package manager for AI coding agents: skills and MCP servers for Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode, plus plugins and mods for Claude Code, and AI apps, with a PC check. Gerenciador de pacotes para agentes de IA.",
   "type": "module",
   "bin": {

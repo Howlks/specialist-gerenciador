@@ -212,7 +212,7 @@ describe('base folder', () => {
       versions: { beforeUpdate: async () => '', unsaved: () => null },
       jobs: { add: (j: { targets: string[] }) => (queue.push(j), { id: '1', ...j }) },
     }
-    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
     expect(await appWindow('update', [noRemote.key, builtin.key])).toBeNull()
     expect(requests).toEqual([])

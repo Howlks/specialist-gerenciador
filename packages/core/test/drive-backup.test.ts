@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { privateCheck } from '../src/backup/private.ts'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
 import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
 import { removeTree, tempFolder } from './temp-folder.ts'
@@ -68,7 +69,7 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
     write(join(a.devin, 'skills', 'maps', 'SKILL.md'), skill('maps', 'Draws maps.'))
     const from = a.open()
     for (const [ai, ids] of [['windsurf', ['windsurf:mcp:notes', 'windsurf:skill:maps']], ['opencode', ['opencode:mcp:notes']]] as const) expect(from.store([...ids], { ai, noRouter: true }).flatMap((r) => r.errors)).toEqual([])
-    const { text } = buildBackup(from, { computer: COMPUTER, now: NOW })
+    const { text } = buildBackup(from, { computer: COMPUTER, check: null, now: NOW })
     expect(text).toContain('~/.config/devin/skills/maps')
     expect(text).not.toContain('AppData')
 
@@ -91,7 +92,7 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
 describe('buildBackup', () => {
   it('leaves out a secret file and a key, empties the connector env and never carries the home folder', () => {
     const { ctl, home } = source()
-    const built = buildBackup(ctl, { computer: COMPUTER, now: NOW })
+    const built = buildBackup(ctl, { computer: COMPUTER, check: null, now: NOW })
     expect(built.items).toBe(2)
     expect(built.backup.computer).toEqual(COMPUTER)
     expect(built.backup.at).toBe(NOW.toISOString())
@@ -116,14 +117,41 @@ describe('buildBackup', () => {
     expect(built.bytes).toBe(Buffer.byteLength(built.text))
   }, FAKE_HOME_MS)
 
+  it('leaves out what is private, with no name of it anywhere in the copy, and tells the person (R9a)', () => {
+    const { ctl, home } = source()
+    write(join(home, '.specialist-agent', 'profiles.json'), { version: 1, pinned: ['remotion-video', 'frontend-ui'], profiles: { video: { name: 'Video', include: ['claude:skill:remotion-video'], exclude: [], keywords: [], categories: [], catalogItems: ['acme-video', 'known'] } } })
+    const item = (id: string, dir: string, own: boolean) => ({ id, name: id, kind: 'skill', repo: `acme/${id}`, i: { t: 'skilldir', url: `https://git.example/${id}`, dir }, ...(own ? { private: true } : {}) })
+    const catalog = { items: [item('known', 'something-else', false), item('acme-video', 'remotion-video', true), item('acme-key', 'with-key', true)], packs: [{ id: 'acme-pack', name: 'Acme pack', mods: ['acme-video'], private: true }] }
+    const built = buildBackup(ctl, { computer: COMPUTER, check: privateCheck(catalog as never), now: NOW })
+    expect(built.items).toBe(1)
+    // The one with a key in it says private too: its other reason would keep its id in the copy.
+    expect(built.leftOut).toEqual(expect.arrayContaining([{ id: 'claude:skill:remotion-video', ai: 'claude', reason: 'private' }, { id: 'claude:skill:with-key', ai: 'claude', reason: 'private' }]))
+    expect(built.backup.leftOut).toEqual([{ id: 'claude:skill:with-env', ai: 'claude', reason: 'secretFile' }])
+    expect(built.profilesPrivate).toBe(3)
+    expect(JSON.parse(built.backup.profiles!)).toMatchObject({ pinned: ['frontend-ui'], profiles: { video: { include: [], catalogItems: ['known'] } } })
+    for (const name of ['remotion-video', 'with-key', 'acme']) for (const t of [built.text, decoded(built.text)]) expect(t).not.toContain(name)
+  }, FAKE_HOME_MS)
+
+  it('leaves out an item linked to an id the public catalog does not have, and a profiles.json that is not JSON (R9a)', () => {
+    const { ctl, home } = source()
+    write(join(home, '.specialist-agent', 'profiles.json'), '{ broken acme-secret')
+    const manifest = JSON.parse(readFileSync(ctl.library.file, 'utf8'))
+    for (const r of manifest.stored) if (r.id === 'claude:skill:remotion-video') r.catalogId = 'acme-gone'
+    write(ctl.library.file, manifest)
+    const built = buildBackup(ctl, { computer: COMPUTER, check: privateCheck({ items: [], packs: [] } as never), now: NOW })
+    expect(built.leftOut).toEqual(expect.arrayContaining([{ id: 'claude:skill:remotion-video', ai: 'claude', reason: 'unknown' }, { id: 'profiles.json', ai: '', reason: 'unreadable' }]))
+    expect(built.backup.profiles).toBeNull()
+    expect(built.text).not.toContain('acme')
+  }, FAKE_HOME_MS)
+
   it('refuses a library above 20 MB and an unreadable manifest, before anything else', () => {
     const { ctl } = source()
     writeFileSync(join(storedPath(ctl, 'claude:skill:remotion-video'), 'big.bin'), Buffer.alloc(21 * 1024 * 1024, 1))
-    expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'too-big' }))
+    expect(() => buildBackup(ctl, { computer: COMPUTER, check: null })).toThrow(expect.objectContaining({ code: 'too-big' }))
     writeFileSync(ctl.library.file, '{ quebrado')
     const e = (() => {
       try {
-        buildBackup(ctl, { computer: COMPUTER })
+        buildBackup(ctl, { computer: COMPUTER, check: null })
       } catch (x) {
         return x
       }
@@ -136,7 +164,7 @@ describe('buildBackup', () => {
 describe('parseBackup', () => {
   it('refuses what is not a copy of ours or has an unsafe path', () => {
     const { ctl } = source()
-    const good = JSON.parse(buildBackup(ctl, { computer: COMPUTER }).text)
+    const good = JSON.parse(buildBackup(ctl, { computer: COMPUTER, check: null }).text)
     expect(parseBackup(JSON.stringify(good)).files.length).toBeGreaterThan(0)
     const bad = [
       'not json',
@@ -155,7 +183,7 @@ describe('parseBackup', () => {
 describe('restoreBackup', () => {
   it('the plan changes nothing; the restore brings the items in and keeps what is already here', () => {
     const { ctl: from } = source()
-    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER, check: null }).text)
     const { ctl, home } = target()
     const temp = tempFolder('sa-restore-root-')
     const before = snapshot(home)
@@ -187,7 +215,7 @@ describe('restoreBackup', () => {
 
   it('an unreadable library manifest on this computer stops the restore without writing anything', () => {
     const { ctl: from } = source()
-    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER, check: null }).text)
     const { ctl, home } = target()
     write(ctl.library.file, '{ quebrado')
     const before = snapshot(home)
@@ -197,7 +225,7 @@ describe('restoreBackup', () => {
 
   it('a failure inside the import is `partial` for real and `library` in the plan; a temporary folder that cannot be made is `files`', () => {
     const { ctl: from } = source()
-    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER, check: null }).text)
     const temp = tempFolder('sa-restore-root-')
     // A controller whose import fails after its own checks (as `addOrders` could, after items went in).
     const failing = {
@@ -233,7 +261,7 @@ describe('buildBackup with files that cannot be read', () => {
   }
 
   it('leaves out only the item whose file cannot be read, as `unreadable`', () => {
-    const built = buildBackup(stub(), { computer: COMPUTER })
+    const built = buildBackup(stub(), { computer: COMPUTER, check: null })
     expect(built.items).toBe(0)
     expect(built.backup.leftOut).toEqual([{ id: 'claude:skill:a', ai: 'claude', reason: 'unreadable' }])
   }, FAKE_HOME_MS)
@@ -242,6 +270,6 @@ describe('buildBackup with files that cannot be read', () => {
     const ctl = stub(() => {
       throw new Error('EBUSY: resource busy or locked')
     })
-    expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'files' }))
+    expect(() => buildBackup(ctl, { computer: COMPUTER, check: null })).toThrow(expect.objectContaining({ code: 'files' }))
   }, FAKE_HOME_MS)
 })

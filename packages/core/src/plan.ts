@@ -10,6 +10,7 @@ import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } f
 import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
 import { isPrivate, type Bilingual } from './private-catalog.ts'
 import { resolveDeps } from './resolve.ts'
+import { CONNECTORS_DIR, connectorCommand, limitFlags, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
 import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
 export const BASE_DIR_NAME = 'SpecialistAgent'
@@ -57,6 +58,10 @@ export const TXT = {
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
   opened: (name: string) => `A página do ${name} abre no navegador. `,
   openHint: 'Baixe e instale por lá.',
+  sandboxClaude: 'o isolamento só cobre o Claude Code',
+  sandboxNone: 'este sistema não tem isolamento',
+  sandboxRemote: 'conector remoto: não dá para isolar',
+  sandboxOther: 'o isolamento só cobre conector que roda com npx e versão exata',
   /** The copy of the agents, each with what its header asks for (core/agents-in-catalog.md R3). */
   agents: (list: readonly AgentFile[], folder = '~/.claude/agents') =>
     `Copiar para ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'todas as ferramentas, inclusive o terminal'}${a.model ? `; modelo ${a.model}` : ''})`).join('; ')}`,
@@ -70,9 +75,22 @@ export const STEP_TX_EN: PlanTexts = {
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `The ${name} page opens in your browser. `,
   openHint: 'Download and install it from there.',
+  sandboxClaude: 'the sandbox only covers Claude Code',
+  sandboxNone: 'this system has no sandbox',
+  sandboxRemote: 'remote connector: it cannot be sandboxed',
+  sandboxOther: 'the sandbox only covers a connector that runs with npx and an exact version',
   agents: (list, folder = '~/.claude/agents') =>
     `Copy to ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
   ...RECIPE_TXT_EN,
+}
+
+/** Connectors registered behind the launcher (`sandboxed-connector.md`). */
+export interface PlanSandbox {
+  limits: Limits
+  /** Whether this computer applies the limits: false skips every connector; null did not check (`--os`). */
+  can: boolean | null
+  /** The npm package that starts the launcher, with its version (`specialist-agent@4.0.0`). */
+  launcher: string
 }
 
 export interface StepContext {
@@ -88,6 +106,8 @@ export interface StepContext {
   join?: JoinPath
   /** The AI the item goes into (default `claude`). Only `skill`, `mcp`, `plugin` and `mod` change with it. */
   ai?: InstallAi
+  /** Without it the connectors are registered with no limits. */
+  sandbox?: PlanSandbox | null
   /** Takes a fresh clone to the analyzed commit (R25). Without it, `PIN_COMMITS` decides. */
   pinCommits?: boolean
 }
@@ -100,6 +120,31 @@ export interface ItemPlan {
   reason?: string
   /** The destination AI for `skill`, `mcp`, `plugin` and `mod`; null for the rest, which install the same way in any AI. */
   ai: InstallAi | null
+  /** The limits the connector is registered with. */
+  limits?: Limits
+}
+
+/**
+ * The steps of a sandboxed connector: the package is downloaded outside the sandbox, and Claude Code registers the
+ * launcher. A connector that cannot be limited is skipped, never installed open. Null: the item is not a connector.
+ */
+function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, T: PlanTexts, join: JoinPath): Pick<ItemPlan, 'status' | 'steps' | 'reason' | 'limits'> | null {
+  const found = (m.i.c || []).map(connectorCommand)
+  if (!sandbox || (m.kind !== 'mcp' && !found.some(Boolean))) return null
+  const skip = (reason: string) => ({ status: 'skip' as const, steps: [], reason })
+  if (os !== 'linux' || sandbox.can === false) return skip(T.sandboxNone)
+  if (found.some((x) => x?.kind === 'remote')) return skip(T.sandboxRemote)
+  const steps: Step[] = []
+  for (const x of found) {
+    if (x?.kind !== 'npx') return skip(T.sandboxOther)
+    const dir = join(home, ...CONNECTORS_DIR, packageFolder(x.npx))
+    steps.push(
+      { type: 'mkdir', path: dir },
+      { type: 'exec', file: 'npm', args: prepareArgs(dir, x.npx), cwd: base },
+      { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(sandbox.limits), '--', ...x.command], cwd: base },
+    )
+  }
+  return steps.length ? { status: 'install', steps, limits: sandbox.limits } : skip(T.sandboxOther)
 }
 
 /** Steps of an item for the chosen system. */
@@ -126,9 +171,12 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
   const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
   if (ai && ai !== 'claude') {
+    if (ctx.sandbox && m.kind === 'mcp') return { status: 'skip', reason: T.sandboxClaude, steps, ai }
     const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
     return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
   }
+  const limited = sandboxSteps(m, ctx, T, join)
+  if (limited) return { ...limited, ai }
   const shell = (cmd: string, cwd: string) => {
     const s = toShell(cmd, cwd)
     if (s) steps.push(s)
@@ -329,6 +377,8 @@ export interface PlanOptions {
   join?: JoinPath
   /** The AI the `skill`, `mcp`, `plugin` and `mod` items go into (default `claude`: the plan is the Claude Code one). */
   ai?: InstallAi
+  /** Registers the connectors with limits (`sandboxed-connector.md` R12). */
+  sandbox?: PlanSandbox | null
   /** The policies that apply (`core/team-policy.md` R8). Without it, nothing changes. */
   policy?: readonly PolicySource[]
 }
@@ -377,7 +427,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     .map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
-      ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, claudeDir: opts.claudeDir, torch, seen, has, tx, join: opts.join, ai }),
+      ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, claudeDir: opts.claudeDir, torch, seen, has, tx, join: opts.join, ai, sandbox: opts.sandbox }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or

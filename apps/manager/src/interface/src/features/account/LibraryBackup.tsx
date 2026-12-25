@@ -9,7 +9,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Account.module.css'
 
-const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial']
+const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial', 'private', 'policy']
 
 /** The text of a backup error: the backup's own codes, or else the account's. */
 function useErrorText() {
@@ -45,6 +45,7 @@ function BackupSummary({ result }: { result: BackupResult }) {
           </ul>
         </>
       )}
+      {result.profilesPrivate > 0 && <p>{t('bk.profPrivate', result.profilesPrivate)}</p>}
       {result.stripped.length > 0 && (
         <>
           <p>{t('bk.strippedTitle')}</p>

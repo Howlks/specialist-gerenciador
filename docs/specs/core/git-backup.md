@@ -16,7 +16,7 @@ R4. The working copy is `~/.specialist-agent/git-backup/`. It is only a cache: e
 
 **What goes**
 R5. The repository holds `manifest.json` (`version: 1`, `stored`, `keyOrders`), `profiles.json`, `library/<ai>/<kind>/<name>` and a `.gitattributes` with `* -text`. Active profiles, measurements, the account, the catalog and what the controller created do not go.
-R6. The content is the one `buildBackup` makes for Drive (`manager/drive-backup-and-export.md` R4 to R9): an item in the AI's own file, outside the home folder, with a secret file, a known key format or a link is left out with its reason; a connector goes without its `env` and `headers` values; the home folder becomes `~`. The limit is 20 MB in all.
+R6. The content is the one `buildBackup` makes for Drive (`manager/drive-backup-and-export.md` R4 to R9a): an item in the AI's own file, outside the home folder, with a secret file, a known key format or a link is left out with its reason; a connector goes without its `env` and `headers` values; the home folder becomes `~`. The limit is 20 MB in all.
 R7. Before anything leaves, every file is checked once more, binary and UTF-16 ones too, for a known key format and for a generated-looking value given to a name that says secret (`API_KEY=…`, `"clientSecret": "…"`). A match leaves the whole item, or `profiles.json`, out. An example value (`your-key`) or a variable reference does not count.
 R8. In a connector, a value that only its name tells is secret is also masked: `--token` and its value in separate arguments, a header argument, a nested field such as `oauth.clientSecret`. The Drive backup gets this too.
 R9. `.git` and `node_modules` inside an item do not go and do not take it out.
@@ -53,7 +53,7 @@ R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27
 
 ## Files
 
-- `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the manager's window can call; the address, the public check and the last gate for secrets
+- `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the terminal and the manager's window share (`manager/git-backup-screen.md`); the address, the public check and the last gate for secrets
 - `packages/core/src/node/drive-backup.ts` — the content and the restore, shared with Drive; `packages/core/src/backup/secrets.ts` — the detectors and the connector cleaning; `packages/core/src/backup/private.ts` — what is private (R20)
 - `packages/cli/src/commands/backup.ts` — the plan, the question and the messages; `packages/cli/src/help-tools.ts` — its help
 
@@ -74,4 +74,4 @@ R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27
 - With `CLAUDE_CONFIG_DIR` outside the home folder, the Claude Code items do not go nor come (R24).
 - Codex connectors and plugin switches stay in the AI's own file, so they are listed as left out.
 - The executable bit of a script is not kept on Windows.
-- Outside this spec: the backup screen in the manager, merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).
+- Outside this spec: merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).

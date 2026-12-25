@@ -12,6 +12,7 @@ import { advancedPacksForPlan, blockedReason, isAdvanced } from '../../lib/catal
 import { fmtNum } from '../../lib/format'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
+import { PlanPolicy } from '../team/Policy'
 import { DestinationPicker } from './Destination'
 import { PlanItems, type PlanLine } from './PlanItems'
 import { planWarnings } from './planWarnings'
@@ -73,9 +74,10 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
       <ModalHeader id="plan-h" title={active.length ? t('plan.title', active.length) : t('plan.nothing')} sub={sub} />
       <ModalBody>
         <DestinationPicker value={ai} options={destinations} onChange={(to) => void a.planFor(to)} />
+        <PlanPolicy plan={plan} />
         <PlanItems items={lines} />
         {/* Every item skipped: say so, instead of "Instalar 0 itens" (R10). */}
-        {!active.length && <Note icon="alert">{t('plan.nothingSub')}</Note>}
+        {!active.length && !plan.refused?.length && !plan.policyProblem && <Note icon="alert">{t('plan.nothingSub')}</Note>}
         {weight > 0 && <Note icon="info">{t('plan.weight', fmtNum(weight, lang)) + (unweighed ? ' ' + t('plan.weightSome', unweighed) : '')}</Note>}
         {plan.prereqs.length > 0 && (
           <div className={s.pre}>

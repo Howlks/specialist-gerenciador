@@ -956,6 +956,16 @@
     "mac": "https://github.com/jamiepine/voicebox/releases/latest"
    },
    "run": "Abra o Voicebox pelo menu de aplicativos.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=NL9EEY5DB7A",
+     "title": "Free AI Voice Cloning with Voicebox | ElevenLabs Alternative on a 4GB GPU",
+     "creator": "Try the Future",
+     "channel": "https://www.youtube.com/@TrytheFuture",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Replaces ElevenLabs",
     "what": "An open-source voice studio: clones any voice, generates speech and lets you dictate into any app. Runs on Mac and on NVIDIA, AMD or Intel GPUs.",
@@ -1099,6 +1109,16 @@
     "pkgs": "\"kokoro>=0.9.4\" soundfile"
    },
    "run": "Peça ao Claude Code um script que narre um texto com a voz em português (idioma p).",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=R4hK4KGfI_c",
+     "title": "Kokoro TTS Explained: The 82M Voice Model That Runs Offline on Your Laptop",
+     "creator": "Private Offline AI",
+     "channel": "https://www.youtube.com/@privateofflineai",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Lightweight, free narrator",
     "what": "A small, fast text-to-speech model that runs even on a low-end PC. Has a Brazilian Portuguese voice.",
@@ -1146,6 +1166,16 @@
     "pkgs": "voxcpm"
    },
    "run": "É uma biblioteca: o README mostra a interface web (python app.py).",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=FNzb2h2BbDo",
+     "title": "Ultimate Voice Cloning for FREE!",
+     "creator": "RoboScience",
+     "channel": "https://www.youtube.com/@RoboScienceChannel",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Realistic cloning",
     "what": "Realistic voice with cloning and voice creation in several languages. Uses 5 to 8 GB of graphics card memory.",
@@ -1579,6 +1609,16 @@
    },
    "run": "No ComfyUI, procure os modelos prontos do Wan 2.2.",
    "note": "Pelo código direto pede 24 GB de placa; dentro do ComfyUI existem versões mais leves.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=5G0EXA8f3yQ",
+     "title": "Wan 2.2 + ComfyUI & Claude: Honest Open-Source AI Video Test — Full Step-by-Step Setup Guide",
+     "creator": "I Tech AI",
+     "channel": "https://www.youtube.com/@theitechai",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Replaces Runway, Kling and Sora",
     "what": "One of the best open video models: turns text or images into video. The easiest way to use it is inside ComfyUI.",
@@ -1823,6 +1863,16 @@
     ]
    },
    "run": "Na pasta: uv run acestep (abre no navegador).",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=k1dpC_-_ZhI",
+     "title": "ACE-Step on Pinokio: Make AI Songs for Free on Your PC (Lyrics to Music)",
+     "creator": "The Tinker Lab",
+     "channel": "https://www.youtube.com/@TheTinkerLabYT",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Replaces Suno and Udio",
     "what": "Generates full songs in seconds. Works even with a 4 to 6 GB graphics card and runs on NVIDIA, AMD, Intel or Mac.",
@@ -1874,6 +1924,16 @@
     "msg": "Siga o README: python -m pip install . e depois examples/generate.py."
    },
    "run": "Na pasta: python examples/generate.py --output outputs/first-song",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=ibmE7-Hqoc0",
+     "title": "Local AI Music Just Beat Suno v6 (YuE2 Install & ComfyUI Guide)",
+     "creator": "AI@Home",
+     "channel": "https://www.youtube.com/@AIAtHomeLab",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Replaces Suno",
     "what": "Turns lyrics into songs with vocals. In the project's own tests, it tied with Suno v5.5. Requires Linux and a 24 GB graphics card.",
@@ -3982,6 +4042,24 @@
     "dir": "game-studio"
    },
    "run": "Abra a pasta SpecialistAgent/game-studio no Claude Code e diga que jogo quer fazer.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=47N3ExwgoGs",
+     "title": "Criar jogos com IA ficou ABSURDO! (Claude Code com 49 agentes)",
+     "creator": "Matheus Battisti - Hora de Codar",
+     "channel": "https://www.youtube.com/@MatheusBattisti",
+     "language": "pt",
+     "checked": "2026-12-25"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=cDQ9yQk23qw",
+     "title": "Build a Solo Game with Claude Code Game Studios (49 AI Agents in VS Code)",
+     "creator": "Deep Vector",
+     "channel": "https://www.youtube.com/@DeepVectorLab",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "A game studio with 49 agents",
     "what": "Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 75 workflow skills.",
@@ -4074,6 +4152,16 @@
     ]
    },
    "run": "Peça o jogo dizendo o motor. Para um motor específico, instale também godot, unity ou unreal do mesmo pacote.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=SRJIccNbnh0",
+     "title": "Make a game with 79 AI agent skills: full tutorial (Claude Code + Phaser, open source)",
+     "creator": "VietHung Art",
+     "channel": "https://www.youtube.com/@VietHungArt",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "82 game skills",
     "what": "82 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.",
@@ -5298,6 +5386,14 @@
      "creator": "AI Search",
      "channel": "https://www.youtube.com/@theAIsearch",
      "checked": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=81IlGbaURkA",
+     "title": "LivePortrait With No GPU: Animate Your AI Character's Face on a CPU (and Fix the License Trap)",
+     "creator": "Letrelius Letrel Corp",
+     "channel": "https://www.youtube.com/@LetreliusLetrel",
+     "language": "en",
+     "checked": "2026-12-25"
     }
    ],
    "note": "Partes usam modelos com licença não comercial. Use só rostos com autorização.",
@@ -5504,6 +5600,16 @@
     "msg": "Baixe o instalador do seu sistema."
    },
    "run": "Abra o UVR, escolha o arquivo e o modelo.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=dMv2y9wfqb0",
+     "title": "How to extract vocals from ANY song (UVR 5)",
+     "creator": "Janne Tower",
+     "channel": "https://www.youtube.com/@JanneTower",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Separates vocals and instruments",
     "what": "Separates the vocals from the instruments in any song or video. Essential for dubbing while keeping the background track.",
@@ -5551,6 +5657,16 @@
    },
    "run": "Siga o instalador do site e abra a interface.",
    "note": "Use só vozes com autorização.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=nJG6ZNFpL1o",
+     "title": "Free Real-Time AI Voice Changer for PC, Offline (ElevenLabs Alternative)",
+     "creator": "Kai Speaks AI",
+     "channel": "https://www.youtube.com/@KaiSpeaksAI",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Voice changing with RVC",
     "what": "Trains a voice and converts speech and songs to it, in a simple interface based on RVC.",
@@ -5597,6 +5713,16 @@
    },
    "run": "Siga a documentação do projeto.",
    "note": "Código e modelos usam a licença própria da Fish Audio. Leia antes de usar comercialmente e só use vozes com autorização.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=2qYeE1Y96WQ",
+     "title": "Fish Speech — FREE Open Source TTS with Real EMOTION (Full Tutorial)",
+     "creator": "Alta Media",
+     "channel": "https://www.youtube.com/@AltaMedia",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Realistic multilingual voice",
     "what": "Generates very natural speech and clones a voice from just a few seconds of audio, in several languages.",
@@ -5694,6 +5820,16 @@
    },
    "run": "Peça para dar polish, deixar mais ousado, criticar ou auditar a tela que você quer melhorar.",
    "note": "Também tem um verificador que roda no terminal: npx impeccable@4.11.1 detect.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=L6kiyCHOshs",
+     "title": "Impeccable Skill for Claude Code: AI Slop vs Impeccable (Windows 11, 2026)",
+     "creator": "Lite AI Lab",
+     "channel": "https://www.youtube.com/@LiteAILab",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "A designer's eye for your agent",
     "what": "Gives Claude a design vocabulary to refine screens, make the look bolder, critique and audit, and catches the generic AI look before you publish.",
@@ -6877,6 +7013,16 @@
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
    "note": "Precisa do Python 3.10 ou mais novo instalado.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Gs8jgGxeNzw",
+     "title": "img2threejs: Turn One Image Into 3D Three.js Code With AI (Free & Open Source)",
+     "creator": "Scout AI Pro",
+     "channel": "https://www.youtube.com/@scoutaipro",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
    "en": {
     "sub": "Turn an image into a code-only Three.js model",
     "what": "Skill that rebuilds the object or character in an image as a code-only Three.js model, ready to animate in your browser game, with no 3D files to download.",
@@ -6930,17 +7076,6 @@
    },
    "run": "Com o celular ou o emulador ligado, peça à sua IA para abrir o seu jogo e testar.",
    "note": "No Android, precisa do Android Platform Tools (adb) e da depuração USB ligada. No iPhone, de um Mac com Xcode. Manda dados anônimos de uso; desligue com MOBILEMCP_DISABLE_TELEMETRY=1.",
-   "en": {
-    "sub": "Your AI tests your game on a phone",
-    "what": "Connects your AI to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.",
-    "run": "With the phone or emulator on, ask your AI to open your game and test it.",
-    "note": "Android needs Android Platform Tools (adb) and USB debugging on. iPhone needs a Mac with Xcode. It sends anonymous usage data; turn it off with MOBILEMCP_DISABLE_TELEMETRY=1.",
-    "powers": [
-     "Opens apps on an Android phone or iPhone, real or emulated",
-     "Taps, swipes and types on the screen like a person would",
-     "Takes screenshots, records the screen and reads logs and crash reports"
-    ]
-   },
    "tools": [
     {
      "name": "mobile_list_available_devices",
@@ -7119,7 +7254,28 @@
     }
    ],
    "toolsCheckedAt": "2026-12-05",
-   "toolsSource": "author"
+   "toolsSource": "author",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=nRTuSFCN7Ac",
+     "title": "mobile-mcp Tested: Claude Got a Phone and Found the Hidden Crash",
+     "creator": "AI Repos Explained",
+     "channel": "https://www.youtube.com/@AIReposExplained",
+     "language": "en",
+     "checked": "2026-12-25"
+    }
+   ],
+   "en": {
+    "sub": "Your AI tests your game on a phone",
+    "what": "Connects your AI to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.",
+    "run": "With the phone or emulator on, ask your AI to open your game and test it.",
+    "note": "Android needs Android Platform Tools (adb) and USB debugging on. iPhone needs a Mac with Xcode. It sends anonymous usage data; turn it off with MOBILEMCP_DISABLE_TELEMETRY=1.",
+    "powers": [
+     "Opens apps on an Android phone or iPhone, real or emulated",
+     "Taps, swipes and types on the screen like a person would",
+     "Takes screenshots, records the screen and reads logs and crash reports"
+    ]
+   }
   },
   {
    "id": "ghidra",
@@ -10891,6 +11047,116 @@
      "Reads your project's errors in Sentry",
      "Ties the error to the place in the code where it happened",
      "Finds the most recent or most frequent errors"
+    ]
+   }
+  },
+  {
+   "id": "open-code-review",
+   "name": "Open Code Review",
+   "repo": "alibaba/open-code-review",
+   "kind": "skill",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Do Alibaba: revisão de código com roteiro fixo",
+   "what": "Um programa de terminal escolhe os arquivos alterados e as regras de cada um, e a sua IA faz a revisão seguindo essa lista. No fim, mostra os problemas por gravidade e diz o que ficou de fora.",
+   "powers": [
+    "Revisa as mudanças ainda não salvas, um commit ou uma branch inteira",
+    "Separa os problemas por gravidade, com o arquivo e a linha",
+    "Conta quantos arquivos foram revisados e explica os que ficaram de fora"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @alibaba-group/open-code-review@1.15.1",
+     "npx -y skills@1.9.1 add alibaba/open-code-review --skill open-code-review-delegate -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Na pasta do projeto, peça à IA para revisar as suas mudanças com o Open Code Review.",
+   "note": "Pede Git 2.41 ou mais novo. Esta instalação usa a IA que você já tem, sem chave à parte; o comando ocr review usa outro modo, que pede a chave de um provedor.",
+   "detect": {
+    "cmd": [
+     "ocr"
+    ]
+   },
+   "en": {
+    "sub": "From Alibaba: code review with a fixed script",
+    "what": "A terminal program picks the changed files and the rules for each one, and your AI does the review following that list. At the end it shows the problems by severity and says what was left out.",
+    "run": "In the project folder, ask the AI to review your changes with Open Code Review.",
+    "note": "Requires Git 2.41 or newer. This install uses the AI you already have, with no separate key; the ocr review command uses another mode, which needs a provider's key.",
+    "powers": [
+     "Reviews uncommitted changes, one commit or a whole branch",
+     "Sorts the problems by severity, with the file and the line",
+     "Counts how many files were reviewed and explains the ones left out"
+    ]
+   }
+  },
+  {
+   "id": "career-ops",
+   "name": "career-ops",
+   "repo": "career-ops-hq/career-ops",
+   "kind": "cli",
+   "cats": [
+    "docs",
+    "auto"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Busca de emprego com a sua IA",
+   "what": "Cria uma pasta de trabalho para a busca de emprego. A IA lê a vaga, compara com o seu currículo, dá uma nota e prepara currículo, carta e respostas. Quem revisa e envia é você.",
+   "powers": [
+    "Compara a vaga com o seu currículo e avisa quando não vale a pena",
+    "Prepara currículo, carta e respostas para cada vaga",
+    "Procura vagas nos sites das empresas e acompanha as candidaturas"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "need": [
+    "git",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @santifer/career-ops@2.0.0"
+    ]
+   },
+   "targets": [
+    "codex",
+    "other"
+   ],
+   "run": "No terminal, rode career-ops init, entre na pasta criada e abra a sua IA nela.",
+   "note": "Pede Node.js 22.19 ou mais novo. O comando init baixa o projeto e um navegador, usado para gerar PDF. O seu currículo vai para o provedor da IA que você usa. O mapa de vagas do projeto é opcional e pergunta antes. Leia cada texto antes de enviar: a IA pode errar.",
+   "detect": {
+    "cmd": [
+     "career-ops"
+    ]
+   },
+   "en": {
+    "sub": "Job search with your own AI",
+    "what": "Creates a work folder for your job search. The AI reads the job post, compares it with your resume, scores it and prepares the resume, cover letter and answers. You review and send them.",
+    "run": "In the terminal, run career-ops init, go into the folder it creates and open your AI there.",
+    "note": "Requires Node.js 22.19 or newer. The init command downloads the project and a browser, used to make PDFs. Your resume goes to the provider of the AI you use. The project's job map is optional and asks first. Read every text before you send it: the AI can get things wrong.",
+    "powers": [
+     "Compares the job with your resume and says when it is not worth it",
+     "Prepares a resume, cover letter and answers for each job",
+     "Looks for jobs on company sites and tracks your applications"
     ]
    }
   },

@@ -10,6 +10,9 @@ export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).include
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 
+/** Whether the team policy does not let this item be used (core/team-policy.md R18). */
+export const isRefused = (scan: ScanState, e: Entry) => !!e.itemId && !!scan.policy?.refused[e.itemId]
+
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
 

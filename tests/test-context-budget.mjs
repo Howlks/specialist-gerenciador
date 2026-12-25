@@ -23,7 +23,6 @@ const LISTED = {
   "docs/specs/core/cli-open-and-agent.md": 21923,
   "docs/specs/manager/usage.md": 22601,
   "docs/specs/operations/catalog-security.md": 36649,
-  "docs/specs/planned/analyze-outside-item.md": 19192,
   "docs/specs/planned/english-names.md": 19902,
   "docs/specs/site/home-page.md": 17583,
 };
@@ -105,7 +104,7 @@ test("this repository keeps to R10 to R13", () => {
   assert.deepEqual(problems(ROOT), []);
 });
 
-test("the list of R11 only shrinks: eleven specs above the limit when it was made, eight now, none at or under it", () => {
+test("the list of R11 only shrinks: eleven specs above the limit when it was made, seven now, none at or under it", () => {
   assert.ok(Object.keys(LISTED).length <= 8, "the list of R11 takes no new spec: cut the new one under the limit instead");
   assert.ok(Object.values(LISTED).every((n) => n > LIMITS.spec));
 });

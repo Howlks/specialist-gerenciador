@@ -97,11 +97,11 @@ describe('drawer tabs', () => {
     expect(selected(drawer).textContent).toBe('Visão geral')
   })
 
-  test('installed thing outside the catalog: only Visão geral, Instalar and Detalhes (R26)', async () => {
+  test('installed thing outside the catalog: Visão geral, Instalar, Segurança and Detalhes, with no videos (R26)', async () => {
     const { store } = await mount()
     store.set({ drawer: { key: 'skill:commit-helper' } })
     const drawer = await screen.findByRole('dialog', { name: 'commit-helper' })
-    expect(tabNames(drawer)).toEqual(['Visão geral', 'Instalar', 'Detalhes'])
+    expect(tabNames(drawer)).toEqual(['Visão geral', 'Instalar', 'Segurança', 'Detalhes'])
     expect(within(drawer).getByText('Writes commit messages in the team style.')).toBeTruthy()
     fireEvent.click(within(drawer).getByRole('tab', { name: 'Instalar' }))
     expect(within(drawer).getByRole('button', { name: 'Remover' })).toBeTruthy()
@@ -132,8 +132,8 @@ describe('drawer tabs', () => {
     // A link outside the accepted formats does not count as a video.
     expect(ids({ entry: null, item: { ...item, videos: [{ ...item.videos![0]!, url: 'https://vimeo.com/1' }] }, lang: 'pt', scan })).not.toContain('videos')
     expect(ids({ entry: null, item: { ...item, security: undefined }, lang: 'pt', scan })).not.toContain('security')
-    // An MCP server with no action at all (a skill would still have "Na web").
-    const bare = { key: 'mcp:x', source: 'mcp', id: 'x', itemId: null, kind: 'mcp', name: 'x', enabled: null, can: { toggle: false, update: false, remove: false, open: false } } as const
+    // A program with no action at all and nothing to analyze (a skill would still have "Na web").
+    const bare = { key: 'program:x', source: 'program', id: 'x', itemId: null, kind: 'app', name: 'x', enabled: null, can: { toggle: false, update: false, remove: false, open: false } } as const
     expect(ids({ entry: { ...bare }, item: null, lang: 'pt', scan })).toEqual(['overview', 'details'])
     expect(ids({ entry: { ...bare, path: '/tmp/x', can: { ...bare.can, open: true } }, item: null, lang: 'pt', scan })).toEqual(['overview', 'install', 'details'])
   })

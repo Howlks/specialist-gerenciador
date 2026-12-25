@@ -1,4 +1,4 @@
-// The text side of a profile that keeps on only some tools of a connector (planned/per-tool-profile.md): the entries it
+// The text side of a profile that keeps on only some tools of a connector (core/per-tool-profile.md): the entries it
 // adds to `permissions.deny` of Claude Code's settings.json and the `enabled_tools` line of Codex's config.toml. Every
 // change is one cut of the text, so the rest of the file stays byte for byte and undoing it gives the same file back.
 // No disk here.

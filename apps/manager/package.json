@@ -1,6 +1,6 @@
 {
   "name": "@specialist-agent/manager",
-  "version": "3.59.13",
+  "version": "3.61.0",
   "description": "The Specialist Agent manager: the local agent (Node, on 127.0.0.1) and the React window it serves.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
@@ -36,12 +36,12 @@
     "@specialist-agent/brand": "*",
     "@specialist-agent/core": "*",
     "@specialist-agent/sync": "*",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "specialist-context": "3.1.0",
-    "vite": "8.4.2"
+    "vite": "8.4.4"
   }
 }

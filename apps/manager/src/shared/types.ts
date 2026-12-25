@@ -3,6 +3,7 @@ import type { InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { TipsFile } from '@specialist-agent/core/community-tips'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
+import type { OverlapGroup } from '@specialist-agent/core/overlap'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent/core/release-changes'
 import type { PC as CorePC } from '@specialist-agent/core/types'
@@ -236,6 +237,35 @@ export interface ScanState {
   claudeCode?: ClaudeCodeState | null
   /** The default model in Claude Code's settings.json and its context window (usage.md R25, R26). */
   context?: ContextInfo
+  /** The private catalog of this computer (core/private-catalog.md R17); null without one, absent in an older agent. */
+  privateCatalog?: PrivateCatalogInfo | null
+  /** The team policy of this computer (core/team-policy.md R14); null without one, absent in an older agent. */
+  policy?: PolicyInfo | null
+}
+
+/** The machine's policy over what is installed. With `problems` it is invalid: nothing installs or changes. */
+export interface PolicyInfo {
+  /** The file, with `~`. */
+  file: string
+  problems: { pt: string; en: string }[]
+  /** Installed and refused: the reason, by catalog id. */
+  refused: Record<string, { pt: string; en: string }>
+  /** What it requires, by catalog id. */
+  required: string[]
+  /** Required and not in Claude Code. */
+  missing: string[]
+  /** Required and switched off. */
+  off: string[]
+  /** It has a list of allowed items: everything else is refused. */
+  onlyAllowed: boolean
+}
+
+/** Where the private catalog comes from, how much of it joined, and why it was left out (up to 5 problems). `url` null: its configuration cannot be read. */
+export interface PrivateCatalogInfo {
+  url: string | null
+  items: number
+  packs: number
+  problems: { pt: string; en: string }[]
 }
 
 export interface ContextInfo {
@@ -383,12 +413,64 @@ export interface ProfileChange {
   files: string[]
   /** The seals of what it enables; null without a catalog. */
   security: { counts: Record<string, number>; flagged: { id: string; name: string; seal: 'warning' | 'risk' }[] } | null
+  /** Why the team policy does not let it happen (core/team-policy.md R15): it cannot be confirmed. */
+  stops?: { pt: string; en: string }[]
 }
 
 /** The ids the window showed in the confirmation: the job changes only those. */
 export interface ChangeIds {
   enable: string[]
   store: string[]
+}
+
+/** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
+export interface RuleView {
+  id: string
+  kind: 'instructions' | 'rule'
+  name: string
+  path: string
+  state: 'on' | 'always' | 'project' | 'onDemand' | 'library' | 'off' | 'unreadable'
+  tokens: number
+  /** What it would add if it were on. */
+  cost: number
+  /** It can go to the library from this window, or come back when `state` is `library`. */
+  movable: boolean
+  reason?: string
+  imports: { path: string; state: 'ok' | 'missing' | 'unreadable'; tokens: number }[]
+  truncated?: true
+}
+export interface AiRules {
+  ai: Ai
+  name: string
+  /** The tokens of everything here that loads in every conversation. */
+  total: number
+  files: RuleView[]
+}
+/** A project with an AGENTS.md. The window sends back only the id. */
+export interface RulesProject {
+  id: string
+  path: string
+}
+export interface RulesView {
+  ais: AiRules[]
+  /** Files of other tools, which none of the AIs above reads. */
+  others: { path: string; tokens: number; unreadable?: true }[]
+  projects: RulesProject[]
+  /** The project whose files are in the view; null: only the ones of every conversation. */
+  project: string | null
+  /** Whether CLAUDE.md of that project reads its AGENTS.md; null: no project, or it has no AGENTS.md. */
+  unify: { status: 'create' | 'uses' | 'exists' | 'unreadable'; file: string; text: string } | null
+}
+export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
+
+/** What is repeated between the global folder of each AI and the projects (core/cross-project-overlap.md). Paths come with `~`. */
+export interface OverlapView {
+  ais: { ai: Ai; name: string; groups: OverlapGroup[] }[]
+  /** How many projects were read. */
+  projects: number
+  overLimit: number
+  /** Policy files that cannot be used: what they require is not known. */
+  invalidPolicies: string[]
 }
 
 export type ProfileSaved = { ok: true; view: ProfilesView } | { ok: false; code: 'unreadable' | 'exists' | 'active' | 'default' | 'failed'; detail: string }
@@ -431,6 +513,18 @@ export interface Plan {
   /** Where the skills and connectors go, and the AIs on this computer they could go to (manage-cursor-and-codex.md R15). */
   ai?: InstallAi
   destinations?: InstallAi[]
+  /** What the team policy refuses (core/team-policy.md R8, R14): with any, the plan has no items and does not install. */
+  refused?: PlanRefusal[]
+  /** The policy is invalid: its file and its problems. Nothing installs until it is fixed. */
+  policyProblem?: { file: string; problems: { pt: string; en: string }[] }
+}
+
+/** `via`: the item that brought it in. */
+export interface PlanRefusal {
+  id: string
+  name: string
+  why: { pt: string; en: string }
+  via: string | null
 }
 
 /** The computer as the core detection returns it. */
@@ -682,9 +776,11 @@ export interface AccountState {
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
  * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
  * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
- * (a file on this computer could not be read or written) and `partial` (the restore stopped after items went in).
+ * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in),
+ * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent) and
+ * `policy` (the team policy of this computer is invalid; nothing was restored).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {
@@ -699,7 +795,7 @@ export interface BackupCopy {
 export interface BackupLeftOutItem {
   id: string
   ai: string
-  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable'
+  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable' | 'private' | 'unknown'
 }
 
 /** A connector whose secret values stayed out: the field names to fill in again, never the values. */
@@ -712,8 +808,128 @@ export interface BackupStripped {
 export type BackupList = { ok: true; copies: BackupCopy[] } | { ok: false; error: BackupErrorCode }
 
 export type BackupResult =
-  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; stripped: BackupStripped[]; pruned: number }
+  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; profilesPrivate: number; stripped: BackupStripped[]; pruned: number }
   | { ok: false; error: BackupErrorCode; message?: string }
+
+/**
+ * Why the Git backup stopped (manager/git-backup-screen.md R8). The core's codes (core/git-backup.md), and `busy` (another
+ * send or pull is running), `jobs` (an install or removal job is running) and `policy` (the team policy is invalid).
+ */
+export type GitBackupErrorCode =
+  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+  | 'busy' | 'jobs' | 'policy'
+
+/** `detail`: git's message, a file or an address, with secrets masked by the core; plain text. */
+export interface GitBackupFailure {
+  ok: false
+  error: GitBackupErrorCode
+  detail: string
+}
+
+export interface GitCommitView {
+  hash: string
+  at: string
+  subject: string
+  /** `+ id`, `- id` and `~ id`. */
+  lines: string[]
+}
+
+/** `remote` null: no send or pull yet. */
+export type GitBackupInfo = { ok: true; remote: string | null; commits: GitCommitView[] } | GitBackupFailure
+
+export interface GitItem {
+  id: string
+  ai: string
+}
+
+/** The plan the person saw: the time it was made and its digest. */
+export interface GitSent {
+  at: string
+  mark: string
+}
+
+export interface GitPushView {
+  remote: string
+  branch: string
+  privacy: 'private' | 'unknown'
+  added: GitItem[]
+  removed: GitItem[]
+  changed: GitItem[]
+  leftOut: BackupLeftOutItem[]
+  /** Stays in the repository as it is, with why. */
+  kept: (GitItem & { reason: 'leftOut' | 'inAi' | 'policy' | 'blocked' | 'notHere'; why?: BackupLeftOutItem['reason'] })[]
+  profilesPrivate: number
+  stripped: BackupStripped[]
+  files: { path: string; size: number }[]
+  sent: GitSent
+}
+
+/** `changed`: something changed since the plan shown, so nothing was sent and this is the new one. */
+export type GitPushResult =
+  | { ok: true; state: 'plan'; plan: GitPushView; changed?: boolean }
+  | { ok: true; state: 'same'; plan: GitPushView }
+  | { ok: true; state: 'sent'; commit: string; items: number; profiles: number }
+  | GitBackupFailure
+
+export interface GitPullView {
+  remote: string
+  branch: string
+  items: (GitItem & { status: RestoreItem['status']; error?: string })[]
+  profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'
+  refused: (GitItem & { by: 'policy' | 'curation'; why: { pt: string; en: string } })[]
+  /** Catalog ids of what comes in and the security analysis found risk in. */
+  risk: string[]
+  /** What each connector that comes in runs, and the fields to fill in. */
+  connectors: (GitItem & { runs: string; fill: string[] })[]
+  /** Something new comes in. */
+  changes: boolean
+  mark: string
+}
+
+export type GitPullResult =
+  | { ok: true; state: 'plan'; plan: GitPullView; changed?: boolean }
+  | { ok: true; state: 'nothing'; plan: GitPullView }
+  | { ok: true; state: 'done'; plan: GitPullView; problem?: string }
+  | GitBackupFailure
+
+/**
+ * What the drawer analyzes on this computer (manager/analyze-in-the-window.md R3): an installed thing with no catalog item
+ * and with something to read. A program installed by its own installer has no folder of its own to read.
+ */
+export const canAnalyze = (e: Pick<Entry, 'itemId' | 'source'>) => !e.itemId && ['plugin', 'skill', 'agent', 'mcp', 'folder'].includes(e.source)
+
+/** Why there is no result. `no-files`: nothing to read there (a connector by address, a folder that is gone). */
+export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable'
+
+/** What `install` would answer here for the repository: the team policy and the items curation blocked. */
+export interface AnalysisInstall {
+  policyInvalid: boolean
+  refused: { name: string; why: { pt: string; en: string }; file: string }[]
+  blocked: { name: string; note: { pt: string; en: string } }[]
+}
+
+/** The result of an analysis, for the window: texts from outside, with control characters already replaced. */
+export interface AnalysisView {
+  /** YYYY-MM-DD. */
+  date: string
+  repo: string | null
+  commit: string | null
+  /** Paths read (up to 50, `more` counts the rest), the ones read as agents, and how many stayed out and why. */
+  reading: { files: string[]; more: number; agents: string[]; large: number; overLimit: number; binaries: number; otherSource: number; skipped: number; links: number; partial: boolean }
+  level: 'ok' | 'warning' | 'risk'
+  label: 'risk' | 'not-analyzed' | 'analyzed'
+  layers: { id: string; read: boolean; findings: number }[]
+  checks: { id: string; ok: boolean | null }[]
+  findings: { id: string; level: 'info' | 'warning' | 'risk'; file?: string; line?: number; excerpt?: string; package?: string; advisories?: string[] }[]
+  /** Packages the registries were not asked about, or did not answer. */
+  unchecked: { eco: string; name: string; version: string | null }[]
+  /** The public facts of the repository; null: a folder, or GitHub did not answer. */
+  facts: { stars?: number; license?: string; push?: string; archived?: boolean } | null
+  /** Only for a repository. */
+  install?: AnalysisInstall
+}
+
+export type AnalysisResult = { ok: true; analysis: AnalysisView } | { ok: false; error: AnalysisErrorCode }
 
 /** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
 export interface RestoreItem {

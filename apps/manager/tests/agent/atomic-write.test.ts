@@ -240,7 +240,7 @@ describe('previous-versions.json that cannot be written', () => {
         jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
         pendingRequest: null,
       }
-      const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang } as never)
+      const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang } as never)
       return rpc.call('update', [[skill.key]], { languages: [], confirmed: true })
     }
     await setup('pt')
@@ -269,7 +269,7 @@ describe('previous-versions.json that cannot be written', () => {
       jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
       pendingRequest: null,
     }
-    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     await rpc.call('update', [[skill.key]], { languages: [], confirmed: true })
     expect(jobs[0]!.steps.map((s) => s.k)).toEqual(['header', 'exec'])
   })

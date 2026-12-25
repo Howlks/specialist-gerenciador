@@ -1,4 +1,4 @@
-// specialist-agent analyze <folder | agent file | https://github.com/owner/repo> (spec planned/analyze-outside-item.md R1, R7, R13): the
+// specialist-agent analyze <folder | agent file | https://github.com/owner/repo> (spec core/analyze-outside-item.md R1, R7, R13): the
 // catalog's security checks on something from outside the catalog. It runs nothing of what it reads and writes nothing.
 // Before anything leaves the computer it says what goes out and asks; --yes answers yes, --offline and SA_NO_NET=1 answer no.
 import { realpathSync, statSync, type Stats } from 'node:fs'
