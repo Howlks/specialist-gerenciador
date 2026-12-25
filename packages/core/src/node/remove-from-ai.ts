@@ -6,7 +6,10 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { textsIn, type CoreLang } from '../lang.ts'
+import { connectorFile, stamp } from './connector-configs.ts'
 import { MANAGER_CLI, lookedFor, type ContextController } from './context-controller.ts'
+
+export { stamp }
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
 export const TRASH_FOLDER = 'trash'
@@ -39,12 +42,6 @@ export interface RemovalResult {
   /** Where it went (the server's copy or the skill's folder in the trash). */
   to?: string
   error?: string
-}
-
-/** `yyyymmdd-hhmmss` in local time, like the library's copies of removed servers. */
-export const stamp = (d: Date) => {
-  const p = (x: number) => String(x).padStart(2, '0')
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
 }
 
 const safeName = (s: string) => s.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'item'
@@ -80,6 +77,8 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
   const all = REMOVABLE.map((x) => AI_NAME[x]).join(', ')
   if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T(`Nenhuma destas IAs está neste computador: ${all}.`, `None of these AIs is on this computer: ${all}.`) }] }
+  /** The ids; two connectors of the same name in one AI say their files, or the ids would not tell which is which. */
+  const idsOf = (list: readonly ContextItem[]) => list.map((i) => (i.kind === 'mcp' && list.some((o) => o !== i && o.ai === i.ai && o.name === i.name) ? `${i.id} (${connectorFile(i, ctl.environment.home)})` : i.id)).join(', ')
   for (const x of ais) {
     if (present.has(x)) continue
     const why = lookedFor(x, ctl.folder(x))
@@ -113,7 +112,7 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
       continue
     }
     if (found.length > 1) {
-      problems.push({ target, text: T(`${target} é mais de um item: ${found.map((i) => i.id).join(', ')}. Use o id ou --ai.`, `${target} is more than one item: ${found.map((i) => i.id).join(', ')}. Use the id or --ai.`) })
+      problems.push({ target, text: T(`${target} é mais de um item: ${idsOf(found)}. Use o id ou --ai.`, `${target} is more than one item: ${idsOf(found)}. Use the id or --ai.`) })
       continue
     }
     let item = found[0]!
@@ -141,7 +140,7 @@ export function runRemoval(ctl: ContextController, plan: RemovalPlan): RemovalRe
   return plan.removals.map((removal) => {
     const { item, ai } = removal
     try {
-      if (item.kind === 'mcp') return { removal, ok: true, to: ctl.removeConnector(ai, item.name).backup }
+      if (item.kind === 'mcp') return { removal, ok: true, to: ctl.removeConnector(ai, item.name, item).backup }
       // The trash name was chosen when planning; another removal in the same second may have taken it since.
       const to = freePath(removal.to)
       mkdirSync(join(ctl.environment.home, HOME_FOLDER, TRASH_FOLDER), { recursive: true })

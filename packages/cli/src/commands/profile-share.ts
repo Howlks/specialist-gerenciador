@@ -314,6 +314,9 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
     say(wrap(tx(`Quando ${missing.length === 1 ? 'ele estiver instalado' : 'eles estiverem instalados'}, aplique com: ${CLI} profile ${id}`, `When ${missing.length === 1 ? 'it is installed' : 'they are installed'}, apply it with: ${CLI} profile ${id}`), 2))
     return 1
   }
+  // Judged again: installing took its time, and what comes back is what is on the disk now.
+  const now = ctl.applyProfile(id, ai, { simulate: true })
+  if (stopContextChange({ enable: now.enable, leave: now.store }, { sources: policy, byId: index.byId }, { pinHint: true })) return 1
   const r = ctl.applyProfile(id, ai)
   showChange(r)
   say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))

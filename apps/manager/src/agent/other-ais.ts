@@ -6,11 +6,12 @@ import { basename, dirname, resolve } from 'node:path'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ais'
 import { type MatchIndex, connectorItem, one, skillItem } from '@specialist-agent/core/catalog-links'
 import { connectorItems } from '@specialist-agent/core/connector-items'
-import { storedConfig } from '@specialist-agent/core/node/connector-configs'
+import { configsOf, connectorFile, samePlace, storedConfig } from '@specialist-agent/core/node/connector-configs'
 import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import type { Removed } from '@specialist-agent/core/node/removals'
-import type { Ai, ContextItem, McpConfig } from 'specialist-context'
+import { homeTilde } from '@specialist-agent/core/node/security-report'
+import type { Ai, ContextItem, Lever, McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import { type Entry, isOtherAi } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -63,8 +64,20 @@ const pathId = (p: string, ctx: Pick<Ctx, 'os'>) => {
 /** The id of the entry: the library's id without the `#2` of a repeated name. */
 const baseId = (id: string) => id.replace(/#\d+$/, '')
 
+/** The folder of a skill, or the name of a connector: the `id` of its entry. A stashed skill keeps the name of the folder it came from. */
+const nameOf = (i: ContextItem) => (i.kind !== 'skill' ? i.name : basename(i.inLibrary && i.lever?.mode === 'file' ? i.lever.path : i.path))
+
 /** An item of the user the window shows: a skill or a connector. */
 const shown = (i: ContextItem) => i.scope === 'user' && (i.kind === 'skill' || i.kind === 'mcp')
+
+/**
+ * The same name twice in the AI (two of its skill folders, one stashed and one put there again, or two stashed): each one is
+ * an entry, and the key of the second also says where it is.
+ */
+function ownKey(e: Entry, seen: Set<string>, home: string): void {
+  if (seen.has(e.key)) e.key += `@${homeTilde(e.place!, home).replace(/\\/g, '/')}`
+  seen.add(e.key)
+}
 
 /**
  * The entries of the other AIs: one per user skill and one per user MCP connector of each AI present (R1). A folder two
@@ -82,11 +95,11 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
     return []
   }
   const all = Object.values(byId)
-  const read: { ai: Ai; items: ContextItem[]; configs: Map<string, McpConfig> }[] = []
+  const read: { ai: Ai; items: ContextItem[]; configOf: ReturnType<typeof configsOf> }[] = []
   for (const ai of OTHER_AIS) {
     if (!here.includes(ai)) continue
     try {
-      read.push({ ai, items: ctl.items(ai).filter(shown), configs: new Map(ctl.adapters[ai].servers().map((s) => [s.name, s.config])) })
+      read.push({ ai, items: ctl.items(ai).filter(shown), configOf: configsOf(ctl.adapters[ai]) })
     } catch {
       // an AI that cannot be read gives no entry
     }
@@ -105,14 +118,12 @@ export function otherAiEntries(ctx: AiCtx & Pick<Ctx, 'skillsDir'>, idx: MatchIn
       }
   const out: Entry[] = []
   const seen = new Set<string>()
-  for (const { ai, items, configs } of read)
+  for (const { ai, items, configOf } of read)
     for (const i of items) {
       const at = pathId(i.path, ctx)
       if (i.kind === 'skill' && !i.inLibrary && (owner.get(at) !== ai || pathId(dirname(i.path), ctx) === claudeSkills)) continue
-      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, configs.get(i.name), idx, byId, all)
-      // The same name twice in the AI (two of its skill folders, or one stashed and one put there again): the first one counts.
-      if (seen.has(e.key)) continue
-      seen.add(e.key)
+      const e = i.kind === 'skill' ? skillEntry(ai, i, idx, byId) : connectorEntry(ai, i, configOf(i), idx, byId, all, ctx.home, ctl.adapters[ai].serverLever?.(i.name))
+      ownKey(e, seen, ctx.home)
       const also = i.kind === 'skill' && !i.inLibrary ? (readers.get(at) ?? []).filter((x) => x !== ai) : []
       out.push(also.length ? { ...e, alsoIn: also } : e)
     }
@@ -133,16 +144,16 @@ export function claudeItems(ctx: AiCtx): ContextItem[] {
  * Claude Code's folder and file, so its own read does not see them, and they are what Installed turns back on (scan-installed.md R18).
  * `items` are `claudeItems`; `present` are the keys already in the list. The agents have their own entries (agent-entries.ts). A stashed plugin stays in Claude Code's list, turned off.
  */
-export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>): Entry[] {
+export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>, home: string): Entry[] {
   const all = Object.values(byId)
-  const out = new Map<string, Entry>()
-  for (const i of items) {
-    if (!shown(i) || !i.inLibrary) continue
-    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, undefined, idx, byId, all)
-    const key = e.key.replace(/^claude:/, '')
-    if (!present.has(key) && !out.has(key)) out.set(key, { ...e, key })
-  }
-  return [...out.values()]
+  const seen = new Set(present)
+  return items.flatMap((i) => {
+    if (!shown(i) || !i.inLibrary) return []
+    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, storedConfig(i.path), idx, byId, all, home)
+    e.key = e.key.replace(/^claude:/, '')
+    ownKey(e, seen, home)
+    return [e]
+  })
 }
 
 /**
@@ -152,8 +163,7 @@ export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchInd
 const can = (i: ContextItem) => ({ toggle: !!i.inLibrary || (i.manageable && i.enabled), remove: i.manageable && !i.inLibrary })
 
 function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string, CatalogItem>): Entry {
-  // A stashed skill keeps the name of the folder it came from, not the one it has in the library.
-  const folder = i.inLibrary && i.lever?.mode === 'file' ? basename(i.lever.path) : basename(i.path)
+  const folder = nameOf(i)
   const git = readGitInfo(realPath(i.path))
   // The link of scan-installed.md R9: by the skill's folder and, without it, by the git repository (R6).
   const bySkill = one(idx.skill.get(folder))
@@ -172,6 +182,7 @@ function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string
     version: null,
     commit: git?.commit || null,
     path: i.path,
+    place: i.path,
     remote: git?.url || null,
     description: i.description,
     scope: 'user',
@@ -184,10 +195,18 @@ function skillEntry(ai: Ai, i: ContextItem, idx: MatchIndex, byId: Record<string
 /** A connector the file no longer has (stashed) shows by the library's description, which carries no secret. */
 const configFrom = (description: string): McpConfig => (/^https?:\/\//.test(description) ? { url: description } : { command: description })
 
-function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: MatchIndex, byId: Record<string, CatalogItem>, all: readonly CatalogItem[]): Entry {
+/** Where the item is now: its copy in the library, its place in the AI's file, or its folder. Two of the same name differ here. */
+const placeOf = (i: ContextItem, home: string) => (i.kind === 'mcp' && !(i.inLibrary && i.lever?.mode === 'json') ? connectorFile(i, home) : null) ?? i.path
+
+/** `c`: its configuration; `usual`: the place a new connector of the AI goes, whose key is the short one. */
+function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | null, idx: MatchIndex, byId: Record<string, CatalogItem>, all: readonly CatalogItem[], home: string, usual?: Lever): Entry {
   const itemId = connectorItem(idx, i.name)
+  const file = connectorFile(i, home)
+  const elsewhere = file && usual && !samePlace(i.lever, usual)
+  // A stashed one shows by its description, which carries no secret.
+  const stored = i.inLibrary && i.lever?.mode === 'json'
   return {
-    key: `${ai}:mcp:${i.name}`,
+    key: `${ai}:mcp:${i.name}${elsewhere ? `@${file}` : ''}`,
     source: 'mcp',
     id: i.name,
     ai,
@@ -196,9 +215,11 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: M
     kind: 'mcp',
     enabled: i.enabled,
     ...(i.inLibrary ? { stored: true } : {}),
+    ...(file ? { file } : {}),
+    place: placeOf(i, home),
     scope: 'user',
-    ...connectorFields(c ?? configFrom(i.description)),
-    ...runsOf([c ?? (i.inLibrary ? storedConfig(i.path) : null)], itemId, all),
+    ...connectorFields(c && !stored ? c : configFrom(i.description)),
+    ...runsOf([c], itemId, all),
     tokens: i.cost ?? i.tokens,
     // The library does not say it for a stashed one: without the measured tools, the number is the estimate (R18).
     tokensEstimated: i.estimated ?? !i.tools,
@@ -208,15 +229,22 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | undefined, idx: M
 
 /**
  * Turns one item off (into the library) or back on, without creating or removing the router and the connector (R3, R5).
- * The library's own message goes to the log when it refuses, and the step fails.
+ * The library's own message goes to the log when it refuses, and the step fails. `stops`: why the policy does not let what
+ * is there now move.
  */
-export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: Log, T: Texts): { ok: boolean } {
+export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: Log, T: Texts, stops: (configs: readonly unknown[]) => string[] = () => []): { ok: boolean } {
   const ai = e.ai!
   // Claude Code's entries have no AI in the key.
   const id = isOtherAi(e) ? e.key : `claude:${e.key}`
-  const item = ctl.items(ai).find((i) => (shown(i) || (i.kind === 'agent' && i.scope === 'user')) && i.kind === e.source && baseId(i.id) === id && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
+  const item = ctl.items(ai).find((i) => (shown(i) || (i.kind === 'agent' && i.scope === 'user')) && i.kind === e.source && (e.place ? i.scope === 'user' && nameOf(i) === e.id && placeOf(i, ctl.environment.home) === e.place : baseId(i.id) === id) && (on ? !!i.inLibrary : i.manageable && i.enabled && !i.inLibrary))
   if (!item) {
     log('! ' + T.changedSinceRead(e.name, AI_LABEL[ai]))
+    return { ok: false }
+  }
+  // What goes is what is on the disk now, and it may not be what the list said: the policy judges it again.
+  const why = stops(item.kind === 'mcp' ? [configsOf(ctl.adapters[ai])(item)] : [])
+  if (why.length) {
+    for (const x of why) log('! ' + x)
     return { ok: false }
   }
   const results = on ? ctl.unstore([item.id], { ai, noRouter: true }) : ctl.store([item.id], { ai, noRouter: true })
@@ -229,11 +257,15 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
 
 /** Takes a connector out of the AI's file, with the copy the library keeps first (R8). Returns what brings it back. */
 export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts): Removed | null {
-  const item = ctl.items(e.ai!).find((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === e.id && !i.inLibrary)
-  const r = ctl.removeConnector(e.ai!, e.id)
+  const item = ctl.items(e.ai!).find((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === e.id && !i.inLibrary && placeOf(i, ctl.environment.home) === e.place)
+  if (!item) {
+    log('! ' + T.changedSinceRead(e.name, AI_LABEL[e.ai!]))
+    return null
+  }
+  const r = ctl.removeConnector(e.ai!, e.id, item)
   log(T.connectorRemoved(r.file, r.backup))
   log(T.newSession(AI_LABEL[e.ai!]))
-  return item?.lever ? { id: e.key, name: e.id, ai: e.ai!, ...(e.itemId ? { catalogId: e.itemId } : {}), kind: 'connector', lever: item.lever, copy: r.backup } : null
+  return item.lever ? { id: item.id, name: e.id, ai: e.ai!, ...(e.itemId ? { catalogId: e.itemId } : {}), kind: 'connector', lever: item.lever, copy: r.backup } : null
 }
 
 /** Registers a connector in the AI's file; a key that is already there, or stashed, stays as it is (R13). */

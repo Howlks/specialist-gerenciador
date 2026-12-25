@@ -24,8 +24,10 @@ import {
   maskSecrets,
   mcpNamesCost,
   readMeasurements,
+  KIND_SEGMENT,
   toolCost,
   MEASUREMENTS_FILE,
+  REMOVED_FOLDER,
   type Adapter,
   type Ai,
   type ChangeResult,
@@ -50,7 +52,7 @@ import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
 import { canFilterTools } from '../ais.ts'
 import { createItemLinker } from './installed-links.ts'
-import { configsOf, storedConfig } from './connector-configs.ts'
+import { configsOf, freeJson, mixedUp, samePlace } from './connector-configs.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 
@@ -250,7 +252,7 @@ function withRuns(base: Adapter, items: readonly ContextItem[], catalog: Catalog
   const servers = base.allServers?.() ?? []
   const idsOf = (config: unknown) => (catalog ? connectorItems(config, catalog.items) : [])
   return items.map((i): ContextItem => {
-    const configs = i.kind === 'mcp' ? [find(i)?.config ?? (i.inLibrary ? storedConfig(i.path) : null)] : i.kind === 'plugin' ? servers.filter((s) => s.plugin && s.plugin.id === i.name).map((s) => s.config) : []
+    const configs = i.kind === 'mcp' ? [find(i)] : i.kind === 'plugin' ? servers.filter((s) => s.plugin && s.plugin.id === i.name).map((s) => s.config) : []
     const runs = [...new Set(configs.flatMap(idsOf))].filter((id) => id !== i.catalogId)
     const description = i.kind === 'mcp' ? connectorSummary(configs[0], i.description) : null
     return runs.length || description ? { ...i, ...(description ? { description: maskSecrets(description) } : {}), ...(runs.length ? { runs } : {}) } : i
@@ -342,6 +344,41 @@ export function createContextController(options: ContextControllerOptions = {}) 
     if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(textsIn(language())(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`, `${MANAGER_SERVER_NAME} is Specialist Agent's own connector: the router creates and removes it. Nothing changed.`)), { userInput: true })
   }
 
+  const stop = (pt: string, en: string): never => {
+    throw Object.assign(new Error(textsIn(language())(pt, en)), { userInput: true })
+  }
+
+  /**
+   * Before items come back: the library finds each one by its id, and one stored twice under the same id would bring back
+   * the other, which nobody saw and no policy judged. Nothing changes then (core/team-policy.md R21).
+   */
+  function onlyThese(change: ChangeResult | null): void {
+    const [i] = change ? mixedUp(change.enable, ctl.library.read().stored) : []
+    if (!i) return
+    const id = i.id.replace(/#\d+$/, '')
+    const at = join(ctl.library.folder, i.ai)
+    stop(
+      `${i.name} está guardado mais de uma vez com o mesmo id (${id}), e voltaria o outro no lugar deste. Não mudei nada: os dois continuam em ${at}.`,
+      `${i.name} is stored more than once under the same id (${id}), and the other one would come back in its place. Nothing changed: both are still in ${at}.`,
+    )
+  }
+
+  /**
+   * Takes a connector out of its AI's file, with the copy the library keeps. With `item`, that one and no other: the
+   * library looks only for the name and takes the first file that has it.
+   */
+  function removeConnector(ai: Ai, name: string, item?: Pick<ContextItem, 'lever'>): ReturnType<typeof ctl.removeConnector> {
+    notManagerServer(name)
+    const l = item?.lever
+    if (l?.mode !== 'json') return ctl.removeConnector(ai, name)
+    const now = ctl.items(ai).filter((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === name && !i.inLibrary)
+    if (!now.some((i) => i.manageable && samePlace(i.lever, l))) stop(`${name} não está mais em ${l.file}. Não mudei nada.`, `${name} is no longer in ${l.file}. Nothing changed.`)
+    if (samePlace(now[0]!.lever, l)) return ctl.removeConnector(ai, name)
+    const backup = freeJson(join(ctl.root, REMOVED_FOLDER, ai, KIND_SEGMENT.mcp), name, options.now?.() ?? new Date())
+    ctl.library.removeServer(l, backup)
+    return { file: l.file, backup }
+  }
+
   return {
     ...ctl,
     items: (ai: Ai) => withRuns(bases[ai]!, ctl.items(ai).map(linked), options.catalog),
@@ -351,10 +388,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       notManagerServer(a[1])
       return ctl.register(...a)
     },
-    removeConnector: (...a: Parameters<typeof ctl.removeConnector>) => {
-      notManagerServer(a[1])
-      return ctl.removeConnector(...a)
-    },
+    removeConnector,
     /** The security report of the AIs read, without the manager's router and connector. Reads only (security-report.md R1, R10). */
     securityReport: (...a: Parameters<typeof ctl.securityReport>) => {
       const r = ctl.securityReport(...a)
@@ -363,7 +397,10 @@ export function createContextController(options: ContextControllerOptions = {}) 
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(behind),
-    unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(behind),
+    unstore: (...[targets, o = {}]: Parameters<typeof ctl.unstore>) => {
+      if (!o.simulate) ctl.unstore(targets, { ...o, simulate: true }).forEach(onlyThese)
+      return ctl.unstore(targets, o).map(behind)
+    },
     context: (...a: Parameters<typeof ctl.context>) => ctl.context(...a).map((s) => ({ ...s, items: withRuns(bases[s.ai]!, s.items, options.catalog) })),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
@@ -376,14 +413,18 @@ export function createContextController(options: ContextControllerOptions = {}) 
       const mark = (list: ContextItem[]) => withRuns(bases[a[1]]!, list.map(linked), options.catalog)
       return { ...p, enable: mark(p.enable), store: mark(p.store) }
     },
-    applyProfile: (...a: Parameters<typeof ctl.applyProfile>) => behind(ctl.applyProfile(...a)),
+    applyProfile: (...[name, ai, o = {}]: Parameters<typeof ctl.applyProfile>) => {
+      if (!o.simulate) onlyThese(ctl.applyProfile(name, ai, { ...o, simulate: true }))
+      return behind(ctl.applyProfile(name, ai, o))
+    },
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
     explainProfile: (...a: Parameters<typeof ctl.explainProfile>) => {
       const x = ctl.explainProfile(...a)
       return { ...x, change: behind(x.change) }
     },
-    restore: (...a: Parameters<typeof ctl.restore>) => {
-      const r = ctl.restore(...a)
+    restore: (...[ai, o = {}]: Parameters<typeof ctl.restore>) => {
+      if (!o.simulate) onlyThese(ctl.restore(ai, { ...o, simulate: true }))
+      const r = ctl.restore(ai, o)
       return r && behind(r)
     },
     profileTools,

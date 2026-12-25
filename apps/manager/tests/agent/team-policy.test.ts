@@ -108,6 +108,24 @@ describe('team policy in the agent', () => {
     await expect(call('toggle', ['mcp:helper', true])).rejects.toMatchObject({ name: 'PolicyRefused' })
   })
 
+  test('an update asks for every item an entry is, by its name and by what it runs, and one refused stops them all (R15, R21)', async () => {
+    const { call, home, ctx, save, queued } = agent()
+    const at = join(home, '.claude', 'plugins', 'cache', 'm', 'helper', '1.0.0')
+    const put = (path: string, value: unknown) => (mkdirSync(join(path, '..'), { recursive: true }), writeFileSync(path, JSON.stringify(value)))
+    put(join(at, '.claude-plugin', 'plugin.json'), { name: 'helper' })
+    put(join(at, '.mcp.json'), { mcpServers: { docs: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp'] } } })
+    put(join(ctx.pluginsDir, 'installed_plugins.json'), { version: 2, plugins: { 'helper@m': [{ scope: 'user', version: '1.0.0', installPath: at }] } })
+    put(ctx.settingsJson, { enabledPlugins: { 'helper@m': true } })
+    await call('scan')
+    const keys = ['plugin:helper@m', `skill:${KEPT.dir}`]
+    save(forbid('godot-mcp'))
+    await expect(call('update', [keys])).rejects.toMatchObject({ name: 'PolicyRefused', reasons: [{ en: 'The policy does not allow Godot MCP: the item is forbidden.' }] })
+    expect(queued).toEqual([])
+    save(forbid('blender-mcp'))
+    await call('update', [keys])
+    expect(queued).toEqual(['update'])
+  })
+
   test('the state says what is missing, over the file as it is now', async () => {
     const { call, save } = agent()
     expect((await call<ScanState>('scan')).policy).toBeNull()

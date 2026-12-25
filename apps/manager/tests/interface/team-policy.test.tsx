@@ -76,6 +76,21 @@ describe('team policy in the window', () => {
     expect(screen.getByText('Proibido').closest('[title]')!.getAttribute('title')).toMatch(/não deixa usar: o item é proibido/)
   })
 
+  test('what runs a forbidden item under another name has the same mark, the same reason and no way to update (R21)', async () => {
+    const { store, boot } = await mount('pt', <ItemDrawer />)
+    const entry = { ...boot.state.entries.find((e) => e.source === 'plugin' && e.can.update)!, itemId: null, runs: ['roblox'] }
+    const status = { status: 'update', latest: '9.0.0' } as const
+    store.set((s) => ({ scan: { ...s.scan, statuses: { ...s.scan.statuses, [entry.key]: status }, entries: s.scan.entries.map((e) => (e.key === entry.key ? entry : e)) }, drawer: { key: entry.key } }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Instalar' }))
+    expect(screen.getByText(/não deixa usar este item: o item é proibido/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull()
+    cleanup()
+    const { store: list } = await mount('pt', row(entry))
+    list.set((s) => ({ scan: { ...s.scan, statuses: { ...s.scan.statuses, [entry.key]: status } } }))
+    expect(screen.getByText('Proibido')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull()
+  })
+
   test('the drawer of a required item says it cannot leave', async () => {
     const { store } = await mount('pt', <ItemDrawer />)
     store.set({ drawer: { id: 'superpowers' } })

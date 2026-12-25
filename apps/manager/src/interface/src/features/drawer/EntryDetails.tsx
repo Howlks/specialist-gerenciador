@@ -6,7 +6,7 @@ import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
-import { AI_LABEL, canUpdate, isRefused, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
+import { AI_LABEL, canUpdate, isRefused, policyIds, sourceLine, statusOf, tokensText, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { PolicyNote } from '../team/Policy'
 import { VersionActions, hasVersionActions } from '../versions/Versions'
@@ -71,7 +71,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
   const actions = toggle || update || e.can.remove || (!!e.path && e.can.open)
   return (
     <>
-      {refused && <PolicyNote itemId={e.itemId!} />}
+      {refused && <PolicyNote ids={policyIds(e)} />}
       {actions && (
         <ActionsRow>
           {toggle && <Button onClick={() => void a.toggle(e.key)}>{e.enabled === false ? t('a.enable') : t('a.disable')}</Button>}

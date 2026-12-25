@@ -313,7 +313,7 @@ export function createRpc(d: RpcDeps) {
     },
     update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
-      policy.check({ enable: itemsOf(stringList(keys)) })
+      policy.check({ enable: stringList(keys).flatMap((k) => { const e = c.entryByKey(k); return e ? linked(e) : [] }) })
       const source = handled('update', itemsOf(stringList(keys)), from)
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)

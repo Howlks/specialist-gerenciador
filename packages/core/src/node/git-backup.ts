@@ -461,8 +461,14 @@ function inAi(ctl: ContextController, record: Record<string, unknown>): boolean 
   if (typeof place !== 'string' || !place.startsWith('~/')) return false
   const path = join(home, ...place.slice(2).split('/'))
   if (lever.mode === 'json') {
-    // OpenCode reads a connector in either key, whatever the one a new connector goes to.
-    if (record.ai === 'opencode' && ctl.adapters.opencode.servers().some((s) => s.name === record.name)) return true
+    // OpenCode reads a connector in either key of its file, whatever the one a new connector goes to. The same name in its
+    // other file is another connector.
+    if (record.ai === 'opencode') {
+      const own = isObj(record.lever) && typeof record.lever.file === 'string' ? join(ctl.folder('opencode'), basename(record.lever.file)) : path
+      const file = existsSync(own) ? own : path
+      if (ctl.adapters.opencode.servers().some((s) => s.name === record.name && s.file === file)) return true
+      if (file !== path) return false
+    }
     try {
       let at: unknown = readConfigJson(path)
       for (const k of Array.isArray(lever.key) ? lever.key : []) at = isObj(at) && Object.hasOwn(at, String(k)) ? at[String(k)] : undefined

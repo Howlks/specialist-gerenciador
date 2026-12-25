@@ -281,7 +281,7 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
     renameSync(from, to)
   }
 
-  test('a copy that fails midway leaves no half folder: the source stays and the next attempt does not hit "destino já existe"', () => {
+  test('a copy that fails midway leaves no half folder: the source stays and the next attempt does not hit "there is already something"', () => {
     const root = tmp()
     const from = join(root, 'skills', 'roblox')
     const to = join(root, 'disabled', 'skills', 'roblox')
@@ -298,7 +298,7 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
     moveDir(from, to, { rename: crossDevice })
     expect(readFileSync(join(to, 'SKILL.md'), 'utf8')).toBe('inteira')
     expect(existsSync(from)).toBe(false)
-    expect(() => moveDir(to, to)).toThrow('destino já existe')
+    expect(() => moveDir(to, to)).toThrow(/^Já existe algo em .*; nada foi movido\. \/ There is already something at .*; nothing was moved\.$/)
   })
 
   test('the copy in progress does not show up as a skill in the folder list', () => {

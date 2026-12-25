@@ -74,7 +74,7 @@ const NOBODY: ProfileConfirm = { confirm: null, inWindow: async () => false }
 const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
 
 /** Shows the change, asks and applies it. `run` gives null for an AI with nothing to go back to; null: no AI had anything. */
-async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ChangeResult | null, request: (ai: Ai) => ProfileRequest): Promise<{ code: number; changed: boolean } | null> {
+async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ChangeResult | null, request: (ai: Ai) => ProfileRequest, stops: () => boolean = () => false): Promise<{ code: number; changed: boolean } | null> {
   const plan = () => ais.flatMap((ai) => run(ai, true) ?? [])
   const shown = plan()
   if (!shown.length) return null
@@ -108,6 +108,8 @@ async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, 
     say()
     return { code: 1, changed: false }
   }
+  // The same ids may run something else by now, and the policy may be another one.
+  if (stops()) return { code: 1, changed: false }
   let failed = false
   for (const { ai } of shown) {
     const r = run(ai, false)
@@ -142,8 +144,9 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   if (flags.restore) {
     if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
     // Every AI is checked before the first one changes.
-    if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
-    const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.restore(ai, { simulate }), (ai) => ({ restore: { ai } }))
+    const refused = () => stops((ai) => ctl.restore(ai, { simulate: true }))
+    if (refused()) return 1
+    const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.restore(ai, { simulate }), (ai) => ({ restore: { ai } }), refused)
     if (!done) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
     else if (done.changed && !done.code) say(c.green(tx('\n  ✓ O que os perfis guardaram voltou ao lugar.', '\n  ✓ What the profiles stored is back in place.')))
     say()
@@ -158,8 +161,9 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     return 0
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
-  if (stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))) return 1
-  const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.applyProfile(name, ai, { simulate }), (ai) => ({ profile: { id: name, ai } }))
+  const refused = () => stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))
+  if (refused()) return 1
+  const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.applyProfile(name, ai, { simulate }), (ai) => ({ profile: { id: name, ai } }), refused)
   if (done?.changed) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()
   return done?.code ?? 0

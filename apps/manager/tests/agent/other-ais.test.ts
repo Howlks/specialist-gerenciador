@@ -184,8 +184,10 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     write(join(home, '.codeium', 'windsurf', 'mcp_config.json'), { mcpServers: { here: local, there: { serverUrl: url, headers } } })
     const { r, by } = await scanOf(ctx)
     for (const ai of ['opencode', 'vscode', 'gemini-cli', 'antigravity', 'windsurf']) {
-      expect(by[`${ai}:mcp:here`], ai).toMatchObject({ transport: 'stdio', description: 'npx -y some-mcp' })
-      expect(by[`${ai}:mcp:there`], ai).toMatchObject({ transport: 'http', description: url })
+      // Windsurf's older file is not where its connectors go now, so the key says which file it is.
+      const at = ai === 'windsurf' ? '@~/.codeium/windsurf/mcp_config.json' : ''
+      expect(by[`${ai}:mcp:here${at}`], ai).toMatchObject({ transport: 'stdio', description: 'npx -y some-mcp' })
+      expect(by[`${ai}:mcp:there${at}`], ai).toMatchObject({ transport: 'http', description: url })
     }
     expect(JSON.stringify(r)).not.toContain('canary-value')
   })

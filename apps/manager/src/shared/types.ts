@@ -84,6 +84,10 @@ export interface Entry {
   tokensEstimated?: boolean
   /** Off because it is stashed in the context controller's library: enabling brings it back (manage-cursor-and-codex.md R1). */
   stored?: boolean
+  /** The file a connector of another AI is in, or goes back to: two of the same name may be in two files (manage-cursor-and-codex.md R1). */
+  file?: string
+  /** Where the item is now, the library included: what tells two of the same name apart when one is switched or removed. */
+  place?: string
   /** The other AIs that read the same skill folder: what happens to it happens in them too. */
   alsoIn?: Ai[]
   /** A connector measured by `context --measure` (mcp-measurements.json): its tools and cost (connector-tools.md R7). */

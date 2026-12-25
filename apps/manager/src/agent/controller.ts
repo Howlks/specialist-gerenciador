@@ -392,7 +392,7 @@ export function createController(d: Deps) {
     },
   }
   const jobs = createJobs({ exec: jobExec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
+  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, items: () => index.byId, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
 
   /** An agent file the usage screen took out, which has no entry in the list. Without the record the copy is still there, and the window says where. */
   const recordRemoved = (r: Removed) => {

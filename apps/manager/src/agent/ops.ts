@@ -10,11 +10,13 @@ import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/gi
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Removed } from '@specialist-agent/core/node/removals'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
+import { connectorItems } from '@specialist-agent/core/connector-items'
 import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { SourceLeftError } from 'specialist-context'
+import { SourceLeftError, readJson } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
+import { policyStops } from '../shared/policy.ts'
 import { type Entry, type Lang, type PC, type Plan, type StatusInfo, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
@@ -82,11 +84,13 @@ interface OpsDeps {
   registry: Pick<RegistryStore, 'get' | 'unmark'>
   /** Each thing that left, with what `remove --undo` needs to bring it back. */
   onRemoved?: (entry: Entry, removed: Removed) => void
+  /** The catalog's items by id, for the policy. */
+  items?: () => Record<string, CatalogItem>
   /** The context controller of the other AIs, made again for each read (tests: with a fake home). */
   controller?: () => ContextController
 }
 
-export function createOps({ ctx, claude, exec, trash, registry, onRemoved, controller = () => aiController(ctx) }: OpsDeps) {
+export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items = () => ({}), controller = () => aiController(ctx) }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
@@ -256,13 +260,20 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
     return []
   }
 
+  /** Why the policy does not let an entry move, by what is on the disk at that moment: the job may have waited (core/team-policy.md R21). */
+  function stopsNow(e: Entry, configs: readonly unknown[], on: boolean, lang: Lang): string[] {
+    const byId = items()
+    const ids = [...new Set([...(e.itemId ? [e.itemId] : []), ...configs.flatMap((c) => connectorItems(c, Object.values(byId)))])]
+    return policyStops(on ? { enable: ids } : { leave: ids }, byId, readPolicy(ctx)).map((r) => r[lang])
+  }
+
   function toggleSteps(e: Entry, on: boolean, { lang }: { lang: Lang }): RunStep[] {
     const T = texts(lang)
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
     // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18), and so does an agent of the user.
-    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T))]
+    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T, (configs) => stopsNow(e, configs, on, lang)))]
     if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
     if (e.source === 'skill') {
       return [
@@ -279,7 +290,16 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
         }),
       ]
     }
-    if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
+    if (e.source === 'mcp')
+      return [
+        header,
+        fn(label, (log) => {
+          const file = on ? readJson<Record<string, unknown>>(ctx.disabledMcp, {}) : (readJson<{ mcpServers?: Record<string, unknown> }>(ctx.claudeJson, {}).mcpServers ?? {})
+          const why = stopsNow(e, [file[e.id]], on, lang)
+          for (const x of why) log('! ' + x)
+          return why.length ? { ok: false } : claude.setMcp(e.id, on, log)
+        }),
+      ]
     if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
     return []
   }
@@ -294,6 +314,11 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
       } catch {
         log('! ' + T.removalNotRecorded)
       }
+    }
+    const takeOut = (log: Log) => {
+      const removed = removeConnectorOf(controller(), e, log, T)
+      keep(removed, log)
+      return { ok: !!removed }
     }
     const unmark = (removed?: boolean) =>
       fn(T.unmark, async (log) => {
@@ -312,7 +337,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
       return { ok: true }
     })
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
-    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => (keep(removeConnectorOf(controller(), e, log, T), log), { ok: true }))] : e.source === 'skill' ? [header, toTrash] : []
+    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), takeOut)] : e.source === 'skill' ? [header, toTrash] : []
     if (e.source === 'plugin') {
       const out = async (log: Log) => {
         const record = removedEntry(ctx, registry, e)

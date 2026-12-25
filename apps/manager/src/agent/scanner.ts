@@ -211,7 +211,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
     const inClaude = claudeItems(ctx)
-    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key))))
+    fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key)), ctx.home))
     const clones = folders(cat, byId, registry, inClaude)
     const withAgents = new Set(clones.filter((e) => isAgentEntry(e) && e.enabled !== null).map((e) => e.itemId!))
     fromClaude.push(...looseAgentEntries(ctx, inClaude, withAgents))

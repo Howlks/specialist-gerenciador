@@ -10,8 +10,11 @@ export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).include
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 
+/** What the team policy judges an entry by: its catalog item and the ones its connectors run under another name (core/team-policy.md R21). */
+export const policyIds = (e: Entry): string[] => [...(e.itemId ? [e.itemId] : []), ...(e.runs ?? [])]
+
 /** Whether the team policy does not let this item be used (core/team-policy.md R18). */
-export const isRefused = (scan: ScanState, e: Entry) => !!e.itemId && !!scan.policy?.refused[e.itemId]
+export const isRefused = (scan: ScanState, e: Entry) => policyIds(e).some((id) => !!scan.policy?.refused[id])
 
 /** Whether "Atualizar" shows: the agent can update it from here, and the team policy does not refuse it. */
 export const canUpdate = (scan: ScanState, e: Entry) => e.can.update && !isRefused(scan, e)
@@ -196,8 +199,10 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
     // With more than two, the line gives the count: the drawer and the remove modal have the names.
     const also = e.alsoIn || []
     const ai = AI_LABEL[e.ai!] + (also.length > 1 ? ' + ' + t('src.moreAis', also.length) : also.length ? ' + ' + AI_LABEL[also[0]!] : '')
-    if (e.stored) return `${ai} · ${t('src.stored')}`
-    if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}`
+    // Two of the same name in one AI may be in two files: the line says which.
+    const file = (e.stored && e.file && e.description ? ' · ' + e.description : '') + (e.file ? ' · ' + e.file : '')
+    if (e.stored) return `${ai} · ${t('src.stored')}${file}`
+    if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}${file}`
     return `${ai} · ${tildePath(e.path || e.id, home)}`
   }
   if (e.source === 'plugin') return e.id

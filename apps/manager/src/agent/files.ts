@@ -171,7 +171,7 @@ export function realPath(p: string) {
 // the source; a copy that fails midway leaves nothing at the destination. A source that does not go away (folder in use) gives SourceLeftError,
 // with the folder already whole at the destination.
 export function moveDir(from: string, to: string, ops?: MoveOps) {
-  if (existsSync(to)) throw new Error('destino já existe: ' + to)
+  if (existsSync(to)) throw new Error(`Já existe algo em ${to}; nada foi movido. / There is already something at ${to}; nothing was moved.`)
   move(from, to, ops)
 }
 

@@ -233,6 +233,8 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
     say(tx('  O perfil não foi aplicado.', '  The profile was not applied.'))
     return 0
   }
+  const now = ctl.applyProfile(profile, AI, { simulate: true })
+  if (stopContextChange({ enable: now.enable, leave: now.store }, policy, { pinHint: true })) return 1
   const r = ctl.applyProfile(profile, AI)
   showChange(r)
   say(c.dim(tx(`  Para voltar: ${CLI} profile --restore`, `  To go back: ${CLI} profile --restore`)))

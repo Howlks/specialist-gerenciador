@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { AgentFileError, installAgents, setAgents } from '@specialist-agent/core/node/agent-files'
+import { samePlace } from '@specialist-agent/core/node/connector-configs'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { ruleInLibrary } from '@specialist-agent/core/node/instructions'
 import { knownMarketplaces, pluginInMarketplace, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
@@ -51,7 +52,7 @@ export function undoProblem(r: Removed, ctl: ContextController): string | null {
   }
   if (r.kind === 'connector') {
     if (copyGone(r)) return tx('a cópia da configuração não existe mais', 'the copy of its configuration is gone')
-    return ctl.items(r.ai).some((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === r.name) ? tx('já existe um conector com esse nome', 'there is already a connector with that name') : null
+    return ctl.items(r.ai).some((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === r.name && (r.ai === 'claude' || samePlace(i.lever, r.lever))) ? tx('já existe um conector com esse nome', 'there is already a connector with that name') : null
   }
   if (r.kind === 'rule') {
     if (copyGone(r)) return tx('a cópia do arquivo de antes não existe mais', 'the copy of the file from before is gone')

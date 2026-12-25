@@ -10,6 +10,7 @@ import { findOverlap, type OverlapGroup, type OverlapItem, type OverlapKind } fr
 import { indexCatalog } from '../catalog.ts'
 import { heldItems, requiredItems } from '../policy.ts'
 import type { Catalog } from '../types.ts'
+import { configsOf } from './connector-configs.ts'
 import { createContextController, type ContextController } from './context-controller.ts'
 import { loadPolicy } from './policy.ts'
 
@@ -142,7 +143,7 @@ const KINDS: readonly string[] = ['skill', 'agent', 'command', 'mcp']
 
 /** What an AI loads from one place (`project`, or its global folder), ready to compare. `held`: the catalog ids a policy requires there. */
 function itemsOf(ctl: ContextController, ai: Ai, project: string | null, held: ReadonlySet<string>): OverlapItem[] {
-  const servers = ctl.adapters[ai].allServers?.() ?? ctl.adapters[ai].servers()
+  const configOf = configsOf(ctl.adapters[ai])
   const wanted = (i: ContextItem) => KINDS.includes(i.kind) && i.scope === (project ? 'project' : 'user') && !i.inLibrary && !isProtected(i.kind, i.name)
   return ctl
     .items(ai)
@@ -153,8 +154,8 @@ function itemsOf(ctl: ContextController, ai: Ai, project: string | null, held: R
       let content: Content
       if (i.kind === 'mcp') {
         // The command, its arguments and the address go into a hash; `env` and `headers` are never read.
-        const s = servers.find((x) => x.name === i.name && (x.scope ?? 'user') === i.scope && !x.plugin)
-        content = { hash: s ? sha(fingerprint(s.config)) : null, files: {}, mtime: null }
+        const config = configOf(i)
+        content = { hash: config ? sha(fingerprint(config)) : null, files: {}, mtime: null }
       } else content = skill && isFolder(skill) ? skillContent(skill) : fileContent(file)
       return {
         id: i.id,

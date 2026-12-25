@@ -6,7 +6,7 @@ import { Switch } from '../../components/Switch'
 import { Row, cell } from '../../components/Table'
 import { securityLevel } from '../../lib/catalog'
 import { cx } from '../../lib/format'
-import { canUpdate, sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
+import { canUpdate, policyIds, sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { PolicyTag } from '../team/Policy'
 
@@ -47,7 +47,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
             </Tag>
           )}
           <PrivateTag of={item} />
-          <PolicyTag itemId={e.itemId} />
+          <PolicyTag ids={policyIds(e)} />
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (
             <span style={{ color: 'var(--info)', display: 'inline-flex' }}>

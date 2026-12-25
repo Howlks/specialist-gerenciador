@@ -227,9 +227,13 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
     say(c.dim('  ' + unchanged))
     return 1
   }
-  const policy = readPolicy()
-  const known = Object.values(policy.byId)
-  if (stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, catalogId: catalogIdOf(r), runs: behindRemoved(r, known) })) }, policy)) return 1
+  /** By the copies as they are now. */
+  const refused = () => {
+    const policy = readPolicy()
+    const known = Object.values(policy.byId)
+    return stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, catalogId: catalogIdOf(r), runs: behindRemoved(r, known) })) }, policy)
+  }
+  if (refused()) return 1
   say()
   say('  ' + c.bold(tx('Vai voltar', 'Will come back')))
   for (const r of items) {
@@ -257,6 +261,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   }
   const stop = await stopped(flags, tx('  Trazer de volta agora? [s/N] ', '  Bring it back now? [y/N] '), unchanged)
   if (stop !== null) return stop
+  if (refused()) return 1
   say()
   const back: Removed[] = []
   for (const r of items) {
