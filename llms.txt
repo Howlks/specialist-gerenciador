@@ -74,3 +74,7 @@ Em português: o Specialist Agent é um gerenciador de pacotes para agentes de I
 - [Affaan Mustafa's setup](https://specialistagent.com.br/packs/affaan-mustafa-setup): Code with current docs and your Supabase database at hand, as in the public guide by the author of ECC.
 - [Video with code, the Remotion way](https://specialistagent.com.br/packs/remotion-video-setup): Make videos written in React with Claude Code, following the steps the Remotion team publishes.
 - [Production engineering, according to Addy Osmani](https://specialistagent.com.br/packs/addy-osmani-setup): Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.
+- [Essentials for Codex and Cursor](https://specialistagent.com.br/packs/codex-cursor-essentials): A good start if you don't use Claude Code: plan, test, draw and review
+- [Start with Antigravity](https://specialistagent.com.br/packs/google-antigravity-start): Google's agent in the terminal, with the official Gemini and Android skills
+- [Mobile apps](https://specialistagent.com.br/packs/mobile-apps): Build an app for Android and iPhone and test it on the device
+- [Documents and notes](https://specialistagent.com.br/packs/documents-and-notes): Read PDF and Word, build spreadsheets and diagrams and organize notes

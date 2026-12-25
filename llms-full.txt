@@ -244,6 +244,30 @@ Give the agent a senior engineer's steps, from the plan to the release, with tes
 
 Items: [Addy Osmani's Agent Skills](https://specialistagent.com.br/items/addy-skills), [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
 
+### [Essentials for Codex and Cursor](https://specialistagent.com.br/packs/codex-cursor-essentials)
+
+A good start if you don't use Claude Code: plan, test, draw and review
+
+Items: [Matt Pocock's skills](https://specialistagent.com.br/items/matt-pocock-skills), [Vercel skills](https://specialistagent.com.br/items/vercel-skills), [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp), [Next AI Draw.io](https://specialistagent.com.br/items/drawio-mcp), [Humanizer](https://specialistagent.com.br/items/humanizer)
+
+### [Start with Antigravity](https://specialistagent.com.br/packs/google-antigravity-start)
+
+Google's agent in the terminal, with the official Gemini and Android skills
+
+Items: [Antigravity CLI](https://specialistagent.com.br/items/antigravity-cli), [Gemini API skills](https://specialistagent.com.br/items/gemini-skills), [Android skills](https://specialistagent.com.br/items/android-skills)
+
+### [Mobile apps](https://specialistagent.com.br/packs/mobile-apps)
+
+Build an app for Android and iPhone and test it on the device
+
+Items: [Flutter skills](https://specialistagent.com.br/items/flutter-skills), [Expo Skills](https://specialistagent.com.br/items/expo), [Android skills](https://specialistagent.com.br/items/android-skills), [Mobile MCP](https://specialistagent.com.br/items/mobile-mcp)
+
+### [Documents and notes](https://specialistagent.com.br/packs/documents-and-notes)
+
+Read PDF and Word, build spreadsheets and diagrams and organize notes
+
+Items: [MarkItDown](https://specialistagent.com.br/items/markitdown), [Excel MCP](https://specialistagent.com.br/items/excel-mcp), [Next AI Draw.io](https://specialistagent.com.br/items/drawio-mcp), [Obsidian skills](https://specialistagent.com.br/items/obsidian-skills)
+
 ## Items
 
 ### [Frontend Design](https://specialistagent.com.br/items/frontend-design)
@@ -379,7 +403,7 @@ A voice model with cloning and emotion control, MIT license. In Resemble's own t
 Trains a very close voice match from little audio. Has a browser interface and a ready-made package for Windows.
 
 - Type: app
-- Source: https://github.com/RVC-Boss/GPT-SoVITS
+- Source: https://github.com/bilibili/GPT-SoVITS
 - License: MIT
 
 ### [Kokoro](https://specialistagent.com.br/items/kokoro)
@@ -491,7 +515,7 @@ The closest thing to Midjourney: one text box and you're done. It's in maintenan
 Generates full songs in seconds. Works even with a 4 to 6 GB graphics card and runs on NVIDIA, AMD, Intel or Mac.
 
 - Type: app
-- Source: https://github.com/ace-step/ACE-Step-1.5
+- Source: https://github.com/ACE-Music/ACE-Step-1.5
 - License: MIT
 
 ### [YuE 2](https://specialistagent.com.br/items/yue)
@@ -734,9 +758,9 @@ A huge collection of specialist subagents, from front-end to security and data, 
 - Source: https://github.com/VoltAgent/awesome-claude-code-subagents
 - License: MIT
 
-### [21st Magic](https://specialistagent.com.br/items/magic-21st)
+### [21st MCP](https://specialistagent.com.br/items/magic-21st)
 
-Generates modern UI components from a description, based on the 21st.dev library.
+21st.dev's connector, which replaced the old Magic MCP. The AI finds real interface components with their code, shows options and checks the screen it wrote.
 
 - Type: mcp
 - Source: https://github.com/21st-dev/magic-mcp
@@ -768,7 +792,7 @@ Vercel's skill installer, with the skills.sh directory. Installs skills from any
 
 ### [Claude Code Game Studios](https://specialistagent.com.br/items/game-studios)
 
-Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 72 workflow skills.
+Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 75 workflow skills.
 
 - Type: skill
 - Source: https://github.com/Donchitos/Claude-Code-Game-Studios
@@ -784,7 +808,7 @@ Point Claude at a game and it creates mods, with skills, tools and an image gene
 
 ### [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills)
 
-77 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.
+82 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.
 
 - Type: skill
 - Source: https://github.com/gamedev-skills/awesome-gamedev-agent-skills
@@ -1064,7 +1088,7 @@ A huge collection of skills, memory, security and research workflows to supercha
 
 ### [Addy Osmani's Agent Skills](https://specialistagent.com.br/items/addy-skills)
 
-25 engineering skills, like five-axis code review, TDD and requirements interviews, made by Addy Osmani.
+26 engineering skills, like five-axis code review, TDD and requirements interviews, made by Addy Osmani.
 
 - Type: skill
 - Source: https://github.com/addyosmani/agent-skills
@@ -1072,7 +1096,7 @@ A huge collection of skills, memory, security and research workflows to supercha
 
 ### [Unity Agent Plugin](https://specialistagent.com.br/items/unity)
 
-Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.
+Unity's official plugin, with one skill that gathers 38 guides to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.
 
 - Type: plugin
 - Source: https://github.com/Unity-Technologies/unity-agent-plugin
@@ -1184,7 +1208,7 @@ Plugin that lets Claude Code draw pixel art in the Aseprite window, pixel by pix
 
 ### [Phaser Skills](https://specialistagent.com.br/items/phaser)
 
-28 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.
+33 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.
 
 - Type: skill
 - Source: https://github.com/phaserjs/phaser
@@ -1460,4 +1484,260 @@ In-house skill. Claude turns a customer's request into a clear quote, item by it
 
 - Type: skill
 - Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [Codex](https://specialistagent.com.br/items/codex-cli)
+
+OpenAI's coding agent, working on your computer from the terminal: it reads the project, edits files and runs commands. Sign in with your ChatGPT account or an API key.
+
+- Type: cli
+- Source: https://github.com/openai/codex
+- License: Apache-2.0
+
+### [GitHub Copilot CLI](https://specialistagent.com.br/items/copilot-cli)
+
+The GitHub Copilot agent in your terminal. It understands the project, edits files, runs commands with your approval and works with GitHub issues and pull requests.
+
+- Type: cli
+- Source: https://github.com/github/copilot-cli
+- License: not stated
+
+### [Antigravity CLI](https://specialistagent.com.br/items/antigravity-cli)
+
+Google's Antigravity agent right in the terminal. For personal accounts it takes the place of Gemini CLI, which now serves only the business plans of Gemini Code Assist.
+
+- Type: cli
+- Source: https://github.com/google-antigravity/antigravity-cli
+- License: not stated
+
+### [OpenCode](https://specialistagent.com.br/items/opencode)
+
+An open source terminal agent that doesn't lock you to one company: it works with models from many providers and with local models too.
+
+- Type: cli
+- Source: https://github.com/anomalyco/opencode
+- License: MIT
+
+### [Cline](https://specialistagent.com.br/items/cline)
+
+An open source agent that works in the terminal and as an editor extension. It plans the task, edits files and runs commands with your approval.
+
+- Type: cli
+- Source: https://github.com/cline/cline
+- License: Apache-2.0
+
+### [goose](https://specialistagent.com.br/items/goose)
+
+An open source agent kept under a Linux Foundation foundation. It has a desktop app and a terminal version, and handles code as well as other tasks on your computer.
+
+- Type: app
+- Source: https://github.com/aaif-goose/goose
+- License: Apache-2.0
+
+### [Cherry Studio](https://specialistagent.com.br/items/cherry-studio)
+
+A desktop app to chat with models from many providers and with local models in the same place, with ready-made assistants and chat over your files.
+
+- Type: app
+- Source: https://github.com/CherryHQ/cherry-studio
+- License: AGPL-3.0
+
+### [OpenSpec](https://specialistagent.com.br/items/openspec)
+
+Adds to your project folder a simple way to write a change before coding it: proposal, spec and tasks. You and the AI agree on paper first, and only then comes the code.
+
+- Type: cli
+- Source: https://github.com/Fission-AI/OpenSpec
+- License: MIT
+
+### [MarkItDown](https://specialistagent.com.br/items/markitdown)
+
+Converts PDF, Word, PowerPoint, Excel and other files into Markdown, the text format AIs read best. It runs on your computer.
+
+- Type: cli
+- Source: https://github.com/microsoft/markitdown
+- License: MIT
+
+### [agent-browser](https://specialistagent.com.br/items/agent-browser)
+
+Gives the agent a browser controlled by terminal commands: it opens pages, clicks, fills out forms and takes screenshots while using little context.
+
+- Type: skill
+- Source: https://github.com/vercel-labs/agent-browser
+- License: Apache-2.0
+
+### [Codex in Claude Code](https://specialistagent.com.br/items/codex-in-claude)
+
+OpenAI's official plugin that calls Codex from inside Claude Code, to review code or take over a task while you carry on the conversation.
+
+- Type: plugin
+- Source: https://github.com/openai/codex-plugin-cc
+- License: Apache-2.0
+
+### [Obsidian skills](https://specialistagent.com.br/items/obsidian-skills)
+
+Obsidian's official skills that teach the AI to create notes with links and properties, bases and Canvas boards the way Obsidian understands them.
+
+- Type: skill
+- Source: https://github.com/obsidianmd/obsidian-skills
+- License: MIT
+
+### [HyperFrames](https://specialistagent.com.br/items/hyperframes)
+
+From HeyGen: the AI writes the video as an animated HTML page and turns it into an MP4 on your computer. Good for short videos, intros and explainers.
+
+- Type: skill
+- Source: https://github.com/heygen-com/hyperframes
+- License: Apache-2.0
+
+### [Marketing Skills](https://specialistagent.com.br/items/marketing-skills)
+
+Marketing skills by Corey Haines. This install brings seven of them: product context, sales copy, conversion, SEO audit, social media, emails and launch.
+
+- Type: skill
+- Source: https://github.com/coreyhaines31/marketingskills
+- License: MIT
+
+### [Vercel skills](https://specialistagent.com.br/items/vercel-skills)
+
+Skills from Vercel with what the team learned about React and Next.js: performance, component structure, interface review and clear writing.
+
+- Type: skill
+- Source: https://github.com/vercel-labs/agent-skills
+- License: not stated
+
+### [Supabase skills](https://specialistagent.com.br/items/supabase-skills)
+
+Supabase's official skills that teach the AI to use the database, sign-in and files the right way, with care for access rules, and to write fast Postgres queries.
+
+- Type: skill
+- Source: https://github.com/supabase/agent-skills
+- License: MIT
+
+### [GSAP skills](https://specialistagent.com.br/items/gsap-skills)
+
+The 8 official skills for GSAP, the animation library for websites. They teach the AI to build timelines and scroll effects and to use the plugins without slowing the page.
+
+- Type: skill
+- Source: https://github.com/greensock/gsap-skills
+- License: MIT
+
+### [Humanizer](https://specialistagent.com.br/items/humanizer)
+
+Rewrites a text without the common AI habits, like exaggeration, lists of three and stock phrases, and keeps what it says.
+
+- Type: skill
+- Source: https://github.com/blader/humanizer
+- License: MIT
+
+### [Gemini API skills](https://specialistagent.com.br/items/gemini-skills)
+
+Google's official skills for building apps with the Gemini API, with current models and code, so the AI doesn't suggest something that already changed.
+
+- Type: skill
+- Source: https://github.com/google-gemini/gemini-skills
+- License: Apache-2.0
+
+### [Android skills](https://specialistagent.com.br/items/android-skills)
+
+Official skills from the Android team with current practices for building and updating apps, like Compose screens, navigation and migrations.
+
+- Type: skill
+- Source: https://github.com/android/skills
+- License: Apache-2.0
+
+### [Flutter skills](https://specialistagent.com.br/items/flutter-skills)
+
+Official Flutter and Dart skills for building Android, iPhone, web and desktop apps from one codebase, with adaptive screens and tests.
+
+- Type: skill
+- Source: https://github.com/flutter/agent-plugins
+- License: BSD-3-Clause
+
+### [Matt Pocock's skills](https://specialistagent.com.br/items/matt-pocock-skills)
+
+The skills Matt Pocock uses every day: questions before starting, test before code, bug investigation and review. Small and easy to adapt.
+
+- Type: skill
+- Source: https://github.com/mattpocock/skills
+- License: MIT
+
+### [Awesome Copilot](https://specialistagent.com.br/items/awesome-copilot)
+
+A collection kept by GitHub with community agents, instructions, skills and plugins for Copilot. You pick and install one at a time.
+
+- Type: plugin
+- Source: https://github.com/github/awesome-copilot
+- License: MIT
+
+### [Microsoft Learn MCP](https://specialistagent.com.br/items/microsoft-learn)
+
+Connects the AI to Microsoft's official documentation, to answer about Azure, .NET, Windows and Microsoft 365 with the right page. It is free and needs no account.
+
+- Type: mcp
+- Source: https://github.com/MicrosoftDocs/mcp
+- License: CC-BY-4.0
+
+### [Figma MCP](https://specialistagent.com.br/items/figma-mcp)
+
+Figma's official connector. The AI reads the design you point to, with measurements, colors and components, and writes the screen in code from it.
+
+- Type: mcp
+- Source: https://github.com/figma/mcp-server-guide
+- License: not stated
+
+### [GitHub MCP](https://specialistagent.com.br/items/github-mcp)
+
+GitHub's official connector. The AI reads repositories, organizes issues, follows pull requests and sees why a check failed.
+
+- Type: mcp
+- Source: https://github.com/github/github-mcp-server
+- License: MIT
+
+### [Next AI Draw.io](https://specialistagent.com.br/items/drawio-mcp)
+
+You describe the flow, the architecture or the org chart, and the AI draws it in draw.io, opening the diagram in the browser as it builds.
+
+- Type: mcp
+- Source: https://github.com/DayuanJiang/next-ai-draw-io
+- License: Apache-2.0
+
+### [Excel MCP](https://specialistagent.com.br/items/excel-mcp)
+
+The AI creates and edits .xlsx spreadsheets on your computer, with formulas, formatting, charts and pivot tables, even without Excel installed.
+
+- Type: mcp
+- Source: https://github.com/haris-musa/excel-mcp-server
+- License: MIT
+
+### [Sentry MCP](https://specialistagent.com.br/items/sentry-mcp)
+
+Sentry's official connector. The AI reads the errors your users hit, with the place in the code where they happened, and helps find the cause.
+
+- Type: mcp
+- Source: https://github.com/getsentry/toolkit
+- License: not stated
+
+### [Agency code agents](https://specialistagent.com.br/items/agency-code-agents)
+
+Three agents from the Agency Agents collection for everyday code: one reviews, one makes only the change you asked for, and one explains a project you don't know.
+
+- Type: agent
+- Source: https://github.com/msitarzewski/agency-agents
+- License: MIT
+
+### [Agency design agents](https://specialistagent.com.br/items/agency-design-agents)
+
+Three agents from the Agency Agents collection for screens: one designs the interface, one plans user research and one checks accessibility against the WCAG rules.
+
+- Type: agent
+- Source: https://github.com/msitarzewski/agency-agents
+- License: MIT
+
+### [Agency product agents](https://specialistagent.com.br/items/agency-product-agents)
+
+Three agents from the Agency Agents collection for the work around the code: one helps plan the product, one sums up what customers said and one turns a meeting into decisions and tasks.
+
+- Type: agent
+- Source: https://github.com/msitarzewski/agency-agents
 - License: MIT

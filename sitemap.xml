@@ -35,6 +35,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/community?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/community"/>
   </url>
+  <url><loc>https://specialistagent.com.br/creators</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/creators?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/creators?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/creators"/>
+  </url>
   <url><loc>https://specialistagent.com.br/profiles</loc><lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/profiles?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/profiles?lang=en"/>
@@ -890,6 +895,166 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/quote-builder?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/quote-builder"/>
   </url>
+  <url><loc>https://specialistagent.com.br/items/codex-cli</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/codex-cli?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/codex-cli?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/codex-cli"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/copilot-cli</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/copilot-cli?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/copilot-cli?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/copilot-cli"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/antigravity-cli</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/antigravity-cli?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/antigravity-cli?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/antigravity-cli"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/opencode</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/opencode?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/opencode?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/opencode"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/cline</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/cline?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/cline?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/cline"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/goose</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/goose?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/goose?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/goose"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/cherry-studio</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/cherry-studio?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/cherry-studio?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/cherry-studio"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/openspec</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/openspec?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/openspec?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/openspec"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/markitdown</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/markitdown?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/markitdown?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/markitdown"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/agent-browser</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/agent-browser?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/agent-browser?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/agent-browser"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/codex-in-claude</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/codex-in-claude?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/codex-in-claude?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/codex-in-claude"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/obsidian-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/obsidian-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/obsidian-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/obsidian-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/hyperframes</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/hyperframes?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/hyperframes?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/hyperframes"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/marketing-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/marketing-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/marketing-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/marketing-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/vercel-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/vercel-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/vercel-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/vercel-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/supabase-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/supabase-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/supabase-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/supabase-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/gsap-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/gsap-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/gsap-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/gsap-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/humanizer</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/humanizer?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/humanizer?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/humanizer"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/gemini-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/gemini-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/gemini-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/gemini-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/android-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/android-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/android-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/android-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/flutter-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/flutter-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/flutter-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/flutter-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/matt-pocock-skills</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/matt-pocock-skills?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/matt-pocock-skills?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/matt-pocock-skills"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/awesome-copilot</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/awesome-copilot?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/awesome-copilot?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/awesome-copilot"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/microsoft-learn</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/microsoft-learn?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/microsoft-learn?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/microsoft-learn"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/figma-mcp</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/figma-mcp?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/figma-mcp?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/figma-mcp"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/github-mcp</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/github-mcp?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/github-mcp?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/github-mcp"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/drawio-mcp</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/drawio-mcp?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/drawio-mcp?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/drawio-mcp"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/excel-mcp</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/excel-mcp?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/excel-mcp?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/excel-mcp"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/sentry-mcp</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/sentry-mcp?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/sentry-mcp?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/sentry-mcp"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/agency-code-agents</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/agency-code-agents?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/agency-code-agents?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/agency-code-agents"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/agency-design-agents</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/agency-design-agents?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/agency-design-agents?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/agency-design-agents"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/agency-product-agents</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/agency-product-agents?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/agency-product-agents?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/agency-product-agents"/>
+  </url>
   <url><loc>https://specialistagent.com.br/packs/agencia</loc><lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/agencia?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/agencia?lang=en"/>
@@ -1084,6 +1249,26 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/addy-osmani-setup?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/addy-osmani-setup?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/addy-osmani-setup"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/codex-cursor-essentials</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/codex-cursor-essentials?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/codex-cursor-essentials?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/codex-cursor-essentials"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/google-antigravity-start</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/google-antigravity-start?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/google-antigravity-start?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/google-antigravity-start"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/mobile-apps</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/mobile-apps?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/mobile-apps?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/mobile-apps"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/documents-and-notes</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/documents-and-notes?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/documents-and-notes?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/documents-and-notes"/>
   </url>
   <url><loc>https://specialistagent.com.br/creators/kevinstratvert</loc><lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/creators/kevinstratvert?lang=pt"/>

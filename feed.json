@@ -17,6 +17,366 @@
    ]
   },
   {
+   "id": "added:codex-cli",
+   "url": "https://specialistagent.com.br/items/codex-cli",
+   "title": "Novo no catálogo: Codex · New in the catalog: Codex",
+   "content_text": "Novo no catálogo: Codex. Linha de comando\n\nNew in the catalog: Codex. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:copilot-cli",
+   "url": "https://specialistagent.com.br/items/copilot-cli",
+   "title": "Novo no catálogo: GitHub Copilot CLI · New in the catalog: GitHub Copilot CLI",
+   "content_text": "Novo no catálogo: GitHub Copilot CLI. Linha de comando\n\nNew in the catalog: GitHub Copilot CLI. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:antigravity-cli",
+   "url": "https://specialistagent.com.br/items/antigravity-cli",
+   "title": "Novo no catálogo: Antigravity CLI · New in the catalog: Antigravity CLI",
+   "content_text": "Novo no catálogo: Antigravity CLI. Linha de comando\n\nNew in the catalog: Antigravity CLI. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:opencode",
+   "url": "https://specialistagent.com.br/items/opencode",
+   "title": "Novo no catálogo: OpenCode · New in the catalog: OpenCode",
+   "content_text": "Novo no catálogo: OpenCode. Linha de comando\n\nNew in the catalog: OpenCode. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:cline",
+   "url": "https://specialistagent.com.br/items/cline",
+   "title": "Novo no catálogo: Cline · New in the catalog: Cline",
+   "content_text": "Novo no catálogo: Cline. Linha de comando\n\nNew in the catalog: Cline. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:goose",
+   "url": "https://specialistagent.com.br/items/goose",
+   "title": "Novo no catálogo: goose · New in the catalog: goose",
+   "content_text": "Novo no catálogo: goose. Programa\n\nNew in the catalog: goose. App",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:cherry-studio",
+   "url": "https://specialistagent.com.br/items/cherry-studio",
+   "title": "Novo no catálogo: Cherry Studio · New in the catalog: Cherry Studio",
+   "content_text": "Novo no catálogo: Cherry Studio. Programa\n\nNew in the catalog: Cherry Studio. App",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:openspec",
+   "url": "https://specialistagent.com.br/items/openspec",
+   "title": "Novo no catálogo: OpenSpec · New in the catalog: OpenSpec",
+   "content_text": "Novo no catálogo: OpenSpec. Linha de comando\n\nNew in the catalog: OpenSpec. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:markitdown",
+   "url": "https://specialistagent.com.br/items/markitdown",
+   "title": "Novo no catálogo: MarkItDown · New in the catalog: MarkItDown",
+   "content_text": "Novo no catálogo: MarkItDown. Linha de comando\n\nNew in the catalog: MarkItDown. Command-line tool",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:agent-browser",
+   "url": "https://specialistagent.com.br/items/agent-browser",
+   "title": "Novo no catálogo: agent-browser · New in the catalog: agent-browser",
+   "content_text": "Novo no catálogo: agent-browser. Skill\n\nNew in the catalog: agent-browser. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:codex-in-claude",
+   "url": "https://specialistagent.com.br/items/codex-in-claude",
+   "title": "Novo no catálogo: Codex no Claude Code · New in the catalog: Codex in Claude Code",
+   "content_text": "Novo no catálogo: Codex no Claude Code. Plugin\n\nNew in the catalog: Codex in Claude Code. Plugin",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:obsidian-skills",
+   "url": "https://specialistagent.com.br/items/obsidian-skills",
+   "title": "Novo no catálogo: Skills do Obsidian · New in the catalog: Obsidian skills",
+   "content_text": "Novo no catálogo: Skills do Obsidian. Skill\n\nNew in the catalog: Obsidian skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:hyperframes",
+   "url": "https://specialistagent.com.br/items/hyperframes",
+   "title": "Novo no catálogo: HyperFrames · New in the catalog: HyperFrames",
+   "content_text": "Novo no catálogo: HyperFrames. Skill\n\nNew in the catalog: HyperFrames. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:marketing-skills",
+   "url": "https://specialistagent.com.br/items/marketing-skills",
+   "title": "Novo no catálogo: Marketing Skills · New in the catalog: Marketing Skills",
+   "content_text": "Novo no catálogo: Marketing Skills. Skill\n\nNew in the catalog: Marketing Skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:vercel-skills",
+   "url": "https://specialistagent.com.br/items/vercel-skills",
+   "title": "Novo no catálogo: Skills da Vercel · New in the catalog: Vercel skills",
+   "content_text": "Novo no catálogo: Skills da Vercel. Skill\n\nNew in the catalog: Vercel skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:supabase-skills",
+   "url": "https://specialistagent.com.br/items/supabase-skills",
+   "title": "Novo no catálogo: Skills do Supabase · New in the catalog: Supabase skills",
+   "content_text": "Novo no catálogo: Skills do Supabase. Skill\n\nNew in the catalog: Supabase skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:gsap-skills",
+   "url": "https://specialistagent.com.br/items/gsap-skills",
+   "title": "Novo no catálogo: Skills do GSAP · New in the catalog: GSAP skills",
+   "content_text": "Novo no catálogo: Skills do GSAP. Skill\n\nNew in the catalog: GSAP skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:humanizer",
+   "url": "https://specialistagent.com.br/items/humanizer",
+   "title": "Novo no catálogo: Humanizer · New in the catalog: Humanizer",
+   "content_text": "Novo no catálogo: Humanizer. Skill\n\nNew in the catalog: Humanizer. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:gemini-skills",
+   "url": "https://specialistagent.com.br/items/gemini-skills",
+   "title": "Novo no catálogo: Skills da API do Gemini · New in the catalog: Gemini API skills",
+   "content_text": "Novo no catálogo: Skills da API do Gemini. Skill\n\nNew in the catalog: Gemini API skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:android-skills",
+   "url": "https://specialistagent.com.br/items/android-skills",
+   "title": "Novo no catálogo: Skills do Android · New in the catalog: Android skills",
+   "content_text": "Novo no catálogo: Skills do Android. Skill\n\nNew in the catalog: Android skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:flutter-skills",
+   "url": "https://specialistagent.com.br/items/flutter-skills",
+   "title": "Novo no catálogo: Skills do Flutter · New in the catalog: Flutter skills",
+   "content_text": "Novo no catálogo: Skills do Flutter. Skill\n\nNew in the catalog: Flutter skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:matt-pocock-skills",
+   "url": "https://specialistagent.com.br/items/matt-pocock-skills",
+   "title": "Novo no catálogo: Skills do Matt Pocock · New in the catalog: Matt Pocock's skills",
+   "content_text": "Novo no catálogo: Skills do Matt Pocock. Skill\n\nNew in the catalog: Matt Pocock's skills. Skill",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:awesome-copilot",
+   "url": "https://specialistagent.com.br/items/awesome-copilot",
+   "title": "Novo no catálogo: Awesome Copilot · New in the catalog: Awesome Copilot",
+   "content_text": "Novo no catálogo: Awesome Copilot. Plugin\n\nNew in the catalog: Awesome Copilot. Plugin",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:microsoft-learn",
+   "url": "https://specialistagent.com.br/items/microsoft-learn",
+   "title": "Novo no catálogo: Microsoft Learn MCP · New in the catalog: Microsoft Learn MCP",
+   "content_text": "Novo no catálogo: Microsoft Learn MCP. Conector MCP\n\nNew in the catalog: Microsoft Learn MCP. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:figma-mcp",
+   "url": "https://specialistagent.com.br/items/figma-mcp",
+   "title": "Novo no catálogo: Figma MCP · New in the catalog: Figma MCP",
+   "content_text": "Novo no catálogo: Figma MCP. Conector MCP\n\nNew in the catalog: Figma MCP. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:github-mcp",
+   "url": "https://specialistagent.com.br/items/github-mcp",
+   "title": "Novo no catálogo: GitHub MCP · New in the catalog: GitHub MCP",
+   "content_text": "Novo no catálogo: GitHub MCP. Conector MCP\n\nNew in the catalog: GitHub MCP. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:drawio-mcp",
+   "url": "https://specialistagent.com.br/items/drawio-mcp",
+   "title": "Novo no catálogo: Next AI Draw.io · New in the catalog: Next AI Draw.io",
+   "content_text": "Novo no catálogo: Next AI Draw.io. Conector MCP\n\nNew in the catalog: Next AI Draw.io. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:excel-mcp",
+   "url": "https://specialistagent.com.br/items/excel-mcp",
+   "title": "Novo no catálogo: Excel MCP · New in the catalog: Excel MCP",
+   "content_text": "Novo no catálogo: Excel MCP. Conector MCP\n\nNew in the catalog: Excel MCP. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:sentry-mcp",
+   "url": "https://specialistagent.com.br/items/sentry-mcp",
+   "title": "Novo no catálogo: Sentry MCP · New in the catalog: Sentry MCP",
+   "content_text": "Novo no catálogo: Sentry MCP. Conector MCP\n\nNew in the catalog: Sentry MCP. MCP connector",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:agency-code-agents",
+   "url": "https://specialistagent.com.br/items/agency-code-agents",
+   "title": "Novo no catálogo: Agentes de código da Agency · New in the catalog: Agency code agents",
+   "content_text": "Novo no catálogo: Agentes de código da Agency. Agente\n\nNew in the catalog: Agency code agents. Agent",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:agency-design-agents",
+   "url": "https://specialistagent.com.br/items/agency-design-agents",
+   "title": "Novo no catálogo: Agentes de design da Agency · New in the catalog: Agency design agents",
+   "content_text": "Novo no catálogo: Agentes de design da Agency. Agente\n\nNew in the catalog: Agency design agents. Agent",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:agency-product-agents",
+   "url": "https://specialistagent.com.br/items/agency-product-agents",
+   "title": "Novo no catálogo: Agentes de produto da Agency · New in the catalog: Agency product agents",
+   "content_text": "Novo no catálogo: Agentes de produto da Agency. Agente\n\nNew in the catalog: Agency product agents. Agent",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "pack:codex-cursor-essentials",
+   "url": "https://specialistagent.com.br/packs/codex-cursor-essentials",
+   "title": "Pack novo: Essenciais para Codex e Cursor · New pack: Essentials for Codex and Cursor",
+   "content_text": "Pack novo: Essenciais para Codex e Cursor.\n\nNew pack: Essentials for Codex and Cursor.",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:google-antigravity-start",
+   "url": "https://specialistagent.com.br/packs/google-antigravity-start",
+   "title": "Pack novo: Começar com o Antigravity · New pack: Start with Antigravity",
+   "content_text": "Pack novo: Começar com o Antigravity.\n\nNew pack: Start with Antigravity.",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:mobile-apps",
+   "url": "https://specialistagent.com.br/packs/mobile-apps",
+   "title": "Pack novo: Apps de celular · New pack: Mobile apps",
+   "content_text": "Pack novo: Apps de celular.\n\nNew pack: Mobile apps.",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:documents-and-notes",
+   "url": "https://specialistagent.com.br/packs/documents-and-notes",
+   "title": "Pack novo: Documentos e anotações · New pack: Documents and notes",
+   "content_text": "Pack novo: Documentos e anotações.\n\nNew pack: Documents and notes.",
+   "date_published": "2026-12-24T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
    "id": "change:2026-12-23:updated:anthropic-skills:seal",
    "url": "https://specialistagent.com.br/items/anthropic-skills",
    "title": "Selo mudou: Skills oficiais da Anthropic · Seal changed: Anthropic's official skills",
@@ -144,166 +504,6 @@
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
-   ]
-  },
-  {
-   "id": "pack:local-video-cuts",
-   "url": "https://specialistagent.com.br/packs/local-video-cuts",
-   "title": "Pack novo: Cortes de vídeo no seu PC · New pack: Video cuts on your PC",
-   "content_text": "Pack novo: Cortes de vídeo no seu PC.\n\nNew pack: Video cuts on your PC.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:ugc-ad-made-with-ai",
-   "url": "https://specialistagent.com.br/packs/ugc-ad-made-with-ai",
-   "title": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA · New pack: UGC-style video ad, made with AI",
-   "content_text": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA.\n\nNew pack: UGC-style video ad, made with AI.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:marketplace-product-listing",
-   "url": "https://specialistagent.com.br/packs/marketplace-product-listing",
-   "title": "Pack novo: Anúncio pronto para Shopee e Mercado Livre · New pack: Ready listing for Shopee and Mercado Livre",
-   "content_text": "Pack novo: Anúncio pronto para Shopee e Mercado Livre.\n\nNew pack: Ready listing for Shopee and Mercado Livre.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:customer-service-replies",
-   "url": "https://specialistagent.com.br/packs/customer-service-replies",
-   "title": "Pack novo: Atendimento ao cliente com os fatos do seu negócio · New pack: Customer service from your business facts",
-   "content_text": "Pack novo: Atendimento ao cliente com os fatos do seu negócio.\n\nNew pack: Customer service from your business facts.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:itemized-quotes",
-   "url": "https://specialistagent.com.br/packs/itemized-quotes",
-   "title": "Pack novo: Orçamento detalhado com os seus preços · New pack: Itemized quotes with your prices",
-   "content_text": "Pack novo: Orçamento detalhado com os seus preços.\n\nNew pack: Itemized quotes with your prices.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:affaan-mustafa-setup",
-   "url": "https://specialistagent.com.br/packs/affaan-mustafa-setup",
-   "title": "Pack novo: O setup do Affaan Mustafa · New pack: Affaan Mustafa's setup",
-   "content_text": "Pack novo: O setup do Affaan Mustafa.\n\nNew pack: Affaan Mustafa's setup.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:remotion-video-setup",
-   "url": "https://specialistagent.com.br/packs/remotion-video-setup",
-   "title": "Pack novo: Vídeo com código, do jeito da Remotion · New pack: Video with code, the Remotion way",
-   "content_text": "Pack novo: Vídeo com código, do jeito da Remotion.\n\nNew pack: Video with code, the Remotion way.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:addy-osmani-setup",
-   "url": "https://specialistagent.com.br/packs/addy-osmani-setup",
-   "title": "Pack novo: Engenharia de produção, segundo Addy Osmani · New pack: Production engineering, according to Addy Osmani",
-   "content_text": "Pack novo: Engenharia de produção, segundo Addy Osmani.\n\nNew pack: Production engineering, according to Addy Osmani.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "release:3.56.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.51.0 a 3.56.0 · Manager release: Specialist Agent 3.51.0 to 3.56.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.51.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.51.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:updated:cache-tax:seal",
-   "url": "https://specialistagent.com.br/items/cache-tax",
-   "title": "Selo mudou: Cache Tax · Seal changed: Cache Tax",
-   "content_text": "Selo mudou: Cache Tax. De Revise antes para Analisado\n\nSeal changed: Cache Tax. From Review first to Analyzed",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:updated:filetree:seal",
-   "url": "https://specialistagent.com.br/items/filetree",
-   "title": "Selo mudou: File Tree · Seal changed: File Tree",
-   "content_text": "Selo mudou: File Tree. De Revise antes para Analisado\n\nSeal changed: File Tree. From Review first to Analyzed",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:updated:fooocus:seal",
-   "url": "https://specialistagent.com.br/items/fooocus",
-   "title": "Selo mudou: Fooocus · Seal changed: Fooocus",
-   "content_text": "Selo mudou: Fooocus. De Analisado para Revise antes\n\nSeal changed: Fooocus. From Analyzed to Review first",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:updated:gpt-sovits:seal",
-   "url": "https://specialistagent.com.br/items/gpt-sovits",
-   "title": "Selo mudou: GPT-SoVITS · Seal changed: GPT-SoVITS",
-   "content_text": "Selo mudou: GPT-SoVITS. De Analisado para Revise antes\n\nSeal changed: GPT-SoVITS. From Analyzed to Review first",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:updated:musetalk:seal",
-   "url": "https://specialistagent.com.br/items/musetalk",
-   "title": "Selo mudou: MuseTalk · Seal changed: MuseTalk",
-   "content_text": "Selo mudou: MuseTalk. De Revise antes para Analisado\n\nSeal changed: MuseTalk. From Review first to Analyzed",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "change:2026-12-09:stalled:fooocus:",
-   "url": "https://specialistagent.com.br/items/fooocus",
-   "title": "Sem atualização há mais de um ano: Fooocus · No update in over a year: Fooocus",
-   "content_text": "Sem atualização há mais de um ano: Fooocus.\n\nNo update in over a year: Fooocus.",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "opened:2026-11-01",
-   "url": "https://specialistagent.com.br/explore",
-   "title": "Catálogo: O catálogo abriu com 144 projetos e 30 packs · Catalog: The catalog opened with 144 projects and 30 packs",
-   "content_text": "Catálogo: O catálogo abriu com 144 projetos e 30 packs.\n\nCatalog: The catalog opened with 144 projects and 30 packs.",
-   "date_published": "2026-11-01T12:00:00Z",
-   "tags": [
-    "item"
    ]
   }
  ]
