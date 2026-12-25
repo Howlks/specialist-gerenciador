@@ -35,17 +35,17 @@ export const typedId = (e: Pick<Entry, 'key' | 'ai'>) => (e.ai === 'claude' ? `c
 
 export const versionOf = (e: Pick<Entry, 'version' | 'commit'>) => e.version || e.commit?.slice(0, 7) || null
 
-const WHY: Record<string, readonly [string, string]> = {
-  'no-git': ['o Git não está instalado neste computador', "Git isn't installed on this computer"],
-  'git-failed': ['o repositório não respondeu (sem internet ou demorou demais)', "the repository didn't answer (no internet or it took too long)"],
-  'no-npm': ['o npm não está instalado neste computador', "npm isn't installed on this computer"],
-  'npm-failed': ['o npm não respondeu', "npm didn't answer"],
-  'no-claude': ['sem o comando claude, a lista do marketplace não foi atualizada', "without the claude command, the marketplace list wasn't updated"],
-  'marketplace-failed': ['a lista do marketplace não se atualizou', "the marketplace list didn't update"],
+const WHY: Record<string, () => string> = {
+  'no-git': () => tx('o Git não está instalado neste computador', "Git isn't installed on this computer"),
+  'git-failed': () => tx('o repositório não respondeu (sem internet ou demorou demais)', "the repository didn't answer (no internet or it took too long)"),
+  'no-npm': () => tx('o npm não está instalado neste computador', "npm isn't installed on this computer"),
+  'npm-failed': () => tx('o npm não respondeu', "npm didn't answer"),
+  'no-claude': () => tx('sem o comando claude, a lista do marketplace não foi atualizada', "without the claude command, the marketplace list wasn't updated"),
+  'marketplace-failed': () => tx('a lista do marketplace não se atualizou', "the marketplace list didn't update"),
 }
 
 /** Why the last check could not tell, or null when it could. */
-export const whyUnknown = (s: StatusInfo | null | undefined) => (s?.status === 'unknown' && s.reason && WHY[s.reason] ? tx(`não deu para verificar: ${WHY[s.reason]![0]}`, `couldn't check: ${WHY[s.reason]![1]}`) : null)
+export const whyUnknown = (s: StatusInfo | null | undefined) => (s?.status === 'unknown' && s.reason && WHY[s.reason] ? `${tx('não deu para verificar', "couldn't check")}: ${WHY[s.reason]!()}` : null)
 
 /** The last check of an entry in a few words; `latest` goes in the sentence when there is an update. */
 export function statusText(s: StatusInfo | null | undefined): string {

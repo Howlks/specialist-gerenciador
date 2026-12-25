@@ -10,17 +10,17 @@ import { fmtDate, locale } from './ui.ts'
 const NOTES_LINES = 12
 const short = (commit: string | null | undefined) => (commit ? commit.slice(0, 7) : '')
 
-const ASKS: Record<AccessKind, readonly [string, string]> = {
-  internet: ['A nova versão passa a usar a internet.', 'The new version starts to use the internet.'],
-  terminal: ['A nova versão passa a rodar comandos no terminal.', 'The new version starts to run terminal commands.'],
-  outside: ['A nova versão passa a mexer em arquivos fora do projeto.', 'The new version starts to reach files outside the project.'],
+const ASKS: Record<AccessKind, () => string> = {
+  internet: () => tx('A nova versão passa a usar a internet.', 'The new version starts to use the internet.'),
+  terminal: () => tx('A nova versão passa a rodar comandos no terminal.', 'The new version starts to run terminal commands.'),
+  outside: () => tx('A nova versão passa a mexer em arquivos fora do projeto.', 'The new version starts to reach files outside the project.'),
 }
-const WHY: Record<InstructionWhy, readonly [string, string]> = {
-  'no-commit': ['Não sei qual versão você tem, então não mostro o texto das instruções.', "I don't know which version you have, so I can't show the instruction text."],
-  'no-git': ['Sem o git neste computador, não mostro o texto das instruções.', "Without git on this computer, I can't show the instruction text."],
-  'no-net': ['No modo sem internet, não busquei o texto das instruções.', 'In offline mode, I did not fetch the instruction text.'],
-  'fetch-failed': ['Não consegui buscar as duas versões no GitHub para mostrar o texto das instruções.', "I couldn't fetch both versions from GitHub to show the instruction text."],
-  'too-many-files': ['A lista de arquivos deste projeto é grande demais para comparar aqui, então não mostro o texto das instruções.', "This project's file list is too large to compare here, so I don't show the instruction text."],
+const WHY: Record<InstructionWhy, () => string> = {
+  'no-commit': () => tx('Não sei qual versão você tem, então não mostro o texto das instruções.', "I don't know which version you have, so I can't show the instruction text."),
+  'no-git': () => tx('Sem o git neste computador, não mostro o texto das instruções.', "Without git on this computer, I can't show the instruction text."),
+  'no-net': () => tx('No modo sem internet, não busquei o texto das instruções.', 'In offline mode, I did not fetch the instruction text.'),
+  'fetch-failed': () => tx('Não consegui buscar as duas versões no GitHub para mostrar o texto das instruções.', "I couldn't fetch both versions from GitHub to show the instruction text."),
+  'too-many-files': () => tx('A lista de arquivos deste projeto é grande demais para comparar aqui, então não mostro o texto das instruções.', "This project's file list is too large to compare here, so I don't show the instruction text."),
 }
 
 const finding = (id: string) => {
@@ -51,33 +51,33 @@ function side(label: string, s: InstructionSide | null, out: ReleaseLine[]): voi
 /** The lines of a released commit. `explain` also brings the text of each instruction file, before and after. */
 export function releaseLines(view: ReleaseView, { explain = false }: { explain?: boolean } = {}): ReleaseLine[] {
   const out: ReleaseLine[] = []
-  const line = (pt: string, en: string) => void out.push({ kind: 'line', text: tx(pt, en) })
+  const line = (text: string) => void out.push({ kind: 'line', text })
   const { summary, text } = view
-  for (const k of ACCESS_KINDS) if (view.asks[k]?.length) out.push({ kind: 'warn', text: `${tx(...ASKS[k])} ${tx('Por causa de:', 'Because of:')} ${view.asks[k].map(reason).join(', ')}` })
+  for (const k of ACCESS_KINDS) if (view.asks[k]?.length) out.push({ kind: 'warn', text: `${ASKS[k]()} ${tx('Por causa de:', 'Because of:')} ${view.asks[k].map(reason).join(', ')}` })
   if (summary) {
-    line(`Versão analisada ${short(view.commit)}, liberada em ${fmtDate(summary.at)}.`, `Analyzed version ${short(view.commit)}, released on ${fmtDate(summary.at)}.`)
+    line(tx(`Versão analisada ${short(view.commit)}, liberada em ${fmtDate(summary.at)}.`, `Analyzed version ${short(view.commit)}, released on ${fmtDate(summary.at)}.`))
     const [from, inUse] = [short(summary.from), short(view.from)]
-    if (view.partial && inUse) line(`Este resumo cobre só a última versão liberada, desde ${from}. A sua é ${inUse}: pode ter mudado mais coisa entre as duas.`, `This summary covers only the last released version, since ${from}. Yours is ${inUse}: more may have changed in between.`)
-    else if (view.partial) line(`Este resumo cobre só a última versão liberada, desde ${from}. Não sei qual versão você tem, então pode ter mudado mais coisa.`, `This summary covers only the last released version, since ${from}. I don't know which version you have, so more may have changed.`)
+    if (view.partial && inUse) line(tx(`Este resumo cobre só a última versão liberada, desde ${from}. A sua é ${inUse}: pode ter mudado mais coisa entre as duas.`, `This summary covers only the last released version, since ${from}. Yours is ${inUse}: more may have changed in between.`))
+    else if (view.partial) line(tx(`Este resumo cobre só a última versão liberada, desde ${from}. Não sei qual versão você tem, então pode ter mudado mais coisa.`, `This summary covers only the last released version, since ${from}. I don't know which version you have, so more may have changed.`))
     const files = summary.instructions?.files.length ?? 0
     const lines = summary.instructions?.lines ?? 0
-    if (files) line(`${files === 1 ? '1 arquivo de instrução mudou' : `${files} arquivos de instrução mudaram`} (${lines === 1 ? '1 linha' : `${lines} linhas`}).`, `${files === 1 ? '1 instruction file changed' : `${files} instruction files changed`} (${lines === 1 ? '1 line' : `${lines} lines`}).`)
+    if (files) line(tx(`${files === 1 ? '1 arquivo de instrução mudou' : `${files} arquivos de instrução mudaram`} (${lines === 1 ? '1 linha' : `${lines} linhas`}).`, `${files === 1 ? '1 instruction file changed' : `${files} instruction files changed`} (${lines === 1 ? '1 line' : `${lines} lines`}).`))
     const [added, removed] = [summary.added ?? 0, summary.removed ?? 0]
-    if (summary.added != null || summary.removed != null) line(`Arquivos: ${added} ${added === 1 ? 'novo' : 'novos'}, ${removed} ${removed === 1 ? 'removido' : 'removidos'}.`, `Files: ${added} added, ${removed} removed.`)
+    if (summary.added != null || summary.removed != null) line(tx(`Arquivos: ${added} ${added === 1 ? 'novo' : 'novos'}, ${removed} ${removed === 1 ? 'removido' : 'removidos'}.`, `Files: ${added} added, ${removed} removed.`))
     const scripts = summary.scripts.map((x) => shownText(`${x.file}: ${x.name}`)).join(', ')
-    if (scripts) line(`Scripts do package.json novos ou mudados: ${scripts}.`, `New or changed package.json scripts: ${scripts}.`)
-    if (summary.rulesChanged) line('A análise mudou de regras entre as duas versões, então os achados não foram comparados.', 'The analysis changed its rules between the two versions, so the findings were not compared.')
+    if (scripts) line(tx(`Scripts do package.json novos ou mudados: ${scripts}.`, `New or changed package.json scripts: ${scripts}.`))
+    if (summary.rulesChanged) line(tx('A análise mudou de regras entre as duas versões, então os achados não foram comparados.', 'The analysis changed its rules between the two versions, so the findings were not compared.'))
     if (summary.findings.length) {
-      line('A análise achou coisas novas nesta versão:', 'The analysis found new things in this version:')
+      line(tx('A análise achou coisas novas nesta versão:', 'The analysis found new things in this version:'))
       for (const id of summary.findings) out.push({ kind: 'line', text: `- ${finding(id)}` })
     }
   }
   if ('why' in text) {
-    line(...WHY[text.why])
+    line(WHY[text.why]())
     return out
   }
-  if (!text.files.length) line('Nenhum arquivo de instrução mudou.', 'No instruction file changed.')
-  else line('Texto das instruções, antes e depois', 'Instruction text, before and after')
+  if (!text.files.length) line(tx('Nenhum arquivo de instrução mudou.', 'No instruction file changed.'))
+  else line(tx('Texto das instruções, antes e depois', 'Instruction text, before and after'))
   for (const f of text.files) {
     const state = { added: tx('novo', 'new'), removed: tx('removido', 'removed'), changed: tx('mudou', 'changed') }[f.status]
     out.push({ kind: 'line', text: `- ${shownText(f.path)} (${state})` })
@@ -85,7 +85,7 @@ export function releaseLines(view: ReleaseView, { explain = false }: { explain?:
     if (f.status !== 'added') side(tx('Antes', 'Before'), f.before, out)
     if (f.status !== 'removed') side(tx('Depois', 'After'), f.after, out)
   }
-  if (text.more > 0) line(text.more === 1 ? 'E mais 1 arquivo de instrução.' : `E mais ${text.more} arquivos de instrução.`, text.more === 1 ? 'And 1 more instruction file.' : `And ${text.more} more instruction files.`)
+  if (text.more > 0) line(tx(text.more === 1 ? 'E mais 1 arquivo de instrução.' : `E mais ${text.more} arquivos de instrução.`, text.more === 1 ? 'And 1 more instruction file.' : `And ${text.more} more instruction files.`))
   return out
 }
 

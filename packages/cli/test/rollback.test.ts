@@ -1,68 +1,22 @@
-// specialist-agent rollback: shows which version it goes to and opens the manager at the confirmation (nothing runs without the click
-// in the window). The agent and the window are fake: nothing really runs.
+// specialist-agent rollback: how it finds what to take back. The change itself is in installed-in-terminal.test.ts, with a real git.
 import { describe, expect, it } from 'vitest'
-import { isRollbackKey } from '@specialist-agent/manager/shared/rollback-key'
-import { findRollback, rollback } from '../src/commands/rollback.ts'
+import { findRollback } from '../src/commands/rollback.ts'
 
 const SHA = '4d1e0b7a9c2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d'
-const entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: '9f2c1ab', can: { toggle: true, update: true, remove: true, open: true } }
-const boot = { state: { entries: [entry], statuses: {}, scannedAt: null, claudeCli: true, checking: false, lastCheck: null, previous: { [entry.key]: { key: entry.key, itemId: 'roblox', name: 'Roblox', source: 'skill', version: null, commit: SHA, npm: null, repo: 'b/r', at: '2026-11-06T12:00:00Z', code: 'SA-cm9ibG94', how: 'git' } } } }
-
-function fakes() {
-  const calls: string[] = []
-  const opened: string[] = []
-  return {
-    calls,
-    opened,
-    call: async (method: string) => (calls.push(method), method === 'boot' ? boot : null),
-    open: async (goTo: string) => (opened.push(goTo), 0),
-  }
-}
+const entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: '9f2c1ab', can: { toggle: true, update: true, remove: true, open: true }, ai: 'claude' }
+const cursor = { ...entry, key: 'cursor:skill:roblox-game', ai: 'cursor' }
+const prev = { key: entry.key, itemId: 'roblox', name: 'Roblox', source: 'skill', version: null, commit: SHA, npm: null, repo: 'b/r', at: '2026-11-06T12:00:00Z', code: 'SA-cm9ibG94', how: 'git' }
+const find = (previous: object, target: string) => findRollback({ state: { entries: [entry, cursor], statuses: {}, previous } } as never, target)
 
 describe('roll back from the terminal', () => {
-  it('finds by the catalog id or by the key', () => {
-    expect(findRollback(boot as never, 'roblox')?.entry.key).toBe('skill:roblox-game')
-    expect(findRollback(boot as never, 'skill:roblox-game')?.prev.commit).toBe(SHA)
-    expect(findRollback(boot as never, 'ollama')).toBeNull()
+  it('finds by the catalog id, the name or the key, with or without claude:', () => {
+    for (const target of ['roblox', 'Roblox', 'skill:roblox-game', 'claude:skill:roblox-game']) expect(find({ [entry.key]: prev }, target)?.entry.key, target).toBe('skill:roblox-game')
+    expect(find({ [entry.key]: prev }, 'roblox')?.prev.commit).toBe(SHA)
+    expect(find({ [entry.key]: prev }, 'ollama')).toBeNull()
   })
 
-  it('shows the version and the plan code, and opens the confirmation in the manager without asking the agent for the change', async () => {
-    const f = fakes()
-    const lines: string[] = []
-    expect(await rollback({ target: 'roblox', call: f.call, open: f.open, say: (l = '') => void lines.push(l) })).toBe(0)
-    expect(f.calls).toEqual(['boot'])
-    expect(f.opened).toEqual(['/?rollback=skill%3Aroblox-game'])
-    expect(lines.join('\n')).toContain('9f2c1ab → 4d1e0b7')
-    expect(lines.join('\n')).toContain('SA-cm9ibG94')
-  })
-
-  it('a key with a space or an accent opens the confirmation; one the window would refuse fails here and opens nothing (R14)', async () => {
-    const withKey = (key: string) => {
-      const e = { ...entry, key, id: key.slice(6) }
-      const prev = { ...boot.state.previous[entry.key], key }
-      return { state: { ...boot.state, entries: [e], previous: { [key]: prev } } }
-    }
-    const run = async (key: string) => {
-      const opened: string[] = []
-      const lines: string[] = []
-      const code = await rollback({ target: key, call: async () => withKey(key), open: async (goTo) => (opened.push(goTo), 0), say: (l = '') => void lines.push(l) })
-      return { code, opened, lines }
-    }
-    const ok = await run('skill:Minha Skill de ação')
-    expect(ok.code).toBe(0)
-    expect(ok.opened).toEqual(['/?rollback=' + encodeURIComponent('skill:Minha Skill de ação')])
-    expect(isRollbackKey(decodeURIComponent(ok.opened[0]!.slice('/?rollback='.length)))).toBe(true)
-    const bad = await run('skill:a' + String.fromCharCode(27) + '[31mb')
-    expect(bad.code).toBe(1)
-    expect(bad.opened).toEqual([])
-    // The key comes out escaped: the control character does not reach the terminal.
-    expect(bad.lines.join('\n')).toContain(JSON.stringify('skill:a' + String.fromCharCode(27) + '[31mb'))
-    expect(bad.lines.join('\n')).not.toContain(String.fromCharCode(27))
-  })
-
-  it('with no stored version, warns and opens nothing', async () => {
-    const f = fakes()
-    expect(await rollback({ target: 'ollama', call: f.call, open: f.open, say: () => undefined })).toBe(1)
-    expect(f.opened).toEqual([])
+  it('takes the entry that has a kept version when several AIs have the item', () => {
+    expect(find({ [cursor.key]: { ...prev, key: cursor.key } }, 'roblox')?.entry.key).toBe('cursor:skill:roblox-game')
+    expect(find({ [cursor.key]: { ...prev, key: cursor.key } }, 'skill:roblox-game')).toBeNull()
   })
 })

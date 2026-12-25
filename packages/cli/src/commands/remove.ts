@@ -8,7 +8,7 @@ import { knownMarketplaces, lonelyMarketplace } from '@specialist-agent/core/nod
 import { REMOVABLE, planRemoval, runRemoval, type Removal } from '@specialist-agent/core/node/remove-from-ai'
 import type { Entry, Job } from '@specialist-agent/manager/shared/types'
 import { join } from 'node:path'
-import { AI_NAME, isProtected, type Ai, type ContextItem, type Lever } from 'specialist-context'
+import { AIS, AI_NAME, isProtected, type Ai, type ContextItem, type Lever } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { findEntries, kindOf, typedId } from '../installed.ts'
@@ -19,7 +19,11 @@ import { bringBackRemoved, forgetRemoved, pickRemoved, readRemovals, recordRemov
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, quoteArg, say, tilde, wrap } from '../ui.ts'
 
 const nothing = () => tx('Nada foi removido.', 'Nothing was removed.')
-const and = (ais: readonly Ai[]) => ais.map((x) => AI_NAME[x]).join(tx(' e do ', ' and '))
+/** The names of the AIs, always in the same order. */
+const and = (ais: Iterable<Ai>) => {
+  const all = new Set(ais)
+  return AIS.filter((x) => all.has(x)).map((x) => AI_NAME[x]).join(tx(' e do ', ' and '))
+}
 const folderName = (i: ContextItem) => i.id.replace(/#\d+$/, '').split(':').pop()
 
 const leverFile = (l: Lever) => ('file' in l ? l.file : l.path)
@@ -185,7 +189,7 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
   }
   recordRemoval(home, kept)
   await engine?.done()
-  if (touched.size) say(c.dim(tx(`  Vale numa sessão nova do ${and([...touched])}.`, `  Takes effect in a new ${and([...touched])} session.`)))
+  if (touched.size) say(c.dim(tx(`  Vale numa sessão nova do ${and(touched)}.`, `  Takes effect in a new ${and(touched)} session.`)))
   if (kept.length) say(c.dim(tx(`  Para trazer de volta: ${CLI} remove --undo`, `  To bring it back: ${CLI} remove --undo`)))
   return failed || refused ? 1 : 0
 }
@@ -242,7 +246,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   }
   forgetRemoved(home, back)
   await engine!.done()
-  if (back.length) say(c.dim(tx(`  Vale numa sessão nova do ${and([...new Set(back.map((r) => r.ai))])}.`, `  Takes effect in a new ${and([...new Set(back.map((r) => r.ai))])} session.`)))
+  if (back.length) say(c.dim(tx(`  Vale numa sessão nova do ${and(back.map((r) => r.ai))}.`, `  Takes effect in a new ${and(back.map((r) => r.ai))} session.`)))
   if (back.length && readRemovals(home).length) say(c.dim(tx(`  Há remoções mais antigas guardadas: ${CLI} remove --undo traz a próxima.`, `  Older removals are kept: ${CLI} remove --undo brings the next one.`)))
   return back.length === items.length ? 0 : 1
 }

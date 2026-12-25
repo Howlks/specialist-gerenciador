@@ -60,5 +60,5 @@ test("the run fails with one failed check, and with a journey that checked nothi
 });
 
 test("the journeys of the spec (R3)", () => {
-  assert.deepEqual(JOURNEY_NAMES, ["agent", "install-claude", "install-cursor", "install-codex", "rules", "profile", "backup", "private-catalog", "policy", "reading"]);
+  assert.deepEqual(JOURNEY_NAMES, ["agent", "install-claude", "install-cursor", "install-codex", "terminal", "rules", "profile", "backup", "private-catalog", "policy", "reading"]);
 });

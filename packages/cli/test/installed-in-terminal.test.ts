@@ -1,0 +1,269 @@
+// list, update, rollback, remove and remove --undo (core/cli-update-and-list.md): the real terminal with a fake home folder, a
+// local git repository in the place of GitHub's, a catalog that reviewed one of its commits and a fake `claude` command.
+import { spawnSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { delimiter, dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { createFakeHome, snapshot, skill, write } from '../../core/test/fake-home.ts'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const MAIN = join(HERE, '..', 'src', 'main.ts')
+const CATALOG = join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
+const URL_ = 'https://github.com/brockmartin/roblox-game-skill'
+/** Nothing goes out: every fetch fails, as without internet. */
+const OFFLINE = 'data:text/javascript,globalThis.fetch=async()=>{throw new TypeError("offline")}'
+
+const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
+const flat = (s: string) => s.replace(/\s+/g, ' ')
+
+/** Where git lives, so the PATH of the test has it and nothing else of this computer (no `claude`, no `npm`). */
+const GIT = (process.env.PATH ?? process.env.Path ?? '').split(delimiter).find((d) => existsSync(join(d, process.platform === 'win32' ? 'git.exe' : 'git')))!
+
+function setup() {
+  const f = createFakeHome()
+  const bin = join(f.root, 'bin')
+  mkdirSync(bin)
+  const system = process.platform === 'win32' ? [join(process.env.SystemRoot!, 'System32')] : ['/bin', '/usr/bin']
+  const env: Record<string, string | undefined> = {
+    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH' && !k.startsWith('GIT_'))),
+    PATH: [bin, dirname(process.execPath), GIT, ...system].join(delimiter),
+    NO_COLOR: '1', SA_LANG: 'pt', SA_NO_NET: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '',
+    GIT_CONFIG_GLOBAL: join(f.home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
+  }
+  const run = (...args: string[]) => {
+    const p = spawnSync(process.execPath, ['--import', OFFLINE, MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, input: '', timeout: 90_000 })
+    return { code: p.status, out: p.stdout, err: p.stderr, text: flat(p.stdout + p.stderr) }
+  }
+  const git = (cwd: string, ...args: string[]) => {
+    const p = spawnSync(join(GIT, 'git'), args, { encoding: 'utf8', env, cwd })
+    if (p.status) throw new Error(p.stderr)
+    return p.stdout.trim()
+  }
+  return { ...f, bin, env, run, git }
+}
+
+/** The `roblox` skill in Claude Code and in Cursor at its first commit; the catalog reviewed the second, and there is a third. */
+function withSkill() {
+  const s = setup()
+  const upstream = join(s.root, 'upstream')
+  mkdirSync(upstream)
+  write(join(s.home, '.gitconfig'), `[user]\n\tname = Ana\n\temail = ana@example.com\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n[url "${pathToFileURL(upstream).href}"]\n\tinsteadOf = ${URL_}\n`)
+  s.git(upstream, 'init', '-q')
+  const commits = ['One.', 'Two.', 'Three.'].map((text) => {
+    write(join(upstream, 'SKILL.md'), skill('roblox-game', text))
+    s.git(upstream, 'add', '-A')
+    s.git(upstream, 'commit', '-qm', text)
+    return s.git(upstream, 'rev-parse', 'HEAD')
+  })
+  const folders = [join(s.home, '.claude', 'skills', 'roblox-game'), join(s.home, '.cursor', 'skills', 'roblox-game')]
+  for (const folder of folders) {
+    s.git(s.root, 'clone', '-q', URL_, folder)
+    s.git(folder, 'reset', '-q', '--hard', commits[0]!)
+  }
+  const catalog = json(CATALOG)
+  // Newer than the one of the package, so the terminal and the window's code both take it.
+  catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
+  const item = catalog.items.find((i: { id: string }) => i.id === 'roblox')
+  item.security.commit = commits[1]
+  const save = () => write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
+  save()
+  return { ...s, folders, commits, item, save, at: (n: number) => s.git(folders[n]!, 'rev-parse', 'HEAD') }
+}
+
+describe('list', { timeout: 200_000 }, () => {
+  it('shows what each AI has, with --json without paths or commands, and changes nothing', () => {
+    const s = setup()
+    const before = snapshot(s.home)
+    const r = s.run('list')
+    expect(r.code, r.err).toBe(0)
+    for (const text of ['Claude Code (', 'Cursor (', 'Codex (', 'claude:skill:caveman', 'claude:plugin:vid@mkt', 'cursor:mcp:figma', 'Ainda não verifiquei as versões']) expect(r.text).toContain(text)
+    const j = s.run('list', '--json')
+    const { version, items } = JSON.parse(j.out)
+    expect(version).toBe(1)
+    expect(items.find((i: { id: string }) => i.id === 'claude:plugin:vid@mkt')).toMatchObject({ ai: 'claude', kind: 'plugin', version: '1.0.0', state: 'on', status: 'unchecked' })
+    expect(items.find((i: { id: string }) => i.id === 'codex:mcp:parado')).toMatchObject({ ai: 'codex', state: 'off' })
+    expect(j.out).not.toContain(JSON.stringify(s.home).slice(1, -1))
+    expect(j.out).not.toContain('mcp.figma.com')
+    const cursor = JSON.parse(s.run('list', '--ai', 'cursor', '--json').out).items
+    expect(cursor.length).toBeGreaterThan(1)
+    expect(new Set(cursor.map((i: { ai: string }) => i.ai))).toEqual(new Set(['cursor']))
+    const wrong = s.run('list', 'caveman')
+    expect([wrong.code, wrong.err]).toEqual([1, expect.stringContaining('não recebe "caveman"')])
+    // The manager keeps its own folder; nothing of the AIs changes.
+    const own = (rel: string) => rel.startsWith('.specialist-agent/')
+    expect(snapshot(s.home, own)).toEqual(Object.fromEntries(Object.entries(before).filter(([k]) => !own(k))))
+  })
+})
+
+describe('update and rollback', { timeout: 300_000 }, () => {
+  it('lists, plans, updates to the reviewed commit in each AI, and goes back', () => {
+    const s = withSkill()
+    const list = s.run('update')
+    expect(list.code, list.err).toBe(0)
+    expect(list.text).toContain('Têm versão nova')
+    expect(list.text).toContain(`${s.commits[0]!.slice(0, 7)} → ${s.commits[1]!.slice(0, 7)}`)
+    expect(list.text).toContain('cursor:skill:roblox-game')
+    // The check is kept: list shows it without checking again.
+    expect(s.run('list').text).toContain(`atualização: ${s.commits[1]!.slice(0, 7)}`)
+
+    const dry = s.run('update', '--all', '--dry-run')
+    expect(dry.code, dry.err).toBe(0)
+    expect(dry.text).toContain('Versão revisada por nós.')
+    expect(dry.text).toContain('Simulação: nada foi atualizado.')
+    const nobody = s.run('update', 'roblox')
+    expect(nobody.code).toBe(1)
+    expect(nobody.text).toContain('Sem terminal para perguntar')
+    expect([s.at(0), s.at(1)]).toEqual([s.commits[0], s.commits[0]])
+
+    const cursor = s.run('update', 'roblox', '--ai', 'cursor', '--yes')
+    expect(cursor.code, cursor.text).toBe(0)
+    // The reviewed commit, never the newer one nobody reviewed.
+    expect([s.at(0), s.at(1)]).toEqual([s.commits[0], s.commits[1]])
+    expect(cursor.text).toContain('rollback cursor:skill:roblox-game')
+    expect(s.run('update', '--all', '--yes').code).toBe(0)
+    expect(s.at(0)).toBe(s.commits[1])
+    const again = s.run('update', '--all', '--yes')
+    expect([again.code, again.text]).toEqual([0, expect.stringContaining('está atualizado')])
+
+    const plan = s.run('rollback', 'cursor:skill:roblox-game', '--dry-run')
+    expect([plan.code, plan.text]).toEqual([0, expect.stringContaining('Simulação: nada mudou.')])
+    expect(s.at(1)).toBe(s.commits[1])
+    const back = s.run('rollback', 'cursor:skill:roblox-game', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect([s.at(0), s.at(1)]).toEqual([s.commits[1], s.commits[0]])
+    expect(s.run('rollback', 'ollama', '--yes').text).toContain('Não há versão anterior guardada para "ollama"')
+  })
+
+  it('a blocked item, a forbidden one and one that is not installed do not update, and nothing changes', () => {
+    const s = withSkill()
+    const stays = (r: { code: number | null; text: string }, why: string) => {
+      expect(r.text).toContain(why)
+      expect(r.code).toBe(1)
+      expect([s.at(0), s.at(1)]).toEqual([s.commits[0], s.commits[0]])
+    }
+    stays(s.run('update', 'nada', '--yes'), 'Não achei nada entre o que está instalado')
+    write(join(s.project, 'specialist-policy.json'), { version: 1, forbidden: { items: ['roblox'] } })
+    stays(s.run('update', 'roblox', '--yes'), 'a política não deixa')
+    write(join(s.project, 'specialist-policy.json'), { version: 1 })
+    s.item.security.reviewed = { level: 'risk', blocked: true, by: 'Curation', at: '2026-12-01', note: 'Motivo do bloqueio.', noteEn: 'Reason of the block.' }
+    s.save()
+    stays(s.run('update', 'roblox', '--yes'), 'bloqueado pela nossa revisão')
+    const all = s.run('update', '--all', '--yes')
+    expect([all.code, all.text]).toEqual([0, expect.stringContaining('bloqueado pela nossa revisão')])
+    expect(s.at(0)).toBe(s.commits[0])
+  })
+})
+
+/** Enough of Claude Code's command line for a plugin: it reads and writes the same files. */
+const FAKE_CLAUDE = `
+import { existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs'
+import { join } from 'node:path'
+const dir = join(process.env.HOME, '.claude'), plugins = join(dir, 'plugins')
+const args = process.argv.slice(2), line = args.join(' ')
+appendFileSync(join(process.env.HOME, 'claude-calls.txt'), line + '\\n')
+const read = (f, d) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d)
+const save = (f, v) => writeFileSync(f, JSON.stringify(v))
+const files = { installed: join(plugins, 'installed_plugins.json'), known: join(plugins, 'known_marketplaces.json'), settings: join(dir, 'settings.json'), main: join(process.env.HOME, '.claude.json') }
+const installed = read(files.installed, { version: 2, plugins: {} }), known = read(files.known, {}), settings = read(files.settings, {})
+const stop = (text, code = 0) => { console[code ? 'error' : 'log'](text); process.exit(code) }
+if (line === '--version') stop('2.1.200 (Claude Code)')
+if (args.includes('--json') && args[1] !== 'list') stop("error: unknown option '--json'", 1)
+if (line.startsWith('plugin list')) stop(JSON.stringify(Object.entries(installed.plugins).map(([id, r]) => ({ id, scope: 'user', enabled: settings.enabledPlugins?.[id] !== false, version: r[0].version, installPath: r[0].installPath }))))
+if (line.startsWith('plugin uninstall')) { delete installed.plugins[args[2]]; delete settings.enabledPlugins?.[args[2]]; save(files.installed, installed); save(files.settings, settings); stop('removed') }
+if (line.startsWith('plugin install')) { installed.plugins[args[2]] = [{ scope: 'user', version: '1.0.0', installPath: dir }]; (settings.enabledPlugins ??= {})[args[2]] = true; save(files.installed, installed); save(files.settings, settings); stop('installed') }
+if (line.startsWith('plugin disable')) { settings.enabledPlugins[args[2]] = false; save(files.settings, settings); stop('disabled') }
+if (line.startsWith('plugin marketplace remove')) { if (!known[args[3]]) stop('not found', 1); delete known[args[3]]; save(files.known, known); stop('removed') }
+if (line.startsWith('plugin marketplace add')) { known.ours = { source: { source: 'github', repo: args[3] } }; save(files.known, known); stop('added') }
+if (line.startsWith('mcp remove')) { const m = read(files.main, {}); delete m.mcpServers[args[2]]; save(files.main, m); stop('removed') }
+stop('unexpected: ' + line, 1)
+`
+
+function withClaude() {
+  const s = setup()
+  const script = join(s.root, 'fake-claude.mjs')
+  write(script, FAKE_CLAUDE)
+  if (process.platform === 'win32') write(join(s.bin, 'claude.cmd'), `@"${process.execPath}" "${script}" %*\r\n`)
+  else {
+    write(join(s.bin, 'claude'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`)
+    chmodSync(join(s.bin, 'claude'), 0o755)
+  }
+  const plugins = join(s.home, '.claude', 'plugins')
+  write(join(plugins, 'installed_plugins.json'), { version: 2, plugins: { 'ours-tool@ours': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'vid') }], 'theirs-tool@theirs': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'hooky') }] } })
+  write(join(plugins, 'known_marketplaces.json'), { ours: { source: { source: 'github', repo: 'acme/ours' } }, theirs: { source: { source: 'github', repo: 'acme/theirs' } } })
+  write(join(s.home, '.claude', 'settings.json'), { enabledPlugins: { 'ours-tool@ours': false, 'theirs-tool@theirs': true } })
+  // An install of ours brought `ours`; the person added `theirs`.
+  write(join(s.home, '.specialist-agent', 'marketplaces.json'), { version: 1, marketplaces: { ours: 'acme/ours' } })
+  return { ...s, marketplaces: () => Object.keys(json(join(plugins, 'known_marketplaces.json'))), installed: () => Object.keys(json(join(plugins, 'installed_plugins.json')).plugins), settings: () => json(join(s.home, '.claude', 'settings.json')) }
+}
+
+describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
+  it('a skill, a connector and an agent leave with a copy and come back as they were', () => {
+    const s = setup()
+    // The app's own folder, and the copy it keeps next to a file before its first change.
+    const mine = (rel: string) => rel.startsWith('.specialist-agent/') || rel.endsWith('.sa-bak')
+    const before = snapshot(s.home, mine)
+    const targets = ['claude:skill:sql-helper', 'postgres', 'game-designer', 'figma']
+    const dry = s.run('remove', ...targets, '--dry-run')
+    expect(dry.code, dry.text).toBe(0)
+    expect(dry.text).toMatch(/postgres \(conector do Claude Code\): cópia da configuração na pasta ~[\\/]\.specialist-agent[\\/]removed[\\/]claude[\\/]mcp/)
+    expect(snapshot(s.home, mine)).toEqual(before)
+    const r = s.run('remove', ...targets, '--yes')
+    expect(r.code, r.text).toBe(0)
+    expect(r.text).toContain('Vale numa sessão nova do Claude Code e do Cursor.')
+    expect(existsSync(join(s.home, '.claude', 'skills', 'sql-helper'))).toBe(false)
+    expect(existsSync(join(s.home, '.claude', 'agents', 'game-designer.md'))).toBe(false)
+    expect(Object.keys(json(join(s.home, '.claude.json')).mcpServers)).toEqual(['playwright'])
+    const copies = readdirSync(join(s.home, '.specialist-agent', 'removed', 'claude', 'mcp'))
+    expect(copies).toEqual([expect.stringMatching(/^postgres-\d{8}-\d{6}\.json$/)])
+    // One of the four by its name, then the rest.
+    const one = s.run('remove', '--undo', 'sql-helper', '--yes')
+    expect(one.code, one.text).toBe(0)
+    expect(existsSync(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'))).toBe(true)
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Vai voltar')
+    const all = s.run('remove', '--undo', '--yes')
+    expect(all.code, all.text).toBe(0)
+    const after = snapshot(s.home, mine)
+    expect(Object.keys(after)).toEqual(Object.keys(before))
+    expect(json(join(s.home, '.claude.json')).mcpServers).toEqual({ playwright: expect.anything(), postgres: { type: 'stdio', command: 'npx', args: ['-y', 'postgres-mcp'] } })
+    expect(json(join(s.home, '.cursor', 'mcp.json'))).toEqual({ mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' } } })
+    const empty = s.run('remove', '--undo', '--yes')
+    expect([empty.code, empty.text]).toEqual([1, expect.stringContaining('Não há nada para trazer de volta')])
+  })
+
+  it('a name in two AIs, a taken place and a required item change nothing', () => {
+    const s = setup()
+    write(join(s.home, '.cursor', 'mcp.json'), { mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' }, postgres: { command: 'npx' } } })
+    const twice = s.run('remove', 'postgres', '--yes')
+    expect(twice.code).toBe(1)
+    expect(twice.text).toContain('postgres é mais de um item: cursor:mcp:postgres, claude:mcp:postgres')
+    write(join(s.project, 'specialist-policy.json'), { version: 1, required: ['caveman'] })
+    write(join(s.home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'caveman@caveman': [{ scope: 'user', version: '1.0.0', installPath: s.cache }] } })
+    const held = s.run('remove', 'claude:plugin:caveman@caveman', '--yes')
+    expect([held.code, held.text]).toEqual([1, expect.stringContaining('A política exige')])
+    expect(s.run('remove', '--ai', 'claude', 'sql-helper', '--yes').code).toBe(0)
+    write(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'new')
+    const taken = s.run('remove', '--undo', '--yes')
+    expect([taken.code, taken.text]).toEqual([1, expect.stringContaining('já existe algo em')])
+    expect(readFileSync(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe('new')
+  })
+
+  it('the marketplace our install brought leaves with its last plugin and comes back; the one of the person stays', () => {
+    const s = withClaude()
+    const dry = s.run('remove', 'ours-tool', '--dry-run')
+    expect(dry.text).toContain('O marketplace ours sai junto')
+    const r = s.run('remove', 'ours-tool', 'theirs-tool', '--yes')
+    expect(r.code, r.text).toBe(0)
+    expect(s.installed()).toEqual([])
+    expect(s.marketplaces()).toEqual(['theirs'])
+    const back = s.run('remove', '--undo', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect(s.installed().sort()).toEqual(['ours-tool@ours', 'theirs-tool@theirs'])
+    expect(s.marketplaces().sort()).toEqual(['ours', 'theirs'])
+    // It was off when it left.
+    expect(s.settings().enabledPlugins).toMatchObject({ 'ours-tool@ours': false, 'theirs-tool@theirs': true })
+    // The record came back too: the next removal takes the marketplace again.
+    expect(s.run('remove', 'ours-tool', '--yes').code).toBe(0)
+    expect(s.marketplaces()).toEqual(['theirs'])
+  })
+})
