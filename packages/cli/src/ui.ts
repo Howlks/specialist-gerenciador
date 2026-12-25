@@ -2,6 +2,7 @@
 import { createInterface } from 'node:readline'
 import { homedir } from 'node:os'
 import { sep } from 'node:path'
+import { hasHiddenChars, showHidden } from '@specialist-agent/core/private-catalog'
 import { norm } from '@specialist-agent/core/text'
 import { langOf, say as tx } from './lang.ts'
 
@@ -27,8 +28,19 @@ export const c = {
   cyan: paint('36'),
 }
 
-export const say = (line = '') => console.log(line)
-export const fail = (line: string) => console.error(c.red(line))
+/** The color codes of `paint`, the only ones this program writes. */
+const OWN_CODES = /(\x1b\[(?:0|1|2|31|32|33|36)m)/
+/**
+ * What goes to the terminal: names, descriptions and messages come from files and repositories other people wrote, so
+ * anything that would move the cursor, erase a line or turn the text around shows as its code. Every line passes here.
+ */
+export const forTerminal = (text: string): string => {
+  const lines = String(text).replace(/\r\n/g, '\n')
+  return hasHiddenChars(lines) ? lines.split(OWN_CODES).map((part, i) => (i % 2 ? part : showHidden(part))).join('') : lines
+}
+
+export const say = (line = '') => console.log(forTerminal(line))
+export const fail = (line: string) => console.error(c.red(forTerminal(line)))
 
 /** The locale of numbers and dates. English dates show the month's name: 03/04 reads differently in each country. */
 export const locale = () => (langOf() === 'pt' ? 'pt-BR' : 'en-US')
@@ -108,7 +120,7 @@ export function ask(question: string): Promise<string> {
         resolve('')
       }
     })
-    rl.question(question, (answer) => {
+    rl.question(forTerminal(question), (answer) => {
       answered = true
       if (!process.stdin.isTTY) process.stdout.write('\n')
       rl.close()

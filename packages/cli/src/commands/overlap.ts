@@ -2,6 +2,7 @@
 // projects. Only reads and suggests. The analysis is in the core (`@specialist-agent/core/node/overlap`).
 import { homedir } from 'node:os'
 import { OverlapError, analyzeOverlap, type OverlapReport } from '@specialist-agent/core/node/overlap'
+import { PLAIN_ID } from '@specialist-agent/core/node/recommend'
 import type { OverlapGroup, OverlapKind, OverlapPlace, OverlapType } from '@specialist-agent/core/overlap'
 import { formatTokens } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
@@ -41,7 +42,7 @@ function suggestion(g: OverlapGroup, ai: string): string {
     case 'move-to-global':
       return tx('Se usa em vários projetos, deixe um só na pasta global da IA e apague as cópias.', "If you use it in several projects, keep a single one in the AI's global folder and delete the copies.")
     case 'keep-one':
-      return tx('Fique com uma só.', 'Keep a single one.') + (g.store ? ` ${CLI} library store ${g.store} --ai ${ai}` : '')
+      return tx('Fique com uma só.', 'Keep a single one.') + (g.store && PLAIN_ID.test(g.store) ? ` ${CLI} library store ${g.store} --ai ${ai}` : '')
     case 'pick-version':
       return tx('Escolha a versão que vale e atualize ou apague as outras.', 'Pick the version you want and update or delete the others.')
     case 'check-same':

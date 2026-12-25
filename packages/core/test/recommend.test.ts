@@ -78,6 +78,7 @@ describe('what to turn on and stash', () => {
     const r = ask(null, controller({ enable: [ctx('ok'), ctx('a b'), ctx('x;rm')] }))
     expect(r.turnOn).toMatchObject({ more: 2, command: 'specialist-agent library return claude:skill:ok --ai claude' })
     expect(ask(null, controller({ enable: [ctx('a&b')] })).turnOn).toBeNull()
+    expect(ask(null, controller({ enable: [ctx('x', { id: '--all' })] })).turnOn).toBeNull()
   })
 
   it('a long list stops at the limit and says how many are left', () => {

@@ -12,10 +12,12 @@ const { onlyProgramsFromPath } = await import('./program-search.ts')
 onlyProgramsFromPath()
 
 const { run } = await import('./run.ts')
+const { forTerminal } = await import('./ui.ts')
 
 try {
   process.exitCode = (await run(process.argv.slice(2))) ?? 0
 } catch (err) {
-  console.error(tx(`  Algo deu errado: ${err instanceof Error ? err.message : String(err)}`, `  Something went wrong: ${err instanceof Error ? err.message : String(err)}`))
+  const why = err instanceof Error ? err.message : String(err)
+  console.error(forTerminal(tx(`  Algo deu errado: ${why}`, `  Something went wrong: ${why}`)))
   process.exitCode = 1
 }
