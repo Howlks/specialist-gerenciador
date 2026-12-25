@@ -61,6 +61,11 @@ export function createActions(store: Store, api: SaApi) {
       if (request) discard()
       return
     }
+    // A rule has its own window, which shows the whole text (rules-and-overlap.md R12). The request ends here: closing it discards nothing.
+    if (known.length === 1 && get().byId[known[0]!]!.i.t === 'rulefile') {
+      if (request) discard()
+      return set({ modal: { type: 'rule', task: { do: 'catalog', id: known[0]! } } })
+    }
     // A click in this window goes to the AI picked last; a request (site, link, terminal, connector) names none, that is, Claude Code (R15).
     const ai: InstallAi = from === 'app' && !request && !source ? get().destination : 'claude'
     set({ modal: { type: 'plan', ids: known, from, plan: null, ai, ...(request ? { request } : {}), ...(source ? { source } : {}) } })

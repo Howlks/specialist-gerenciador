@@ -57,7 +57,7 @@ R21. The team policy applies (`team-policy.md` R20).
 - `packages/core/src/node/instructions.ts` — reading, imports, `withInstructions` (what the library's inventory gains), `readInstructions` (the view) and `planUnify`/`writeUnify`; the manager's window shows them (`manager/rules-and-overlap.md`)
 - `packages/core/src/node/context-controller.ts` — the inventory of each AI goes through `withInstructions`; a changed rule asks for a new session (R11)
 - `packages/cli/src/commands/rules.ts` — the command; `packages/cli/src/help-tools.ts` — its help
-- `packages/core/src/node/rules-install.ts` — the file, the table of the AIs, the plans and the write (R14 to R20); `packages/cli/src/commands/rules-install.ts` — `install` and `remove` in the terminal (R18 to R21)
+- `packages/core/src/node/rules-install.ts` — the file, the table of the AIs, the plans, the write (R14 to R20) and `installedRules`, what this program put in each AI, which the manager's window lists (`manager/rules-and-overlap.md` R12); `packages/cli/src/commands/rules-install.ts` — `install` and `remove` in the terminal (R18 to R21)
 
 ## Tests
 

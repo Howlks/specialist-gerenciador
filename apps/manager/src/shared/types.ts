@@ -480,7 +480,44 @@ export interface RulesView {
   project: string | null
   /** Whether CLAUDE.md of that project reads its AGENTS.md; null: no project, or it has no AGENTS.md. */
   unify: { status: 'create' | 'uses' | 'exists' | 'unreadable'; file: string; text: string } | null
+  /** The rules installed by this program: in every conversation, or in the project of the view. */
+  installed: { name: string; ais: Ai[]; project: string | null }[]
 }
+
+/** A rule to install, from a text of the person's or from the catalog, or to take out (manager/rules-and-overlap.md R12). */
+export type RuleRequest = { ais: Ai[]; project: string | null } & ({ do: 'install'; from: { name: string; text: string } | { id: string } } | { do: 'remove'; name: string })
+
+/** What one file goes through. `file` has `~`. */
+export interface RuleTargetView {
+  ais: Ai[]
+  file: string
+  action: 'create' | 'add' | 'update' | 'same' | 'remove' | 'deleteFile'
+  over?: number
+  hides?: string
+  shared: boolean
+}
+export interface RulePlanView {
+  name: string
+  /** The whole text that goes, and what it weighs; missing when it is a removal. */
+  text?: string
+  tokens?: number
+  targets: RuleTargetView[]
+  problems: { ai: Ai; problem: 'noUserFile' | 'noProject' | 'link' | 'unreadable' | 'taken' | 'edited' | 'damaged' | 'absent'; file: string }[]
+  /** The team policy refuses it: why. */
+  stops?: { pt: string; en: string }[]
+  /** Advanced use, or the risk seal: the person marks that the warning was read. */
+  warn?: boolean
+  /** What was shown: the change runs only while the plan is still this one. */
+  mark: string
+}
+export type RuleErrorCode =
+  | 'unreadable' | 'tooBig' | 'empty' | 'name' | 'reserved' | 'scoped' | 'marks' | 'secret'
+  | 'blocked' | 'notAnalyzed' | 'network' | 'status' | 'text' | 'changed'
+  | 'stored' | 'unknown' | 'planChanged'
+export type RulePlanResult = { ok: true; plan: RulePlanView } | { ok: false; error: RuleErrorCode; detail: string }
+export type RuleApplyResult =
+  | { ok: true; done: { ais: Ai[]; file: string; copy?: string }[]; failed: { ais: Ai[]; file: string; why: string | null }[] }
+  | { ok: false; error: RuleErrorCode; detail: string }
 export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
 
 /** What is repeated between the global folder of each AI and the projects (core/cross-project-overlap.md). Paths come with `~`. */

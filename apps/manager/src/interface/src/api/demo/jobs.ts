@@ -1,6 +1,6 @@
 // Simulated demo jobs: the steps advance on their own and the log appears little by little.
 import { AI_KINDS, AI_LABEL, INSTALL_AIS, RECIPE_TXT, type InstallAi, aiRecipe } from '@specialist-agent/core/ai-recipe'
-import { planNotices } from '@specialist-agent/core/plan'
+import { STEP_TX_EN, TXT, planNotices, ruleCommand } from '@specialist-agent/core/plan'
 import { refusalText, refusedItems } from '@specialist-agent/core/policy'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { PolicyFiles } from '../../../../shared/policy'
@@ -19,6 +19,8 @@ function stepsFor(m: CatalogItem, os: OS, lang: Lang): JobStep[] {
   if (i.t === 'skilldir') return [{ k: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url || '', '~/.claude/skills/' + i.dir] }]
   if (i.t === 'agentfile') return [{ k: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url || '', i.dir || ''] }, { k: 'fn', label: (i.agents || []).map((a) => a.name).join(', ') + ' → ~/.claude/agents' }]
   if (i.t === 'open') return [{ k: 'open', url: (os === 'win' ? i.win || i.mac : i.mac || i.win) || '' }, { k: 'note', text: msg }]
+  // A rule in a set: the command, as in the agent's plan (core/rules-in-catalog.md R2).
+  if (i.t === 'rulefile') return [{ k: 'note', text: (lang === 'en' ? STEP_TX_EN : TXT).rule(ruleCommand(m.id)) }]
   return [{ k: 'note', text: msg }]
 }
 
@@ -54,7 +56,7 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
     .filter((id) => byId[id])
     .map((id) => {
       const m = byId[id]!
-      const status: Plan['items'][number]['status'] = ['open', 'info'].includes(m.i.t) ? 'manual' : m.os && !m.os[os] ? 'skip' : 'install'
+      const status: Plan['items'][number]['status'] = ['open', 'info', 'rulefile'].includes(m.i.t) ? 'manual' : m.os && !m.os[os] ? 'skip' : 'install'
       const there = other.get(id)
       if (there && status !== 'skip') return { id, name: m.name, status: 'skip' in there ? ('skip' as const) : ('install' as const), reason: 'skip' in there ? there.skip : null, why: null, ai }
       return { id, name: m.name, status, reason: null, why: null, ai: inAi(m) ? ai : null }

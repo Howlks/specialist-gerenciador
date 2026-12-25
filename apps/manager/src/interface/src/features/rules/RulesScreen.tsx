@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react'
 import type { AiRules, RuleView, RulesView, UnifyResult } from '../../../../shared/types'
 import { Tag } from '../../components/Badges'
-import { Banner, Empty, Note, PathText, SectionHeader } from '../../components/Blocks'
+import { ActionsRow, Banner, Empty, Note, PathText, SectionHeader } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Select } from '../../components/Field'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { Tabs } from '../../components/Tabs'
-import { busyKeys } from '../../state/derived'
+import { AI_LABEL, busyKeys } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { Loading } from '../profiles/parts'
 import { TopBar } from '../shell/TopBar'
@@ -104,6 +104,7 @@ function RulesPanel() {
       {v.ais.map((r) => (
         <AiSection key={r.ai} rules={r} />
       ))}
+      <InstalledRules view={v} />
       {v.others.length > 0 && (
         <section>
           <SectionHeader title={t('rl.others')} sub={t('rl.othersSub')} />
@@ -120,6 +121,46 @@ function RulesPanel() {
         </section>
       )}
     </>
+  )
+}
+
+/** The rules this program put in the AIs, with the way out, and the two ways to put another one (R12, R14). */
+function InstalledRules({ view }: { view: RulesView }) {
+  const { t } = useI18n()
+  const a = useActions()
+  if (!view.ais.length) return null
+  return (
+    <section>
+      <SectionHeader title={t('ri.mine')} sub={t('ri.mineSub')} />
+      <ActionsRow>
+        <Button variant="pri" small icon="file" onClick={() => a.askRule({ do: 'own' })}>
+          {t('ri.new')}
+        </Button>
+        <Button small icon="search" onClick={a.showCatalogRules}>
+          {t('ri.fromCatalog')}
+        </Button>
+      </ActionsRow>
+      {view.installed.length ? (
+        <ul className={s.list}>
+          {view.installed.map((r) => (
+            <li key={`${r.project ?? ''}:${r.name}`} className={s.row}>
+              <div className={s.body}>
+                <div className={s.head}>
+                  <b>{r.name}</b>
+                  {r.project && <Tag>{t('rl.st.project')}</Tag>}
+                </div>
+                <span className={s.why}>{r.ais.map((x) => AI_LABEL[x]).join(', ')}</span>
+              </div>
+              <Button small aria-label={t('ri.removeAria', r.name)} onClick={() => a.askRule({ do: 'remove', name: r.name, ais: r.ais, project: r.project })}>
+                {t('ri.remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={s.none}>{t('ri.mineNone')}</p>
+      )}
+    </section>
   )
 }
 

@@ -51,6 +51,9 @@ import type {
   SkillTo,
   SettingsResult,
   UnifyResult,
+  RuleApplyResult,
+  RulePlanResult,
+  RuleRequest,
   UsageByDays,
   WebExportResult,
   WebRecord,
@@ -180,6 +183,10 @@ export interface SaCalls {
   rules(project: string | null): Promise<RulesView>
   /** Creates the CLAUDE.md that reads AGENTS.md in that project, never over a file; only with the window key (R6). */
   unifyRules(project: string): Promise<UnifyResult>
+  /** What installing or removing a rule would do. Writes nothing; a catalog rule is downloaded, so it needs the window key. */
+  rulePlan(request: RuleRequest): Promise<RulePlanResult>
+  /** Does the plan that was shown (`mark`). `read`: the warning was read. */
+  ruleApply(request: RuleRequest, mark: string, read: boolean): Promise<RuleApplyResult>
   /** What is repeated between the global folders and the projects; reads only, in a separate thread (R8). */
   overlap(): Promise<OverlapView>
   /** What storing one item in the library (on: bringing it back) would do; reads only. null: it is not there to move. */
@@ -250,7 +257,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   sessions: true,
   gitBackup: true, gitPush: true, gitPull: true,
   analyze: true, stopAnalysis: true,
-  rules: true, unifyRules: true, overlap: true, libraryPreview: true, libraryMove: true,
+  rules: true, unifyRules: true, rulePlan: true, ruleApply: true, overlap: true, libraryPreview: true, libraryMove: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

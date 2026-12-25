@@ -51,7 +51,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/agent/claude.ts:257` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:518` — `loadTokens` (R13); `:134` — `loadAgentSources`; `:582` — `removeAgent`, with the line id (R21)
+- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:523` — `loadTokens` (R13); `:139` — `loadAgentSources`; `:587` — `removeAgent`, with the line id (R21)
 - `apps/manager/src/agent/agent-sources.ts:114` — `resolveAgents`, the order of R19; `:23` — `agentFiles`; `:54` — `projectFolders`; `:11` — `BUILTIN_AGENTS`; `:144` — `also` (R19)
 - `apps/manager/src/agent/usage.ts:76` — `headCwd` and `:217` — `agentFolders`, the folder of each transcript; `:230` — `projectFolders`, every folder once, for the hooks tab (R23)
 - `apps/manager/src/agent/controller.ts:445` — `agentSources`, with the folders of the last usage read

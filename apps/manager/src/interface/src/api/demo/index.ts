@@ -321,7 +321,7 @@ export function createDemoApi(): SaApi {
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...demoGit(),
     ...demoAnalysis(() => entries),
-    ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoRules({ textOf: (id) => { const m = byId[id]; return m?.i.t === 'rulefile' ? (lang() === 'en' && m.en?.what) || m.what : null }, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {

@@ -3,7 +3,7 @@
 // changed or removed, and only while it is as this program left it. The plan reads; `applyRule` writes, after a copy of
 // what was there.
 import { createHash } from 'node:crypto'
-import { closeSync, constants, copyFileSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, copyFileSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { HOME_FOLDER, REMOVED_FOLDER, claudePaths, codexPaths, cursorPaths, estimateTokens, isProtected, parseFrontmatter, readJson, type Ai, type Environment } from 'specialist-context'
 import { hasSecret } from '../backup/secrets.ts'
@@ -357,6 +357,33 @@ export function planRuleRemoval(env: Environment, name: string, wanted: Wanted):
     // A file made for the rule leaves with it, unless the person wrote something in it.
     if (block.made && (!rest || ('folder' in place && rest === (place.header ?? '').trim()))) return { action: 'deleteFile', after: null }
     return { action: 'remove', after }
+  })
+}
+
+export interface InstalledRule {
+  ai: Ai
+  name: string
+  file: string
+}
+
+/** The rules this program put in each AI, by their marks. An AI whose file cannot be read has none. Reads only. */
+export function installedRules(env: Environment, { ais, project = false }: Wanted): InstalledRule[] {
+  return ais.flatMap((ai): InstalledRule[] => {
+    const place = placeOf(ai, env, project)
+    if (typeof place === 'string') return []
+    let files: string[]
+    try {
+      files = 'files' in place ? place.files : readdirSync(place.folder).filter((f) => f.endsWith(place.ext)).map((f) => join(place.folder, f))
+    } catch {
+      return []
+    }
+    return files.flatMap((file) => {
+      const now = readExact(file)
+      if (!now || 'problem' in now) return []
+      const names = [...now.text.matchAll(new RegExp(`${START}(\\S+) `, 'g'))].map((m) => m[1]!)
+      // In a folder, only the file of that name is where the removal looks.
+      return [...new Set(names)].filter((n) => ID_RE.test(n) && ('files' in place || basename(file) === `${n}${place.ext}`)).map((name) => ({ ai, name, file }))
+    })
   })
 }
 

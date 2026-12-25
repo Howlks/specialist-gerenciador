@@ -26,7 +26,7 @@ import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
-import { type Rules, createRules } from './rules.ts'
+import { type Rules, createRules, readRuleRequest } from './rules.ts'
 import { createAnalysis } from './analysis.ts'
 import { createGitBackup } from './git-backup.ts'
 import type { RunTool } from './tools.ts'
@@ -127,6 +127,7 @@ const analysisTarget = (v: unknown): { key: string } | { url: string } => {
   return typeof o.key === 'string' ? { key: text(o.key) } : typeof o.url === 'string' ? { url: text(o.url) } : fail('target')
 }
 const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
+const ruleRequest = (v: unknown) => readRuleRequest(v) ?? fail('rule')
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
   throw new ArgumentError(what)
@@ -175,7 +176,7 @@ export function createRpc(d: RpcDeps) {
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
   const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy })
-  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
+  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders(), policy: () => policy.read(), fetch: () => (process.env.SA_NO_NET ? undefined : ((d.fetch ?? fetch) as typeof fetch)) })
   const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
   const place = () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: c.catalog })
   const backup =
@@ -597,6 +598,16 @@ export function createRpc(d: RpcDeps) {
       const id = projectId(project)
       inWindow(null)
       return rules.unify(id) ?? fail('project')
+    },
+    rulePlan: async (v) => {
+      const r = ruleRequest(v)
+      inWindow(null)
+      return (await rules.plan(r)) ?? fail('project')
+    },
+    ruleApply: async (v, mark, read) => {
+      const [r, shown] = [ruleRequest(v), gitMark(mark) ?? fail('mark')]
+      inWindow(null)
+      return (await rules.apply(r, shown, yes(read))) ?? fail('project')
     },
     overlap: async () => tool({ tool: 'overlap', place: place() }),
     libraryPreview: async (id, ai, on) => profiles.movePreview(text(id, 300), aiName(ai), yes(on), lang()),

@@ -56,6 +56,9 @@ export type ProfileRequest = { mode: 'apply'; ai: Ai; id: string } | { mode: 're
 /** One item to store in the library or to bring back (manager/rules-and-overlap.md R7). */
 export type MoveRequest = { mode: 'store' | 'return'; ai: Ai; id: string; name: string }
 
+/** Installing a rule of the person's or of the catalog, or taking one out (manager/rules-and-overlap.md R12). */
+export type RuleTask = { do: 'own' } | { do: 'catalog'; id: string } | { do: 'remove'; name: string; ais: Ai[]; project: string | null }
+
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 // source: it came in this window's address; the confirming call sends it for the log (log.md R11).
@@ -82,6 +85,7 @@ type Modal =
   | { type: 'profileDelete'; id: string; error?: string }
   // The CLAUDE.md that reads AGENTS.md, in one project (rules-and-overlap.md R6).
   | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }
+  | { type: 'rule'; task: RuleTask }
   // The Git backup (git-backup-screen.md): the plan or the result in `answer`; busy: reading the plan, or doing what was confirmed.
   | { type: 'git'; mode: 'push' | 'pull'; url: string | null; busy?: 'plan' | 'go'; answer?: GitPushResult | GitPullResult }
   // What leaves this computer, before an analysis (analyze-in-the-window.md R4).
