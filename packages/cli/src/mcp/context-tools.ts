@@ -14,28 +14,28 @@ export const CONTEXT_TOOLS = [
   {
     name: 'find_skills',
     description:
-      "Find the user's stored skills, subagents, commands and MCP servers that fit a task. They live in the Specialist Agent library, out of the context, to save tokens. Local ranking, no network. Call it before work in a new area (video, web, data, games...); then call load_skill with an id.",
-    short: 'Find stored skills, agents and MCP servers for a task (local, no network).',
-    inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in a few words, e.g. "edit a video with captions"' }, limit: { type: 'number', minimum: 1, maximum: 10 } }, required: ['task'] },
+      "Find the user's stored skills, subagents, commands and MCP servers that fit a task: they are kept out of the context to save tokens. Call it before work in a new area (video, web, data, games...); then load_skill with an id.",
+    short: 'Find stored skills, agents and MCPs for a task.',
+    inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in a few words' }, limit: { type: 'number', minimum: 1, maximum: 10 } }, required: ['task'] },
   },
   {
     name: 'load_skill',
-    description: 'Return the instructions of one item found by find_skills (progressive disclosure): follow them for this task. For a skill, also lists its other files to read when needed.',
-    short: 'Load the instructions of an item from find_skills.',
+    description: 'Return the instructions of one item found by find_skills: follow them for this task. A skill also lists its other files, to read when needed.',
+    short: 'Load an item found by find_skills.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'activate_profile',
     description:
-      `Preview a task profile (${DEFAULT_PROFILE_IDS.join(', ')} or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned "command" in a terminal to apply it.`,
-    short: 'Preview a task profile (video, web, data, games...). Never changes anything: returns the command for the user to run.',
+      `Preview a task profile (${DEFAULT_PROFILE_IDS.join(', ')} or one of the user's) for this AI: what would turn on and what would be stored. Changes nothing: the user runs the returned "command" in a terminal.`,
+    short: 'Preview a task profile (video, web...). Changes nothing: the user runs the command.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
   },
   {
     name: 'restore_profile',
     description:
-      'Preview going back to how this AI was before the first task profile: what would turn on again and what would be stored. It never changes the disk: tell the user to run the returned "command" in a terminal to go back.',
-    short: 'Preview going back to before the task profiles. Never changes anything: returns the command for the user to run.',
+      'Preview going back to how this AI was before the first task profile. Changes nothing: the user runs the returned "command" in a terminal.',
+    short: 'Preview undoing the task profiles. Changes nothing: the user runs the command.',
     inputSchema: { type: 'object', properties: {} },
   },
 ]

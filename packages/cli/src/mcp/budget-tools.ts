@@ -9,8 +9,8 @@ export const BUDGET_TOOLS = [
   {
     name: 'context_status',
     description:
-      'Show how many tokens the installed skills, plugins, agents and MCP servers of this AI take in every conversation, the ceiling, and, above it, what to stash to fit. The numbers are estimates. It reads only and changes nothing: explain the proposal to the user, ask first, and only after a yes give them its "command" to run ("undo" takes it back). Use it when the user asks why the context fills up or how to spend fewer tokens.',
-    short: 'Tokens the installed items take in every conversation, the ceiling and what to stash to fit. Changes nothing; ask the user first.',
+      'Estimate the tokens this AI\'s skills, plugins, agents and MCP servers take in every conversation, the ceiling and, above it, what to stash to fit. Use it when the user asks why the context fills up or how to spend fewer tokens. Changes nothing: explain the proposal, ask first, and only after a yes give its "command" to run ("undo" takes it back).',
+    short: 'Tokens loaded in every conversation and what to stash. Changes nothing; ask first.',
     inputSchema: { type: 'object', properties: {} },
   },
 ]

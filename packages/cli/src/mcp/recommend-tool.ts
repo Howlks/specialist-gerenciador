@@ -8,9 +8,9 @@ import { UNKNOWN_CLIENT, type ReadRules } from './context-tools.ts'
 export const RECOMMEND_TOOL = {
   name: 'recommend',
   description:
-    "For a task the user describes, suggest what to turn on from their library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. Use it when a task starts, or when the user asks what they need for it. Without a task, the dependencies in the package.json of the open project pick the profile. It reads only and changes nothing: tell the user the suggestion in plain words, ask first, and only after a yes give them the command to run (turnOn, stash) or go on with get_item and open_in_app (install).",
-  short: 'For a task: what to turn on, stash or install, with reason and weight. Changes nothing; ask the user first.',
-  inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in the user\'s words, e.g. "edit a video with captions". Leave it out to go by the open project.' } } },
+    "For a task the user describes, suggest what to turn on from their library, what to stash and what to install from the catalog, each with the reason and its weight in tokens. Use it when a task starts, or when the user asks what they need for it. Changes nothing: explain it in plain words, ask first, and only after a yes give the command to run (turnOn, stash) or go on with get_item and open_in_app (install).",
+  short: 'For a task: what to turn on, stash or install. Changes nothing; ask the user first.',
+  inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in the user\'s words. Leave it out to go by the open project.' } } },
 }
 
 export function recommendTool(ctl: () => ContextController, ai: () => Ai | null, { catalog, os, lang }: { catalog: Catalog; os: OS; lang?: 'pt' | 'en' }, rules: ReadRules) {

@@ -155,6 +155,21 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
     expect(toolList(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
   })
 
+  it('tools/list keeps its ceiling, each tool once, with the rule that comes before a change (mcp-connector R23)', () => {
+    const tokens = (compact: boolean) => Math.ceil(JSON.stringify(toolList(compact)).length / 4)
+    expect(tokens(false)).toBeLessThanOrEqual(1375)
+    expect(tokens(true)).toBeLessThanOrEqual(610)
+    expect(new Set(TOOLS.map((t) => t.name)).size).toBe(TOOLS.length)
+    for (const compact of [false, true]) {
+      const text = (name: string) => toolList(compact).find((t) => t.name === name)!.description
+      for (const name of ['activate_profile', 'restore_profile', 'recommend', 'context_status']) expect(text(name), name).toMatch(/Changes nothing/)
+      for (const name of ['recommend', 'context_status']) expect(text(name), name).toMatch(/ask (the user )?first/)
+      expect(text('install_plan')).toMatch(/Runs nothing.*advancedUse.*yes first/s)
+      expect(text('open_in_app')).toMatch(/confirm/)
+    }
+    expect(JSON.stringify(toolList(true))).not.toMatch(/"(minimum|maximum|minItems|maxItems)":/)
+  })
+
   it('a 3.2.0 tool name and an inherited name are not tools (english-names R28)', async () => {
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
     for (const name of ['achar_skills', 'carregar_skill', 'ativar_perfil', 'constructor', '__proto__', 'toString']) {

@@ -41,20 +41,20 @@ export const TOOLS = [
   ...CATALOG_TOOLS,
   {
     name: 'check_pc',
-    short: 'Check which catalog apps run on this PC.',
-    description: "Detect this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
+    short: 'Which catalog apps run on this PC.',
+    description: "Read this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'install_plan',
-    short: 'Install commands and guide for items, packs (pack:<id>) or an SA- code. Runs nothing; explain, show advancedUse warnings and get a yes first.',
-    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies, with the guide of each one. Nothing is executed. Before asking to install, explain with the guide in plain words: what each item is, what changes on the computer and what the analysis read and did not read. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
+    short: 'Install commands and guide for items, pack:<id> or an SA- code. Runs nothing. Explain, show advancedUse warnings, get a yes first.',
+    description: 'Show the exact install commands for items, packs ("pack:<id>") or an SA- share code on this system, with dependencies and the guide of each one. Runs nothing. Before asking to install, explain with the guide in plain words: what each item is, what changes on the computer and what the analysis read and did not read. When advancedUse is not null, show its risk warnings and get an explicit yes first.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
-    short: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after explaining and the user agreed.',
-    description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after explaining the item with its guide (get_item or install_plan) and the user agreed to install.',
+    short: 'Send items to the manager, where the user confirms. Explain and get a yes first.',
+    description: 'Send items, packs or an SA- share code to the Specialist Agent manager, which shows the plan and asks the user to confirm before installing. Use only after explaining the item with its guide (get_item or install_plan) and the user agreed.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   ...CONTEXT_TOOLS,
@@ -63,18 +63,19 @@ export const TOOLS = [
 ]
 
 type Schema = Record<string, unknown>
-// Without the parameter descriptions: the short schema of compact mode.
-const noDescriptions = (e: unknown): unknown => {
-  if (Array.isArray(e)) return e.map(noDescriptions)
+// Without the parameter descriptions and limits (they only inform; the server clamps what it limits): the short schema of compact mode.
+const OUT_OF_SHORT = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
+const shortSchema = (e: unknown): unknown => {
+  if (Array.isArray(e)) return e.map(shortSchema)
   if (!e || typeof e !== 'object') return e
-  return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, noDescriptions(v)]))
+  return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string') && !(OUT_OF_SHORT.has(k) && typeof v === 'number')).map(([k, v]) => [k, shortSchema(v)]))
 }
 
 /**
  * The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every
  * conversation).
  */
-export const toolList = (compact = false) => TOOLS.map((t) => ({ name: t.name, description: compact ? t.short : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
+export const toolList = (compact = false) => TOOLS.map((t) => ({ name: t.name, description: compact ? t.short : t.description, inputSchema: compact ? shortSchema(t.inputSchema) : t.inputSchema }))
 
 /** Short response: without empty fields, nulls, tips and the detailed security check. */
 export function prune(v: unknown): unknown {

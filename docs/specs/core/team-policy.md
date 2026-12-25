@@ -50,7 +50,7 @@ R18. The window marks an installed item "Proibido" ("Forbidden") or "Exigido" ("
 - `packages/cli/src/commands/analyze.ts` — `printInstallAnswer` (R17)
 - `packages/core/src/node/recommend.ts:155` — `recommend` (R16)
 - `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
-- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:179` — `createTools` (R10)
+- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:180` — `createTools` (R10)
 
 ## Tests
 
