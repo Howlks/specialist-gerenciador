@@ -23,10 +23,10 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 ## Files
 
 - [specialist-context security-report.ts](https://github.com/Howlks/specialist-agent/blob/v3.1.0/src/core/controller/security-report.ts) — `buildSecurityReport`, lists, signals, hooks and permissions, masking and the three formats (R2 to R5, R7, R8); [hooks-and-permissions.ts](https://github.com/Howlks/specialist-agent/blob/v3.1.0/src/core/node/controller/hooks-and-permissions.ts) — the read of hooks and rules (R2); [secrets.ts](https://github.com/Howlks/specialist-agent/blob/v3.1.0/src/core/controller/secrets.ts) — what counts as a secret (R4)
-- `packages/core/src/node/context-controller.ts:218` — `withoutManagerItems`; `:161` `unreadableReason`, the fixed reason of an unreadable file; `:217` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:250` the controller's `securityReport` (R1, R2, R5, R8, R10)
+- `packages/core/src/node/context-controller.ts:231` — `withoutManagerItems`; `:224` `unreadableReason`, the fixed reason of an unreadable file; `:474` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:507` the controller's `securityReport` (R1, R2, R5, R8, R10)
 - `packages/core/src/node/security-report.ts:15` — `inLanguage`; `:27` `reportMarkdown`; `:36` `homeTilde`; `:52` `writeReportFile`; `:63` `saveReportIn` (R5, R6, R9)
 - `packages/cli/src/commands/report.ts:39` — `report`: flags, output, file and exit code (R1, R6, R8)
-- `packages/cli/src/args.ts:121` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
+- `packages/cli/src/args.ts:122` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
 - `apps/manager/src/agent/security-report.ts:21` — `createSecurityReports`, the window's read and save (R9)
 - `apps/manager/src/agent/rpc.ts:412-413` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
 - `apps/manager/src/interface/src/features/installed/SecurityReport.tsx:121` — `SecurityReportModal`, the view (R9)

@@ -1,7 +1,8 @@
 // specialist-agent library: stashes items outside the context (~/.specialist-agent/library) and restores them when you want.
 // Nothing is deleted: each item goes with its way back in the manifest. The library is specialist-context's.
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { AI_NAME, formatTokens, type Ai, type ChangeResult, type ContextItem } from 'specialist-context'
+import type { ContextController, ProfileChangeResult } from '@specialist-agent/core/node/context-controller'
+import type { WholeConnector } from '@specialist-agent/core/node/tool-filters'
+import { AI_NAME, formatTokens, type Ai, type ContextItem } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
@@ -13,19 +14,48 @@ const names = (list: readonly ContextItem[], max = 12) => {
   return n.length > max ? tx(`${n.slice(0, max).join(', ')} e mais ${n.length - max}`, `${n.slice(0, max).join(', ')} and ${n.length - max} more`) : n.join(', ')
 }
 
+/** Why a connector the profile names in `tools` keeps every tool. */
+export function wholeReason({ reason }: Pick<WholeConnector, 'reason'>, ai: Ai): string {
+  switch (reason) {
+    case 'pinned': return tx('fixo', 'pinned')
+    case 'not-manageable': return tx('não dá para mudar por aqui', 'cannot be changed from here')
+    case 'not-measured': return tx(`ainda não medido: rode ${CLI} context --measure`, `not measured yet: run ${CLI} context --measure`)
+    case 'off': return tx('está desligado', 'it is off')
+    case 'no-known-tools': return tx('nenhuma ferramenta da lista existe', 'no tool of the list exists')
+    case 'no-filter-in-ai': return tx(`o ${AI_NAME[ai]} não filtra ferramenta`, `${AI_NAME[ai]} does not filter tools`)
+    case 'multiline-value': return tx('enabled_tools está em várias linhas no config.toml', 'enabled_tools takes several lines in config.toml')
+    case 'ambiguous-name': return tx('o nome se confunde com o de outro conector nas regras do Claude Code', 'its name may be read as another connector in the rules of Claude Code')
+  }
+}
+
+/** The tools of each connector: what leaves, what stays whole and why (per-tool-profile.md R16). */
+function showToolFilters(r: ProfileChangeResult): void {
+  const f = r.toolFilters
+  if (!f) return
+  for (const x of f.filtered) {
+    say(wrap(`${c.cyan(tx('Ferramentas', 'Tools'))} ${x.connector}: ${tx(`ficam ${x.enabled.length} de ${x.total}`, `${x.enabled.length} of ${x.total} stay`)} (${x.enabled.join(', ')})`, 4))
+    if (x.disabled.length) say(wrap(c.dim(`${tx('Desliga', 'Turns off')}: ${x.disabled.map((d) => `${d.name} (~${formatTokens(d.tokens)})`).join(', ')}`), 6))
+  }
+  for (const n of f.released) say(`    ${c.green(tx('Ferramentas', 'Tools'))} ${n}: ${tx('voltam todas as que o perfil tinha desligado', 'every tool the profile had turned off comes back')}`)
+  for (const x of f.unknown) say(c.yellow(wrap(tx(`${x.connector} não tem: ${x.tools.join(', ')}`, `${x.connector} does not have: ${x.tools.join(', ')}`), 4)))
+  for (const x of f.whole) say(c.dim(wrap(`${tx(`${x.connector} fica inteiro`, `${x.connector} stays whole`)} (${x.estimated ? '~' : ''}${formatTokens(x.tokens)} tokens): ${wholeReason(x, r.ai)}`, 4)))
+}
+
 /** Shows what changed (or would change, with --dry-run). */
-export function showChange(r: ChangeResult): void {
+export function showChange(r: ProfileChangeResult): void {
   const title = r.profile ? tx(`Perfil ${c.bold(r.profile)} no ${AI_NAME[r.ai]}`, `Profile ${c.bold(r.profile)} in ${AI_NAME[r.ai]}`) : AI_NAME[r.ai]
   say()
   say(`  ${title}${r.simulated ? c.dim(tx('  (simulação: nada mudou)', '  (simulation: nothing changed)')) : ''}`)
   if (r.enable.length) say(wrap(`${c.green(tx('Liga', 'Turns on'))} (${r.enable.length}): ${names(r.enable)}`, 4))
   if (r.store.length) say(wrap(`${c.cyan(tx('Guarda', 'Stores'))} (${r.store.length}): ${names(r.store)}`, 4))
   if (r.pinned.length) say(wrap(c.dim(tx(`Ficam (fixos ou com hooks): ${names(r.pinned)}`, `Stay (pinned or with hooks): ${names(r.pinned)}`)), 4))
-  if (!r.enable.length && !r.store.length) say(c.dim(tx('    Nada a mudar.', '    Nothing to change.')))
+  showToolFilters(r)
+  const tools = !!r.toolFilters && (r.toolFilters.filtered.length > 0 || r.toolFilters.released.length > 0)
+  if (!r.enable.length && !r.store.length && !tools) say(c.dim(tx('    Nada a mudar.', '    Nothing to change.')))
   for (const e of r.errors) say(c.yellow(`    ! ${e.id}: ${e.error}`))
   for (const x of r.router) say(c.dim(`    ${tx('roteador', 'router')}: ${x.startsWith('- ') ? tx('tirei ', 'removed ') + tilde(x.slice(2)) : tilde(x)}`))
   if (r.savings) say(tx(`    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} tokens a menos`) : `~${formatTokens(-r.savings)} tokens a mais`} por conversa.`, `    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} fewer tokens`) : `~${formatTokens(-r.savings)} more tokens`} per conversation.`))
-  if (r.restartNeeded && !r.simulated && (r.enable.length || r.store.length)) say(c.dim(tx(`    Conectores MCP, plugins e agentes mudam numa sessão nova do ${AI_NAME[r.ai]}.`, `    MCP connectors, plugins and agents change in a new ${AI_NAME[r.ai]} session.`)))
+  if (r.restartNeeded && !r.simulated && (r.enable.length || r.store.length || tools)) say(c.dim(tx(`    Conectores MCP, plugins e agentes mudam numa sessão nova do ${AI_NAME[r.ai]}.`, `    MCP connectors, plugins and agents change in a new ${AI_NAME[r.ai]} session.`)))
 }
 
 function list(ctl: ContextController, ais: readonly Ai[]): number {

@@ -23,7 +23,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
 | `pro [install] [name]` | `--yes` | Pro (closed by default) |
 | `mcp` | `--compact` | MCP server over stdio |
-| `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
+| `context` | `--ai`, `--measure`, `--tools`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
 | `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write`, `--json` (only `--check`) | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
@@ -64,11 +64,11 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:57` — `FLAGS`, the flag names; `:104` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:57` — `FLAGS`, the flag names; `:105` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
-- `packages/cli/src/commands/library.ts:69` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:98` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests

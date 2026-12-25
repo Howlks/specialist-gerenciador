@@ -1,5 +1,6 @@
 // specialist-agent context: what each AI loads in every conversation, how much it costs in tokens and where to save.
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import type { ConnectorTools, ContextController } from '@specialist-agent/core/node/context-controller'
+import type { ConnectorItem } from '@specialist-agent/core/node/tool-filters'
 import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
 import { flagText, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
@@ -26,6 +27,11 @@ const short = (i: ContextItem) => {
   const project = PROJECT_SEGMENT + ':'
   return rest.startsWith(project) ? project + rest.slice(project.length + kind.length + 1) : rest.slice(kind.length + 1)
 }
+/** `3/12` next to a connector with tools turned off. */
+const toolCount = (i: ConnectorItem) => {
+  const all = Object.keys(i.costPerTool ?? {}).length
+  return i.enabledTools && i.enabledTools.length < all ? ` ${i.enabledTools.length}/${all}` : ''
+}
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 
 export function showSummary(r: Summary, { all = false }: { all?: boolean } = {}): void {
@@ -38,13 +44,29 @@ export function showSummary(r: Summary, { all = false }: { all?: boolean } = {})
     say(c.dim(tx(`    ${'tokens'.padStart(8)}  ${'tipo'.padEnd(13)}${'item'.padEnd(44)}estado`, `    ${'tokens'.padStart(8)}  ${'type'.padEnd(13)}${'item'.padEnd(44)}state`)))
     for (const i of shown) {
       const tokens = i.inLibrary ? c.dim(('(' + formatTokens(i.cost ?? 0) + ')').padStart(8)) : (i.estimated && i.tokens ? '~' : '') + formatTokens(i.tokens)
-      say(`    ${i.inLibrary ? tokens : tokens.padStart(8)}  ${KIND[i.kind].padEnd(13)}${cut(short(i), 43).padEnd(44)}${state(i)}`)
+      say(`    ${i.inLibrary ? tokens : tokens.padStart(8)}  ${KIND[i.kind].padEnd(13)}${(cut(short(i), 43 - toolCount(i).length) + toolCount(i)).padEnd(44)}${state(i)}`)
     }
     const more = visible.length - shown.length
     const zero = r.items.length - visible.length
     if (more > 0 || zero > 0) say(c.dim(tx(`    ${[more > 0 ? `mais ${more} com custo` : '', zero > 0 ? `${zero} sem custo` : ''].filter(Boolean).join(' e ')}: veja com --all`, `    ${[more > 0 ? `${more} more with a cost` : '', zero > 0 ? `${zero} with no cost` : ''].filter(Boolean).join(' and ')}: see them with --all`)))
   }
   say(tx(`    Sempre carregado: ${c.bold('~' + formatTokens(r.total) + ' tokens')}${r.library.items ? c.dim(`   na biblioteca: ${r.library.items} (~${formatTokens(r.library.tokens)})`) : ''}`, `    Always loaded: ${c.bold('~' + formatTokens(r.total) + ' tokens')}${r.library.items ? c.dim(`   in the library: ${r.library.items} (~${formatTokens(r.library.tokens)})`) : ''}`))
+}
+
+/** One connector in one AI: a line per tool, what is on and what the filter saves (per-tool-profile.md R15). */
+function showTools({ ai, item, tools }: ConnectorTools): void {
+  say()
+  say(`  ${c.bold(item.name)}  ${c.dim(AI_NAME[ai])}   ${state(item)}`)
+  if (!tools) {
+    say(c.dim(tx(`    Ainda não medido: as ferramentas aparecem depois de ${CLI} context --measure`, `    Not measured yet: the tools show after ${CLI} context --measure`)))
+    return
+  }
+  for (const x of tools) say(`    ${formatTokens(x.tokens).padStart(8)}  ${x.name.padEnd(44)}${x.on ? tx('ligada', 'on') : c.dim(tx('desligada', 'off'))}`)
+  const on = tools.filter((x) => x.on)
+  const saved = tools.filter((x) => !x.on).reduce((n, x) => n + x.tokens, 0)
+  const total = '~' + formatTokens(item.cost ?? item.tokens)
+  say(tx(`    Ligadas ${on.length} de ${tools.length}: ${c.bold(total + ' tokens')} por conversa${saved ? `, ~${formatTokens(saved)} a menos com o filtro` : ''}.`, `    On ${on.length} of ${tools.length}: ${c.bold(total + ' tokens')} per conversation${saved ? `, ~${formatTokens(saved)} fewer with the filter` : ''}.`))
+  if ((item as ConnectorItem).namesOnly) say(c.dim(tx('    Com a busca de ferramentas do Claude Code ligada, só o nome de cada uma pesa: o ganho é pequeno.', '    With the tool search of Claude Code on, only the name of each one weighs: the gain is small.')))
 }
 
 export async function context(ctl: ContextController, flags: Flags): Promise<number> {
@@ -57,6 +79,12 @@ export async function context(ctl: ContextController, flags: Flags): Promise<num
   if (flags.measure) {
     say(c.dim(tx('  Medindo os conectores MCP (liga cada um, pede a lista de ferramentas e desliga)...', '  Measuring the MCP connectors (starts each one, asks for its list of tools and stops it)...')))
     for (const m of await ctl.measure(ais)) say(m.error ? c.yellow(`    ${m.name}: ${m.error}`) : tx(`    ${m.name}: ${m.tools} ferramentas`, `    ${m.name}: ${m.tools} tools`))
+  }
+  const connector = flagText(flags, 'tools')
+  if (connector !== undefined) {
+    for (const x of ctl.connectorTools(connector, ais)) showTools(x)
+    say()
+    return 0
   }
   const summaries = ctl.context(ais)
   say()

@@ -51,7 +51,7 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
+  | 'tools' | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -83,6 +83,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   format: ['format'],
   check: ['check'],
   write: ['write'],
+  tools: ['tools'],
   json: ['json'],
   file: ['file'],
   overwrite: ['overwrite'],
@@ -94,7 +95,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   lang: ['lang'],
   offline: ['offline'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', tools: 'playwright', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
 
 /** The flag as messages show it: its first name (`--dry-run`), whatever name was typed. */
@@ -114,7 +115,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   pc: ['gpu', 'vram', 'ram'],
   pro: ['yes'],
   mcp: ['compact'],
-  context: ['ai', 'measure', 'all'],
+  context: ['ai', 'measure', 'tools', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
   profile: ['ai', 'dryRun', 'restore', 'update', 'format', 'explain'],
   project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write', 'json'],

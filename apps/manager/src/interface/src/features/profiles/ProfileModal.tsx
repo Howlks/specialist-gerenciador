@@ -35,7 +35,8 @@ function Parts({ change, ai }: { change: ProfileChange; ai: ProfileRequest['ai']
   const { t, fmtNum } = useI18n()
   const flagged = change.security?.flagged ?? []
   const unread = change.security?.counts.none ?? 0
-  const nothing = !change.enable.length && !change.store.length
+  const tools = change.tools ?? []
+  const nothing = !change.enable.length && !change.store.length && !tools.length
   return (
     <div className={s.parts}>
       <p className={s.sum}>
@@ -45,6 +46,14 @@ function Parts({ change, ai }: { change: ProfileChange; ai: ProfileRequest['ai']
       <CacheWarning ai={ai} kinds={[...change.enable, ...change.store].map((i) => i.kind)} savings={change.savings} />
       <ItemList title={t('pf.m.enable', change.enable.length)} items={change.enable} empty={t('pf.m.enableNone')} />
       <ItemList title={t('pf.m.store', change.store.length)} items={change.store} empty={t('pf.m.storeNone')} />
+      {tools.length > 0 && (
+        <section>
+          <h3>{t('pf.m.tools')}</h3>
+          {tools.map((x) => (
+            <p key={x.connector}>{x.total ? t('pf.m.toolsKept', x.connector, x.on, x.total, x.off.join(', ')) : t('pf.m.toolsBack', x.connector)}</p>
+          ))}
+        </section>
+      )}
       {change.pinned.length > 0 && <ItemList title={t('pf.m.pinned', change.pinned.length)} items={change.pinned} empty="" />}
       {change.enable.length > 0 && change.security && (
         <section>

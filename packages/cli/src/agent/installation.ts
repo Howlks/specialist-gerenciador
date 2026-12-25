@@ -4,6 +4,7 @@ import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, l
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
+import { TOOL_FILTERS_FILE } from '@specialist-agent/core/node/tool-filters'
 import type { OS } from '@specialist-agent/core/types'
 import { AIS, LIBRARY_FOLDER, MANIFEST_FILE, PROFILES_FILE, SETTINGS_STASH_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, writeText } from 'specialist-context'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
@@ -433,6 +434,8 @@ export interface StoredItems {
   disabled: number
   /** Claude Code hooks and permission rules switched off in the window (saved-settings.json): their only copy. */
   settings: number
+  /** AIs whose connectors have tools turned off by a profile (tool-filters.json): the only way back. */
+  filters: number
   /** Files that could not be read: they count as full. */
   unreadable: string[]
   /** Other user data in the folder: profiles.json, trash/ and account/ (only those that exist and are not empty). */
@@ -441,7 +444,7 @@ export interface StoredItems {
 
 /** What the user stashed or disabled in ~/.specialist-agent that deleting the whole folder would lose. */
 export function storedItems(c: AgentPaths): StoredItems {
-  const r: StoredItems = { stored: 0, disabled: 0, settings: 0, unreadable: [], others: [] }
+  const r: StoredItems = { stored: 0, disabled: 0, settings: 0, filters: 0, unreadable: [], others: [] }
   const read = (file: string) => {
     if (!existsSync(file)) return null
     try {
@@ -472,6 +475,12 @@ export function storedItems(c: AgentPaths): StoredItems {
     if (!s) r.unreadable.push(stash)
     else r.settings = s.stashed.length + (s.other?.length || 0)
   }
+  const filters = join(c.root, TOOL_FILTERS_FILE)
+  const tf = read(filters)
+  if (tf) {
+    if (tf.version !== 1 || !tf.filters || typeof tf.filters !== 'object') r.unreadable.push(filters)
+    else r.filters = Object.keys(tf.filters).length
+  }
   if (existsSync(join(c.root, PROFILES_FILE))) r.others.push(PROFILES_FILE)
   for (const folder of ['trash', 'account']) {
     try {
@@ -486,13 +495,14 @@ export function storedItems(c: AgentPaths): StoredItems {
 /** The refusal message for "uninstall --all-data", or null when nothing is stashed or disabled. */
 export function refusesRemoveAll(c: AgentPaths): string | null {
   const g = storedItems(c)
-  if (!g.stored && !g.disabled && !g.settings && !g.unreadable.length && !g.others.length) return null
+  if (!g.stored && !g.disabled && !g.settings && !g.filters && !g.unreadable.length && !g.others.length) return null
   const n = (x: number) => `${x} ${x === 1 ? tx('item', 'item') : tx('itens', 'items')}`
   const lines = [tx('  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.', '  Nothing was deleted: ~/.specialist-agent still keeps things of yours.')]
   if (g.stored) lines.push(tx(`    · ${n(g.stored)} guardado${g.stored === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`, `    · ${n(g.stored)} stored in the library. Return them with: specialist-agent library return --all`))
   if (g.disabled) lines.push(tx(`    · ${n(g.disabled)} desligado${g.disabled === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`, `    · ${n(g.disabled)} turned off in the manager (disabled/). The terminal does not turn on what is there: turn it on in the window.`))
   if (g.settings)
     lines.push(tx(`    · ${g.settings} ${g.settings === 1 ? 'hook ou regra do Claude Code desligado' : 'hooks ou regras do Claude Code desligados'} no gerenciador (${SETTINGS_STASH_FILE}), a única cópia deles: ligue na janela, na aba Hooks e permissões.`, `    · ${g.settings} ${g.settings === 1 ? 'Claude Code hook or rule turned off' : 'Claude Code hooks or rules turned off'} in the manager (${SETTINGS_STASH_FILE}), their only copy: turn them on in the window, in the Hooks and permissions tab.`))
+  if (g.filters) lines.push(tx(`    · Um perfil desligou ferramentas de conectores (${TOOL_FILTERS_FILE}). Volte antes com: specialist-agent profile --restore --ai all`, `    · A profile turned off tools of connectors (${TOOL_FILTERS_FILE}). Go back first with: specialist-agent profile --restore --ai all`))
   if (g.others.length) lines.push(tx(`    · Também guardam dados seus: ${g.others.join(', ')}. Salve uma cópia se quiser e apague à mão.`, `    · Also keep your data: ${g.others.join(', ')}. Save a copy if you want and delete them by hand.`))
   for (const file of g.unreadable) lines.push(tx(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`, `    · Could not read ${file}; to be safe it counts as full. Fix or delete the file by hand.`))
   lines.push(tx('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.', '  Without --all-data, uninstall removes only the agent and leaves your data.'))
