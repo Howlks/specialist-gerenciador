@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T13:42:37.446Z",
+ "generatedAt": "2026-12-25T13:44:53.777Z",
  "app": {
   "version": "3.65.2",
   "agent": {
@@ -26,7 +26,7 @@
  },
  "github": {
   "repo": "Howlks/specialist-gerenciador",
-  "stars": 1,
-  "forks": 0
+  "stars": null,
+  "forks": null
  }
 }

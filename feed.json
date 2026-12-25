@@ -127,16 +127,6 @@
    ]
   },
   {
-   "id": "release:3.65.2",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.65.2",
-   "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.65.2 · Manager release: Specialist Agent 3.60.0 to 3.65.2",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.65.2.\n\nManager release: Specialist Agent 3.60.0 to 3.65.2.",
-   "date_published": "2026-12-25T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
    "id": "added:codex-cli",
    "url": "https://specialistagent.com.br/items/codex-cli",
    "title": "Novo no catálogo: Codex · New in the catalog: Codex",
@@ -502,6 +492,16 @@
    "title": "Selo mudou: Skills oficiais da Anthropic · Seal changed: Anthropic's official skills",
    "content_text": "Selo mudou: Skills oficiais da Anthropic. De Analisado para Revise antes\n\nSeal changed: Anthropic's official skills. From Analyzed to Review first",
    "date_published": "2026-12-23T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "change:2026-12-22:updated:gamedev-skills:seal,version",
+   "url": "https://specialistagent.com.br/items/gamedev-skills",
+   "title": "Selo mudou: Gamedev Agent Skills · Seal changed: Gamedev Agent Skills",
+   "content_text": "Selo mudou: Gamedev Agent Skills. De Revise antes para Analisado\n\nSeal changed: Gamedev Agent Skills. From Review first to Analyzed",
+   "date_published": "2026-12-22T12:00:00Z",
    "tags": [
     "item"
    ]
