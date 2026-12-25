@@ -14,6 +14,7 @@ import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, d
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
+import { demoGit } from './git'
 import { demoRules } from './rules'
 import { demoSecurityReport } from './security-report'
 import { demoSkill } from './skill'
@@ -317,6 +318,7 @@ export function createDemoApi(): SaApi {
       return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
     },
     ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoGit(),
     ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,

@@ -30,7 +30,7 @@ R11. The demo has a sample computer and changes only its memory. Every text exis
 ## Files
 
 - `apps/manager/src/agent/rules.ts` — `createRules`: the projects, the view and the CLAUDE.md (R2 to R6)
-- `apps/manager/src/agent/tools.ts` — `runTool`: the comparison, with `~` paths; `apps/manager/src/agent/workers/tools-worker.ts` — its thread (R8)
+- `apps/manager/src/agent/tools.ts` — `runTool`: the comparison, with `~` paths, and the Git backup (`git-backup-screen.md`); `apps/manager/src/agent/workers/tools-worker.ts` — its thread (R8)
 - `apps/manager/src/agent/profiles.ts` — `movePreview` and `moveJob` (R7)
 - `apps/manager/src/interface/src/features/rules/RulesScreen.tsx` and `OverlapPanel.tsx` — the two tabs and the confirmation of R6
 - `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx` — the confirmation of R7

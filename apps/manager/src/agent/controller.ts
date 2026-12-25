@@ -26,7 +26,7 @@ import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
 import { readPolicy } from './policy.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
-import type { RunTool, ToolResults, ToolTask } from './tools.ts'
+import { ToolError, type RunTool, type ToolResults, type ToolTask } from './tools.ts'
 import { S, createUpdater, readStatuses } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
 import { withSkipped, rollbackHow, createVersions } from './versions.ts'
@@ -238,7 +238,7 @@ export function createController(d: Deps) {
   /** One task of tools.ts in its thread; what the thread threw is thrown here. */
   const runTool: RunTool = async <T extends ToolTask>(task: T) => {
     const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] })
-    if (!result) throw new Error(error?.reason || `tools-worker ${error?.code ?? ''}`)
+    if (!result) throw new ToolError(error?.reason, String(error?.code ?? 'thrown'))
     return result.value
   }
 

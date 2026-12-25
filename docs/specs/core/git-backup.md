@@ -53,7 +53,7 @@ R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27
 
 ## Files
 
-- `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the manager's window can call; the address, the public check and the last gate for secrets
+- `packages/core/src/node/git-backup.ts` — `planPush`, `applyPush`, `planPull`, `applyPull`, `gitBackupHistory` and `gitBackupConfig`, which the terminal and the manager's window share (`manager/git-backup-screen.md`); the address, the public check and the last gate for secrets
 - `packages/core/src/node/drive-backup.ts` — the content and the restore, shared with Drive; `packages/core/src/backup/secrets.ts` — the detectors and the connector cleaning; `packages/core/src/backup/private.ts` — what is private (R20)
 - `packages/cli/src/commands/backup.ts` — the plan, the question and the messages; `packages/cli/src/help-tools.ts` — its help
 
@@ -74,4 +74,4 @@ R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27
 - With `CLAUDE_CONFIG_DIR` outside the home folder, the Claude Code items do not go nor come (R24).
 - Codex connectors and plugin switches stay in the AI's own file, so they are listed as left out.
 - The executable bit of a script is not kept on Windows.
-- Outside this spec: the backup screen in the manager, merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).
+- Outside this spec: merging two `profiles.json`, bringing an old commit and changing the remote (delete `git-backup.json` to start over).

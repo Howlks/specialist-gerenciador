@@ -30,6 +30,9 @@ import type {
   Plan,
   Progress,
   Registry,
+  GitBackupInfo,
+  GitPullResult,
+  GitPushResult,
   OverlapView,
   RestoreResult,
   RulesView,
@@ -78,6 +81,8 @@ type Modal =
   | { type: 'profileDelete'; id: string; error?: string }
   // The CLAUDE.md that reads AGENTS.md, in one project (rules-and-overlap.md R6).
   | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }
+  // The Git backup (git-backup-screen.md): the plan or the result in `answer`; busy: reading the plan, or doing what was confirmed.
+  | { type: 'git'; mode: 'push' | 'pull'; url: string | null; busy?: 'plan' | 'go'; answer?: GitPushResult | GitPullResult }
   // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
   | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
@@ -168,6 +173,9 @@ export interface UiState {
   overlap: OverlapView | null
   overlapError: boolean
   overlapReading: boolean
+  /** The repository of the Git backup and its sends (git-backup-screen.md R2); null until the first answer. */
+  gitBackup: GitBackupInfo | null
+  gitBackupError: boolean
   /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
@@ -259,6 +267,8 @@ export function initialState(b: BootData): UiState {
     overlap: null,
     overlapError: false,
     overlapReading: false,
+    gitBackup: null,
+    gitBackupError: false,
     pending: new Set(),
     toasts: [],
     update: b.update,

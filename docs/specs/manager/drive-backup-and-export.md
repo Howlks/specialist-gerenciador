@@ -37,7 +37,7 @@ R17. Every text exists in Portuguese and English.
 - `packages/core/src/backup/refused.ts:32` — `withoutRefused` (R13a)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)
 - `apps/manager/src/agent/account/backup.ts:53` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R14a, R15)
-- `apps/manager/src/agent/rpc.ts:445-448` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
+- `apps/manager/src/agent/rpc.ts:457-460` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
 - `apps/manager/src/interface/src/features/account/LibraryBackup.tsx:66` — `LibraryBackup`, the card part; `:132` — `RestoreModal`, the list, the plan, the confirmation and the result (R11 to R14)
 
 ## Tests

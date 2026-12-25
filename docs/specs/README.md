@@ -104,7 +104,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (36)
+### manager (37)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
@@ -120,6 +120,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Drive backup and export](manager/drive-backup-and-export.md) — partial
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
+- [Git backup in Settings](manager/git-backup-screen.md)
 - [Google account](manager/google-account.md)
 - [Hooks and permissions](manager/hooks-and-permissions.md)
 - [Install plan and advanced use](manager/install-plan-and-advanced-use.md)

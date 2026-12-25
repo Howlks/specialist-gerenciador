@@ -809,6 +809,87 @@ export type BackupResult =
   | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; profilesPrivate: number; stripped: BackupStripped[]; pruned: number }
   | { ok: false; error: BackupErrorCode; message?: string }
 
+/**
+ * Why the Git backup stopped (manager/git-backup-screen.md R8). The core's codes (core/git-backup.md), and `busy` (another
+ * send or pull is running), `jobs` (an install or removal job is running) and `policy` (the team policy is invalid).
+ */
+export type GitBackupErrorCode =
+  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+  | 'busy' | 'jobs' | 'policy'
+
+/** `detail`: git's message, a file or an address, with secrets masked by the core; plain text. */
+export interface GitBackupFailure {
+  ok: false
+  error: GitBackupErrorCode
+  detail: string
+}
+
+export interface GitCommitView {
+  hash: string
+  at: string
+  subject: string
+  /** `+ id`, `- id` and `~ id`. */
+  lines: string[]
+}
+
+/** `remote` null: no send or pull yet. */
+export type GitBackupInfo = { ok: true; remote: string | null; commits: GitCommitView[] } | GitBackupFailure
+
+export interface GitItem {
+  id: string
+  ai: string
+}
+
+/** The plan the person saw: the time it was made and its digest. */
+export interface GitSent {
+  at: string
+  mark: string
+}
+
+export interface GitPushView {
+  remote: string
+  branch: string
+  privacy: 'private' | 'unknown'
+  added: GitItem[]
+  removed: GitItem[]
+  changed: GitItem[]
+  leftOut: BackupLeftOutItem[]
+  /** Stays in the repository as it is, with why. */
+  kept: (GitItem & { reason: 'leftOut' | 'inAi' | 'policy' | 'blocked' | 'notHere'; why?: BackupLeftOutItem['reason'] })[]
+  profilesPrivate: number
+  stripped: BackupStripped[]
+  files: { path: string; size: number }[]
+  sent: GitSent
+}
+
+/** `changed`: something changed since the plan shown, so nothing was sent and this is the new one. */
+export type GitPushResult =
+  | { ok: true; state: 'plan'; plan: GitPushView; changed?: boolean }
+  | { ok: true; state: 'same'; plan: GitPushView }
+  | { ok: true; state: 'sent'; commit: string; items: number; profiles: number }
+  | GitBackupFailure
+
+export interface GitPullView {
+  remote: string
+  branch: string
+  items: (GitItem & { status: RestoreItem['status']; error?: string })[]
+  profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'
+  refused: (GitItem & { by: 'policy' | 'curation'; why: { pt: string; en: string } })[]
+  /** Catalog ids of what comes in and the security analysis found risk in. */
+  risk: string[]
+  /** What each connector that comes in runs, and the fields to fill in. */
+  connectors: (GitItem & { runs: string; fill: string[] })[]
+  /** Something new comes in. */
+  changes: boolean
+  mark: string
+}
+
+export type GitPullResult =
+  | { ok: true; state: 'plan'; plan: GitPullView; changed?: boolean }
+  | { ok: true; state: 'nothing'; plan: GitPullView }
+  | { ok: true; state: 'done'; plan: GitPullView; problem?: string }
+  | GitBackupFailure
+
 /** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
 export interface RestoreItem {
   id: string

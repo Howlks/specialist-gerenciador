@@ -4,7 +4,7 @@
 
 ## What it does
 
-Keeps the manager's preferences: language, theme, apps folder, automatic check, notifications and auto-update. The screen also shows the account, the version, the other windows, the app's own trash and how to uninstall.
+Keeps the manager's preferences: language, theme, apps folder, automatic check, notifications and auto-update. The screen also shows the account, the Git backup (`git-backup-screen.md`), the version, the other windows, the app's own trash and how to uninstall.
 
 ## Rules
 

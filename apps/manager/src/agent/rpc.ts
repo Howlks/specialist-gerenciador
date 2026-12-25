@@ -7,7 +7,7 @@ import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import { type BootData, type Entry, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
+import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
@@ -27,6 +27,7 @@ import { type SecurityReports, createSecurityReports } from './security-report.t
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
 import { type Rules, createRules } from './rules.ts'
+import { createGitBackup } from './git-backup.ts'
 import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -108,6 +109,16 @@ const skillAnswers = (v: unknown) => readSkillAnswers(v) ?? fail('answers')
 const skillTo = (v: unknown) => readSkillTo(v) ?? fail('to')
 const aiName = (v: unknown) => readAiName(v) ?? fail('ai')
 const draft = (v: unknown) => readDraft(v) ?? fail('profile')
+/** The repository of the Git backup: an address to check in the core, or null for the one kept. */
+const gitUrl = (v: unknown): string | null => (v === null ? null : text(v, 1000))
+const MARK = /^[0-9a-f]{64}$/
+const gitMark = (v: unknown): string | null => (v === null || (typeof v === 'string' && MARK.test(v)) ? v : fail('mark'))
+const gitSent = (v: unknown): GitSent | null => {
+  if (v === null) return null
+  const { at, mark } = (typeof v === 'object' && v ? v : {}) as Record<string, unknown>
+  if (typeof at !== 'string' || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || Number.isNaN(Date.parse(at)) || typeof mark !== 'string' || !MARK.test(mark)) return fail('sent')
+  return { at, mark }
+}
 const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
@@ -163,6 +174,7 @@ export function createRpc(d: RpcDeps) {
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+  const gitBackup = createGitBackup({ place, privateUnread: () => c.privateUnread(), policy: () => policy.read(), tool, jobsBusy: () => c.jobs.busy() })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
   const skills = createSkillMaker(ctx)
@@ -550,6 +562,19 @@ export function createRpc(d: RpcDeps) {
     },
     // The size of the open Claude Code sessions, for the cache warning: reads only, no path and no message text (cache-cost-warning.md R7).
     sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),
+    // The backup in the person's own Git repository (git-backup-screen.md): the address and the sends are free to read; a
+    // plan already runs git and reaches the network, so it needs the key too.
+    gitBackup: async () => gitBackup.info(),
+    gitPush: async (url, sent) => {
+      const [address, shown] = [gitUrl(url), gitSent(sent)]
+      inWindow(null)
+      return gitBackup.push(address, shown, lang())
+    },
+    gitPull: async (url, mark) => {
+      const [address, shown] = [gitUrl(url), gitMark(mark)]
+      inWindow(null)
+      return gitBackup.pull(address, shown, lang())
+    },
     // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
     rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),
     unifyRules: async (project) => {

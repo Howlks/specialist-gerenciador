@@ -16,6 +16,10 @@ import type {
   CommunityFeed,
   TipsFile,
   Feed,
+  GitBackupInfo,
+  GitPullResult,
+  GitPushResult,
+  GitSent,
   Hardware,
   InstallAi,
   HooksView,
@@ -160,6 +164,12 @@ export interface SaCalls {
   profileRestore(ai: Ai, shown: ChangeIds): Promise<Job | null>
   /** The Claude Code sessions a change would make read everything again; reads only (manager/cache-cost-warning.md R7). */
   sessions(): Promise<OpenSessions>
+  /** The Git repository of the library backup and its last sends; no network, reads only (manager/git-backup-screen.md R2). */
+  gitBackup(): Promise<GitBackupInfo>
+  /** The plan of a send (`sent` null), or the send, only if the plan is still the one shown; only with the window key (R4, R5). `url` null: the repository kept. */
+  gitPush(url: string | null, sent: GitSent | null): Promise<GitPushResult>
+  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). */
+  gitPull(url: string | null, mark: string | null): Promise<GitPullResult>
   /** The instruction and rule files each AI reads, in every conversation or also in one project (its id); reads only (manager/rules-and-overlap.md R2). */
   rules(project: string | null): Promise<RulesView>
   /** Creates the CLAUDE.md that reads AGENTS.md in that project, never over a file; only with the window key (R6). */
@@ -230,6 +240,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   skillPreview: true, skillCreate: true, skillProject: true,
   profiles: true, profilePreview: true, restorePreview: true, profileSave: true, profileDelete: true, profilePin: true, budgetSave: true, profileApply: true, profileRestore: true,
   sessions: true,
+  gitBackup: true, gitPush: true, gitPull: true,
   rules: true, unifyRules: true, overlap: true, libraryPreview: true, libraryMove: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]

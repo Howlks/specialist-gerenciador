@@ -1,26 +1,20 @@
 // "Regras e sobreposição" in the agent (spec manager/rules-and-overlap.md): reading needs no key and writes nothing; the
 // CLAUDE.md of a project and the library move only with the window key, never over a file. On a fake home: the real
 // ~/.claude and ~/.specialist-agent are not touched.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { createFakeHome, snapshot } from '../../../../packages/core/test/fake-home'
 import type { ChangeIds, OverlapView, ProfileChange, RulesView, UnifyResult } from '../../src/shared/types'
 import { createEnv } from '../../src/agent/env'
 import type { RunStep } from '../../src/agent/jobs'
 import { createRpc } from '../../src/agent/rpc'
 import { runTool } from '../../src/agent/tools'
+import { fakeHome, put, skill, snapshot } from '../fake-home'
 
 type Added = { kind: string; title: string; steps: RunStep[]; targets: string[] }
 
-const put = (path: string, text: string) => {
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, text)
-}
-const skill = (name: string, about: string) => `---\nname: ${name}\ndescription: ${about}\n---\nDo it.\n`
-
 function agent(lang: 'pt' | 'en' = 'en') {
-  const f = createFakeHome()
+  const f = fakeHome()
   const project = join(f.root, 'shop')
   put(join(f.home, '.claude', 'CLAUDE.md'), 'Answer in short sentences.\n')
   put(join(f.home, '.claude', 'rules', 'commits.md'), 'Write the commit message in the imperative.\n')
