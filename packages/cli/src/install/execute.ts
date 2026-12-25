@@ -6,7 +6,7 @@ import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
-import type { OS, Step } from '@specialist-agent/core/types'
+import type { McpServerConfig, OS, Step } from '@specialist-agent/core/types'
 import { openController } from '../context-controller.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 import { stepText } from './print.ts'
@@ -62,7 +62,7 @@ function createFolder(path: string, indent: string): boolean {
 type Done = 'rodou' | 'pulou' | 'falhou'
 
 /** Registers an MCP server in Cursor or Codex: the context controller's `register` (a fake one in the tests). */
-export type Register = (ai: 'cursor' | 'codex', name: string, config: { command: string; args: string[] } | { url: string }) => { status: 'created' | 'exists' | 'stored'; file: string }
+export type Register = (ai: 'cursor' | 'codex', name: string, config: McpServerConfig) => { status: 'created' | 'exists' | 'stored'; file: string }
 
 const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
 

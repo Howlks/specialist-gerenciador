@@ -10,7 +10,7 @@ import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/gi
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { refusalText } from '@specialist-agent/core/policy'
-import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, launchWords, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -102,7 +102,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
    */
   function otherAiStep(s: Step, T: ReturnType<typeof texts>): RunStep {
     if (s.type === 'mcp') {
-      const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].join(' ')
+      const launch = launchWords(s.config).join(' ')
       return fn(T.register(s.name, AI_LABEL[s.ai], launch), (log) => registerIn(controller(), s, log, T))
     }
     if (s.type === 'msg') {

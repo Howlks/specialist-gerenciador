@@ -62,8 +62,11 @@ export function splitWords(line: string): string[] | null {
   return out
 }
 
+/** A variable the catalog may set: a switch, on or off. Any other value is refused, so no key or path travels in a line or a link. */
+const SWITCH_RE = /^([A-Za-z_][A-Za-z0-9_]*)=(0|1|true|false|on|off)$/
+
 /**
- * Reads `claude mcp add --scope user [--transport http|sse|stdio] <name> -- <command> <args...>` or
+ * Reads `claude mcp add [--env <NAME>=0]... --scope user [--transport http|sse|stdio] <name> -- <command> <args...>` or
  * `... --transport http|sse <name> <url>`. null when the command is anything else, has another flag or another scope.
  */
 export function readMcpAdd(line: string): { name: string; transport: 'stdio' | 'http' | 'sse'; config: McpServerConfig } | null {
@@ -71,10 +74,13 @@ export function readMcpAdd(line: string): { name: string; transport: 'stdio' | '
   if (!w || w[0] !== 'claude' || w[1] !== 'mcp' || w[2] !== 'add') return null
   let transport: 'stdio' | 'http' | 'sse' = 'stdio'
   let scope = false
+  const env: Record<string, string> = {}
   let i = 3
   for (; i < w.length && w[i]!.startsWith('-') && w[i] !== '--'; i += 2) {
     const [flag, value] = [w[i]!, w[i + 1]]
+    const set = flag === '--env' ? SWITCH_RE.exec(value ?? '') : null
     if (flag === '--scope' && value === 'user') scope = true
+    else if (set) env[set[1]!] = set[2]!
     else if (flag === '--transport' && (value === 'http' || value === 'sse' || value === 'stdio')) transport = value
     else return null
   }
@@ -83,15 +89,37 @@ export function readMcpAdd(line: string): { name: string; transport: 'stdio' | '
   const rest = w.slice(i + 1)
   if (transport === 'stdio') {
     if (rest[0] !== '--' || !rest[1]) return null
-    return { name, transport, config: { command: rest[1], args: rest.slice(2) } }
+    return { name, transport, config: { command: rest[1], args: rest.slice(2), ...(Object.keys(env).length ? { env } : {}) } }
   }
-  if (rest.length !== 1 || !/^https?:\/\//.test(rest[0]!)) return null
+  if (Object.keys(env).length || rest.length !== 1 || !/^https?:\/\//.test(rest[0]!)) return null
   return { name, transport, config: { url: rest[0]! } }
 }
 
+/**
+ * The server an item registers in an AI other than Claude Code: its `mcp` field, with the variables of its `claude mcp add`
+ * line. The field has no place for them (an app that does not know a key of it refuses the whole catalog), so a line
+ * that sets one this cannot read gives null: the server never goes in without a switch the catalog asked for.
+ */
+export function catalogServer(m: { mcp?: unknown; i: { c?: unknown } }): McpServerConfig | null {
+  const field = readMcpField(m.mcp)
+  if (!field || 'url' in field) return field
+  const lines = (Array.isArray(m.i.c) ? m.i.c : []).filter((c): c is string => typeof c === 'string' && /^claude\s+mcp\s+add\s/.test(c.trim()))
+  const env: Record<string, string> = {}
+  for (const line of lines) {
+    const add = readMcpAdd(line)
+    if (add && 'command' in add.config) Object.assign(env, add.config.env)
+    else if (/\s(?:--env|-e)(?:\s|=)/.test(line.split(' -- ')[0]!)) return null
+  }
+  return Object.keys(env).length ? { ...field, env } : field
+}
+
+/** What the AI will run or reach, word by word, for the person to read: the variables first, as in a terminal. */
+export const launchWords = (config: McpServerConfig): string[] =>
+  'url' in config ? [config.url] : [...Object.entries(config.env ?? {}).map(([k, v]) => `${k}=${v}`), config.command, ...config.args]
+
 /** On Windows the AIs need `cmd /c` to run npx (the same rule as `claude mcp add` in Claude Code). */
 export const windowsLaunch = (config: McpServerConfig, os: OS): McpServerConfig =>
-  'command' in config && os === 'win' && config.command === 'npx' ? { command: 'cmd', args: ['/c', 'npx', ...config.args] } : config
+  'command' in config && os === 'win' && config.command === 'npx' ? { ...config, command: 'cmd', args: ['/c', 'npx', ...config.args] } : config
 
 export interface RecipeContext {
   os: OS
@@ -138,7 +166,7 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
     case 'mcp': {
       if (i.t !== 'cmd') return none
       // The catalog's `mcp` field (site/install-with-ai.md R12), read by the same rule as the site's links.
-      const field = readMcpField(m.mcp)
+      const field = catalogServer(m)
       const steps: Step[] = []
       for (const c of commands) {
         if (!/^claude\s/.test(c.trim())) {

@@ -632,7 +632,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
+     "claude mcp add --env COMFYUI_MCP_PANEL_AUTOINSTALL=0 --env COMFYUI_MCP_AUTOUPDATE=0 --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
     ]
    },
    "mcp": {
@@ -643,12 +643,12 @@
     ]
    },
    "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
-   "note": "Tem mais de 80 ferramentas, então pesa no contexto do Claude. Ligue só quando for gerar imagens.",
+   "note": "Tem mais de 80 ferramentas, então pesa no contexto do Claude. Ligue só quando for gerar imagens. Existe também um painel opcional que roda dentro do ComfyUI. Por padrão, o conector instala sozinho esse painel; aqui isso vem desligado, assim como a atualização automática do conector. O painel é a versão de desenvolvimento mais nova (nightly), código que nós não revisamos. Se quiser usar, procure comfyui-agent-panel no ComfyUI-Manager. Já tinha este conector antes deste aviso? O painel pode estar instalado: veja se há uma pasta comfyui-agent-panel ou comfyui-mcp-panel em custom_nodes, dentro do ComfyUI. Para tirar, feche o ComfyUI e apague a pasta. O app não troca um conector já instalado: remova o ComfyUI MCP e instale de novo para ele vir com as duas opções desligadas.",
    "en": {
     "sub": "Connects ComfyUI to Claude",
     "what": "You ask for the image in plain language and Claude builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.",
     "run": "Keep ComfyUI open and ask Claude Code for the image.",
-    "note": "It has over 80 tools, so it takes up a lot of Claude's context. Turn it on only when you're generating images.",
+    "note": "It has over 80 tools, so it takes up a lot of Claude's context. Turn it on only when you're generating images. There is also an optional panel that runs inside ComfyUI. By default the connector installs that panel by itself; here that comes turned off, and so does the connector's automatic update. The panel is the latest development version (nightly), code we did not review. If you want it, search for comfyui-agent-panel in ComfyUI-Manager. Did you already have this connector before this notice? The panel may be installed: look for a folder named comfyui-agent-panel or comfyui-mcp-panel in custom_nodes, inside ComfyUI. To remove it, close ComfyUI and delete the folder. The app does not change a connector that is already installed: remove ComfyUI MCP and install it again so it comes with both options off.",
     "powers": [
      "Generates images from your request, building the ComfyUI workflow itself",
      "Finds and downloads missing models from Hugging Face and CivitAI",

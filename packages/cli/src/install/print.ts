@@ -1,5 +1,5 @@
 // Shows the install plan in the terminal, with all commands before running.
-import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, launchWords } from '@specialist-agent/core/ai-recipe'
 import { advancedText } from '@specialist-agent/core/catalog'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import { textsIn } from '@specialist-agent/core/lang'
@@ -16,7 +16,7 @@ export function stepText(s: Step, lang: Lang = langOf()): string {
   if (s.type === 'mkdir') return tx('cria a pasta ', 'creates the folder ') + tilde(s.path)
   if (s.type === 'agents') return s.label
   if (s.type === 'mcp') {
-    const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].map(quoteArg).join(' ')
+    const launch = 'url' in s.config ? s.config.url : launchWords(s.config).map(quoteArg).join(' ')
     return tx(`registra o conector ${s.name} no ${AI_LABEL[s.ai]}: ${launch}`, `registers the connector ${s.name} in ${AI_LABEL[s.ai]}: ${launch}`)
   }
   return s.text

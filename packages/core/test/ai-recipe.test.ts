@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { readMcpAdd, splitWords } from '../src/ai-recipe.ts'
+import { catalogServer, launchWords, readMcpAdd, splitWords } from '../src/ai-recipe.ts'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { buildPlan, itemSteps } from '../src/plan.ts'
 import type { Catalog, OS } from '../src/types.ts'
@@ -96,6 +96,30 @@ describe('connectors (R12)', () => {
 
   it("the catalog's mcp field wins over the command", () => {
     expect(steps('field', 'cursor').steps).toEqual([{ type: 'mcp', ai: 'cursor', name: 'field', config: { command: 'npx', args: ['field-mcp@1.2.3'] } }])
+  })
+
+  it('the switches of the command go with the mcp field, and one that cannot be read leaves the item with no recipe', () => {
+    const mcp = { command: 'npx', args: ['-y', 'x@1.2.3'] }
+    const line = (flags: string) => ({ mcp, i: { c: [`claude mcp add ${flags}--scope user x -- npx -y x@1.2.3`] } })
+    expect(catalogServer(line('--env A_B=0 --env C=off '))).toEqual({ ...mcp, env: { A_B: '0', C: 'off' } })
+    expect(catalogServer(line(''))).toEqual(mcp)
+    expect(catalogServer({ mcp, i: {} })).toEqual(mcp)
+    for (const flags of ['--env KEY=sk-123 ', '-e A=0 ', '--env=A=0 ', '--env A ', '--env A=0 B=0 ']) expect(catalogServer(line(flags)), flags).toBeNull()
+    expect(catalogServer({ mcp: { url: 'https://a.example/mcp' }, i: {} })).toEqual({ url: 'https://a.example/mcp' })
+    expect(launchWords({ ...mcp, env: { A: '0' } })).toEqual(['A=0', 'npx', '-y', 'x@1.2.3'])
+    expect(readMcpAdd('claude mcp add --env A=0 --scope user --transport http x https://a.example/mcp')).toBeNull()
+  })
+
+  it('comfyui-mcp goes to every AI with the panel and the self-update off', () => {
+    const real = normalizeCatalog(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalog.json'), 'utf8')) as Catalog)
+    const m = real.items.find((x) => x.id === 'comfyui-mcp')!
+    const env = { COMFYUI_MCP_PANEL_AUTOINSTALL: '0', COMFYUI_MCP_AUTOUPDATE: '0' }
+    const flags = '--env COMFYUI_MCP_PANEL_AUTOINSTALL=0 --env COMFYUI_MCP_AUTOUPDATE=0'
+    for (const os of ['linux', 'mac', 'win'] as const) {
+      const plan = (ai: 'claude' | 'cursor' | 'codex') => buildPlan([m.id], real, indexCatalog(real), { os, base: BASE, home: H, join, ai, hasPrereq: () => true }).items.find((x) => x.m.id === m.id)!.steps
+      expect(plan('claude').map((s) => (s.type === 'shell' ? s.cmd : s.type))).toEqual([expect.stringContaining(`claude mcp add ${flags} --scope user comfyui -- `)])
+      for (const ai of ['cursor', 'codex'] as const) expect(plan(ai)).toEqual([expect.objectContaining({ type: 'mcp', name: 'comfyui', config: expect.objectContaining({ command: os === 'win' ? 'cmd' : 'npx', env }) })])
+    }
   })
 
   it('readMcpAdd and splitWords read only the shapes of R12', () => {

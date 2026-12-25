@@ -73,6 +73,7 @@ describe('what changes on the computer', () => {
     const pw = add('pw -- npx @playwright/mcp@0.0.86')
     expect(guide(pw).effects).toEqual([{ kind: 'connector', name: 'pw', launch: 'npx @playwright/mcp@0.0.86', remote: false }])
     expect(guide(pw, 'win').effects).toMatchObject([{ launch: 'cmd /c npx @playwright/mcp@0.0.86' }])
+    expect(guide(add('--env A=0 --env B=0 --scope user pw -- npx x@1.0.0')).effects).toEqual([{ kind: 'connector', name: 'pw', launch: 'A=0 B=0 npx x@1.0.0', remote: false }])
     expect(guide(pw, 'linux', { ai: 'cursor' }).effects).toEqual(guide(pw).effects)
     expect(guide(add('--transport http supa https://mcp.example.com/mcp')).effects).toEqual([{ kind: 'connector', name: 'supa', launch: 'https://mcp.example.com/mcp', remote: true }])
     expect(guide(add('--transport sse burp http://127.0.0.1:9876')).effects).toMatchObject([{ remote: false }])
