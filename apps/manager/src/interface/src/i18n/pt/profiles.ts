@@ -143,7 +143,7 @@ export const profiles = {
   'pf.ed.needId': 'Falta o nome no terminal.',
   'pf.m.title': (p, ai) => `Aplicar o perfil ${p} no ${ai}?`,
   'pf.m.backTitle': (ai) => `Voltar o ${ai} ao estado de antes?`,
-  'pf.m.backSub': 'Fica como era antes do primeiro perfil.',
+  'pf.m.backSub': 'O que um perfil guardou volta para onde estava antes do primeiro perfil.',
   'pf.m.loading': 'Lendo o que muda',
   'pf.m.failed': 'Não consegui ler o que mudaria. Feche e tente de novo.',
   'pf.m.nothing': 'Já está assim: nenhum item liga nem é guardado.',

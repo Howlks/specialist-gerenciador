@@ -33,7 +33,7 @@ The site shows the right command for the visitor's system. The installer (the co
 | `specialist-agent` command in the terminal | `~\.specialist-agent\bin`, added to the user PATH | `~/.local/bin` | `~/.local/bin` |
 | Uninstall | **Settings > Apps** or `specialist-agent agent uninstall` | `specialist-agent agent uninstall` | `specialist-agent agent uninstall` |
 
-`uninstall` removes the agent, the shortcuts and the autostart. With `--all-data`, it also deletes the settings and the log. The skills, plugins and programs the manager installed stay where they are.
+`uninstall` removes the agent, the shortcuts and the autostart. With `--all-data`, it also deletes the settings and the log, and takes the `specialist-router` skill and the `specialist-agent` connector out of your AIs; without it, those two stay. The skills, plugins and programs the manager installed stay where they are.
 
 ## Security
 

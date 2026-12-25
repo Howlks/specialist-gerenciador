@@ -3,10 +3,9 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { createContextController } from '@specialist-agent/core/node/context-controller'
-import { TOOL_FILTERS_FILE } from '@specialist-agent/core/node/tool-filters'
+import { MANAGER_ROUTER_NAME, createContextController } from '@specialist-agent/core/node/context-controller'
 import type { OS } from '@specialist-agent/core/types'
-import { AIS, LIBRARY_FOLDER, MANIFEST_FILE, PROFILES_FILE, SETTINGS_STASH_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, writeText } from 'specialist-context'
+import { AIS, AI_NAME, LIBRARY_FOLDER, MANIFEST_FILE, PROFILES_FILE, SETTINGS_STASH_FILE, TOOL_FILTERS_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, toolFiltersFromDisk, writeText } from 'specialist-context'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { psEncoded } from '@specialist-agent/manager/agent/system'
 import { LOADER, type AgentPaths } from './paths.ts'
@@ -496,8 +495,9 @@ export function storedItems(c: AgentPaths): StoredItems {
   const filters = join(c.root, TOOL_FILTERS_FILE)
   const tf = read(filters)
   if (tf) {
-    if (tf.version !== 1 || !tf.filters || typeof tf.filters !== 'object') r.unreadable.push(filters)
-    else r.filters = Object.keys(tf.filters).length
+    const on = toolFiltersFromDisk(tf)
+    if (on) r.filters = Object.keys(on).length
+    else r.unreadable.push(filters)
   }
   if (existsSync(join(c.root, PROFILES_FILE))) r.others.push(PROFILES_FILE)
   for (const folder of ['trash', 'removed', 'account']) {
@@ -525,6 +525,21 @@ export function refusesRemoveAll(c: AgentPaths): string | null {
   for (const file of g.unreadable) lines.push(tx(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`, `    · Could not read ${file}; to be safe it counts as full. Fix or delete the file by hand.`))
   lines.push(tx('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.', '  Without --all-data, uninstall removes only the agent and leaves your data.'))
   return lines.join('\n')
+}
+
+/**
+ * What an uninstall without --all-data says of the router and the connector the controller created: they stay, also with
+ * nothing stored. null: there is none. A manifest that cannot be read counts as none, because the command only informs.
+ */
+export function routerStays(c: AgentPaths, os: OS): string | null {
+  let ais: string
+  try {
+    const { created } = createContextController({ home: c.home, project: null, os, catalog: null }).library.read()
+    ais = AIS.filter((ai) => created.some((x) => x.ai === ai)).map((ai) => AI_NAME[ai]).join(', ')
+  } catch {
+    return null
+  }
+  return ais ? tx(`O roteador (a skill ${MANAGER_ROUTER_NAME}) e o conector do Specialist Agent seguem em: ${ais}. Para tirar os dois: npx specialist-agent agent uninstall --all-data`, `The router (the ${MANAGER_ROUTER_NAME} skill) and the Specialist Agent connector stay in: ${ais}. To take both out: npx specialist-agent agent uninstall --all-data`) : null
 }
 
 /** Removes from the AIs what the agent created (connector, router skill). What the user changed later stays. An unreadable file stops everything. */

@@ -1,12 +1,12 @@
 // A profile that keeps on only some tools of a connector (per-tool-profile.md), in a fake home. The files of the AIs are
-// compared byte by byte after applying and going back, with the person's own rules, comments and layout in them.
+// compared byte by byte after applying and going back, with the person's own rules, comments and layout in them. The code
+// is the specialist-context library's, and so are the tests of the text of each file; here it runs through the manager.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fullMcpCost, mcpNamesCost, measurementKey, measurementsToDisk, readConfigJsonc, toolCost, type McpConfig, type McpTool } from 'specialist-context'
 import { INSTALL_AIS, canFilterTools } from '../src/ais.ts'
 import { createContextController } from '../src/node/context-controller.ts'
-import { TOOL_LISTS, addDeny, addPermissions, applyEdit, denyRule, isAmbiguousConnector, openCodeDenies, openCodeTool, removeDeny, removePermissions, restoreEnabledTools, restoreToolList, setEnabledTools, setToolList, undoEdit } from '../src/node/tool-filter-text.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
 
 const tool = (name: string): McpTool => ({ name, description: `Does ${name} in the browser, with every detail a model needs.`, inputSchema: { type: 'object', properties: { target: { type: 'string', description: 'What to act on' } } } })
@@ -21,7 +21,8 @@ type Tools = Record<string, string[]>
 function setUp({ tools = { playwright: ['browser_navigate', 'browser_click'], blender: ['get_scene'] }, measured = true, extra = {}, profiles = {} }: { tools?: Tools; measured?: boolean; extra?: object; profiles?: object } = {}) {
   const h = createFakeHome()
   const root = join(h.home, '.specialist-agent')
-  write(join(root, 'profiles.json'), { version: 1, ...extra, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools }, plain: { name: 'Plain', keywords: ['zzz'] }, ...profiles } })
+  // The router stays once created: without it, the way back gives the very same files.
+  write(join(root, 'profiles.json'), { version: 1, router: false, ...extra, profiles: { shots: { name: 'Shots', keywords: ['zzz'], tools }, plain: { name: 'Plain', keywords: ['zzz'] }, ...profiles } })
   if (measured)
     write(
       join(root, 'mcp-measurements.json'),
@@ -41,129 +42,6 @@ const withoutPlugins = (h: Home) => rmSync(join(h.home, '.claude', 'plugins'), {
 /** Everything in the home but the manager's own folder and the .sa-bak copies. */
 const photo = (h: Home) => snapshot(h.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
 const connector = (ctl: ReturnType<typeof createContextController>, ai: 'claude' | 'codex' | 'cursor', name: string) => ctl.items(ai).find((i) => i.kind === 'mcp' && i.name === name)!
-
-describe('the text of each file (R5, R6)', () => {
-  const RULES = ['mcp__p__a', 'mcp__p__b']
-  const cases: Record<string, string> = {
-    'no permissions': '{\n  "theme": "dark"\n}\n',
-    'no deny': '{\n\t"permissions": {\n\t\t"allow": ["Bash(ls *)"]\n\t},\n\t"theme": "dark"\n}',
-    'a deny in lines': '{\r\n    "permissions": {\r\n        "deny": [\r\n            "Read(./.env)",\r\n            "WebFetch"\r\n        ]\r\n    }\r\n}\r\n',
-    'a deny on one line, spaced by hand': '{ "permissions" : { "deny":[ "Read(./.env)" , "Bash(rm *)" ],\n  "ask": [] }, "z": 1 }\n\n',
-    'an empty deny': '{\n  "permissions": {\n    "deny": [ ]\n  }\n}\n',
-    'one line': '{"permissions":{"allow":["x"]},"a":"} ] , \\" {"}',
-    'a byte order mark': '\uFEFF{\n  "a": 1\n}\n',
-    empty: '{}',
-  }
-  for (const [name, text] of Object.entries(cases)) {
-    it(`permissions.deny: ${name}`, () => {
-      const { base, edit } = addDeny(text, RULES)
-      const next = applyEdit(base, edit)
-      const before = JSON.parse(text.replace('\uFEFF', '')) as { permissions?: { deny?: string[] } }
-      const after = JSON.parse(next.replace('\uFEFF', '')) as { permissions: { deny: string[] } }
-      expect(after.permissions.deny).toEqual([...(before.permissions?.deny ?? []), ...RULES])
-      expect(after).toEqual({ ...before, permissions: { ...before.permissions, deny: after.permissions.deny } })
-      expect(undoEdit(next, edit)).toBe(text)
-      // Without the exact way back, the value is still the same as before.
-      const again = removeDeny(next, RULES, { permissions: !before.permissions, deny: !before.permissions?.deny })
-      expect(JSON.parse(again.replace('\uFEFF', ''))).toEqual(before)
-    })
-  }
-
-  it('the names follow the rules of Claude Code, and a name it would split is told apart', () => {
-    expect(denyRule('my.server', 'a')).toBe('mcp__my_server__a')
-    expect(isAmbiguousConnector('reports__v2')).toBe(true)
-    expect(isAmbiguousConnector('reports.')).toBe(true)
-    expect(isAmbiguousConnector('chrome-devtools')).toBe(false)
-  })
-
-  it('the names of OpenCode, and the last rule that matches decides', () => {
-    expect(openCodeTool('my.server', 'a b')).toBe('my_server_a_b')
-    const denied = (config: Record<string, unknown>) => ['p_a', 'p_b'].filter(openCodeDenies(config))
-    expect(denied({})).toEqual([])
-    expect(denied({ permission: 'deny' })).toEqual(['p_a', 'p_b'])
-    expect(denied({ permission: { 'p_*': 'deny', p_a: 'ask' } })).toEqual(['p_b'])
-    expect(denied({ permission: { p_a: 'allow', 'p_?': 'deny' } })).toEqual(['p_a', 'p_b'])
-    expect(denied({ tools: { p_a: false } })).toEqual(['p_a'])
-    expect(denied({ tools: { p_a: false }, permission: { '*': 'allow' } })).toEqual([])
-    // A rule for some arguments keeps the tool.
-    expect(denied({ permission: { p_a: { 'x *': 'deny' }, p_b: { '*': 'deny' } } })).toEqual(['p_b'])
-  })
-
-  const jsonc: Record<string, string> = {
-    'no permission': '{\n  "theme": "dark"\n}\n',
-    'comments and a last comma': '{\r\n\t// "permission": {},\r\n\t"permission": {\r\n\t\t"bash": "ask", /* mine } */\r\n\t\t"p_*": "ask", // here\r\n\t},\r\n\t"url": "http://x" // end\r\n}\r\n',
-    'only a comment in it': '{\n  "permission": {\n    // none yet\n  }\n}\n',
-    'one line': '{"permission":{"bash":"ask"},"a":[1,{"b":"}"}]}',
-    'one word for all': '{ "permission": "ask" }',
-    empty: '{}',
-  }
-  for (const [name, text] of Object.entries(jsonc)) {
-    it(`permission of OpenCode: ${name}`, () => {
-      const value = (x: string) => readConfigJsonc('opencode.json', x)
-      const before = value(text)
-      const edit = addPermissions(text, ['p_a', 'p_b'])
-      const next = applyEdit(text, edit)
-      const own = typeof before.permission === 'string' ? { '*': before.permission } : (before.permission as object | undefined)
-      expect(value(next)).toEqual({ ...before, permission: { ...own, p_a: 'deny', p_b: 'deny' } })
-      expect(Object.keys(value(next).permission as object).slice(-2)).toEqual(['p_a', 'p_b'])
-      expect(undoEdit(next, edit)).toBe(text)
-      const again = removePermissions(next, ['p_a', 'p_b'], before.permission === undefined)
-      expect(value(again)).toEqual({ ...before, ...(own ? { permission: own } : {}) })
-      for (const comment of ['/* mine } */', '// here', '// end', '// none yet']) expect(again.includes(comment)).toBe(text.includes(comment))
-      // Changed by hand after the profile: it is the person's now.
-      expect(value(removePermissions(next.replace('"p_b": "deny"', '"p_b": "ask"'), ['p_a', 'p_b'], before.permission === undefined)).permission).toEqual({ ...own, p_b: 'ask' })
-    })
-  }
-
-  it.each(['antigravity', 'gemini-cli', 'vscode'] as const)('the list inside the connector: %s', (ai) => {
-    const { allow } = TOOL_LISTS[ai]
-    for (const [text, previous] of [
-      ['{\n  "mcpServers": {\n    "a": {\n      "command": "n" // mine\n    },\n    "b": {}\n  }\n}\n', null],
-      [`{"mcpServers":{"b":{},"a":{"${allow}":[ "q" ,"*"],"command":"n"}}}`, '[ "q" ,"*"]'],
-      [`{\r\n\t"mcpServers": {\r\n\t\t"a": {\r\n\t\t\t"${allow}": [\r\n\t\t\t\t"q", // why\r\n\t\t\t],\r\n\t\t},\r\n\t},\r\n}`, '[\r\n\t\t\t\t"q", // why\r\n\t\t\t]'],
-    ] as const) {
-      const e = setToolList(text, 'a', allow, ['one', 'two'])
-      if ('reason' in e) throw new Error(e.reason)
-      expect(e.previous).toBe(previous)
-      const next = applyEdit(text, e.edit)
-      const servers = (x: string) => readConfigJsonc('x.json', x).mcpServers as Record<string, object>
-      expect(servers(next)).toEqual({ ...servers(text), a: { ...servers(text).a, [allow]: ['one', 'two'] } })
-      expect(undoEdit(next, e.edit)).toBe(text)
-      expect(restoreToolList(next, 'a', allow, e.line, e.previous)).toBe(text)
-      const theirs = next.replace('"two"', '"three"')
-      expect(restoreToolList(theirs, 'a', allow, e.line, e.previous)).toBe(theirs)
-    }
-    expect(setToolList('{"mcpServers":{}}', 'a', allow, ['x'])).toEqual({ reason: 'no-table' })
-  })
-
-  const table = (body: string, eol = '\n') => ['model = "x"', '', '[mcp_servers.a]', ...body.split('\n'), '', '[mcp_servers."b.c"] # mine', 'command = "z"'].join(eol)
-  it('enabled_tools: only its line changes, and it comes back', () => {
-    for (const eol of ['\n', '\r\n']) {
-      for (const [body, previous] of [['command = "n"', null], ['command = "n"\n  enabled_tools   = ["q", "#w"]   # by hand', '  enabled_tools   = ["q", "#w"]   # by hand'], ['args = [\n  "[mcp_servers.a]", # no table\n  "enabled_tools = 1",\n]', null]] as const) {
-        const text = table(body, eol)
-        const e = setEnabledTools(text, 'a', ['one', 'two'])
-        if ('reason' in e) throw new Error(e.reason)
-        expect(e.previous).toBe(previous)
-        const next = applyEdit(text, e.edit)
-        expect(next.split(eol)).toContain('enabled_tools = ["one", "two"]')
-        expect(undoEdit(next, e.edit)).toBe(text)
-        expect(restoreEnabledTools(next, 'a', e.line, e.previous)).toBe(text)
-        // Changed by hand after the profile: it is the person's now.
-        const theirs = next.replace('"two"', '"three"')
-        expect(restoreEnabledTools(theirs, 'a', e.line, e.previous)).toBe(theirs)
-      }
-    }
-  })
-
-  it('enabled_tools: a table at the end of the file with no line break, a value in several lines and a missing table', () => {
-    const e = setEnabledTools('[mcp_servers.a]', 'a', ['x'])
-    if ('reason' in e) throw new Error(e.reason)
-    expect(applyEdit('[mcp_servers.a]', e.edit)).toBe('[mcp_servers.a]\nenabled_tools = ["x"]')
-    expect(setEnabledTools(table('enabled_tools = [\n  "q",\n]'), 'a', ['x'])).toEqual({ reason: 'multiline-value' })
-    expect(setEnabledTools(table('command = "n"'), 'nope', ['x'])).toEqual({ reason: 'no-table' })
-    expect(applyEdit(table(''), (setEnabledTools(table(''), 'b.c', ['x']) as { edit: Parameters<typeof applyEdit>[1] }).edit)).toContain('# mine\nenabled_tools = ["x"]\ncommand')
-  })
-})
 
 describe('applying a profile with tools (R2 to R12)', { timeout: 60000 }, () => {
   it('Claude Code gets the rules after the ones of the person, and going back gives the same bytes', () => {

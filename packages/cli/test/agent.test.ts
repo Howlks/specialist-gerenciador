@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
-import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, DELETE_LATER_LAUNCHER, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
+import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, DELETE_LATER_LAUNCHER, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, routerStays, folderVersion } from '../src/agent/installation.ts'
 import { PATH_CHANGED_MARK, PATH_CHANGED_NO_COPY_MARK, windowsHeader, windowsCommand, desktopOpenLinux, desktopAutostartLinux, macExecutable, infoPlistMac, launchAgentMac, windowsShortcutLines, windowsPathLines, windowsLeftoverLines, windowsRemoveShortcutLines, windowsRemovePathLines, windowsSetupScript, windowsRemoveScript } from '../src/agent/systems.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -993,10 +993,12 @@ describe('remove --all-data: other data and the connector (#124)', () => {
     expect(msg).not.toContain('ligue na janela')
   })
 
-  it('without --all-data the connector stays', () => {
+  it('uninstall without --all-data says where the router stays, and nothing when there is none', () => {
     const { home, c } = fakeHome()
+    expect(routerStays(c, 'linux')).toBeNull()
     createContextController({ home, project: null, env: {}, os: 'linux', catalog: null }).ensureRouter('cursor')
     remove({ os: 'linux', c, all: false, run: noRun })
+    expect(routerStays(c, 'linux')).toMatch(/specialist-router.*: Cursor\. .*npx specialist-agent agent uninstall --all-data$/)
     expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers['specialist-agent']).toBeDefined()
   })
 })

@@ -71,7 +71,7 @@ describe('library --project', () => {
 
   it('accepts --project in the router', async () => {
     const requests: unknown[] = []
-    const ctl = { present: () => ['claude'], ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
+    const ctl = { present: () => ['claude'], profilesConfig: () => ({}), ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
     expect(await library(ctl, ['router'], { project: true })).toBe(0)
     expect(requests).toEqual([{ project: true, simulate: false }])
   })

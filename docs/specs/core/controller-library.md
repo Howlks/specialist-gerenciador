@@ -4,12 +4,12 @@
 
 ## What it does
 
-Takes an item out of the AI's context without deleting it: the item goes to `~/.specialist-agent/library`, with the way back written down. The library code is `specialist-context` ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `3.1.0`); `specialist-agent library store|return|router|list` is the manager's interface to it.
+Takes an item out of the AI's context without deleting it: the item goes to `~/.specialist-agent/library`, with the way back written down. The library code is `specialist-context` ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `3.2.0`); `specialist-agent library store|return|router|list` is the manager's interface to it.
 
 ## Rules
 
-R1. How storing and returning work is the library's rule: [Controller, "Library"](https://github.com/Howlks/specialist-agent/blob/v3.1.0/docs/areas/controller.md#library). That covers what is manageable, the four levers, the manifest, the order of keys, the atomic write with `fsync`, the `.sa-bak` copy, the check that another program did not write the file in between, the move to another disk, deleting and copying without `fs.rmSync` alone or `fs.cpSync`, targets, `--all` and the description of a server without its arguments.
-R2. The files are the library's, with English names and keys: `library/manifest.json`, `profiles.json`, `controller.json`, `mcp-measurements.json` and `saved-settings.json` in `~/.specialist-agent` ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v3.1.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)). Nothing is migrated: the files a 3.2.0 manager wrote under Portuguese names are never read or changed (`planned/english-names.md` R26).
+R1. How storing and returning work is the library's rule: [Controller, "Library"](https://github.com/Howlks/specialist-agent/blob/v3.2.0/docs/areas/controller.md#library). That covers what is manageable, the four levers, the manifest, the order of keys, the atomic write with `fsync`, the `.sa-bak` copy, the check that another program did not write the file in between, the move to another disk, deleting and copying without `fs.rmSync` alone or `fs.cpSync`, targets, `--all` and the description of a server without its arguments.
+R2. The files are the library's, with English names and keys: `library/manifest.json`, `profiles.json`, `controller.json`, `mcp-measurements.json` and `saved-settings.json` in `~/.specialist-agent` ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v3.2.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)). Nothing is migrated: the files a 3.2.0 manager wrote under Portuguese names are never read or changed (`planned/english-names.md` R26).
 R3. `library` without an action lists what is stored. Actions: `store` (alias `add`), `return`, `router` and `list`, in English only (`core/cli-commands.md` R21). An unknown action is a usage error.
 R4. `--ai` takes `claude`, `cursor`, `codex` or `all`; `claude-code` counts as `claude`. Another value is a usage error. Without `--ai` or with `all`, each target applies in the AI where it exists.
 R5. `store` and `return` need a target or `--all`; without one, it is a usage error. `--dry-run` is the library's `simulate`: it shows what would change, without touching anything.
@@ -20,11 +20,11 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Files
 
-- `packages/cli/src/commands/library.ts:96` — `library`; `:86` — `LIBRARY_ACTIONS`; `:47` — `showChange`, the result of a change
+- `packages/cli/src/commands/library.ts:103` — `library`; `:93` — `LIBRARY_ACTIONS`; `:54` — `showChange`, the result of a change
 - `packages/cli/src/context-controller.ts:51` — `readAi` (R4)
-- `packages/core/src/node/context-controller.ts:427` — `store`; `:569` — `unstore`; both give the router lines with the manager's names
+- `packages/core/src/node/context-controller.ts:271` — `store`; `:368` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:173` — `moveDir` (R8)
-- `packages/cli/src/agent/installation.ts:79` — `copyPackage`; `:531` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
+- `packages/cli/src/agent/installation.ts:78` — `copyPackage`; `:546` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/remove.ts)
 
 ## Tests

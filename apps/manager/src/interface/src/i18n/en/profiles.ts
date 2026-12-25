@@ -143,7 +143,7 @@ export const profiles = {
   'pf.ed.needId': 'The name in the terminal is missing.',
   'pf.m.title': (p, ai) => `Apply the ${p} profile in ${ai}?`,
   'pf.m.backTitle': (ai) => `Take ${ai} back to how it was?`,
-  'pf.m.backSub': 'It goes back to how it was before the first profile.',
+  'pf.m.backSub': 'What a profile stored goes back to where it was before the first profile.',
   'pf.m.loading': 'Reading what changes',
   'pf.m.failed': 'Could not read what would change. Close this and try again.',
   'pf.m.nothing': 'It is already like this: no item turns on or gets stashed.',

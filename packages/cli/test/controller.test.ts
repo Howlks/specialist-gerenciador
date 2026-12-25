@@ -11,6 +11,7 @@ import { MANAGER_SERVER_ARGS, createContextController, managerRouterRule, manage
 import { snapshot, createFakeHome, write } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
 import { AIS, AI_NAME, type Ai } from 'specialist-context'
+import { library, routerLine } from '../src/commands/library.ts'
 import { profile } from '../src/commands/profile.ts'
 import { CLIENT_SUBSTRINGS, MCP_CLIENTS, aiOfClient, readAi } from '../src/context-controller.ts'
 import { loadCliCatalog } from '../src/context.ts'
@@ -405,7 +406,10 @@ describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }
     expect(status.beforeProfile).toBe(status.total - r.savings)
     expect(snapshot(fakeHome.root)).toEqual(before)
     ctl.restore('claude')
-    expect(ctl.context(['claude'])[0]!.total).toBe(start)
+    // The router stays, and it is the only thing more than before.
+    const { total, items } = ctl.context(['claude'])[0]!
+    expect(total).toBe(status.beforeProfile)
+    expect(total - items.filter((i) => i.name === 'specialist-router' || i.name === 'specialist-agent').reduce((n, i) => n + i.tokens, 0)).toBe(start)
   })
 
   it('tool search off is said; an unknown client is an error', async () => {
@@ -449,11 +453,40 @@ describe("the manager's router and connector over the library", { timeout: 30000
     // Measuring never starts the manager's own connector.
     expect(ctl.adapters.claude.servers().map((s) => s.name)).toEqual(['playwright', 'postgres'])
 
-    // Returning the last item takes out what was created, router lines with the manager's names.
+    // Returning the last item leaves both where they are.
     const [back] = ctl.unstore(['frontend-ui'], { ai: 'claude' })
-    expect(back!.router).toEqual([`- ${routerFile(fakeHome.home, '.claude', 'skills')}`, `- ${join(fakeHome.home, '.claude.json')} (mcpServers.specialist-agent)`])
-    expect(existsSync(dirname(routerFile(fakeHome.home, '.claude', 'skills')))).toBe(false)
-    expect(json(join(fakeHome.home, '.claude.json')).mcpServers['specialist-agent']).toBeUndefined()
+    expect([back!.enable.map((i) => i.name), back!.router]).toEqual([['frontend-ui'], []])
+    expect(readFileSync(routerFile(fakeHome.home, '.claude', 'skills'), 'utf8')).toBe(managerRouterSkill())
+    expect(json(join(fakeHome.home, '.claude.json')).mcpServers['specialist-agent']).toMatchObject({ command: 'npx' })
+  })
+
+  it('"router": false in profiles.json: none is created, what was created leaves at the next change, and what the person changed stays and is told', async () => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
+    const router = routerFile(fakeHome.home, '.claude', 'skills')
+    const connector = join(fakeHome.home, '.claude.json')
+    ctl.store(['frontend-ui'], { ai: 'claude' })
+    writeFileSync(router, 'mine now')
+    write(join(fakeHome.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
+    const [r] = ctl.unstore(['frontend-ui'], { ai: 'claude' })
+    expect(r!.router).toEqual([`- ${connector} (mcpServers.specialist-agent)`, `= ${router}`])
+    expect(readFileSync(router, 'utf8')).toBe('mine now')
+    expect(json(connector).mcpServers['specialist-agent']).toBeUndefined()
+    expect(ctl.store(['cursor-web'], { ai: 'cursor' })[0]!.router).toEqual([])
+    expect(json(join(fakeHome.home, '.cursor', 'mcp.json')).mcpServers['specialist-agent']).toBeUndefined()
+
+    const lines = r!.router.map(routerLine)
+    expect(lines[0]).toMatch(/^(tirei|removed) .*mcpServers\.specialist-agent/)
+    expect(lines[1]).toMatch(/SKILL\.md (foi mudado por você e ficou no lugar|was changed by you and stayed in place)$/)
+    const said: string[] = []
+    const spy = vi.spyOn(console, 'log').mockImplementation((x = '') => void said.push(String(x)))
+    try {
+      expect(await library(ctl, ['router'], {})).toBe(0)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(said.join('\n')).toMatch(/profiles\.json (tem|has) "router": false/)
+    expect(existsSync(routerFile(fakeHome.home, '.cursor', 'skills'))).toBe(false)
   })
 
   it('Cursor with --project gets the .mdc rule; on Windows the connector runs through cmd /c and an npx one is updated', () => {
@@ -480,14 +513,14 @@ describe("the manager's router and connector over the library", { timeout: 30000
     expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).not.toContain('[mcp_servers.specialist-agent]')
   })
 
-  it("when Claude Code's router goes, Cursor, which relied on it and still has something stored, gets its own", () => {
+  it("Cursor reads Claude Code's router: it keeps it when Claude Code's library empties, and gets no second one", () => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
     ctl.store(['frontend-ui'], { ai: 'claude' })
     expect(ctl.store(['cursor-web'], { ai: 'cursor' })[0]!.router).toEqual(['specialist-agent (MCP)'])
     ctl.unstore(['frontend-ui'], { ai: 'claude' })
-    expect(existsSync(routerFile(fakeHome.home, '.claude', 'skills'))).toBe(false)
-    expect(readFileSync(routerFile(fakeHome.home, '.cursor', 'skills'), 'utf8')).toBe(managerRouterSkill())
+    expect(readFileSync(routerFile(fakeHome.home, '.claude', 'skills'), 'utf8')).toBe(managerRouterSkill())
+    expect(existsSync(routerFile(fakeHome.home, '.cursor', 'skills'))).toBe(false)
   })
 
   it("the plugin stands in for the connector only where Claude Code loads it: not from another project's scope, not when this project turns it off", () => {
@@ -529,7 +562,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile enables and disables, and --restore leaves everything as before', async () => {
+  it('profile enables and disables, and --restore leaves everything as before, but for the router, which stays', async () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
@@ -550,7 +583,12 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
     const rollback = await confirmed(fakeHome, [], { restore: true })
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
-    expect(photo()).toEqual(before)
+    const { 'home/.claude/skills/specialist-router/SKILL.md': router, 'home/.claude.json': servers, ...rest } = photo()
+    const { 'home/.claude.json': serversBefore, ...restBefore } = before
+    expect(rest).toEqual(restBefore)
+    expect(router).toBe(managerRouterSkill())
+    const { 'specialist-agent': _, ...own } = JSON.parse(servers!).mcpServers
+    expect({ ...JSON.parse(servers!), mcpServers: own }).toEqual(JSON.parse(serversBefore!))
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
   })
 
@@ -633,7 +671,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library', 'store', 'blender', '--ai', 'codex').code).toBe(0)
     expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).toMatch(/\[mcp_servers\.blender\]\nenabled = false/)
     expect(run(fakeHome, 'library', 'return', 'blender', '--ai', 'codex').code).toBe(0)
-    expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).toBe(toml)
+    expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8').split('\n[mcp_servers.specialist-agent]')[0]!.trimEnd()).toBe(toml.trimEnd())
     expect(run(fakeHome, 'library', 'store').code).toBe(1)
     expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
     expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
