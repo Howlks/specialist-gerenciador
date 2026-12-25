@@ -477,3 +477,6 @@ export function writeUnify(plan: UnifyPlan): void {
     throw new InstructionsError(code === 'EEXIST' ? 'exists' : 'write', code)
   }
 }
+
+/** The Claude Code rule of this name is stored in the library: it comes back from there, not by an install. */
+export const ruleInLibrary = (ctl: InstructionSource, name: string): boolean => readInstructions(ctl, ['claude']).ais.some((r) => r.files.some((f) => f.id === `claude:rule:${name}` && f.state === 'library'))

@@ -96,3 +96,13 @@ export function forgetMarketplace(p: MarketplacePlace, name: string): void {
   const { [name]: gone, ...rest } = readRecord(p)
   if (gone !== undefined) writeRecord(p, rest)
 }
+
+/** A plugin as the marketplace in `folder` lists it, and its version: the entry's or, for a plugin inside the marketplace, its own `plugin.json`'s. */
+export function pluginInMarketplace(folder: string, name: string): { entry: Json; version: string | null } | null {
+  const plugins = readObject(join(folder, '.claude-plugin', 'marketplace.json'))?.plugins
+  const entry = Array.isArray(plugins) ? plugins.filter(isObject).find((p) => p.name === name) : undefined
+  if (!entry) return null
+  const own = () => (typeof entry.source === 'string' ? readObject(join(folder, entry.source, '.claude-plugin', 'plugin.json'))?.version : null)
+  const version = entry.version || own()
+  return { entry, version: typeof version === 'string' ? version : null }
+}

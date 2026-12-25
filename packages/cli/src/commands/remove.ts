@@ -17,7 +17,8 @@ import { findEntries, kindOf, typedId } from '../installed.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { openEngine, printPolicyRefused, type Engine } from '../manager-engine.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { bringBackRemoved, npmInstall, undoProblem } from '../removals.ts'
+import { bringBackRemoved, npmInstall, pluginVersionNow, ruleReturn, undoProblem } from '../removals.ts'
+import { showTarget } from './rules-install.ts'
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, quoteArg, say, tilde, wrap } from '../ui.ts'
 
 const nothing = () => tx('Nada foi removido.', 'Nothing was removed.')
@@ -179,14 +180,23 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
 }
 
 /** Where an item goes back to: its AI, or the computer for a program, an app folder and a mark. */
-const placeOf = (r: Removed) => (r.ai ? AI_NAME[r.ai] : tx('computador', 'computer'))
+const placeOf = (r: Removed) => (r.kind === 'rule' ? and(new Set(r.ais)) : r.ai ? AI_NAME[r.ai] : tx('computador', 'computer'))
 /** The window records the catalog's name in one language: the terminal shows its own. */
 const nameIn = (engine: Engine | null, r: Removed) => {
-  const item = r.kind === 'connector' ? undefined : engine?.c.index.byId[r.catalogId ?? '']
+  const item = r.kind === 'connector' || r.kind === 'rule' ? undefined : engine?.c.index.byId[r.catalogId ?? '']
   return item ? localize(item, langOf()).name : r.name
 }
 /** The window of older versions removed without a record: said, instead of leaving the person looking for it. */
 const noRecord = () => tx('O que uma versão antiga da janela removeu não tem registro e não volta por aqui: procure na lixeira do sistema e em ~/.specialist-agent (trash e removed).', 'What the window of an older version removed has no record and does not come back from here: look in the system trash and in ~/.specialist-agent (trash and removed).')
+
+/** A rule's record has only its name, which is its id in the catalog and what the policy knows (core/team-policy.md R21). */
+const catalogIdOf = (r: Removed) => (r.kind === 'rule' ? r.name : r.catalogId)
+/** A plugin that may not come back as it left: both versions, before the question. */
+const versions = (left: string | undefined, now: string | null) =>
+  [
+    left ? tx(`Saiu na versão ${left}`, `It left in version ${left}`) : tx('A versão que saiu não foi anotada', 'The version that left was not noted'),
+    now ? tx(`volta na ${now}, a que o marketplace tem agora.`, `it comes back in ${now}, the one the marketplace has now.`) : tx('não consegui saber qual o marketplace tem agora: pode voltar em outra.', 'I could not tell which one the marketplace has now: it may come back in another.'),
+  ].join(tx(' e ', ' and '))
 
 /** `remove --undo`: the last removal, from the window or from here, or the last one of each name. */
 async function undo(ctl: ContextController, targets: string[], flags: Flags, readPolicy: () => ContextPolicy): Promise<number> {
@@ -204,7 +214,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   const engine = problems.length ? null : await openEngine({ changes: !flags.dryRun, home })
   if (!problems.length && !engine) return 1
   for (const r of engine ? items : []) {
-    const item = engine!.c.index.byId[r.catalogId ?? '']
+    const item = engine!.c.index.byId[catalogIdOf(r) ?? '']
     if (isBlockedItem(item)) problems.push(tx(`${nameIn(engine, r)}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${nameIn(engine, r)}: blocked by our review. ${blockedNote(item, 'en')}`))
   }
   if (problems.length) {
@@ -212,14 +222,22 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
     say(c.dim('  ' + unchanged))
     return 1
   }
-  if (stopContextChange({ enable: items }, readPolicy())) return 1
+  if (stopContextChange({ enable: items.map((r) => ({ ...r, catalogId: catalogIdOf(r) })) }, readPolicy())) return 1
   say()
   say('  ' + c.bold(tx('Vai voltar', 'Will come back')))
   for (const r of items) {
+    if (r.kind === 'rule') {
+      say(wrap(tx(`${r.name} (regra)`, `${r.name} (rule)`), 4))
+      for (const t of ruleReturn(r, ctl)?.targets ?? []) showTarget(t, !!r.project)
+      continue
+    }
     const how = r.kind === 'files' ? tx(`de ${tilde(r.to)} para ${tilde(r.from)}`, `from ${tilde(r.to)} to ${tilde(r.from)}`) : r.kind === 'connector' ? tx(`a configuração guardada volta para ${tilde(leverFile(r.lever))}`, `the kept configuration goes back to ${tilde(leverFile(r.lever))}`) : r.kind === 'npm' ? tx('o npm baixa e instala de novo', 'npm downloads and installs it again') : r.kind === 'mark' ? tx('volta a marca de instalado', 'the installed mark comes back') : tx('o Claude Code baixa e instala de novo', 'Claude Code downloads and installs it again')
     say(wrap(`${nameIn(engine, r)} (${placeOf(r)}): ${how}`, 4))
     if (r.kind === 'npm') say(c.dim(`      $ npm ${npmInstall(r).map(quoteArg).join(' ')}`))
     if (r.kind !== 'plugin') continue
+    const now = await pluginVersionNow(r, engine!)
+    if (now && now === r.version) say(c.dim(wrap(tx(`Volta na mesma versão em que saiu: ${now}.`, `It comes back in the version that left: ${now}.`), 6)))
+    else say(c.yellow(wrap(versions(r.version, now), 6)))
     if (r.marketplace && !Object.hasOwn(knownMarketplaces(engine!.ctx), r.marketplace.name)) say(c.dim(`      $ claude plugin marketplace add ${quoteArg(r.marketplace.source)}`))
     say(c.dim(`      $ claude plugin install ${quoteArg(r.plugin)} --scope ${r.scope}`))
   }
@@ -242,8 +260,8 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   }
   forgetRemoved(home, back)
   await engine!.done()
-  const ais = back.flatMap((r) => r.ai ?? [])
-  if (ais.length) say(c.dim(tx(`  Vale numa sessão nova do ${and(ais)}.`, `  Takes effect in a new ${and(ais)} session.`)))
+  const ais = new Set(back.flatMap((r) => (r.kind === 'rule' ? r.ais : (r.ai ?? []))))
+  if (ais.size) say(c.dim(tx(`  Vale numa sessão nova do ${and(ais)}.`, `  Takes effect in a new ${and(ais)} session.`)))
   if (back.length && readRemovals(home).length) say(c.dim(tx(`  Há remoções mais antigas guardadas: ${CLI} remove --undo traz a próxima.`, `  Older removals are kept: ${CLI} remove --undo brings the next one.`)))
   return back.length === items.length ? 0 : 1
 }

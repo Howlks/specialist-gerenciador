@@ -155,6 +155,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
             ))}
           </ul>
           {result.done.length > 0 && <Note>{t('ri.newSession')}</Note>}
+          {remove && result.done.length > 0 && <Note>{t(result.unrecorded ? 'ri.unrecorded' : 'ri.undo')}</Note>}
         </ModalBody>
         <ModalFooter>
           <Button variant="pri" onClick={a.closeModal}>

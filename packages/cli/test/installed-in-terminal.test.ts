@@ -1,7 +1,8 @@
 // list, update, rollback, remove and remove --undo (core/cli-update-and-list.md): the real terminal with a fake home folder, a
 // local git repository in the place of GitHub's, a catalog that reviewed one of its commits and a fake `claude` command.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { AIS, type Ai } from 'specialist-context'
@@ -236,7 +237,14 @@ function withClaude() {
 
   const plugins = join(s.home, '.claude', 'plugins')
   write(join(plugins, 'installed_plugins.json'), { version: 2, plugins: { 'ours-tool@ours': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'vid') }], 'theirs-tool@theirs': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'hooky') }] } })
-  write(join(plugins, 'known_marketplaces.json'), { ours: { source: { source: 'github', repo: 'acme/ours' } }, theirs: { source: { source: 'github', repo: 'acme/theirs' } } })
+  // Today `ours` has another version, in its repository, and `theirs` the same one, in the copy Claude Code keeps.
+  const list = (folder: string, name: string, version: string) => write(join(folder, '.claude-plugin', 'marketplace.json'), { name, plugins: [{ name: `${name}-tool`, source: './', version }] })
+  const [upstream, theirs] = [join(s.root, 'ours'), join(plugins, 'marketplaces', 'theirs')]
+  list(upstream, 'ours', '2.0.0')
+  list(theirs, 'theirs', '1.0.0')
+  write(join(s.home, '.gitconfig'), `[user]\n\tname = Ana\n\temail = ana@example.com\n[url "${pathToFileURL(upstream).href}"]\n\tinsteadOf = https://github.com/acme/ours\n`)
+  for (const args of [['init', '-q'], ['add', '-A'], ['commit', '-qm', 'one']]) s.git(upstream, ...args)
+  write(join(plugins, 'known_marketplaces.json'), { ours: { source: { source: 'github', repo: 'acme/ours' } }, theirs: { source: { source: 'github', repo: 'acme/theirs' }, installLocation: theirs } })
   write(join(s.home, '.claude', 'settings.json'), { enabledPlugins: { 'ours-tool@ours': false, 'theirs-tool@theirs': true } })
   // An install of ours brought `ours`; the person added `theirs`.
   write(join(s.home, '.specialist-agent', 'marketplaces.json'), { version: 1, marketplaces: { ours: 'acme/ours' } })
@@ -455,6 +463,111 @@ describe('what the window removes comes back from the terminal', { timeout: 300_
     expect(s.settings().enabledPlugins['ours-tool@ours']).toBe(false)
   })
 
+  it('a plugin that comes back in another version says both before the question', async () => {
+    const s = withClaude()
+    const w = await windowOf(s)
+    await w.remove('plugin:theirs-tool@theirs')
+    await w.remove('plugin:ours-tool@ours')
+    const temps = () => readdirSync(tmpdir()).filter((n) => n.startsWith('sa-marketplace-'))
+    const before = temps()
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Saiu na versão 1.0.0 e volta na 2.0.0, a que o marketplace tem agora.')
+    // Without --yes and with nobody to answer, the versions show and nothing changes.
+    const asked = s.run('remove', '--undo')
+    expect([asked.code, asked.text]).toEqual([1, expect.stringContaining('volta na 2.0.0')])
+    expect(s.run('remove', '--undo', 'theirs-tool', '--dry-run').text).toContain('Volta na mesma versão em que saiu: 1.0.0.')
+    // The repository does not answer, and a record of before has no version.
+    rmSync(join(s.root, 'ours'), { recursive: true, force: true })
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain('Saiu na versão 1.0.0 e não consegui saber qual o marketplace tem agora: pode voltar em outra.')
+    const file = join(s.home, '.specialist-agent', 'removals.json')
+    const record = json(file)
+    for (const b of record.removals) for (const i of b.items) delete i.version
+    write(file, record)
+    expect(s.run('remove', '--undo', 'theirs-tool', '--dry-run').text).toContain('A versão que saiu não foi anotada e volta na 1.0.0')
+    expect(s.installed()).toEqual([])
+    expect(temps()).toEqual(before)
+  })
+
+  describe('rules', () => {
+    /** A rule of mine and one with the name of a catalog's, in Claude Code and in the AGENTS.md of Codex, which has a text of the person. */
+    function withRules(...names: string[]) {
+      const s = setup()
+      const codex = join(s.home, '.codex', 'AGENTS.md')
+      write(codex, 'My own text.\r\n')
+      for (const name of names) {
+        write(join(s.project, `${name}.md`), 'Short answers.\n')
+        const r = s.run('rules', 'install', `${name}.md`, '--ai', 'all', '--yes')
+        expect(r.code, r.text).toBe(0)
+      }
+      const own = (rel: string) => rel.startsWith('home/.specialist-agent/')
+      return { ...s, codex, files: () => snapshot(s.root, own) }
+    }
+
+    it('one removed in the terminal comes back in every AI, byte for byte', () => {
+      const s = withRules('style')
+      const before = s.files()
+      const out = s.run('rules', 'remove', 'style', '--ai', 'all', '--yes')
+      expect([out.code, out.text]).toEqual([0, expect.stringContaining('Para trazer de volta: specialist-agent remove --undo')])
+      expect(s.files()).not.toEqual(before)
+      const dry = s.run('remove', '--undo', '--dry-run')
+      expect([dry.code, dry.text]).toEqual([0, expect.stringContaining('o arquivo volta a ser como era antes de a regra sair')])
+      const back = s.run('remove', '--undo', 'style', '--yes')
+      expect(back.code, back.text).toBe(0)
+      expect(s.files()).toEqual(before)
+      expect(json(join(s.home, '.specialist-agent', 'removals.json')).removals).toEqual([])
+    })
+
+    it('one removed in the window comes back from the terminal, next to what the person wrote since', async () => {
+      const s = withRules('style')
+      const w = await windowOf(s)
+      const request = { do: 'remove', name: 'style', ais: ['claude', 'codex'], project: null }
+      const { plan } = (await w.click('rulePlan', request)) as { plan: { mark: string } }
+      expect(await w.click('ruleApply', request, plan.mark, false)).toMatchObject({ ok: true, failed: [] })
+      write(s.codex, `${readFileSync(s.codex, 'utf8')}Written after.\n`)
+      const back = s.run('remove', '--undo', '--yes')
+      expect(back.code, back.text).toBe(0)
+      expect(readFileSync(s.codex, 'utf8')).toMatch(/^My own text\.\r\nWritten after\.\n[^]*rule:style[^]*Short answers\./)
+      expect(existsSync(join(s.home, '.claude', 'rules', 'style.md'))).toBe(true)
+    })
+
+    it("a project's rule goes back to the project, and one of the catalog obeys the policy and our review", () => {
+      const item = json(CATALOG).items.find((i: { i: { t: string } }) => i.i.t === 'rulefile')
+      const s = withRules(item.id)
+      expect(s.run('rules', 'install', `${item.id}.md`, '--ai', 'cursor', '--project', '--yes').code).toBe(0)
+      const before = s.files()
+      expect(s.run('rules', 'remove', item.id, '--ai', 'cursor', '--project', '--yes').code).toBe(0)
+      expect(s.run('remove', '--undo', '--yes').code).toBe(0)
+      expect(s.files()).toEqual(before)
+
+      expect(s.run('rules', 'remove', item.id, '--ai', 'claude', '--yes').code).toBe(0)
+      const gone = s.files()
+      const stays = (why: string) => {
+        const r = s.run('remove', '--undo', '--yes')
+        expect([r.code, r.text]).toEqual([1, expect.stringContaining(why)])
+      }
+      const policy = join(s.project, 'specialist-policy.json')
+      write(policy, { version: 1, forbidden: { items: [item.id] } })
+      stays('política')
+      rmSync(policy)
+      const catalog = json(CATALOG)
+      catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
+      Object.assign(catalog.items.find((i: { id: string }) => i.id === item.id).security, { reviewed: { level: 'risk', blocked: true, by: 'Curation', at: '2026-12-01', note: 'Motivo do bloqueio.', noteEn: 'Reason of the block.' } })
+      write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
+      stays('bloqueado pela nossa revisão')
+      expect(s.files()).toEqual(gone)
+    })
+
+    it('one installed again, or whose copy is gone, stays out and nothing changes', () => {
+      const s = withRules('style')
+      expect(s.run('rules', 'remove', 'style', '--ai', 'claude', '--yes').code).toBe(0)
+      expect(s.run('rules', 'install', 'style.md', '--ai', 'claude', '--yes').code).toBe(0)
+      const before = s.files()
+      const r = s.run('remove', '--undo', '--yes')
+      expect([r.code, r.text]).toEqual([1, expect.stringContaining('style: a regra já está instalada')])
+      rmSync(join(s.home, '.specialist-agent', 'removed'), { recursive: true })
+      expect(s.run('remove', '--undo', 'style', '--yes').text).toContain('a cópia do arquivo de antes não existe mais')
+      expect(s.files()).toEqual(before)
+    })
+  })
   it('what a window of an older version removed has no record, and the terminal says so', () => {
     const s = setup()
     // The older window moved the folder and wrote nothing about it.

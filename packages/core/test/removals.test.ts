@@ -34,6 +34,14 @@ describe('the record of the removals', () => {
     expect(pickRemoved(home, ['a', 'zz'])).toEqual({ items: [a], missing: ['zz'] })
   })
 
+  it('a name one command took out of several AIs comes back whole', () => {
+    const { home } = createFakeHome()
+    const [old, a, b] = [files(home, 'a'), files(home, 'a'), { ...files(home, 'a'), id: 'codex:skill:a', ai: 'codex' as const }]
+    recordRemoval(home, [old], '2026-12-01T00:00:00.000Z')
+    recordRemoval(home, [a, b, files(home, 'b')], '2026-12-02T00:00:00.000Z')
+    expect(pickRemoved(home, ['a', 'codex:skill:a']).items).toEqual([a, b])
+  })
+
   it('a removal whose copies left with the trash gives the turn to the one before', () => {
     const { home } = createFakeHome()
     const [a, b] = [files(home, 'a'), files(home, 'b')]

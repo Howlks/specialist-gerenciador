@@ -4,7 +4,8 @@
 import { createHash } from 'node:crypto'
 import { isAdvancedItem, securityLevel } from '@specialist-agent/core/catalog'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
-import { InstructionsError, planUnify, readInstructions, writeUnify } from '@specialist-agent/core/node/instructions'
+import { InstructionsError, planUnify, readInstructions, ruleInLibrary, writeUnify } from '@specialist-agent/core/node/instructions'
+import { recordRemoval, removedRules } from '@specialist-agent/core/node/removals'
 import { RuleSourceError, downloadRule, ruleStop } from '@specialist-agent/core/node/rule-source'
 import { RuleError, applyRule, installedRules, parseRule, planRuleInstall, planRuleRemoval, ruleName, type Rule, type RulePlan } from '@specialist-agent/core/node/rules-install'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
@@ -111,7 +112,7 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
       throw e
     }
     const ctl = controller(project?.path ?? null)
-    if (!project && r.ais.includes('claude') && readInstructions(ctl, ['claude']).ais.some((x) => x.files.some((f) => f.id === `claude:rule:${name}` && f.state === 'library'))) return refuse('stored', name)
+    if (!project && r.ais.includes('claude') && ruleInLibrary(ctl, name)) return refuse('stored', name)
     const wanted = { ais: r.ais.filter((ai) => ctl.present().includes(ai)), project: !!project }
     const env = ctl.environment
     const plan = stops.length ? { name, targets: [], problems: [] } : r.do === 'remove' ? planRuleRemoval(env, name, wanted) : planRuleInstall(env, rule!, wanted)
@@ -150,8 +151,18 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
     if (p.stops.length) throw new PolicyRefused(p.stops)
     if (p.mark !== mark || !ruleGoes(p.plan) || (p.warn && !read)) return { ok: false, error: 'planChanged', detail: '' }
     const results = applyRule(p.env, p.plan, { project: r.project !== null })
+    // The removal stands without the record: the window then does not promise the way back.
+    let noted = true
+    if (r.do === 'remove') {
+      try {
+        recordRemoval(ctx.home, removedRules(p.plan.name, results, r.project === null ? null : p.env.project))
+      } catch {
+        noted = false
+      }
+    }
     return {
       ok: true,
+      ...(noted ? {} : { unrecorded: true as const }),
       done: results.filter((x) => x.ok).map((x) => ({ ais: x.target.ais, file: tilde(x.target.file), ...(x.copy ? { copy: tilde(x.copy) } : {}) })),
       failed: results.filter((x) => !x.ok).map((x) => ({ ais: x.target.ais, file: tilde(x.target.file), why: x.error === 'changed' ? null : x.error! })),
     }

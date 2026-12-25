@@ -115,6 +115,8 @@ export const rules = {
   'ri.removed': 'Regra removida.',
   'ri.nothingDone': 'Nada mudou.',
   'ri.newSession': 'Vale numa sessão nova da IA.',
+  'ri.undo': 'Para trazer de volta, rode no terminal: specialist-agent remove --undo.',
+  'ri.unrecorded': 'Não consegui anotar esta remoção, e o terminal não vai trazer de volta. A cópia acima tem como estava.',
   'ri.copy': 'Cópia de como estava:',
   'ri.fileChanged': (f) => `${f} mudou enquanto você lia e ficou como estava.`,
   'ri.notWritten': (f, why) => `não deu para gravar ${f} (${why}).`,

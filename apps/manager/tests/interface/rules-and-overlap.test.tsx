@@ -82,6 +82,7 @@ describe('installing and removing a rule (R12 to R15)', () => {
     expect(sent).toEqual([])
     fireEvent.click(go)
     expect(await screen.findByText('Regra removida.')).toBeTruthy()
+    expect(screen.getByText(/rode no terminal: specialist-agent remove --undo/)).toBeTruthy()
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Remover a regra estilo' })).toBeNull())
   })
 })

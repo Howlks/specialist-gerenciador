@@ -2,7 +2,7 @@
 // CLAUDE.md of a project and the library move only with the window key, never over a file. On a fake home: the real
 // ~/.claude and ~/.specialist-agent are not touched.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import type { ChangeIds, OverlapView, ProfileChange, RuleApplyResult, RulePlanResult, RuleRequest, RulesView, UnifyResult } from '../../src/shared/types'
@@ -120,8 +120,18 @@ describe('rulePlan and ruleApply (R12 to R15)', () => {
     expect((await a.call<RulesView>('rules', [null], false)).installed).toEqual([{ name: 'style', ais: ['claude', 'codex'], project: null }])
 
     const out: RuleRequest = { do: 'remove', name: 'style', ais: ['claude', 'codex'], project: null }
-    expect(await a.call('ruleApply', [out, (await plan(a, out)).mark, false])).toMatchObject({ ok: true, failed: [] })
+    const gone = await a.call('ruleApply', [out, (await plan(a, out)).mark, false])
+    expect(gone).toMatchObject({ ok: true, failed: [] })
+    expect(gone).not.toHaveProperty('unrecorded')
     expect(readFileSync(codex, 'utf8')).toBe('My own text.\n')
+    // The record the terminal's `remove --undo` reads (core/cli-update-and-list.md R12).
+    const record = join(a.home, '.specialist-agent', 'removals.json')
+    expect(JSON.parse(readFileSync(record, 'utf8')).removals).toMatchObject([{ items: [{ kind: 'rule', name: 'style', ais: ['claude'] }, { kind: 'rule', name: 'style', ais: ['codex'], from: codex }] }])
+    // One that cannot be noted still leaves, and says so.
+    rmSync(record)
+    mkdirSync(record)
+    expect(await a.call('ruleApply', [r, (await plan(a, r)).mark, false])).toMatchObject({ ok: true })
+    expect(await a.call('ruleApply', [out, (await plan(a, out)).mark, false])).toMatchObject({ ok: true, failed: [], unrecorded: true })
     expect(existsSync(join(a.home, '.claude', 'rules', 'style.md'))).toBe(false)
   })
 

@@ -48,7 +48,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
 - `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
-- `apps/manager/src/agent/claude.ts:260` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
+- `apps/manager/src/agent/claude.ts:254` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:541` — `loadTokens` (R13); `:156` — `loadAgentSources`; `:605` — `removeAgent`, with the line id (R21)

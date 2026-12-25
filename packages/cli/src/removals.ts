@@ -1,17 +1,47 @@
 // The way back of `remove --undo` (core/cli-update-and-list.md R12). The record is the window's and the terminal's, in the core
 // (`@specialist-agent/core/node/removals`).
-import { existsSync } from 'node:fs'
-import { basename } from 'node:path'
+import { existsSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
 import { AgentFileError, installAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { knownMarketplaces, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
+import { ruleInLibrary } from '@specialist-agent/core/node/instructions'
+import { knownMarketplaces, pluginInMarketplace, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { copyGone, type Removed } from '@specialist-agent/core/node/removals'
+import { applyRule, planRuleReturn } from '@specialist-agent/core/node/rules-install'
+import { removeTree } from '@specialist-agent/manager/agent/own-trash'
 import { move, readJson } from 'specialist-context'
+import { problemText } from './commands/rules-install.ts'
 import { say as tx } from './lang.ts'
 import type { Engine } from './manager-engine.ts'
 
 /** The command that puts a global npm program back, in the version that left. */
 export const npmInstall = (r: Extract<Removed, { kind: 'npm' }>) => ['install', '-g', r.version ? `${r.npm}@${r.version}` : r.npm]
+
+type RemovedRule = Extract<Removed, { kind: 'rule' }>
+const ruleEnv = (r: RemovedRule, ctl: ContextController) => ({ ...ctl.environment, project: r.project ?? null })
+/** What comes back of a rule, planned again now. null: its copy does not have it any more. */
+export const ruleReturn = (r: RemovedRule, ctl: ContextController) => planRuleReturn(ruleEnv(r, ctl), { name: r.name, ais: r.ais, file: r.from, copy: r.to, project: !!r.project })
+
+const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
+/**
+ * The version a removed plugin comes back in: the one its marketplace has now, on this computer or, when the marketplace left
+ * too, in a temporary copy of its repository. null when nothing says it (no internet, a plugin from another repository).
+ */
+export async function pluginVersionNow(r: Extract<Removed, { kind: 'plugin' }>, { c, ctx }: Engine): Promise<string | null> {
+  const [name = '', market = ''] = r.plugin.split('@')
+  if (Object.hasOwn(knownMarketplaces(ctx), market)) return c.claude.marketplaceLatest(r.plugin)?.version ?? null
+  const from = r.marketplace?.source ?? ''
+  const url = REPOSITORY.test(from) ? `https://github.com/${from}` : /^https:\/\//.test(from) ? from : null
+  if (!url) return existsSync(from) ? (pluginInMarketplace(from, name)?.version ?? null) : null
+  const temp = mkdtempSync(join(tmpdir(), 'sa-marketplace-'))
+  try {
+    const copy = await c.exec.tool('git', ['clone', '--quiet', '--depth', '1', '--', url, join(temp, 'm')], { timeout: 120_000 })
+    return copy.code === 0 ? (pluginInMarketplace(join(temp, 'm'), name)?.version ?? null) : null
+  } finally {
+    await removeTree(temp).catch(() => undefined)
+  }
+}
 
 /** Why it cannot come back, or null. */
 export function undoProblem(r: Removed, ctl: ContextController): string | null {
@@ -22,6 +52,16 @@ export function undoProblem(r: Removed, ctl: ContextController): string | null {
   if (r.kind === 'connector') {
     if (copyGone(r)) return tx('a cópia da configuração não existe mais', 'the copy of its configuration is gone')
     return ctl.items(r.ai).some((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === r.name) ? tx('já existe um conector com esse nome', 'there is already a connector with that name') : null
+  }
+  if (r.kind === 'rule') {
+    if (copyGone(r)) return tx('a cópia do arquivo de antes não existe mais', 'the copy of the file from before is gone')
+    if (r.project && !existsSync(r.project)) return tx(`a pasta do projeto não existe mais: ${r.project}`, `the project folder is gone: ${r.project}`)
+    if (!r.project && r.ais.includes('claude') && ruleInLibrary(ctl, r.name)) return tx('há uma regra com esse nome guardada na biblioteca', 'a rule with that name is stored in the library')
+    const plan = ruleReturn(r, ctl)
+    if (!plan) return tx('a cópia guardada não tem mais a regra', 'the kept copy does not have the rule any more')
+    const [problem] = plan.problems
+    if (problem) return problemText(problem, r.name)
+    return plan.targets.some((t) => t.action === 'same' || t.action === 'update') ? tx('a regra já está instalada', 'the rule is already installed') : null
   }
   return null
 }
@@ -46,6 +86,10 @@ export async function bringBackRemoved(r: Removed, { c, ctx, registry }: Engine,
       const config = readJson<Record<string, unknown> | null>(r.copy, null)
       if (!config) return tx(`não consegui ler ${basename(r.copy)}`, `could not read ${basename(r.copy)}`)
       if (!ctl.library.operation(() => ctl.library.register(r.lever, config))) return tx('já existe um conector com esse nome', 'there is already a connector with that name')
+    } else if (r.kind === 'rule') {
+      const plan = ruleReturn(r, ctl)
+      const bad = plan ? applyRule(ruleEnv(r, ctl), plan, { project: !!r.project }).find((x) => !x.ok) : null
+      if (!plan || bad) return !bad?.error || bad.error === 'changed' ? tx('o arquivo mudou agora e ficou como estava', 'the file changed just now and was left as it is') : bad.error
     } else if (r.kind === 'npm') {
       const error = await tool('npm', npmInstall(r))
       if (error) return error

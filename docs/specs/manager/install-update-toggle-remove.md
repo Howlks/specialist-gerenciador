@@ -31,7 +31,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 - `apps/manager/src/agent/ops.ts:57` — install plan
 - `apps/manager/src/agent/ops.ts:93` — update, enable, disable and remove steps
-- `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:420` — `~/.claude.json` without `claude`
+- `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:414` — `~/.claude.json` without `claude`
 - `apps/manager/src/agent/system.ts` — `moveToOwnTrash`, own folder and `.sa-trash`; `removed.ts` — `removedEntry`, the record of a removal (R16)
 - `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type

@@ -517,7 +517,8 @@ export type RuleErrorCode =
   | 'stored' | 'unknown' | 'planChanged'
 export type RulePlanResult = { ok: true; plan: RulePlanView } | { ok: false; error: RuleErrorCode; detail: string }
 export type RuleApplyResult =
-  | { ok: true; done: { ais: Ai[]; file: string; copy?: string }[]; failed: { ais: Ai[]; file: string; why: string | null }[] }
+  /** `unrecorded`: the removal could not be noted, so `remove --undo` will not bring it back. */
+  | { ok: true; unrecorded?: true; done: { ais: Ai[]; file: string; copy?: string }[]; failed: { ais: Ai[]; file: string; why: string | null }[] }
   | { ok: false; error: RuleErrorCode; detail: string }
 export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
 

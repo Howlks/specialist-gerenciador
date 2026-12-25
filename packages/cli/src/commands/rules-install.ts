@@ -4,7 +4,8 @@
 import { advancedPacksFor, isAdvancedItem, kindLabel, licenseInfo, securityLevel } from '@specialist-agent/core/catalog'
 import { blockedNote } from '@specialist-agent/core/filters'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { readInstructions } from '@specialist-agent/core/node/instructions'
+import { ruleInLibrary } from '@specialist-agent/core/node/instructions'
+import { recordRemoval, removedRules } from '@specialist-agent/core/node/removals'
 import { RuleSourceError, downloadRule, ruleStop } from '@specialist-agent/core/node/rule-source'
 import { RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, ruleName, type Rule, type RulePlan, type RuleProblem, type RuleTarget } from '@specialist-agent/core/node/rules-install'
 import { heldItems, policyRefusal, refusalText } from '@specialist-agent/core/policy'
@@ -57,7 +58,7 @@ const sourceErrorText = (e: RuleSourceError, m: CatalogItem): string =>
     changed: () => tx('O arquivo baixado não é o texto que a curadoria leu.', 'The downloaded file is not the text curation read.'),
   })[e.code]()
 
-function problemText({ ai, problem, file }: RulePlan['problems'][number], name: string): string {
+export function problemText({ ai, problem, file }: RulePlan['problems'][number], name: string): string {
   const at = tilde(file)
   const why: Record<RuleProblem, () => string> = {
     noUserFile: () => tx(`guarda as regras do usuário nas configurações dele, não num arquivo. Use ${flagName('project')} para a regra ir para o projeto`, `keeps the user's rules in its settings, not in a file. Use ${flagName('project')} to put the rule in the project`),
@@ -81,9 +82,9 @@ const ACTION: Record<RuleTarget['action'], () => string> = {
   deleteFile: () => tx('apaga o arquivo, que só tem esta regra', 'deletes the file, which has only this rule'),
 }
 
-function showTarget(t: RuleTarget, project: boolean): void {
+export function showTarget(t: RuleTarget, project: boolean): void {
   say(`    ${c.bold(names(t.ais))}  ${tilde(t.file)}`)
-  say(c.dim(`      ${ACTION[t.action]()}`))
+  say(c.dim(`      ${t.exact ? tx('o arquivo volta a ser como era antes de a regra sair', 'the file goes back to how it was before the rule left') : ACTION[t.action]()}`))
   const warn = (text: string) => say(c.yellow(wrap(text, 6)))
   if (t.over) warn(tx(`O arquivo fica com mais de ${t.over} bytes, e a IA só lê até aí: a regra pode não ser lida inteira.`, `The file ends up over ${t.over} bytes, and the AI reads only up to there: the rule may not be read in full.`))
   if (t.hides) warn(tx(`Com este arquivo novo, a IA deixa de ler ${tilde(t.hides)}.`, `With this new file, the AI stops reading ${tilde(t.hides)}.`))
@@ -195,7 +196,7 @@ export async function changeRule(open: () => ContextController, action: 'install
   const { ais, all } = chosen
   const project = !!flags.project
 
-  const stored = !project && ais.includes('claude') && readInstructions(ctl, ['claude']).ais.some((r) => r.files.some((f) => f.id === `claude:rule:${name}` && f.state === 'library'))
+  const stored = !project && ais.includes('claude') && ruleInLibrary(ctl, name)
   if (stored) {
     fail(wrap(tx(`A regra ${name} do Claude Code está guardada na biblioteca. Devolva antes com ${CLI} library return ${name}. ${nothing()}`, `The Claude Code rule ${name} is stored in the library. Return it first with ${CLI} library return ${name}. ${nothing()}`), 2))
     return 1
@@ -247,6 +248,8 @@ export async function changeRule(open: () => ContextController, action: 'install
   }
 
   const results = applyRule(env, plan, { project })
+  const removed = install ? [] : removedRules(name, results, project ? folder : null)
+  recordRemoval(env.home, removed)
   for (const r of results) {
     const who = names(r.target.ais)
     if (r.ok) say(c.green(`  ✓ ${who}: ${tilde(r.target.file)}`))
@@ -254,6 +257,7 @@ export async function changeRule(open: () => ContextController, action: 'install
     if (r.copy) say(c.dim(`    ${tx('cópia de como estava', 'copy of how it was')}: ${tilde(r.copy)}`))
   }
   if (results.some((r) => r.ok)) say(`  ${tx('Vale numa sessão nova da IA.', 'It applies in a new session of the AI.')}`)
+  if (removed.length) say(c.dim(`  ${tx('Para trazer de volta', 'To bring it back')}: ${CLI} remove --undo`))
   if (item && !project && results.some((r) => r.ok && r.target.ais.includes('claude'))) say(c.dim(`  ${tx('Para tirar do contexto sem desinstalar', 'To take it out of the context without uninstalling')}: ${CLI} library store ${name}`))
   return results.every((r) => r.ok) ? 0 : 1
 }

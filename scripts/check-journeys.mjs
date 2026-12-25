@@ -509,14 +509,18 @@ async function realUpdates(m, check) {
   const market = p.path(".claude", "plugins", "marketplaces", "claude-hud");
   const git = (args) => must(`git ${args}`, { cwd: market, env: p.env });
   if ((await git("rev-parse --is-shallow-repository")) === "true") await git("fetch --unshallow");
-  let older;
+  let older, before;
   for (const commit of (await git("log --format=%H -- .claude-plugin/plugin.json")).split(/\s+/)) {
     older = JSON.parse(await git(`show ${commit}:.claude-plugin/plugin.json`)).version;
     if (older === newest) continue;
-    await git(`reset --hard ${commit}`);
+    before = commit;
     break;
   }
-  for (const does of ["uninstall", "install"]) await must(`claude plugin ${does} ${plugin}`, { cwd: p.project, env: p.env });
+  const goBack = async () => {
+    await git(`reset --hard ${before}`);
+    for (const does of ["uninstall", "install"]) await must(`claude plugin ${does} ${plugin}`, { cwd: p.project, env: p.env });
+  };
+  await goBack();
   check("the plugin is one version behind", older && older !== newest && pluginVersion() === older, `${older}, ${newest}, ${pluginVersion()}`);
 
   const offered = await p.sa("update");
@@ -531,7 +535,8 @@ async function realUpdates(m, check) {
   check("the rollback of the plugin prints the page of its version and changes nothing", page.code === 0 && page.text.includes(`https://github.com/jarrodwatts/claude-hud/releases?q=${older}&expanded=true`) && pluginVersion() === newest);
   check("the rollback of the npm programs installs the versions before", (await p.sa("rollback", "openspec", "--yes")).code === 0 && (await p.sa("rollback", "pixel-agents", "--yes")).code === 0 && globalVersion(spec) === olderSpec && globalVersion("pixel-agents") === olderPixel);
 
-  // The window removes, the terminal brings back.
+  // The window removes, the terminal brings back. The plugin leaves in the version before: its marketplace has a newer one.
+  await goBack();
   check("a skill and a connector install", (await p.sa("install", "emil", "playwright-mcp", "--yes")).code === 0);
   const skills = filesOf(p.home, [".claude/skills"]);
   check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
@@ -546,8 +551,10 @@ async function realUpdates(m, check) {
     check("the agent stops", (await p.sa("agent", "stop")).code === 0);
   }
   check("the four left", !pluginVersion() && !globalVersion(spec) && !claudeServers(p) && !existsSync(p.path(".claude", "skills", "emil-design-eng")));
+  const plan = await p.sa("remove", "--undo", "--dry-run");
+  check("the plan says the version the plugin left in and the one it comes back in", plan.code === 0 && plan.text.includes(older) && plan.text.includes(newest) && !pluginVersion());
   for (const id of ["claude-hud", "openspec", "playwright-mcp", "emil"]) check(`the terminal brings back ${id}`, (await p.sa("remove", "--undo", "--yes")).code === 0);
-  check("the plugin is back", pluginVersion() === newest, pluginVersion());
+  check("the plugin is back in the version its marketplace has", pluginVersion() === newest, pluginVersion());
   check("openspec is back in the version that left", globalVersion(spec) === olderSpec, globalVersion(spec));
   check("the connector is back", claudeServers(p).includes("playwright"), claudeServers(p));
   const lost = differences(skills, filesOf(p.home, [".claude/skills"]));
@@ -604,6 +611,9 @@ async function rules(m, check, same) {
   same("the project is what it was", start, project());
   for (const ai of ["claude", "codex"]) check(`the rule leaves ${ai}`, (await p.sa("rules", "remove", RULE, "--ai", ai, "--yes")).code === 0);
   same("the files of the AIs are what they were", before, p.files("claude", "cursor", "codex"));
+  check("the rule comes back to Codex", (await p.sa("remove", "--undo", "--yes")).code === 0 && read(p.path(".codex", "AGENTS.md")).includes(RULE));
+  check("the rule comes back to Claude Code by its name", (await p.sa("remove", "--undo", RULE, "--yes")).code === 0 && (await p.sa("rules", "remove", RULE, "--ai", "all", "--yes")).code === 0);
+  same("the files of the AIs are what they were again", before, p.files("claude", "cursor", "codex"));
   check("unify creates the CLAUDE.md", (await p.sa("rules", "unify", "--yes")).code === 0);
   check("the CLAUDE.md reads AGENTS.md", read(join(p.project, "CLAUDE.md")).includes("@AGENTS.md"));
   const unified = project();

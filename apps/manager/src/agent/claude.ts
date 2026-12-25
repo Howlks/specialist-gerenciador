@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
-import { forgetMarketplace, lonelyMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
+import { forgetMarketplace, lonelyMarketplace, pluginInMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
 import { type ContextItem, MEASUREMENTS_FILE, REMOVED_FOLDER, createClaudeAdapter, pluginServers, readMeasurements, skillsIn } from 'specialist-context'
 import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
@@ -222,26 +222,20 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const marketplaces = () => readJson<Record<string, { installLocation?: string; source?: { repo?: string; url?: string } }>>(join(ctx.pluginsDir, 'known_marketplaces.json'), {})
 
-  // A plugin's entry in the marketplace already updated on the computer, with the marketplace folder.
+  // A plugin's entry in the marketplace already updated on the computer.
   function marketplaceEntry(id: string) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
     if (!loc) return null
-    const plugins = readJson<{ plugins?: { name?: string; version?: string; source?: string | { sha?: string }; mcpServers?: unknown }[] } | null>(join(loc, '.claude-plugin', 'marketplace.json'), null)?.plugins || []
-    const entry = Array.isArray(plugins) ? plugins.find((p) => p && p.name === name) : null
-    return entry ? { loc, entry } : null
+    return pluginInMarketplace(loc, name!)
   }
 
   // Newest version of a plugin, read from the marketplace already updated on the computer.
   function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
     const found = marketplaceEntry(id)
     if (!found) return null
-    const { loc, entry } = found
-    let version = entry.version || null
-    let sha: string | null = null
-    if (typeof entry.source === 'string') version = version || readJson<{ version?: string } | null>(join(loc, entry.source, '.claude-plugin', 'plugin.json'), null)?.version || null
-    else if (entry.source && typeof entry.source === 'object') sha = entry.source.sha || null
-    return { version, source: sha ? { sha } : {} }
+    const { sha } = (found.entry.source ?? {}) as { sha?: string }
+    return { version: found.version, source: sha ? { sha } : {} }
   }
 
   // What comes inside a plugin: skills, commands, agents and connectors (to link usage to the right plugin).

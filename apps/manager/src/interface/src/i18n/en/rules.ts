@@ -115,6 +115,8 @@ export const rules: Record<keyof typeof pt, Entry> = {
   'ri.removed': 'Rule removed.',
   'ri.nothingDone': 'Nothing changed.',
   'ri.newSession': 'It applies in a new session of the AI.',
+  'ri.undo': 'To bring it back, run in the terminal: specialist-agent remove --undo.',
+  'ri.unrecorded': 'I could not note this removal, so the terminal will not bring it back. The copy above has how it was.',
   'ri.copy': 'Copy of how it was:',
   'ri.fileChanged': (f) => `${f} changed while you were reading and was left as it was.`,
   'ri.notWritten': (f, why) => `could not write ${f} (${why}).`,

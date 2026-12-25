@@ -20,7 +20,7 @@ export function removedEntry(ctx: Ctx, registry: Pick<RegistryStore, 'get'>, e: 
   if (e.source === 'plugin') {
     const name = e.id.split('@')[1] ?? ''
     const source = knownMarketplaces(ctx)[name]
-    return () => ({ ...common, kind: 'plugin', plugin: e.id, scope: e.scope ?? 'user', enabled: e.enabled !== false, ...(source ? { marketplace: { name, source } } : {}) })
+    return () => ({ ...common, kind: 'plugin', plugin: e.id, scope: e.scope ?? 'user', enabled: e.enabled !== false, ...(e.version ? { version: e.version } : {}), ...(source ? { marketplace: { name, source } } : {}) })
   }
   if (e.source === 'mcp') {
     const lever = e.enabled === false ? { mode: 'json' as const, file: ctx.disabledMcp, key: [e.id] } : { mode: 'json' as const, file: ctx.claudeJson, key: ['mcpServers', e.id] }

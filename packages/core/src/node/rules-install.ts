@@ -177,6 +177,8 @@ export interface RuleTarget {
   hides?: string
   /** AGENTS.md of a project: other AIs read it too. */
   shared: boolean
+  /** A removed rule that goes back to the file byte for byte (`planRuleReturn`). */
+  exact?: true
 }
 
 export interface RulePlan {
@@ -353,12 +355,35 @@ export function planRuleInstall(env: Environment, rule: Rule, wanted: Wanted): R
 export function planRuleRemoval(env: Environment, name: string, wanted: Wanted): RulePlan {
   return plan(env, name, wanted, (_ai, place, _file, now, block) => {
     if (now === null || !block) return 'absent'
-    const after = without(now, block)
-    const rest = after.trim()
-    // A file made for the rule leaves with it, unless the person wrote something in it.
-    if (block.made && (!rest || ('folder' in place && rest === (place.header ?? '').trim()))) return { action: 'deleteFile', after: null }
-    return { action: 'remove', after }
+    const after = left(place, now, block)
+    return { action: after === null ? 'deleteFile' : 'remove', after }
   })
+}
+
+/** What a removal leaves in the file. A file made for the rule leaves with it (null), unless the person wrote something in it. */
+function left(place: Place, now: string, block: Found): string | null {
+  const after = without(now, block)
+  const rest = after.trim()
+  return block.made && (!rest || ('folder' in place && rest === (place.header ?? '').trim())) ? null : after
+}
+
+/**
+ * What bringing back a removed rule would do, from the copy its removal kept. A file still as the removal left it goes back
+ * byte for byte; in one that changed since, only the rule comes in, as an install does. null: the copy has no such rule. Reads only.
+ */
+export function planRuleReturn(env: Environment, { name, ais, file, copy, project = false }: Wanted & { name: string; file: string; copy: string }): RulePlan | null {
+  const kept = readExact(copy)
+  const block = kept && 'text' in kept ? findBlock(kept.text, name) : null
+  if (!kept || !('text' in kept) || !block || block === 'damaged' || block.edited) return null
+  const text = block.text.replace(/\r\n/g, '\n')
+  const back = planRuleInstall(env, { name, text, tokens: estimateTokens(text) }, { ais, project })
+  const place = placeOf(ais[0]!, env, project)
+  for (const t of back.targets) {
+    if (t.file !== file || typeof place === 'string' || (t.action !== 'create' && t.action !== 'add') || t.before !== left(place, kept.text, block)) continue
+    t.after = kept.text
+    t.exact = true
+  }
+  return back
 }
 
 export interface InstalledRule {
