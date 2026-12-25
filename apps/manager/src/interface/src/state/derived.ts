@@ -1,12 +1,25 @@
 // Calculations made from the state: status, counts, usage and what is busy.
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import type { CatalogItem } from '../../../shared/catalog'
-import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isAgentEntry, isOtherAi } from '../../../shared/types'
+import { type Ai, type Entry, type ItemStatus, type Job, type JobStep, type OS, type ScanState, type UsageTotals, isAgentEntry, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
 const ACTIVE_JOB = ['queued', 'running', 'waiting'] as const
 export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).includes(j.state)
+
+/** A step that will never run: it comes after one that failed, or the job ended before its turn. One with `skipped` was not needed. */
+export const neverRan = (j: Job, st: JobStep) => (st.state === 'skipped' && !st.skipped) || (!isActiveJob(j) && (st.state || 'queued') === 'queued')
+
+/** Items of an update whose new version came in, or still can: not one that failed or was cancelled, where nothing changed. */
+export function updatedItems(j: Job): JobStep[] {
+  return j.steps.filter((h, i) => {
+    if (h.k !== 'header' || !h.key) return false
+    const next = j.steps.findIndex((st, n) => n > i && st.k === 'header')
+    const steps = j.steps.slice(i + 1, next < 0 ? undefined : next)
+    return steps.every((st) => (isActiveJob(j) ? st.state !== 'error' : st.state === 'ok' || st.state === 'manual' || st.skipped))
+  })
+}
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 

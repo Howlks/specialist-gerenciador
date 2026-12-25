@@ -5,9 +5,11 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { ActivityBody } from '../../src/interface/src/features/activity/ActivityScreen'
+import { ICONS } from '../../src/interface/src/components/icons'
+import { rel } from '../../src/interface/src/lib/format'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
-import type { Job } from '../../src/shared/types'
+import type { Job, JobStep } from '../../src/shared/types'
 
 afterEach(() => {
   cleanup()
@@ -34,7 +36,48 @@ describe('Queue', () => {
     expect(screen.queryByText('há 10 segundos')).toBeNull()
     expect(screen.getByText('há 3 minutos')).toBeTruthy()
   })
-})
+
+  test('what just happened is "now", also when the clock of the screen is some seconds behind', () => {
+    const at = (seconds: number, lang: 'pt' | 'en') => rel(new Date(1e12 + seconds * 1000).toISOString(), lang, 1e12)
+    for (const seconds of [-9, -1, 0, 1, 29]) expect([at(seconds, 'pt'), at(seconds, 'en')]).toEqual(['agora', 'now'])
+    expect([at(-10, 'pt'), at(-10, 'en'), at(7200, 'en')]).toEqual(['há 10 segundos', '10 seconds ago', 'in 2 hours'])
+  })
+
+  const step = (state: JobStep['state'], text: string, more: Partial<JobStep> = {}): JobStep => ({ k: 'fn', state, label: text, ...more })
+  const update = (state: Job['state'], ...items: JobStep[][]): Job => ({ id: 'j1', kind: 'update', title: 'Update', targets: items.map((_, i) => `skill:${i}`), state, createdAt: new Date().toISOString(), steps: items.flatMap((steps, i) => [{ k: 'header', key: `skill:${i}`, label: `Item ${i}`, state: 'ok' } as JobStep, ...steps]), log: [], approval: null, results: {} })
+  async function queue(lang: 'pt' | 'en', job: Job) {
+    const api = createDemoApi()
+    const store = createStore({ ...initialState(await api.boot()), lang, jobs: [job] })
+    const { container } = render(
+      <AppProvider store={store} api={api}>
+        <ActivityBody />
+      </AppProvider>,
+    )
+    const icon = (text: string) => screen.getByText(new RegExp(text)).closest('li')!.querySelector('svg')?.innerHTML.replace(/><\/\w+>/g, '/>')
+    return { icon, news: Array.from(container.querySelectorAll('summary'), (x) => x.textContent) }
+  }
+
+  test.each([
+    ['pt', '(não rodou)', '(não precisou)', 'O que mudou'],
+    ['en', '(did not run)', '(not needed)', 'What changed'],
+  ] as const)('a failed update shows "what changed" only for the item that changed, and the steps after the failed one as not run (%s)', async (lang, notRun, notNeeded, changed) => {
+    const { icon, news } = await queue(lang, update('error', [step('error', 'fetch'), step('skipped', 'checkout')], [step('skipped', 'clone', { skipped: true }), step('ok', 'build')]))
+    expect(news).toEqual([`${changed}: Item 1`])
+    expect(screen.getByText(/checkout/).textContent).toContain(notRun)
+    expect(screen.getByText(/clone/).textContent).toContain(notNeeded)
+    for (const other of [/fetch/, /build/]) expect(screen.getByText(other).textContent).not.toContain('(')
+    for (const text of ['checkout', 'clone']) expect(icon(text)).toBe(ICONS.minus)
+  })
+
+  test('a cancelled update shows no "what changed", and what was left as not run; one that waits keeps the clock', async () => {
+    const stopped = await queue('en', update('canceled', [step('canceled', 'fetch'), step('queued', 'checkout')]))
+    expect(stopped.news).toEqual([])
+    expect([stopped.icon('checkout'), screen.getByText(/checkout/).textContent]).toEqual([ICONS.minus, expect.stringContaining('(did not run)')])
+    cleanup()
+    const running = await queue('en', update('running', [step('running', 'fetch'), step('queued', 'checkout')]))
+    expect(running.news).toEqual(['What changed'])
+    expect([running.icon('checkout'), screen.getByText(/checkout/).textContent!.trim()]).toEqual([ICONS.clock, 'checkout'])
+  })})
 
 /** Heading levels in page order, without skipping (h1, then h2, then h3...). */
 function headingJumps(root: ParentNode = document, base = 0): string[] {

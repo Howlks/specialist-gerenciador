@@ -1,10 +1,11 @@
 // Builds the steps of each action: install, update, enable, disable and remove.
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
-import { checkoutSteps, pinnedNpm } from '@specialist-agent/core/pinning'
+import { checkoutSteps, pinnedCommit, pinnedNpm } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
@@ -27,7 +28,7 @@ import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
 import type { Log, RunStep } from './jobs.ts'
-import { releasedCommit } from './status.ts'
+import { fixedVersion, releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, markWith, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
@@ -193,8 +194,38 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     return r
   }
 
+  interface UpdateOptions { lang: Lang; pc: PC | null; status?: StatusInfo | null }
+
+  /** The steps of an update, judged again when its turn comes: the job may have waited in the queue. */
+  function updateSteps(e: Entry, m: CatalogItem | null | undefined, o: UpdateOptions): RunStep[] {
+    const steps = stepsToUpdate(e, m, o)
+    const first = steps.findIndex((s) => s.k !== 'header')
+    return steps.map((s, n) => (n === first ? { ...s, before: (log) => stillTheSame(e, m, o, log) } : s))
+  }
+
+  /** What the catalog makes an update install. A plugin's is its marketplace's, compared in its own step (`updatePlugin`). */
+  const fromCatalog = (e: Entry, m: CatalogItem | null | undefined) => {
+    const byRecipe = !!m && (e.source === 'folder' || (e.source === 'program' && !e.npm))
+    return { version: fixedVersion(e, m), recipe: byRecipe ? [m.i, pinnedCommit(m)] : null, newer: !!m?.newer }
+  }
+
+  /** Whether an update may still go in as it was shown, by the disk, the policy and the catalog of this moment. The log says why not. */
+  function stillTheSame(e: Entry, m: CatalogItem | null | undefined, { lang, status }: UpdateOptions, log: Log): boolean {
+    const byId = items()
+    const now = fromCatalog(e, byId[e.itemId || ''])
+    const shown = status?.status === 'update' ? status : null
+    // A skill or folder shown at a released commit that the catalog no longer has would go to the newest one, which nobody saw.
+    const saw = !shown?.latest || (now.version ? [now.version, now.version.slice(0, 7)].includes(shown.latest) : !!shown.commit || (e.source !== 'skill' && e.source !== 'folder'))
+    const other = !saw || !isDeepStrictEqual(now, fromCatalog(e, m))
+    const why = replacedOnDisk(e)
+      ? [texts(lang).replaced(e.name)]
+      : [...updateStops(afterUpdate(e, status), byId, readPolicy(ctx)).map((r) => r[lang]), ...(e.source !== 'plugin' && other ? [texts(lang).updateChanged(e.name)] : [])]
+    for (const w of why) log(`! ${w}\n`)
+    return !why.length
+  }
+
   /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
-  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
+  function stepsToUpdate(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: UpdateOptions): RunStep[] {
     // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
     // One a plugin runs under another name counts too (R14).
     // Neither does one of a newer app: without its item, the update would go past the analyzed commit (core/catalog-validate-download.md R26).

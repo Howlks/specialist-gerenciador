@@ -33,6 +33,7 @@ R12. `remove --undo [items]` brings back the last removal, made by the window or
 
 ## Tests
 
+- `packages/cli/test/update-question.test.ts` — the folder and the policy change after the yes, before and in the queue (R1, R6)
 - `packages/cli/test/installed-in-terminal.test.ts` — the real terminal, a fake home, a local Git repository, a fake `claude` and a fake `npm`: the list and its JSON (R3), update and rollback in Claude Code and Cursor to the reviewed commit (R4, R6, R7), blocked and forbidden items (R6), removal and `--undo` in each of the eight AIs with everything else compared (R9, R10, R12), the marketplace (R11), what the window's code removed brought back by the terminal, rules and both versions of a plugin, an npm program in the version that left, and the message about an older window (R12)
 - `packages/cli/test/connector-shown.test.ts` — what a connector runs in the plan, in both languages and without a secret (R12)
 - `packages/cli/test/release-lines.test.ts` — the sentences against the window's, in both languages (R5)

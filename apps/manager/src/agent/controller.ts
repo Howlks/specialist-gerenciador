@@ -30,7 +30,7 @@ import { createOwnTrash } from './own-trash.ts'
 import { readPolicy } from './policy.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { ToolError, type RunTool, type ToolResults, type ToolTask } from './tools.ts'
-import { S, createUpdater, readStatuses } from './status.ts'
+import { S, createUpdater, fixedVersion, readStatuses } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
 import { withSkipped, rollbackHow, createVersions } from './versions.ts'
 import { createWeb } from './web.ts'
@@ -111,6 +111,8 @@ export function createController(d: Deps) {
   let hw: Hardware | null = null
   let usage: UsageByDays | null = null
   let checking = false
+  /** The catalog the versions on the screen were compared with; null: the ones of the disk, of a catalog not known here. */
+  let checkedWith: Catalog | null = null
   let pendingRequest: PlanRequest | null = null
 
   function send<E extends SaEvent>(channel: E, data: SaEvents[E]) {
@@ -224,17 +226,31 @@ export function createController(d: Deps) {
     // before them) and those that got a new stored version during it.
     await versions.check(lastScan.entries, index.byId, { since, alive: (key) => before.has(key) || alive().has(key) })
     pushState()
+    await checkFixed()
     return lastScan
+  }
+
+  /**
+   * A catalog that arrived after the check may fix other versions: the things already checked that follow it are compared again
+   * at once, without the network, so the version on the screen is the one that goes in (update-check.md R23, R24).
+   */
+  async function checkFixed() {
+    if (checking || !lastScan || checkedWith === catalog) return
+    checkedWith = catalog
+    const keys = lastScan.entries.filter((e) => statuses[e.key] && !e.newer && fixedVersion(e, index.byId[e.itemId || ''])).map((e) => e.key)
+    if (keys.length) await checkUpdates({ refresh: false, keys })
   }
 
   async function checkUpdates({ refresh = true, keys = null }: { refresh?: boolean; keys?: string[] | null } = {}) {
     if (checking || !lastScan) return statuses
     checking = true
+    const used = catalog
     pushState()
     try {
       const list = keys ? lastScan.entries.filter((e) => keys.includes(e.key) || (e.itemId && keys.includes(e.itemId))) : lastScan.entries
-      const res = await checker.check(list, catalog, { refresh, onProgress: (p) => send('progress', { kind: 'check', ...p }) })
+      const res = await checker.check(list, used, { refresh, onProgress: (p) => send('progress', { kind: 'check', ...p }) })
       statuses = keys ? { ...statuses, ...res } : res
+      if (!keys) checkedWith = used
       if (!keys) settings.set({ lastCheck: new Date().toISOString() })
       try {
         writeJson(ctx.statusFile, { version: 1, items: statuses })
@@ -246,6 +262,8 @@ export function createController(d: Deps) {
       checking = false
       pushState()
     }
+    // Another catalog arrived during the check.
+    await checkFixed()
     return statuses
   }
 

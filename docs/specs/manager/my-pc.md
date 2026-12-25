@@ -30,7 +30,7 @@ R17. In "Corrigir a placa de vídeo" (R15) the empty memory field shows "GB". A 
 
 - `apps/manager/src/agent/workers/hw-worker.ts:12` — detection, tools and disk (`freeDiskGB` in `packages/core/src/node/hardware.ts:91`)
 - `apps/manager/src/agent/rpc.ts:233` — changing the base folder detects again
-- `apps/manager/src/agent/controller.ts:316` — `detectHw`; `runWorker` (R16) on line 157; `withGpu` (R15) on line 176
+- `apps/manager/src/agent/controller.ts:334` — `detectHw`; `runWorker` (R16) on line 157; `withGpu` (R15) on line 176
 - `apps/manager/src/agent/store.ts:30` — `validGpu`, the check of the `reportedGpu` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:12` — fixing the GPU, with what each click says (R17); the field in `apps/manager/src/interface/src/components/Field.tsx:43`
 - `apps/manager/src/interface/src/state/actions.ts:557` — `refreshHw`; `apps/manager/src/interface/src/state/actions.ts:562` — `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work

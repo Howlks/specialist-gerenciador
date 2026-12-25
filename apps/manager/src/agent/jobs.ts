@@ -28,6 +28,8 @@ export type StepOutcome = { ok?: boolean; approval?: Approval } | null | undefin
 export interface RunStep extends JobStep {
   /** `signal` aborts when the job is cancelled: a step that is still deciding what to do stops there. */
   run?: (log: Log, job: Job, answer?: string, signal?: AbortSignal) => Promise<StepOutcome> | StepOutcome
+  /** Asked right before the step, whatever its kind: false, and the step fails without starting. */
+  before?: (log: Log) => boolean
 }
 
 interface InternalJob extends Omit<Job, 'steps'> {
@@ -68,7 +70,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
 
   const pub = (j: InternalJob): Job => ({
     id: j.id, kind: j.kind, title: j.title, targets: j.targets, state: j.state, createdAt: j.createdAt, startedAt: j.startedAt, endedAt: j.endedAt,
-    steps: j.steps.map(({ run: _run, ...s }) => s), log: j.log.slice(-400), approval: j.approval || null, results: j.results,
+    steps: j.steps.map(({ run: _run, before: _before, ...s }) => s), log: j.log.slice(-400), approval: j.approval || null, results: j.results,
   })
   const send = (j: InternalJob) => emit(pub(j))
   // Groups several log lines before sending them to the window.
@@ -91,6 +93,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
   async function runStep(j: InternalJob, s: RunStep): Promise<StepReturn> {
     const out = (chunk: string) => log(j, chunk)
     if (s.k === 'header') return true
+    if (s.before && !s.before(out)) return false
     if (s.k === 'mkdir') {
       mkdirSync(s.path || '', { recursive: true })
       return true

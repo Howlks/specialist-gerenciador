@@ -13,13 +13,14 @@ export function fmtSize(n: number, lang: Lang): string {
 export const fmtNum = (n: unknown, lang: Lang) =>
   new Intl.NumberFormat(localeOf(lang), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n) || 0)
 
-/** "há 3 horas", "em 2 dias". */
+/** "agora", "há 3 horas", "em 2 dias". A clock on the screen may be some seconds behind what just happened: that is "agora" too, never "em 1 segundo". */
 export function rel(iso: string | null | undefined, lang: Lang, now = Date.now()): string {
   const d = Date.parse(iso || '')
   if (!d) return ''
   const diff = (d - now) / 1000
   const rtf = new Intl.RelativeTimeFormat(localeOf(lang), { numeric: 'auto' })
   const abs = Math.abs(diff)
+  if (abs < 10 || (diff > 0 && abs < 60)) return rtf.format(0, 'second')
   if (abs < 60) return rtf.format(Math.round(diff), 'second')
   if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
   if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')

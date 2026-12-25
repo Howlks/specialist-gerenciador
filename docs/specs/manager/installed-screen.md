@@ -56,7 +56,7 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:89` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:236` — `tabOf`; `:239` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/derived.ts:24` — status, counts, name, version and usage; `:249` — `tabOf`; `:252` — `isFirstCheck`
 - `apps/manager/src/interface/src/state/store.ts:133` — `installed` (filters and open tab); `:165` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:586` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
