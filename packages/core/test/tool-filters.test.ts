@@ -432,6 +432,60 @@ describe.each(Object.keys(JSON_AIS) as (keyof typeof JSON_AIS)[])('%s (R6 to R13
   })
 })
 
+describe('a filtered connector stored by hand (R19)', { timeout: 60000 }, () => {
+  const LISTS = { antigravity: 'enabledTools', 'gemini-cli': 'includeTools', vscode: 'tools', codex: 'enabled_tools' } as const
+  const start = (ai: keyof typeof LISTS, own: boolean) => {
+    const s = setUp({ tools: { playwright: ['browser_click'], blender: ['render'] } })
+    const list = '["browser_click", "browser_navigate"]'
+    const file = ai === 'codex' ? s.config : join(s.h.home, JSON_AIS[ai].file)
+    write(
+      file,
+      ai === 'codex'
+        ? `# mine\n[mcp_servers.blender]\ncommand = "uvx"\nargs = ["blender-mcp"]\n\n[mcp_servers.playwright]\ncommand = "npx"\nargs = ["@playwright/mcp@latest"]\n${own ? `enabled_tools = ${list}\n` : ''}`
+        : `{\n  "mcpServers": {\n    "blender": { "command": "uvx", "args": ["blender-mcp"] },\n    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"]${own ? `, "${LISTS[ai]}": ${list}` : ''} }\n  }\n}\n`,
+    )
+    const tools = (name: string) => (s.ctl().items(ai).find((i) => i.kind === 'mcp' && i.name === name) as { enabledTools?: string[] } | undefined)?.enabledTools
+    return { ...s, file, tools }
+  }
+
+  it.each((Object.keys(LISTS) as (keyof typeof LISTS)[]).flatMap((ai) => [[ai, true] as const, [ai, false] as const]))('%s (a list of the person: %s): it comes back with its own tools, and the others keep the filter', (ai, own) => {
+    const { root, ctl, file, tools } = start(ai, own)
+    const before = tools('playwright')
+    const text = read(file)
+    ctl().applyProfile('shots', ai)
+    expect([tools('playwright'), tools('blender')]).toEqual([['browser_click'], ['render']])
+    const filtered = read(file)
+    const [dry] = ctl().store(['playwright'], { ai, simulate: true })
+    expect(read(file)).toBe(filtered)
+    const [done] = ctl().store(['playwright'], { ai })
+    expect(done!.errors).toEqual([])
+    expect(done!.savings).toBe(dry!.savings)
+    expect(tools('blender')).toEqual(['render'])
+    ctl().restore(ai)
+    expect(existsSync(join(root, 'tool-filters.json'))).toBe(false)
+    expect(tools('blender')).toHaveLength(3)
+    ctl().unstore(['playwright'], { ai })
+    expect(tools('playwright')).toEqual(before)
+    if (ai !== 'codex') expect(JSON.parse(read(file)).mcpServers).toEqual(JSON.parse(text).mcpServers)
+  })
+
+  it('a store that fails leaves the filter and its way back as they were', () => {
+    const { root, ctl, file, tools } = start('antigravity', true)
+    const text = read(file)
+    ctl().applyProfile('shots', 'antigravity')
+    const filtered = read(file)
+    const note = read(join(root, 'tool-filters.json'))
+    // A file where the library's folder of this AI goes: nothing can be stored.
+    write(join(root, 'library', 'antigravity'), 'in the way')
+    expect(ctl().store(['playwright'], { ai: 'antigravity' })[0]!.errors).toHaveLength(1)
+    expect(read(file)).toBe(filtered)
+    expect(read(join(root, 'tool-filters.json'))).toBe(note)
+    expect(tools('playwright')).toEqual(['browser_click'])
+    ctl().restore('antigravity')
+    expect(read(file)).toBe(text)
+  })
+})
+
 describe('what stays whole in the other AIs (R5, R7)', { timeout: 60000 }, () => {
   it('the list every screen reads is the one of the files', () => {
     const { ctl } = setUp()

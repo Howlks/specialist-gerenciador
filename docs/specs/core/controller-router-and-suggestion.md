@@ -22,7 +22,7 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 
 - `packages/core/src/skill-text.ts` — `MANAGER_ROUTER_NAME`; `packages/core/src/node/context-controller.ts:59` — `MANAGER_ROUTER_DESCRIPTION`; `:74` — `managerRouterSkill`; `:77` — `managerRouterRule`; `:80` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
 - `packages/core/src/node/context-controller.ts:89` — `claudeRouter`; `:104` — `cursorRouter`; `:117` — `codexRouter` (R3, R5)
-- `packages/core/src/node/context-controller.ts:177` — `managerLine`; `:537` — `ensureRouter` (R6)
+- `packages/core/src/node/context-controller.ts:177` — `managerLine`; `:567` — `ensureRouter` (R6)
 - `packages/cli/src/mcp/context-tools.ts:51` — `contextTools` (R8)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)
 

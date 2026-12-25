@@ -423,6 +423,36 @@ export function createContextController(options: ContextControllerOptions = {}) 
     return { ...done, enable: [...done.enable, ...back.flatMap((r) => r.enable)], errors: [...done.errors, ...back.flatMap((r) => r.errors)], savings: done.savings + back.reduce((n, r) => n + r.savings, 0) }
   }
 
+  /** Storing by hand: a connector the profile's filter is inside of goes to the library with the person's own tools. */
+  function store(...[targets, options]: Parameters<typeof ctl.store>): ReturnType<typeof ctl.store> {
+    if (options?.simulate) return ctl.store(targets, options).map(withManagerLines)
+    return ctl.library.operation(() => {
+      const planned = ctl.store(targets, { ...options, simulate: true })
+      const released = new Map<Ai, () => void>()
+      try {
+        for (const r of planned) {
+          const putBack = filters.releaseStored(r.ai, r.store)
+          if (putBack) released.set(r.ai, putBack)
+        }
+        const done = ctl.store(targets, options)
+        // Nothing left the AI (every item failed): its filter goes back.
+        for (const r of done) if (!r.store.length) released.get(r.ai)?.()
+        return done.map((r) => withManagerLines(released.has(r.ai) ? asWeighed(r, planned) : r))
+      } catch (e) {
+        for (const putBack of released.values()) putBack()
+        throw e
+      }
+    })
+  }
+
+  /** The items and the savings by what they weighed with the filter on, which is what leaves the context. */
+  function asWeighed(r: ChangeResult, planned: readonly ChangeResult[]): ChangeResult {
+    const before = new Map(planned.find((p) => p.ai === r.ai)?.store.map((i) => [i.id, i]))
+    const items = r.store.map((i) => before.get(i.id) ?? i)
+    const sum = (list: readonly { tokens: number }[]) => list.reduce((n, i) => n + i.tokens, 0)
+    return { ...r, store: items, savings: r.savings - sum(r.store) + sum(items) }
+  }
+
   function restore(ai: Ai, { simulate = false }: { simulate?: boolean } = {}): ProfileChangeResult | null {
     const before = filters.current(ai)
     if (!before) {
@@ -535,7 +565,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
     },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries).filter((r) => !keptByTools(summaries, r)), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
-    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
+    store,
     unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
