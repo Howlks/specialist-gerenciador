@@ -7,6 +7,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeSetup } from '@specialist-agent/core/codes'
+import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../shared/types.ts'
@@ -138,10 +139,12 @@ export function rollbackHow(v: PreviousVersion | null | undefined, e: Entry | nu
 export const versionPage = (repo: string, version: string) => `https://github.com/${repo}/releases?q=${encodeURIComponent(version)}&expanded=true`
 
 /** Steps of "Voltar versão". Nothing is deleted: git goes back with --keep (refuses if there is a local change). */
-export function rollbackSteps(v: PreviousVersion, e: Entry, T: { rollback: (x: string) => string; rollbackPage: (x: string, v: string) => string }): RunStep[] {
+export function rollbackSteps(v: PreviousVersion, e: Entry, T: { rollback: (x: string) => string; rollbackPage: (x: string, v: string) => string; replaced: (x: string) => string }): RunStep[] {
   const how = rollbackHow(v, e)
   const header: RunStep = { k: 'header', key: e.key, label: e.name }
   const target = v.version || v.commit?.slice(0, 7) || ''
+  // Another folder in its place never goes back to a version of this one (scan-installed.md R8).
+  if ((how === 'git' || how === 'pip') && replacedOnDisk(e)) return [header, { k: 'fn', label: T.rollback(e.name), run: async (log) => (log('! ' + T.replaced(e.name)), { ok: false }) }]
   if (how === 'git') {
     const folder = e.source === 'skill' ? realPath(e.path || '') : e.path || ''
     const steps: RunStep[] = [header, { k: 'exec', file: 'git', args: ['-C', folder, 'reset', '--keep', v.commit!], label: T.rollback(e.name) }]

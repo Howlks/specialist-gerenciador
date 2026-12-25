@@ -20,7 +20,7 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 
 ## Files
 
-- `packages/cli/src/commands/profile.ts:126` — `profile`; `:36` — `list`; `:55` — `askedAis` (R3 to R6)
+- `packages/cli/src/commands/profile.ts:130` — `profile`; `:36` — `list`; `:55` — `askedAis` (R3 to R6)
 - `packages/cli/src/commands/library.ts:54` — `showChange`, the result (R7)
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog (R2)
 - `packages/cli/src/mcp/context-tools.ts:97` — `activate_profile` (R8)

@@ -3,7 +3,7 @@
 import { lstatSync } from 'node:fs'
 
 /**
- * The folder itself, whatever its path: turning a skill off moves it, and its mark goes along. Off Windows a new folder
+ * The folder (or file) itself, whatever its path: turning a skill off moves it, and its mark goes along. Off Windows a new folder
  * may get the number of one that was deleted, so the moment it was created counts too; Windows never gives a number again,
  * and there a new folder may take the creation time of the one it replaces. Empty when there is no such folder.
  */
@@ -14,4 +14,10 @@ export function folderMark(dir: string): string {
   } catch {
     return ''
   }
+}
+
+/** Whether something else is now where the entry was when its mark was read. An entry with no mark, or nothing there now, says no. */
+export function replacedOnDisk(e: { path?: string | null; mark?: string | undefined }): boolean {
+  const now = e.path && e.mark ? folderMark(e.path) : ''
+  return now !== '' && now !== e.mark
 }

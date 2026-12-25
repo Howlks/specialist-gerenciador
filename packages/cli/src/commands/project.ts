@@ -40,6 +40,7 @@ import { cliPolicy, printRefused, stopBeforeManager, stopContextChange, type Con
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, say, tilde, wrap } from '../ui.ts'
 import { confirmAndRun, installPlan, planAdvanced } from './install.ts'
 import { showChange } from './library.ts'
+import { sameChange } from './profile.ts'
 import { say as tx } from '../lang.ts'
 import { auditForDisplay, printAudit } from './policy.ts'
 
@@ -234,7 +235,9 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
     say(tx('  O perfil não foi aplicado.', '  The profile was not applied.'))
     return 0
   }
+  // What applies is what was shown, as in `profile`.
   const now = ctl.applyProfile(profile, AI, { simulate: true })
+  if (!sameChange([preview], [now])) return 1
   if (stopContextChange({ enable: now.enable, leave: now.store }, policy, { pinHint: true })) return 1
   const r = ctl.applyProfile(profile, AI, judged(now))
   showChange(r)

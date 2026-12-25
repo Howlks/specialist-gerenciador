@@ -164,6 +164,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       // The clone of an agent item: its agents turn on and off, and they are what weighs (core/agents-in-catalog.md R4, R5).
       const agents = m?.i?.t === 'agentfile' ? itemAgents(ctx, fromClaude, m.id) : null
       return {
+        mark: folderMark(path),
         key: 'folder:' + d,
         source: 'folder',
         id: d,

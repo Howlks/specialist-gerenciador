@@ -1,6 +1,6 @@
 // specialist-agent project: the specialist.json against Claude Code, in a fake home folder with fake executePlan,
 // askAgent and terminal questions. No real install command runs and the real ~/.claude is never read.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
@@ -15,13 +15,14 @@ import { removeTree, tempFolder } from './temp-folder.ts'
 
 const execute = vi.hoisted(() => vi.fn((_plan: unknown) => ({ ok: [], manual: [], skipped: [], failed: [] })))
 const agent = vi.hoisted(() => vi.fn(async (_paths: unknown, _ids: string[]) => false))
-const answers = vi.hoisted(() => ({ list: [] as string[], asked: [] as string[] }))
+const answers = vi.hoisted(() => ({ list: [] as string[], asked: [] as string[], during: null as (() => unknown) | null }))
 vi.mock('../src/install/execute.ts', () => ({ executePlan: execute }))
 vi.mock('../src/agent/open.ts', () => ({ askAgent: agent }))
 vi.mock('../src/ui.ts', async (original) => ({
   ...(await original<typeof import('../src/ui.ts')>()),
   ask: async (question: string) => {
     answers.asked.push(question)
+    answers.during?.()
     return answers.list.shift() ?? ''
   },
 }))
@@ -100,6 +101,7 @@ const BASIC = { version: 1, items: [`superpowers@${A}`, `roblox@${'b'.repeat(40)
 beforeEach(() => {
   answers.list = []
   answers.asked = []
+  answers.during = null
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -268,6 +270,22 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
     expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
     expect(text()).toMatch(/Itens: caveman/)
     expect(text()).toMatch(/library return claude:skill:caveman/)
+  })
+})
+
+describe('project: the profile that applies is the one shown (R23)', () => {
+  const ITEMS = [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp']
+  it('an item that left while the question was open stops it, with nothing changed', async () => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: ITEMS, profile: { include: [], exclude: ['caveman', 'roblox'], categories: [] } })
+    // No to storing the extra one, yes to the profile.
+    answers.list = ['n', 's']
+    answers.during = () => answers.asked.length === 2 && rmSync(join(h.home, '.claude', 'skills', 'caveman'), { recursive: true })
+    const text = output()
+    expect(await run(h, {}), text()).toBe(1)
+    expect(answers.asked, text()).toEqual([expect.stringMatching(/Guardar esses itens/), expect.stringMatching(/Aplicar o perfil do projeto\?/)])
+    expect(text().replace(/\s+/g, ' ')).toContain('mudaram enquanto você decidia')
+    expect(existsSync(join(h.home, '.claude', 'skills', 'roblox-game'))).toBe(true)
   })
 })
 

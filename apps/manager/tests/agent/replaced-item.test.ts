@@ -6,9 +6,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
+import { createOps } from '../../src/agent/ops'
 import { createRpc } from '../../src/agent/rpc'
 import { createRegistry, createSettings } from '../../src/agent/store'
-import type { ScanState } from '../../src/shared/types'
+import { rollbackSteps } from '../../src/agent/versions'
+import type { Entry, ScanState } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 beforeEach(() => vi.stubEnv('SA_NO_NET', '1'))
@@ -83,6 +85,30 @@ test.each(CASES)('%s, %s: %s still acts on the clicked one', async (ai, kind, ac
   expect(kind === 'skill' ? existsSync(pc.at) : /first\./.test(readFileSync(pc.at, 'utf8'))).toBe(false)
   expect(files(pc.home).some((f) => /first[.-]/.test(readFileSync(f, 'utf8')))).toBe(true)
 }, 60000)
+
+test.each(['folder', 'skill', 'agent'] as const)('update, going back and removing leave another %s that took the place', async (source) => {
+  const home = tempFolder('sa-replaced-')
+  const at = join(home, source === 'agent' ? 'docs.md' : 'docs')
+  const put = (who: string) => write(source === 'agent' ? at : join(at, 'README.md'), who)
+  put('first')
+  const e: Entry = { key: `${source}:docs`, source, id: 'docs', itemId: null, kind: source === 'skill' ? 'skill' : 'lib', name: 'docs', enabled: null, path: at, remote: 'https://github.com/a/docs.git', commit: 'a'.repeat(40), mark: folderMark(at), can: { toggle: true, update: true, remove: true, open: true } }
+  const trash = vi.fn(async () => join(home, 'trash'))
+  const ops = createOps({ ctx: createEnv({ home, os: 'linux', env: {} }), claude: {} as never, exec: { has: () => true } as never, trash, registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
+  const T = { rollback: (x: string) => x, rollbackPage: (x: string) => x, replaced: (x: string) => x }
+  const back = () => rollbackSteps({ key: e.key, commit: 'b'.repeat(40) } as never, e, T)
+  const run = (steps: { k: string }[]) => steps.some((s) => s.k === 'exec')
+  // An agent file only leaves: it has no update.
+  if (source !== 'agent') expect([run(ops.updateSteps(e, null, { lang: 'en', pc: null })), run(back())]).toEqual([true, true])
+  renameSync(at, join(home, 'moved'))
+  put('second')
+  const lists = [ops.updateSteps(e, null, { lang: 'en', pc: null }), ops.removeSteps(e, { lang: 'en' }), ...(source === 'agent' ? [] : [back()])]
+  for (const steps of lists) {
+    const first = steps.find((s) => s.k !== 'header')!
+    expect(first.k).toBe('fn')
+    expect(await (first as unknown as { run: (log: () => void) => Promise<unknown> }).run(() => undefined)).toMatchObject({ ok: false })
+  }
+  expect(trash).not.toHaveBeenCalled()
+})
 
 test('the mark follows a folder that moves, and never passes to a new one made in its place', () => {
   const home = tempFolder('sa-mark-')

@@ -6,7 +6,7 @@ import { isBlockedItem } from '@specialist-agent/core/filters'
 import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { checkoutSteps, pinnedNpm } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
-import { folderMark } from '@specialist-agent/core/node/folder-mark'
+import { replacedOnDisk } from '@specialist-agent/core/node/folder-mark'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Removed } from '@specialist-agent/core/node/removals'
@@ -199,6 +199,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     // One a plugin runs under another name counts too (R14).
     // Neither does one of a newer app: without its item, the update would go past the analyzed commit (core/catalog-validate-download.md R26).
     const byId = m ? { ...items(), [m.id]: m } : items()
+    if (replacedOnDisk(e) && e.source !== 'mcp') return [{ k: 'header', key: e.key, label: e.name }, fn(texts(lang).updating(e.name), async (log) => (log('! ' + texts(lang).replaced(e.name)), { ok: false }))]
     if (e.newer || updateStops(afterUpdate(e, status), byId, { files: [], sources: [] }).length) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
@@ -340,6 +341,12 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
   function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    /** Whether it is another one there now, which stays; the log says so. */
+    const left = (log: Log) => {
+      const other = replacedOnDisk(e)
+      if (other) log('! ' + T.replaced(e.name))
+      return other
+    }
     /** The record of what left. Without it the copy is still there, and the log said where. */
     const keep = (removed: Removed | null, log: Log) => {
       try {
@@ -362,11 +369,8 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
       })
     const forget = unmark()
     const toTrash = fn(T.trash, async (log) => {
-      // Another skill in the folder of the clicked one stays (scan-installed.md R8).
-      if (e.source === 'skill' && e.mark && folderMark(e.path || '') !== e.mark) {
-        log('! ' + T.changedSinceRead(e.name, AI_LABEL[e.ai ?? 'claude']))
-        return { ok: false }
-      }
+      // Another one in the place of the clicked one stays (scan-installed.md R8).
+      if (left(log)) return { ok: false }
       const record = removedEntry(ctx, registry, e)
       const where = await trash(e.path || '')
       if (where === false) return { ok: false }
@@ -400,7 +404,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     }
     if (e.source === 'skill' || e.source === 'agent' || e.source === 'folder') {
       // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
-      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => left(log) || (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
       return [header, ...agents, toTrash, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, unmark(true)]

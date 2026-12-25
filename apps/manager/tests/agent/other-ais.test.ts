@@ -271,7 +271,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const kept = capture(e, byId.roblox, { code: 'SA-x' })
     expect(kept).toMatchObject({ key: 'cursor:skill:roblox-game', commit: SHA })
     expect(rollbackHow(kept, e)).toBe('git')
-    expect(rollbackSteps(kept!, e, { rollback: (x: string) => x, rollbackPage: (x: string) => x })[1]).toMatchObject({ file: 'git', args: ['-C', realPath(e.path!), 'reset', '--keep', SHA] })
+    expect(rollbackSteps(kept!, e, { rollback: (x: string) => x, rollbackPage: (x: string) => x, replaced: (x: string) => x })[1]).toMatchObject({ file: 'git', args: ['-C', realPath(e.path!), 'reset', '--keep', SHA] })
 
     const noRemote = by['cursor:skill:cursor-web']!
     expect(noRemote.can.update).toBe(false)

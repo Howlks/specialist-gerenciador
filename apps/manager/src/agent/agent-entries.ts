@@ -5,6 +5,7 @@
 import { basename, dirname, resolve } from 'node:path'
 import { AgentFileError, agentFolders, agentOwners } from '@specialist-agent/core/node/agent-files'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { type ContextItem, markdownsIn } from 'specialist-context'
 import type { Entry } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -49,6 +50,7 @@ export function looseAgentEntries(ctx: Pick<Ctx, 'home' | 'claudeDir' | 'os'>, i
     // One stashed and another put there again with the same name: the one Claude Code reads counts.
     if (out.has(key) && i.inLibrary) continue
     out.set(key, {
+      mark: folderMark(i.path),
       key,
       source: 'agent',
       id: key.slice('agent:'.length),

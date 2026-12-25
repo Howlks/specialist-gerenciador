@@ -8,6 +8,7 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { knownMarketplaces, lonelyMarketplace } from '@specialist-agent/core/node/marketplaces'
 import { type PluginOffer, offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import { forgetRemoved, pickRemoved, readRemovals, recordRemoval, type Removed } from '@specialist-agent/core/node/removals'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { REMOVABLE, planRemoval, runRemoval, type Removal } from '@specialist-agent/core/node/remove-from-ai'
 import type { CatalogItem } from '@specialist-agent/core/types'
 import { localize } from '@specialist-agent/manager/agent/catalog'
@@ -213,6 +214,10 @@ const versions = (left: string | undefined, now: string | null) =>
     now ? tx(`volta na ${now}, a que o marketplace tem agora.`, `it comes back in ${now}, the one the marketplace has now.`) : tx('não consegui saber qual o marketplace tem agora: pode voltar em outra.', 'I could not tell which one the marketplace has now: it may come back in another.'),
   ].join(tx(' e ', ' and '))
 
+/** What an item would bring, as it is on the disk now: a copy changed while the question was open is not the one shown. A plugin has its own check. */
+const kept = (r: Removed, ctl: ContextController) =>
+  r.kind === 'files' ? folderMark(r.to) : r.kind === 'connector' ? JSON.stringify(readJson(r.copy, null)) : r.kind === 'rule' ? JSON.stringify(ruleReturn(r, ctl)) : ''
+
 /** `remove --undo`: the last removal, from the window or from here, or the last one of each name. */
 async function undo(ctl: ContextController, targets: string[], flags: Flags, readPolicy: () => ContextPolicy): Promise<number> {
   if (flags.ai) throw new UsageError(tx('Use --undo sem --ai: cada item volta para a IA de onde saiu.', 'Use --undo without --ai: each item goes back to the AI it left.'))
@@ -249,6 +254,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
     return stopContextChange({ enable: items.map((r) => ({ id: r.id, name: r.name, ...comesBack(r, known, offers) })) }, policy)
   }
   if (refused()) return 1
+  const shown = new Map(items.map((r) => [r, kept(r, ctl)]))
   say()
   say('  ' + c.bold(tx('Vai voltar', 'Will come back')))
   for (const r of items) {
@@ -283,9 +289,11 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   if (stop !== null) return stop
   if (refused()) return 1
   say()
+  // All before the first one: two rules of one file change what the other finds.
+  const same = new Set(items.filter((r) => kept(r, ctl) === shown.get(r)))
   const back: Removed[] = []
   for (const r of items) {
-    const error = await bringBackRemoved(r, engine!, ctl, offers.get(r))
+    const error = same.has(r) ? await bringBackRemoved(r, engine!, ctl, offers.get(r)) : tx('a cópia guardada mudou desde a pergunta. Nada voltou: rode de novo para ver o que volta', 'the kept copy changed since the question. Nothing came back: run this again to see what comes back')
     if (error) say(c.red(wrap(`${nameIn(engine, r)}: ${error}`, 2)))
     else {
       back.push(r)

@@ -148,7 +148,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (53)
+### core (52)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -179,7 +179,6 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
 - [Hosted connector](core/hosted-connector.md)
-- [How a connector's command is read](core/connector-commands.md)
 - [Install plan](core/install-plan.md)
 - [Item guide in plain words](core/item-guide.md)
 - [Items of one name in the copies](core/same-name-in-copies.md)

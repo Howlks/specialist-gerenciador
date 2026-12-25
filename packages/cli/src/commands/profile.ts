@@ -73,6 +73,14 @@ const NOBODY: ProfileConfirm = { confirm: null, inWindow: async () => false }
 
 const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.storedRef ?? i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
 
+/** Whether what would change now is what was shown: the computer may have changed while the question was open. Says so when not. */
+export function sameChange(shown: readonly ChangeResult[], now: readonly ChangeResult[]): boolean {
+  if (changeIds(now) === changeIds(shown)) return true
+  say(c.yellow(wrap(tx('Os itens instalados mudaram enquanto você decidia. Nada mudou: rode o comando de novo.', 'The installed items changed while you were deciding. Nothing changed: run the command again.'), 2)))
+  say()
+  return false
+}
+
 /** Shows the change, asks and applies it. `run` gives null for an AI with nothing to go back to; null: no AI had anything. */
 async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, how: Judged) => ChangeResult | null, request: (ai: Ai) => ProfileRequest, stops: (changes: readonly ChangeResult[]) => boolean): Promise<{ code: number; changed: boolean } | null> {
   const plan = () => ais.flatMap((ai) => run(ai, { simulate: true }) ?? [])
@@ -106,11 +114,7 @@ async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, 
   }
   // What applies is what was shown: the computer may have changed while the question was open.
   const now = plan()
-  if (changeIds(now) !== changeIds(shown)) {
-    say(c.yellow(wrap(tx('Os itens instalados mudaram enquanto você decidia. Nada mudou: rode o comando de novo.', 'The installed items changed while you were deciding. Nothing changed: run the command again.'), 2)))
-    say()
-    return { code: 1, changed: false }
-  }
+  if (!sameChange(shown, now)) return { code: 1, changed: false }
   // The same ids may run something else by now, and the policy may be another one.
   if (stops(now)) return { code: 1, changed: false }
   let failed = false

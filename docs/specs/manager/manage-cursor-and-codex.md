@@ -48,7 +48,7 @@ R21. `core/controller-adapters.md` R9 owns the AI vocabulary: the others cite it
 - `packages/core/src/node/remove-from-ai.ts:79` — `planRemoval`; `:148` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:364-378` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:78` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:73` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)
-- `packages/cli/src/commands/remove.ts:84` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
+- `packages/cli/src/commands/remove.ts:85` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/agent/other-ais.ts` — `otherAiEntries`, `installDestinations`, `switchItem`, `removeConnectorOf`, `registerIn` (R1 to R5, R7, R13, R18)
 - `apps/manager/src/agent/ops.ts` — the steps of another AI's entry; `apps/manager/src/agent/rpc.ts` — `plan` and `install` with `ai`, and the 403 of R20 (R3, R7, R15)
 - `apps/manager/src/interface/src/features/plan/Destination.tsx` — "Instalar em"; `apps/manager/src/interface/src/features/usage/AiWeight.tsx` — "Peso por IA"; `apps/manager/src/interface/src/state/derived.ts` — `isInAi`, `installedIds`, `weightByAi`, `tokensText` (R15, R17 to R19)
