@@ -6,6 +6,7 @@ import { createContextController, type ContextController } from '@specialist-age
 import { GitBackupError, applyPush, gitBackupConfig, gitBackupHistory, planPull, planPush, systemGit, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { refusalText, type PolicySource } from '@specialist-agent/core/policy'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import type { GitBackupFailure, GitBackupInfo, GitPullView, GitPushResult, GitPushView, GitSent, Lang } from '../shared/types.ts'
 import type { ToolPlace } from './tools.ts'
 
@@ -49,21 +50,24 @@ const pushView = (p: PushPlan, at: string): GitPushView => ({
   branch: p.branch,
   privacy: p.privacy,
   added: p.added,
-  removed: p.removed,
-  changed: p.changed,
+  removed: shown(p.removed),
+  changed: shown(p.changed),
   leftOut: p.leftOut,
-  kept: p.kept,
+  kept: shown(p.kept),
   profilesPrivate: p.profilesPrivate,
   stripped: p.stripped,
   files: p.files,
   sent: { at, mark: pushMark(p) },
 })
 
+/** A name from the repository, which a stranger may have written: a hidden character in it shows as its code. */
+const shown = <T extends { id: string }>(list: readonly T[]): T[] => list.map((x) => ({ ...x, id: showHidden(x.id, { line: true }) }))
+
 function pullView(p: PullPlan): GitPullView {
-  const refused = p.refused.map((r) => ({ id: r.id, ai: r.ai, ...('policy' in r ? { by: 'policy' as const, why: refusalText(r.policy) } : { by: 'curation' as const, why: { pt: blockedNote(r.blocked, 'pt'), en: blockedNote(r.blocked, 'en') } }) }))
-  const items = p.result.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}) }))
+  const refused = shown(p.refused).map((r) => ({ id: r.id, ai: r.ai, ...('policy' in r ? { by: 'policy' as const, why: refusalText(r.policy) } : { by: 'curation' as const, why: { pt: blockedNote(r.blocked, 'pt'), en: blockedNote(r.blocked, 'en') } }) }))
+  const items = shown(p.result.items).map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error) } : {}) }))
   const risk = p.risk.map((m) => m.id)
-  return { remote: p.remote, branch: p.branch, items, profiles: p.result.profiles, refused, risk, connectors: p.connectors, changes: p.changes, mark: digest([p.remote, p.branch, p.head, items.map((i) => [i.id, i.ai, i.status]), p.result.profiles, refused, risk, p.connectors]) }
+  return { remote: p.remote, branch: p.branch, items, profiles: p.result.profiles, refused, risk, connectors: shown(p.connectors), changes: p.changes, mark: digest([p.remote, p.branch, p.head, items.map((i) => [i.id, i.ai, i.status]), p.result.profiles, refused, risk, p.connectors]) }
 }
 
 export function gitInfo({ place }: Extract<GitTask, { tool: 'gitInfo' }>, git: GitRunner = systemGit()): GitBackupInfo {

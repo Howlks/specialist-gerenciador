@@ -52,6 +52,12 @@ export const quoteUntrusted = (v: unknown, max = 60): string => {
   return text.length > max ? text.slice(0, max) + '...' : text
 }
 
+/**
+ * Untrusted text as it is, with every hidden character shown as its code (`<U+202E>`): what the screen shows is what is
+ * there. For text a person has to judge, such as a command; `quoteUntrusted` is for a short quote in a message.
+ */
+export const showHidden = (text: string, options: { line?: boolean } = {}): string => [...text].map((ch) => (hasHiddenChars(ch, options) ? `<U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}>` : ch)).join('')
+
 export type PrivateUrlProblem = 'credentials' | 'address'
 
 /** The address of the repository: only `https://host/path`, with no user, password, `?` or `#`. Null when it is fine. */

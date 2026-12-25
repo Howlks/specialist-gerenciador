@@ -6,6 +6,7 @@ import { blockedNote } from '@specialist-agent/core/filters'
 import { planWarnings } from '@specialist-agent/core/plan'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { privateUnread } from '@specialist-agent/core/node/private-catalog'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import type { PolicySource } from '@specialist-agent/core/policy'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { ImportStatus } from 'specialist-context'
@@ -15,6 +16,9 @@ import { openController } from '../context-controller.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { cliPolicy, refusalLine } from '../policy.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
+
+/** Text of the repository, which a stranger may have written: a terminal code in it shows as text. */
+const shown = (text: string) => showHidden(text, { line: true })
 
 const nothing = () => tx('Nada mudou.', 'Nothing changed.')
 
@@ -45,7 +49,7 @@ function showKept(kept: readonly GitKept[]): void {
   if (!kept.length) return
   say()
   say(`  ${tx('Continua no repositório', 'Stays in the repository')} (${kept.length})`)
-  for (const k of kept) say(`    ${k.id}: ${KEPT[k.reason](k)}`)
+  for (const k of kept) say(`    ${shown(k.id)}: ${KEPT[k.reason](k)}`)
 }
 
 const STATUS: Record<ImportStatus, () => string> = {
@@ -100,13 +104,13 @@ const size = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 102
 
 function showPush(p: PushPlan): void {
   say()
-  say(`  ${c.bold(tx('Cópia para', 'Backup to'))} ${p.remote} ${c.dim(`(${p.branch})`)}`)
+  say(`  ${c.bold(tx('Cópia para', 'Backup to'))} ${p.remote} ${c.dim(`(${shown(p.branch)})`)}`)
   if (p.privacy === 'unknown') say(c.yellow(wrap(tx('Não deu para conferir se o repositório é privado. Confira antes de enviar.', 'Could not check whether the repository is private. Check it before sending.'), 2)))
   const list = (title: string, items: PushPlan['added'], paint: (s: string) => string, note = '') => {
     if (!items.length) return
     say()
     say(`  ${paint(title)} (${items.length})`)
-    for (const i of items) say(`    ${i.id}${note}`)
+    for (const i of items) say(`    ${shown(i.id)}${note}`)
   }
   list(tx('Entra', 'Goes in'), p.added, c.green)
   list(tx('Sai (o histórico do repositório guarda)', 'Goes out (the repository history keeps it)'), p.removed, c.yellow)
@@ -134,9 +138,9 @@ function showPush(p: PushPlan): void {
 
 function showPull(p: PullPlan, catalog: Catalog): void {
   say()
-  say(`  ${c.bold(tx('Trazer de', 'Bring from'))} ${p.remote} ${c.dim(`(${p.branch})`)}`)
+  say(`  ${c.bold(tx('Trazer de', 'Bring from'))} ${p.remote} ${c.dim(`(${shown(p.branch)})`)}`)
   if (!p.result.items.length && !p.refused.length) say(c.dim(`    ${tx('Nenhum item.', 'No items.')}`))
-  for (const i of p.result.items) say(`    ${i.id}: ${STATUS[i.status]()}${i.error ? ` (${i.error})` : ''}`)
+  for (const i of p.result.items) say(`    ${shown(i.id)}: ${STATUS[i.status]()}${i.error ? ` (${shown(i.error)})` : ''}`)
   if (p.result.profiles === 'written') say(`    profiles.json: ${STATUS.imported()}`)
   if (p.result.profiles === 'kept') say(`    profiles.json: ${tx('fica o deste computador', "this computer's stays")}`)
   if (p.result.profiles === 'invalid') say(`    profiles.json: ${STATUS.refused()}`)
@@ -145,13 +149,13 @@ function showPull(p: PullPlan, catalog: Catalog): void {
   if (byPolicy.length) {
     say()
     say(`  ${c.yellow(tx('Ficam de fora, recusados pela política', 'Left out, refused by the policy'))} (${byPolicy.length})`)
-    for (const r of byPolicy) say(wrap(`- ${r.id}: ${refusalLine(r.policy, index.byId)}`, 4))
+    for (const r of byPolicy) say(wrap(shown(`- ${r.id}: ${refusalLine(r.policy, index.byId)}`), 4))
   }
   const blocked = p.refused.flatMap((r) => ('blocked' in r ? [r] : []))
   if (blocked.length) {
     say()
     say(`  ${c.yellow(tx('Ficam de fora, bloqueados pela curadoria', 'Left out, blocked by curation'))} (${blocked.length})`)
-    for (const r of blocked) say(wrap(`- ${[r.id, blockedNote(r.blocked, langOf())].filter(Boolean).join(': ')}`, 4))
+    for (const r of blocked) say(wrap(`- ${[shown(r.id), blockedNote(r.blocked, langOf())].filter(Boolean).join(': ')}`, 4))
   }
   if (p.risk.length) {
     say()
@@ -162,7 +166,7 @@ function showPull(p: PullPlan, catalog: Catalog): void {
     say()
     say(`  ${tx('Conectores que entram: confira o que eles rodam', 'Connectors coming in: check what they run')}`)
     for (const x of p.connectors) {
-      say(`    ${x.id}: ${c.bold(x.runs)}`)
+      say(`    ${shown(x.id)}: ${c.bold(x.runs)}`)
       if (x.fill.length) say(c.yellow(`      ${tx('preencha antes de devolver à IA', 'fill in before returning it to the AI')}: ${x.fill.join(', ')}`))
     }
   }
@@ -237,9 +241,9 @@ async function pull(ctl: ContextController, url: string | undefined, flags: Flag
   if (go !== true) return go
   const r = applyPull(ctl, plan)
   const came = r.items.filter((i) => i.status === 'imported')
-  for (const i of r.items) if (i.status === 'failed') fail(`  ${i.id}: ${i.error ?? ''}`)
-  if (r.profilesError) fail(`  ${r.profilesError}`)
-  if (r.routerError) fail(`  ${r.routerError}`)
+  for (const i of r.items) if (i.status === 'failed') fail(`  ${shown(`${i.id}: ${i.error ?? ''}`)}`)
+  if (r.profilesError) fail(`  ${shown(r.profilesError)}`)
+  if (r.routerError) fail(`  ${shown(r.routerError)}`)
   say(c.green(`  ✓ ${tx(`Entraram na biblioteca: ${came.length}`, `In the library now: ${came.length}`)}${r.profiles === 'written' ? tx(', mais os perfis', ', plus the profiles') : ''}.`))
   for (const x of r.router) say(c.dim(`    ${tx('roteador', 'router')}: ${tilde(x)}`))
   if (came.length) say(c.dim(`  ${tx('Para pôr um deles no contexto', 'To put one of them in the context')}: ${CLI} library return <id>`))
@@ -276,7 +280,7 @@ export async function backup(ctl: () => ContextController, rest: string[], flags
     return await (action === 'push' ? push : pull)(ctl(), url, flags, deps)
   } catch (e) {
     if (!(e instanceof GitBackupError)) throw e
-    for (const line of problem(e)) fail(`  ${line}`)
+    for (const line of problem(e)) fail(`  ${shown(line)}`)
     return 1
   }
 }
