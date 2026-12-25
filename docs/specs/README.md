@@ -180,7 +180,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (31)
+### operations (32)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -204,6 +204,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md)
+- [Origin of the npm packages an item runs](operations/package-provenance.md)
 - [Security scan of every item](operations/full-catalog-scan.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Spec index](operations/spec-index.md)

@@ -93,6 +93,12 @@ describe('security section of the drawer', () => {
     expect(shown(plugin, { reading: READING }).body).toContain('Partial reading: 12 files.')
   })
 
+  it('the origin of each package shows as text, with the note that no signature was checked (package-provenance R4)', () => {
+    const { body } = shown(itemById('superpowers')!, { packages: [{ package: 'npm:x@1.0.0', provenance: 'declared', builtFrom: 'other/repo' }, { package: 'npm:y@2.0.0', provenance: 'absent' }] })
+    for (const part of ['Origem dos pacotes', 'npm:x@1.0.0 Construído a partir de other/repo, um repositório diferente', 'npm:y@2.0.0 O npm não informa', 'A assinatura não foi conferida']) expect(body, part).toContain(part)
+    expect(shown(itemById('superpowers')!).body).not.toContain('Origem dos pacotes')
+  })
+
   it('the seal tip says a partial or missing reading, and nothing more for a full one (R4)', () => {
     const tip = (coverage: string) => securityTip({ ...itemById('superpowers')!, security: security({ reading: { ...READING, coverage } }) } as Item, PT)
     expect(tip('partial')).toMatch(/Leitura parcial\.$/)

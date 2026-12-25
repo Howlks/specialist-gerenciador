@@ -27,6 +27,8 @@ export interface Security {
   changes?: unknown
   /** What the analysis read and left out, read with readingText from @specialist-agent/core/security-reading. */
   reading?: unknown
+  /** Where the npm packages say they were built, read with packagesText from @specialist-agent/core/package-provenance. */
+  packages?: unknown
 }
 
 export interface ItemEnglish {

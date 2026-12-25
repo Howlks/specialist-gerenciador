@@ -207,9 +207,9 @@ async function checkCatalogPackages(catalog, data, only, today) {
   let total = 0;
   for (const [repo, list] of byRepo) {
     // Past the limit per repository, a package is not checked on this run: like one with no answer, it keeps its previous findings.
-    const { findings: fresh, unanswered } = await checkPackages(list, { cache: seen });
+    const { findings: fresh, unanswered, provenance } = await checkPackages(list, { cache: seen });
     const before = data.repos[repo] || { checkedAt: today, findings: [] };
-    const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS);
+    const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS, provenance);
     if (!data.repos[repo] && !fromPackages.length) continue;
     // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
     data.repos[repo] = record;

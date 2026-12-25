@@ -2,6 +2,7 @@
 // Security tab of the drawer: the seal, the curation note, the warnings, the 8 checks and the links to the item's report and
 // to the security page. The tab names it: no heading here.
 import type { CSSProperties } from 'react'
+import { packagesText } from '@specialist-agent/core/package-provenance'
 import { readingText } from '@specialist-agent/core/security-reading'
 import type { Item } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -26,6 +27,7 @@ export function SecuritySection({ item }: { item: Item }) {
   // The label next to the summary (security-phase-2 R13). Risk has none: the seal already says it.
   const label = labelOf(item)
   const reading = readingText(item.security?.reading, T.lang)
+  const packages = packagesText(item.security?.packages, item.repo, T.lang)
   return (
     <div className={s.section}>
       <div className={s.box} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
@@ -68,6 +70,21 @@ export function SecuritySection({ item }: { item: Item }) {
               </>
             )}
             {reading.source && <p>{reading.source}</p>}
+          </div>
+        </div>
+      )}
+      {packages && (
+        <div className={s.group}>
+          <H className={s.sub}>{packages.title}</H>
+          <div className={s.reading}>
+            <ul>
+              {packages.lines.map((l) => (
+                <li key={l.package}>
+                  <code>{l.package}</code> {l.text}
+                </li>
+              ))}
+            </ul>
+            <p>{packages.note}</p>
           </div>
         </div>
       )}

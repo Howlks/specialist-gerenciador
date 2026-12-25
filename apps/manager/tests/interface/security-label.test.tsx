@@ -100,3 +100,16 @@ describe('what was read (R12)', () => {
     expect(screen.queryByText('O que foi lido')).toBeNull()
   })
 })
+
+test('the origin of the npm packages, in pt and en, and nothing without security.packages (package-provenance R4)', async () => {
+  const packages = [{ package: 'npm:x@1.0.0', provenance: 'declared', builtFrom: 'other/repo' }]
+  await show('pt', withSecurity((s) => ({ ...s, packages })))
+  expect(screen.getByText('Origem dos pacotes')).toBeTruthy()
+  expect(screen.getByText(/um repositório diferente do deste projeto/)).toBeTruthy()
+  cleanup()
+  await show('en', withSecurity((s) => ({ ...s, packages })))
+  expect(screen.getByText('This is what npm declares. The signature was not checked.')).toBeTruthy()
+  cleanup()
+  await show('pt', withSecurity((s) => ({ ...s, packages: undefined })))
+  expect(screen.queryByText('Origem dos pacotes')).toBeNull()
+})

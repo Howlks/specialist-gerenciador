@@ -1,6 +1,7 @@
 // The report of one item, /pt/security/<id> and /security/<id> (site/security-and-seals.md R20 to R23): what the analysis
 // read (the full commit, the number of files and their hash) and its findings by layer, in the language of the route.
 import type { Metadata } from 'next'
+import { packagesText } from '@specialist-agent/core/package-provenance'
 import { securityLayers } from '@specialist-agent/core/security-layers'
 import type { Item, SecurityFinding } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
@@ -121,6 +122,7 @@ function Analyzed({ item, T }: { item: Item; T: Translator }) {
 function Layers({ item, T }: { item: Item; T: Translator }) {
   const layers = securityLayers<SecurityFinding>(item)
   if (!layers) return null
+  const packages = packagesText(item.security?.packages, item.repo, T.lang)
   return (
     <section aria-labelledby="layers">
       <h2 id="layers" className={s.h2}>
@@ -134,6 +136,18 @@ function Layers({ item, T }: { item: Item; T: Translator }) {
             {!l.read && l.findings.length > 0 && (l.id === 'instrucoes' || l.id === 'codigo') && ` ${T.t('security.rep.earlier')}`}
           </p>
           {l.findings.length > 0 ? <FindingList list={l.findings} T={T} /> : l.read && <p className={s.empty}>{T.t('security.rep.empty')}</p>}
+          {l.id === 'pacotes' && packages && (
+            <>
+              <ul>
+                {packages.lines.map((x) => (
+                  <li key={x.package}>
+                    <code>{x.package}</code> {x.text}
+                  </li>
+                ))}
+              </ul>
+              <p className={s.note}>{packages.note}</p>
+            </>
+          )}
         </div>
       ))}
     </section>

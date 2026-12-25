@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addedDay } from "./added.mjs";
 import { coverNames, coverOf } from "./covers.mjs";
-import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
+import { buildSecurity, itemProvenance, sealContent, shouldScan } from "./security-rules.mjs";
 import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
 import { listedToolsTokens } from "../packages/core/src/node/connector-tools.ts";
 
@@ -14,12 +14,12 @@ const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSO
 
 
 // Security seal: build checks + code scan (data/security.json) + curation review.
-function sealOf(item, s, { security, review, stats, limite }) {
+function sealOf(item, s, { security, review, stats, limite, shared }) {
   const raw = security.repos?.[item.repo] || null;
   // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
   // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  const seal = buildSecurity({ item, stats: s, conteudo, revisao: review[item.id] || null, hoje: Date.parse(stats.updatedAt) || Date.now(), starThreshold: limite });
+  const seal = buildSecurity({ item, stats: s, conteudo, revisao: review[item.id] || null, hoje: Date.parse(stats.updatedAt) || Date.now(), starThreshold: limite, packages: itemProvenance(item, raw, shared) });
   seal.checkedAt = seal.checkedAt || stats.updatedAt || null;
   seal.findings = seal.findings.map(({ trecho, linha, ...a }) => a);
   return seal;
@@ -42,6 +42,8 @@ function gateRisk(item) {
 // `added` is data/added.json; an id it does not have yet takes `today` (catalog-added-date R6).
 export function buildPublicCatalog({ catalog, stats, config, security = readIfExists("security.json", { repos: {} }), review = readIfExists("security-review.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
   const limite = config.curation?.starThreshold ?? 500;
+  const perRepo = new Map();
+  for (const m of catalog.items) perRepo.set(m.repo, (perRepo.get(m.repo) || 0) + 1);
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
@@ -68,7 +70,7 @@ export function buildPublicCatalog({ catalog, stats, config, security = readIfEx
         language: s.language ?? null,
         size: s.size ?? null,
       },
-      security: sealOf(item, s, { security, review, stats, limite }),
+      security: sealOf(item, s, { security, review, stats, limite, shared: perRepo.get(item.repo) > 1 }),
     });
   });
   const atRisk = new Set(items.filter((m) => effectiveLevel(m.security) === "risk").map((m) => m.id));

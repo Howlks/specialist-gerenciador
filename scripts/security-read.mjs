@@ -52,6 +52,28 @@ async function json(url, { fetch: fetchImpl = globalThis.fetch, timeout = PACKAG
   }
 }
 
+/** `owner/name` of a GitHub repository address (`git+https://github.com/o/n@refs/...` too), or null. */
+const githubRepo = (url) => /^(?:git\+)?https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?(?:@.*)?\/?$/.exec(typeof url === "string" ? url : "")?.[1] || null;
+
+/**
+ * The repository a package version says it was built from (package-provenance R1): what the statement in the registry
+ * declares, for this package and version. The signature is not checked. Null when it cannot be read.
+ */
+async function builtFrom(url, name, version, fetchImpl) {
+  if (typeof url !== "string" || !url.startsWith("https://registry.npmjs.org/-/npm/v1/attestations/")) return null;
+  const r = await json(url, { fetch: fetchImpl });
+  const list = Array.isArray(r?.dados?.attestations) ? r.dados.attestations : [];
+  const slsa = list.find((a) => String(a?.predicateType).startsWith("https://slsa.dev/provenance"));
+  try {
+    const statement = JSON.parse(Buffer.from(slsa.bundle.dsseEnvelope.payload, "base64").toString("utf8"));
+    if (!statement.subject.some((s) => decodeURIComponent(s.name) === `pkg:npm/${name}@${version}`)) return null;
+    const p = statement.predicate;
+    return githubRepo(p.buildDefinition?.externalParameters?.workflow?.repository ?? p.invocation?.configSource?.uri);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Latest version, publish date and known vulnerabilities of a package. Without an answer from the registry or from OSV,
  * marks semResposta: nothing new is flagged and the previous findings of the package stay. `fetch` is replaceable for the tests.
@@ -67,6 +89,12 @@ export async function queryPackage(p, { fetch = globalThis.fetch } = {}) {
     info.versao = p.versao || r.dados["dist-tags"]?.latest || null;
     info.criadoEm = r.dados.time?.created || null;
     info.publicadoEm = (info.versao && r.dados.time?.[info.versao]) || null;
+    const dist = info.versao && r.dados.versions?.[info.versao]?.dist;
+    if (dist) {
+      const declared = String(dist.attestations?.provenance?.predicateType || "").startsWith("https://slsa.dev/provenance");
+      const from = declared ? await builtFrom(dist.attestations.url, p.nome, info.versao, fetch) : null;
+      info.provenance = { package: `npm:${p.nome}@${info.versao}`, provenance: declared ? "declared" : "absent", ...(from ? { builtFrom: from } : {}) };
+    }
   } else {
     const r = await json(`https://pypi.org/pypi/${p.nome}/json`, { fetch });
     if (!r) return { semResposta: true };
@@ -89,12 +117,13 @@ export async function queryPackage(p, { fetch = globalThis.fetch } = {}) {
  * Checks a list of packages in the registry and in OSV (catalog-security R11, R12; analyze-outside-item R8): up to `max`,
  * each one asked once per `cache` (shared between repositories in the catalog run). After `totalMs` (by `now`), the
  * packages not asked yet are not asked. Returns the `findings` and the `unanswered` packages: past the limit, out of
- * time or with no answer. `query` and `now` are replaceable for the tests.
+ * time or with no answer, and the `provenance` the registry declares for the npm ones that answered. `query` and `now` are replaceable for the tests.
  */
 export async function checkPackages(list, { query = queryPackage, max = MAX_PACKAGES, cache = new Map(), totalMs = Infinity, now = Date.now } = {}) {
   const deadline = now() + totalMs;
   const findings = [];
   const unanswered = list.slice(max);
+  const provenance = [];
   for (const p of list.slice(0, max)) {
     const key = `${p.eco}:${p.nome}@${p.versao || ""}`;
     if (!cache.has(key)) {
@@ -106,9 +135,10 @@ export async function checkPackages(list, { query = queryPackage, max = MAX_PACK
     }
     const info = cache.get(key);
     if (info.semResposta) unanswered.push(p);
+    if (info.provenance) provenance.push(info.provenance);
     findings.push(...packageFindings(p, info));
   }
-  return { findings, unanswered };
+  return { findings, unanswered, provenance };
 }
 
 /**

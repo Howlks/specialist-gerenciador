@@ -148,7 +148,7 @@ export function readingCoverage(item, conteudo) {
 // outsideCatalog (analyze-outside-item R10): an item from outside the catalog without `stats` says nothing about its
 // repository, so it gets no reputation finding and the six checks that depend on it stay null; with no install line,
 // `comandos` is null. Without the option, the output does not change.
-export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), starThreshold = 500, outsideCatalog = false }) {
+export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), starThreshold = 500, outsideCatalog = false, packages = [] }) {
   const inst = checkInstallation(item);
   const findings = [...inst.findings];
   const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
@@ -193,6 +193,8 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const reading = readingCoverage(item, conteudo);
   if (reading) security.reading = reading;
   if (conteudo && conteudo.changes) security.changes = conteudo.changes;
+  // Information only (package-provenance R3): it changes no level and no check.
+  if (packages.length) security.packages = packages;
   // Curation's review (catalog-security R2). `blocked: true` blocks the item (security-phase-2 R13); a review with only
   // `blocked` and no valid `level` still writes `reviewed`, without `level`, so the effective level stays the scan's.
   const reviewed = revisao && ["ok", "warning", "risk"].includes(revisao.level);
@@ -620,6 +622,8 @@ export const bySeverity = (a, b) => (WEIGHT[a.level] ?? 1) - (WEIGHT[b.level] ??
 
 // The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
 const packageLabel = (pkg) => `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}`;
+// The label without its version: `npm:@a/b@1.0.0` gives `npm:@a/b`.
+const packageName = (label) => String(label).replace(/(?<!:)@[^@/]+$/, "");
 const ofPackage = (finding, pkg) => {
   const label = packageLabel(pkg);
   return typeof finding.package === "string" && (finding.package === label || finding.package.startsWith(label + "@"));
@@ -636,11 +640,24 @@ export function mergePackageFindings(previous = [], fresh = [], unanswered = [])
 
 // The record of a repository in data/security.json with the package findings of this run. The code findings and an
 // error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
-export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
+export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12, provenance = []) {
   const previous = before.findings || [];
   const fromCode = previous.filter((a) => !a.package);
   const fromPackages = mergePackageFindings(previous.filter((a) => a.package), fresh, unanswered);
-  return { record: { ...before, findings: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
+  // What the registry declares about each package (package-provenance R2): this run's, or the previous one of a package still cited with no answer.
+  const { provenance: earlier = [], ...rest } = before;
+  const cited = (x) => pacotes.some((p) => ofPackage(x, p));
+  const kept = [...provenance, ...earlier.filter((x) => cited(x) && !provenance.some((y) => packageName(y.package) === packageName(x.package)))];
+  return { record: { ...rest, findings: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes, ...(kept.length ? { provenance: kept } : {}) }, fromPackages };
+}
+
+/**
+ * The packages of an item for the public catalog (package-provenance R3), up to 20: those of its own install commands when several items share
+ * the repository (another item's package says nothing about this one), or all of the record.
+ */
+export function itemProvenance(item, record, shared) {
+  const own = itemPackages(item);
+  return (record?.provenance || []).filter((x) => !shared || own.some((p) => ofPackage(x, p))).slice(0, 20);
 }
 
 const joinPackages = (...lists) => {
@@ -669,7 +686,7 @@ export function packagesByRepo(itens, repos = {}, only = null) {
 // released commit of the previous record go on (security-phase-2 R1, R17).
 export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 }) {
   const packagesBefore = (before?.findings || []).filter((a) => a.package);
-  const kept = { ...(before?.history ? { history: before.history } : {}), ...(before?.released ? { released: before.released } : {}) };
+  const kept = { ...(before?.provenance ? { provenance: before.provenance } : {}), ...(before?.history ? { history: before.history } : {}), ...(before?.released ? { released: before.released } : {}) };
   if (scan.erro) return { checkedAt: today, erro: scan.erro, ...(packagesBefore.length ? { findings: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}), ...kept };
   const stillCited = joinPackages(scan.pacotes || [], cited);
   const packagesKept = packagesBefore.filter((a) => stillCited.some((p) => ofPackage(a, p)));
@@ -695,7 +712,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
 export function skippedRecord(before, { today, rules, reason = "size" }) {
-  const keep = ["checkedAt", "findings", "pacotes", "tokens", "history", "released"];
+  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }
 
@@ -841,7 +858,7 @@ export function releaseAll(repos, itens, { today, review = {} }) {
 export function sealContent(record) {
   if (!record) return null;
   // `tokens` is not part of the seal: the build takes it to `tok` (catalog-security R28).
-  const { history, released, commit, files, filesSha256, reading, tokens, ...rest } = record;
+  const { history, released, commit, files, filesSha256, reading, tokens, provenance, ...rest } = record;
   // `read` and `reading` describe the reading the seal uses (catalog-security R26); `erro` and `skipped` the last run.
   if (!released) return { ...rest, ...(files != null ? { read: files } : {}), ...(reading ? { reading } : {}) };
   const known = new Set(codeAlerts(released.findings).map(alertKey));

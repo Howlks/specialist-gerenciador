@@ -101,6 +101,8 @@ interface Security {
   reviewed?: SecurityReview | null
   /** What the reading covered (operations/catalog-security.md R26), read with readingText from @specialist-agent/core/security-reading. */
   reading?: { coverage?: string; source?: string; reason?: string; read?: number; large?: number; overLimit?: number; binaries?: number; otherSource?: number }
+  /** Where the npm packages say they were built (operations/package-provenance.md), read with packagesText from @specialist-agent/core/package-provenance. */
+  packages?: { package: string; provenance: string; builtFrom?: string }[]
 }
 
 export interface Item {

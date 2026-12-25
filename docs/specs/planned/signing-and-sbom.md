@@ -20,10 +20,7 @@ R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:317`) gets `motivo`: `sh
 R7. The installers `install.sh` and `install.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
 
 **Item card**
-R8. In `queryPackage` (`scripts/security-read.mjs`, which `planned/analyze-outside-item.md` extracted from `scripts/security.mjs`), for an npm package, it reads `versions[<versão consultada>].dist.attestations`: with `provenance.predicateType` starting with `https://slsa.dev/provenance`, the package is `declarada`; without the field, `ausente`. 404 or no response: the previous data stays. PyPI does not have the field (not checked).
-R9. With `declarada`, it reads `dist.attestations.url` and keeps `construidoEm`: the `dono/nome` the provenance states (`predicate.buildDefinition.externalParameters.workflow.repository`), without checking the signature. If the read fails, it stays `declarada` without `construidoEm`.
-R10. The public catalog carries `security.pacotes`: `{ pacote: "npm:<nome>@<versão>", proveniencia, construidoEm }` for the item's packages (those of `operations/catalog-security.md` R10, up to 20). It does not change `security.level`, the 8 checks, the `security` filter or the risk gate. An item without an npm package does not have the field. Changes `core/catalog-format.md` R5.
-R11. The drawer's Security section, on the site and in the manager, shows the `pacotes` layer (the list of layers is that of `security-phase-2.md` R14, no new layer) with, per package, the name and version, and one line: "proveniência declarada pelo registro, construído em `<dono/nome>`", "sem proveniência no registro" or "não conferido". If `construidoEm` differs from the item's `repo` (case-insensitive), it adds "repositório diferente do item". The text says the signature was not checked, does not use "seguro" (`security-phase-2.md` R15) and no button changes. Changes `site/security-and-seals.md` R5 and `manager/drawer-and-media.md` R12.
+R8 to R11. Built: the origin of the npm packages on the item card is now `operations/package-provenance.md`.
 
 **Network and order**
 R12. With `SA_NO_NET`, the verifier does not query TUF: it uses only the root stored in `confianca/`. With no stored root, the result is `error` with `motivo: sem-rede`. With network, the root is refreshed at most once per check.
@@ -38,24 +35,19 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
 - `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/manager/src/shared/types.ts:317` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
-- `scripts/security-read.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `security.pacotes` (R10)
-- `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:70`, `apps/web/src/features/security/FindingList.tsx:24` — `packages` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
 ## Tests
 
 - **Release:** the workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
 - **Check in the agent:** `apps/manager/tests/agent/agent.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `current.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
-- **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `security.pacotes` without changing `security.level` (R10). `apps/web/test/texts.test.ts` and `apps/manager/tests/agent/texts.test.ts` — texts in both languages, without "seguro" (R11).
 
 ## Known failures
 
 - The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
-- `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:66-68`); `security` does not carry the packages (`scripts/public-catalog.mjs:16`).
 - Only R2 is built. R1, R3 and R7 change the live release workflow, which was being renamed in another branch. R4 to R6 and R12 wait for a Release that carries the signature file (R13). R8 to R11 depend on none of that and are to do.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.
 - Outside this spec: the installer downloading a separate verifier, with a pinned version and hash, so the first install also checks the signature. No owning spec yet; it applies to `site/installers.md`.
 - Outside this spec: checking the signature of the item's package before running `npx` or `claude mcp add` in the install plan, and PyPI attestations (PEP 740). Depends on an exact version in the command (`security-phase-2.md` R4) and on the library of R4 of this spec. No owning spec yet.
-- Outside this spec: checking the signature of the item package's provenance at build time (today R8 to R11 only show what the registry declares). No owning spec yet; `full-catalog-scan.md` is the closest.

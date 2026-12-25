@@ -28,7 +28,7 @@ R18. The site scripts (`site/scripts-and-zip.md`) follow R2: a `repo` or `skilld
 
 ## Files
 
-- `scripts/security.mjs:55-115` — `scanRepo`: clone commit, `files` and `filesSha256` (R1); `scripts/security-rules.mjs:708-823` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
+- `scripts/security.mjs:55-115` — `scanRepo`: clone commit, `files` and `filesSha256` (R1); `scripts/security-rules.mjs:743-880` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
 - `scripts/security-rules.mjs:151` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:17` — `sealOf`: seal from the released commit (R17)
 - `scripts/validate.mjs:36` and `packages/core/src/pinning.ts:87` — exact version (R4); `data/catalog.json` — migration of the 22 lines (R4)
 - `packages/core/src/plan.ts:165-180` — `repo` and `skilldir` steps (R2); `:115` — `isBlockedItem`, the plan with no steps (R13); `packages/core/src/pinning.ts:154` — `pinnedCommit` and `:167` — `checkoutSteps` (R2, R3); `packages/core/src/catalog.ts:262` — `security.commit` format (R16); `packages/core/src/filters.ts:37` — `securityLabel` (R13)
