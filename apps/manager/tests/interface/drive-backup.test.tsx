@@ -22,7 +22,7 @@ async function setup(lang: Lang = 'pt', over: Partial<SaApi> = {}) {
     ...demo,
     backupList: async () => (calls.push('list'), demo.backupList()),
     backupPlan: async (id: string) => (calls.push(`plan ${id}`), demo.backupPlan(id)),
-    backupRestore: async (id: string) => (calls.push(`restore ${id}`), demo.backupRestore(id)),
+    backupRestore: async (id: string, mark: string) => (calls.push(`restore ${id} ${mark}`), demo.backupRestore(id, mark)),
     ...over,
   } as SaApi
   render(
@@ -63,14 +63,15 @@ describe('library backup in the account card', () => {
     expect(within(dialog).getByText(/este computador/)).toBeTruthy()
     fireEvent.click(within(dialog).getAllByRole('button', { name: 'Ver o plano' })[0]!)
     const plan = await screen.findByRole('dialog', { name: /^Cópia de Notebook/ })
-    expect(within(plan).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
+    expect(within(plan).getAllByText(/preencha de novo: env\.GITHUB_TOKEN/)).toHaveLength(2)
+    expect(within(plan).getByText('npx -y @modelcontextprotocol/server-github')).toBeTruthy()
     expect(within(plan).getByText(/já tem/)).toBeTruthy()
     expect(within(plan).getByText(/IA ausente/)).toBeTruthy()
     expect(within(plan).getByText('profiles.json: fica o deste computador.')).toBeTruthy()
     expect(within(plan).getByText(/A análise de segurança achou risco em: Cortes de vídeo\./)).toBeTruthy()
     expect(calls).toEqual(['list', 'plan c2'])
     fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
-    await waitFor(() => expect(calls).toEqual(['list', 'plan c2', 'restore c2']))
+    await waitFor(() => expect(calls).toEqual(['list', 'plan c2', `restore c2 ${'d'.repeat(64)}`]))
     // The result stays on screen until the person closes it.
     const result = await screen.findByRole('dialog', { name: /^Cópia de Notebook, .*, restaurada$/ })
     expect(within(result).getByText('3 itens entraram na biblioteca.')).toBeTruthy()
@@ -85,6 +86,8 @@ describe('library backup in the account card', () => {
       backupRestore: async () => ({
         ok: true,
         done: true,
+        mark: 'x',
+        connectors: [],
         copy,
         items: [
           { id: 'claude:mcp:github', ai: 'claude', status: 'imported', fields: ['env.GITHUB_TOKEN'] },
@@ -112,6 +115,18 @@ describe('library backup in the account card', () => {
     expect(within(result).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
   })
 
+  test('a copy that is not the one of the plan any more restores nothing and shows the plan of now', async () => {
+    const demo = createDemoApi()
+    await setup('pt', { backupRestore: async (id: string) => ({ ...(await demo.backupPlan(id)), changed: true }) as never })
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Restaurar uma cópia do Drive' })
+    fireEvent.click((await within(dialog).findAllByRole('button', { name: 'Ver o plano' }))[0]!)
+    const plan = await screen.findByRole('dialog', { name: /^Cópia de Notebook/ })
+    fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('nada foi feito')
+    expect(screen.queryByRole('dialog', { name: /restaurada$/ })).toBeNull()
+  })
+
   test('the new error codes have their own text: a job running, a local file, a restore stopped partway', async () => {
     await setup('pt', { backupNow: async () => ({ ok: false, error: 'files' }) })
     fireEvent.click(await screen.findByRole('button', { name: 'Fazer cópia agora' }))
@@ -125,7 +140,7 @@ describe('library backup in the account card', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Restore a backup from Drive' })
     fireEvent.click((await within(dialog).findAllByRole('button', { name: 'See the plan' }))[1]!)
     const plan = await screen.findByRole('dialog', { name: /^Backup from Este PC/ })
-    expect(within(plan).getByText(/fill in again: env\.GITHUB_TOKEN/)).toBeTruthy()
+    expect(within(plan).getAllByText(/fill in again: env\.GITHUB_TOKEN/)).toHaveLength(2)
     fireEvent.click(within(plan).getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('dialog', { name: 'Restore a backup from Drive' })).toBeTruthy()
     expect(calls).toEqual(['list', 'plan c1'])

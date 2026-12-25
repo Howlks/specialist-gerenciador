@@ -61,7 +61,7 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:571` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
 - `apps/manager/src/interface/src/api/demo/index.ts:73` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:311` — `update`; `:326` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:314` — `update`; `:329` — `toggle` in the agent
 
 ## Tests
 

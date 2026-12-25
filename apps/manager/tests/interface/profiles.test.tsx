@@ -33,8 +33,8 @@ describe('"Perfis"', () => {
     expect(screen.getByRole('table', { name: 'O que o Claude Code carrega' })).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: 'Cursor' }))
     const table = screen.getByRole('table', { name: 'O que o Cursor carrega' })
-    expect(within(table).getByText('Chrome DevTools MCP')).toBeTruthy()
-    expect(within(table).queryByText('Superpowers')).toBeNull()
+    expect(within(table).getByText('chrome-devtools')).toBeTruthy()
+    expect(within(table).queryByText('superpowers')).toBeNull()
   })
 
   test('apply shows what changes first, cancel changes nothing, and going back undoes it', async () => {

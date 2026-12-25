@@ -26,6 +26,7 @@ R15. The last step of every removal removes the item from `registry.json`. It on
 R16. Trash: a removed skill, agent file or folder always goes to the app's own trash, `~/.specialist-agent/trash/<data>-<nome>`, and never to the system's, which gives no path to bring it back from. It only renames, never copies: with the item on another disk, it goes to `.sa-trash/<data>-<nome>` next to it, on the same disk (name with a dot: it stays out of the list), and the removal works at once, without using space on the system disk. If the rename fails (on Windows, a program open in the folder), the removal fails and nothing is touched. The job log says where the folder is, that `specialist-agent remove --undo` brings it back and that emptying the app's trash in Settings frees the space; the remove-folder and remove-skill confirmations say the same. Each removal enters the record of `../core/cli-update-and-list.md` R12 in the step that takes the thing out; when the record cannot be written, the removal stands and the log says the terminal cannot bring it back. Showing and emptying the trash is `files-on-disk.md` R15.
 R17. `toggle`, `remove` and `update` of a thing without the action's permission (`can`) return `null` and nothing goes into the queue; in an `update` with several things, those without `can.update` stay out.
 R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mcp.json`, the agent reads the file. If it cannot be read, the step fails with a line in the log that cites the path, nothing is written and the connector or the plugin stays as it was. Before rewriting the first two, it keeps the copy `<arquivo>.sa-bak` (see `files-on-disk.md`, R7 and R11). If another program writes to the file between the read and the write, the change is redone on the new file (R12 there).
+R19. The title and the steps of a job name the item in the language of the window. The scan keeps the catalog's own name, in Portuguese; only what the job shows is translated.
 
 ## Files
 
@@ -40,6 +41,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 ## Tests
 
+- `apps/manager/tests/agent/job-names.test.ts` — the name of an item in a job, in both languages (R19).
 - `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; removing a connector whose `claude mcp remove` fails keeps the saved copy (R13); a step with a password becomes "copie e rode" (copy and run); plan in English; `:468` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
 - `apps/manager/tests/agent/atomic-write.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
 - `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3); updating a `pip` folder runs the install's command, with the Windows quotes (R6).

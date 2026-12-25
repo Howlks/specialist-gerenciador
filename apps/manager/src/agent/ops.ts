@@ -170,7 +170,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, contr
       base: plan.base,
       ai,
       destinations: destinations(),
-      ...(plan.refused.length ? { refused: plan.refused.map((r) => ({ id: r.id, name: index.byId[r.id]?.name ?? r.id, why: refusalText(r), via: r.via })) } : {}),
+      ...(plan.refused.length ? { refused: plan.refused.map((r) => ({ id: r.id, name: index.byId[r.id] ? loc(lang)(index.byId[r.id] as CatalogItem).name : r.id, why: refusalText(r), via: r.via })) } : {}),
       ...(bad ? { policyProblem: { file: homeTilde(bad.file, ctx.home), problems: bad.problems.slice(0, 5) } } : {}),
     }
   }

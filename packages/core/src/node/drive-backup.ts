@@ -4,10 +4,11 @@
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
-import { backupManifestFromDisk, claudePaths, type Ai, type ImportResult, type LeftOutReason } from 'specialist-context'
+import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { publicKeyOrders, publicProfiles, type PrivateCheck } from '../backup/private.ts'
-import { cleanConnector, cleanStrings, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
+import { cleanConnector, cleanStrings, connectorRuns, emptyFields, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
+import { showHidden } from '../private-catalog.ts'
 import type { ContextController } from './context-controller.ts'
 
 export type BackupErrorCode = 'library' | 'too-big' | 'invalid' | 'files' | 'partial'
@@ -308,7 +309,15 @@ export function parseBackup(text: string): LibraryBackup {
     throw new BackupError('invalid', 'not JSON')
   }
   if (!isObj(raw) || raw.version !== 1 || raw.kind !== 'library') throw new BackupError('invalid', 'not a library backup')
-  if (!isObj(raw.manifest) || !backupManifestFromDisk(raw.manifest)) throw new BackupError('invalid', 'manifest')
+  let read: ReturnType<typeof backupManifestFromDisk>
+  try {
+    read = backupManifestFromDisk(raw.manifest)
+  } catch {
+    // The library makes text of what it finds, and not everything can be text (`{"toString": 1}`).
+    read = null
+  }
+  if (!read) throw new BackupError('invalid', 'manifest')
+  const manifest = backupManifestToDisk(read.stored, read.orders)
   if (!Array.isArray(raw.files)) throw new BackupError('invalid', 'files')
   const files: BackupFile[] = []
   for (const f of raw.files) {
@@ -322,7 +331,8 @@ export function parseBackup(text: string): LibraryBackup {
     kind: 'library',
     at: typeof raw.at === 'string' ? raw.at : '',
     computer: { id: String(computer.id ?? ''), name: String(computer.name ?? '') },
-    manifest: raw.manifest,
+    // Written again from what the library read, so the policy, the plan and the import judge the same records.
+    manifest: { ...manifest, stored: [...(manifest.stored as unknown[]), ...read.opaque] },
     profiles: typeof raw.profiles === 'string' ? raw.profiles : null,
     files,
     stripped: list(raw.stripped, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), fields: strings(x.fields) })),
@@ -349,6 +359,74 @@ export interface RestoreOptions {
   simulate?: boolean
   /** Where the temporary folder goes (tests); the system's temp folder by default. */
   tempRoot?: string
+  /** Gets what the import would do and every connector it would take, before anything is written here. What it throws stops the restore. */
+  check?: (plan: ImportResult, connectors: IncomingConfig[]) => void
+}
+
+/** A connector the import takes. */
+export interface IncomingConfig {
+  id: string
+  ai: string
+  /** The name it gets in the AI. */
+  name: string
+  /** The configuration of the copy, read from the file that comes in; null when it could not be read. */
+  config: Record<string, unknown> | null
+}
+
+/** A connector that comes in: what it runs and the fields to fill in before it goes back to the AI. */
+export interface IncomingConnector {
+  id: string
+  ai: string
+  /** The name it gets in the AI, when the id says another one. */
+  name?: string
+  /** The variables it sets, the command with its arguments or the address, and any other field. Hidden characters show as their code. */
+  runs: string
+  fill: string[]
+}
+
+/** What the person sees of a connector that comes in. One that cannot be shown stops the pull or the restore, so nobody confirms what they did not see. */
+export function shownConnector({ id, ai, name, config }: IncomingConfig): IncomingConnector {
+  if (!config) throw new BackupError('invalid', showHidden(id || name, { exact: true }))
+  const fill = emptyFields(config).map((f) => showHidden(f, { exact: true }))
+  const runs = connectorRuns(config)
+  return { id, ai, ...(id === `${ai}:mcp:${name}` ? {} : { name: showHidden(name, { exact: true }) }), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
+}
+
+/** The same path for a disk that takes no notice of case or of how an accent is written. */
+const folded = (p: string) => p.normalize('NFC').toLowerCase()
+
+/** The name a connector gets in the AI's file; any other item's own. */
+const keyOf = (r: StoredItem): string => (r.lever.mode === 'json' ? (r.lever.key.at(-1) ?? '') : r.name)
+
+/** The id says the item's own folder or file, as the library writes it: `claude:skill:pdf`, `claude:command:git:commit`. */
+function idOfPlace(r: StoredItem, path: string): boolean {
+  const start = `${r.ai}:${String((backupManifestToDisk([r], {}).stored as { kind: unknown }[])[0]?.kind)}:`
+  const name = folded(r.id.slice(start.length))
+  const place = `:${folded(path).split(/[\\/]/).filter(Boolean).join(':')}`
+  return r.id.startsWith(start) && name !== '' && [place, place.replace(/\.[^.:]+$/, '')].some((p) => p.endsWith(`:${name}`))
+}
+
+/**
+ * Why a record that says one thing and does another stays out, in the language of the library's own reasons
+ * (context-controller.ts): a connector written with a name that is not its own, or anything else with the id of another
+ * item. A connector's id may differ: the plan shows its name and what it runs.
+ */
+function falseName(r: StoredItem): string | null {
+  const en = process.env.SPECIALIST_LANG === 'en'
+  if (keyOf(r) !== r.name) return en ? `the copy calls it "${r.name}" and would write it as "${keyOf(r)}"` : `a cópia o chama de "${r.name}" e o gravaria como "${keyOf(r)}"`
+  if (r.lever.mode !== 'file' || idOfPlace(r, r.lever.path)) return null
+  return en ? `the copy calls it "${r.id}" and would write it to "${r.lever.path}"` : `a cópia o chama de "${r.id}" e o gravaria em "${r.lever.path}"`
+}
+
+/** Every connector among what the import takes, by the records as the library reads them. An item with no record of its own stops it. */
+function incomingConnectors(plan: ImportResult, stored: readonly StoredItem[], configs: ReadonlyMap<string, Record<string, unknown>>): IncomingConfig[] {
+  const key = (x: { id: string; ai: string }) => `${x.id}\n${x.ai}`
+  const incoming = new Set(plan.items.filter((i) => i.status === 'imported').map(key))
+  const known = new Set(stored.map(key))
+  for (const i of plan.items) if (i.status === 'imported' && !known.has(key(i))) throw new BackupError('invalid', i.id)
+  return stored
+    .filter((r) => incoming.has(key(r)) && (r.kind === 'mcp' || r.lever.mode !== 'file'))
+    .map((r) => ({ id: r.id, ai: r.ai, name: keyOf(r), config: configs.get(r.storedPath ?? '') ?? null }))
 }
 
 /**
@@ -356,7 +434,7 @@ export interface RestoreOptions {
  * removed at the end, and every item is checked there. With `simulate`, nothing changes. Nothing local is ever replaced;
  * an unreadable library manifest throws `library` before anything is written.
  */
-export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { simulate = false, tempRoot = tmpdir() }: RestoreOptions = {}): ImportResult {
+export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { simulate = false, tempRoot = tmpdir(), check }: RestoreOptions = {}): ImportResult {
   const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
   // The local library manifest first: unreadable, nothing is written and the person is told nothing changed.
   try {
@@ -365,41 +443,67 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
     throw new BackupError('library', message(e))
   }
   const home = ctl.environment.home
-  const records = Array.isArray(backup.manifest.stored) ? backup.manifest.stored.filter(isObj) : []
-  // The connectors' files: their `~` goes back to this computer's home folder (R14), the AIs start them without a shell.
-  const connectors = records.filter((r) => isObj(r.lever) && r.lever.mode === 'json' && typeof r.storedPath === 'string').map((r) => r.storedPath as string)
-  const ofConnector = (p: string) => connectors.some((c) => p === c || p.startsWith(c + '/'))
+  const decoded = backupManifestFromDisk(backup.manifest)
+  if (!decoded) throw new BackupError('invalid', 'manifest')
+  // A record that says one name and writes another is not one of ours: it stays out, and the others go on.
+  const renamed = decoded.stored.flatMap((r) => {
+    const error = falseName(r)
+    return error === null ? [] : [{ id: r.id, ai: r.ai, status: 'refused' as const, error }]
+  })
+  const stored = decoded.stored.filter((r) => falseName(r) === null)
+  const connectorPaths = [...new Set(stored.flatMap((r) => (r.lever.mode === 'json' && safePath(r.storedPath) ? [r.storedPath] : [])))]
+  // Two files that are one on some disks: which of them comes in would depend on the computer.
+  const names = new Map<string, number>()
+  for (const f of backup.files) names.set(folded(f.path), (names.get(folded(f.path)) ?? 0) + 1)
+  const double = connectorPaths.find((p) => (names.get(folded(p)) ?? 0) > 1)
+  if (double) throw new BackupError('invalid', double)
   let folder: string
   try {
     folder = mkdtempSync(join(tempRoot, 'sa-restore-'))
   } catch (e) {
     throw new BackupError('files', message(e))
   }
-  try {
-    for (const f of backup.files) {
-      let data = Buffer.from(f.data, 'base64')
-      if (ofConnector(f.path)) {
-        try {
-          const value: unknown = JSON.parse(data.toString('utf8').replace(/^﻿/, ''))
-          if (isObj(value)) data = Buffer.from(JSON.stringify(expandConnector(value, home), null, 2))
-        } catch {
-          // Not JSON: the library's import refuses that item on its own.
-        }
-      }
-      const p = join(folder, ...f.path.split('/'))
-      try {
-        mkdirSync(dirname(p), { recursive: true })
-        writeFileSync(p, data)
-      } catch (e) {
-        throw new BackupError('files', message(e))
-      }
-    }
+  const at = (path: string) => join(folder, ...path.split('/'))
+  const save = (path: string, data: string | Buffer) => {
     try {
-      return ctl.importLibrary({ manifest: withRecords(backup.manifest, (r) => recordHere(ctl, r)), folder, profiles: backup.profiles }, { simulate })
+      mkdirSync(dirname(at(path)), { recursive: true })
+      writeFileSync(at(path), data)
     } catch (e) {
-      // A simulation writes nothing; for real, a failure past the check above may come after items went in.
-      throw new BackupError(simulate ? 'library' : 'partial', message(e))
+      throw new BackupError('files', message(e))
     }
+  }
+  try {
+    for (const f of backup.files) save(f.path, Buffer.from(f.data, 'base64'))
+    // Read back from the disk by the record's path and with the library's own reader, as the import does: what is shown
+    // is the file that comes in. One it cannot read has no place here: the import refuses it, or `incomingConnectors`
+    // gives null and nobody can show it.
+    const configs = new Map<string, Record<string, unknown>>()
+    for (const path of connectorPaths) {
+      const value: unknown = readJson(at(path), undefined)
+      if (isObj(value)) configs.set(path, value)
+    }
+    // Their `~` goes back to this computer's home folder (R14): the AIs start them without a shell.
+    for (const [path, value] of configs) save(path, JSON.stringify(expandConnector(value, home), null, 2))
+    const run = (simulated: boolean) => {
+      try {
+        // The description of a connector is what it runs, never what the copy says of it.
+        const records = stored.map((r) => {
+          const config = r.lever.mode === 'json' ? configs.get(r.storedPath ?? '') : undefined
+          return config ? { ...r, description: connectorRuns(config) } : r
+        })
+        const manifest = backupManifestToDisk(records, decoded.orders)
+        const all = { ...manifest, stored: [...(manifest.stored as unknown[]), ...decoded.opaque] }
+        const done = ctl.importLibrary({ manifest: withRecords(all, (r) => recordHere(ctl, r)), folder, profiles: backup.profiles }, { simulate: simulated })
+        return { ...done, items: [...done.items, ...renamed] }
+      } catch (e) {
+        // A simulation writes nothing; for real, a failure past the check above may come after items went in.
+        throw new BackupError(simulated ? 'library' : 'partial', message(e))
+      }
+    }
+    if (!check) return run(simulate)
+    const plan = run(true)
+    check(plan, incomingConnectors(plan, stored, configs))
+    return simulate ? plan : run(false)
   } finally {
     try {
       removeTree(folder)

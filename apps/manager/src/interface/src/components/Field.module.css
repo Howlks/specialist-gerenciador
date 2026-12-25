@@ -1,5 +1,5 @@
 .search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line2); background: var(--raise); border-radius: 10px; padding: 0 10px; height: 36px; min-width: 220px }
-.search input { border: 0; background: transparent; outline: 0; flex: 1; height: 100%; min-width: 0 }
+.search input { border: 0; background: transparent; outline: 0; flex: 1; height: 100%; min-width: 0; text-overflow: ellipsis }
 .search svg { color: var(--faint) }
 .search:focus-within { outline: 2px solid var(--copper); outline-offset: 2px }
 .search.grow { flex: 1 }

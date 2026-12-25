@@ -82,7 +82,7 @@ describe('backup', { timeout: 240000 }, () => {
     const b = computer()
     removeTree(join(b.home, '.claude', 'skills', 'sql-helper'))
     const all = b.run('pull', url, '--yes').all + b.run('history').all
-    expect(all).toContain('claude:skill:x<U+001B>[2J<U+202E>: comes in')
+    expect(all).toContain('claude:skill:x<U+001B>[2J<U+202E>: refused')
     expect(all).toContain('y<U+000D>: refused')
     expect(all.replace(/\r\n/g, '\n')).not.toMatch(/[\u001b\r\u202e]/)
   })

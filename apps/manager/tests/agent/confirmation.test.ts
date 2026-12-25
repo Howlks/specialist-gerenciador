@@ -296,7 +296,7 @@ describe('window confirmation', () => {
       ['skillProject', []],
       ['backupNow', []],
       ['backupPlan', ['f1']],
-      ['backupRestore', ['f1']],
+      ['backupRestore', ['f1', 'm1']],
       ['analyze', [{ key: plugin.key }, true]],
       ['stopAnalysis', []],
       ['settingOff', ['hook:user:a1b2c3d4:PreToolUse:0.0:11aa22bb']],

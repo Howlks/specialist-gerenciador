@@ -2,6 +2,7 @@
 // person's home folder. Pure (no node:): the Drive and Git backups use it.
 // The key formats and the masking are the library's own (specialist-context), so a secret means the same everywhere.
 import { MASK, hasKeyFormat, isPlainSecretEntry, isVariableReference, maskSecrets } from 'specialist-context/browser'
+import { showHidden } from '../private-catalog.ts'
 
 /** Why an item stays out of a backup. */
 export type SecretReason = 'secretFile' | 'secretText' | 'link'
@@ -184,16 +185,19 @@ export function emptyFields(config: Record<string, unknown>): string[] {
 
 /**
  * What a connector of a copy runs or connects to, whatever AI wrote it: the values of its variables, the command as a text
- * or a list, its arguments, each address and every other field. The one who decides sees all of it.
+ * or a list, its arguments, each address and every other field. The one who decides sees all of it, with a
+ * hidden character as its code.
  */
 export function connectorRuns(c: Record<string, unknown>): string {
   const word = (x: unknown): string => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
+  // A name with a space or a `=` in it would read as another field.
+  const field = (name: string, v: unknown) => `${/^[^\s="]+$/.test(name) ? name : JSON.stringify(name)}=${word(v)}`
   const words = (x: unknown): string[] => (x === undefined ? [] : Array.isArray(x) ? x.map(word) : [word(x)])
   const { command, args, url, httpUrl, serverUrl, env, environment, headers, type: _type, ...rest } = c
-  const vars = [env, environment].flatMap((e) => (isObj(e) ? Object.entries(e).filter(([, v]) => v !== '').map(([k, v]) => `${k}=${word(v)}`) : words(e)))
+  const vars = [env, environment].flatMap((e) => (isObj(e) ? Object.entries(e).filter(([, v]) => v !== '').map(([k, v]) => field(k, v)) : words(e)))
   // A header can send a variable of this computer (`${GITHUB_TOKEN}`) to the address.
-  const sent = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => `headers.${k}=${word(v)}`) : words(headers)
-  return [...vars, ...[command, args, url, httpUrl, serverUrl].flatMap(words), ...sent, ...Object.entries(rest).map(([k, v]) => `${k}=${word(v)}`)].join(' ')
+  const sent = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => field(`headers.${k}`, v)) : words(headers)
+  return showHidden([...vars, ...[command, args, url, httpUrl, serverUrl].flatMap(words), ...sent, ...Object.entries(rest).map(([k, v]) => field(k, v))].join(' '), { exact: true })
 }
 
 /** Every text inside a value (a manifest, a record) with its secrets masked and the home folder as `~`. */

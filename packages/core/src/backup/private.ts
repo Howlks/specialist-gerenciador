@@ -12,8 +12,14 @@ export const linkerOf = (catalog: Pick<Catalog, 'items' | 'packs'> | null): Cata
 
 const lastPart = (path: unknown) => (typeof path === 'string' ? (path.split(/[\\/]/).pop() ?? '').replace(/\.mdc?$/, '') : '')
 
-/** The names a library record can be linked by: its own and the one of its file or folder. */
-export const namesOf = (record: Obj): string[] => [String(record.name ?? ''), lastPart(isObj(record.lever) ? record.lever.path : null), lastPart(record.storedPath)].filter(Boolean)
+/** The name a connector has in the AI's file: the last part of its key. */
+const keyName = (lever: unknown) => (isObj(lever) && Array.isArray(lever.key) ? String(lever.key.at(-1) ?? '') : '')
+
+/** The names it has in the AI: its own and the one of its file or folder there. */
+export const namesInAi = (record: Obj): string[] => [String(record.name ?? ''), lastPart(isObj(record.lever) ? record.lever.path : null)].filter(Boolean)
+
+/** The names a library record can be linked by: its own, the one of its file or folder and the one in the AI's file. */
+export const namesOf = (record: Obj): string[] => [String(record.name ?? ''), lastPart(isObj(record.lever) ? record.lever.path : null), lastPart(record.storedPath), keyName(record.lever)].filter(Boolean)
 
 /** An id and what comes after each `:` of it: `claude:skill:x` gives itself, `skill:x` and `x`. */
 const parts = (entry: string): string[] => entry.split(':').map((_, i, all) => all.slice(i).join(':'))

@@ -61,11 +61,11 @@ const pushView = (p: PushPlan, at: string): GitPushView => ({
 })
 
 /** A name from the repository, which a stranger may have written: a hidden character in it shows as its code. */
-const shown = <T extends { id: string }>(list: readonly T[]): T[] => list.map((x) => ({ ...x, id: showHidden(x.id, { line: true }) }))
+const shown = <T extends { id: string }>(list: readonly T[]): T[] => list.map((x) => ({ ...x, id: showHidden(x.id, { exact: true }) || '?' }))
 
 function pullView(p: PullPlan): GitPullView {
   const refused = shown(p.refused).map((r) => ({ id: r.id, ai: r.ai, ...('policy' in r ? { by: 'policy' as const, why: refusalText(r.policy) } : { by: 'curation' as const, why: { pt: blockedNote(r.blocked, 'pt'), en: blockedNote(r.blocked, 'en') } }) }))
-  const items = shown(p.result.items).map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error) } : {}) }))
+  const items = shown(p.result.items).map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error, { exact: true }) } : {}) }))
   const risk = p.risk.map((m) => m.id)
   return { remote: p.remote, branch: p.branch, items, profiles: p.result.profiles, refused, risk, connectors: shown(p.connectors), changes: p.changes, mark: digest([p.remote, p.branch, p.head, items.map((i) => [i.id, i.ai, i.status]), p.result.profiles, refused, risk, p.connectors]) }
 }
