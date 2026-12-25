@@ -33,7 +33,7 @@ import { blockedReason, isBlocked } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
-import { Affiliates } from './Affiliates'
+import { RelatedToItem } from '../recommended/Related'
 import { Comments } from './Comments'
 import { CommunityTips } from './CommunityTips'
 import { ConnectorTools } from './ConnectorTools'
@@ -210,7 +210,7 @@ function Overview({ item }: { item: Item }) {
         </div>
         <InPacks item={item} />
       </dl>
-      <Affiliates item={item} v={v} />
+      <RelatedToItem item={item} v={v} />
       <Preview preview={item.preview} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
     </>
   )

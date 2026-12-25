@@ -24,6 +24,7 @@ import { news } from './news'
 import { compare } from './compare'
 import { createSkill } from './create-skill'
 import { installWithAI } from './install-with-ai'
+import { recommended } from './recommended'
 
 export const TEXTS = {
   ...common,
@@ -50,6 +51,7 @@ export const TEXTS = {
   ...compare,
   ...createSkill,
   ...installWithAI,
+  ...recommended,
 }
 
 export type Key = keyof typeof TEXTS

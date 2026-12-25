@@ -93,17 +93,13 @@ describe('Support page', () => {
     expect(container.textContent).toMatch(/Nenhum programa de afiliado está ligado agora/)
     expect(container.textContent).toMatch(/Sem anúncios/)
   })
-  it('with Pix, GitHub Sponsors and an affiliate: QR made here, the Sponsors link and the affiliate marked', () => {
+  it('with Pix and GitHub Sponsors: QR made here and the Sponsors link (affiliates: recommended.test.tsx)', () => {
     const config = buildPublicConfig({
       funding: { githubSponsors: 'Howlks', pix: { key: '123e4567-e12b-12d1-a456-426655440000', name: 'Howlks', city: 'Sao Paulo' } },
-      affiliates: { notice: 'Link de afiliado: pode render comissão.', cloud: { name: 'RunPod', url: 'https://runpod.example/?ref=x' } },
     })
     const { container } = render(<Providers config={config}><Support /></Providers>)
     expect(screen.getByRole('link', { name: /Apoiar pelo GitHub Sponsors/ }).getAttribute('href')).toBe('https://github.com/sponsors/Howlks')
     expect((screen.getByRole('textbox', { name: 'Pix copia e cola' }) as HTMLTextAreaElement).value).toMatch(/^000201.*br\.gov\.bcb\.pix/)
-    const affiliate = screen.getByRole('link', { name: /GPU na nuvem \(RunPod\)/ })
-    expect(affiliate.getAttribute('rel')).toContain('sponsored')
-    expect(affiliate.closest('li')!.textContent).toMatch(/link de afiliado/)
     expect(container.textContent).not.toMatch(/Em breveAinda não está ligado/)
   })
 })

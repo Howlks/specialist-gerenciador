@@ -50,7 +50,7 @@ R16. The step always writes `apps/web/out/skills/index.json`, `{ version: 1, ski
 - `scripts/zip-skills.mjs:167` — `zipSkills` (R15); `scripts/security-rules.mjs:509` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
-- `data/config.json` and `apps/web/src/lib/config.ts:96` — `app.marketplaceOpen` (R11)
+- `data/config.json` and `apps/web/src/lib/config.ts:97` — `app.marketplaceOpen` (R11)
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
 - `apps/web/src/features/app/InstallWithAI.tsx:128` — `InstallWithAI`; `:32` — `Commands` (R6); `:60` — `LinkPath` (R13); `:84` — `ZipPath` (R6); `:173` — `Paths` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the box that wraps (R6)

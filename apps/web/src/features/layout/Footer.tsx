@@ -4,15 +4,19 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
-import { CREATE_SKILL_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE } from '@/lib/seo'
+import { CREATE_SKILL_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
+import { amazonOn, PRODUCTS, type Recommendation } from '../recommended/products'
 import { useWindows } from '../windows/WindowsProvider'
 import { GitHubStars } from './GitHubStars'
 import s from './Footer.module.css'
 
-/** `newsletter`: there is a published issue, so the list has a link (site/newsletter.md R9). */
-export function Footer({ newsletter = false }: { newsletter?: boolean }) {
+/**
+ * `newsletter`: there is a published issue, so the list has a link (site/newsletter.md R9). `products` defaults to the
+ * recommended ones; the tests pass their own.
+ */
+export function Footer({ newsletter = false, products = PRODUCTS }: { newsletter?: boolean; products?: readonly Recommendation[] }) {
   const T = useT()
   const config = useConfig()
   const { open } = useWindows()
@@ -48,6 +52,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
             <b>{T.t('foot.project')}</b>
             {newsletter && <Link href={NEWSLETTER_ROUTE}>{T.t('nav.newsletter')}</Link>}
             <Link href="/support">{T.t('foot.support')}</Link>
+            <Link href={RECOMMENDED_ROUTE}>{T.t('foot.recommended')}</Link>
             <a href={legalLink('transparency', T.lang)}>{T.t('foot.transp')}</a>
             <a href={legalLink('terms', T.lang)}>{T.t('foot.terms')}</a>
             <a href={legalLink('privacy', T.lang)}>{T.t('foot.privacy')}</a>
@@ -57,7 +62,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
         <div className={s.legal}>
           <span>{T.t('foot.legal', { date: T.data(CATALOG.updatedAt) })}</span>
           <span>{T.t('foot.owners')}</span>
-          {config.affiliates.amazonTag && <span>{T.t('foot.amazon')}</span>}
+          {amazonOn(products) && <span>{T.t('foot.amazon')}</span>}
         </div>
       </div>
     </footer>

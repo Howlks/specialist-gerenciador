@@ -24,6 +24,7 @@ import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { ProfileCard } from '../profiles/ProfileCard'
 import { profileOfTheme, type ShowcaseProfile } from '../profiles/data'
+import { RelatedToPack } from '../recommended/Related'
 import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
@@ -76,6 +77,7 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
       <Preview preview={pack.preview} id="pk-preview" level={2} />
       <PackActions pack={pack} state={state} />
       <InstallWithAI items={items} level={2} manager={<PackOneClick pack={pack} state={state} />} />
+      <RelatedToPack pack={pack} items={items} />
     </>
   )
 }

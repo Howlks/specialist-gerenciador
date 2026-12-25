@@ -3,13 +3,13 @@ import { act, configure, fireEvent, render, screen, waitFor, within } from '@tes
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Item } from '@/lib/catalog'
 import { ITEMS } from '@/lib/catalog'
-import { buildPublicConfig } from '@/lib/config'
 import { common } from '@/lib/i18n/texts/common'
 import { explore } from '@/lib/i18n/texts/explore'
 import { changeState } from '@/lib/state'
 import { Explore } from '@/features/explore/Explore'
 import { TRENDING_SHOWN, trendingTop } from '@/features/explore/TrendingWeek'
 import { Footer } from '@/features/layout/Footer'
+import { PRODUCTS } from '@/features/recommended/products'
 import { Support } from '@/features/support/Support'
 import { Providers } from './support'
 
@@ -70,15 +70,15 @@ describe('on Explore (R1 to R4)', () => {
 
 describe('the Amazon Associates line (R5)', () => {
   it('shows in the footer and on /support only with an Amazon tag', () => {
-    const line = 'Como associado da Amazon, quem mantém o Specialist Agent ganha com compras qualificadas.'
+    const line = 'Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.'
     const { unmount } = render(<Providers><Footer /></Providers>)
     expect(document.body.textContent).not.toContain(line)
     unmount()
-    const config = buildPublicConfig({ affiliates: { amazonTag: 'abc-20' } })
-    const footer = render(<Providers config={config}><Footer /></Providers>)
+    const products = PRODUCTS.slice(0, 1).map((p) => ({ ...p, program: 'amazon-br', affiliate: true }))
+    const footer = render(<Providers><Footer products={products} /></Providers>)
     expect(document.body.textContent).toContain(line)
     footer.unmount()
-    render(<Providers config={config}><Support /></Providers>)
+    render(<Providers><Support products={products} /></Providers>)
     expect(document.body.textContent).toContain(line)
   })
 })

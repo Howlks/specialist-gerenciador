@@ -2,6 +2,7 @@
 // affiliates and support. It carries only public data, field by field: never the person in charge,
 // e-mail, CNPJ or the Pix key (the app only needs to know whether Pix exists). No ads and no paid sponsorship.
 
+import { cloudOffer } from "../packages/core/src/affiliates.ts";
 import { readGithubCounts } from "../packages/core/src/github-repo.ts";
 
 const text = (v) => (typeof v === "string" ? v : "");
@@ -17,7 +18,11 @@ function agentPackage(agent) {
   return ok ? { url, sha256 } : { url: "", sha256: "" };
 }
 
-export function buildAppFeed({ config, now = new Date() }) {
+/**
+ * `programs`: data/affiliates.json. Only the cloud GPU offer goes into the feed: the manager is computer software, and
+ * the Amazon program forbids its links there (site/recommended.md R10).
+ */
+export function buildAppFeed({ config, programs, now = new Date() }) {
   const app = config.app || {};
   const affiliates = config.affiliates || {};
   const funding = config.funding || {};
@@ -33,9 +38,7 @@ export function buildAppFeed({ config, now = new Date() }) {
     affiliates: {
       notice: text(affiliates.notice),
       noticeEn: text(config.en?.affiliateNotice),
-      cloud: { name: text(affiliates.cloud?.name), url: text(affiliates.cloud?.url) },
-      amazonTag: text(affiliates.amazonTag),
-      partsStore: { name: text(affiliates.partsStore?.name), url: text(affiliates.partsStore?.url) },
+      cloud: cloudOffer(programs),
     },
     funding: { githubSponsors: text(funding.githubSponsors), hasPix: !!(funding.pix && funding.pix.key) },
     courses: !!(config.courses && config.courses.show === true),
