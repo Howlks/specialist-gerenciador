@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { mcpProblem, mcpProblems, pluginProblem, pluginProblems, readMcpField, skillsProblem, skillsProblems } from '../src/catalog.ts'
-import { INSTALL_AIS, OTHER_AIS, aiLabel, aiSentence, aisNamedIn } from '../src/ais.ts'
+import { AIS, AI_NAME } from 'specialist-context'
+import { AI_LABEL, INSTALL_AIS, OTHER_AIS, aiLabel, aiSentence, aisNamedIn } from '../src/ais.ts'
 import {
   HOUSE_MARKETPLACE,
   MARKETPLACE_ADD,
@@ -194,6 +195,11 @@ describe('a pack or My setup (R5)', () => {
 })
 
 describe('the names of the AIs, from one list', () => {
+  it('the list has the AIs the context library reads, with the same names (R23)', () => {
+    expect([...INSTALL_AIS]).toEqual([...AIS])
+    expect(AI_LABEL).toEqual(AI_NAME)
+  })
+
   it('a sentence names all of them, or the first ones and how many more', () => {
     for (const lang of ['pt', 'en'] as const) for (const id of ['claude', ...OTHER_AIS]) expect(aiSentence(lang)).toContain(aiLabel(id).replace(/ \(.*/, ''))
     expect(aiSentence('en', 1)).toBe(`Claude Code and ${OTHER_AIS.length} more`)

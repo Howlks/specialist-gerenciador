@@ -31,7 +31,7 @@ R19. `scripts/validate.mjs` rejects in the catalog `uses`, `targets` and `access
 R20. The site does not offer the `status` value `update`, because it does not know the installed versions; it drops the value from the link and the saved filter (site [explore-and-filters.md](../site/explore-and-filters.md) R25). Only the manager reports updates.
 R21. Synonyms (`searchSynonyms`, with the tables of [find-your-pack.md](../site/find-your-pack.md) R5): a word points to each category of `SYNONYMS` and each theme of `THEME_SYNONYMS` with a table word that starts it (a trailing space asks for the whole word). A `STOP_WORDS` word or a one-letter word points to nothing. Parts joined by `-` or `.` ("front-end", "next.js") are also read together, and each part gets what the whole points to. The front-end words (`react`, `vue`, `angular`, `svelte`, `next`, `nextjs`, `tailwind`, `css`, `html`, `front`, `frontend`, `front-end`, `web`, `ui`, `ux`, `landing`) point to `sites` or `design`. A word takes its synonym value when it beats its field value. An item in a category the word points to gets 0.4 (`SYNONYM_SCORE`), under the least real match (0.5), so real matches come first. A pack gets 2 (`PACK_SYNONYM_SCORE`, a tag's weight) times its level: the share of its items in such a category, plus 1 when the word points to its theme, halved; under 0.25 it gets nothing. The precomputing is per search, like the scorer's. The terminal and the connector pass no categories, so their search stays literal.
 R22. `bestPacks` gives the packs a search finds, best first (points, then summed stars), 3 at most by default, none without a search: "react" puts `agencia` first. Explore shows them above the items ([explore-and-filters.md](../site/explore-and-filters.md) R34).
-R23. `packages/core/src/ais.ts` is the one list of the AIs and their names (`INSTALL_AIS`, `AI_LABEL`, `OTHER_AIS`, which adds VS Code, taken by link). The filter values and labels, the install box, the home page strip and every sentence of the site that names the AIs (`aiSentence`) come from it: a new AI is a line there.
+R23. `packages/core/src/ais.ts` is the one list of the AIs and their names (`INSTALL_AIS`, `AI_LABEL`, `OTHER_AIS`, which adds VS Code, taken by link). The filter values and labels, the install box, the home page strip, the manager and every sentence of the site that names the AIs (`aiSentence`) come from it: a new AI is a line there. A test keeps it equal to the list of the `specialist-context` library.
 R24. A search that names an AI (its id, its name, with or without the part in parentheses) finds what works with it: each of those words gets 2 (a tag's weight) in an entry with that `target`.
 
 ## Files
@@ -41,9 +41,9 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 - `packages/core/src/filters.ts:353` — `matchScore` and `createScorer` (`:394`)
 - `packages/core/src/filters.ts:380` — `synonymScore`, a word's synonym value (R21); `:494` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:135` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:527` and `:537` — `statusOf` and `failedRules`; `:593` — `filterEntries`
-- `packages/core/src/filters.ts:657` — `toParams`; `:674` — `fromParams`
-- `packages/core/src/filters.ts:633` — `facetValues`
+- `packages/core/src/filters.ts:543` and `:553` — `statusOf` and `failedRules`; `:609` — `filterEntries`
+- `packages/core/src/filters.ts:673` — `toParams`; `:690` — `fromParams`
+- `packages/core/src/filters.ts:649` — `facetValues`
 - `packages/core/src/catalog.ts:556` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
