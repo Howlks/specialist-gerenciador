@@ -28,7 +28,7 @@ interface Ran {
   out: string
   err: string
 }
-type Opts = { env?: Record<string, string>; stdio?: number[] }
+type Opts = { env?: Record<string, string>; stdio?: number[]; paths?: string[] }
 
 const open = (args: string[], { env = {}, stdio = [] }: Opts = {}): ChildProcess =>
   spawn(process.execPath, [MAIN, 'sandbox', ...args], { env: { PATH: process.env.PATH!, HOME, SA_LANG: 'en', SECRET: 'top-secret', ...env }, stdio: ['pipe', 'pipe', 'pipe', ...stdio] })
@@ -42,8 +42,9 @@ function ended(p: ChildProcess): Promise<Ran> {
 }
 const run = (args: string[], opts?: Opts) => ended(open(args, opts))
 
-/** Runs JavaScript inside, with helpers; `out` is what it prints as JSON. */
+/** Runs JavaScript inside, with helpers; `out` is what it prints as JSON. `paths` go as arguments, and the code reads them in `P`. */
 const HELPERS = `
+const P = process.argv.slice(1)
 const fs = require('fs'), net = require('net'), http = require('http'), cp = require('child_process')
 const err = (e) => 'refused:' + (e.code || e.message)
 const tryIt = (f) => { try { return f() } catch (e) { return err(e) } }
@@ -53,7 +54,7 @@ const sh = (c) => { const r = cp.spawnSync('/bin/sh', ['-c', c], { encoding: 'ut
 const say = (o) => console.log(JSON.stringify(o))
 `
 async function inside<T = any>(flags: string[], code: string, opts?: Opts): Promise<T> {
-  const r = await run([...flags, '--', 'node', '-e', `${HELPERS};(async () => { ${code} })()`], opts)
+  const r = await run([...flags, '--', 'node', '-e', `${HELPERS};(async () => { ${code} })()`, ...(opts?.paths ?? [])], opts)
   expect(r.code, r.err).toBe(0)
   return JSON.parse(r.out) as T
 }
@@ -124,11 +125,11 @@ describe.runIf(works)('inside the real sandbox', () => {
           loopback6: await dial({ host: '::1', port: ${port} }),
           internet: await dial({ host: '1.1.1.1', port: 443 }),
           name: await dial({ host: 'example.com', port: 443 }),
-          named: await dial({ path: ${JSON.stringify(join(OUTSIDE, 'named.sock'))} }),
+          named: await dial({ path: P[0] }),
           abstract: sh(py),
           child: sh('python3 -c \\'import socket;socket.create_connection(("127.0.0.1",${port}),3);print("open")\\' 2>&1 | tail -1'),
           interfaces: Object.keys(require('os').networkInterfaces()),
-        })`)
+        })`, { paths: [join(OUTSIDE, 'named.sock')] })
       for (const k of ['loopback', 'loopback6', 'internet', 'name', 'named']) expect(r[k], k).toMatch(/^refused:/)
       expect(r.abstract).toMatch(/refused/i)
       expect(r.child).toMatch(/Error/)
@@ -188,16 +189,16 @@ describe.runIf(works)('inside the real sandbox', () => {
     symlinkSync(OUTSIDE, join(WORK, 'way-out'))
     const secret = join(OUTSIDE, 'secret.txt')
     const r = await inside(['--folder', WORK], `
-      const S = ${JSON.stringify(secret)}, read = (p) => tryIt(() => fs.readFileSync(p, 'utf8')), write = (p) => tryIt(() => (fs.writeFileSync(p, 'x'), 'wrote'))
+      const [S, home, beside] = P, read = (p) => tryIt(() => fs.readFileSync(p, 'utf8')), write = (p) => tryIt(() => (fs.writeFileSync(p, 'x'), 'wrote'))
       say({
         cwd: process.cwd(), own: read('in.txt'), wrote: write('out.txt'), home: process.env.HOME,
-        homeFolder: fs.readdirSync(${JSON.stringify(HOME)}),
+        homeFolder: fs.readdirSync(home),
         reads: { direct: read(S), link: read('way-out/secret.txt'), up: read('../outside/secret.txt'), proc: read('/proc/1/root' + S), procCwd: read('/proc/1/cwd/../outside/secret.txt'),
           child: sh('cat "' + S + '" 2>/dev/null || echo refused'), newLink: tryIt(() => (fs.symlinkSync(S, 'l2'), fs.readFileSync('l2', 'utf8'))), hardLink: tryIt(() => (fs.linkSync(S, 'h'), 'linked')),
           mount: sh('unshare -Urm sh -c "umount -l /tmp; umount -l /; cat ' + S + '" 2>/dev/null || echo refused'), passwd: read('/etc/passwd'), shadow: read('/etc/hostname') },
-        writes: { beside: write(${JSON.stringify(join(OUTSIDE, 'new.txt'))}), link: write('way-out/new.txt'), root: write('/new.txt'), usr: write('/usr/new.txt'), etc: write('/etc/new.txt'), node: write('/opt/launcher/node/node'),
+        writes: { beside: write(beside), link: write('way-out/new.txt'), root: write('/new.txt'), usr: write('/usr/new.txt'), etc: write('/etc/new.txt'), node: write('/opt/launcher/node/node'),
           remount: sh('unshare -Urm sh -c "mount -o remount,rw /usr && touch /usr/new.txt && echo wrote" 2>/dev/null || echo refused') },
-      })`)
+      })`, { paths: [secret, HOME, join(OUTSIDE, 'new.txt')] })
     expect(r).toMatchObject({ cwd: WORK, own: 'mine', wrote: 'wrote', home: '/tmp/home', homeFolder: ['work'] })
     for (const [k, v] of Object.entries({ ...r.reads, ...r.writes })) expect(v, k).toMatch(/^refused/)
     expect(readFileSync(join(WORK, 'out.txt'), 'utf8')).toBe('x')
