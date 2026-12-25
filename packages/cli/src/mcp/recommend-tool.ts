@@ -13,13 +13,13 @@ export const RECOMMEND_TOOL = {
   inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in the user\'s words, e.g. "edit a video with captions". Leave it out to go by the open project.' } } },
 }
 
-export function recommendTool(ctl: () => ContextController, ai: () => Ai | null, { catalog, os }: { catalog: Catalog; os: OS }) {
+export function recommendTool(ctl: () => ContextController, ai: () => Ai | null, { catalog, os, lang }: { catalog: Catalog; os: OS; lang?: 'pt' | 'en' }) {
   return {
     recommend({ task }: Record<string, unknown>) {
       const text = String(task || '').trim()
       const who = ai()
       if (!who) return { error: UNKNOWN_CLIENT }
-      const r = recommend(ctl(), text, { ai: who, os, catalog, project: ctl().environment.project })
+      const r = recommend(ctl(), text, { ai: who, os, catalog, lang, project: ctl().environment.project })
       if (!text && r.project?.tie.length) return { ...r, notice: 'The project fits more than one profile (see "tie"). Ask the user what they will do now and call recommend again with that task.' }
       if (!text && !r.profile) return { ...r, notice: 'The open project gives no signal. Ask the user what they want to do and call recommend again with that task.' }
       const nothing = !r.turnOn && !r.stash && !r.install.length

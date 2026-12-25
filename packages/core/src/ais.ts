@@ -1,6 +1,7 @@
 // The AIs an item can be installed in, and their names: the one list behind the install paths, the "Works with" filter
-// and every sentence of the site that names the AIs (core/filters-and-search.md R23). A new AI is a line in
-// `INSTALL_AIS` and in `AI_LABEL`. It imports nothing, so any module can read it.
+// and every sentence of the site that names the AIs (core/filters-and-search.md R23). A new AI is its id in
+// `INSTALL_AIS` and its name in `AI_LABEL`; then `ai-recipe.ts` says where its skills go and which servers it takes. The
+// rest of the site follows. It imports nothing, so any module can read it.
 
 /** The AIs an item can be installed in (`core/controller-adapters.md` R24 has the whole vocabulary). */
 export const INSTALL_AIS = ['claude', 'cursor', 'codex'] as const

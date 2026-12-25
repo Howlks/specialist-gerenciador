@@ -67,6 +67,8 @@ export interface RecommendOptions {
   ai: Ai
   os: OS
   catalog: Catalog | null
+  /** The language of the item names (default Portuguese, as in the catalog). */
+  lang?: 'pt' | 'en'
   /** The open project's folder: with an empty task, its package.json picks the profile. */
   project?: string | null
 }
@@ -96,7 +98,7 @@ const categoryNames = (cat: Catalog): Record<string, string>[] => {
 const targetOf = (ai: Ai): string => (ai === 'claude' ? 'claude-code' : ai)
 
 /** What `search_catalog` answers for the same words, in the same order, without what this AI cannot install or should not be told to: the two tools never disagree. */
-function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os }: RecommendOptions): AdvisedInstall[] {
+function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os, lang }: RecommendOptions): AdvisedInstall[] {
   const names = categoryNames(cat)
   const { packs, items } = searchRequest(task, cat)
   const advice: AdvisedInstall[] = []
@@ -112,7 +114,8 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     const words = taskWords(m, task, names)
     const pack = packs.find((p) => p.mods.includes(m.id))
     const reason = `Matches the task${words.length ? ` (${words.join(', ')})` : ''}${pack ? `, and is in the "${text((pack.en as Record<string, unknown> | undefined)?.name) || pack.name}" pack` : ''}.`
-    advice.push({ id: m.id, name: m.name, kind: m.kind, insideAi, reason, tokens: typeof m.tok === 'number' ? m.tok : null, security: securityLevel(m), securityLabel: securityLabel(m) })
+    const name = (lang === 'en' && text((m.en as Record<string, unknown> | undefined)?.name)) || m.name
+    advice.push({ id: m.id, name, kind: m.kind, insideAi, reason, tokens: typeof m.tok === 'number' ? m.tok : null, security: securityLevel(m), securityLabel: securityLabel(m) })
   }
   return advice
 }

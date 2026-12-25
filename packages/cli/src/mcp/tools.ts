@@ -245,7 +245,7 @@ export function createTools({
   const context: Tools = contextTools(getCtl, ai)
   return {
     ...context,
-    ...recommendTool(getCtl, ai, { catalog, os }),
+    ...recommendTool(getCtl, ai, { catalog, os, lang }),
     search_catalog({ query, kind, limit = SEARCH_ITEMS }) {
       const { packs, items, unmatched } = searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined })
       if (!packs.length && !items.length) return { total: 0, packs: [], items: [], message: NOTHING_FOUND }
