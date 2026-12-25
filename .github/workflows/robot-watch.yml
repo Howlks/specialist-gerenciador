@@ -22,6 +22,7 @@ on:
       - "Numbers dashboard · Painel de números"
       - "Weekly newsletter · Newsletter semanal"
       - "Repository health · Saúde do repositório"
+      - "Ecosystem report · Relatório do ecossistema"
     types: [completed]
   workflow_dispatch:
     inputs:

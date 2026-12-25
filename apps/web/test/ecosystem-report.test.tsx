@@ -28,6 +28,16 @@ describe('a report', () => {
     expect(text).not.toContain('{')
   })
 
+  it('says when the readings are of more than one version of the rules, with how many projects each (R2, R8)', () => {
+    const one = textOf(<EcosystemReportPage report={REPORT} />)
+    expect(one).toContain('regras versão 4')
+    expect(one).not.toContain('Nem todos os projetos foram lidos com a mesma versão')
+    cleanup()
+    const mixed = textOf(<EcosystemReportPage report={{ ...REPORT, rules: [{ version: 4, items: 1 }, { version: 6, items: 9 }] }} />)
+    expect(mixed).toContain('mesma versão das regras (versão 4: 1 projeto; versão 6: 9 projetos)')
+    expect(mixed).not.toContain('regras versão')
+  })
+
   it('names no project of the catalog', () => {
     const { container } = render(<Providers><EcosystemReportPage report={REPORT} /></Providers>)
     expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/pt/security'])

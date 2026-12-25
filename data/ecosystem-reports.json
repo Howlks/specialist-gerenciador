@@ -4,21 +4,25 @@
   {
    "quarter": "2026-Q4",
    "published": false,
-   "summary": "Este é o primeiro relatório. Dos 196 projetos do catálogo, 184 tiveram o código lido: 78 por inteiro e 106 em parte. Os outros 12 contam como não lidos: 10 são grandes demais para a análise e 2 não têm nenhum arquivo que ela leia.\n\nA leitura automática marcou 7 projetos com risco, todos pelo padrão de código escondido que é executado. Depois da revisão da curadoria, os 7 ficaram em atenção. O motivo registrado: 6 deles são skills feitas por este mesmo projeto, e o alerta vem do arquivo com os padrões que a análise procura, que a instalação não copia. No outro, o programa codifica um teste de conexão que está escrito em texto aberto no mesmo arquivo.\n\nAo todo, a revisão mudou 9 resultados: 170 projetos ficaram sem alerta, 26 com pontos de atenção e nenhum no nível de risco. Sem alerta não quer dizer que o código foi lido: 11 dos 170 estão entre os não lidos.\n\nO aviso mais comum foi o de projeto novo com poucas estrelas, em 12 deles. A leitura também achou 40 projetos com um script que o npm roda sozinho ao instalar um pacote do repositório e 22 que trazem programas já compilados, que ela não consegue ler. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
-   "summaryEn": "This is the first report. Of the 196 projects in the catalog, 184 had their code read: 78 in full and 106 in part. The other 12 count as not read: 10 are too large for the analysis and 2 have no file that it reads.\n\nThe automatic reading put 7 projects at the risk level, all for the pattern of hidden code that gets executed. After the curation's review, all 7 ended up at caution. The recorded reason: 6 of them are skills made by this same project, and the alert comes from the file with the patterns the analysis looks for, which the install does not copy. In the other one, the program encodes a connection check that is written in plain text in the same file.\n\nIn all, the review changed 9 results: 170 projects had no alert, 26 had points to check and none stayed at the risk level. No alert does not mean the code was read: 11 of the 170 are among those not read.\n\nThe most common warning was for a new project with few stars, in 12 of them. The reading also found 40 projects with a script that npm runs on its own when it installs a package of the repository, and 22 that ship compiled programs, which it cannot read. That does not mean they are dangerous: it is what to look at before installing.",
+   "closed": false,
    "dataDate": "2026-12-25",
-   "rulesVersion": 4,
+   "rules": [
+    {
+     "version": 6,
+     "items": 196
+    }
+   ],
    "items": 196,
    "kinds": [
     {
      "kind": "app",
      "items": 52,
-     "read": 45
+     "read": 52
     },
     {
      "kind": "cli",
      "items": 33,
-     "read": 31
+     "read": 32
     },
     {
      "kind": "skill",
@@ -33,7 +37,7 @@
     {
      "kind": "plugin",
      "items": 24,
-     "read": 22
+     "read": 24
     },
     {
      "kind": "lib",
@@ -57,22 +61,35 @@
     }
    ],
    "coverage": {
-    "full": 78,
-    "partial": 106,
-    "none": 12
+    "full": 76,
+    "partial": 118,
+    "none": 2
+   },
+   "unread": {
+    "size": 0,
+    "clone": 0,
+    "files": 2,
+    "never": 0
    },
    "levels": {
-    "ok": 170,
-    "warning": 26,
+    "ok": 169,
+    "warning": 27,
     "risk": 0
    },
+   "okUnread": 2,
    "reviewed": 9,
    "loweredFromRisk": 7,
+   "loweredOwn": 6,
    "findings": [
     {
      "id": "ofuscado",
      "level": "risk",
      "items": 7
+    },
+    {
+     "id": "envia-dados",
+     "level": "risk",
+     "items": 6
     },
     {
      "id": "novo",
@@ -95,6 +112,11 @@
      "items": 4
     },
     {
+     "id": "instrucao-nao-lida",
+     "level": "warning",
+     "items": 3
+    },
+    {
      "id": "sem-licenca",
      "level": "warning",
      "items": 3
@@ -112,27 +134,27 @@
     {
      "id": "pos-instalacao",
      "level": "info",
-     "items": 40
+     "items": 44
     },
     {
      "id": "hooks",
      "level": "info",
-     "items": 30
+     "items": 31
     },
     {
      "id": "binario",
      "level": "info",
-     "items": 22
+     "items": 27
     },
     {
      "id": "telemetria",
      "level": "info",
-     "items": 12
+     "items": 14
     },
     {
      "id": "comando-ao-carregar",
      "level": "info",
-     "items": 11
+     "items": 12
     },
     {
      "id": "baixa-e-executa",
@@ -152,7 +174,7 @@
     {
      "id": "pacote-recente",
      "level": "info",
-     "items": 5
+     "items": 3
     },
     {
      "id": "nao-comercial",
@@ -161,10 +183,12 @@
     }
    ],
    "packages": {
-    "items": 44,
-    "flagged": 5
+    "items": 42,
+    "flagged": 3
    },
    "changes": null,
+   "summary": "Este é o primeiro relatório. O catálogo tem 196 projetos, e a leitura automática leu o código de 194: 76 por inteiro e 118 em parte. 2 contam como não lidos: por não ter nenhum arquivo que a análise leia.\n\nA leitura marcou com risco 7 projetos que a revisão da curadoria passou para um nível menor. 6 deles são skills deste mesmo projeto: o alerta vem de outros arquivos do repositório, que a instalação não copia. O motivo de cada revisão está na página do projeto.\n\nCom a revisão, 169 projetos ficaram sem alerta, 27 com pontos de atenção e nenhum no nível de risco. Sem alerta não quer dizer que o código foi lido: 2 deles estão entre os não lidos.\n\nA leitura também achou 44 projetos com um script que o npm roda sozinho ao instalar um pacote do repositório, 27 projetos com programas já compilados (que ela não consegue ler) e 12 projetos novos com poucas estrelas. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
+   "summaryEn": "This is the first report. The catalog has 196 projects, and the automatic reading read the code of 194: 76 in full and 118 in part. 2 count as not read: with no file that the analysis reads.\n\nThe reading put 7 projects at the risk level that the curation's review moved to a lower one. 6 of them are skills of this same project: the alert comes from other files of the repository, which the install does not copy. The reason for each review is on the page of the project.\n\nWith the review, 169 projects had no alert, 27 had points to check and none stayed at the risk level. No alert does not mean the code was read: 2 of them are among those not read.\n\nThe reading also found 44 projects with a script that npm runs on its own when it installs a package of the repository, 27 projects with compiled programs (which it cannot read) and 12 new projects with few stars. That does not mean they are dangerous: it is what to look at before installing.",
    "seals": {
     "ace-step": "ok",
     "addy-skills": "ok",
@@ -234,7 +258,7 @@
     "drawio-mcp": "ok",
     "duix-avatar": "ok",
     "dyad": "ok",
-    "ecc": "ok",
+    "ecc": "warning",
     "emil": "ok",
     "excel-mcp": "ok",
     "expo": "ok",

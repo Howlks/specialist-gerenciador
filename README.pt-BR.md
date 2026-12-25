@@ -145,6 +145,7 @@ As Actions que publicam, lançam versão ou gravam no repositório ficam desliga
 | Toda segunda-feira | **Painel de números** acrescenta os números públicos da semana (downloads, estrelas, issues, packs) em `data/numbers.json`. |
 | Toda quinta-feira | **Descobrir projetos** abre uma issue com projetos populares para a curadoria revisar. Nada entra sozinho. |
 | Toda sexta-feira | **Newsletter semanal** escreve o rascunho do boletim da semana em `data/newsletter/`. Uma pessoa revisa e publica. |
+| Primeiro dia de cada trimestre | **Relatório do ecossistema** conta o trimestre que terminou em `data/ecosystem-reports.json`. Uma pessoa revisa e publica. |
 | Quando uma issue de pack muda | **Vitrine da comunidade** monta a lista com os packs aprovados. |
 | Quando uma issue de dica muda | **Dicas da comunidade** monta a lista com as dicas aprovadas. |
 | Quando um autor reivindica um item | **Author claim · Pedido de autoria** confere a prova e comenta; a curadoria aprova. |
