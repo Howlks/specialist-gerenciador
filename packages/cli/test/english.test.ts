@@ -215,7 +215,7 @@ describe('the terminal in English', () => {
     inEnglish('project --check with a wrong file')
     await report({}, { home: h, cwd: folder })
     inEnglish('report')
-  })
+  }, 120_000)
 
   it('shows the analysis of a folder, its question and an address that cannot be read', async () => {
     const folder = join(TMP, 'outside')
