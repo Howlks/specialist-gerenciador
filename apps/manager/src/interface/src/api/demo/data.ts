@@ -77,6 +77,7 @@ export function demoStatuses(entries: Entry[], checkedAt: string): Record<string
     'plugin:claude-hud@claude-hud': { status: 'update', latest: '0.14.2', checkedAt },
     'skill:roblox-game': { status: 'update', latest: DEMO_RELEASED.slice(0, 7), checkedAt },
     'skill:commit-helper': { status: 'unknown', checkedAt },
+    'agent:db-migrator': { status: 'unknown', checkedAt },
     'folder:open-webui': { status: 'update', latest: '0.7.4', checkedAt },
     'program:ollama': { status: 'unknown', checkedAt },
   }

@@ -2,7 +2,7 @@
 import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { Banner } from '../../components/Blocks'
 import { Button } from '../../components/Button'
-import { Segmented } from '../../components/Segmented'
+import { Chip, Chips } from '../../components/Chip'
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Plan.module.css'
 
@@ -13,7 +13,14 @@ export function DestinationPicker({ value, options, onChange }: { value: Install
   return (
     <div className={s.destination}>
       <span aria-hidden="true">{t('plan.to')}</span>
-      <Segmented label={t('plan.to')} value={value} options={options.map((ai) => ({ value: ai, label: AI_LABEL[ai] }))} onChange={onChange} />
+      {/* Chips, not a segmented control: with every AI on the computer the choice takes more than one line. */}
+      <Chips label={t('plan.to')}>
+        {options.map((ai) => (
+          <Chip key={ai} pressed={value === ai} onClick={() => onChange(ai)}>
+            {AI_LABEL[ai]}
+          </Chip>
+        ))}
+      </Chips>
     </div>
   )
 }
