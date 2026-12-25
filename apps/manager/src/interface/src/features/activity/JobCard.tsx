@@ -3,7 +3,7 @@ import { Pill, type Tone } from '../../components/Badges'
 import { ActionsRow } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
-import { isActiveJob } from '../../state/derived'
+import { isActiveJob, updatedItems } from '../../state/derived'
 import { useActions, useI18n } from '../../state/context'
 import { JobLog } from './JobLog'
 import { JobSteps } from './JobSteps'
@@ -67,13 +67,12 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
       <ManualSteps job={j} />
       <ClaudeJobHint job={j} />
       {j.kind === 'update' &&
-        j.steps
-          .filter((st) => st.k === 'header' && st.key)
+        updatedItems(j)
           .slice(0, 5)
           .map((st) => <WhatsNew key={st.key} entryKey={st.key!} name={j.targets.length > 1 ? st.label : undefined} />)}
       {open && (
         <div className={s.body}>
-          <JobSteps steps={j.steps} />
+          <JobSteps job={j} />
           {j.log.length > 0 && (
             <>
               <JobLog lines={j.log} label={t('j.log')} />

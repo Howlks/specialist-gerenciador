@@ -32,7 +32,7 @@ R11. "Na web" (`manager/on-the-web.md`) takes Claude Code's skills and connector
 - `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` and `:67` — `chosenHere`, without Cursor and Codex (R6)
 - `apps/manager/src/agent/web.ts:116` — `skillDirs`, no `.zip` for them; `apps/manager/src/interface/src/features/web/rows.ts:26` — `skillNames`, no row; `apps/manager/src/interface/src/features/web/WebScreen.tsx:216` — the connector list (R11)
 - `apps/manager/src/agent/ops.ts:323` — `toggleSteps` and `:372` — `removeSteps`, no step for these entries (R7)
-- `apps/manager/src/interface/src/state/derived.ts:26` — `isOtherAi`; `:42` — `installedIds` (R6); `:84` — `usageOf`, `:126` — `idleEligible` and `:135` — `weighsOnContext` (R10); `:196` — `sourceLine` and `:176` — `tildePath` (R9); `:236` — `tabOf` (R9)
+- `apps/manager/src/interface/src/state/derived.ts:39` — `isOtherAi`; `:55` — `installedIds` (R6); `:97` — `usageOf`, `:139` — `idleEligible` and `:148` — `weighsOnContext` (R10); `:209` — `sourceLine` and `:189` — `tildePath` (R9); `:249` — `tabOf` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:73` — lines of the Usage screen (R10)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:45` — `EntryTable`, chip row and filter by AI, and `apps/manager/src/interface/src/state/store.ts:131` — `Filters` (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:137` and `apps/manager/src/interface/src/i18n/en/base.ts:138`
 - `apps/manager/src/interface/src/api/demo/data.ts:39` — `demoEntries`, with a Cursor skill and connector and a Codex skill in demo mode

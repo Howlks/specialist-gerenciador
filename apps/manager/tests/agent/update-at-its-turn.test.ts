@@ -119,6 +119,16 @@ describe('an update that waited in the queue', () => {
     expect(a.ran).toEqual([expect.stringContaining(`fetch origin ${LATER}`), expect.stringContaining(`checkout --detach ${LATER}`)])
   }, 60000)
 
+  test('does not go to the newest commit when the catalog no longer has the released one it showed', async () => {
+    const a = await agent('en')
+    // Gone before the click, with the window still showing it: at its turn the catalog says the same as when asked.
+    delete a.c.index.byId[ID]!.security
+    expect(a.c.statusInfo(KEY)).toMatchObject({ status: 'update', latest: a.shown.slice(0, 7) })
+    const job = await a.update(() => undefined)
+    expect(a.ran).toEqual([])
+    expect([job.state, job.log.join('\n')]).toEqual(['error', expect.stringContaining('no longer the one you saw')])
+  }, 60000)
+
   test('is not needed when a new catalog arrives before the click: the version on the screen follows it, without the network', async () => {
     const a = await agent('en')
     await a.arrive(LATER)

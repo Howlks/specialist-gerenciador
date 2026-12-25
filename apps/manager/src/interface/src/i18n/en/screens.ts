@@ -92,6 +92,8 @@ export const screens = {
   'j.reject': 'Decline',
   'j.toggle': (title) => `Steps and log: ${title}`,
   'j.log': 'Task log',
+  'j.notRun': '(did not run)',
+  'j.notNeeded': '(not needed)',
   'pc.sub': 'What the app knows about your computer',
   'pc.refresh': 'Detect again',
   'pc.reading': 'Detecting your computer',
