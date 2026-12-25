@@ -104,7 +104,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (35)
+### manager (36)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
@@ -135,6 +135,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Packs screen](manager/packs-screen.md)
 - [Profiles and context screen](manager/profiles-screen.md)
 - [Roll back, skip version and what's new](manager/rollback-skip-whats-new.md)
+- [Rules and overlap screen](manager/rules-and-overlap.md)
 - [Scan what is installed](manager/scan-installed.md)
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)

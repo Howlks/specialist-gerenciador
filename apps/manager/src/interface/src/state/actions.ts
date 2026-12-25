@@ -315,7 +315,11 @@ export function createActions(store: Store, api: SaApi) {
         const m = get().modal
         return m?.type === 'profile' && m.target === request
       }
-      const change = await (request.mode === 'apply' ? api.profilePreview(request.id!, request.ai) : api.restorePreview(request.ai)).catch(() => null)
+      const read = () => {
+        if (request.mode === 'apply') return api.profilePreview(request.id, request.ai)
+        return request.mode === 'restore' ? api.restorePreview(request.ai) : api.libraryPreview(request.id, request.ai, request.mode === 'return')
+      }
+      const change = await read().catch(() => null)
       if (isOpen()) set({ modal: { type: 'profile', target: request, change, failed: !change } })
     },
     async confirmProfile() {
@@ -325,7 +329,11 @@ export function createActions(store: Store, api: SaApi) {
       set({ modal: { ...m, busy: true } })
       const shown = { enable: m.change.enable.map((i) => i.id), store: m.change.store.map((i) => i.id) }
       const { target: request } = m
-      const job = await orWarning(request.mode === 'apply' ? api.profileApply(request.id!, request.ai, shown) : api.profileRestore(request.ai, shown))
+      const send = () => {
+        if (request.mode === 'apply') return api.profileApply(request.id, request.ai, shown)
+        return request.mode === 'restore' ? api.profileRestore(request.ai, shown) : api.libraryMove(request.id, request.ai, request.mode === 'return', shown)
+      }
+      const job = await orWarning(send())
       const now = get().modal
       if (now?.type !== 'profile' || now.target !== request) return
       if (!job) return set({ modal: { ...m, busy: false } })

@@ -3,6 +3,7 @@ import type { InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { TipsFile } from '@specialist-agent/core/community-tips'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
+import type { OverlapGroup } from '@specialist-agent/core/overlap'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent/core/release-changes'
 import type { PC as CorePC } from '@specialist-agent/core/types'
@@ -418,6 +419,56 @@ export interface ProfileChange {
 export interface ChangeIds {
   enable: string[]
   store: string[]
+}
+
+/** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
+export interface RuleView {
+  id: string
+  kind: 'instructions' | 'rule'
+  name: string
+  path: string
+  state: 'on' | 'always' | 'project' | 'onDemand' | 'library' | 'off' | 'unreadable'
+  tokens: number
+  /** What it would add if it were on. */
+  cost: number
+  /** It can go to the library from this window, or come back when `state` is `library`. */
+  movable: boolean
+  reason?: string
+  imports: { path: string; state: 'ok' | 'missing' | 'unreadable'; tokens: number }[]
+  truncated?: true
+}
+export interface AiRules {
+  ai: Ai
+  name: string
+  /** The tokens of everything here that loads in every conversation. */
+  total: number
+  files: RuleView[]
+}
+/** A project with an AGENTS.md. The window sends back only the id. */
+export interface RulesProject {
+  id: string
+  path: string
+}
+export interface RulesView {
+  ais: AiRules[]
+  /** Files of other tools, which none of the AIs above reads. */
+  others: { path: string; tokens: number; unreadable?: true }[]
+  projects: RulesProject[]
+  /** The project whose files are in the view; null: only the ones of every conversation. */
+  project: string | null
+  /** Whether CLAUDE.md of that project reads its AGENTS.md; null: no project, or it has no AGENTS.md. */
+  unify: { status: 'create' | 'uses' | 'exists' | 'unreadable'; file: string; text: string } | null
+}
+export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
+
+/** What is repeated between the global folder of each AI and the projects (core/cross-project-overlap.md). Paths come with `~`. */
+export interface OverlapView {
+  ais: { ai: Ai; name: string; groups: OverlapGroup[] }[]
+  /** How many projects were read. */
+  projects: number
+  overLimit: number
+  /** Policy files that cannot be used: what they require is not known. */
+  invalidPolicies: string[]
 }
 
 export type ProfileSaved = { ok: true; view: ProfilesView } | { ok: false; code: 'unreadable' | 'exists' | 'active' | 'default' | 'failed'; detail: string }

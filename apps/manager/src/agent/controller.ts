@@ -26,6 +26,7 @@ import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
 import { readPolicy } from './policy.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
+import type { RunTool, ToolResults, ToolTask } from './tools.ts'
 import { S, createUpdater, readStatuses } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
 import { withSkipped, rollbackHow, createVersions } from './versions.ts'
@@ -45,7 +46,7 @@ const indexOf = (cat: Catalog) => indexCatalog(cat) as AppIndex
 
 interface Deps {
   ctx: Ctx
-  /** Folder with the threads (hw-worker.mjs and usage-worker.mjs). */
+  /** Folder with the threads (hw-worker.mjs, usage-worker.mjs and tools-worker.mjs). */
   here: string
   settings: SettingsStore
   registry: RegistryStore
@@ -234,6 +235,13 @@ export function createController(d: Deps) {
     })
   }
 
+  /** One task of tools.ts in its thread; what the thread threw is thrown here. */
+  const runTool: RunTool = async <T extends ToolTask>(task: T) => {
+    const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] })
+    if (!result) throw new Error(error?.reason || `tools-worker ${error?.code ?? ''}`)
+    return result.value
+  }
+
   /** The PC as read, with the GPU the user entered in My PC on top (the same rule as the terminal's --gpu and --vram). */
   function withGpu(h: Hardware | null): Hardware | null {
     const gpu = settings.get().reportedGpu
@@ -405,6 +413,7 @@ export function createController(d: Deps) {
     claude,
     claudeCode,
     recheckClaude,
+    runTool,
     web,
     ownTrash,
     ops,

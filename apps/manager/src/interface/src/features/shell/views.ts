@@ -8,6 +8,7 @@ import { InstalledBody, InstalledTop } from '../installed/InstalledScreen'
 import { PacksBody, PacksTop } from '../packs/PacksScreen'
 import { PcBody, PcTop } from '../pc/PcScreen'
 import { ProfilesBody, ProfilesTop } from '../profiles/ProfilesScreen'
+import { RulesBody, RulesTop } from '../rules/RulesScreen'
 import { SettingsBody, SettingsTop } from '../settings/SettingsScreen'
 import { TipsBody, TipsTop } from '../tips/TipsScreen'
 import { UsageBody, UsageTop } from '../usage/UsageScreen'
@@ -19,6 +20,7 @@ export const VIEWS: Record<View, { Top: FC; Body: FC }> = {
   discover: { Top: DiscoverTop, Body: DiscoverBody },
   packs: { Top: PacksTop, Body: PacksBody },
   profiles: { Top: ProfilesTop, Body: ProfilesBody },
+  rules: { Top: RulesTop, Body: RulesBody },
   create: { Top: CreateTop, Body: CreateBody },
   usage: { Top: UsageTop, Body: UsageBody },
   tips: { Top: TipsTop, Body: TipsBody },

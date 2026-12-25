@@ -209,6 +209,20 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     })
   }
 
+  /** One item to the library, or back with `on` (manager/rules-and-overlap.md R7). null: it is not there to move. */
+  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, simulate: boolean): ChangeResult | null {
+    if (!ctl.present().includes(ai) || !ctl.items(ai).some((i) => i.id === id && (on ? i.inLibrary : i.manageable && i.enabled && !i.inLibrary))) return null
+    return (on ? ctl.unstore([id], { ai, simulate }) : ctl.store([id], { ai, simulate }))[0] ?? null
+  }
+
+  function movePreview(id: string, ai: Ai, on: boolean, lang: Lang): ProfileChange | null {
+    return inLanguage(lang, () => {
+      const ctl = readingOnce()
+      const r = moveOne(ctl, id, ai, on, true)
+      return r && change(ctl, r)
+    })
+  }
+
   /** Runs one write of profiles.json and answers with the screen read again, or with the reason nothing changed. */
   function write(lang: Lang, fn: (ctl: ContextController) => ProfileSaved | void): ProfileSaved {
     const broken = unreadable()
@@ -299,7 +313,21 @@ export function createProfiles({ ctx, catalog, policy: given, itemOf }: Profiles
     return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }
   }
 
-  return { view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
+  /** The job that stores one item or brings it back; null: it is not there to move. */
+  function moveJob(id: string, ai: Ai, on: boolean, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
+    return inLanguage(lang, () => {
+      const plan = moveOne(controller(), id, ai, on, true)
+      if (!plan) return null
+      refuse(plan)
+      const T = texts(lang)
+      const name = [...plan.enable, ...plan.store][0]?.name ?? id
+      const title = on ? T.libraryReturn(name, AI_NAME[ai]) : T.libraryStore(name, AI_NAME[ai])
+      const target = `library:${id}`
+      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => moveOne(c, id, ai, on, simulate))] }
+    })
+  }
+
+  return { movePreview, moveJob, view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
 }
 
 export type Profiles = ReturnType<typeof createProfiles>

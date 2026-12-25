@@ -26,6 +26,8 @@ import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
+import { type Rules, createRules } from './rules.ts'
+import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
 import { type RegistryStore, type SettingsStore, onlyValidSettings } from './store.ts'
@@ -50,6 +52,9 @@ interface RpcDeps {
   /** The hooks and permissions tab (tests: with a fake managed policy). */
   hooks?: Hooks
   profiles?: Profiles
+  rules?: Rules
+  /** Runs a task of tools.ts (tests: without the thread). Without it, the controller's thread. */
+  tool?: RunTool
   /** The team policy of this computer. Without it, the one of `ctx`. */
   policy?: AgentPolicy
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
@@ -103,6 +108,7 @@ const skillAnswers = (v: unknown) => readSkillAnswers(v) ?? fail('answers')
 const skillTo = (v: unknown) => readSkillTo(v) ?? fail('to')
 const aiName = (v: unknown) => readAiName(v) ?? fail('ai')
 const draft = (v: unknown) => readDraft(v) ?? fail('profile')
+const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
   throw new ArgumentError(what)
@@ -151,6 +157,9 @@ export function createRpc(d: RpcDeps) {
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
   const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
+  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
+  const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
+  const place = () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: c.catalog })
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
@@ -540,7 +549,23 @@ export function createRpc(d: RpcDeps) {
       return job && c.jobs.add({ kind: 'restore', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
     },
     // The size of the open Claude Code sessions, for the cache warning: reads only, no path and no message text (cache-cost-warning.md R7).
-    sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),  }
+    sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),
+    // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
+    rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),
+    unifyRules: async (project) => {
+      const id = projectId(project)
+      inWindow(null)
+      return rules.unify(id) ?? fail('project')
+    },
+    overlap: async () => tool({ tool: 'overlap', place: place() }),
+    libraryPreview: async (id, ai, on) => profiles.movePreview(text(id, 300), aiName(ai), yes(on), lang()),
+    libraryMove: async (id, v, on, shown) => {
+      const [item, ai, plan] = [text(id, 300), aiName(v), shownIds(shown)]
+      inWindow(null)
+      const job = profiles.moveJob(item, ai, yes(on), plan, lang())
+      return job && c.jobs.add({ kind: yes(on) ? 'enable' : 'disable', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
+    },
+  }
 
   const methods = new Set(Object.keys(handlers))
 

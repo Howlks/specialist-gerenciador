@@ -40,7 +40,7 @@ R23. Weight in the conversation: each item that goes in (installed or manual) an
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:217` — `plan`; `:221` — `install`, with the "li os avisos" check; `:573` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:226` — `plan`; `:230` — `install`, with the "li os avisos" check; `:598` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:29` — the blocked reason of a skipped item; `apps/manager/src/agent/ops.ts:84` — no step for a blocked item; `apps/manager/src/agent/rpc.ts:177` — the `blocked` refusal; `apps/manager/src/agent/ops.ts:106` — no update step (R22)
 

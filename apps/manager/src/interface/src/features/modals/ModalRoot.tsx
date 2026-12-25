@@ -6,6 +6,7 @@ import { SecurityReportModal } from '../installed/SecurityReport'
 import { SettingModal } from '../installed/HooksPanel'
 import { TipModal } from '../tips/TipModal'
 import { ProfileDeleteModal, ProfileModal } from '../profiles/ProfileModal'
+import { UnifyModal } from '../rules/RulesScreen'
 import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
 import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
@@ -26,6 +27,7 @@ export function ModalRoot() {
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
   if (modal.type === 'profile') return <ProfileModal request={modal.target} change={modal.change} failed={modal.failed} busy={modal.busy} />
   if (modal.type === 'profileDelete') return <ProfileDeleteModal id={modal.id} error={modal.error} />
+  if (modal.type === 'unify') return <UnifyModal file={modal.file} text={modal.text} busy={modal.busy} error={modal.error} />
   if (modal.type === 'restore') return <RestoreModal />
   if (modal.type === 'settingOff') return <SettingModal entry={modal.entry} on={false} />
   if (modal.type === 'settingOn') return <SettingModal entry={modal.entry} on />

@@ -32,18 +32,19 @@ function ItemList({ title, items, empty }: { title: string; items: ChangeItem[];
   )
 }
 
-function Parts({ change, ai, apply }: { change: ProfileChange; ai: ProfileRequest['ai']; apply: boolean }) {
+function Parts({ change, ai, mode }: { change: ProfileChange; ai: ProfileRequest['ai']; mode: ProfileRequest['mode'] }) {
   const { t, fmtNum } = useI18n()
   const flagged = change.security?.flagged ?? []
   const unread = change.security?.counts.none ?? 0
   const nothing = !change.enable.length && !change.store.length
+  const one = mode === 'store' || mode === 'return'
   return (
     <div className={s.parts}>
       {!!change.stops?.length && (
         <Banner icon="alert" tone="bad" alert>
           {t('pol.stops')}
           <Reasons list={change.stops} />
-          {apply && t('pol.pinHint')}
+          {mode === 'apply' && t('pol.pinHint')}
         </Banner>
       )}
       <p className={s.sum}>
@@ -51,8 +52,13 @@ function Parts({ change, ai, apply }: { change: ProfileChange; ai: ProfileReques
       </p>
       {change.budget !== null && change.total > change.budget && <p className={s.over}>{t('pf.over', fmtNum(change.total - change.budget))}</p>}
       <CacheWarning ai={ai} kinds={[...change.enable, ...change.store].map((i) => i.kind)} savings={change.savings} />
-      <ItemList title={t('pf.m.enable', change.enable.length)} items={change.enable} empty={t('pf.m.enableNone')} />
-      <ItemList title={t('pf.m.store', change.store.length)} items={change.store} empty={t('pf.m.storeNone')} />
+      {/* One item: the title already says which, and whether it goes or comes back. */}
+      {!one && (
+        <>
+          <ItemList title={t('pf.m.enable', change.enable.length)} items={change.enable} empty={t('pf.m.enableNone')} />
+          <ItemList title={t('pf.m.store', change.store.length)} items={change.store} empty={t('pf.m.storeNone')} />
+        </>
+      )}
       {change.pinned.length > 0 && <ItemList title={t('pf.m.pinned', change.pinned.length)} items={change.pinned} empty="" />}
       {change.enable.length > 0 && change.security && (
         <section>
@@ -85,26 +91,32 @@ export function ProfileModal({ request, change, failed, busy }: { request: Profi
   const { t } = useI18n()
   const a = useActions()
   const profile = useUi((st) => st.profiles?.profiles.find((p) => p.id === request.id))
-  const apply = request.mode === 'apply'
+  const name = 'name' in request ? request.name : ''
   const ai = AI_LABEL[request.ai]
+  const text = {
+    apply: () => ({ title: t('pf.m.title', profile?.name ?? request.id ?? '', ai), sub: profile?.description, note: t('pf.m.canGoBack'), go: t('pf.m.apply'), failed: t('pf.m.failed') }),
+    restore: () => ({ title: t('pf.m.backTitle', ai), sub: t('pf.m.backSub'), note: t('pf.m.backNote'), go: t('pf.m.back'), failed: t('pf.m.failed') }),
+    store: () => ({ title: t('lm.storeTitle', name, ai), sub: t('lm.storeSub'), note: t('lm.storeNote'), go: t('rl.store'), failed: t('lm.gone') }),
+    return: () => ({ title: t('lm.returnTitle', name, ai), sub: t('lm.returnSub'), note: t('lm.returnNote'), go: t('rl.return'), failed: t('lm.gone') }),
+  }[request.mode]()
   return (
     <Modal labelledBy="pf-m-h" width={600} onClose={a.closeModal}>
-      <ModalHeader id="pf-m-h" title={apply ? t('pf.m.title', profile?.name ?? request.id ?? '', ai) : t('pf.m.backTitle', ai)} sub={apply ? profile?.description : t('pf.m.backSub')} />
+      <ModalHeader id="pf-m-h" title={text.title} sub={text.sub} />
       <ModalBody>
         {failed ? (
           <Banner icon="alert" tone="bad" alert>
-            {t('pf.m.failed')}
+            {text.failed}
           </Banner>
         ) : change ? (
-          <Parts change={change} ai={request.ai} apply={apply} />
+          <Parts change={change} ai={request.ai} mode={request.mode} />
         ) : (
           <Loading>{t('pf.m.loading')}</Loading>
         )}
       </ModalBody>
-      <ModalFooter legal={change && !failed ? t(apply ? 'pf.m.canGoBack' : 'pf.m.backNote') : undefined}>
+      <ModalFooter legal={change && !failed ? text.note : undefined}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
         <Button variant="pri" disabled={!change || !!change.stops?.length || failed || busy} aria-busy={busy || undefined} onClick={() => void a.confirmProfile()}>
-          {t(apply ? 'pf.m.apply' : 'pf.m.back')}
+          {text.go}
         </Button>
       </ModalFooter>
     </Modal>

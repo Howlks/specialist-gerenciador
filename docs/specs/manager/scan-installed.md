@@ -36,8 +36,8 @@ R18. A Claude Code skill or connector stashed in the library (by a profile, or b
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
 - `apps/manager/src/agent/ops.ts:264` — `forget` step on remove
-- `apps/manager/src/agent/rpc.ts:338` and `:361` — `settings` and `mark`
-- `apps/manager/src/agent/controller.ts:176` — `rescan`
+- `apps/manager/src/agent/rpc.ts:347` and `:370` — `settings` and `mark`
+- `apps/manager/src/agent/controller.ts:177` — `rescan`
 
 ## Tests
 

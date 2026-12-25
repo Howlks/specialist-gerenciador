@@ -2,6 +2,7 @@
 import { base as ptBase } from './pt/base'
 import { profiles as ptProfiles } from './pt/profiles'
 import { resources as ptResources } from './pt/resources'
+import { rules as ptRules } from './pt/rules'
 import { screens as ptScreens } from './pt/screens'
 import { systemTips as ptSystemTips } from './pt/system-tips'
 import { sync as ptSync } from './pt/sync'
@@ -9,6 +10,7 @@ import { team as ptTeam } from './pt/team'
 import { base as enBase } from './en/base'
 import { profiles as enProfiles } from './en/profiles'
 import { resources as enResources } from './en/resources'
+import { rules as enRules } from './en/rules'
 import { screens as enScreens } from './en/screens'
 import { systemTips as enSystemTips } from './en/system-tips'
 import { sync as enSync } from './en/sync'
@@ -16,8 +18,8 @@ import { team as enTeam } from './en/team'
 import type { Lang } from '../../../shared/types'
 import type { Entry } from './types'
 
-export const pt = { ...ptBase, ...ptScreens, ...ptSync, ...ptResources, ...ptProfiles, ...ptSystemTips, ...ptTeam }
-export const en: Record<TextKey, Entry> = { ...enBase, ...enScreens, ...enSync, ...enResources, ...enProfiles, ...enSystemTips, ...enTeam }
+export const pt = { ...ptBase, ...ptScreens, ...ptSync, ...ptResources, ...ptProfiles, ...ptSystemTips, ...ptTeam, ...ptRules }
+export const en: Record<TextKey, Entry> = { ...enBase, ...enScreens, ...enSync, ...enResources, ...enProfiles, ...enSystemTips, ...enTeam, ...enRules }
 
 export type TextKey = keyof typeof pt
 type Args<K extends TextKey> = (typeof pt)[K] extends (...a: infer A) => string ? A : []

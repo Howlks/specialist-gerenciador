@@ -31,7 +31,7 @@ R13. It shows the path and the content, then asks `[s/N]`; `--yes` skips the que
 
 ## Files
 
-- `packages/core/src/node/instructions.ts` — reading, imports, `withInstructions` (what the library's inventory gains), `readInstructions` (the view, which the manager's window can call) and `planUnify`/`writeUnify`
+- `packages/core/src/node/instructions.ts` — reading, imports, `withInstructions` (what the library's inventory gains), `readInstructions` (the view) and `planUnify`/`writeUnify`; the manager's window shows them (`manager/rules-and-overlap.md`)
 - `packages/core/src/node/context-controller.ts` — the inventory of each AI goes through `withInstructions`; a changed rule asks for a new session (R11)
 - `packages/cli/src/commands/rules.ts` — the command; `packages/cli/src/help-tools.ts` — its help
 

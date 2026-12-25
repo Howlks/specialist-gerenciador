@@ -6,12 +6,13 @@ import { catalogText } from '../lib/catalog'
 import { fmtDay, fmtNum, fmtSize, localeOf, rel, relDay } from '../lib/format'
 import { createActions } from './actions'
 import { createRequestActions } from './request-actions'
+import { createRulesActions } from './rules-actions'
 import { createSyncActions } from './sync-actions'
 import type { Store, UiState } from './store'
 
 function buildActions(store: Store, api: SaApi) {
   const items = createActions(store, api)
-  return { ...items, ...createSyncActions(store, api, items.toast), ...createRequestActions(store, api, items.toast) }
+  return { ...items, ...createSyncActions(store, api, items.toast), ...createRequestActions(store, api, items.toast), ...createRulesActions(store, api, items.toast) }
 }
 
 export type AllActions = ReturnType<typeof buildActions>

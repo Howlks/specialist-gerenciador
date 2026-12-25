@@ -30,21 +30,27 @@ import type {
   Plan,
   Progress,
   Registry,
+  OverlapView,
   RestoreResult,
+  RulesView,
   PlanRequest,
   RequestOrigin,
   ScanState,
   SecurityReport,
   Settings,
+  UnifyResult,
   UsageByDays,
   WebFile,
   WebRecord,
 } from '../../../shared/types'
 
-export type View = 'installed' | 'web' | 'discover' | 'packs' | 'profiles' | 'create' | 'usage' | 'tips' | 'activity' | 'pc' | 'settings'
+export type View = 'installed' | 'web' | 'discover' | 'packs' | 'profiles' | 'rules' | 'create' | 'usage' | 'tips' | 'activity' | 'pc' | 'settings'
 
 /** A profile to apply (id), or going back to the state before the profiles, in one AI (manager/profiles-screen.md R15, R17). */
-export type ProfileRequest = { mode: 'apply' | 'restore'; ai: Ai; id?: string }
+export type ProfileRequest = { mode: 'apply'; ai: Ai; id: string } | { mode: 'restore'; ai: Ai; id?: undefined } | MoveRequest
+
+/** One item to store in the library or to bring back (manager/rules-and-overlap.md R7). */
+export type MoveRequest = { mode: 'store' | 'return'; ai: Ai; id: string; name: string }
 
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
@@ -70,6 +76,8 @@ type Modal =
   // change null: the plan is being read; failed: it did not come; busy: the confirmation is on its way.
   | { type: 'profile'; target: ProfileRequest; change: ProfileChange | null; failed?: boolean; busy?: boolean }
   | { type: 'profileDelete'; id: string; error?: string }
+  // The CLAUDE.md that reads AGENTS.md, in one project (rules-and-overlap.md R6).
+  | { type: 'unify'; project: string; file: string; text: string; busy?: boolean; error?: Extract<UnifyResult, { ok: false }> }
   // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
   | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
@@ -153,6 +161,13 @@ export interface UiState {
   profiles: ProfilesView | null
   /** The last read of the profiles did not answer. */
   profilesError: boolean
+  /** The instruction and rule files (rules-and-overlap.md R2); null until the first answer. */
+  rules: RulesView | null
+  rulesError: boolean
+  /** What is repeated across the projects (R8); null until the first answer. */
+  overlap: OverlapView | null
+  overlapError: boolean
+  overlapReading: boolean
   /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
@@ -239,6 +254,11 @@ export function initialState(b: BootData): UiState {
     hooksError: false,
     profiles: null,
     profilesError: false,
+    rules: null,
+    rulesError: false,
+    overlap: null,
+    overlapError: false,
+    overlapReading: false,
     pending: new Set(),
     toasts: [],
     update: b.update,
