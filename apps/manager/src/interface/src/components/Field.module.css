@@ -9,5 +9,6 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
 @media (max-width: 760px) {
-  .search { min-width: 0; flex: 1 1 100% }
+  /* `.grow` too: with a basis of 0 the box of Discover shrinks to its icon. */
+  .search, .search.grow { min-width: 0; flex: 1 1 100% }
 }
