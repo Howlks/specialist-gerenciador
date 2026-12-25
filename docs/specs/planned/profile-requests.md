@@ -10,7 +10,7 @@ The terminal and the MCP connector ask the open window to apply a profile or go 
 
 R1. `POST /api/request` also accepts `{ profile: { id, ai } }` and `{ restore: { ai } }`, with `open` (default false). An id out of format, an unknown profile, an `ai` outside `AIS` or missing from the computer, and `restore` with no active profile give 400. The response says whether a window is connected. The request carries only the id and the AI: the plan comes from the core.
 R2. With a window connected, the request becomes a pending request (source `app`) and the `request` event: the window goes to Perfis and opens the modal. With no window and with `open`, the agent opens one and the request waits in it. With no window and without `open`, nothing is kept. The request never changes the disk.
-R3. Terminal: with the agent running and a window connected, `profile <name>` and `profile --restore` send the request, say to confirm in the window and exit with 0. Otherwise they ask (`planned/advisor.md` R19). `--dry-run` neither asks nor sends.
+R3. Terminal: with the agent running and a window connected, `profile <name>` and `profile --restore` send the request, say to confirm in the window and exit with 0. Otherwise they ask (`core/context-budget.md` R9). `--dry-run` neither asks nor sends.
 R4. MCP: `activate_profile` and its restore tool send the request with `open` when the agent is installed, and still return the plan and the terminal `command`. They never change the disk.
 R5. The plan the terminal prints and the answer of the MCP tools carry the cache warning of `manager/cache-cost-warning.md`: `openSessions` when `costsCache` says the change costs it.
 

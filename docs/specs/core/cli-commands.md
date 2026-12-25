@@ -25,7 +25,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `mcp` | `--compact` | MCP server over stdio |
 | `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
-| `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
+| `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task, asking before it changes anything (`core/context-budget.md` R9); shares them as `SAP-` codes (`core/shared-profiles.md`) |
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write`, `--json` (only `--check`) | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
@@ -46,7 +46,7 @@ R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <
 R7. Without `--all`, `catalog` hides a project with fewer than `starThreshold` stars (except the `mod` ones).
 R8. `pc`, `context`, `project`, `policy`, `report` and `overlap` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
-R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after the question or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
+R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after the question or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal; `profile` asks first (`context-budget.md` R9).
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
 R12. `--version`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--help` wins (R11).
 R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
@@ -75,7 +75,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 
 - `packages/cli/test/cli.test.ts:190` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/controller.test.ts:54-78` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)

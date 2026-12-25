@@ -17,7 +17,7 @@ R5. A `blocked` item (`planned/security-phase-2.md` R13) exits with 1 without do
 R6. The preview comes before the question: id, AI, target with `~`, seal, the tokens with `~` (count from `core/rules-and-instructions.md` R4 or `custoRegra`, over the downloaded text) and the whole text. Then `[s/N]`: any answer other than yes exits with 0 and nothing changes; `--yes` skips the question; `--dry-run` downloads, shows and exits with 0 without writing; with no terminal and no `--yes`, it exits with 1 and nothing changes. It does not talk to the agent or the window.
 R7. It writes, creating the missing folder, and writes the file only if the target does not exist: temporary `<arquivo>.<pid>.sa-tmp` and `linkSync`, which fails if the target shows up in the middle; the temporary file is removed on any failure. A target that exists (file, folder or shortcut, readable or not): with text equal to the downloaded one, it says `já instalada` and exits with 0; different or unreadable, it exits with 1 and what exists stays the same, byte for byte.
 R8. After writing, `items` finds the file with `catalogo` equal to the id (the file name is the id, [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)). The output says it applies in a new session and, for the user's Claude Code, that `library store <id>` removes it from the context.
-R9. The build writes `tok` on the `regra` item: the count from `core/rules-and-instructions.md` R4 (or `custoRegra`) over the `arq` at `security.commit`, read from the clone in `scripts/security.mjs:99`, in the step of `planned/advisor.md` R18. The scan always reads the `arq`, even outside the `INSTRUCTIONS` pattern, and `shouldScan` includes `regra`. No clone, no `tok`.
+R9. The build writes `tok` on the `regra` item: the count from `core/rules-and-instructions.md` R4 (or `custoRegra`) over the `arq` at `security.commit`, read from the clone in `scripts/security.mjs:99`, in the step of `core/catalog-format.md` R21. The scan always reads the `arq`, even outside the `INSTRUCTIONS` pattern, and `shouldScan` includes `regra`. No clone, no `tok`.
 
 ## Files
 
@@ -33,5 +33,5 @@ R9. The build writes `tok` on the `regra` item: the count from `core/rules-and-i
 
 ## Known failures
 
-- Depends on `planned/advisor.md` R18 (`tok`) and on a first `regra` item in the catalog.
+- Depends on `core/catalog-format.md` R21 (`tok`) and on a first `regra` item in the catalog.
 - Outside this spec: installing a rule from the window and from the connector (R2 only shows the command), and rules of the AIs that keep them elsewhere.

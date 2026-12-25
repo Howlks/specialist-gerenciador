@@ -2,6 +2,7 @@
 // Nothing leaves the computer. Reads only what was added since the last time.
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { USAGE_INDEX_VERSION, readUsageIndex, type UsageFileRecord as FileRecord, type UsageIndex as UsageDb } from '@specialist-agent/core/usage-index'
 import type { UsageTotals } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
@@ -103,19 +104,6 @@ function listTranscripts(dir: string, depth = 0, out: string[] = []): string[] {
   return out
 }
 
-interface FileRecord {
-  offset: number
-  days: Record<string, Record<string, number>>
-  seen?: number
-  /** The folder the session ran in ('' when the file has none); absent in a record from before it (usage.md R23). */
-  cwd?: string
-}
-interface UsageDb {
-  version: number
-  files: Record<string, FileRecord>
-  updatedAt?: string
-}
-
 // Reads only the new bytes of a file and adds the events to rec.days. Cuts at the "\n" bytes, which are never inside a multi-byte character, and keeps the rest in bytes.
 function readNew(path: string, rec: FileRecord, size: number) {
   const fd = openSync(path, 'r')
@@ -145,17 +133,11 @@ function readNew(path: string, rec: FileRecord, size: number) {
   rec.offset = pos - rest.length
 }
 
-/** Index version 2: a plugin connector key keeps `<plugin>_<server>` whole. */
-const VERSION = 2
-
 /**
  * Only an index of this version is used. Any other (an older version's, a hand edit, a cut file) starts empty: every
  * transcript that still exists is read again from the start, and a deleted one is not counted any more.
  */
-function usable(data: unknown): UsageDb {
-  const d = data as Partial<UsageDb> | null
-  return d?.version === VERSION && d.files && typeof d.files === 'object' && !Array.isArray(d.files) ? (d as UsageDb) : { version: VERSION, files: {} }
-}
+const usable = (data: unknown): UsageDb => readUsageIndex(data) ?? { version: USAGE_INDEX_VERSION, files: {} }
 
 export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
   let db: UsageDb | null = null

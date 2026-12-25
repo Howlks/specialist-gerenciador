@@ -173,9 +173,14 @@ describe('the terminal in English', () => {
     inEnglish('profile web --explain')
     await profile(createContextController({ home: h, project: null, catalog: null }), ['web'], { explain: true })
     inEnglish('profile web --explain without a catalog')
-    await profile(ctl, ['web'], {})
+    const yes = { interactive: () => true, ask: async (question: string) => (console.log(question), 'y') }
+    expect(await profile(ctl, ['web'], {}, { interactive: () => false })).toBe(1)
+    inEnglish('profile web without a terminal')
+    await profile(ctl, ['web'], {}, { ...yes, ask: async () => 'n' })
+    inEnglish('profile web canceled')
+    await profile(ctl, ['web'], {}, yes)
     inEnglish('profile web')
-    await profile(ctl, [], { restore: true })
+    await profile(ctl, [], { restore: true }, yes)
     inEnglish('profile --restore')
     await profile(ctl, ['pin', 'notes'], {})
     inEnglish('profile pin')
@@ -361,7 +366,7 @@ describe('the terminal in English', () => {
     const calls: [string, Record<string, unknown>][] = [
       ['search_catalog', { query: 'video' }], ['get_item', { id: 'comfyui' }], ['get_item', { id: 'nope' }], ['list_packs', {}], ['check_pc', {}],
       ['install_plan', { ids: ['pack:canal'] }], ['install_plan', { ids: [] }], ['open_in_app', { ids: ['ollama'] }], ['find_skills', { task: 'notes' }],
-      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }],
+      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }], ['context_status', {}], ['restore_context', {}],
       ['recommend', { task: 'edit a video with captions' }], ['recommend', { task: 'zzzz' }], ['recommend', {}],
     ]
     for (const [name, args] of calls) {

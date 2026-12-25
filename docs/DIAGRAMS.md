@@ -210,6 +210,9 @@ sequenceDiagram
     T->>K: openController with home, current folder and catalog
     K->>K: present() keeps the AIs whose folder exists
     Note over K: default profiles in the code + the user's profiles.json<br/>an item enters by include, catalogItems, tags or words
+    K-->>T: the simulation in each AI
+    T->>P: shows what would change and asks [s/N]
+    P->>T: yes (any other answer, or no terminal: nothing changes)
 
     K->>CC: inventory(): skills, agents, commands, plugins, connectors
     K->>K: profilePlan: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)

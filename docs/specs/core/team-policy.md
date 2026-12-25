@@ -45,7 +45,7 @@ R14. The agent calls `requirePolicy` without a project (it does not know the fol
 - `packages/cli/src/commands/analyze.ts` — `printInstallAnswer` (R17)
 - `packages/core/src/node/recommend.ts:153` — `recommend` (R16)
 - `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
-- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:177` — `createTools` (R10)
+- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:179` — `createTools` (R10)
 
 ## Tests
 

@@ -61,4 +61,4 @@ R14. The first batch, checked on 2026-12-12, each from a page curation read: `af
 - Outside this spec: checking whether the source link still responds (needs network in the build or in the stats Action); no owning spec yet.
 - Outside this spec: applying a reference setup as a controller profile (enable what matches and stash the rest, `core/controller-profiles.md`); no owning spec yet.
 - Outside this spec: a reference setup submitted by the community. The showcase only receives catalog ids (`operations/community-showcase.md` R3) and its pack has no `source`.
-- Outside this spec: the AI citing the setup in the conversation through `recomendar` (`planned/advisor.md`).
+- Outside this spec: the AI citing the setup in the conversation through `recommend` (`advisor.md`).

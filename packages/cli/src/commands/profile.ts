@@ -7,7 +7,7 @@ import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { getCatalog, loadCliCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { CLI, c, say, tilde } from '../ui.ts'
+import { CLI, ask as askTerminal, c, fail, isInteractive, isYes, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
 import { showExplanation } from './profile-explain.ts'
 import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
@@ -54,7 +54,31 @@ function askedAis(ctl: ContextController, flags: Flags): Ai[] {
   return [present.includes('claude') ? 'claude' : present[0] || 'claude']
 }
 
-export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps; policy?: () => ContextPolicy } = {}): Promise<number> {
+export interface ProfileOptions {
+  catalog?: Catalog | null
+  deps?: ImportDeps
+  policy?: () => ContextPolicy
+  /** Whether there is someone to answer (the terminal's own answer by default), and how to ask them (tests). */
+  interactive?: () => boolean
+  ask?: (question: string) => Promise<string>
+}
+
+/**
+ * The question before a profile is applied or undone (context-budget.md R9), after what would change is on the screen.
+ * There is no --yes: the answer is always the person's. Null goes on; a number is the exit code.
+ */
+async function confirmChange(question: string, o: ProfileOptions): Promise<number | null> {
+  say()
+  if (!(o.interactive ?? isInteractive)()) {
+    fail(tx('  Nada mudou: isto precisa da sua resposta. Rode num terminal, ou use --dry-run para só ver.', '  Nothing changed: this needs your answer. Run it in a terminal, or use --dry-run only to see it.'))
+    return 1
+  }
+  if (isYes(await (o.ask ?? askTerminal)(question))) return null
+  say(tx('  Cancelado. Nada mudou.', '  Canceled. Nothing changed.'))
+  return 0
+}
+
+export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: ProfileOptions = {}): Promise<number> {
   const [name, ...others] = rest
   const action = name ? lookUp(PROFILE_ACTIONS, name) : undefined
   checkProfileFlags(action, flags)
@@ -78,17 +102,22 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
     // Every AI is checked before the first one changes.
     if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
-    let nothing = true
-    for (const ai of askedAis(ctl, flags)) {
-      const r = ctl.restore(ai, { simulate: !!flags.dryRun })
-      if (!r) continue
-      nothing = false
-      showChange(r)
+    let failed = false
+    const ais = askedAis(ctl, flags)
+    const previews = ais.flatMap((ai) => ctl.restore(ai, { simulate: true }) ?? [])
+    previews.forEach(showChange)
+    if (previews.length && !flags.dryRun) {
+      const stop = await confirmChange(tx('  Voltar ao que era antes dos perfis? [s/N] ', '  Go back to how it was before the profiles? [y/N] '), share)
+      if (stop !== null) return stop
+      for (const r of ais.flatMap((ai) => ctl.restore(ai) ?? [])) {
+        showChange(r)
+        failed ||= r.errors.length > 0
+      }
     }
-    if (nothing) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
-    else if (!flags.dryRun) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
+    if (!previews.length) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
+    else if (!flags.dryRun && !failed) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
     say()
-    return 0
+    return failed ? 1 : 0
   }
   if (!name) return list(ctl)
   if (action) {
@@ -100,11 +129,17 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
   if (stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))) return 1
+  const ais = askedAis(ctl, flags)
+  for (const ai of ais) showChange(ctl.applyProfile(name, ai, { simulate: true }))
   let failed = false
-  for (const ai of askedAis(ctl, flags)) {
-    const r = ctl.applyProfile(name, ai, { simulate: !!flags.dryRun })
-    showChange(r)
-    failed ||= r.errors.length > 0
+  if (!flags.dryRun) {
+    const stop = await confirmChange(tx(`  Aplicar o perfil ${name}? [s/N] `, `  Apply the ${name} profile? [y/N] `), share)
+    if (stop !== null) return stop
+    for (const ai of ais) {
+      const r = ctl.applyProfile(name, ai)
+      showChange(r)
+      failed ||= r.errors.length > 0
+    }
   }
   if (!flags.dryRun) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()

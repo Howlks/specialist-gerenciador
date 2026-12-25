@@ -35,6 +35,20 @@ function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
 
+/** `profile` in this process with a person who answers: the exit code, what it printed and what it asked. */
+async function answered(fakeHome: ReturnType<typeof createFakeHome>, args: string[], flags: Record<string, string | true>, answer: string) {
+  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
+  const lines: string[] = []
+  const asked: string[] = []
+  const log = vi.spyOn(console, 'log').mockImplementation((x: unknown = '') => void lines.push(String(x)))
+  try {
+    const code = await profile(ctl, args, flags, { policy: () => ({ sources: [], byId: {} }), interactive: () => true, ask: async (q) => (asked.push(q), answer) })
+    return { code, out: lines.join('\n'), asked }
+  } finally {
+    log.mockRestore()
+  }
+}
+
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 
 describe('arguments', () => {
@@ -327,6 +341,61 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
   })
 })
 
+describe('MCP connector: context_status and restore_context (context-budget.md)', { timeout: 30000 }, () => {
+  const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude', env: Record<string, string> = {}) => {
+    const fakeHome = createFakeHome()
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env, os: 'linux', catalog })
+    const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => client, policy: () => [] })
+    return { fakeHome, ctl, tools }
+  }
+
+  it('shows the total and the ceiling, proposes what to stash above it, and changes nothing; the commands do what they say', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    ctl.pin(['caveman'])
+    const within: any = await tools.context_status!({})
+    expect(within).toMatchObject({ ai: 'claude', budget: { tokens: 10_000, source: 'default' }, proposal: null, profile: null, beforeProfile: null, usageDays: null })
+    expect(within.total).toBe(ctl.context(['claude'])[0]!.total)
+    ctl.setBudget('claude', 20)
+    const before = snapshot(fakeHome.root)
+    const over: any = await tools.context_status!({})
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    expect(over.budget).toEqual({ tokens: 20, source: 'profiles' })
+    const names = over.proposal.items.map((i: any) => i.name)
+    expect(names).toContain('frontend-ui')
+    for (const name of ['caveman', 'hooky@mkt', 'proj-skill', 'specialist-agent']) expect(names).not.toContain(name)
+    expect(over.notice).toMatch(/Nothing was changed.*no usage data/)
+    expect(over.proposal.command).toMatch(/^specialist-agent library store .+ --ai claude$/)
+    const ids = over.proposal.items.map((i: any) => i.id)
+    ctl.store(ids, { ai: 'claude' })
+    const after = ctl.context(['claude'])[0]!
+    expect(after.items.filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
+  })
+
+  it('restore_context previews going back, with the command, and changes nothing', async () => {
+    const { fakeHome, ctl, tools } = setup()
+    const start = ctl.context(['claude'])[0]!.total
+    expect(await tools.restore_context!({})).toMatchObject({ profile: null, notice: expect.stringMatching(/No profile is active/) })
+    ctl.applyProfile('video', 'claude')
+    const before = snapshot(fakeHome.root)
+    const r: any = await tools.restore_context!({})
+    expect(r).toMatchObject({ profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
+    expect(r.enabled).toContain('claude:skill:frontend-ui')
+    const status: any = await tools.context_status!({})
+    expect(status.profile).toBe('video')
+    expect(status.beforeProfile).toBe(status.total - r.savings)
+    expect(snapshot(fakeHome.root)).toEqual(before)
+    ctl.restore('claude')
+    expect(ctl.context(['claude'])[0]!.total).toBe(start)
+  })
+
+  it('tool search off is said; an unknown client is an error in both', async () => {
+    expect(await setup('claude', { ENABLE_TOOL_SEARCH: 'false' }).tools.context_status!({})).toMatchObject({ toolSearch: expect.stringMatching(/^ENABLE_TOOL_SEARCH=false/) })
+    expect((await setup().tools.context_status!({}) as any).toolSearch).toBeNull()
+    const { tools } = setup(null)
+    for (const name of ['context_status', 'restore_context']) expect(await tools[name]!({})).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
+  })
+})
+
 describe("the manager's router and connector over the library", { timeout: 30000 }, () => {
   const routerFile = (home: string, ...where: string[]) => join(home, ...where, 'specialist-router', 'SKILL.md')
 
@@ -440,14 +509,23 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile enables and disables, and --restore leaves everything as before', () => {
+  it('profile asks, enables and disables, and --restore asks and leaves everything as before', async () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
     expect(photo()).toEqual(before)
-    const p = run(fakeHome, 'profile', 'video')
+    // Without someone to answer, nothing changes (context-budget.md R9).
+    const alone = run(fakeHome, 'profile', 'video')
+    expect(alone.code).toBe(1)
+    expect(alone.err).toContain('Nada mudou: isto precisa da sua resposta')
+    expect(photo()).toEqual(before)
+    const no = await answered(fakeHome, ['video'], {}, 'n')
+    expect(no).toMatchObject({ code: 0, asked: ['  Aplicar o perfil video? [s/N] '] })
+    expect(no.out).toContain('Cancelado. Nada mudou.')
+    expect(photo()).toEqual(before)
+    const p = await answered(fakeHome, ['video'], {}, 's')
     expect(p.code).toBe(0)
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(p.out).toContain('roteador: specialist-agent (MCP)')
@@ -456,7 +534,12 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
-    const rollback = run(fakeHome, 'profile', '--restore')
+    const on = photo()
+    expect(run(fakeHome, 'profile', '--restore').code).toBe(1)
+    expect((await answered(fakeHome, [], { restore: true }, '')).code).toBe(0)
+    expect(photo()).toEqual(on)
+    const rollback = await answered(fakeHome, [], { restore: true }, 'sim')
+    expect(rollback.asked).toHaveLength(1)
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
@@ -535,7 +618,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(existsSync(join(fakeHome.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })
 
-  it('library stashes and restores by name, and pinning applies to the profiles', () => {
+  it('library stashes and restores by name, and pinning applies to the profiles', async () => {
     const fakeHome = createFakeHome()
     const toml = readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')
     expect(run(fakeHome, 'library', 'store', 'blender', '--ai', 'codex').code).toBe(0)
@@ -545,7 +628,8 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library', 'store').code).toBe(1)
     expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
     expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
-    run(fakeHome, 'profile', 'dados')
+    expect((await answered(fakeHome, ['data'], {}, 's')).code).toBe(0)
+    expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(false)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
   })
 })

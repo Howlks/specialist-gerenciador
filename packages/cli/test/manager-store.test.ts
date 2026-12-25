@@ -84,9 +84,12 @@ describe('a library store written by 3.2.0 (english-names R26)', () => {
     expect(existsSync(join(root, 'biblioteca', 'claude', 'skill', 'remotion-video'))).toBe(false)
   })
 
-  it('the router the manager writes now is the 3.2.0 one with the English name and tool names', () => {
+  it('the router the manager writes now is the 3.2.0 one with the English names, plus recommend', () => {
     expect(MANAGER_ROUTER_NAME).toBe('specialist-router')
     const english = ROUTER_3_2_0.replace('specialist-roteador', 'specialist-router').replaceAll('achar_skills', 'find_skills').replaceAll('carregar_skill', 'load_skill').replaceAll('ativar_perfil', 'activate_profile')
-    expect(managerRouterSkill()).toBe(english)
+    const now = managerRouterSkill()
+    expect(now).toMatch(/^description: .*\brecommend\b/m)
+    expect(now).toMatch(/^4\. .*`recommend`.*ask the user first\.$/m)
+    expect(now.replace(', or recommend for what to turn on or install', '').replace(/^4\. .*\n/m, '')).toBe(english)
   })
 })

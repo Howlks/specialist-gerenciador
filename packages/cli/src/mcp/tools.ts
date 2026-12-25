@@ -30,6 +30,7 @@ import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
 import { cliPolicy } from '../policy.ts'
 import { tilde } from '../ui.ts'
+import { BUDGET_TOOLS, budgetTools } from './budget-tools.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
 import { RECOMMEND_TOOL, recommendTool } from './recommend-tool.ts'
 
@@ -58,6 +59,7 @@ export const TOOLS = [
   },
   ...CONTEXT_TOOLS,
   RECOMMEND_TOOL,
+  ...BUDGET_TOOLS,
 ]
 
 type Schema = Record<string, unknown>
@@ -205,6 +207,7 @@ export function createTools({
   const place: GuidePlace = { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join }
   return {
     ...context,
+    ...budgetTools(getCtl, ai, readRules),
     ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
     ...catalogTools({ catalog, lang, allowed, runs: (m) => verdict(m, getPC(), index.byId, lang), guide: (m) => guideOfItem(m, index, place, lang), tokens: listedToolsTokens, tip: 'Use install_plan with a pack target or item ids to see the commands, or get_item for details.' }),
     check_pc() {

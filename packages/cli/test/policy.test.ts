@@ -229,7 +229,7 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
     const { ctl, rules, refuses, on } = setup(required)
     await refuses(() => profile(ctl, ['video'], {}, { policy: rules }), new RegExp(`profile pin ${CAVEMAN}`))
     ctl.pin([CAVEMAN])
-    expect(await profile(ctl, ['video'], {}, { policy: rules })).toBe(0)
+    expect(await profile(ctl, ['video'], {}, { policy: rules, interactive: () => true, ask: async () => 's' })).toBe(0)
     expect([on(CAVEMAN), on('claude:skill:our-own-skill')]).toEqual([true, false])
   })
 

@@ -201,6 +201,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say(tx('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile).', '  Also finds and loads the skills stored in the library (find_skills, load_skill) and shows what a profile would turn on (activate_profile).'))
     say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
+    say(tx('  Mostra quanto pesa em cada conversa e o que guardar para caber no limite (context_status), e como voltar ao que era antes dos perfis (restore_context).', '  Shows what loads in every conversation and what to store to fit the ceiling (context_status), and how to go back to before the profiles (restore_context).'))
   },
   context() {
     say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--all]`))}`)
@@ -237,6 +238,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`  ${c.bold(tx(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--explain] [--restore] [--format sap|sa] [--update]`, `${CLI} profile [name | export <id> | import <code>] [--ai <ai>] [--dry-run] [--explain] [--restore] [--format sap|sa] [--update]`))}`)
     say(tx('  Um perfil liga só o que uma tarefa usa e guarda o resto na biblioteca. Os padrões vêm dos temas do', '  A profile turns on only what a task uses and stores the rest in the library. The built-in ones come from the'))
     say(tx('  catálogo (video, web, data, games, dev, terminal, local, reverse); os seus ficam em ~/.specialist-agent/profiles.json.', '  catalog themes (video, web, data, games, dev, terminal, local, reverse); yours are in ~/.specialist-agent/profiles.json.'))
+    say(tx('  Antes de mudar, mostra o que liga e o que guarda, e pergunta.', '  Before it changes anything, it shows what it turns on and what it stores, and asks.'))
     say(tx('  Plugins com hooks e os itens fixos ficam sempre ligados. Sem --ai, vale para o Claude Code.', '  Plugins with hooks and pinned items always stay on. Without --ai, it applies to Claude Code.'))
     say()
     say('  ' + c.bold(tx('Exemplos', 'Examples')))
