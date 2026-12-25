@@ -7,6 +7,16 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "release:3.61.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.61.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.61.0 · Manager release: Specialist Agent 3.60.0 to 3.61.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.60.0 a 3.61.0. The guide, the agents step and profile --explain in both languages, from one table The terminal and the connector in English and Portuguese Texts for the terminal in English when the language is given The guide says which agents an item copies and what each may use Add 32 items and 4 packs and correct facts Agents as a catalog item Recommend products by need, with affiliate links that turn on by id\n\nManager release: Specialist Agent 3.60.0 to 3.61.0. The guide, the agents step and profile --explain in both languages, from one table The terminal and the connector in English and Portuguese Texts for the terminal in English when the language is given The guide says which agents an item copies and what each may use Add 32 items and 4 packs and correct facts Agents as a catalog item Recommend products by need, with affiliate links that turn on by id",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "added:codex-cli",
    "url": "https://specialistagent.com.br/items/codex-cli",
    "title": "Novo no catálogo: Codex · New in the catalog: Codex",
@@ -387,6 +397,26 @@
    ]
   },
   {
+   "id": "release:3.59.13",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.13",
+   "title": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13 · Manager release: Specialist Agent 3.59.3 to 3.59.13",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)\n\nManager release: Specialist Agent 3.59.3 to 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)",
+   "date_published": "2026-12-18T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.59.2",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.2",
+   "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2 · Manager release: Specialist Agent 3.56.1 to 3.59.2",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog\n\nManager release: Specialist Agent 3.56.1 to 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog",
+   "date_published": "2026-12-13T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "added:brand-in-ai-answers",
    "url": "https://specialistagent.com.br/items/brand-in-ai-answers",
    "title": "Novo no catálogo: Marca nas respostas das IAs · New in the catalog: Brand in AI answers",
@@ -471,36 +501,6 @@
    "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
    "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
    "content_text": "Pack novo: GEO: sua marca nas respostas das IAs.\n\nNew pack: GEO: your brand in AI answers.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:local-video-cuts",
-   "url": "https://specialistagent.com.br/packs/local-video-cuts",
-   "title": "Pack novo: Cortes de vídeo no seu PC · New pack: Video cuts on your PC",
-   "content_text": "Pack novo: Cortes de vídeo no seu PC.\n\nNew pack: Video cuts on your PC.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:ugc-ad-made-with-ai",
-   "url": "https://specialistagent.com.br/packs/ugc-ad-made-with-ai",
-   "title": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA · New pack: UGC-style video ad, made with AI",
-   "content_text": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA.\n\nNew pack: UGC-style video ad, made with AI.",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "pack"
-   ]
-  },
-  {
-   "id": "pack:marketplace-product-listing",
-   "url": "https://specialistagent.com.br/packs/marketplace-product-listing",
-   "title": "Pack novo: Anúncio pronto para Shopee e Mercado Livre · New pack: Ready listing for Shopee and Mercado Livre",
-   "content_text": "Pack novo: Anúncio pronto para Shopee e Mercado Livre.\n\nNew pack: Ready listing for Shopee and Mercado Livre.",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
