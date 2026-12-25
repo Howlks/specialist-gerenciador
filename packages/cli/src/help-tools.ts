@@ -20,13 +20,13 @@ const title = (text: string) => {
 
 export const newToolsHelp = (row: Row): Partial<Record<Command, () => void>> => ({
   rules() {
-    say(`  ${c.bold(`${CLI} rules [list | install ${tx('<arquivo.md>', '<file.md>')} | remove ${tx('<nome>', '<name>')} | unify] [--ai ${tx('<ia>', '<ai>')}] [--project] [--yes] [--dry-run]`)}`)
+    say(`  ${c.bold(`${CLI} rules [list | install ${tx('<arquivo.md | id>', '<file.md | id>')} | remove ${tx('<nome>', '<name>')} | unify] [--ai ${tx('<ia>', '<ai>')}] [--project] [--yes] [--dry-run] [--update] [--advanced]`)}`)
     say(tx('  Mostra os arquivos de instruções e as regras que cada IA lê (CLAUDE.md, AGENTS.md, .cursorrules, .claude/rules,', '  Shows the instruction files and rules each AI reads (CLAUDE.md, AGENTS.md, .cursorrules, .claude/rules,'))
     say(tx('  .cursor/rules), com os arquivos que eles importam e o custo em tokens por conversa.', '  .cursor/rules), with the files they import and their cost in tokens per conversation.'))
     say(tx('  As suas regras em ~/.claude/rules podem sair do contexto com library store e voltar com library return.', '  Your rules in ~/.claude/rules can leave the context with library store and come back with library return.'))
     title(tx('Ações', 'Actions'))
     row('list', tx('a lista (o mesmo que sem ação); só lê', 'the list (the same as with no action); it only reads'))
-    row('install', tx('põe um arquivo Markdown seu como regra da IA; o nome do arquivo é o nome da regra', 'puts a Markdown file of yours as a rule of the AI; the file name is the name of the rule'))
+    row('install', tx('põe um arquivo Markdown seu, ou uma regra do catálogo pelo id, como regra da IA; mostra o texto antes', 'puts a Markdown file of yours, or a catalog rule by its id, as a rule of the AI; shows the text first'))
     row('remove', tx('tira uma regra que o install pôs; o seu texto fica como está', 'takes out a rule that install put there; your text stays as it is'))
     row('unify', tx('cria um CLAUDE.md que lê o AGENTS.md do projeto; nunca muda um que já existe', "creates a CLAUDE.md that reads the project's AGENTS.md; never changes one that exists"))
     title(tx('Opções', 'Options'))
@@ -34,6 +34,8 @@ export const newToolsHelp = (row: Row): Partial<Record<Command, () => void>> => 
     row('--project', tx('install e remove: na pasta do projeto atual, não na sua', 'install and remove: in the current project folder, not in yours'))
     row('--dry-run', tx('só mostra o que faria', 'only shows what it would do'))
     row('--yes', tx('faz sem perguntar', 'does it without asking'), '-y')
+    row('--update', tx('regra do catálogo: baixa o catálogo novo antes', 'catalog rule: downloads the new catalog first'))
+    row('--advanced', tx('regra do catálogo de uso avançado: aceita o aviso junto com --yes', 'catalog rule for advanced use: accepts the warning together with --yes'))
   },
   overlap() {
     say(`  ${c.bold(`${CLI} overlap [--ai ${tx('<ia>', '<ai>')}] [--folder ${tx('<pasta>', '<folder>')}]`)}`)

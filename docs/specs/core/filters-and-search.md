@@ -37,14 +37,14 @@ R24. A search that names an AI (its id, its name, with or without the part in pa
 ## Files
 
 - `packages/core/src/filters.ts:106` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:229` — `itemAttributes`; `:303` — `packAttributes`
-- `packages/core/src/filters.ts:379` — `matchScore` and `createScorer` (`:420`)
-- `packages/core/src/filters.ts:406` — `synonymScore`, a word's synonym value (R21); `:520` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:229` — `itemAttributes`; `:305` — `packAttributes`
+- `packages/core/src/filters.ts:381` — `matchScore` and `createScorer` (`:422`)
+- `packages/core/src/filters.ts:408` — `synonymScore`, a word's synonym value (R21); `:522` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:136` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:571` and `:581` — `statusOf` and `failedRules`; `:640` — `filterEntries`
-- `packages/core/src/filters.ts:711` — `toParams`; `:729` — `fromParams`
-- `packages/core/src/filters.ts:687` — `facetValues`
-- `packages/core/src/catalog.ts:557` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filters.ts:573` and `:583` — `statusOf` and `failedRules`; `:642` — `filterEntries`
+- `packages/core/src/filters.ts:713` — `toParams`; `:731` — `fromParams`
+- `packages/core/src/filters.ts:689` — `facetValues`
+- `packages/core/src/catalog.ts:575` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 - `packages/core/src/ais.ts` — `aiSentence`, `aisNamedIn` (R23, R24)

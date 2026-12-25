@@ -2,7 +2,7 @@
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
 import { recipeAis } from './ai-recipe.ts'
-import { OTHER_AIS, aisNamedIn } from './ais.ts'
+import { INSTALL_AIS, OTHER_AIS, aisNamedIn } from './ais.ts'
 import { evaluationOf } from './evaluation.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
@@ -116,7 +116,7 @@ const CATEGORY_USES: Record<string, readonly string[]> = {
   dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], starters: ['web'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
 }
 
-const KIND_ORDER = ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'cli', 'lib']
+const KIND_ORDER = ['plugin', 'mod', 'skill', 'agent', 'rule', 'mcp', 'app', 'cli', 'lib']
 
 /** The attributes of an item or pack that the filters use. Lists: an item can have several values. */
 export interface Attributes {
@@ -240,6 +240,8 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   if (m.kind === 'mcp') target.push(...OTHER_AIS)
   // A skill works in the AIs the manager has an install recipe for.
   else if (m.kind === 'skill') target.push(...recipeAis(m))
+  // `rules install` puts a rule where each of these AIs reads rules (core/rules-in-catalog.md R3).
+  else if (m.kind === 'rule') target.push(...INSTALL_AIS.filter((a) => a !== 'claude'))
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
   target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))

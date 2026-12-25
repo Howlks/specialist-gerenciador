@@ -39,7 +39,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 - `scripts/data.mjs:267` — `generateData`; `:346` — `readInputs`; `:361` — `main`; `:49` — `npmVersion`; `:64` — `repoStats`; `:107` — `mergeContributors`; `:156` — `contributorList` (R23); `:286` — `createHash`, the `catalog.sha256` of the feed (R7)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
-- `scripts/public-catalog.mjs:45` — `buildPublicCatalog`; `:18` — `sealOf`; `:37` — `gateRisk`
+- `scripts/public-catalog.mjs:46` — `buildPublicCatalog`; `:18` — `sealOf`; `:38` — `gateRisk`
 - `scripts/feed-app.mjs:14` — `agentPackage`; `:25` — `buildAppFeed`; `:53` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:18` — checks the files in `catalog/`

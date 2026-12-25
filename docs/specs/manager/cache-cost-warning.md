@@ -41,4 +41,4 @@ R11. The texts come in Portuguese and in English. Demo mode returns a sample ses
 - The warning for a single enable or disable arrives with the job, not before it. Asking for confirmation there changes the choice of `manager/window-confirmation.md` R13; the user can still cancel from the "Fila" ("Activity") screen.
 - suspected: the history format (`message.usage`, `cache_creation.ephemeral_1h_input_tokens`) belongs to Claude Code and may change without notice. A line that does not match is ignored (R2), and the warning goes away instead of being wrong.
 - suspected: the math does not see a cache renewed after the last line written. The warning stays at the limit, never above the prompt size.
-- Outside this spec: the terminal and the MCP connector (`planned/profile-requests.md` R5); warning on install, update and remove; a setting to silence it.
+- Outside this spec: the terminal and the MCP connector (`core/profile-requests.md` R5); warning on install, update and remove; a setting to silence it.

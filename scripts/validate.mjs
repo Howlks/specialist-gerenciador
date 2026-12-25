@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentFilesProblem, CODE_PREFIX_RE, equivalentsProblems, ID_RE, mcpProblems, pluginProblems, skillsProblems } from "../packages/core/src/catalog.ts";
+import { agentFilesProblem, CODE_PREFIX_RE, equivalentsProblems, ID_RE, mcpProblems, pluginProblems, ruleFileProblem, ruleKindProblem, skillsProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
@@ -26,6 +26,7 @@ const INSTALL_TYPES = {
   repo: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
   skilldir: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
   agentfile: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string" && agentFilesProblem(i.agents) === "",
+  rulefile: (i) => ruleFileProblem(i) === "",
 };
 // A "one" item needs a command for every system it supports: "win" for Windows, "mac" for Mac and for Linux
 // (the core plan uses the Mac line on Linux). A system turned off in "os" (0) may have an empty line.
@@ -296,6 +297,9 @@ export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
+    if (item.i && ruleKindProblem(item)) errors.push(`${where}: ${ruleKindProblem(item)}`);
+    // The scan reads each file at one commit, so two items never share a rule file.
+    if (item.i?.t === "rulefile" && catalog.items.some((m) => m !== item && m.repo === item.repo && m.i?.t === "rulefile" && m.i.file === item.i.file)) errors.push(`${where}: outra regra já usa ${item.i.file}`);
     errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
     if (stats && !Number.isInteger(stats.repos[item.repo]?.stars)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);

@@ -13,7 +13,7 @@ import { guideOfItem, guideOfPlan, type GuidePlace } from '@specialist-agent/cor
 import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
-import { buildPlan } from '@specialist-agent/core/plan'
+import { buildPlan, ruleCommand } from '@specialist-agent/core/plan'
 import { PolicyError } from '@specialist-agent/core/node/policy'
 import { refusalText, refusedItems, withoutRefused, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
@@ -205,6 +205,17 @@ export function createTools({
   }
   const context: Tools = contextTools(getCtl, ai, readRules)
   const place: GuidePlace = { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join }
+  const isRule = (id: string) => index.byId[id]?.i.t === 'rulefile'
+  /** The rules install from the terminal, one by one: each shows its whole text (rules-in-catalog R2). */
+  const howToInstall = (ids: readonly string[]): string => {
+    if (!ids.length) return 'Nothing to install: curation blocked every item asked for.'
+    const items = ids.filter((id) => !isRule(id))
+    const rules = ids.filter(isRule)
+    return [
+      ...(items.length ? [`Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${items.join(' ')}`] : []),
+      ...(rules.length ? [`A rule installs only from a terminal, where it shows its whole text and asks. Ask the user to run: ${rules.map((id) => ruleCommand(id)).join(' ; ')}`] : []),
+    ].join(' ')
+  }
   return {
     ...context,
     ...budgetTools(getCtl, ai, readRules),
@@ -250,14 +261,15 @@ export function createTools({
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it, n) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map((s) => stepText(s, lang)), guide: guides[n]! })),
         ...guideForAll,
-        howToInstall: installable.length
-          ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${installable.join(' ')}`
-          : 'Nothing to install: curation blocked every item asked for.',
+        howToInstall: howToInstall(installable),
       }
     },
     async open_in_app({ ids }) {
-      const { ids: all, unknown } = expandIds(ids, index)
-      if (!all.length) return { error: 'No known ids.', unknown }
+      const { ids: known, unknown } = expandIds(ids, index)
+      if (!known.length) return { error: 'No known ids.', unknown }
+      // A rule installs only from the terminal (rules-in-catalog R2): alone it is never sent.
+      const all = known.filter((id) => !isRule(id))
+      if (!all.length) return { sent: false, message: howToInstall(known.filter((id) => !isBlockedItem(index.byId[id]))) }
       // A blocked item is never sent to the manager (security-phase-2 R13), which would skip it anyway.
       const blocked = all.filter((id) => isBlockedItem(index.byId[id]))
       const list = all.filter((id) => !blocked.includes(id))

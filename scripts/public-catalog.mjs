@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { addedDay } from "./added.mjs";
 import { coverNames, coverOf } from "./covers.mjs";
 import { evaluationField } from "./evaluations.mjs";
-import { buildSecurity, itemProvenance, sealContent, shouldScan } from "./security-rules.mjs";
+import { buildSecurity, itemProvenance, ruleContent, sealContent, shouldScan } from "./security-rules.mjs";
 import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
 import { listedToolsTokens } from "../packages/core/src/node/connector-tools.ts";
 
@@ -19,7 +19,8 @@ function sealOf(item, s, { security, review, stats, limite, shared }) {
   const raw = security.repos?.[item.repo] || null;
   // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
   // reading's while none is released, with today's package findings (catalog-security R13, R20).
-  const conteudo = shouldScan(item) ? sealContent(raw) : null;
+  // A rule answers only for the text it installs (core/rules-in-catalog.md R6): its commit is its own, not the released one.
+  const conteudo = !shouldScan(item) ? null : item.i?.t === "rulefile" ? ruleContent(item, raw) : sealContent(raw);
   const seal = buildSecurity({ item, stats: s, conteudo, revisao: review[item.id] || null, hoje: Date.parse(stats.updatedAt) || Date.now(), starThreshold: limite, packages: itemProvenance(item, raw, shared) });
   seal.checkedAt = seal.checkedAt || stats.updatedAt || null;
   seal.findings = seal.findings.map(({ trecho, linha, ...a }) => a);

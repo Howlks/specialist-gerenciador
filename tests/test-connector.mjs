@@ -76,7 +76,7 @@ test("R3: only reading tools, each one marked so; the local connector's other to
   }
   assert.equal(tools.length, TOOL_LIST.length);
   const own = TOOLS.map((t) => t.name).filter((name) => !["search_catalog", "get_item", "list_packs", "find_skills", "load_skill"].includes(name));
-  for (const name of ["check_pc", "install_plan", "open_in_app", "recommend", "activate_profile"]) assert.ok(own.includes(name), name);
+  for (const name of ["check_pc", "install_plan", "open_in_app", "recommend", "activate_profile", "restore_profile"]) assert.ok(own.includes(name), name);
   for (const name of [...own, "constructor"]) assert.equal((await rpc("tools/call", { name })).error.code, -32602, name);
 });
 

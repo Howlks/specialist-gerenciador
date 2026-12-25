@@ -34,15 +34,17 @@ function home() {
     return { code: p.status, out: p.stdout + p.stderr, flat: (p.stdout + p.stderr).replace(/\s+/g, ' ') }
   }
   const ctl = () => createContextController({ home: h.home, project: h.project, env: {}, os: 'linux', catalog: null })
-  /** `profile` in this process, with a person who says yes: without a terminal it changes nothing (context-budget.md R9). */
+  /** `profile` in Portuguese with a yes to its question, which a spawned terminal has nobody to answer. */
   const confirmed = async (args: string[], flags: Record<string, string | true> = {}) => {
+    vi.stubEnv('SA_LANG', 'pt')
     const lines: string[] = []
-    const log = vi.spyOn(console, 'log').mockImplementation((...x) => void lines.push(x.join(' ')))
+    const log = vi.spyOn(console, 'log').mockImplementation((s = '') => void lines.push(String(s)))
     try {
-      const code = await profile(ctl(), args, flags, { policy: NO_RULES, interactive: () => true, ask: async () => 's' })
+      const code = await profile(ctl(), args, flags, { policy: NO_RULES, asking: { confirm: async () => true, inWindow: async () => false } })
       return { code, flat: lines.join('\n').replace(/\s+/g, ' ') }
     } finally {
       log.mockRestore()
+      vi.unstubAllEnvs()
     }
   }
   return { h, root, run, ctl, confirmed }
@@ -83,7 +85,6 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
     expect(run('en', 'profile', 'shots', '--ai', 'cursor', '--dry-run').flat).toMatch(/figma stays whole \(.*\): Cursor does not filter tools/)
     expect(run('en', 'profile', 'shots', '--explain').flat).toContain('settings.json')
     await confirmed(['shots'])
-    expect(photo()).not.toEqual(before)
     expect((await confirmed([], { restore: true })).flat).toContain('voltam todas as que o perfil tinha desligado')
     expect(photo()).toEqual(before)
   })

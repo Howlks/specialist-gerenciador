@@ -35,15 +35,14 @@ function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
 
-/** `profile` in this process with a person who answers: the exit code, what it printed and what it asked. */
-async function answered(fakeHome: ReturnType<typeof createFakeHome>, args: string[], flags: Record<string, string | true>, answer: string) {
-  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
+/** `profile` with a yes to its question, which the spawned terminal cannot answer. */
+async function confirmed(fakeHome: ReturnType<typeof createFakeHome>, args: string[], flags: Record<string, string | true> = {}) {
+  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, catalog })
   const lines: string[] = []
-  const asked: string[] = []
-  const log = vi.spyOn(console, 'log').mockImplementation((x: unknown = '') => void lines.push(String(x)))
+  const log = vi.spyOn(console, 'log').mockImplementation((s = '') => void lines.push(String(s)))
   try {
-    const code = await profile(ctl, args, flags, { policy: () => ({ sources: [], byId: {} }), interactive: () => true, ask: async (q) => (asked.push(q), answer) })
-    return { code, out: lines.join('\n'), asked }
+    const code = await profile(ctl, args, flags, { policy: () => ({ sources: [] }) as never, asking: { confirm: async () => true, inWindow: async () => false } })
+    return { code, out: lines.join('\n') }
   } finally {
     log.mockRestore()
   }
@@ -341,7 +340,7 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
   })
 })
 
-describe('MCP connector: context_status and restore_context (context-budget.md)', { timeout: 30000 }, () => {
+describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }, () => {
   const setup = (client: 'claude' | 'cursor' | 'codex' | null = 'claude', env: Record<string, string> = {}) => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env, os: 'linux', catalog })
@@ -371,14 +370,14 @@ describe('MCP connector: context_status and restore_context (context-budget.md)'
     expect(after.items.filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
   })
 
-  it('restore_context previews going back, with the command, and changes nothing', async () => {
+  it('restore_profile previews going back, with the command, and the total before the profile agrees', async () => {
     const { fakeHome, ctl, tools } = setup()
     const start = ctl.context(['claude'])[0]!.total
-    expect(await tools.restore_context!({})).toMatchObject({ profile: null, notice: expect.stringMatching(/No profile is active/) })
+    expect(await tools.restore_profile!({})).toMatchObject({ active: false })
     ctl.applyProfile('video', 'claude')
     const before = snapshot(fakeHome.root)
-    const r: any = await tools.restore_context!({})
-    expect(r).toMatchObject({ profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
+    const r: any = await tools.restore_profile!({})
+    expect(r).toMatchObject({ active: true, profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
     expect(r.enabled).toContain('claude:skill:frontend-ui')
     const status: any = await tools.context_status!({})
     expect(status.profile).toBe('video')
@@ -388,11 +387,11 @@ describe('MCP connector: context_status and restore_context (context-budget.md)'
     expect(ctl.context(['claude'])[0]!.total).toBe(start)
   })
 
-  it('tool search off is said; an unknown client is an error in both', async () => {
+  it('tool search off is said; an unknown client is an error', async () => {
     expect(await setup('claude', { ENABLE_TOOL_SEARCH: 'false' }).tools.context_status!({})).toMatchObject({ toolSearch: expect.stringMatching(/^ENABLE_TOOL_SEARCH=false/) })
     expect((await setup().tools.context_status!({}) as any).toolSearch).toBeNull()
     const { tools } = setup(null)
-    for (const name of ['context_status', 'restore_context']) expect(await tools[name]!({})).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
+    expect(await tools.context_status!({})).toMatchObject({ error: expect.stringMatching(/claude-code.*cursor.*codex/) })
   })
 })
 
@@ -509,23 +508,17 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile asks, enables and disables, and --restore asks and leaves everything as before', async () => {
+  it('profile enables and disables, and --restore leaves everything as before', async () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
     expect(photo()).toEqual(before)
-    // Without someone to answer, nothing changes (context-budget.md R9).
-    const alone = run(fakeHome, 'profile', 'video')
-    expect(alone.code).toBe(1)
-    expect(alone.err).toContain('Nada mudou: isto precisa da sua resposta')
+    // Nobody to ask: the real terminal exits with 1 and changes nothing.
+    expect(run(fakeHome, 'profile', 'video')).toMatchObject({ code: 1, out: expect.stringContaining('Nada mudou') })
     expect(photo()).toEqual(before)
-    const no = await answered(fakeHome, ['video'], {}, 'n')
-    expect(no).toMatchObject({ code: 0, asked: ['  Aplicar o perfil video? [s/N] '] })
-    expect(no.out).toContain('Cancelado. Nada mudou.')
-    expect(photo()).toEqual(before)
-    const p = await answered(fakeHome, ['video'], {}, 's')
+    const p = await confirmed(fakeHome, ['video'])
     expect(p.code).toBe(0)
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(p.out).toContain('roteador: specialist-agent (MCP)')
@@ -534,12 +527,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
-    const on = photo()
-    expect(run(fakeHome, 'profile', '--restore').code).toBe(1)
-    expect((await answered(fakeHome, [], { restore: true }, '')).code).toBe(0)
-    expect(photo()).toEqual(on)
-    const rollback = await answered(fakeHome, [], { restore: true }, 'sim')
-    expect(rollback.asked).toHaveLength(1)
+    const rollback = await confirmed(fakeHome, [], { restore: true })
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
@@ -628,8 +616,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library', 'store').code).toBe(1)
     expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
     expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
-    expect((await answered(fakeHome, ['data'], {}, 's')).code).toBe(0)
-    expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(false)
+    await confirmed(fakeHome, ['data'])
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
   })
 })

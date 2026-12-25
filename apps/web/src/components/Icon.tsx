@@ -45,7 +45,7 @@ const IC = {
 export type IconName = keyof typeof IC
 
 /** The icon of each item kind: the item header and the item's share image (site/share.md R7). */
-export const KIND_ICON: Record<string, IconName> = { plugin: 'plug', skill: 'bulb', agent: 'users', mcp: 'link', cli: 'terminal', app: 'app', lib: 'chip', mod: 'spark' }
+export const KIND_ICON: Record<string, IconName> = { plugin: 'plug', skill: 'bulb', agent: 'users', rule: 'list', mcp: 'link', cli: 'terminal', app: 'app', lib: 'chip', mod: 'spark' }
 
 /** An icon as a standalone SVG file in one color, for images drawn outside the page (site/share.md R7). */
 export function iconSvg(name: IconName, color: string): string {

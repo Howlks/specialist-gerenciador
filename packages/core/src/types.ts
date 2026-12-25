@@ -6,7 +6,7 @@ export type { ConnectorTool, ToolsSource }
 
 export type OS = 'win' | 'mac' | 'linux'
 
-export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile' | 'rulefile'
 
 /** An agent file of an `agentfile` item: its path in the repository and what its header asks for, shown before installing. */
 export interface AgentFile {
@@ -39,6 +39,10 @@ export interface InstallSpec {
   all?: string[]
   /** agentfile: the agent files to copy (core/agents-in-catalog.md R1) */
   agents?: AgentFile[]
+  /** rulefile: the Markdown file in `repo`, the commit it is taken from and the SHA-256 of its bytes (core/rules-in-catalog.md R1) */
+  file?: string
+  commit?: string
+  sha256?: string
   venv?: boolean
   pipLocal?: boolean
 }

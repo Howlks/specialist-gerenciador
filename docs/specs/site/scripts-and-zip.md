@@ -46,7 +46,7 @@ R28. The lines an item shows on its page and in the drawer (`shownLines`) are wh
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, update of an existing folder at `:27` (R21), `cmd /c` at `:48`, pip at `:55`)
 - `apps/web/src/features/installer/mac.ts` — bash script (update of an existing folder at `:22` (R21), Homebrew at `:87`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
-- `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
+- `apps/web/src/features/installer/common.ts:17-22` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:52`)
 - `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
 - `apps/web/src/features/drawer/ScriptItem.tsx:21` — `scriptSystem` (R1), system selector (`:30`) and item lines (`:65`)
 

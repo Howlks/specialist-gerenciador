@@ -138,6 +138,9 @@ function installProblem(i: unknown): Bilingual | null {
   if ((i.t === 'repo' || i.t === 'skilldir') && privateUrlProblem(i.url)) {
     return { pt: '"i.url" precisa ser https://host/caminho, sem usuário, senha, "?" ou "#"', en: '"i.url" must be https://host/path, with no user, password, "?" or "#"' }
   }
+  if (i.t === 'rulefile') {
+    return { pt: 'uma regra só entra no catálogo público, que confere o texto; instale o arquivo com rules install <arquivo.md>', en: 'a rule is only for the public catalog, which checks its text; install the file with rules install <file.md>' }
+  }
   if (i.t === 'open' && [i.win, i.mac].some((u) => u && !httpsPage(u))) {
     return { pt: 'a página de "open" precisa ser um endereço https, sem usuário ou senha', en: 'the "open" page must be an https address, with no user or password' }
   }
