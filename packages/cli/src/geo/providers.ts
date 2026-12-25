@@ -1,6 +1,7 @@
 // The three AI providers `geo ask` can call (spec core/cli-geo-ask.md): fixed official hosts, the request each one
 // documents and where the answer is in its response. Checked against the official docs on 2026-12-12.
 
+import { say as tx } from '../lang.ts'
 export type ProviderId = 'openai' | 'gemini' | 'perplexity'
 
 /** A problem geo ask shows to the user as it is: ile (questions or answers file) or host (a URL off the fixed host). */
@@ -125,6 +126,6 @@ export const validModel = (p: Provider, model: unknown): model is string => type
  */
 export function requestUrl(p: Provider, model: string): URL {
   const url = new URL(`https://${p.host}${p.path(model)}`)
-  if (url.protocol !== 'https:' || url.hostname !== p.host || url.port !== '' || url.username !== '' || url.password !== '') throw new GeoError('host', 'endereço fora do host oficial')
+  if (url.protocol !== 'https:' || url.hostname !== p.host || url.port !== '' || url.username !== '' || url.password !== '') throw new GeoError('host', tx('endereço fora do host oficial', 'address outside the official host'))
   return url
 }

@@ -7,15 +7,16 @@ import { type Flags, UsageError } from '../args.ts'
 import { loadCliCatalog } from '../context.ts'
 import { c, fail, say } from '../ui.ts'
 import { openAt } from './open.ts'
+import { say as tx } from '../lang.ts'
 
 export async function cmdLink(rest: string[], flags: Flags): Promise<number> {
   // Exactly one argument: any leftover (broken quotes, glued flags) refuses the whole request.
-  if (rest.length !== 1) throw new UsageError('O comando link recebe só um endereço specialist-agent://.')
+  if (rest.length !== 1) throw new UsageError(tx('O comando link recebe só um endereço specialist-agent://.', 'The link command takes a single specialist-agent:// address.'))
   const request = readLink(rest[0], indexCatalog(loadCliCatalog().catalog))
   if (!request) {
-    fail('  Link inválido: só vale specialist-agent://install, remove ou disable, com itens do catálogo, combo:<id> ou um código SA-.')
+    fail(tx('  Link inválido: só vale specialist-agent://install, remove ou disable, com itens do catálogo, combo:<id> ou um código SA-.', '  Invalid link: only specialist-agent://install, remove or disable work, with catalog items, combo:<id> or an SA- code.'))
     return 1
   }
-  say(c.dim(`  Pedido do site (${request.action}): ${request.ids.join(', ')}. Confira e confirme no gerenciador.`))
+  say(c.dim(tx(`  Pedido do site (${request.action}): ${request.ids.join(', ')}. Confira e confirme no gerenciador.`, `  Request from the site (${request.action}): ${request.ids.join(', ')}. Check it and confirm in the manager.`)))
   return openAt(requestPath(request), flags)
 }

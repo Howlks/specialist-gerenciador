@@ -4,10 +4,10 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
+import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, localizeCatalog, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { toolDesc } from '@specialist-agent/core/connector-tools'
 import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
-import { inEnglish, planTexts } from '@specialist-agent/core/guide'
+import { planTexts } from '@specialist-agent/core/guide'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
@@ -22,30 +22,13 @@ import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { defaultBase } from '../context.ts'
 import { openController } from '../context-controller.ts'
+import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
 import { guideOfItem, guideOfPlan } from './guide.ts'
 import { RECOMMEND_TOOL, recommendTool } from './recommend-tool.ts'
 
-const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
-// Portuguese in Brazil or with the system in Portuguese; English in the rest of the world.
-// The locale variables follow the POSIX order: LC_ALL, then LC_MESSAGES, then LANG.
-export function mcpLang(
-  env: Record<string, string | undefined> = process.env,
-  intl: () => { locale: string; timeZone: string } = () => Intl.DateTimeFormat().resolvedOptions(),
-): 'pt' | 'en' {
-  if (/^pt/i.test(env.LC_ALL || env.LC_MESSAGES || env.LANG || '')) return 'pt'
-  try {
-    const o = intl()
-    if (/^pt/i.test(o.locale) || BR.test(o.timeZone)) return 'pt'
-  } catch {
-    // no full Intl: English
-  }
-  return 'en'
-}
-
-type Lang = 'pt' | 'en'
 type Localizable = { en?: Record<string, unknown> } & Record<string, unknown>
 const pick = (m: CatalogItem | Pack, f: string, lang: Lang): string => {
   const x = m as Localizable
@@ -247,7 +230,7 @@ export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 export function createTools({
   catalog,
   os = currentOS(process.platform),
-  lang = mcpLang(),
+  lang = langOf(),
   detect = () => detectHardware({ os }),
   request = askManager,
   has = (cmd) => commandExists(cmd, os),
@@ -273,7 +256,7 @@ export function createTools({
     get_item({ id }) {
       const m = index.byId[String(id || '').toLowerCase()]
       if (!m) return { error: `Unknown id "${id}". Use search_catalog first.` }
-      const v = verdict(m, getPC(), index.byId)
+      const v = verdict(m, getPC(), index.byId, lang)
       return {
         ...itemCard(m, lang, catalog.packs),
         guide: guideOfItem(m, index, os, lang),
@@ -298,7 +281,7 @@ export function createTools({
     },
     list_packs({ theme } = {}) {
       const list = catalog.packs.filter((p) => !theme || p.theme === theme)
-      return { themes: catalog.themes || {}, packs: list.map((p) => ({ id: p.id, theme: p.theme || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
+      return { themes: localizeCatalog(catalog, lang).themes || {}, packs: list.map((p) => ({ id: p.id, theme: p.theme || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
     },
     check_pc() {
       const h = getPC()
@@ -310,7 +293,7 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, has, hasPrereq: prereqFound, tx: planTexts(lang), ...(lang === 'en' ? { localize: inEnglish } : {}) })
+      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, lang, has, hasPrereq: prereqFound, tx: planTexts(lang) })
       const { items: guides, ...guideForAll } = guideOfPlan(plan.items, os, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))

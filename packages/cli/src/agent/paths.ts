@@ -11,6 +11,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
+import { BR } from '../lang.ts'
 
 export interface AgentPaths {
   home: string
@@ -49,12 +50,21 @@ export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir
  * The loader: opens the version marked in current.json. If it does not even load, goes back to the previous one. If current.json
  * cannot be read, uses the last version that started (or, without that hint, the newest installed one) and rewrites the file.
  */
-export const LOADER = `// Carregador do Specialist Agent: abre a versão marcada em current.json.
-// A atualização troca só o current.json; os atalhos continuam apontando para este arquivo.
+export const LOADER = `// The Specialist Agent loader: opens the version marked in current.json.
+// An update swaps only current.json; the shortcuts keep pointing to this file.
 import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+// The messages follow the same language rule as src/lang.ts: SA_LANG, the locale variables, the system, a Brazilian zone.
+const pt = (() => {
+  const e = process.env
+  const asked = e.SA_LANG || e.LC_ALL || e.LC_MESSAGES || e.LANG
+  if (asked) return /^pt/i.test(asked)
+  const here = Intl.DateTimeFormat().resolvedOptions()
+  return /^pt/i.test(here.locale) || ${String(BR)}.test(here.timeZone)
+})()
+const say = (inPt, inEn) => (pt ? inPt : inEn)
 const aqui = dirname(fileURLToPath(import.meta.url))
 const arquivo = join(aqui, 'current.json')
 const pacote = (v) => join(aqui, 'versions', v, 'dist', 'specialist-agent.mjs')
@@ -115,7 +125,7 @@ const consertar = () => {
   }
   instaladas.sort(ordem)
   if (!instaladas.length) {
-    console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent open')
+    console.error(say('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent open', 'Could not read ' + arquivo + ' and found no installed version. Install again: npx specialist-agent open'))
     process.exit(1)
   }
   let subiu = null
@@ -127,13 +137,13 @@ const consertar = () => {
   const versao = instaladas.includes(subiu) ? subiu : instaladas[0]
   const anterior = instaladas.find((v) => ordem(versao, v) < 0)
   const dados = anterior ? { version: versao, previous: anterior } : { version: versao }
-  const qual = (versao === subiu ? 'a última versão que subiu' : 'a versão instalada mais nova') + ', a ' + versao + '.'
+  const qual = (versao === subiu ? say('a última versão que subiu', 'the last version that started') : say('a versão instalada mais nova', 'the newest installed version')) + say(', a ', ', ') + versao + '.'
   // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
   try {
     gravar(dados)
-    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com ' + qual)
+    console.error(say('Não consegui ler ' + arquivo + '. Regravei o arquivo com ', 'Could not read ' + arquivo + '. Wrote the file again with ') + qual)
   } catch (erro) {
-    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri ' + qual)
+    console.error(say('Não consegui ler ' + arquivo + ' nem regravar (', 'Could not read ' + arquivo + ' or write it again (') + (erro.code || erro.message) + say('). Abri ', '). Opened ') + qual)
   }
   return dados
 }
@@ -142,7 +152,7 @@ const atual = ler() || consertar()
 const voltar = (motivo) => {
   const failed = [...(Array.isArray(atual.failed) ? atual.failed : []), atual.version]
   gravar({ version: atual.previous, failed })
-  console.error('A versão ' + atual.version + ' não abriu' + motivo + '. Voltei para a ' + atual.previous + '.')
+  console.error(say('A versão ' + atual.version + ' não abriu' + motivo + '. Voltei para a ', 'Version ' + atual.version + ' did not open' + motivo + '. Went back to ') + atual.previous + '.')
   return import(entrada(atual.previous))
 }
 const voltavel = atual.previous && atual.previous !== atual.version
@@ -152,7 +162,7 @@ const voltavel = atual.previous && atual.previous !== atual.version
 // carregar), qualquer partida seguinte volta para a anterior.
 const provaVelha = typeof atual.proof === 'number' && atual.proof >= 1 && Date.now() - (Number(atual.proofAt) || 0) > 120000
 if (voltavel && provaVelha) {
-  await voltar(' (não confirmou que subiu)')
+  await voltar(say(' (não confirmou que subiu)', ' (it did not confirm that it started)'))
 } else {
   if (voltavel && atual.proof === 0 && process.env.SA_PROOF === '1') gravar({ ...atual, proof: 1, proofAt: Date.now() })
   try {

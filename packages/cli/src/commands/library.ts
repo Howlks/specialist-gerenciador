@@ -1,35 +1,36 @@
-// specialist-agent library: stashes items outside the context (~/.specialist-agent/biblioteca) and restores them when you want.
+// specialist-agent library: stashes items outside the context (~/.specialist-agent/library) and restores them when you want.
 // Nothing is deleted: each item goes with its way back in the manifest. The library is specialist-context's.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { AI_NAME, formatTokens, type Ai, type ChangeResult, type ContextItem } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
+import { say as tx } from '../lang.ts'
 
 const names = (list: readonly ContextItem[], max = 12) => {
   const n = list.map((i) => i.name)
-  return n.length > max ? `${n.slice(0, max).join(', ')} e mais ${n.length - max}` : n.join(', ')
+  return n.length > max ? tx(`${n.slice(0, max).join(', ')} e mais ${n.length - max}`, `${n.slice(0, max).join(', ')} and ${n.length - max} more`) : n.join(', ')
 }
 
 /** Shows what changed (or would change, with --dry-run). */
 export function showChange(r: ChangeResult): void {
-  const title = r.profile ? `Perfil ${c.bold(r.profile)} no ${AI_NAME[r.ai]}` : AI_NAME[r.ai]
+  const title = r.profile ? tx(`Perfil ${c.bold(r.profile)} no ${AI_NAME[r.ai]}`, `Profile ${c.bold(r.profile)} in ${AI_NAME[r.ai]}`) : AI_NAME[r.ai]
   say()
-  say(`  ${title}${r.simulated ? c.dim('  (simulação: nada mudou)') : ''}`)
-  if (r.enable.length) say(wrap(`${c.green('Liga')} (${r.enable.length}): ${names(r.enable)}`, 4))
-  if (r.store.length) say(wrap(`${c.cyan('Guarda')} (${r.store.length}): ${names(r.store)}`, 4))
-  if (r.pinned.length) say(wrap(c.dim(`Ficam (fixos ou com hooks): ${names(r.pinned)}`), 4))
-  if (!r.enable.length && !r.store.length) say(c.dim('    Nada a mudar.'))
+  say(`  ${title}${r.simulated ? c.dim(tx('  (simulação: nada mudou)', '  (simulation: nothing changed)')) : ''}`)
+  if (r.enable.length) say(wrap(`${c.green(tx('Liga', 'Turns on'))} (${r.enable.length}): ${names(r.enable)}`, 4))
+  if (r.store.length) say(wrap(`${c.cyan(tx('Guarda', 'Stores'))} (${r.store.length}): ${names(r.store)}`, 4))
+  if (r.pinned.length) say(wrap(c.dim(tx(`Ficam (fixos ou com hooks): ${names(r.pinned)}`, `Stay (pinned or with hooks): ${names(r.pinned)}`)), 4))
+  if (!r.enable.length && !r.store.length) say(c.dim(tx('    Nada a mudar.', '    Nothing to change.')))
   for (const e of r.errors) say(c.yellow(`    ! ${e.id}: ${e.error}`))
-  for (const x of r.router) say(c.dim(`    roteador: ${x.startsWith('- ') ? 'tirei ' + tilde(x.slice(2)) : tilde(x)}`))
-  if (r.savings) say(`    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} tokens a menos`) : `~${formatTokens(-r.savings)} tokens a mais`} por conversa.`)
-  if (r.restartNeeded && !r.simulated && (r.enable.length || r.store.length)) say(c.dim(`    Conectores MCP, plugins e agentes mudam numa sessão nova do ${AI_NAME[r.ai]}.`))
+  for (const x of r.router) say(c.dim(`    ${tx('roteador', 'router')}: ${x.startsWith('- ') ? tx('tirei ', 'removed ') + tilde(x.slice(2)) : tilde(x)}`))
+  if (r.savings) say(tx(`    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} tokens a menos`) : `~${formatTokens(-r.savings)} tokens a mais`} por conversa.`, `    ${r.savings > 0 ? c.green(`~${formatTokens(r.savings)} fewer tokens`) : `~${formatTokens(-r.savings)} more tokens`} per conversation.`))
+  if (r.restartNeeded && !r.simulated && (r.enable.length || r.store.length)) say(c.dim(tx(`    Conectores MCP, plugins e agentes mudam numa sessão nova do ${AI_NAME[r.ai]}.`, `    MCP connectors, plugins and agents change in a new ${AI_NAME[r.ai]} session.`)))
 }
 
 function list(ctl: ContextController, ais: readonly Ai[]): number {
   let total = 0
   say()
-  say(`  ${c.bold('Biblioteca')} ${c.dim(tilde(ctl.library.folder))}`)
+  say(`  ${c.bold(tx('Biblioteca', 'Library'))} ${c.dim(tilde(ctl.library.folder))}`)
   for (const ai of ais) {
     const stored = ctl.items(ai).filter((i) => i.inLibrary)
     total += stored.length
@@ -38,10 +39,10 @@ function list(ctl: ContextController, ais: readonly Ai[]): number {
     say(`  ${AI_NAME[ai]}`)
     for (const i of stored) say(`    ${i.id.padEnd(48)} ${c.dim('~' + formatTokens(i.cost ?? 0) + ' tokens')}`)
   }
-  if (!total) say(c.dim('    Vazia. Tudo o que está instalado carrega em toda conversa.'))
+  if (!total) say(c.dim(tx('    Vazia. Tudo o que está instalado carrega em toda conversa.', '    Empty. Everything installed loads in every conversation.')))
   say()
-  say(c.dim(`  Guardar:  ${CLI} library store <id ou nome> [--ai claude]   (ids em: ${CLI} context)`))
-  say(c.dim(`  Devolver: ${CLI} library return <id ou nome>   ou   --all`))
+  say(c.dim(tx(`  Guardar:  ${CLI} library store <id ou nome> [--ai claude]   (ids em: ${CLI} context)`, `  Store:  ${CLI} library store <id or name> [--ai claude]   (ids in: ${CLI} context)`)))
+  say(c.dim(tx(`  Devolver: ${CLI} library return <id ou nome>   ou   --all`, `  Return: ${CLI} library return <id or name>   or   --all`)))
   say()
   return 0
 }
@@ -56,29 +57,29 @@ export const LIBRARY_ACTIONS: Readonly<Record<string, LibraryAction>> = {
   list: 'list',
 }
 
-/** The verb in the Portuguese messages ("Nada para guardar."). */
-const VERB: Record<'store' | 'return', string> = { store: 'guardar', return: 'devolver' }
+/** The verb in the messages ("Nada para guardar.", "Nothing to store."). */
+const VERB: Record<'store' | 'return', string> = { get store() { return tx('guardar', 'store') }, get return() { return tx('devolver', 'return') } }
 
 export async function library(ctl: ContextController, rest: string[], flags: Flags): Promise<number> {
   const [first, ...targets] = rest
   const action = first ? lookUp(LIBRARY_ACTIONS, first) : 'list'
-  if (!action) throw new UsageError(`Ação desconhecida: ${first}. Use store, return, router ou list.`)
+  if (!action) throw new UsageError(tx(`Ação desconhecida: ${first}. Use store, return, router ou list.`, `Unknown action: ${first}. Use store, return, router or list.`))
   // Only the router reads --project: in the other actions the flag would be thrown away without warning.
-  if (flags.project && action !== 'router') throw new UsageError(`A opção --project só serve para ${CLI} library router.`)
+  if (flags.project && action !== 'router') throw new UsageError(tx(`A opção --project só serve para ${CLI} library router.`, `The --project option only works with ${CLI} library router.`))
   const asked = readAi(flagText(flags, 'ai'))
   const ais = asked && asked !== 'all' ? [asked] : ctl.present()
   if (action === 'list') return list(ctl, ais)
   if (action === 'router') {
     for (const ai of ais) {
       const created = ctl.ensureRouter(ai, { project: !!flags.project })
-      say(created.length ? `  ${AI_NAME[ai]}: ${created.map(tilde).join(', ')}` : c.dim(`  ${AI_NAME[ai]}: o roteador já estava lá.`))
+      say(created.length ? `  ${AI_NAME[ai]}: ${created.map(tilde).join(', ')}` : c.dim(tx(`  ${AI_NAME[ai]}: o roteador já estava lá.`, `  ${AI_NAME[ai]}: the router was already there.`)))
     }
     return 0
   }
-  if (!targets.length && !flags.all) throw new UsageError(`Diga o que ${VERB[action]}: ${CLI} library ${action} <id ou nome>, ou --all.`)
+  if (!targets.length && !flags.all) throw new UsageError(tx(`Diga o que ${VERB[action]}: ${CLI} library ${action} <id ou nome>, ou --all.`, `Say what to ${VERB[action]}: ${CLI} library ${action} <id or name>, or --all.`))
   const options = { ai: asked, all: !!flags.all, simulate: !!flags.dryRun }
   const results = action === 'store' ? ctl.store(targets, options) : ctl.unstore(targets, options)
-  if (!results.length) say(c.dim(`  Nada para ${VERB[action]}.`))
+  if (!results.length) say(c.dim(tx(`  Nada para ${VERB[action]}.`, `  Nothing to ${VERB[action]}.`)))
   results.forEach(showChange)
   say()
   return results.some((r) => r.errors.length) ? 1 : 0

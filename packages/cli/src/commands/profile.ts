@@ -6,11 +6,11 @@ import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
-import { say as tr } from '../lang.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
 import { showExplanation } from './profile-explain.ts'
 import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
+import { say as tx } from '../lang.ts'
 
 export type ProfileAction = 'pin' | 'unpin' | 'export' | 'import'
 
@@ -19,27 +19,27 @@ export const PROFILE_ACTIONS: Readonly<Record<string, ProfileAction>> = { pin: '
 
 /** `--format` belongs only to `export` and `--update` only to `import`. */
 export function checkProfileFlags(action: ProfileAction | undefined, flags: Flags): void {
-  if (flags.format !== undefined && action !== 'export') throw new UsageError(`A opção --format só serve para ${CLI} profile export.`)
-  if (flags.update && action !== 'import') throw new UsageError(`A opção --update só serve para ${CLI} profile import.`)
-  if (flags.restore && (action === 'export' || action === 'import')) throw new UsageError(`--restore não serve para profile ${action}.`)
-  if (flags.explain && flags.restore) throw new UsageError(tr('--explain e --restore não vão juntos: --explain só mostra um perfil.', '--explain and --restore do not go together: --explain only shows a profile.'))
-  if (flags.explain && action) throw new UsageError(tr(`--explain não serve para profile ${action}. Use: ${CLI} profile <nome> --explain`, `--explain does not work with profile ${action}. Use: ${CLI} profile <name> --explain`))
+  if (flags.format !== undefined && action !== 'export') throw new UsageError(tx(`A opção --format só serve para ${CLI} profile export.`, `The --format option only works with ${CLI} profile export.`))
+  if (flags.update && action !== 'import') throw new UsageError(tx(`A opção --update só serve para ${CLI} profile import.`, `The --update option only works with ${CLI} profile import.`))
+  if (flags.restore && (action === 'export' || action === 'import')) throw new UsageError(tx(`--restore não serve para profile ${action}.`, `--restore does not work with profile ${action}.`))
+  if (flags.explain && flags.restore) throw new UsageError(tx('--explain e --restore não vão juntos: --explain só mostra um perfil.', '--explain and --restore do not go together: --explain only shows a profile.'))
+  if (flags.explain && action) throw new UsageError(tx(`--explain não serve para profile ${action}. Use: ${CLI} profile <nome> --explain`, `--explain does not work with profile ${action}. Use: ${CLI} profile <name> --explain`))
 }
 
 function list(ctl: ContextController): number {
   const states = ctl.library.read().profiles
   const active = Object.entries(states).map(([ai, e]) => `${AI_NAME[ai as Ai]}: ${c.cyan(e!.active)}`)
   say()
-  say(`  ${c.bold('Perfis')}${active.length ? '   ativo ' + active.join(', ') : c.dim('   nenhum ativo')}`)
+  say(`  ${c.bold(tx('Perfis', 'Profiles'))}${active.length ? tx('   ativo ', '   active ') + active.join(', ') : c.dim(tx('   nenhum ativo', '   none active'))}`)
   for (const p of ctl.profiles()) say(`    ${p.id.padEnd(10)} ${p.name.padEnd(20)} ${c.dim(p.description)}`)
   const pinned = ctl.profilesConfig().pinned
   say()
-  say(c.dim(`  Sempre ligados (fixos): ${pinned.length ? pinned.join(', ') : 'nenhum'}. Plugins com hooks também ficam.`))
-  say(c.dim(`  Ligar:     ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`))
-  say(c.dim(tr(`  Explicar:  ${CLI} profile video --explain   (o que muda, os arquivos e a segurança)`, `  Explain:   ${CLI} profile video --explain   (what changes, the files and the security)`)))
-  say(c.dim(`  Voltar:    ${CLI} profile --restore`))
-  say(c.dim(`  Fixar:     ${CLI} profile pin <id ou nome>   (soltar: profile unpin)`))
-  say(c.dim(`  Mudar ou criar perfis: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`))
+  say(c.dim(tx(`  Sempre ligados (fixos): ${pinned.length ? pinned.join(', ') : 'nenhum'}. Plugins com hooks também ficam.`, `  Always on (pinned): ${pinned.length ? pinned.join(', ') : 'none'}. Plugins with hooks stay too.`)))
+  say(c.dim(tx(`  Ligar:     ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`, `  Turn on:   ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`)))
+  say(c.dim(tx(`  Explicar:  ${CLI} profile video --explain   (o que muda, os arquivos e a segurança)`, `  Explain:   ${CLI} profile video --explain   (what changes, the files and the security)`)))
+  say(c.dim(tx(`  Voltar:    ${CLI} profile --restore`, `  Go back:   ${CLI} profile --restore`)))
+  say(c.dim(tx(`  Fixar:     ${CLI} profile pin <id ou nome>   (soltar: profile unpin)`, `  Pin:       ${CLI} profile pin <id or name>   (release: profile unpin)`)))
+  say(c.dim(tx(`  Mudar ou criar perfis: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`, `  Change or create profiles: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`)))
   say()
   return 0
 }
@@ -61,14 +61,14 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   if (action === 'import') return importProfile(ctl, share.catalog === undefined ? cliCatalogOrNull() : share.catalog, others, flags, share.deps)
   if (flags.explain) {
     // It only reads, with or without --dry-run: the change is the library's simulation.
-    if (!name) throw new UsageError(tr(`Diga qual perfil explicar: ${CLI} profile <nome> --explain`, `Say which profile to explain: ${CLI} profile <name> --explain`))
-    if (others.length) throw new UsageError(tr(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
+    if (!name) throw new UsageError(tx(`Diga qual perfil explicar: ${CLI} profile <nome> --explain`, `Say which profile to explain: ${CLI} profile <name> --explain`))
+    if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
     for (const ai of askedAis(ctl, flags)) showExplanation(ctl.explainProfile(name, ai))
     say()
     return 0
   }
   if (flags.restore) {
-    if (name) throw new UsageError('--restore não recebe nome de perfil.')
+    if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
     let nothing = true
     for (const ai of askedAis(ctl, flags)) {
       const r = ctl.restore(ai, { simulate: !!flags.dryRun })
@@ -76,26 +76,26 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
       nothing = false
       showChange(r)
     }
-    if (nothing) say(c.dim(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`))
-    else if (!flags.dryRun) say(c.green('\n  ✓ Voltou ao que era antes dos perfis.'))
+    if (nothing) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
+    else if (!flags.dryRun) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
     say()
     return 0
   }
   if (!name) return list(ctl)
   if (action) {
-    if (!others.length) throw new UsageError(`Diga o que ${action === 'pin' ? 'fixar' : 'soltar'}: ${CLI} profile ${action} <id ou nome>`)
+    if (!others.length) throw new UsageError(tx(`Diga o que ${action === 'pin' ? 'fixar' : 'soltar'}: ${CLI} profile ${action} <id ou nome>`, `Say what to ${action}: ${CLI} profile ${action} <id or name>`))
     const pinned = action === 'pin' ? ctl.pin(others) : ctl.unpin(others)
-    say(`  Fixos: ${pinned.length ? pinned.join(', ') : 'nenhum'}`)
+    say(tx(`  Fixos: ${pinned.length ? pinned.join(', ') : 'nenhum'}`, `  Pinned: ${pinned.length ? pinned.join(', ') : 'none'}`))
     return 0
   }
-  if (others.length) throw new UsageError(`Um perfil por vez. Sobrou: ${others.join(' ')}`)
+  if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
   let failed = false
   for (const ai of askedAis(ctl, flags)) {
     const r = ctl.applyProfile(name, ai, { simulate: !!flags.dryRun })
     showChange(r)
     failed ||= r.errors.length > 0
   }
-  if (!flags.dryRun) say(c.dim(`\n  Para voltar: ${CLI} profile --restore`))
+  if (!flags.dryRun) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()
   return failed ? 1 : 0
 }

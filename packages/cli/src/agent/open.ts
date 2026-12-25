@@ -10,6 +10,7 @@ import { ROUTES } from '@specialist-agent/manager/shared/routes'
 import { type AgentPaths } from './paths.ts'
 import { WARNING_PREFIX, type Run, configure, copyPackage, readPreferences, markVersion, packageOf, folderVersion } from './installation.ts'
 import { agentFromState, callAgent, postAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
+import { say as tx } from '../lang.ts'
 
 export interface Opening {
   os: OS
@@ -35,7 +36,7 @@ function ensureInstallation(o: Opening): { entry: string; installed: boolean; ch
   if (o.noInstall || folderVersion(o.dist, o.c)) return { entry: existsSync(c.launcher) && !o.noInstall ? c.launcher : process.argv[1]!, installed: false, changed: false }
   const installed = existsSync(c.launcher) ? currentVersion(c.agent) : null
   if (installed && cmpVersion(o.version, installed) <= 0) return { entry: c.launcher, installed: false, changed: false }
-  o.say(installed ? `Atualizando o agente de ${installed} para ${o.version}...` : 'Instalando o Specialist Agent na sua pasta de usuário (sem administrador)...')
+  o.say(installed ? tx(`Atualizando o agente de ${installed} para ${o.version}...`, `Updating the agent from ${installed} to ${o.version}...`) : tx('Instalando o Specialist Agent na sua pasta de usuário (sem administrador)...', 'Installing Specialist Agent in your user folder (no administrator)...'))
   copyPackage(packageOf(o.dist), c, o.version)
   markVersion(c, o.version)
   // On a version change, what the user chose before applies (--no-autostart, --no-desktop, --no-protocol); on the first copy, the default.
@@ -69,7 +70,7 @@ export async function openManager(o: Opening): Promise<Result> {
     const r = await postAgent(port, isUp.token, ROUTES.entry, {})
     const code = r.ok && typeof r.json?.code === 'string' ? r.json.code : null
     const system = createSystem({ os: o.os, env: process.env, home: o.c.home, ownTrash: join(o.c.root, 'trash') })
-    if (!code || !system.openWindow(`${url}${ROUTES.enter}?c=${code}&to=${encodeURIComponent(o.goTo)}`)) o.say(`Abra no navegador: ${url}`)
+    if (!code || !system.openWindow(`${url}${ROUTES.enter}?c=${code}&to=${encodeURIComponent(o.goTo)}`)) o.say(tx(`Abra no navegador: ${url}`, `Open in the browser: ${url}`))
   }
   return { ok: true, port, installed, url }
 }

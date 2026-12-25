@@ -4,6 +4,7 @@
 // Linux: the entry in the applications menu and the session autostart (XDG).
 // On all three: the site's specialist-agent:// links, registered for the user only and removed on uninstall.
 import { psText } from '@specialist-agent/manager/agent/system'
+import { say as tx } from '../lang.ts'
 
 export const NAME = 'Specialist Agent'
 const EDITOR = 'Herbert Vicente Cotta Julio'
@@ -72,7 +73,7 @@ const warnEnvironment = (key: string, indent: string) => (key === ENVIRONMENT_KE
  */
 export function windowsPathLines(bin: string, copy: string, key = ENVIRONMENT_KEY): string[] {
   return [
-    '# O comando no terminal: a pasta bin no PATH do usuário, sem perder o tipo nem as variáveis do valor de antes',
+    '# The terminal command: the bin folder in the user PATH, keeping the type and the variables of the earlier value',
     `$bin = ${psText(bin)}`,
     `$amb = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(${psText(key)})`,
     `$p = [string]$amb.GetValue('Path', '', ${NO_EXPAND})`,
@@ -165,7 +166,7 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'launcher' | 'auto
     `  $s.IconLocation = ${psText(a.icon)}`,
     '  $s.WorkingDirectory = $env:USERPROFILE',
     '  $s.WindowStyle = 7',
-    `  $s.Description = ${psText('Gerenciador de pacotes de IA para o Claude Code')}`,
+    `  $s.Description = ${psText(tx('Gerenciador de pacotes de IA para o Claude Code', 'AI package manager for Claude Code'))}`,
     '  $s.Save()',
     '}',
     'function SemAtalho($pasta, $nome) {',
@@ -213,7 +214,7 @@ export function windowsSetupScript(a: Target & { icon: string; sizeKb: number; p
   return [
     ...windowsHeader('Stop'),
     ...windowsShortcutLines(a),
-    '# Desinstalar em Configurações > Aplicativos, só para este usuário',
+    '# Uninstall in Settings > Apps, for this user only',
     `$k = ${psText(WINDOWS_KEY)}`,
     'New-Item -Path $k -Force | Out-Null',
     `Set-ItemProperty -Path $k -Name DisplayName -Value ${psText(NAME)}`,
@@ -237,7 +238,7 @@ export const windowsProtocolCommand = (node: string, loader: string) => `"${node
 
 function windowsProtocolLines(node: string, loader: string, icon: string): string[] {
   return [
-    '# Links specialist-agent:// do site, só para este usuário',
+    '# The specialist-agent:// links of the site, for this user only',
     `$u = ${psText(WINDOWS_PROTOCOL_KEY)}`,
     'New-Item -Path "$u\\shell\\open\\command" -Force | Out-Null',
     'New-Item -Path "$u\\DefaultIcon" -Force | Out-Null',
@@ -391,7 +392,9 @@ export function desktopAutostartLinux(a: Pick<Target, 'node' | 'launcher'>): str
   return `[Desktop Entry]
 Type=Application
 Name=${NAME} (agente)
+Name[en]=${NAME} (agent)
 Comment=Liga o agente do Specialist Agent ao entrar na sessão
+Comment[en]=Starts the Specialist Agent agent when you sign in
 Exec=${execDesktop([a.node, a.launcher, 'agent', 'start', '--background'])}
 Terminal=false
 NoDisplay=true
@@ -405,6 +408,7 @@ export function desktopLinkLinux(a: Pick<Target, 'node' | 'launcher'>): string {
 Type=Application
 Name=${NAME} (links)
 Comment=Abre os links specialist-agent:// do site no gerenciador
+Comment[en]=Opens the site's specialist-agent:// links in the manager
 Exec=${execDesktop([a.node, a.launcher, 'link'])} %u
 Terminal=false
 NoDisplay=true

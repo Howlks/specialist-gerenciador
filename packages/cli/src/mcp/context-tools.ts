@@ -5,6 +5,7 @@
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Ai } from 'specialist-context'
 import { MCP_CLIENTS } from '../context-controller.ts'
+import { say as tx } from '../lang.ts'
 
 export const CONTEXT_TOOLS = [
   {
@@ -23,8 +24,8 @@ export const CONTEXT_TOOLS = [
   {
     name: 'activate_profile',
     description:
-      "Preview a task profile (video, web, dados, jogos, dev, terminal, local, reversa or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned \"command\" in a terminal to apply it.",
-    short: 'Preview a task profile (video, web, dados, jogos...). Never changes anything: returns the command for the user to run.',
+      "Preview a task profile (video, web, data, games, dev, terminal, local, reverse or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned \"command\" in a terminal to apply it.",
+    short: 'Preview a task profile (video, web, data, games...). Never changes anything: returns the command for the user to run.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
   },
 ]
