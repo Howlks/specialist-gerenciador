@@ -19,6 +19,7 @@ import { printHelp } from '../src/help.ts'
 import { tempFolder } from './temp-folder.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, toolList, prune, TOOLS } from '../src/mcp/tools.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const { catalog } = loadCliCatalog()
@@ -316,7 +317,7 @@ describe('MCP connector: recommend (advisor)', { timeout: 30000 }, () => {
     const ids = r.stash.items.map((i: any) => i.id)
     ctl.store(ids, { ai: 'claude' })
     expect(ctl.items('claude').filter((i) => ids.includes(i.id)).every((i) => i.inLibrary)).toBe(true)
-    ctl.unstore(ids, { ai: 'claude' })
+    asShown(ctl).unstore(ids, { ai: 'claude' })
     expect(ctl.items('claude').filter((i) => ids.includes(i.id)).every((i) => !i.inLibrary)).toBe(true)
   })
 
@@ -396,7 +397,7 @@ describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }
     const { fakeHome, ctl, tools } = setup()
     const start = ctl.context(['claude'])[0]!.total
     expect(await tools.restore_profile!({})).toMatchObject({ active: false })
-    ctl.applyProfile('video', 'claude')
+    asShown(ctl).applyProfile('video', 'claude')
     const before = snapshot(fakeHome.root)
     const r: any = await tools.restore_profile!({})
     expect(r).toMatchObject({ active: true, profile: 'video', command: 'specialist-agent profile --restore --ai claude' })
@@ -405,7 +406,7 @@ describe('MCP connector: context_status (context-budget.md)', { timeout: 30000 }
     expect(status.profile).toBe('video')
     expect(status.beforeProfile).toBe(status.total - r.savings)
     expect(snapshot(fakeHome.root)).toEqual(before)
-    ctl.restore('claude')
+    asShown(ctl).restore('claude')
     // The router stays, and it is the only thing more than before.
     const { total, items } = ctl.context(['claude'])[0]!
     expect(total).toBe(status.beforeProfile)
@@ -454,7 +455,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
     expect(ctl.adapters.claude.servers().map((s) => s.name)).toEqual(['playwright', 'postgres'])
 
     // Returning the last item leaves both where they are.
-    const [back] = ctl.unstore(['frontend-ui'], { ai: 'claude' })
+    const [back] = asShown(ctl).unstore(['frontend-ui'], { ai: 'claude' })
     expect([back!.enable.map((i) => i.name), back!.router]).toEqual([['frontend-ui'], []])
     expect(readFileSync(routerFile(fakeHome.home, '.claude', 'skills'), 'utf8')).toBe(managerRouterSkill())
     expect(json(join(fakeHome.home, '.claude.json')).mcpServers['specialist-agent']).toMatchObject({ command: 'npx' })
@@ -468,7 +469,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
     ctl.store(['frontend-ui'], { ai: 'claude' })
     writeFileSync(router, 'mine now')
     write(join(fakeHome.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
-    const [r] = ctl.unstore(['frontend-ui'], { ai: 'claude' })
+    const [r] = asShown(ctl).unstore(['frontend-ui'], { ai: 'claude' })
     expect(r!.router).toEqual([`- ${connector} (mcpServers.specialist-agent)`, `= ${router}`])
     expect(readFileSync(router, 'utf8')).toBe('mine now')
     expect(json(connector).mcpServers['specialist-agent']).toBeUndefined()
@@ -531,7 +532,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
     ctl.store(['frontend-ui'], { ai: 'claude' })
     expect(ctl.store(['cursor-web'], { ai: 'cursor' })[0]!.router).toEqual(['specialist-agent (MCP)'])
-    ctl.unstore(['frontend-ui'], { ai: 'claude' })
+    asShown(ctl).unstore(['frontend-ui'], { ai: 'claude' })
     expect(readFileSync(routerFile(fakeHome.home, '.claude', 'skills'), 'utf8')).toBe(managerRouterSkill())
     expect(existsSync(routerFile(fakeHome.home, '.cursor', 'skills'))).toBe(false)
   })

@@ -12,6 +12,7 @@ import { profile } from '../src/commands/profile.ts'
 import { contextTools } from '../src/mcp/context-tools.ts'
 import { prune } from '../src/mcp/tools.ts'
 import { createFakeHome, snapshot, write } from './small-home.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 /** No team policy on this computer. */
 const NO_RULES = () => ({ sources: [], byId: {} })
@@ -120,9 +121,9 @@ describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
   it('uninstall --all-data refuses while a profile keeps tools off: the note is the way back', () => {
     const { root, ctl } = home()
     const paths = { root } as Parameters<typeof refusesRemoveAll>[0]
-    ctl().applyProfile('shots', 'claude')
+    asShown(ctl()).applyProfile('shots', 'claude')
     expect(refusesRemoveAll(paths)).toContain('tool-filters.json')
-    ctl().restore('claude')
+    asShown(ctl()).restore('claude')
     expect(refusesRemoveAll(paths)).not.toContain('tool-filters.json')
   })
 })

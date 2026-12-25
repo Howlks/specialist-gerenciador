@@ -8,7 +8,9 @@
   "description": "Regras do Specialist Agent que valem no site, no app e no terminal: catálogo, códigos de setup, dependências e plano de instalação.",
   "exports": {
     "./node/*": "./src/node/*.ts",
+    "./test/as-shown": "./test/as-shown.ts",
     "./test/fake-home": "./test/fake-home.ts",
+    "./test/only-judged": "./test/only-judged.ts",
     "./test/same-name-places": "./test/same-name-places.ts",
     "./*": "./src/*.ts"
   },

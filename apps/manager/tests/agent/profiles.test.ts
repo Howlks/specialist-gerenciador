@@ -2,7 +2,7 @@
 // profiles.json, and a job changes only what the window showed. No real AI folder is touched.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { RunStep } from '../../src/agent/jobs'
@@ -11,6 +11,8 @@ import { createProfiles, readDraft } from '../../src/agent/profiles'
 import { createRpc } from '../../src/agent/rpc'
 import { type ProfileChange, type ProfileDraft, type ProfileSaved, type ProfilesView } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
+
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
 
 function write(file: string, text: string | object) {
   mkdirSync(dirname(file), { recursive: true })
@@ -100,6 +102,24 @@ describe('reading (R2, R6, R9)', () => {
     expect(await a.call('profilePreview', [MINE, 'codex'])).toBeNull()
     expect(await a.call('restorePreview', ['claude'])).toBeNull()
   })
+})
+
+test('an item goes to the library and comes back by itself, and one of the same name kept later does not come in its place (core/team-policy.md R23)', async () => {
+  const a = agent()
+  const servers = () => (JSON.parse(readFileSync(join(a.home, '.claude.json'), 'utf8')) as { mcpServers: Record<string, unknown> }).mcpServers
+  const move = async (id: string, on: boolean) => {
+    await a.call('libraryMove', [id, 'claude', on, shown(await a.call<ProfileChange>('libraryPreview', [id, 'claude', on]))])
+    expect(await a.run()).toMatchObject({ ok: true })
+  }
+  const first = servers()
+  await move('claude:mcp:weather', false)
+  write(join(a.home, '.claude.json'), { mcpServers: { weather: { type: 'stdio', command: 'other' } } })
+  await move('claude:mcp:weather', false)
+  expect(servers()).not.toHaveProperty('weather')
+  const kept = (await a.call<ProfilesView>('profiles')).ais[0]!.items.filter((i) => i.name === 'weather')
+  expect(kept).toHaveLength(2)
+  await move(kept[0]!.id, true)
+  expect(servers().weather).toEqual(first.weather)
 })
 
 describe('writing profiles.json (R5, R7, R10 to R14)', () => {

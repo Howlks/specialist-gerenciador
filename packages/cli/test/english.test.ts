@@ -32,6 +32,7 @@ import { createTools } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
 import { TABLE_AIS, parseProjectManifest, type TableAi } from 'specialist-context'
 import { removeTree, tempFolder } from './temp-folder.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const TMP = tempFolder('sa-english-')
@@ -410,7 +411,7 @@ describe('the terminal in English', () => {
     expect(await send('backup pull, an item with a risk', ['pull', url], { dryRun: true }, { catalog: marked({ level: 'risk' }) }, third)).toBe(0)
     await send('backup push, a blocked item stays', ['push'], { dryRun: true }, { catalog: marked(security) }, other)
     unread = false
-    ctl.unstore(['caveman'], { ai: 'claude' })
+    asShown(ctl).unstore(['caveman'], { ai: 'claude' })
     writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), 'More.')
     await send('backup push, an item changed and another back in the AI', ['push'], { dryRun: true })
     writeFileSync(join(ctl.library.read().stored.find((s) => s.name === 'notes')!.storedPath!, 'more.md'), `ghp_${'k'.repeat(36)}`)

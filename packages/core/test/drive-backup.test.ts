@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, MANAGER_SERVER_NAME, useManagerLanguage } from '../src/node/context-controller.ts'
+import { asShown } from './as-shown.ts'
 import { privateCheck } from '../src/backup/private.ts'
 import { withoutRefused } from '../src/backup/refused.ts'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
@@ -82,8 +83,8 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
       ['windsurf:mcp:notes', 'imported', undefined],
       ['windsurf:skill:maps', 'imported', undefined],
     ])
-    to.unstore(['windsurf:mcp:notes', 'windsurf:skill:maps'], { ai: 'windsurf' })
-    to.unstore(['opencode:mcp:notes'], { ai: 'opencode' })
+    asShown(to).unstore(['windsurf:mcp:notes', 'windsurf:skill:maps'], { ai: 'windsurf' })
+    asShown(to).unstore(['opencode:mcp:notes'], { ai: 'opencode' })
     expect(readFileSync(join(b.devin, 'skills', 'maps', 'SKILL.md'), 'utf8')).toContain('Draws maps')
     expect(JSON.parse(readFileSync(join(b.devin, 'mcp_config.json'), 'utf8')).mcpServers.notes.url).toBe('https://notes.example/mcp')
     expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other', MANAGER_SERVER_NAME])

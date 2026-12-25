@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
 import { itemsBehind } from '@specialist-agent/core/connector-items'
-import { type ContextController, type MeasuredTools, createContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, type Judged, type MeasuredTools, createContextController, judged } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId, pinMatch } from 'specialist-context'
 import { withNewer } from '@specialist-agent/core/newer-types'
@@ -263,15 +263,16 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
   }
 
   /** One item to the library, or back with `on` (manager/rules-and-overlap.md R7). null: it is not there to move. */
-  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, simulate: boolean): ChangeResult | null {
-    if (!ctl.present().includes(ai) || !ctl.items(ai).some((i) => i.id === id && (on ? i.inLibrary : i.manageable && i.enabled && !i.inLibrary))) return null
-    return (on ? ctl.unstore([id], { ai, simulate }) : ctl.store([id], { ai, simulate }))[0] ?? null
+  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, how: Judged): ChangeResult | null {
+    const item = ctl.present().includes(ai) ? ctl.items(ai).find((i) => i.id === id && (on ? i.inLibrary : i.manageable && i.enabled && !i.inLibrary)) : undefined
+    if (!item) return null
+    return (on ? ctl.unstore([item.storedRef ?? id], { ai, ...how }) : ctl.store([id], { ai, simulate: !!how.simulate }))[0] ?? null
   }
 
   function movePreview(id: string, ai: Ai, on: boolean, lang: Lang): ProfileChange | null {
     return inLanguage(lang, () => {
       const ctl = readingOnce()
-      const r = moveOne(ctl, id, ai, on, true)
+      const r = moveOne(ctl, id, ai, on, { simulate: true })
       return r && change(ctl, r)
     })
   }
@@ -306,7 +307,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
   const budget = (ai: Ai, tokens: number | null, lang: Lang) => write(lang, (ctl) => void ctl.setBudget(ai, tokens))
 
   /** Runs the change if it is still the one the window showed (R16); the library's own words go to the log when an item fails. */
-  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ChangeResult | null): RunStep {
+  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, how: Judged) => ChangeResult | null): RunStep {
     const T = texts(lang)
     return {
       k: 'fn',
@@ -314,7 +315,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
       run: (log) =>
         inLanguage(lang, () => {
           const ctl = controller()
-          const plan = run(ctl, true)
+          const plan = run(ctl, { simulate: true })
           if (!plan || mark({ enable: plan.enable.map((i) => i.id), store: plan.store.map((i) => i.id), tools: toolsOf(plan) }) !== mark(seen)) {
             log('! ' + T.profileChanged)
             return { ok: false }
@@ -325,7 +326,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
             for (const s of stops) log('! ' + s[lang])
             return { ok: false }
           }
-          const r = run(ctl, false)!
+          const r = run(ctl, judged(plan))!
           if (r.enable.length) log(T.profileOn(r.enable.map((i) => i.name).join(', ')))
           if (r.store.length) log(T.profileOff(r.store.map((i) => i.name).join(', ')))
           for (const x of r.errors) log(`! ${x.id}: ${x.error}`)
@@ -351,7 +352,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
       refuse(ctl.applyProfile(id, ai, { simulate: true }))
       const title = texts(lang).profileApply(p.name, AI_LABEL[ai])
       const target = `profile:${ai}`
-      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.applyProfile(id, ai, { simulate }))] }
+      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, how) => c.applyProfile(id, ai, how))] }
     })
   }
 
@@ -363,7 +364,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
     if (plan) refuse(plan)
     const title = texts(lang).profileRestore(AI_LABEL[ai])
     const target = `profile:${ai}`
-    return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }
+    return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, how) => c.restore(ai, how))] }
   }
 
   /** Whether the request can be shown: a known profile, an AI of this computer and, to go back, an active profile. Reads only. */
@@ -376,14 +377,14 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
   /** The job that stores one item or brings it back; null: it is not there to move. */
   function moveJob(id: string, ai: Ai, on: boolean, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
     return inLanguage(lang, () => {
-      const plan = moveOne(controller(), id, ai, on, true)
+      const plan = moveOne(controller(), id, ai, on, { simulate: true })
       if (!plan) return null
       refuse(plan)
       const T = texts(lang)
       const name = [...plan.enable, ...plan.store][0]?.name ?? id
       const title = on ? T.libraryReturn(name, AI_LABEL[ai]) : T.libraryStore(name, AI_LABEL[ai])
       const target = `library:${id}`
-      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => moveOne(c, id, ai, on, simulate))] }
+      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, how) => moveOne(c, id, ai, on, how))] }
     })
   }
 

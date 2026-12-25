@@ -13,6 +13,9 @@ import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Entry, ScanState } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
+// Every switch and removal of these tests says what it judged.
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
+
 beforeEach(() => vi.stubEnv('SA_NO_NET', '1'))
 afterEach(() => vi.unstubAllEnvs())
 
@@ -133,7 +136,7 @@ describe('one kept in the library and one put in the file again', () => {
     expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: { docs: server.address } })
   })
 
-  test('Cursor: with both kept under one id, neither comes back in the place of the other, and the step says why', async () => {
+  test('Cursor: with both kept under one id, the one that was picked comes back, and not the last one kept (R23)', async () => {
     const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: server.address } } })
     await a.run('toggle', (await a.docs())[0]!.key, false)
     put(join(a.home, '.cursor/mcp.json'), { mcpServers: { docs: server.command } })
@@ -141,10 +144,9 @@ describe('one kept in the library and one put in the file again', () => {
     const list = await a.docs()
     expect(list.map((e) => e.description).sort()).toEqual([KEPT.url, KEPT.run])
     const r = await a.run('toggle', list.find((e) => e.description === KEPT.url)!.key, true)
-    expect(r.state).toBe('error')
-    expect(r.log).toMatch(/stored more than once under the same id|guardado mais de uma vez com o mesmo id/)
-    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: {} })
-    expect(readdirSync(join(a.home, '.specialist-agent/library/cursor/mcp'))).toHaveLength(2)
+    expect(r.state, r.log).toBe('done')
+    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: { docs: server.address } })
+    expect(readdirSync(join(a.home, '.specialist-agent/library/cursor/mcp'))).toHaveLength(1)
   })
 })
 

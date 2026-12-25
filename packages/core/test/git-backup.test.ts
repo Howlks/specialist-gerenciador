@@ -4,6 +4,7 @@ import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { asShown } from './as-shown.ts'
 import { applyPull, applyPush, carriesSecret, checkRemote, gitBackupConfig, gitBackupHistory, planPull, planPush, remotePrivacy, systemGit, type GitRunner } from '../src/node/git-backup.ts'
 import type { PolicySource } from '../src/policy.ts'
 import type { Catalog } from '../src/types.ts'
@@ -210,7 +211,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
   const id = (n: string) => `claude:skill:${n}`
   const store = (f: ReturnType<typeof computer>, ...names: string[]) => f.ctl.store(names.map(id), { ai: 'claude', noRouter: true })
   const drop = (f: ReturnType<typeof computer>, name: string) => {
-    f.ctl.unstore([id(name)], { ai: 'claude' })
+    asShown(f.ctl).unstore([id(name)], { ai: 'claude' })
     removeTree(join(f.home, '.claude', 'skills', name))
   }
   /** A computer where none of the skills is yet. */
@@ -249,7 +250,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     // Another computer gets it whole.
     const c = empty()
     pull(c, { url })
-    c.ctl.unstore([id('sql-helper')], { ai: 'claude' })
+    asShown(c.ctl).unstore([id('sql-helper')], { ai: 'claude' })
     expect(readFileSync(join(c.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe(readFileSync(join(computer().home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8'))
   })
 
@@ -331,7 +332,7 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     const agent = 'claude:agent:game-designer'
     a.ctl.store([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude', noRouter: true })
     push(a, { url })
-    a.ctl.unstore([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude' })
+    asShown(a.ctl).unstore([id('sql-helper'), 'claude:mcp:postgres', agent], { ai: 'claude' })
     const all = ['claude:mcp:postgres', id('sql-helper'), agent].sort((x, y) => x.localeCompare(y)).map((x) => ({ id: x, ai: 'claude', reason: 'inAi' }))
     expect(push(a)).toMatchObject({ same: true, removed: [], kept: all })
     pull(a)
@@ -448,7 +449,7 @@ describe('CLAUDE_CONFIG_DIR', { timeout: 180000 }, () => {
     expect(plan.result.items.map((i) => [i.id, i.status])).toEqual([['claude:mcp:postgres', 'imported'], ['claude:skill:sql-helper', 'imported']])
     applyPull(b.ctl, plan)
     expect(planPush(b.ctl, { git: b.git })).toMatchObject({ same: true, kept: [] })
-    b.ctl.unstore(ids, { ai: 'claude' })
+    asShown(b.ctl).unstore(ids, { ai: 'claude' })
     expect(readFileSync(join(config, 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toContain('Write SQL')
     expect(JSON.parse(readFileSync(join(config, '.claude.json'), 'utf8')).mcpServers).toHaveProperty('postgres')
     expect(snapshot(join(b.home, '.claude'))).toEqual(usual)
@@ -462,7 +463,7 @@ describe('CLAUDE_CONFIG_DIR', { timeout: 180000 }, () => {
     const back = planPull(a.ctl, { git: a.git })
     expect(back.result.items.filter((i) => i.status === 'imported').map((i) => i.id)).toEqual(['claude:mcp:mine', 'claude:skill:notes'])
     applyPull(a.ctl, back)
-    a.ctl.unstore(['claude:skill:notes'], { ai: 'claude' })
+    asShown(a.ctl).unstore(['claude:skill:notes'], { ai: 'claude' })
     expect(existsSync(join(a.home, '.claude', 'skills', 'notes', 'SKILL.md'))).toBe(true)
   })
 
@@ -511,7 +512,7 @@ describe('send, bring and history', { timeout: 180000 }, () => {
     expect(existsSync(join(b.home, '.specialist-agent', 'library'))).toBe(false)
     expect(applyPull(b.ctl, pull).items.filter((i) => i.status === 'imported')).toHaveLength(2)
     expect(readFileSync(join(b.home, '.specialist-agent', 'profiles.json'), 'utf8')).toContain('meu')
-    b.ctl.unstore(['claude:skill:crlf'], { ai: 'claude' })
+    asShown(b.ctl).unstore(['claude:skill:crlf'], { ai: 'claude' })
     expect(readFileSync(join(b.home, '.claude', 'skills', 'crlf', 'SKILL.md'), 'utf8')).toBe(crlf)
     expect(existsSync(join(b.home, '.claude', 'skills', 'crlf', 'notes.md'))).toBe(true)
 

@@ -13,6 +13,7 @@ import { skillTargets } from '../src/node/skill-targets.ts'
 import { MANAGER_ROUTER_NAME } from '../src/skill-text.ts'
 import { skill, snapshot, write } from './fake-home.ts'
 import { tempFolder } from './temp-folder.ts'
+import { asShown } from './as-shown.ts'
 
 useManagerLanguage()
 
@@ -73,13 +74,13 @@ describe.each(TABLE_AIS)('%s', (ai) => {
     expect(existsSync(join(env.home, skills, 'own'))).toBe(false)
     expect(readFileSync(join(env.home, skills, MANAGER_ROUTER_NAME, 'SKILL.md'), 'utf8')).toContain('find_skills')
     expect(JSON.stringify(server(MANAGER_SERVER_NAME))).toContain('--compact')
-    expect(ctl.unstore(['own'], { ai })[0]!.errors).toEqual([])
+    expect(asShown(ctl).unstore(['own'], { ai })[0]!.errors).toEqual([])
     expect(existsSync(join(env.home, skills, 'own', 'SKILL.md'))).toBe(true)
     expect(existsSync(join(env.home, skills, MANAGER_ROUTER_NAME, 'SKILL.md'))).toBe(true)
     expect(server(MANAGER_SERVER_NAME)).toBeDefined()
     write(join(env.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
     ctl.store(['own'], { ai })
-    ctl.unstore(['own'], { ai })
+    asShown(ctl).unstore(['own'], { ai })
     expect(files(env.home)).toEqual(before)
   })
 

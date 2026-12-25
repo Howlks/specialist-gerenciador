@@ -117,6 +117,7 @@ export function contextRefusals({ enable = [], leave = [] }: { enable?: readonly
  * where pinning the item keeps it on.
  */
 export function stopContextChange(change: Parameters<typeof contextRefusals>[0], policy: ContextPolicy, { pinHint = false } = {}): boolean {
+  if (!policy.sources.length) return false
   const { refused, required, unread } = contextRefusals(change, policy)
   if (!refused.length && !required.length && !unread.length) return false
   say()

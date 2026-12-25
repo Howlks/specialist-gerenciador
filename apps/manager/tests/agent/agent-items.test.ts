@@ -1,7 +1,7 @@
 // Agent items in the manager (docs/specs/core/agents-in-catalog.md R2, R4, R5): the scanner's entry and the job steps, in a fake home.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '@specialist-agent/core/catalog'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
@@ -14,6 +14,8 @@ import type { Catalog } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
 import { idleEligible, sourceLine, usageOf, weighsOnContext } from '../../src/interface/src/state/derived'
 import { tempFolder } from '../temp-folder'
+
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
 
 const home = tempFolder('sa-agent-items-')
 

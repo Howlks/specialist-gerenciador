@@ -76,9 +76,10 @@ const refuse = (errors: readonly { error: string }[]) => {
 
 /** Takes the item's agents that a profile stashed back to Claude Code's folder; returns their ids. */
 export function bringBack(ctx: Pick<Ctx, 'home' | 'claudeDir' | 'os'>, ctl: ContextController, itemId: string): string[] {
-  const ids = agentsOfItem(ctx, ctl.items('claude'), itemId).filter((i) => i.inLibrary).map((i) => i.id)
-  if (ids.length) refuse(ctl.unstore(ids, { ai: 'claude', noRouter: true }).flatMap((r) => r.errors))
-  return ids
+  const stored = agentsOfItem(ctx, ctl.items('claude'), itemId).filter((i) => i.inLibrary)
+  const approved = stored.flatMap((i) => (i.storedRef ? [i.storedRef] : []))
+  if (approved.length) refuse(ctl.unstore(approved, { ai: 'claude', noRouter: true, approved }).flatMap((r) => r.errors))
+  return stored.map((i) => i.id)
 }
 
 /** Stashes again what `bringBack` took out, after the files changed. */

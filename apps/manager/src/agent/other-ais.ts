@@ -251,7 +251,7 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
     for (const x of why) log('! ' + x)
     return { ok: false }
   }
-  const results = on ? ctl.unstore([item.id], { ai, noRouter: true }) : ctl.store([item.id], { ai, noRouter: true })
+  const results = on ? ctl.unstore([item.storedRef!], { ai, noRouter: true, approved: [item.storedRef!] }) : ctl.store([item.id], { ai, noRouter: true })
   const errors = results.flatMap((r) => r.errors)
   for (const x of errors) log('! ' + x.error)
   if (errors.length || !results.length) return { ok: false }

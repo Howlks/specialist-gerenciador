@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'n
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTree, tempFolder } from './temp-folder.ts'
+import { asShown } from '@specialist-agent/core/test/as-shown'
 
 const state = vi.hoisted(() => ({ home: '' }))
 vi.mock('node:os', async (importOriginal) => {
@@ -349,7 +350,7 @@ describe('what is on, stashed or removed follows the policy (R15)', () => {
 
   it('a profile and --restore do not turn on a refused item', async () => {
     const { ctl, rules, refuses } = setup(forbidden)
-    ctl.applyProfile('video', 'claude')
+    asShown(ctl).applyProfile('video', 'claude')
     await refuses(() => profile(ctl, [], { restore: true }, { policy: rules }), /does not let these turn on/)
     ctl.saveProfile({ id: 'terse', name: 'Terse', description: '', keywords: [], categories: [], catalogItems: ['caveman'], include: [], exclude: [] })
     await refuses(() => profile(ctl, ['terse'], {}, { policy: rules }), /does not let these turn on/)

@@ -1,9 +1,8 @@
 // A connector's own configuration, from the AI's file or from the library, for the policy to judge what it runs
 // (core/team-policy.md R21), and the place that tells it from another one of the same name: some AIs read more than one
 // file, and OpenCode two keys of one file (manager/manage-cursor-and-codex.md R1).
-import { existsSync } from 'node:fs'
-import { isAbsolute, join, relative } from 'node:path'
-import { readJson, type Adapter, type ContextItem, type Lever, type McpConfig, type StoredItem } from 'specialist-context'
+import { isAbsolute, relative } from 'node:path'
+import { readJson, type Adapter, type ContextItem, type Lever, type McpConfig } from 'specialist-context'
 
 /** The configuration of a stored connector, as its AI writes it. */
 export const storedConfig = (file: string): McpConfig | null => readJson<McpConfig | null>(file, null)
@@ -39,29 +38,8 @@ export function connectorFile(i: Pick<ContextItem, 'lever'>, home: string): stri
   return l.mode === 'json' && l.key.length > 2 ? `${file} (${l.key.slice(0, -1).join('.')})` : file
 }
 
-/**
- * The items a return would mix up: the library finds a stored item by its id alone and takes the last one, so of two
- * stored under one id it would bring back another. `items` are the ones to return.
- */
-export function mixedUp(items: readonly ContextItem[], stored: readonly StoredItem[]): ContextItem[] {
-  const byId = new Map(stored.map((g) => [`${g.ai}\n${g.id}`, g]))
-  return items.filter((i) => {
-    if (!i.inLibrary) return false
-    const g = byId.get(`${i.ai}\n${i.id}`) ?? byId.get(`${i.ai}\n${i.id.replace(/#\d+$/, '')}`)
-    return !g || !samePlace(g.lever, i.lever) || (!!g.storedPath && g.storedPath !== i.path)
-  })
-}
-
 /** `yyyymmdd-hhmmss` in local time, like the library's copies of removed servers. */
 export const stamp = (d: Date) => {
   const p = (x: number) => String(x).padStart(2, '0')
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
-}
-
-/** The file for the copy of a removed connector, named as the library names it. */
-export function freeJson(folder: string, name: string, now: Date): string {
-  const start = join(folder, `${name.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'item'}-${stamp(now)}`)
-  let file = `${start}.json`
-  for (let n = 2; existsSync(file); n++) file = `${start}-${n}.json`
-  return file
 }

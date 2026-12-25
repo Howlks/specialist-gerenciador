@@ -11,7 +11,7 @@ import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { currentOS } from '@specialist-agent/core/hardware'
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, judged } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -236,7 +236,7 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
   }
   const now = ctl.applyProfile(profile, AI, { simulate: true })
   if (stopContextChange({ enable: now.enable, leave: now.store }, policy, { pinHint: true })) return 1
-  const r = ctl.applyProfile(profile, AI)
+  const r = ctl.applyProfile(profile, AI, judged(now))
   showChange(r)
   say(c.dim(tx(`  Para voltar: ${CLI} profile --restore`, `  To go back: ${CLI} profile --restore`)))
   return r.errors.length ? 1 : 0

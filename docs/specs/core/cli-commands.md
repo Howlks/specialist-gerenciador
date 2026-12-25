@@ -79,7 +79,7 @@ R24. A line of the terminal (`say`, `fail`, a question, the error of `main.ts`) 
 
 - `packages/cli/test/cli.test.ts:192` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:61` — `checkFlags`; the test after it — the values of `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/controller.test.ts:62` — `checkFlags`; the test after it — the values of `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)

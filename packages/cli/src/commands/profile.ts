@@ -1,7 +1,7 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
 // profile --restore goes back to the state before the first profile. The profiles are specialist-context's. Nothing changes
 // before the user confirms, in the open window or here (core/profile-requests.md R3).
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, type Judged, judged } from '@specialist-agent/core/node/context-controller'
 import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai, type ChangeResult } from 'specialist-context'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { Catalog } from '@specialist-agent/core/types'
@@ -71,13 +71,15 @@ export interface ProfileConfirm {
 /** Nobody to ask: nothing changes. */
 const NOBODY: ProfileConfirm = { confirm: null, inWindow: async () => false }
 
-const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
+const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.storedRef ?? i.id).sort(), r.store.map((i) => i.id).sort(), r.toolFilters?.filtered ?? []]))
 
 /** Shows the change, asks and applies it. `run` gives null for an AI with nothing to go back to; null: no AI had anything. */
-async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ChangeResult | null, request: (ai: Ai) => ProfileRequest, stops: () => boolean = () => false): Promise<{ code: number; changed: boolean } | null> {
-  const plan = () => ais.flatMap((ai) => run(ai, true) ?? [])
+async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, how: Judged) => ChangeResult | null, request: (ai: Ai) => ProfileRequest, stops: (changes: readonly ChangeResult[]) => boolean): Promise<{ code: number; changed: boolean } | null> {
+  const plan = () => ais.flatMap((ai) => run(ai, { simulate: true }) ?? [])
   const shown = plan()
   if (!shown.length) return null
+  // Every AI is checked before the first one changes.
+  if (stops(shown)) return { code: 1, changed: false }
   // The window confirms one AI at a time; for more than one, the question stays here.
   if (!flags.dryRun && shown.length === 1 && (await o.inWindow(request(shown[0]!.ai)))) {
     say()
@@ -103,16 +105,17 @@ async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, 
     return { code: 0, changed: false }
   }
   // What applies is what was shown: the computer may have changed while the question was open.
-  if (changeIds(plan()) !== changeIds(shown)) {
+  const now = plan()
+  if (changeIds(now) !== changeIds(shown)) {
     say(c.yellow(wrap(tx('Os itens instalados mudaram enquanto você decidia. Nada mudou: rode o comando de novo.', 'The installed items changed while you were deciding. Nothing changed: run the command again.'), 2)))
     say()
     return { code: 1, changed: false }
   }
   // The same ids may run something else by now, and the policy may be another one.
-  if (stops()) return { code: 1, changed: false }
+  if (stops(now)) return { code: 1, changed: false }
   let failed = false
-  for (const { ai } of shown) {
-    const r = run(ai, false)
+  for (const change of now) {
+    const r = run(change.ai, judged(change))
     if (!r) continue
     showChange(r)
     failed ||= r.errors.length > 0
@@ -135,18 +138,11 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     say()
     return 0
   }
-  const stops = (preview: (ai: Ai) => Pick<ChangeResult, 'enable' | 'store'> | null) => {
-    const policy = (share.policy ?? contextPolicy)()
-    if (!policy.sources.length) return false
-    const changes = askedAis(ctl, flags).flatMap((ai) => preview(ai) ?? [])
-    return stopContextChange({ enable: changes.flatMap((r) => r.enable), leave: changes.flatMap((r) => r.store) }, policy, { pinHint: !flags.restore })
-  }
+  const stops = (changes: readonly ChangeResult[]) =>
+    stopContextChange({ enable: changes.flatMap((r) => r.enable), leave: changes.flatMap((r) => r.store) }, (share.policy ?? contextPolicy)(), { pinHint: !flags.restore })
   if (flags.restore) {
     if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
-    // Every AI is checked before the first one changes.
-    const refused = () => stops((ai) => ctl.restore(ai, { simulate: true }))
-    if (refused()) return 1
-    const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.restore(ai, { simulate }), (ai) => ({ restore: { ai } }), refused)
+    const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, how) => ctl.restore(ai, how), (ai) => ({ restore: { ai } }), stops)
     if (!done) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
     else if (done.changed && !done.code) say(c.green(tx('\n  ✓ O que os perfis guardaram voltou ao lugar.', '\n  ✓ What the profiles stored is back in place.')))
     say()
@@ -161,9 +157,7 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     return 0
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
-  const refused = () => stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))
-  if (refused()) return 1
-  const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.applyProfile(name, ai, { simulate }), (ai) => ({ profile: { id: name, ai } }), refused)
+  const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, how) => ctl.applyProfile(name, ai, how), (ai) => ({ profile: { id: name, ai } }), stops)
   if (done?.changed) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()
   return done?.code ?? 0

@@ -1,7 +1,7 @@
 // specialist-agent library: stashes items outside the context (~/.specialist-agent/library) and restores them when you want.
 // Nothing is deleted: each item goes with its way back in the manifest. The library is specialist-context's.
 import { join } from 'node:path'
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, type Judged, judged } from '@specialist-agent/core/node/context-controller'
 import { AI_NAME, PROFILES_FILE, formatTokens, type Ai, type ChangeResult, type ContextItem, type WholeConnector } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
@@ -122,16 +122,14 @@ export async function library(ctl: ContextController, rest: string[], flags: Fla
     return 0
   }
   if (!targets.length && !flags.all) throw new UsageError(tx(`Diga o que ${VERB[action]}: ${CLI} library ${action} <id ou nome>, ou --all.`, `Say what to ${VERB[action]}: ${CLI} library ${action} <id or name>, or --all.`))
-  const change = (simulate: boolean) => {
-    const options = { ai: asked, all: !!flags.all, simulate }
-    return action === 'store' ? ctl.store(targets, options) : ctl.unstore(targets, options)
+  const change = (how: Judged) => {
+    const options = { ai: asked, all: !!flags.all }
+    return action === 'store' ? ctl.store(targets, { ...options, simulate: !!how.simulate }) : ctl.unstore(targets, { ...options, ...how })
   }
   const policy = readPolicy()
-  if (policy.sources.length) {
-    const preview = change(true)
-    if (stopContextChange({ enable: preview.flatMap((r) => r.enable), leave: preview.flatMap((r) => r.store) }, policy)) return 1
-  }
-  const results = change(!!flags.dryRun)
+  const preview = change({ simulate: true })
+  if (stopContextChange({ enable: preview.flatMap((r) => r.enable), leave: preview.flatMap((r) => r.store) }, policy)) return 1
+  const results = flags.dryRun ? preview : change(judged(preview))
   if (!results.length) say(c.dim(tx(`  Nada para ${VERB[action]}.`, `  Nothing to ${VERB[action]}.`)))
   results.forEach(showChange)
   say()

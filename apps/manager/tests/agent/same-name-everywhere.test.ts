@@ -92,14 +92,14 @@ describe.each(CASES)('$ai $kind, $how', (c) => {
     const before = { mine: a.where(m), other: a.where(other) }
     const r = await a.run('toggle', e.key, !e.enabled)
     expect(a.where(other)).toEqual(before.other)
-    if (!e.enabled && c.how === 'both off' && m === 'second') {
-      // The last one kept is the one the library finds by the id they share: it comes back, and it is the one that was picked.
-      expect(r.state).toBe('done')
-      expect((await of()).enabled).toBe(true)
+    if (!e.enabled && c.how === 'both off') {
+      // They share an id in the library: the one that was picked comes back, whichever was kept last.
+      expect(r.state, r.log).toBe('done')
+      expect((await a.entries()).map((x) => [markOf(x), x.enabled]).sort()).toEqual(MARKS.map((x) => [x, x === m]).sort())
       return
     }
     if (!e.enabled) {
-      // Its place is taken, or its id finds the other one: it says so and stays kept.
+      // Its place is taken: it says so and stays kept.
       expect(r.state).toBe('error')
       expect(r.log).toMatch(/^! /m)
       expect(a.where(m)).toEqual(before.mine)

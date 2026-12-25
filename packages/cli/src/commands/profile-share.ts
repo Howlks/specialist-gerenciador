@@ -9,7 +9,7 @@ import { advancedItems, advancedPacksFor, indexCatalog, localizeCatalog } from '
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { withNewer } from '@specialist-agent/core/newer-types'
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, judged } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, type Plan } from '@specialist-agent/core/plan'
 import type { PolicySource } from '@specialist-agent/core/policy'
@@ -320,7 +320,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   // Judged again: installing took its time, and what comes back is what is on the disk now.
   const now = ctl.applyProfile(id, ai, { simulate: true })
   if (stopContextChange({ enable: now.enable, leave: now.store }, judgedBy, { pinHint: true })) return 1
-  const r = ctl.applyProfile(id, ai)
+  const r = ctl.applyProfile(id, ai, judged(now))
   showChange(r)
   say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()
