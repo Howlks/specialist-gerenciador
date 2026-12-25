@@ -32,6 +32,20 @@ R18. The old Portuguese page routes (`/apoie`, `/como-funciona`, `/explorar`, `/
 R19. The old public file names `/instalar.ps1`, `/instalar.sh`, `/selo/instalar.svg` and `/selo/install.svg` are not served: they get the 404, so the 3.2.0 install commands and the old badges in other READMEs break. The full logos went from `logo-completo*.svg` to `logo-full*.svg` with no copy.
 R20. Nothing links to an old address: the site, the manager, the CLI, the installers, the CI, the READMEs and the docs use the new ones, and no source file names an old route or old file name.
 
+## Adding a page
+
+For a page `/x`, in this order. The tests named at the end fail while a step is missing.
+
+1. The component in `features/x/`, with every text in the pair pt/en of `lib/i18n/texts/`. One `h1` (`SectionHeader` with `primary`), then `h2`, `h3`, with no level skipped. Small text uses `--ink`, `--muted` or `--copper-2`; `--faint` and `--copper` are only for icons and marks.
+2. Links with `SiteLink` or `Button`, navigation with `useSiteRouter`, the current route with `useSiteRoute`, always with the plain route (`/x`, never `/pt/x`). A legal page goes through `legalLink`. Never `next/link` or the router of `next/navigation`.
+3. `app/(site)/x/page.tsx` with `pageMetadata('/x', 'en')`, and its twin `app/(site-pt)/pt/x/page.tsx`, the same file with `'pt'`. The skip link, the header, the footer and the content policy come from the group.
+4. `x` in `SITE_SEGMENTS` (`lib/site-path.ts`), its title in `PAGES` (`features/site-routes/metadata.ts`) and in `TITLES` (`features/layout/PageTitle.tsx`).
+5. For search engines: `/x` in `SITE_ROUTES`, `ROUTE_DESCRIPTIONS` and `ROUTE_DESCRIPTIONS_PT` (`lib/seo.ts`; up to 160 characters, each one different). A page filled in the browser takes `noindex: true` in `PAGES` instead and stays out of `SITE_ROUTES`.
+6. With one page per id (`/x/<id>`): the params, the metadata and the page in a file of `features/site-routes/` that both `page.tsx` call, `export const dynamicParams = false` written in both, the title in `titleOf`, and the ids in `sitePages` of `post-build.mjs`, with `x` itself, because the `x/` folder now exists (R7).
+7. The route in R1, in `seo.md` R8, in the list of `routes.test.ts` and in `PAGES` of `site-pages.test.tsx`.
+
+Checked by `routes.test.ts` (the two groups, `SITE_SEGMENTS`, `next/link`), `site-pages.test.tsx` (headings, links, colors), `seo.test.ts` (descriptions, sitemap) and, after a build, `export.test.ts`.
+
 ## Files
 
 - `apps/web/next.config.ts:8` — static export, `trailingSlash` and `images`
@@ -50,6 +64,7 @@ R20. Nothing links to an old address: the site, the manager, the CLI, the instal
 
 - `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12) and no old route or old file name in `out/` (R18, R19). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:14`): without the build first, R1-R4, R7-R9, R18 and R19 have no proof in the export.
 - `apps/web/test/routes.test.ts` — the route groups and the routes of each (R1, R2, `/account` included); the sitemap has the new routes; no page answers at an old route, no public file has an old name and no source file names one (R17 to R20)
+- `apps/web/test/site-pages.test.tsx` — in the two addresses of the pages: one `h1`, no skipped level, no link out of `/pt`; the text colors at 4.5:1, in light and dark
 - `apps/web/test/legal.test.ts:168` — sitemap, robots, CNAME and security.txt
 - `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json`, with `version`, `generatedAt` and the shown packs (R3, R4)
 - `apps/web/test/changes-feed.test.ts` — `/feed.xml` equal to the feed built from `data/changes.json` (R3)
