@@ -50,7 +50,7 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 - `packages/core/src/catalog.ts:18` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:40` — `issueCode` (R7)
 - `packages/cli/src/commands/profile-share.ts:72` — `exportProfile`; `:48` — `inContext` (R8 to R11)
 - `packages/cli/src/commands/profile-share.ts:144` — `importProfile`: preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts`) and `executePlan` (R12 to R22, R26)
-- `packages/cli/src/commands/profile.ts:19` — `PROFILE_ACTIONS`; `:22` — `checkProfileFlags`; `:115` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:119` — `profile` flags (R25)
+- `packages/cli/src/commands/profile.ts:19` — `PROFILE_ACTIONS`; `:22` — `checkProfileFlags`; `:117` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:120` — `profile` flags (R25)
 - `packages/cli/src/context-controller.ts:25` — `openController` receives the catalog (R12)
 - In the library (specialist-context 2.2.0): [share.ts](https://github.com/Howlks/specialist-agent/blob/v2.2.0/src/core/controller/share.ts) (`sharedFromProfile`, `sharedSides`, `profileFromShared`, `freeProfileId`, `itemSeal`, `catalogWeight`) and `saveProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.2.0/src/core/node/controller/controller.ts) (R9, R13, R16 to R18, R21, R24)
 
@@ -70,6 +70,6 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 - The catalog's install commands put everything in Claude Code (`packages/core/src/plan.ts:135`): hence R14. Outside this spec: applying and installing the profile in Cursor and Codex (owner: `manage-cursor-and-codex`).
 - Outside this spec: reading `SAP-` on the site, the showcase by task and the "funcionou?" (owner: `profile-showcase`; the paste field and the curated profiles are built, the community ones are not).
 - Outside this spec: receiving the profile and confirming in the window, and the preview through MCP; today only the terminal asks (R26). No owning spec yet: `profiles-screen` leaves it out; when one exists, it follows the confirmation of `manager/profiles-screen.md` R19 to R22.
-- Outside this spec: the profile's `tools` (`planned/per-tool-profile.md` R1) does not go into the `SAP-`: the format of R1 does not have the field, and `profile import` only writes ids. No owning spec yet; adding it needs `version` 2.
+- Outside this spec: the profile's `tools` (`core/per-tool-profile.md` R1) does not go into the `SAP-`: the format of R1 does not have the field, and `profile import` only writes ids. No owning spec yet; adding it needs `version` 2.
 - Outside this spec: an item that is not from the catalog (`repo@commit`) in the profile; today R9 leaves it out. Owner: `analyze-outside-item`, after `planned/security-phase-2.md` R1 to R3.
 - `profiles.json` does not sync between computers (`packages/sync/src/profile.ts:57-68`). The new texts call what Drive keeps "conta sincronizada"; "perfil" is only the controller's.

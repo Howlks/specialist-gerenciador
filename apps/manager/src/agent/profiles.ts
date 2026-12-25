@@ -5,9 +5,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
-import { type ContextController, createContextController, pinMatch } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, type ProfileChangeResult, createContextController, pinMatch, withFilterFile } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
-import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
+import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -163,10 +163,13 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     return { ...d, catalogItems: now?.catalogItems ?? [], ...(now?.tools ? { tools: now.tools } : {}) }
   }
 
-  function change(ctl: ContextController, r: ChangeResult): ProfileChange {
+  function change(ctl: ContextController, r: ProfileChangeResult): ProfileChange {
     const total = ctl.context([r.ai])[0]?.total ?? 0
     const cat = catalog()
+    const f = r.toolFilters
+    const tools = f && [...f.filtered.map((x) => ({ connector: x.connector, on: x.enabled.length, total: x.total, off: x.disabled.map((d) => d.name) })), ...f.released.map((connector) => ({ connector, on: 0, total: 0, off: [] }))]
     return {
+      ...(tools?.length ? { tools } : {}),
       enable: r.enable.map(changeItem),
       store: r.store.map(changeItem),
       pinned: r.pinned.map(changeItem),
@@ -174,7 +177,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
       total: total - r.savings,
       budget: ctl.profilesConfig().budget?.[r.ai] ?? null,
       restart: r.restartNeeded,
-      files: filesThatChange(r, ctl.library.folder).map(tilde),
+      files: withFilterFile(filesThatChange(r, ctl.library.folder), r).map(tilde),
       security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
     }
   }
@@ -228,7 +231,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
   const budget = (ai: Ai, tokens: number | null, lang: Lang) => write(lang, (ctl) => void ctl.setBudget(ai, tokens))
 
   /** Runs the change if it is still the one the window showed (R16); the library's own words go to the log when an item fails. */
-  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ChangeResult | null): RunStep {
+  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ProfileChangeResult | null): RunStep {
     const T = texts(lang)
     return {
       k: 'fn',

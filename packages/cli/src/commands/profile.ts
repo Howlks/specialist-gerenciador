@@ -79,16 +79,18 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     // Every AI is checked before the first one changes.
     if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
     let nothing = true
+    let failed = false
     for (const ai of askedAis(ctl, flags)) {
       const r = ctl.restore(ai, { simulate: !!flags.dryRun })
       if (!r) continue
       nothing = false
+      failed ||= r.errors.length > 0
       showChange(r)
     }
     if (nothing) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
-    else if (!flags.dryRun) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
+    else if (!flags.dryRun && !failed) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
     say()
-    return 0
+    return failed ? 1 : 0
   }
   if (!name) return list(ctl)
   if (action) {

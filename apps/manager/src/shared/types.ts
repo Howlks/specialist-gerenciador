@@ -371,6 +371,8 @@ export interface ProfileChange {
   enable: ChangeItem[]
   store: ChangeItem[]
   pinned: ChangeItem[]
+  /** Connectors that keep only some tools (`on` of `total`); a `total` of 0: the connector gets back the ones a profile turned off. */
+  tools?: { connector: string; on: number; total: number; off: string[] }[]
   savings: number
   /** Tokens in every conversation afterwards. */
   total: number
