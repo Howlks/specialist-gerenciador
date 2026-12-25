@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "tips.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "journeys.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "social-links.yml", "submission-received.yml", "tips.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -396,6 +396,21 @@ test("the social links: triggers, gate, permissions, labels and the daily link c
   assert.match(wf.text, /git add data\/social\.json\n\s+git commit -m "chore\(community\): update the social links"/);
 });
 
+test("the answer to a submission: its own workflow, one job for each issue, comments only, nothing of the issue but its number (github-surfaces R11)", () => {
+  const wf = byFile["submission-received.yml"];
+  assert.deepEqual(wf.triggers, ["issues", "workflow_dispatch"]);
+  assert.deepEqual(list(children(children(wf.on).issues.lines).types.value), ["labeled"]);
+  assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
+  const job = wf.jobs.answer;
+  assert.deepEqual(job.concurrency, { group: "submission-received-${{ github.event.issue.number || inputs.issue }}", "cancel-in-progress": "false" });
+  assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && /);
+  assert.deepEqual([...job.if.matchAll(/label\.name == '([^']+)'/g)].map((m) => m[1]), ["pack", "profile", "tip", "social"]);
+  assert.deepEqual(job.runs, ['node scripts/received.mjs "$ISSUE"']);
+  assert.doesNotMatch(wf.text, /github\.event\.issue\.(title|body|user)/);
+  // Its failure holds nobody: the site is published after the showcase, the tips and the links, never after this one.
+  assert.ok(!byFile["publicar-site.yml"].text.includes(`"${wf.name}"`));
+});
+
 test("a workflow that pushes has a concurrency group that does not cancel (gates-and-secrets R26)", () => {
   let pushing = 0;
   for (const wf of workflows) {
@@ -689,8 +704,8 @@ test("the pull request policy: only on a pull request, read only, the number thr
 test("the robot watch: every robot in its list, no gate, issues only, the run through env, nothing installed (method-gates R23)", () => {
   const wf = byFile["robot-watch.yml"];
   assert.deepEqual(wf.triggers, ["workflow_run", "workflow_dispatch"]);
-  // Every workflow with a schedule, plus the release and the site. A new robot must join the list, by its exact name.
-  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml"].includes(w.file)).map((w) => w.name);
+  // Every workflow with a schedule, plus the release, the site and the ones that answer an issue. A new robot must join the list, by its exact name.
+  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml", "claims.yml", "propor-projeto.yml", "submission-received.yml"].includes(w.file)).map((w) => w.name);
   const on = children(children(wf.on).workflow_run.lines);
   const watched = on.workflows.lines.filter((l) => l.trim().startsWith("- ")).map((l) => unquote(l.trim().slice(2)));
   assert.deepEqual([...watched].sort(), [...robots].sort());

@@ -247,6 +247,17 @@ export async function backToReview(gh, n, kind = "pack") {
   await gh.comment(n, BACK_TO_REVIEW_TEXT[kind] ?? BACK_TO_REVIEW);
 }
 
+/** The robot's one comment on an issue, by the hidden mark on its first line: edited, or created when there is none. */
+export async function upsertComment(gh, issue, body, marker) {
+  const mine = (await gh.comments(issue)).filter((c) => c?.user?.login === "github-actions[bot]" && String(c.body || "").startsWith(marker)).pop();
+  if (mine) {
+    await gh.updateComment(mine.id, body);
+    return "edited";
+  }
+  await gh.comment(issue, body);
+  return "created";
+}
+
 async function main([command, ...args]) {
   const gh = github({ token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "", repo: process.env.GITHUB_REPOSITORY || DEFAULT_REPO });
   if (command === "labels") {

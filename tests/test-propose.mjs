@@ -8,7 +8,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { MARKER, repositoryField, alreadyKnown, detectComponents, draftCard, nameList, shownName, shownPath, commentBody, propose, upsertComment, runIssue, repoFacts } from "../scripts/propose.mjs";
+import { CHECKS, FINDING_LEVEL } from "../scripts/security-rules.mjs";
+import { CHECK_NAMES, FINDING_NAMES, MARKER, MAX_BODY, repositoryField, alreadyKnown, detectComponents, draftCard, nameList, shownName, shownPath, commentBody, propose, upsertComment, runIssue, repoFacts } from "../scripts/propose.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const text = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
@@ -229,6 +230,9 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
     assert.match(body, new RegExp(`lido por padrões no commit ${r.commit.slice(0, 7)}; não é veredito`, "i"));
     assert.match(body, /uso avançado/);
     assert.match(body, /`injecao` \(warning\) · `skills\/a\/SKILL\.md:2`/);
+    assert.match(body, /^- Gives the AI orders · Dá ordens à IA: `injecao` \(warning\)/m);
+    assert.match(body, /^- Known source · Origem conhecida: /m);
+    assert.doesNotMatch(body, /`(origem|licenca|manutencao|comunidade|oficial|comandos|conteudo)`/);
     assert.match(body, /`pacote-inexistente` \(risk\) · `npm:pacote-falso`/);
     assert.match(body, /Skills \(1\): `a`/, "docs/ is ignored");
     assert.match(body, /Connectors · Conectores \(2\): `um`, `dois`/);
@@ -257,7 +261,7 @@ test("comment: past 1,500 files of interest it says how many were read and how m
   assert.doesNotMatch(commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 3, reading: { overLimit: 0 }, card: { repo: "d/r" }, security }), /files of interest/);
   // Up to 12 findings (R10).
   const many = { ...security, level: "warning", findings: Array.from({ length: 20 }, (_, i) => ({ id: "injecao", level: "warning", file: `skills/s${i}/SKILL.md`, linha: 1, trecho: "x" })) };
-  assert.equal((commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 20, reading: { overLimit: 0 }, card: { repo: "d/r" }, security: many }).match(/^- `injecao`/gm) || []).length, 12);
+  assert.equal((commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 20, reading: { overLimit: 0 }, card: { repo: "d/r" }, security: many }).match(/^- .+: `injecao`/gm) || []).length, 12);
 });
 
 test("comment: the marked comment of the bot is edited, never a second one (R13)", async () => {
@@ -278,7 +282,7 @@ test("Action: issue event without the field gives no comment; Run workflow needs
   const gh = (issue) => ({ issue: async () => issue, comments: async () => [], comment: async () => assert.fail("no comment"), updateComment: async () => assert.fail("no comment") });
   const run = () => assert.fail("nothing to read");
   const log = () => {};
-  assert.equal(await runIssue({ issue: 1, env: { GITHUB_EVENT_NAME: "issues", ISSUE_BODY: "Weekly candidates\n- [ ] a/b" }, gh: gh(null), run, log }), null);
+  assert.equal(await runIssue({ issue: 1, env: { GITHUB_EVENT_NAME: "issues" }, gh: gh({ labels: [{ name: "curation" }], body: `Weekly candidates\n${"- [ ] a/b\n".repeat(5000)}` }), run, log }), null);
   assert.equal(await runIssue({ issue: 1, env: { GITHUB_EVENT_NAME: "workflow_dispatch" }, gh: gh({ labels: [{ name: "bug" }], body: "### Repositório\n\nhttps://github.com/a/b" }), run, log }), null);
   const posted = [];
   const ok = { issue: async () => ({ labels: [{ name: "curadoria" }], body: "### Repositório\n\nhttps://github.com/a/b" }), comments: async () => [], comment: async (n, b) => posted.push(b), updateComment: async () => assert.fail() };
@@ -286,7 +290,29 @@ test("Action: issue event without the field gives no comment; Run workflow needs
   assert.match(posted[0], /`ab`/);
 });
 
-test("Action file: triggers, permissions, label and gate, limit, concurrency, the body only in env (R15, R16)", () => {
+test("Action: an issue too long to read gets a comment that says so, and nothing is read (R16)", async () => {
+  for (const [size, tooLong] of [[MAX_BODY, false], [MAX_BODY + 1, true], [65536, true]]) {
+    const start = "### Repository · Repositório\n\nhttps://github.com/a/b\n\n### What it is for\n\n";
+    const posted = [];
+    const gh = { issue: async () => ({ labels: [{ name: "curation" }], body: start + "語".repeat(size - start.length) }), comments: async () => [], comment: async (n, b) => posted.push(b) };
+    let read = 0;
+    assert.equal(await runIssue({ issue: 3, env: { GITHUB_EVENT_NAME: "issues" }, gh, run: async () => (read++, { today: TODAY, refused: true }), log: () => {} }), "created");
+    assert.equal(read, tooLong ? 0 : 1);
+    assert.equal(/too long to read .* · Esta issue é longa demais/.test(posted[0]), tooLong);
+    assert.ok(posted[0].startsWith(MARKER) && !posted[0].includes("語"));
+  }
+});
+
+test("comment: every check and every finding of the scan has a name in both languages (R10)", () => {
+  assert.deepEqual(Object.keys(CHECK_NAMES).sort(), [...CHECKS].sort());
+  assert.deepEqual(Object.keys(FINDING_NAMES).sort(), Object.keys(FINDING_LEVEL).sort());
+  for (const name of [...Object.values(CHECK_NAMES), ...Object.values(FINDING_NAMES)]) {
+    assert.match(name, /^[\x20-\x7E]+ · .+$/);
+    assert.doesNotMatch(name, /\bsegur[oa]\b|\bsafe\b|\bsecure\b/i);
+  }
+});
+
+test("Action file: triggers, permissions, label and gate, limit, concurrency, only the issue number comes in (R15, R16)", () => {
   const wf = text(".github/workflows/propor-projeto.yml");
   assert.match(wf, /issues:\n\s+types: \[opened, edited, labeled\]/);
   assert.match(wf, /workflow_dispatch:\n\s+inputs:\n\s+issue:/);
@@ -299,8 +325,7 @@ test("Action file: triggers, permissions, label and gate, limit, concurrency, th
   assert.match(cond, /contains\(github\.event\.issue\.labels\.\*\.name, 'curation'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'curadoria'\)/);
   assert.match(cond, /\(github\.event\.action != 'labeled' \|\| github\.event\.label\.name == 'curation' \|\| github\.event\.label\.name == 'curadoria'\)\)$/, "another label added does not read again");
   assert.doesNotMatch(wf, /github\.event\.issue\.title/, "the title is not read");
-  const bodyLines = wf.split("\n").filter((l) => l.includes("github.event.issue.body"));
-  assert.deepEqual(bodyLines.map((l) => l.trim()), ["ISSUE_BODY: ${{ github.event.issue.body }}"], "the body only in env");
+  assert.doesNotMatch(wf, /github\.event\.issue\.body/, "a long body does not fit the environment");
   assert.match(wf, /run: node scripts\/propose\.mjs --issue "\$ISSUE"/);
   assert.match(wf, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
   assert.doesNotMatch(wf, /git push|gh pr create|--add-label|data\//);

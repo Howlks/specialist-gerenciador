@@ -1,0 +1,45 @@
+name: Submission received · Envio recebido
+
+# Answers a pack, a profile, a tip or a link sent by its form with one comment: it arrived, a person reviews it, how to
+# change it and how to take it back. See docs/specs/operations/github-surfaces.md R11.
+# A workflow of its own, on purpose: the robots of the showcase, the tips and the links have one waiting place each and
+# publish the site when they pass. A comment that fails there would hold them, and a burst of submissions would lose answers.
+# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Submission issue number · Número da issue do envio"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  answer:
+    name: Answer the submission · Responder o envio
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && (github.event.label.name == 'pack' || github.event.label.name == 'profile' || github.event.label.name == 'tip' || github.event.label.name == 'social'))
+    # One at a time for each issue, so two labels added together never give two comments.
+    concurrency:
+      group: submission-received-${{ github.event.issue.number || inputs.issue }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Only the number comes in; the script reads the issue by it.
+      - name: Comment once · Comentar uma vez
+        run: node scripts/received.mjs "$ISSUE"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}

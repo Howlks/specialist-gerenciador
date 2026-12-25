@@ -2,7 +2,8 @@ name: Robot watch · Vigia dos robôs
 
 # Nothing fails in silence (docs/specs/operations/method-gates.md R23): when a robot ends in failure, one issue is opened
 # for that workflow, or the open one gets a comment with the run; the next run that passes closes it.
-# The list below is every workflow with a schedule, plus the release and the site: a new robot joins it (a test checks).
+# The list below is every workflow with a schedule, plus the release, the site and the ones that answer an issue: a new
+# robot joins it (a test checks).
 # No SA_AUTOMACAO gate, on purpose: the job writes issues only. It runs the script of the default branch, never the
 # commit of the run it watches, and installs nothing. "Run workflow" tries it with a made-up name and conclusion.
 on:
@@ -22,6 +23,9 @@ on:
       - "Numbers dashboard · Painel de números"
       - "Weekly newsletter · Newsletter semanal"
       - "Repository health · Saúde do repositório"
+      - "Author claim · Pedido de autoria"
+      - "Project reading · Leitura do projeto"
+      - "Submission received · Envio recebido"
     types: [completed]
   workflow_dispatch:
     inputs:

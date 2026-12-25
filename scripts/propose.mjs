@@ -4,7 +4,7 @@
 // brings, runs the security scan over what was read and writes a draft card. Only curation decides what goes into
 // the catalog: nothing here writes to data/, changes a label or opens a pull request.
 // Usage: npm run propose -- https://github.com/<owner>/<repo>    prints the comment, creates and edits nothing
-//        node scripts/propose.mjs --issue <n>                   the Action: comments on the issue (ISSUE_BODY on an issue event)
+//        node scripts/propose.mjs --issue <n>                   the Action: comments on the issue
 import { readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ import { IGNORE, buildSecurity, bySeverity } from "./security-rules.mjs";
 import { checkPackages, githubAddress, queryPackage, MAX_FINDINGS, PACKAGES_TOTAL_MS } from "./security-read.mjs";
 import { scanRepo } from "./security.mjs";
 import { validateId } from "./validate.mjs";
-import { github, hasLabel } from "./github.mjs";
+import { github, hasLabel, upsertComment as upsert } from "./github.mjs";
 import { isMain } from "./is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,6 +26,8 @@ const NAME_RE = /^[A-Za-z0-9][\w.:-]{0,63}$/;
 const PATH_RE = /^[\w ./@()+~-]+$/;
 const PLUGIN_NAME_RE = /^[a-z0-9][a-z0-9._-]*$/;
 const MAX_NAMES = 50;
+/** An issue longer than this is not read (R16): the form asks for an address and a few lines, and GitHub takes 65,536 characters. */
+export const MAX_BODY = 20000;
 const NOT_CHECKED = "not checked · não conferido";
 
 /**
@@ -161,6 +163,43 @@ export function draftCard({ repo, componentes, manifestos = [], ids = new Set() 
   return card;
 }
 
+/** What each check and each finding of the scan says, English first: the ids are for the code (R10). */
+export const CHECK_NAMES = {
+  origem: "Known source · Origem conhecida",
+  licenca: "Open license · Licença aberta",
+  manutencao: "Maintained · Em manutenção",
+  popular: "Used by many · Usado por muita gente",
+  comunidade: "Several contributors · Vários contribuidores",
+  oficial: "Official · Oficial",
+  comandos: "Install commands · Comandos de instalação",
+  conteudo: "Content read · Conteúdo lido",
+};
+export const FINDING_NAMES = {
+  "script-internet": "Runs a script from the internet · Roda um script da internet",
+  sudo: "Asks for administrator rights · Pede permissão de administrador",
+  "apaga-arquivos": "Deletes whole folders · Apaga pastas inteiras",
+  "envia-dados": "Sends data out · Envia dados para fora",
+  credenciais: "Reads keys or passwords · Lê chaves ou senhas",
+  injecao: "Gives the AI orders · Dá ordens à IA",
+  ofuscado: "Hidden code · Código escondido",
+  hooks: "Runs by itself in the AI · Roda sozinho na IA",
+  telemetria: "Usage statistics · Estatísticas de uso",
+  "sem-licenca": "No open license · Sem licença aberta",
+  "nao-comercial": "Not for commercial use · Não serve para uso comercial",
+  arquivado: "Archived project · Projeto arquivado",
+  parado: "No recent updates · Sem atualização recente",
+  novo: "New or little known · Novo ou pouco conhecido",
+  "texto-oculto": "Invisible text · Texto invisível",
+  "instrucao-escondida": "Hidden instruction · Instrução escondida",
+  "baixa-e-executa": "Downloads and runs a file · Baixa e executa um arquivo",
+  "comando-ao-carregar": "Runs a command when loaded · Roda um comando ao carregar",
+  "pacote-malicioso": "Malicious package · Pacote malicioso",
+  "pacote-inexistente": "Package that does not exist · Pacote que não existe",
+  "pacote-vulneravel": "Package with a known flaw · Pacote com falha conhecida",
+  "pacote-recente": "Very recent package · Pacote muito recente",
+  "pos-instalacao": "Runs a script after installing · Roda um script depois de instalar",
+  binario: "Compiled file, not read · Arquivo compilado, não lido",
+};
 const CHECK = (ok) => (ok === true ? "ok" : ok === false ? "no · não" : NOT_CHECKED);
 const ACCEPTED = "The address must be `https://github.com/<owner>/<repo>` (`.git` and a trailing `/` are accepted; no other host, `http`, `www`, user, port, path after the repository, `?` or `#`). · O endereço precisa ser `https://github.com/<dono>/<repo>` (aceita `.git` e `/` no fim; sem outro host, `http`, `www`, usuário, porta, caminho depois do repositório, `?` ou `#`).";
 
@@ -190,6 +229,7 @@ const shownPackage = (p) => (/^(npm|pypi):[\w.@/+~-]+$/.test(String(p)) ? String
 export function commentBody(r) {
   const today = r.today;
   if (r.refused) return [...header(today), ACCEPTED, ""].join("\n");
+  if (r.tooLong) return [...header(today), `This issue is too long to read (over ${MAX_BODY} characters). Edit it and keep the address and a few lines. · Esta issue é longa demais para ler (mais de ${MAX_BODY} caracteres). Edite e deixe o endereço e poucas linhas.`, ""].join("\n");
   if (r.known) {
     const what = r.known.id ? `Already in the catalog as \`${shownName(r.known.id)}\`. · Já está no catálogo como \`${shownName(r.known.id)}\`.` : "Already evaluated and out of the catalog. · Já avaliado e fora do catálogo.";
     return [...header(today), what, ""].join("\n");
@@ -210,13 +250,13 @@ export function commentBody(r) {
   const security = r.security;
   const short = r.commit.slice(0, 7);
   out.push(`**Security · Segurança**: \`${security.level}\``, `Read by patterns at commit ${short}; not a verdict. · Lido por padrões no commit ${short}; não é veredito.`, "");
-  for (const k of security.checks) out.push(`- \`${k.id}\`: ${CHECK(k.ok)}`);
+  for (const k of security.checks) out.push(`- ${CHECK_NAMES[k.id] ?? `\`${shownName(k.id)}\``}: ${CHECK(k.ok)}`);
   const findings = security.findings.slice().sort(bySeverity).slice(0, MAX_FINDINGS);
   if (findings.length) {
     out.push("", "Findings · Achados:");
     for (const a of findings) {
       const where = a.package ? shownPackage(a.package) : a.file ? `${shownPath(a.file)}${a.linha ? `:${a.linha}` : ""}` : "";
-      out.push(`- \`${shownName(a.id)}\` (${a.level})${where ? ` · \`${where}\`` : ""}`);
+      out.push(`- ${FINDING_NAMES[a.id] ? `${FINDING_NAMES[a.id]}: ` : ""}\`${shownName(a.id)}\` (${a.level})${where ? ` · \`${where}\`` : ""}`);
     }
   }
   if (security.level === "risk") out.push("", "At risk: the item only goes in as advanced use, with the risk warning. · Em risco: o item só entra como uso avançado, com o aviso de risco.");
@@ -264,36 +304,26 @@ export async function propose(address, { token = "", fetch = globalThis.fetch, q
 }
 
 /** Edits the robot's comment with the marker, or creates it when there is none (R13). Returns "edited" or "created". */
-export async function upsertComment(gh, issue, body) {
-  const mine = (await gh.comments(issue)).filter((c) => c?.user?.login === "github-actions[bot]" && String(c.body || "").startsWith(MARKER)).pop();
-  if (mine) {
-    await gh.updateComment(mine.id, body);
-    return "edited";
-  }
-  await gh.comment(issue, body);
-  return "created";
-}
+export const upsertComment = (gh, issue, body) => upsert(gh, issue, body, MARKER);
 
 /**
- * The Action (R15, R16): the issue body comes from ISSUE_BODY on an issue event (the workflow's `if` already checked the
- * label); on "Run workflow" the issue is read by its number and needs the curation label. No heading: no comment.
+ * The Action (R15, R16): the issue is read by its number and needs the curation label. No heading: no comment. The body never
+ * goes through the environment, where Linux takes 128 KB at most: a long one stopped the run before it could answer.
  */
 export async function runIssue({ issue, env = process.env, gh = github({ token: env.GITHUB_TOKEN || "", repo: env.GITHUB_REPOSITORY || undefined }), run = propose, log = console.log } = {}) {
-  let body = env.ISSUE_BODY;
-  if (env.GITHUB_EVENT_NAME !== "issues") {
-    const raw = await gh.issue(issue);
-    if (raw.pull_request || !hasLabel(raw.labels, "curation")) {
-      log(`Issue #${issue} has no curation label: nothing to read.`);
-      return null;
-    }
-    body = raw.body;
+  const raw = await gh.issue(issue);
+  if (raw.pull_request || !hasLabel(raw.labels, "curation")) {
+    log(`Issue #${issue} has no curation label: nothing to read.`);
+    return null;
   }
+  const body = String(raw.body ?? "");
   const address = repositoryField(body);
   if (address === null) {
     log(`Issue #${issue} has no "Repository" field: no comment.`);
     return null;
   }
-  const text = commentBody(await run(address, { token: env.GITHUB_TOKEN || "" }));
+  const read = body.length > MAX_BODY ? { today: new Date().toISOString().slice(0, 10), tooLong: true } : await run(address, { token: env.GITHUB_TOKEN || "" });
+  const text = commentBody(read);
   const done = await upsertComment(gh, issue, text);
   log(`Comment ${done} on issue #${issue}.`);
   return done;
