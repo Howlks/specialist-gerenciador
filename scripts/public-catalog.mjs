@@ -46,8 +46,9 @@ export function buildPublicCatalog({ catalog, stats, config, security = readIfEx
   for (const m of catalog.items) perRepo.set(m.repo, (perRepo.get(m.repo) || 0) + 1);
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
-  // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
-  const items = catalog.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
+  // (connector-tools R4); the list itself passes through as it is. `videoQuery` and `unpinned` are
+  // curation only (catalog-format R4).
+  const items = catalog.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, unpinned: _buildOnly, added: _handAdded, ...item }) => {
     const s = stats.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, security.repos?.[item.repo]?.tokens) : undefined;
     return gateRisk({

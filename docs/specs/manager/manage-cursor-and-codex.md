@@ -44,7 +44,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 ## Files
 
 - `packages/core/src/ai-recipe.ts:144` — `aiRecipe`, the skill and connector recipe per AI; `:72` — `readMcpAdd` (R11, R12)
-- `packages/core/src/plan.ts:153`, `:419` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:207` — `Step` with `mcp` (R10, R12, R14)
+- `packages/core/src/plan.ts:153`, `:426` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:209` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:73` — `planRemoval`; `:133` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:454-463` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:71` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:70` — `registerServer`; `packages/cli/src/install/print.ts:69` — `printPlan` with "Destino" (R13, R16)

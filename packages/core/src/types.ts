@@ -87,6 +87,8 @@ export interface CatalogItem {
   models?: unknown
   /** The program, or another command of its package, replaces itself with newer versions: `note` says so, with the version the install takes and the author's switch (core/install-plan.md R15). */
   selfUpdate?: number | boolean
+  /** Something comes without a fixed version, in the install or later: `note` says what and when (core/install-plan.md R15). */
+  unpinnedNote?: number | boolean
   os: Record<OS, number | boolean>
   deps: string[]
   need: string[]

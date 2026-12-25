@@ -227,6 +227,7 @@ export const screens = {
   'w.new': (l, n) => `Projetos novos, com menos de ${n} estrelas: ${l}. Confira o código antes.`,
   'w.risk': (l) => `A análise de segurança achou risco em: ${l}. Leia os alertas do item antes de instalar.`,
   'w.private': (l) => `Itens privados, sem verificação do Specialist Agent: ${l}. Confira o código antes de instalar.`,
+  'w.newest': (l) => `Instalam a versão mais nova que houver na hora, que pode ser mais nova que a analisada: ${l}.`,
   'w.torch': (cuda) => `Programas com PyTorch vão usar a versão ${cuda ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`,
   'plan.to': 'Instalar em',
   'plan.toNote': (ai) => `Mostrando o que falta no ${ai}: as instalações desta janela vão para ele.`,
