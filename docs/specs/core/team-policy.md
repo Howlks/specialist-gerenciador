@@ -17,8 +17,8 @@ R5. The policy only tightens: an allowed or required item keeps every warning, t
 
 **Evaluation**
 R6. Each file decides on its own, the project's first, and one refusal is enough: `forbidden-item`, `forbidden-owner` or `not-allowed`. Forbidden beats allowed.
-R7. An item answers for every owner it comes from: the one of `repo`, of its clone address and of the plugin marketplaces its commands add (`itemOwners`). One forbidden owner refuses it; the allowed list needs all of them, or the item's id. A private catalog item is allowed only by its id, since its owner is the private file's own word.
-R8. `buildPlan` takes `policy`. With any refused item, dependencies and packs included, the plan has `refused` (`id`, `reason`, `owner`, `scope`, `file`, `via`) and empty `items`: the whole request installs nothing, whoever runs the plan.
+R7. An item answers for every owner it comes from: the one of `repo`, of its clone address and of the plugin marketplaces and skills (`skills add`) its commands add (`itemOwners`). One forbidden owner refuses it; the allowed list needs all of them, or the item's id. A private catalog item is allowed only by its id, since its owner is the private file's own word.
+R8. `buildPlan` takes `policy`. With any refused item, dependencies and packs included, the plan has `refused` (`id`, `reason`, `owner`, `scope`, `file`, `via`) and empty `items`: the whole request installs nothing, whoever runs the plan. It comes before any step, so a refused item at its analyzed commit (`install-plan.md` R25) is neither cloned nor fetched.
 
 **Where it applies**
 R9. `install`, `project` and `profile import` print the refused items, the reason and the file, install nothing and exit with 1, also with `--yes` and `--dry-run`. `open`, `link` and the window step of `project` stop before asking the manager.
@@ -26,6 +26,7 @@ R10. Connector: `install_plan` answers `refused` and empty `items`; `open_in_app
 
 R15. Changes of what the AI loads follow it too. `profile <name>`, `profile --restore`, `profile import`, the profile that `project` offers and `library return` never turn on a refused item; those and `library store` never stash a required one, and `remove` never takes one out, in any AI. The message says which file decided. The whole change stops, with nothing done and exit 1, also with `--dry-run` or `--all`. For a profile it gives the `profile pin <id>` that keeps the item on. `project` leaves a required extra item out of what it offers to stash. An item that is required and refused at once may leave. An invalid policy stops the change (R4). `backup pull` brings the rest and leaves a refused item out (`git-backup.md` R22); `overlap` does not suggest taking out a required one (`cross-project-overlap.md` R15).
 R16. Connector: `activate_profile` answers `refused` and `required`, with no `command`, for a profile the terminal would refuse. `recommend` leaves out an item the policy refuses or that brings a refused one along, never turns on a refused item and never stashes a required one; it judges private items even when they are hidden from the AI. An invalid policy answers as in R10.
+R17. `analyze <address>` ends with what `install` would answer here (`repoRefusals`): each catalog item of that repository, by `repo` or clone address, that a policy refuses, or the repository itself, by its owner, when it is in no item; an item curation blocked, with its note; and the problems of an invalid policy. With none of these it says nothing. The reading and the exit code stay the same (`planned/analyze-outside-item.md` R1). A folder has no address, so no policy judges it. The policy has no field for a security level: the level only warns (R5).
 
 **Check and audit**
 R11. `project --check` applies the policies to `specialist.json`, without reading the computer: it exits with 1 when a listed item or one of its dependencies is refused, a required one is not listed or a file is invalid. `--json` prints `{ version, ok, items, problems, warnings, policy }`.
@@ -37,18 +38,20 @@ R14. The agent calls `requirePolicy` without a project (it does not know the fol
 
 ## Files
 
-- `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:156` — `refusedItems`; `:248` — `auditPolicy` (R2, R3, R6 to R8, R13)
+- `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:172` — `refusedItems`; `:264` — `auditPolicy` (R2, R3, R6 to R8, R13)
 - `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:61` — `loadPolicy`; `:72` — `PolicyError`; `:86` — `requirePolicy` (R1, R4)
-- `packages/core/src/plan.ts:350` — `buildPlan` (R8)
+- `packages/core/src/plan.ts:364` — `buildPlan` (R8)
 - `packages/cli/src/policy.ts:16` — `cliPolicy`; `:26` — `printRefused`; `:46` — `stopBeforeManager` (R9); `:67` — `contextPolicy`; `:76` — `contextRefusals`; `:85` — `stopContextChange` (R15, R16)
+- `packages/cli/src/commands/analyze.ts` — `printInstallAnswer` (R17)
 - `packages/core/src/node/recommend.ts:167` — `recommend` (R16)
 - `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
 - `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:254` — `createTools` (R10)
 
 ## Tests
 
-- `packages/core/test/policy.test.ts` — R1 to R8 and the audit lists; `packages/core/test/recommend.test.ts` — R16
+- `packages/core/test/policy.test.ts` — R1 to R8, R17 and the audit lists; `packages/core/test/recommend.test.ts` — R16
 - `packages/cli/test/policy.test.ts` — R4, R9 to R13, R15 and R16, with a fake home and a fake `executePlan`; the computer stays the same
+- `packages/cli/test/analyze.test.ts` — R17: the same answer as the plan for each policy, a blocked item and an invalid file, on a local repository
 
 ## Known failures
 

@@ -101,8 +101,8 @@ export function parsePolicy(text: string): { policy: Policy | null; problems: Bi
 type OwnedItem = Pick<CatalogItem, 'id' | 'repo' | 'i'> & { private?: unknown }
 
 /**
- * Every GitHub owner an item comes from, in lowercase: the one of `repo`, of the address it clones and of the plugin
- * marketplaces its commands add. An item listed under one owner and installed from another answers for both.
+ * Every GitHub owner an item comes from, in lowercase: the one of `repo`, of the address it clones (the analyzed commit is
+ * fetched from it) and of the plugin marketplaces and the skills its commands add. An item listed under one owner and installed from another answers for both.
  */
 export function itemOwners(m: Pick<CatalogItem, 'repo' | 'i'>): string[] {
   const out = new Set<string>()
@@ -113,7 +113,7 @@ export function itemOwners(m: Pick<CatalogItem, 'repo' | 'i'>): string[] {
   add(m.repo)
   add(githubRepoOf(m.i?.url))
   for (const c of [...(m.i?.c ?? []), ...(m.i?.all ?? [])]) {
-    const source = /\bplugin\s+marketplace\s+add\s+["']?([^\s"']+)/i.exec(c)?.[1]
+    const source = /\b(?:plugin\s+marketplace|skills(?:@[\w.-]+)?)\s+add\s+["']?([^\s"']+)/i.exec(c)?.[1]
     if (source) add(githubRepoOf(source) ?? (/^[\w-]+\/[\w.-]+/.test(source) ? source : null))
   }
   return [...out]
@@ -146,6 +146,22 @@ export function policyRefusal(m: OwnedItem, sources: readonly PolicySource[]): P
     if (isPrivate(m) || !owners.length || !owners.every((o) => allowed.owners.includes(o))) return { ...at, reason: 'not-allowed' }
   }
   return null
+}
+
+/** The items that come from a GitHub repository (`owner/repo`, any case), by `repo` or by the address they clone. */
+export function itemsOfRepo<T extends Pick<CatalogItem, 'repo' | 'i'>>(repo: string, items: readonly T[]): T[] {
+  const same = (r: string | null | undefined) => r?.toLowerCase() === repo.toLowerCase()
+  return items.filter((m) => same(m.repo) || same(githubRepoOf(m.i?.url)))
+}
+
+/**
+ * What the policies say of a repository, for `analyze`: the same answer `install` gives for each catalog item that comes
+ * from it. With none, the repository answers by its owner, with `owner/repo` as the id.
+ */
+export function repoRefusals(repo: string, items: readonly CatalogItem[], sources: readonly PolicySource[]): PolicyRefusal[] {
+  const from: OwnedItem[] = itemsOfRepo(repo, items)
+  if (!from.length) from.push({ id: repo, repo, i: { t: 'info' } })
+  return from.flatMap((m) => policyRefusal(m, sources) ?? [])
 }
 
 /** A refused item of a plan; `via` is the item that pulled it in, when it is a dependency. */

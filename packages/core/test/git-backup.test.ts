@@ -231,6 +231,25 @@ describe('what a send takes out of the repository', { timeout: 180000 }, () => {
     expect(readFileSync(join(c.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8')).toBe(readFileSync(join(computer().home, '.claude', 'skills', 'sql-helper', 'SKILL.md'), 'utf8'))
   })
 
+  it('what curation blocked does not come in, and stays in the repository; what has a risk comes in and is named', () => {
+    const a = computer()
+    const url = bare(a)
+    store(a, ...NAMES)
+    push(a, { url })
+    const security: Record<string, object> = { 'sql-helper': { level: 'ok', reviewed: { level: 'risk', blocked: true, note: 'x' } }, 'remotion-video': { level: 'risk' } }
+    const read = { items: NAMES.map((n) => ({ ...entry(n), ...(security[n] ? { security: security[n] } : {}) })), packs: [] } as unknown as Catalog
+    const b = empty()
+    const plan = planPull(b.ctl, { url, git: b.git, catalog: read })
+    expect(plan.refused).toMatchObject([{ id: id('sql-helper'), ai: 'claude', blocked: { id: 'sql-helper' } }])
+    expect(plan.risk.map((m) => m.id)).toEqual(['remotion-video'])
+    applyPull(b.ctl, plan)
+    expect(b.ctl.library.read().stored.map((s) => s.id).sort()).toEqual([id('frontend-ui'), id('remotion-video')])
+    drop(b, 'frontend-ui')
+    expect(push(b, { catalog: read })).toMatchObject({ removed: [{ id: id('frontend-ui') }], kept: [{ id: id('sql-helper'), reason: 'blocked' }] })
+    // A policy that refuses it too is the reason shown, as in an install.
+    expect(planPull(empty().ctl, { url, git: b.git, catalog: read, policies: forbid('sql-helper') }).refused).toMatchObject([{ policy: { reason: 'forbidden-item' } }])
+  })
+
   it('an item that was here is kept too when the policy that refuses it came later', () => {
     const a = computer()
     const url = bare(a)

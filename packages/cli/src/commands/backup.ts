@@ -2,6 +2,8 @@
 // core (`@specialist-agent/core/node/git-backup`); here are the plan, the question and the messages.
 import { GitBackupError, applyPull, applyPush, gitBackupHistory, planPull, planPush, type GitKept, type GitLeftOut, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { blockedNote } from '@specialist-agent/core/filters'
+import { planWarnings } from '@specialist-agent/core/plan'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { hasPrivateFolder } from '@specialist-agent/core/node/private-catalog'
 import type { PolicySource } from '@specialist-agent/core/policy'
@@ -10,7 +12,7 @@ import type { ImportStatus } from 'specialist-context'
 import { UsageError, flagName, type Flags } from '../args.ts'
 import { USER_DIR, loadCliCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
-import { say as tx } from '../lang.ts'
+import { langOf, say as tx } from '../lang.ts'
 import { cliPolicy, refusalLine } from '../policy.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
 
@@ -35,6 +37,7 @@ const KEPT: Record<GitKept['reason'], (k: GitKept) => string> = {
   },
   inAi: () => tx('mantido: voltou para a IA e continua nela', 'kept: it went back to the AI and is still there'),
   policy: () => tx('mantido: a política do seu time não permite este item aqui', "kept: your team's policy does not allow it here"),
+  blocked: () => tx('mantido: a curadoria do Specialist Agent bloqueou este item', 'kept: Specialist Agent curation blocked it'),
   notHere: () => tx('mantido: não entrou na biblioteca deste computador', "kept: it did not come into this computer's library"),
 }
 
@@ -137,11 +140,23 @@ function showPull(p: PullPlan, catalog: Catalog): void {
   if (p.result.profiles === 'written') say(`    profiles.json: ${STATUS.imported()}`)
   if (p.result.profiles === 'kept') say(`    profiles.json: ${tx('fica o deste computador', "this computer's stays")}`)
   if (p.result.profiles === 'invalid') say(`    profiles.json: ${STATUS.refused()}`)
-  if (p.refused.length) {
-    const { byId } = indexCatalog(catalog)
+  const index = indexCatalog(catalog)
+  const byPolicy = p.refused.flatMap((r) => ('policy' in r ? [r] : []))
+  if (byPolicy.length) {
     say()
-    say(`  ${c.yellow(tx('Ficam de fora, recusados pela política', 'Left out, refused by the policy'))} (${p.refused.length})`)
-    for (const r of p.refused) say(wrap(`- ${r.id}: ${refusalLine(r.policy, byId)}`, 4))
+    say(`  ${c.yellow(tx('Ficam de fora, recusados pela política', 'Left out, refused by the policy'))} (${byPolicy.length})`)
+    for (const r of byPolicy) say(wrap(`- ${r.id}: ${refusalLine(r.policy, index.byId)}`, 4))
+  }
+  const blocked = p.refused.flatMap((r) => ('blocked' in r ? [r] : []))
+  if (blocked.length) {
+    say()
+    say(`  ${c.yellow(tx('Ficam de fora, bloqueados pela curadoria', 'Left out, blocked by curation'))} (${blocked.length})`)
+    for (const r of blocked) say(wrap(`- ${[r.id, blockedNote(r.blocked, langOf())].filter(Boolean).join(': ')}`, 4))
+  }
+  if (p.risk.length) {
+    say()
+    // The risk warning is always the first of a plan (core/install-plan.md R22): the same words as in `install`.
+    say(c.yellow(wrap(planWarnings(p.risk.map((m) => ({ m, status: 'install' })), catalog, index, { pc: null, torch: 'cpu', lang: langOf() })[0]!, 2)))
   }
   if (p.connectors.length) {
     say()

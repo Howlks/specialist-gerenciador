@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
 import { PolicyError, findProjectPolicy, loadPolicy, requirePolicy } from '../src/node/policy.ts'
 import { buildPlan } from '../src/plan.ts'
-import { auditPolicy, itemOwners, parsePolicy, policyRefusal, policyWarnings, type Policy, type PolicySource } from '../src/policy.ts'
+import { auditPolicy, itemOwners, itemsOfRepo, parsePolicy, policyRefusal, policyWarnings, repoRefusals, type Policy, type PolicySource } from '../src/policy.ts'
 import type { Catalog } from '../src/types.ts'
 import { write } from './fake-home.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -75,8 +75,24 @@ describe('policy: evaluation', () => {
     const m = { ...index.byId.one!, i: { t: 'repo' as const, url: 'https://github.com/Evil/x.git', dir: 'x' } }
     expect(itemOwners(m)).toEqual(['good', 'evil'])
     expect(itemOwners({ repo: 'a/b', i: { t: 'cmd', c: ['claude plugin marketplace add Third/market', 'claude plugin install x@market'] } })).toEqual(['a', 'third'])
+    expect(itemOwners({ repo: 'a/b', i: { t: 'cmd', c: ['npx skills@1.2.3 add Fourth/skills --skill x -g -y'] } })).toEqual(['a', 'fourth'])
     expect(policyRefusal(m, [source({ allowed: { owners: ['good'] } })])!.reason).toBe('not-allowed')
     expect(policyRefusal(m, [source({ forbidden: { owners: ['evil'] } })])!.reason).toBe('forbidden-owner')
+  })
+
+  it('a repository, for analyze: the answer install gives for its catalog items, or for its owner when it has none', () => {
+    const clone = { ...index.byId.one!, id: 'clone', repo: 'good/other', i: { t: 'repo' as const, url: 'https://github.com/Evil/bad.git', dir: 'x' } }
+    const items = [...catalog.items, clone]
+    expect(itemsOfRepo('evil/BAD', items).map((m) => m.id)).toEqual(['bad', 'clone'])
+    const forbidden = [source({ forbidden: { items: ['bad'] } })]
+    expect(repoRefusals('evil/bad', items, forbidden)).toEqual([policyRefusal(index.byId.bad!, forbidden)])
+    const owner = [source({ forbidden: { owners: ['evil'] } })]
+    expect(repoRefusals('Evil/other', items, owner)).toMatchObject([{ id: 'Evil/other', reason: 'forbidden-owner', owner: 'evil' }])
+    // Allowed by its id, although the owner is not on the list.
+    expect(repoRefusals('evil/bad', catalog.items, [source({ allowed: { items: ['bad'] } })])).toEqual([])
+    expect(repoRefusals('evil/other', items, [source({ allowed: { items: ['bad'] } })])).toMatchObject([{ reason: 'not-allowed' }])
+    expect(repoRefusals('good/new', items, [source({ allowed: { owners: ['good'] } })])).toEqual([])
+    expect(repoRefusals('evil/bad', items, [])).toEqual([])
   })
 
   it('a private item needs its id: the owner it declares does not count', () => {
@@ -96,6 +112,22 @@ describe('policy: the plan', () => {
     expect(p.items).toEqual([])
     expect(p.prereqs).toEqual([])
     expect(p.refused).toMatchObject([{ id: 'bad', via: 'two', reason: 'forbidden-item' }])
+  })
+  it('an item that installs the analyzed commit goes through the policy: no clone, fetch or checkout of a refused one', () => {
+    const commit = 'a'.repeat(40)
+    const url = 'https://github.com/Evil/x'
+    const pinned = (id: string, kind: string, i: object) => item(id, { repo: 'Evil/x', kind, i, security: { level: 'ok', commit } })
+    const cat = normalizeCatalog({ ...catalog, items: [pinned('app-x', 'app', { t: 'repo', url, dir: 'x' }), pinned('skill-x', 'skill', { t: 'skilldir', url, dir: 'x' }), pinned('agent-x', 'agent', { t: 'agentfile', url, dir: 'x', agents: ['x.md'] })] } as unknown as Catalog)
+    const build = (id: string, ai: 'claude' | 'cursor', policy: PolicySource[]) => buildPlan([id], cat, indexCatalog(cat), { os: 'linux', base: '/b', home: '/h', ai, policy })
+    for (const [id, ai] of [['app-x', 'claude'], ['skill-x', 'claude'], ['skill-x', 'cursor'], ['agent-x', 'claude']] as const) {
+      expect(JSON.stringify(build(id, ai, [source({ allowed: { owners: ['evil'] } })]).items[0]!.steps), id).toContain(commit)
+      for (const p of [{ forbidden: { items: [id] } }, { forbidden: { owners: ['evil'] } }, { allowed: { owners: ['good'] } }]) {
+        const refused = build(id, ai, [source(p)])
+        expect(refused.items, id).toEqual([])
+        expect(refused.prereqSteps, id).toEqual([])
+        expect(refused.refused, id).toHaveLength(1)
+      }
+    }
   })
   it('without a policy, or with nothing refused, the plan is the same', () => {
     const steps = (x: ReturnType<typeof plan>) => x.items.map((it) => [it.m.id, it.steps])

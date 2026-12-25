@@ -13,9 +13,10 @@ import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'spe
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { linkerOf, namesOf, privateCheck, publicProfiles, type PrivateCheck } from '../backup/private.ts'
-import { indexCatalog } from '../catalog.ts'
+import { indexCatalog, securityLevel } from '../catalog.ts'
+import { isBlockedItem } from '../filters.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
-import type { Catalog } from '../types.ts'
+import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
 import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
@@ -333,10 +334,10 @@ export interface GitLeftOut {
 /**
  * What the repository has and this send does not, and stays there as it is. `leftOut`: it is here and cannot go, for the
  * reason in `why`; `inAi`: it was given back to the AI and is still there; `policy`: it is not here and a policy
- * refuses it; `notHere`: it never came into this library.
+ * refuses it; `blocked`: it is not here and curation blocked it; `notHere`: it never came into this library.
  */
 export interface GitKept extends GitBackupChange {
-  reason: 'leftOut' | 'inAi' | 'policy' | 'notHere'
+  reason: 'leftOut' | 'inAi' | 'policy' | 'blocked' | 'notHere'
   why?: GitLeftOut['reason']
 }
 
@@ -444,13 +445,22 @@ function content(record: Record<string, unknown>, files: ReadonlyMap<string, Buf
   return JSON.stringify([rest, mine.sort(([a], [b]) => (a! < b! ? -1 : 1))])
 }
 
-/** What the policies refuse of a copy: judged by the id the record gives and by the one its name has in this computer's catalog. */
-function policyJudge(catalog: Catalog | null, policies: readonly PolicySource[]): (record: Record<string, unknown>) => RefusedItem | undefined {
-  const byId = policies.length && catalog ? indexCatalog(catalog).byId : {}
-  const link = linkerOf(policies.length ? catalog : null)
+/** Why an item of a copy does not come in: a policy refuses it, or curation blocked it. */
+type Refusal = { policy: RefusedItem } | { blocked: CatalogItem }
+
+/**
+ * An item of a copy by the rules of an install (core/install-plan.md): judged by the id the record gives and by the one
+ * its name has in this computer's catalog. `risk` is the item the security analysis found risk in.
+ */
+function installJudge(catalog: Catalog | null, policies: readonly PolicySource[]): (record: Record<string, unknown>) => { refusal: Refusal | null; risk: CatalogItem | null } {
+  const byId = catalog ? indexCatalog(catalog).byId : {}
+  const link = linkerOf(catalog)
   return (r) => {
-    const ids = new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? [])])
-    return refusedItems([...ids], byId, policies)[0]
+    const ids = [...new Set([...(typeof r.catalogId === 'string' ? [r.catalogId] : []), ...namesOf(r).flatMap((n) => link(n)?.id ?? [])])]
+    const items = ids.flatMap((id) => (Object.hasOwn(byId, id) && byId[id] ? [byId[id]] : []))
+    const policy = refusedItems(ids, byId, policies)[0]
+    const blocked = items.find(isBlockedItem)
+    return { refusal: policy ? { policy } : blocked ? { blocked } : null, risk: items.find((m) => securityLevel(m) === 'risk') ?? null }
   }
 }
 
@@ -515,7 +525,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
  * What a send would do: compares this computer's library and profiles with the repository. Changes only the working copy.
  * It refuses a public repository, one that holds something else, and one another computer has sent to since. An item of
  * the repository that is not sent goes out only when it is private, or when it was here at the last send or pull, is
- * gone from the library and from the AI, and no policy refuses it.
+ * gone from the library and from the AI, and neither a policy nor curation refuses it.
  */
 export function planPush(ctl: ContextController, { url: asked, git = systemGit(), now = new Date(), catalog = null, policies = [] }: GitBackupOptions = {}): PushPlan {
   const { url, config } = askedUrl(ctl, asked)
@@ -534,15 +544,16 @@ export function planPush(ctl: ContextController, { url: asked, git = systemGit()
   const is = new Map(recordsOf(manifestOf(next.files)).map((r) => [keyOf(r), r]))
   const had = new Set(config?.had.map(keyOf))
   const leftOut = new Map(next.leftOut.map((l) => [keyOf(l), l.reason]))
-  const refuses = policyJudge(catalog, policies)
+  const judge = installJudge(catalog, policies)
   const kept: GitKept[] = []
   const stay: Record<string, unknown>[] = []
   const removed: GitBackupChange[] = []
   for (const [k, r] of was) {
     if (is.has(k)) continue
     const why = leftOut.get(k)
+    const { refusal } = judge(r)
     // What is here and is private goes out whatever the policy says.
-    const reason = why ? (why === 'private' ? null : 'leftOut') : refuses(r) ? 'policy' : !had.has(k) ? 'notHere' : inAi(ctl, r) && check.record(r) !== 'private' ? 'inAi' : null
+    const reason = why ? (why === 'private' ? null : 'leftOut') : refusal ? ('policy' in refusal ? 'policy' : 'blocked') : !had.has(k) ? 'notHere' : inAi(ctl, r) && check.record(r) !== 'private' ? 'inAi' : null
     if (reason) {
       kept.push({ ...changeOf(r), reason, ...(why ? { why } : {}) })
       stay.push(r)
@@ -650,8 +661,10 @@ export interface PullPlan {
   /** What would happen to each item (`imported`: comes in; `exists` and `aiMissing`: stay out; `refused`: not safe). */
   result: ImportResult
   connectors: IncomingConnector[]
-  /** What the team policy refuses: it does not come in. */
-  refused: { id: string; ai: string; policy: RefusedItem }[]
+  /** What the team policy refuses and what curation blocked: it does not come in. */
+  refused: (GitBackupChange & Refusal)[]
+  /** What comes in and the security analysis found risk in. */
+  risk: CatalogItem[]
   /** Something new comes in. */
   changes: boolean
   backup: LibraryBackup
@@ -672,12 +685,12 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
   const whole = manifestOf(files)
   if (!whole) throw new GitBackupError('notOurs', url)
   const refused: PullPlan['refused'] = []
-  const refuses = policyJudge(catalog, policies)
+  const judge = installJudge(catalog, policies)
   const stored = (whole.stored as unknown[]).filter((r) => {
     if (!isObj(r)) return true
-    const policy = refuses(r)
-    if (policy) refused.push({ ...changeOf(r), policy })
-    return !policy
+    const { refusal } = judge(r)
+    if (refusal) refused.push({ ...changeOf(r), ...refusal })
+    return !refusal
   })
   const manifest = { ...whole, stored }
   let backup: LibraryBackup
@@ -712,7 +725,8 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
       const runs = [c.command, ...(Array.isArray(c.args) ? c.args : []), c.url].filter((x) => typeof x === 'string').join(' ')
       return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
     })
-  return { remote: url, branch: remote.branch, result, connectors, refused, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
+  const risk = [...new Set(recordsOf(manifest).flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
+  return { remote: url, branch: remote.branch, result, connectors, refused, risk, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
 }
 
 /** Brings the copy in after the person confirmed. Nothing here is replaced; the items wait in the library. */

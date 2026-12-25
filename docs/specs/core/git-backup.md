@@ -27,10 +27,10 @@ R11. It refuses, changing nothing: an unreadable library, a remote with commits 
 R12. The plan shows what goes in, what goes out, what changes (naming each item and saying that this computer's version replaces the one in the repository, even if another computer sent it), what is left out and why, what stays and why (R23), the connector fields that go empty, and every file with its size. With nothing new it says so and exits with 0.
 R13. Then it asks `[s/N]`. `--yes` skips the question; `--dry-run` and a no change nothing and exit with 0; with no terminal and no `--yes` it exits with 1.
 R14. Confirmed, the repository becomes equal to the send plus what R23 keeps, in one commit with the user's git identity: `backup: <n> items, <m> profiles`, and one line per item (`+`, `-` or `~`) in the body. The push is never forced. If it fails, git's message is shown, the exit is 1, the working copy goes back to the remote's state and the next `push` tries again.
-R23. What the repository has and this send does not goes out only when the person removed it here: it was here at the last send or pull, it is no longer in the library nor in the AI, and no policy refuses it now. Anything else stays with its record and files as they are, and the plan says why in one line:
+R23. What the repository has and this send does not goes out only when the person removed it here: it was here at the last send or pull, it is no longer in the library nor in the AI, and neither a policy nor curation refuses it now. Anything else stays with its record and files as they are, and the plan says why in one line:
 - it is here and cannot go (R6, R7, or an id that is in no catalog here): the copy sent before stays, nothing new goes, and the reason names neither the secret nor its file;
 - it went back to the AI with `library return` and is still there, on or off; an AI configuration that cannot be read counts as still there;
-- a policy does not allow it here;
+- a policy does not allow it here, or curation blocked it;
 - it did not come into this library: its AI is not here, it was already in the AI's own folder, or it was refused as unsafe.
 
 The same goes for `profiles.json`. An item that is here and is of the private catalog always goes out (R20).
@@ -49,6 +49,7 @@ R19. Only `backup push` runs `git push`; no other command calls this code.
 R20. `push` leaves out, listed as private, an item of the private catalog (`private-catalog.md`), by its link, its name or its folder. One linked to an id that is in no catalog here is not sent either, listed with that reason, because its private catalog may have been removed; a copy of it already in the repository stays (R23). `profiles.json` goes without the pins, list entries, tools and profiles that name a private item or pack, and the key orders without its connectors; the plan says how many entries. An item an older send carried goes out of the repository, and the commit message does not name it. The private catalog's folder and the policy files are never read into a send.
 R21. When the private catalog is on this computer and has a problem, `push` stops with exit 1: what is private is not known. A `profiles.json` that is not JSON is left out.
 R22. `pull` follows the policies of the open project and of the machine (`team-policy.md`): a refused item does not come in, is listed with its reason and file, and makes the exit 1; the others go on. It is judged by the id the copy gives and by the one its name has in this computer's catalog. An invalid policy stops `pull`, also with `--dry-run`, before anything is read from the repository. `push` reads them for R23 and stops in the same way; `history` does not.
+R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27), judging as in R22: an item curation blocked does not come in, is listed with curation's note and makes the exit 1; one with level `risk` comes in, named in the same warning `install` shows.
 
 ## Files
 
@@ -58,7 +59,7 @@ R22. `pull` follows the policies of the open project and of the machine (`team-p
 
 ## Tests
 
-- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22); what stays and what goes out, with two computers of different policies sending in turn (R23); a moved Claude Code folder, both ways (R24)
+- `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22); a blocked item and one with a risk (R23, R25); what stays and what goes out, with two computers of different policies sending in turn (R23); a moved Claude Code folder, both ways (R24)
 - `packages/core/test/backup-secrets.test.ts` — the connector cleaning (R8)
 - `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history; the private catalog left out, an unreadable one, an invalid policy, and a refused item that stays in the repository; the lines of what changes and what stays, in both languages (R12, R20 to R24)
 
