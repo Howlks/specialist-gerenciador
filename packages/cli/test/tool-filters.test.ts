@@ -1,6 +1,7 @@
 // `context --tools`, the profile result and `activate_profile` with a profile that keeps only some tools of a connector
 // (per-tool-profile.md R15 to R17), through the real terminal on a fake home.
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { measurementKey, measurementsToDisk } from 'specialist-context'
@@ -37,6 +38,21 @@ function home() {
 }
 
 describe('a profile with tools in the terminal', { timeout: 120000 }, () => {
+  it('works in the other AIs, and says why a connector stays whole', () => {
+    const { h, run } = home()
+    const file = join(h.home, '.gemini', 'settings.json')
+    const text = JSON.stringify({ mcpServers: { playwright: PLAYWRIGHT } })
+    write(file, text)
+    write(join(h.home, '.config', 'opencode', 'opencode.json'), JSON.stringify({ mcp: { playwright: { type: 'local', command: ['npx', '@playwright/mcp@latest'] } }, permission: { playwright_browser_click: 'ask' } }))
+    expect(run('en', 'profile', 'shots', '--ai', 'gemini-cli').code).toBe(0)
+    expect(readFileSync(file, 'utf8')).toContain('"includeTools": ["browser_navigate"]')
+    expect(run('en', 'context', '--ai', 'gemini-cli').out).toMatch(/playwright 1\/3/)
+    expect(run('en', 'profile', '--restore', '--ai', 'gemini-cli').code).toBe(0)
+    expect(readFileSync(file, 'utf8')).toBe(text)
+    expect(run('en', 'profile', 'shots', '--ai', 'opencode').flat).toContain('the file of OpenCode already has permissions of yours for its tools')
+    expect(run('pt', 'profile', 'shots', '--ai', 'opencode').flat).toContain('o arquivo do OpenCode já tem permissões suas para as ferramentas dele')
+  })
+
   it('context --tools: a line per tool, before and after the profile, not measured and unknown', () => {
     const { run } = home()
     expect(() => parseArgs(['context', '--tools'])).toThrow(/--tools/)

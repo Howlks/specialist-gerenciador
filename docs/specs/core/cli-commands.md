@@ -69,7 +69,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
-- `packages/cli/src/commands/library.ts:98` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:100` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
