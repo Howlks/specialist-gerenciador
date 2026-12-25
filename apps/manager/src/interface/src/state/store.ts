@@ -67,7 +67,7 @@ type Modal =
   // ai: where the skills and connectors go (absent: Claude Code); busy: the plan for another AI is being built, with the last one still on screen.
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; limits?: Limits | null; busy?: boolean; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
-  | { type: 'remove'; key: string }
+  | { type: 'remove'; key: string; mark?: string }
   // A system tip to disable or remove its entry (system-tips.md R14).
   | { type: 'tip'; tip: SystemTip }
   | { type: 'rollback'; key: string; request?: boolean; source?: UrlSource }
@@ -107,8 +107,8 @@ export interface AnalysisState {
   mark?: string
 }
 
-/** analyze: the drawer with the address field (analyze-in-the-window.md R6). */
-type DrawerTarget = { key: string } | { id: string } | { analyze: true }
+/** mark: the entry itself, which the details follow when its key changes (scan-installed.md R8). analyze: the drawer with the address field (analyze-in-the-window.md R6). */
+type DrawerTarget = { key: string; mark?: string } | { id: string } | { analyze: true }
 
 /** A .zip ready to upload, with the item it belongs to (the checklist of "Enviar todas"). */
 export interface WebSendFile extends Pick<WebFile, 'name' | 'file' | 'size'> {

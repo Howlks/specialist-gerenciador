@@ -112,7 +112,7 @@ describe('search', () => {
     const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
     const has = (id: string, start: RegExp) => { const f = one(id).search; return [...f.name, ...f.tags, ...f.text].some((w) => start.test(w)) }
     // "voice" is one letter away from "voce", which is in almost every Portuguese text.
-    for (const id of search('voice')) expect(has(id, /voice|voic$/), id).toBe(true)
+    for (const id of search('voice')) expect(has(id, /voic(?:e|$)/), id).toBe(true)
     expect(search('voice')).not.toContain('spec-kit')
     // Without its last letter it is still the same word: a plural finds the singular.
     const entry = (id: string, ...text: string[]) => ({ ...one('ollama'), id, search: { name: [], tags: [], text } }) as Entry

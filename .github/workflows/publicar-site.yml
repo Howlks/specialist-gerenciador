@@ -58,12 +58,15 @@ jobs:
           node scripts/live-package.mjs "$RUNNER_TEMP/app-before.json"
       # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/maintenance.json
       # has "enabled": true). It holds when "Release" calls this workflow too; the tests never set it.
+      # SA_PUBLISH=1: only here, a build that cannot read the releases, the contributors or the npm version stops, and the
+      # site online stays (docs/specs/operations/data-pipeline.md R23a). GITHUB_TOKEN also reads the public data of the repository.
       # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps
       # "Salvar no Google Drive" and "Abrir um pack do Drive" hidden (docs/specs/site/drive-share.md R1).
       - name: Build the data and the site · Gerar os dados e o site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MANUTENCAO: "1"
+          SA_PUBLISH: "1"
           SA_GOOGLE_PICKER_KEY: ${{ vars.SA_GOOGLE_PICKER_KEY }}
         run: npm run build
       - name: Check the site has the domain and the home page · Conferir que o site tem o domínio e a página inicial

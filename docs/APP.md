@@ -68,7 +68,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 |---|---|---|---|
 | Plugin and mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
 | Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the app's trash |
-| MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | `claude mcp add-json` with the same configuration | `claude mcp remove` |
+| MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | the same configuration goes back to `~/.claude.json` | `claude mcp remove`, with a copy of the configuration kept by the app |
 | Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the app's trash |
 
 What the window or the terminal removes comes back with `specialist-agent remove --undo`, until the app's trash is emptied in Settings.

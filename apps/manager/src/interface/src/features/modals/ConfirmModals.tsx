@@ -6,14 +6,15 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { agentLabel } from '../usage/AgentList'
 
 /** Confirm before removing: says what happens to each item type. */
-export function RemoveModal({ entryKey }: { entryKey: string }) {
+export function RemoveModal({ entryKey, mark }: { entryKey: string; mark?: string | undefined }) {
   const i18n = useI18n()
   const { t, tl } = i18n
   const a = useActions()
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
   const os = useUi((s) => s.os)
-  const e = entries.find((x) => x.key === entryKey)
+  // The one the person asked about, never another that took its key.
+  const e = entries.find((x) => x.key === entryKey && (!mark || x.mark === mark))
   if (!e) return null
   return (
     <Modal labelledBy="rm-h" width={480} onClose={a.closeModal}>

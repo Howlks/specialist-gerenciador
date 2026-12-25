@@ -58,10 +58,10 @@ R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor co
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:236` — `tabOf`; `:239` — `isFirstCheck`
 - `apps/manager/src/interface/src/state/store.ts:133` — `installed` (filters and open tab); `:165` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:570` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:586` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
 - `apps/manager/src/interface/src/api/demo/index.ts:73` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:314` — `update`; `:329` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:316` — `update`; `:331` — `toggle` in the agent
 
 ## Tests
 

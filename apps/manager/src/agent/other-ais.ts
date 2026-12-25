@@ -143,13 +143,17 @@ export function claudeItems(ctx: AiCtx): ContextItem[] {
  * Claude Code's skills and connectors kept in the library, by a profile or by `specialist-agent library store`: they left
  * Claude Code's folder and file, so its own read does not see them, and they are what Installed turns back on (scan-installed.md R18).
  * `items` are `claudeItems`; `present` are the keys already in the list. The agents have their own entries (agent-entries.ts). A stashed plugin stays in Claude Code's list, turned off.
+ * `markOf`: what tells each one from another of the same name, on or off (R8).
  */
-export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>, home: string): Entry[] {
+export function storedClaudeEntries(items: readonly ContextItem[], idx: MatchIndex, byId: Record<string, CatalogItem>, present: ReadonlySet<string>, home: string, markOf: (i: ContextItem, config: McpConfig | null) => string | undefined = () => undefined): Entry[] {
   const all = Object.values(byId)
   const seen = new Set(present)
   return items.flatMap((i) => {
     if (!shown(i) || !i.inLibrary) return []
-    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, storedConfig(i.path), idx, byId, all, home)
+    const config = i.kind === 'skill' ? null : storedConfig(i.path)
+    const e = i.kind === 'skill' ? skillEntry('claude', i, idx, byId) : connectorEntry('claude', i, config, idx, byId, all, home)
+    const mark = markOf(i, config)
+    if (mark) e.mark = mark
     e.key = e.key.replace(/^claude:/, '')
     ownKey(e, seen, home)
     return [e]

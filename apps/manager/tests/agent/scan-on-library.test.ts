@@ -146,7 +146,7 @@ test('scan parity: skills, plugins and connectors are the adapter\'s items, and 
   for (const s of servers) expect(by['mcp:' + s.name]!.enabled).toBe(true)
   expect(by['mcp:playwright']).toMatchObject({ alwaysLatest: true, version: 'latest', transport: 'stdio' })
   expect(by['mcp:remote']).toMatchObject({ alwaysLatest: true, transport: 'http', description: 'https://example.com/mcp' })
-  expect(by['mcp:supabase']!.enabled).toBe(false)
+  expect(Object.values(by).find((e) => e.id === 'supabase')!.enabled).toBe(false)
 })
 
 test('a measured connector carries what `context --measure` found, read only (connector-tools R7)', async () => {
@@ -231,6 +231,6 @@ test('a plugin and a connector carry the library\'s cost; one not measured says 
   expect(by['mcp:playwright']!.tokensEstimated).toBeUndefined()
   expect(by['mcp:remote']).toMatchObject({ tokens: cost('mcp', 'remote'), tokensEstimated: true })
   // Kept aside by the manager: not in the library's read, so no number.
-  expect(by['mcp:supabase']!.tokens).toBeUndefined()
+  expect(Object.values(by).find((e) => e.id === 'supabase')!.tokens).toBeUndefined()
   expect(files(ctx.home)).toEqual(before)
 })

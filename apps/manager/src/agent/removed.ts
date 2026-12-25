@@ -6,7 +6,7 @@ import type { Ctx } from './env.ts'
 import type { RegistryStore } from './store.ts'
 
 /** Reads what the way back needs, before the entry leaves; the answer builds the record. null: nothing there to bring back. */
-export function removedEntry(ctx: Ctx, registry: Pick<RegistryStore, 'get'>, e: Entry): (copy?: string) => Removed | null {
+export function removedEntry(ctx: Ctx, registry: Pick<RegistryStore, 'get'>, e: Entry): (copy?: string, slot?: string) => Removed | null {
   const mark = e.itemId ? registry.get().items[e.itemId]?.via : undefined
   const common = {
     // Claude Code's keys go with `claude:`, as a person types them.
@@ -24,8 +24,8 @@ export function removedEntry(ctx: Ctx, registry: Pick<RegistryStore, 'get'>, e: 
     return () => ({ ...common, kind: 'plugin', plugin: e.id, scope: e.scope ?? 'user', enabled: e.enabled !== false, ...(e.version ? { version: e.version } : {}), ...(source ? { marketplace: { name, source } } : {}) })
   }
   if (e.source === 'mcp') {
-    const lever = e.enabled === false ? { mode: 'json' as const, file: ctx.disabledMcp, key: [e.id] } : { mode: 'json' as const, file: ctx.claudeJson, key: ['mcpServers', e.id] }
-    return (copy) => (copy ? { ...common, ai: 'claude', kind: 'connector', lever, copy } : null)
+    // `slot`: the key it had among the ones turned off, where two may have the same name.
+    return (copy, slot) => (copy ? { ...common, ai: 'claude', kind: 'connector', lever: slot === undefined ? { mode: 'json', file: ctx.claudeJson, key: ['mcpServers', e.id] } : { mode: 'json', file: ctx.disabledMcp, key: [slot] }, copy } : null)
   }
   if (e.source === 'program') return () => (e.npm ? { ...common, kind: 'npm', npm: e.npm, ...(e.version ? { version: e.version } : {}) } : null)
   if (e.source === 'manual') return () => (common.mark ? { ...common, kind: 'mark' } : null)

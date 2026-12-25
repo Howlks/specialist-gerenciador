@@ -106,7 +106,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (38)
+### manager (39)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [Analyze in the window](manager/analyze-in-the-window.md)
@@ -144,6 +144,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
 - [System tips](manager/system-tips.md)
+- [Turn off, turn on and remove a Claude Code connector](manager/claude-connectors.md)
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 

@@ -64,7 +64,12 @@ describe('two processes over the same files', () => {
 describe('what a removal leaves', () => {
   test('the configuration of a connector, on or off; no copy when it did not leave', async () => {
     let fails = true
-    const { ctx, claude } = setup((args) => (args[0] === 'mcp' && fails ? { code: 1, err: 'busy' } : { code: 0 }))
+    const { ctx, claude } = setup((args) => {
+      if (args[0] !== 'mcp') return { code: 0 }
+      if (fails) return { code: 1, err: 'busy' }
+      writeJson(ctx.claudeJson, { mcpServers: {} })
+      return { code: 0 }
+    })
     const config = { type: 'stdio', command: 'npx', args: ['-y', 'x'], env: { KEY: 'v' } }
     writeJson(ctx.claudeJson, { mcpServers: { x: config } })
     writeJson(ctx.disabledMcp, { off: config })
@@ -73,9 +78,9 @@ describe('what a removal leaves', () => {
     expect(existsSync(folder) ? readdirSync(folder) : []).toEqual([])
     fails = false
     const on = await claude.removeMcp('x')
-    expect(json(on.backup!)).toEqual(config)
-    const off = await claude.removeMcp('off')
-    expect(json(off.backup!)).toEqual(config)
+    expect(json(on.copy!)).toEqual(config)
+    const off = await claude.removeMcp('off', { stored: true })
+    expect(json(off.copy!)).toEqual(config)
     expect(json(ctx.disabledMcp)).toEqual({})
   })
 

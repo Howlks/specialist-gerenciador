@@ -292,6 +292,7 @@ export const screens = {
   'err.newerIds': (names) => `Needs a newer version of the app: ${names}. Update the app and try again.`,
   'err.unknownIds': (ids) => `Not in the catalog: ${ids}. Check the link or the code.`,
   'err.check': "Couldn't check right now.",
+  'err.gone': 'This item changed or is no longer here. Nothing was done, and the list was refreshed.',
   'err.action': "Couldn't do that right now.",
   'err.noRollback': 'There is no previous version to roll back to anymore.',
   'err.planChanged': 'The plan changed since it opened (catalog or PC). Check the new plan before installing.',

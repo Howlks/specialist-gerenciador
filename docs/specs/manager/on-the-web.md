@@ -42,7 +42,7 @@ R23. Each row button carries what it acts on for the screen reader, as "`<ação
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
-- `apps/manager/src/interface/src/state/actions.ts:459` — `webSend` (R10); `:489` — `webSendMany` (R21); `:523` — `webMarkSent`
+- `apps/manager/src/interface/src/state/actions.ts:475` — `webSend` (R10); `:505` — `webSendMany` (R21); `:538` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
 - `apps/manager/src/interface/src/features/web/rows.ts:34` — `webRows`, one row per skill; `:55` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors

@@ -36,7 +36,7 @@ describe('the check', () => {
   it('says which page is over, of what, and a page that loads the catalog with no need (R7)', () => {
     for (const page of Object.keys(BUDGET)) {
       mkdirSync(join(dir, page, '..'), { recursive: true })
-      writeFileSync(join(dir, page.replace('*', 'one') + '.html'), '<script src="/_next/a.js"></script>')
+      writeFileSync(join(dir, page.replaceAll('*', 'one') + '.html'), '<script src="/_next/a.js"></script>')
     }
     expect(overBudget(dir, 200)).toEqual([])
     writeFileSync(join(dir, 'privacy.html'), '<script src="/_next/data.js"></script>')

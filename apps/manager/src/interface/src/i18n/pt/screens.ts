@@ -292,6 +292,7 @@ export const screens = {
   'err.newerIds': (names) => `Precisa de uma versão mais nova do app: ${names}. Atualize o app e tente de novo.`,
   'err.unknownIds': (ids) => `Não achei no catálogo: ${ids}. Confira o link ou o código.`,
   'err.check': 'Não consegui verificar agora.',
+  'err.gone': 'Esse item mudou ou não está mais aqui. Nada foi feito, e a lista foi atualizada.',
   'err.action': 'Não consegui fazer isso agora.',
   'err.noRollback': 'Não há mais uma versão anterior para voltar.',
   'err.planChanged': 'O plano mudou desde que abriu (catálogo ou PC). Confira o plano novo antes de instalar.',

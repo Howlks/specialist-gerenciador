@@ -81,12 +81,19 @@ export function EcosystemReportPage({ report: r }: { report: EcosystemReport }) 
         <h2>{T.t('eco.levelsH')}</h2>
         <table className={s.table}>
           <tbody>
+            {/* As on the cards: without an alert and with no code read, the seal is "Código não lido" (security-and-seals R3). */}
             {LEVELS.map((k) => (
               <tr key={k}>
                 <th scope="row">{T.t(`security.b.${k}`)}</th>
-                <td className={s.n}>{r.levels[k]}</td>
+                <td className={s.n}>{r.levels[k] - (k === 'ok' ? r.okUnread : 0)}</td>
               </tr>
             ))}
+            {r.okUnread > 0 && (
+              <tr>
+                <th scope="row">{T.t('security.label.not-analyzed')}</th>
+                <td className={s.n}>{r.okUnread}</td>
+              </tr>
+            )}
           </tbody>
         </table>
         {r.reviewed > 0 && <p>{T.tn('eco.reviewed', r.reviewed)}</p>}

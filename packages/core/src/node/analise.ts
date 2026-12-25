@@ -2,7 +2,7 @@
 // without network (R2 to R4, R8 with `rede: false`), which `skill validate` uses (core/create-skill.md R14). The folder is
 // only read: nothing in it runs, links are not followed, and the files go through the catalog's own rules
 // (`scanReadFiles`), so the same files give the same findings as the catalog scan. Nothing is written, nothing leaves.
-import { closeSync, constants, fstatSync, openSync, readdirSync, type Dirent } from 'node:fs'
+import { readdirSync, type Dirent } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   CODE,
@@ -20,7 +20,8 @@ import {
   type ReadFile,
   type ReadFinding,
 } from '../../../../scripts/security-read.mjs'
-import { FILE_MAX_BYTES, readCapped } from './skill-draft.ts'
+import { readRegular } from './read-regular.ts'
+import { FILE_MAX_BYTES } from './skill-draft.ts'
 
 /** Files read at most; past it, the first ones in the catalog's reading order (R2). */
 export const MAX_FILES = 1500
@@ -30,11 +31,6 @@ export const MAX_ENTRIES = 20000
 export const LISTED = 50
 /** Folders never walked (R2). */
 const SKIP = new Set(['.git', 'node_modules'])
-/**
- * A link swapped in after the walk is not followed where the system has O_NOFOLLOW (not on Windows), and a pipe never
- * blocks the open; the descriptor is then checked to be a regular file.
- */
-const OPEN_FLAGS = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)
 /** `skill: true` reads the folder as `skills/<name>/` of a repository, so its `.md` files count as instructions. */
 const AS_SKILL = 'skills/skill/'
 
@@ -92,22 +88,13 @@ function walk(root: string): { files: string[]; links: number; parcial: boolean 
 
 const decoder = new TextDecoder('utf-8')
 
-/** The text of one file, through one descriptor, up to the 300 KB limit; `big` past it; null when it cannot be read. */
+/** The text of one file, up to the 300 KB limit; `big` past it; null when it cannot be read or became a link after the walk. */
 function readOne(root: string, rel: string): string | 'big' | null {
-  let fd: number
   try {
-    fd = openSync(join(root, rel), OPEN_FLAGS)
+    const data = readRegular(join(root, rel), FILE_MAX_BYTES)
+    return data === null || data === 'big' ? data : decoder.decode(data)
   } catch {
     return null
-  }
-  try {
-    if (!fstatSync(fd).isFile()) return null
-    const r = readCapped(fd, FILE_MAX_BYTES)
-    return r.over ? 'big' : decoder.decode(r.bytes)
-  } catch {
-    return null
-  } finally {
-    closeSync(fd)
   }
 }
 

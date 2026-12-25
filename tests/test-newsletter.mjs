@@ -7,15 +7,18 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
+import { SECURITY_LEVELS } from "../packages/core/src/filters.ts";
+import { sealWords, security } from "../apps/web/src/lib/i18n/texts/security.ts";
+import { sealOf } from "../scripts/changes.mjs";
 import { compare, draft, main, marked, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
-const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, findings = [], archived = false } = {}) => ({
+const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, findings = [], archived = false, read = true } = {}) => ({
   id,
   name,
   repo,
   gh: { archived },
-  security: { level, findings, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
+  security: { level, findings, reading: { coverage: read ? "full" : "none" }, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
@@ -133,6 +136,32 @@ test("the seal is the effective one, and a finding is news once per item, by its
   assert.deepEqual(entered.itemsIn, [{ id: "n", name: "n", seal: "warning" }]);
 });
 
+test("the seal is the one the site shows, with the code not read, for each level (R3, R4)", () => {
+  const words = { ok: "Analisado", warning: "Revise antes", risk: "Risco" };
+  for (const [level, word] of Object.entries(words)) {
+    const line = (read) => sections(compare(side([]), side([item("n", { level, read })])), SITE).split("\n").find((l) => l.startsWith("- Entrou"));
+    assert.equal(line(true), `- Entrou: [n](https://site.example/items/n), selo "${word}"`);
+    assert.equal(line(false), `- Entrou: [n](https://site.example/items/n), selo ${level === "ok" ? "" : `"${word}" e `}"Código não lido"`);
+  }
+  // Curation's good level does not hide that nobody read the code, and an item that was read and no longer is changed seal.
+  const diff = compare(side([item("a"), item("b", { level: "warning" })]), side([item("a", { level: "risk", reviewed: "ok", read: false }), item("b", { level: "warning", read: false })]));
+  assert.ok(sections(diff, SITE).includes(text(
+    '- [a](https://site.example/items/a): de "Analisado" para "Código não lido"',
+    '- [b](https://site.example/items/b): de "Revise antes" para "Revise antes" e "Código não lido"',
+  )));
+});
+
+test("the robot, the feed and the cards have the same words for every mark a seal can show (R3)", () => {
+  // The words come from the texts of the site: a mark the core adds without a text here fails.
+  for (const level of SECURITY_LEVELS) for (const read of [true, false]) {
+    const marks = sealOf(item("n", { level, read }));
+    for (const lang of [0, 1]) assert.equal(sealWords(marks, lang).length, marks.split("+").length, marks);
+  }
+  assert.deepEqual(sealWords("not-analyzed", 0), [security["security.label.not-analyzed"][0]]);
+  assert.deepEqual(sealWords("risk+not-analyzed", 1), ["Risk", "Code not read"]);
+  for (const none of ["", null, undefined, "pinned", "toString"]) assert.deepEqual(sealWords(none, 0), []);
+});
+
 test("a name from the data stays one line of plain text (R3, R4)", () => {
   // A line break in a name would start a heading, and the next run reads the sections by their headings (R7).
   const odd = "Tool\n## Notas  *x* <b>`c`</b> ![i](https://x.example/i.png)";
@@ -236,8 +265,11 @@ test("the draft script and the data build read `published` the same way, and the
 // --- A repository made for the test, with made-up data that the real catalog builder reads. ---
 
 const CONFIG = { brand: { name: "Made Up", url: "https://site.example/" } };
-/** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
-const dataOf = ({ ids, day, stars, security = { version: 1, repos: {} }, review = {}, config = CONFIG }) => ({
+/** The security record of a repository whose code was read, with nothing found unless said. */
+const readRecord = (more = {}) => ({ checkedAt: "2026-11-30", regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 }, findings: [], ...more });
+const allRead = (ids) => ({ version: 1, repos: Object.fromEntries(ids.map((id) => [`o/${id}`, readRecord()])) });
+/** The five data files of one side. An item with 500 stars or more, an open license, a recent push and its code read is "Analisado". */
+const dataOf = ({ ids, day, stars, security = allRead(ids), review = {}, config = CONFIG }) => ({
   "catalog.json": { levels: { easy: "Fácil" }, items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
   "stats.json": { updatedAt: day, repos: Object.fromEntries(Object.entries(stars).map(([id, count]) => [`o/${id}`, { stars: count, license: "MIT", push: day }])) },
   "config.json": config,
@@ -250,7 +282,7 @@ const TODAY = dataOf({
   day: "2026-12-09",
   stars: { a: 2500, b: 2000, d: 10 },
   // The scan found obfuscated code in "a", and the curation marked "b" as a risk: one change from each security file.
-  security: { version: 1, repos: { "o/a": { checkedAt: "2026-12-09", commit: "a".repeat(40), findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] } } },
+  security: { version: 1, repos: { ...allRead(["b", "d"]).repos, "o/a": readRecord({ findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] }) } },
   review: { b: { level: "risk", note: "nota", noteEn: "note" } },
 });
 /** A file the script wrote, without the mark in its header. */
@@ -647,7 +679,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
 
 test("the next draft compares from the commit the draft before names (R14)", (t) => {
   const { root, git, commit } = repository(t);
-  const security = { security: TODAY["security.json"], review: TODAY["security-review.json"] };
+  const security = { security: { version: 1, repos: { ...TODAY["security.json"].repos, "o/e": readRecord() } }, review: TODAY["security-review.json"] };
   commit("2026-12-03T10:00:00Z", OLD);
   commit("2026-12-10T10:00:00Z", TODAY);
   const first = head(git);

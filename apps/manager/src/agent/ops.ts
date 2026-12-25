@@ -15,19 +15,19 @@ import { type PluginOffer, offerRuns } from '@specialist-agent/core/node/plugin-
 import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, launchWords, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { SourceLeftError, readJson } from 'specialist-context'
+import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import { afterUpdate, policyStops, updateStops } from '../shared/policy.ts'
 import { type Entry, type Lang, type PC, type Plan, type StatusInfo, isOtherAi } from '../shared/types.ts'
 import { bringBack, putAway } from './agent-entries.ts'
 import { localize } from './catalog.ts'
-import type { Claude } from './claude.ts'
+import type { Claude, StepResult } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
 import type { Log, RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
-import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
+import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
 import { removedEntry } from './removed.ts'
@@ -78,7 +78,7 @@ export interface InstallPlan extends Omit<Plan, 'steps'> {
 
 interface OpsDeps {
   ctx: Ctx
-  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
+  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'listMcp' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
   /** Where it ended up in the app's own trash; false: it did not go. */
   trash: (path: string) => Promise<string | false>
@@ -183,6 +183,12 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
   const fn = (label: string, run: RunStep['run'], extra: Partial<RunStep> = {}): RunStep => ({ k: 'fn', label, run, ...extra })
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
     itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, claudeDir: ctx.claudeDir, torch, seen: new Set(), has, join }).steps
+
+  /** Says in the log, in the person's language, why a connector was left as it was. */
+  function connectorDone(e: Entry, r: StepResult, log: Log, T: Texts): StepResult {
+    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id), notAdded: T.connectorNotAdded(e.id), invalid: T.connectorInvalid(e.id) }[r.why])
+    return r
+  }
 
   /** `status`: the last check, what the window shows. With an update there, the steps go to that commit or version, not to one published since. */
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc, status }: { lang: Lang; pc: PC | null; status?: StatusInfo | null }): RunStep[] {
@@ -300,7 +306,9 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
         header,
         fn(label, async (log) => {
           try {
-            return claude.setSkill(e.id, on)
+            const r = claude.setSkill(e.id, on)
+            if (r.why === 'taken') log('! ' + T.skillTaken(e.id, r.out || ''))
+            return r
           } catch (err) {
             // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
             if (!(err instanceof SourceLeftError)) throw err
@@ -313,11 +321,12 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     if (e.source === 'mcp')
       return [
         header,
-        fn(label, (log) => {
-          const file = on ? readJson<Record<string, unknown>>(ctx.disabledMcp, {}) : (readJson<{ mcpServers?: Record<string, unknown> }>(ctx.claudeJson, {}).mcpServers ?? {})
-          const why = stopsNow(e, [file[e.id]], on, lang)
+        fn(label, async (log) => {
+          // The very one that was clicked: another of the same name may be beside it.
+          const moving = claude.listMcp().find((s) => s.name === e.id && s.enabled !== on && (!e.mark || s.mark === e.mark))
+          const why = stopsNow(e, moving ? [moving.config] : [], on, lang)
           for (const x of why) log('! ' + x)
-          return why.length ? { ok: false } : claude.setMcp(e.id, on, log)
+          return why.length ? { ok: false } : connectorDone(e, await claude.setMcp(e.id, on, log, e.mark), log, T)
         }),
       ]
     if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, lang, () => (on && bringBack(ctx, controller(), e.itemId!), void setAgents(ctx, e.itemId!, on)))]
@@ -370,12 +379,13 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     if (e.source === 'mcp') {
       const out = async (log: Log) => {
         const record = removedEntry(ctx, registry, e)
-        const r = await claude.removeMcp(e.id, log)
-        if (r.ok && r.backup) {
-          log(T.connectorRemoved(ctx.claudeJson, r.backup))
-          keep(record(r.backup), log)
+        const r = await claude.removeMcp(e.id, { stored: e.enabled === false, mark: e.mark }, log)
+        if (r.ok && r.copy) {
+          log(T.connectorRemoved(homeTilde(r.slot === undefined ? ctx.claudeJson : ctx.disabledMcp, ctx.home), r.copy))
+          log(T.connectorSecret(r.copy))
+          keep(record(r.copy, r.slot), log)
         }
-        return r
+        return connectorDone(e, r, log, T)
       }
       return [header, fn(T.remove(e.name), out), forget]
     }

@@ -2,7 +2,7 @@
 // (drawer-and-media.md R22 to R26): a fixed header and the tabs "Visão geral", "Instalar", "Vídeos", "Segurança" and
 // "Detalhes". A tab with nothing to show does not exist; by key with a catalog item, each tab shows the installed part
 // first and then the catalog part.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { videosToShow } from '@specialist-agent/core/media'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { type Entry, type Lang, type ScanState, canAnalyze } from '../../../../shared/types'
@@ -84,7 +84,14 @@ export function ItemDrawer() {
   return <OpenDrawer key={targetKey} target={target} />
 }
 
-function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
+/** The entry that was opened: turning it on or off changes its key, and another one may take the old key, so the mark decides. */
+export function openedEntry(entries: readonly Entry[], target: { key: string; mark?: string }): Entry | null {
+  const byKey = entries.find((x) => x.key === target.key)
+  if (!target.mark || byKey?.mark === target.mark) return byKey ?? null
+  return entries.find((x) => x.mark === target.mark) ?? null
+}
+
+function OpenDrawer({ target }: { target: { key: string; mark?: string } | { id: string } }) {
   const i18n = useI18n()
   const { t, tx, lab, fmtNum, lang } = i18n
   const a = useActions()
@@ -94,8 +101,14 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   const destination = useUi((s) => s.destination)
   const [picked, setPicked] = useState<DrawerTab>('overview')
   const entries = scan.entries
-  const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
+  const e = 'key' in target ? openedEntry(entries, target) : null
   const m = byId['id' in target ? target.id : e?.itemId || ''] || null
+  // What was open left the list: closed for good, so it does not open again by itself later.
+  const left = !e && !m
+  const close = a.closeDrawer
+  useEffect(() => {
+    if (left) close()
+  }, [left, close])
   if (!e && !m) return null
   const judged = m ?? (e?.newer ? catalog.newer?.find((x) => x.id === e.itemId) : null) ?? null
   const name = e ? nameOf(e, entries, byId, i18n) : tx(m, 'name')
