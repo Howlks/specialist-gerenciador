@@ -13,7 +13,7 @@ R2. The manager builds the controller with `createContextController`: the librar
 R3. The manager's connector `specialist-agent` is left out of each adapter's `servers()`: `context --measure` never starts it.
 R4. The router `specialist-router`, the connector `specialist-agent` (also as a plugin) and the library's own router and connector are never manageable: the library protects both pairs of names ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)).
 R5. Id segments are the library's English words: `skill`, `agent`, `command`, `plugin`, `mcp`, `rule`, `instructions` and the `project` segment (`<ai>:project:<kind>:<name>`). The terminal and the MCP replies show the same words (`KIND_SEGMENT` and `PROJECT_SEGMENT` of the library). An id with a Portuguese segment of 3.2.0 finds nothing (`planned/english-names.md` R26).
-R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. The manager sets it to `pt` when it is not set, at the start of the terminal and of the agent, so they stay in Portuguese like the rest of the manager.
+R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. When it is not set, the terminal sets it to its own language (`cli-commands.md` R22), and an agent it starts inherits it; an agent started any other way sets it to `pt`.
 R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
 R8. The manager's Installed scan reads Claude Code with the same library: `claudePaths` for the folders and `createClaudeAdapter` with no open project for the plugins without the `claude` command, the skills and their cost, and the user's connectors (`manager/scan-installed.md` R1 to R4 and R12). It uses the library's adapter as it is, without the manager's router, and only reads.
 R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`. Only `claude`, `cursor` and `codex` have an adapter (the library's `AIS`) and an install recipe (`INSTALL_AIS`, `packages/core/src/ai-recipe.ts:10`); the others are named only by the specs that plan them (`core/more-ais-and-manifest.md`).
@@ -21,10 +21,10 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:189` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:110` — `ROUTERS`, the library's adapter and the manager's router per AI; `:67` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:130` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
-- `packages/cli/src/context-controller.ts:24` — `openController`, with the manager's catalog, the home folder and the open folder
+- `packages/core/src/node/context-controller.ts:190` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:111` — `ROUTERS`, the library's adapter and the manager's router per AI; `:68` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:131` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
+- `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts) in the library
@@ -34,7 +34,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 - `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:374` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:60` — a store written by 3.2.0 is not read (R5)
 - `packages/core/test/hooks-and-permissions.test.ts` — a project item id with the `project` segment (R5)
-- `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
+- `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6); `packages/cli/test/english.test.ts`, in English
 - `apps/manager/tests/agent/scan-on-library.test.ts` — the Installed scan equal to the adapter's items on a fake home (R8)
 - The adapters' own tests are in the library: `test/core/controller-adapters.test.ts` and, for the Codex `[[skills.config]]` of the project, `test/core/servers.test.ts`.
 - `packages/core/test/ai-recipe.test.ts` — `INSTALL_AIS` in the plan (R9)

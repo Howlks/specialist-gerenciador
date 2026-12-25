@@ -32,7 +32,7 @@ R20. A package manager is used when one exists (`winget` on Windows, `brew` on M
 ## Files
 
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`
-- `packages/core/src/prereqs.ts:47` — `prereqSteps`
+- `packages/core/src/prereqs.ts:55` — `prereqSteps`
 - `packages/core/src/node/prereqs.ts:21` — `hasPrereq`
 - `packages/core/src/plan.ts:267` — labels, `missing` and `installsClaude` in the plan
 - `packages/cli/src/install/print.ts:56` — marks ✓, ✗ or ? in the terminal plan

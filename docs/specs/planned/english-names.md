@@ -58,7 +58,7 @@ R30. Slice 15, docs and leftovers (done), two pull requests: English is canonica
 
 - `apps/manager/src/shared/routes.ts:4` — `ROUTES`, the English API (R6)
 - `apps/manager/src/interface/public/sw.js:4` — `BYPASS` (R6)
-- `packages/cli/src/agent/process.ts:110` — `postAgent` (R6)
+- `packages/cli/src/agent/process.ts:111` — `postAgent` (R6)
 - `apps/web/src/features/app/protocol.ts:14` — `oneClickLink` (R8)
 - `packages/core/src/storage-keys.ts:7` — `STORAGE_KEYS` (R12)
 - `packages/core/src/window-parameters.ts:4` — `WINDOW_PARAMETERS`; `:8` — `windowParameter` (R12)

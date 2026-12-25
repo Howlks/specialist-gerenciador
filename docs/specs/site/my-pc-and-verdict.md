@@ -42,7 +42,7 @@ R28. The long description (window and cards) joins with ` · `: the GPU model or
 ## Files
 - `apps/web/src/features/my-pc/detection.ts:25` — automatic detection
 - `apps/web/src/features/my-pc/gpu.ts:47` — reading the GPU name and notes, with the core's `GPU_TABLES`
-- `packages/core/src/hardware.ts:265` — `verdictCode`, the verdict rule (R11 to R19, R25), shared with the terminal
+- `packages/core/src/hardware.ts:269` — `verdictCode`, the verdict rule (R11 to R19, R25), shared with the terminal
 - `apps/web/src/features/my-pc/verdict.ts:27` — `TEXTS`, the site's title and text for each verdict code; `:53` `verdict`; `:60` pack summary
 - `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:39` — `withDetection`, detect again
 - `apps/web/src/features/my-pc/usePC.ts:26` — detection on page open

@@ -28,7 +28,7 @@ R17. If `~/.specialist-agent/pro` exists without `.git`, the command says to del
 R18. The pack description comes from `pack.json` (`descricao` or `description`) or, without it, from the first non-empty line of `README.md`, without the `#`.
 R19. No pack in the repository: exit 1.
 R20. A pack name is compared ignoring case and accents. An unknown name lists the available ones and exits with 1.
-R21. The answer accepts numbers separated by comma, space or `;`, or `todos`, `all` or `t`. An empty answer says "Nada foi instalado" and exits with 0. An invalid number exits with 1.
+R21. The answer accepts numbers separated by comma, space or `;`, or `todos`, `all` or `t`. The question about a file that already exists takes `s`, `n`, `t` or `p` in Portuguese and `y`, `n`, `a` or `s` (skip all) in English: in English `s` never replaces. An empty answer says "Nada foi instalado" and exits with 0. An invalid number exits with 1.
 R22. Only regular files are copied: shortcuts (symlinks) inside the pack are left out.
 R23. Two packs with the same file: the plan marks the second one as a conflict, and the copy treats what the first one wrote as a different file (R11).
 R24. "Continuar?" defaults to no. Cancelling says "Nada foi copiado" and exits with 0.
@@ -36,9 +36,9 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 
 ## Files
 
-- `packages/cli/src/commands/pro.ts:145` — `runPro`; `:97` — `proInstall`; `:44` — `choosePacks`
-- `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:47` — `syncProRepo`
-- `packages/cli/src/pro/repo.ts:89` — `listPacks`; `:129` — `planPackCopy`; `:162` — `copyPackFiles`
+- `packages/cli/src/commands/pro.ts:148` — `runPro`; `:100` — `proInstall`; `:45` — `choosePacks`
+- `packages/cli/src/pro/repo.ts:26` — `proRepo`; `:33` — `buyUrl`; `:48` — `syncProRepo`
+- `packages/cli/src/pro/repo.ts:90` — `listPacks`; `:130` — `planPackCopy`; `:163` — `copyPackFiles`
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`
 - `packages/cli/scripts/package.mjs:56` — `__SA_SPONSORS__` at build time
 

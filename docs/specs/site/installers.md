@@ -34,7 +34,7 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `apps/web/src/features/app/links.ts:16` — command per system
 - `apps/web/src/features/app/useHasApp.ts:14` — system of the command
 - `apps/web/src/features/app/InstallCommand.tsx:20` — selector, copy, warning and steps
-- `packages/cli/src/commands/agent.ts:97` — `agent setup`
+- `packages/cli/src/commands/agent.ts:98` — `agent setup`
 
 ## Tests
 - `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACKAGE` and `SA_NO_OPEN`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:120`.

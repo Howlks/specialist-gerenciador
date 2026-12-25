@@ -17,7 +17,7 @@ R6. The hardware is detected only when some item depends on a GPU or uses `{TORC
 R7. The plan is always printed before any question.
 R8. Advanced use: the warning comes before the question. `--yes` alone is rejected with exit 1; it needs `--yes --advanced`.
 R9. `--dry-run`: prints the plan and exits with 0, without installing.
-R10. Without `--yes`, it asks `[s/N]`. Any answer other than yes cancels with exit 0.
+R10. Without `--yes`, it asks `[s/N]` (`[y/N]` in English). Any answer other than yes cancels with exit 0.
 R11. Execution: creates the base folder, runs the prerequisite steps, rereads the PATH, runs the steps of each item.
 R12. A step with an error stops the item; the next items go on.
 R13. An `open` step does not open the browser: it prints the link.

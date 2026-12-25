@@ -16,6 +16,7 @@ The npm package `specialist-agent`: the terminal, the MCP connector, the local a
 
 - A command: its file in `src/commands/` (the MCP connector in `src/mcp/`), its arguments in `src/args.ts`, its dispatch in `src/run.ts`, its help in `src/help.ts`. The agent's install, shortcuts and autostart are in `src/agent/`.
 - Commands, subcommands and flags have English names only, with no Portuguese alias (`docs/specs/core/cli-commands.md` R21).
+- Every text a person reads is a pair: `tx('texto', 'text')` (`say` of `src/lang.ts`), read when it is shown, never in a constant of the module (R22). `test/english.test.ts` fails when Portuguese shows in English.
 
 ## Watch out
 
