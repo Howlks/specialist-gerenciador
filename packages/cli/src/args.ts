@@ -131,7 +131,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   sandbox: ['network', 'folder', 'env'],
   policy: ['json', 'update'],
   private: ['yes', 'connector'],
-  rules: ['ai', 'yes', 'dryRun'],
+  rules: ['ai', 'yes', 'dryRun', 'project'],
   overlap: ['ai', 'folder'],
   backup: ['yes', 'dryRun', 'all'],
   help: [],
