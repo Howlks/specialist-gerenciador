@@ -17,7 +17,10 @@ vi.mock('../src/install/execute.ts', () => ({ executePlan: execute }))
 
 const { createContextController } = await import('@specialist-agent/core/node/context-controller')
 const { PolicyError } = await import('@specialist-agent/core/node/policy')
+const { library } = await import('../src/commands/library.ts')
 const { policy } = await import('../src/commands/policy.ts')
+const { profile } = await import('../src/commands/profile.ts')
+const { remove } = await import('../src/commands/remove.ts')
 const { project } = await import('../src/commands/project.ts')
 const { loadCliCatalog } = await import('../src/context.ts')
 const { createTools } = await import('../src/mcp/tools.ts')
@@ -181,5 +184,113 @@ describe('policy: this computer', () => {
   })
   it('takes no argument', async () => {
     expect(await run(['policy', 'x'])).toBe(1)
+  })
+})
+
+describe('what is on, stashed or removed follows the policy (R15)', () => {
+  const CAVEMAN = 'claude:skill:caveman'
+  const setup = (p: object) => {
+    const h = createComputer()
+    const ctl = createContextController({ home: h.home, project: h.project, env: {}, os: 'linux', catalog })
+    const byId = Object.fromEntries(catalog.items.map((m) => [m.id, m]))
+    const rules = () => ({ sources: [{ scope: 'machine' as const, file: '/machine-policy.json', policy: { version: 1 as const, forbidden: { items: [], owners: [] }, required: [], ...p } }], byId })
+    /** Runs it and checks that it refused and changed nothing. */
+    const refuses = async (act: () => Promise<number>, message: RegExp) => {
+      const before = snapshot(h.root)
+      out = []
+      expect(await act()).toBe(1)
+      expect(text().replace(/\s+/g, ' ')).toMatch(message)
+      expect(text()).toContain('/machine-policy.json')
+      expect(text()).toContain('Nothing changed.')
+      expect(snapshot(h.root)).toEqual(before)
+    }
+    const on = (id: string) => ctl.items('claude').find((i) => i.id === id)!.enabled
+    return { h, ctl, rules, refuses, on }
+  }
+  const forbidden = { forbidden: { items: ['caveman'], owners: [] } }
+  const required = { required: ['caveman'] }
+
+  it('library return does not turn on a refused item, alone, with others or with --all', async () => {
+    const { ctl, rules, refuses, on } = setup(forbidden)
+    ctl.store(['caveman', 'our-own-skill'], { ai: 'claude' })
+    for (const [targets, flags] of [[['caveman'], {}], [['caveman'], { dryRun: true }], [['our-own-skill', 'caveman'], {}], [[], { all: true }]] as const) await refuses(() => library(ctl, ['return', ...targets], flags, rules), /does not let these turn on: - Caveman \(caveman\): the item is forbidden/)
+    expect(await library(ctl, ['return', 'our-own-skill'], {}, rules)).toBe(0)
+    expect(on('claude:skill:our-own-skill')).toBe(true)
+  })
+
+  it('library store does not stash a required item, and stashes the others', async () => {
+    const { ctl, rules, refuses, on } = setup(required)
+    await refuses(() => library(ctl, ['store', 'caveman'], {}, rules), /requires these items, so they cannot leave: - Caveman \(caveman\): required by \/machine-policy\.json/)
+    expect(await library(ctl, ['store', 'our-own-skill'], {}, rules)).toBe(0)
+    expect(on(CAVEMAN)).toBe(true)
+  })
+
+  it('a profile does not stash a required item; pinning it, as the message says, lets the profile apply', async () => {
+    const { ctl, rules, refuses, on } = setup(required)
+    await refuses(() => profile(ctl, ['video'], {}, { policy: rules }), new RegExp(`profile pin ${CAVEMAN}`))
+    ctl.pin([CAVEMAN])
+    expect(await profile(ctl, ['video'], {}, { policy: rules })).toBe(0)
+    expect([on(CAVEMAN), on('claude:skill:our-own-skill')]).toEqual([true, false])
+  })
+
+  it('a profile and --restore do not turn on a refused item', async () => {
+    const { ctl, rules, refuses } = setup(forbidden)
+    ctl.applyProfile('video', 'claude')
+    await refuses(() => profile(ctl, [], { restore: true }, { policy: rules }), /does not let these turn on/)
+    ctl.saveProfile({ id: 'terse', name: 'Terse', description: '', keywords: [], categories: [], catalogItems: ['caveman'], include: [], exclude: [] })
+    await refuses(() => profile(ctl, ['terse'], {}, { policy: rules }), /does not let these turn on/)
+  })
+
+  it('remove refuses a required item and names the policy file, also with --yes and --dry-run', async () => {
+    const { h, ctl, rules, refuses } = setup(required)
+    write(join(h.home, '.codex', 'config.toml'), '')
+    write(join(h.home, '.agents', 'skills', 'caveman', 'SKILL.md'), '---\nname: caveman\ndescription: A skill.\n---\n')
+    for (const flags of [{ yes: true }, { dryRun: true }] as const) await refuses(() => remove(ctl, ['caveman'], { ai: 'codex', ...flags }, rules), /cannot leave: - Caveman \(caveman\): required by \/machine-policy\.json/)
+    // Refused by another rule at the same time: it may leave.
+    expect(await remove(ctl, ['caveman'], { ai: 'codex', yes: true }, setup({ ...required, ...forbidden }).rules)).toBe(0)
+  })
+
+  it('project does not offer to stash a required item, nor a profile that stashes it', async () => {
+    const { h, ctl } = setup({})
+    write(join(h.home, '.claude', 'skills', 'phaser', 'SKILL.md'), '---\nname: phaser\ndescription: Games.\n---\n')
+    write(join(folder, 'specialist.json'), { version: 1, items: ['phaser'], profile: { include: ['phaser'], exclude: ['caveman'], categories: [] } })
+    projectPolicy({ required: ['caveman'] })
+    expect(await project({}, { folder, catalog, controller: () => ctl })).toBe(1)
+    expect(text()).toMatch(/cannot leave/)
+    expect(ctl.items('claude').find((i) => i.id === CAVEMAN)!.enabled).toBe(true)
+  })
+
+  it('an invalid policy file stops the change', async () => {
+    write(MACHINE, '{')
+    expect(await run(['library', 'store', 'x'])).toBe(1)
+    expect(text()).toContain('nothing installs or changes')
+  })
+
+  const tools = (p: object) => {
+    const s = setup(p)
+    s.ctl.store(['caveman'], { ai: 'claude' })
+    return createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => s.ctl, ai: () => 'claude', policy: () => s.rules().sources, policyItems: () => s.rules().byId })
+  }
+  it('activate_profile gives no command for a profile the terminal would refuse', async () => {
+    const s = setup(required)
+    const t = createTools({ catalog, os: 'linux', lang: 'en', controller: () => s.ctl, ai: () => 'claude', policy: () => s.rules().sources, policyItems: () => s.rules().byId })
+    const r = await t.activate_profile!({ name: 'video' })
+    expect(r).toMatchObject({ profile: 'video', refused: [], required: [{ id: 'caveman', file: '/machine-policy.json' }] })
+    expect(r).not.toHaveProperty('command')
+  })
+
+  it('recommend never suggests to install what the policy refuses', async () => {
+    const task = { task: 'edit a video with captions' }
+    const ids = async (p: object) => ((await tools(p).recommend!(task)) as { install: { id: string }[] }).install.map((i) => i.id)
+    const all = await ids({})
+    expect(all.length).toBeGreaterThan(1)
+    expect(await ids({ forbidden: { items: [all[0]], owners: [] } })).not.toContain(all[0])
+    expect(await ids({ allowed: { items: [all[1]], owners: [] } })).toEqual([all[1]])
+    expect(await ids({ allowed: { items: [], owners: [] } })).toEqual([])
+  })
+
+  it('recommend and activate_profile answer with the problems of an invalid policy', async () => {
+    const t = createTools({ catalog, os: 'linux', lang: 'en', ai: () => 'claude', policy: () => { throw new PolicyError([{ scope: 'project', file: '/p.json', sha256: null, valid: false, problems: [{ pt: 'x', en: 'broken' }] }]) } })
+    for (const r of [await t.recommend!({ task: 'video' }), await t.activate_profile!({ name: 'video' })]) expect(r).toMatchObject({ error: expect.stringMatching(/not valid/), problems: ['/p.json: broken'] })
   })
 })

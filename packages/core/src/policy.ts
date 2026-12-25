@@ -181,6 +181,11 @@ export function requiredItems(sources: readonly PolicySource[]): { id: string; s
   return [...out.values()]
 }
 
+/** The ids a policy requires, so nobody stashes or removes them. A required item another rule refuses may leave: refusal wins. */
+export function heldItems(ids: readonly string[], byId: Record<string, CatalogItem | undefined>, sources: readonly PolicySource[]): { id: string; scope: PolicyScope; file: string }[] {
+  return requiredItems(sources).filter(({ id }) => ids.includes(id) && !(byId[id] && policyRefusal(byId[id], sources)))
+}
+
 export interface PolicyWarning {
   /** unknown: no such id in the loaded catalog; kind: a required item whose presence cannot be checked. */
   code: 'unknown' | 'kind'

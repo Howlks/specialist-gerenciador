@@ -4,6 +4,7 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { AI_NAME, formatTokens, type Ai, type ChangeResult, type ContextItem } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
+import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 import { say as tx } from '../lang.ts'
 
@@ -60,7 +61,7 @@ export const LIBRARY_ACTIONS: Readonly<Record<string, LibraryAction>> = {
 /** The verb in the messages ("Nada para guardar.", "Nothing to store."). */
 const VERB: Record<'store' | 'return', string> = { get store() { return tx('guardar', 'store') }, get return() { return tx('devolver', 'return') } }
 
-export async function library(ctl: ContextController, rest: string[], flags: Flags): Promise<number> {
+export async function library(ctl: ContextController, rest: string[], flags: Flags, readPolicy: () => ContextPolicy = contextPolicy): Promise<number> {
   const [first, ...targets] = rest
   const action = first ? lookUp(LIBRARY_ACTIONS, first) : 'list'
   if (!action) throw new UsageError(tx(`Ação desconhecida: ${first}. Use store, return, router ou list.`, `Unknown action: ${first}. Use store, return, router or list.`))
@@ -77,8 +78,16 @@ export async function library(ctl: ContextController, rest: string[], flags: Fla
     return 0
   }
   if (!targets.length && !flags.all) throw new UsageError(tx(`Diga o que ${VERB[action]}: ${CLI} library ${action} <id ou nome>, ou --all.`, `Say what to ${VERB[action]}: ${CLI} library ${action} <id or name>, or --all.`))
-  const options = { ai: asked, all: !!flags.all, simulate: !!flags.dryRun }
-  const results = action === 'store' ? ctl.store(targets, options) : ctl.unstore(targets, options)
+  const change = (simulate: boolean) => {
+    const options = { ai: asked, all: !!flags.all, simulate }
+    return action === 'store' ? ctl.store(targets, options) : ctl.unstore(targets, options)
+  }
+  const policy = readPolicy()
+  if (policy.sources.length) {
+    const preview = change(true)
+    if (stopContextChange({ enable: preview.flatMap((r) => r.enable), leave: preview.flatMap((r) => r.store) }, policy)) return 1
+  }
+  const results = change(!!flags.dryRun)
   if (!results.length) say(c.dim(tx(`  Nada para ${VERB[action]}.`, `  Nothing to ${VERB[action]}.`)))
   results.forEach(showChange)
   say()

@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { loadPolicy, type LoadedPolicy } from '@specialist-agent/core/node/policy'
-import { auditPolicy } from '@specialist-agent/core/policy'
+import { auditPolicy, heldItems } from '@specialist-agent/core/policy'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -34,7 +34,7 @@ import { agentPaths } from '../agent/paths.ts'
 import { USER_DIR, catalogNote, getCatalog } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { printPlan } from '../install/print.ts'
-import { cliPolicy, printRefused, stopBeforeManager } from '../policy.ts'
+import { cliPolicy, printRefused, stopBeforeManager, stopContextChange, type ContextPolicy } from '../policy.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { confirmAndRun, installPlan, planAdvanced } from './install.ts'
 import { showChange } from './library.ts'
@@ -194,9 +194,11 @@ function showCommitNotes(missing: readonly ProjectEntry[], catalog: Catalog): vo
  * R22: offers to stash the extra items in the library. `--yes` is not an answer. Never removes anything. An explicit
  * store moves a pinned item too, so the pinned ones are left out here.
  */
-async function offerStash(ctl: ContextController, diff: ProjectDiff): Promise<number> {
+async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: ContextPolicy): Promise<number> {
   const pinned = pinMatch(ctl.profilesConfig().pinned)
-  const stash = diff.extra.flatMap((e) => e.items).filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
+  // What the policy requires stays on, like a pinned item (core/team-policy.md R15).
+  const required = new Set(heldItems(diff.extra.map((e) => e.id), policy.byId, policy.sources).map((r) => r.id))
+  const stash = diff.extra.filter((e) => !required.has(e.id)).flatMap((e) => e.items).filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
   if (!stash.length) return 0
   const ids = stash.map((i) => i.id)
   say()
@@ -213,10 +215,11 @@ async function offerStash(ctl: ContextController, diff: ProjectDiff): Promise<nu
 }
 
 /** R23: the manifest's profile, shown like `profile --dry-run`, applied only after a yes (`--yes` is not an answer). */
-async function offerProfile(ctl: ContextController, manifest: ProjectManifest, flags: Flags): Promise<number> {
+async function offerProfile(ctl: ContextController, manifest: ProjectManifest, flags: Flags, policy: ContextPolicy): Promise<number> {
   const profile = projectProfile(manifest)
   if (!profile) return 0
   const preview = ctl.applyProfile(profile, AI, { simulate: true })
+  if (stopContextChange({ enable: preview.enable, leave: preview.store }, policy, { pinHint: true })) return 1
   showChange(preview)
   if (flags.dryRun || (!preview.enable.length && !preview.store.length)) return 0
   say()
@@ -250,10 +253,11 @@ async function compare(file: string, folder: string, ctl: () => ContextControlle
   const diff = controller.projectStatus(manifest)
   showLists(file, manifest, diff)
   let code = 0
+  const policy = cliPolicy(folder)
+  const rules: ContextPolicy = { sources: policy, byId: indexCatalog(catalog).byId }
   if (diff.missing.length) {
     const ids = diff.missing.map((e) => e.id)
     const index = indexCatalog(catalog)
-    const policy = cliPolicy(folder)
     const wanted = resolveDeps(ids, index.byId).ids
     const own = wanted.some((id) => isPrivate(index.byId[id]))
     // With the manager running, the window shows the plan and the person confirms there (R19).
@@ -281,8 +285,8 @@ async function compare(file: string, folder: string, ctl: () => ContextControlle
       say(tx('  Nada para instalar neste sistema.', '  Nothing to install on this system.'))
     }
   }
-  if (!flags.dryRun && diff.extra.length) code = Math.max(code, await offerStash(controller, diff))
-  code = Math.max(code, await offerProfile(controller, manifest, flags))
+  if (!flags.dryRun && diff.extra.length) code = Math.max(code, await offerStash(controller, diff, rules))
+  code = Math.max(code, await offerProfile(controller, manifest, flags, rules))
   say()
   return code
 }

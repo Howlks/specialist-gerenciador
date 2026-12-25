@@ -24,6 +24,9 @@ R8. `buildPlan` takes `policy`. With any refused item, dependencies and packs in
 R9. `install`, `project` and `profile import` print the refused items, the reason and the file, install nothing and exit with 1, also with `--yes` and `--dry-run`. `open`, `link` and the window step of `project` stop before asking the manager.
 R10. Connector: `install_plan` answers `refused` and empty `items`; `open_in_app` answers `sent: false` and `refused`, and sends nothing. With an invalid policy both answer `error` and `problems`.
 
+R15. Changes of what the AI loads follow it too. `profile <name>`, `profile --restore`, `profile import`, the profile that `project` offers and `library return` never turn on a refused item; those and `library store` never stash a required one, and `remove` never takes one out, in any AI. The message says which file decided. The whole change stops, with nothing done and exit 1, also with `--dry-run` or `--all`. For a profile it gives the `profile pin <id>` that keeps the item on. `project` leaves a required extra item out of what it offers to stash. An item that is required and refused at once may leave. An invalid policy stops the change (R4).
+R16. Connector: `activate_profile` answers `refused` and `required`, with no `command`, for a profile the terminal would refuse. `recommend` leaves out an item the policy refuses or that brings a refused one along, never turns on a refused item and never stashes a required one; it judges private items even when they are hidden from the AI. An invalid policy answers as in R10.
+
 **Check and audit**
 R11. `project --check` applies the policies to `specialist.json`, without reading the computer: it exits with 1 when a listed item or one of its dependencies is refused, a required one is not listed or a file is invalid. `--json` prints `{ version, ok, items, problems, warnings, policy }`.
 R12. `policy` compares with the computer and lists **Falta** (required and not in Claude Code), **Desligado** (required, off or in the library), **Proibido instalado** (a catalog item refused in any AI present) and what is required and refused at once. It exits with 1 when any list has an item, and suggests the `install` command. Items with no link to the catalog are only counted. It never installs, enables, disables or removes. `--json` prints the audit.
@@ -34,21 +37,22 @@ R14. The agent calls `requirePolicy` without a project (it does not know the fol
 
 ## Files
 
-- `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:156` — `refusedItems`; `:243` — `auditPolicy` (R2, R3, R6 to R8, R13)
+- `packages/core/src/policy.ts:46` — `parsePolicy`; `:107` — `itemOwners`; `:137` — `policyRefusal`; `:156` — `refusedItems`; `:248` — `auditPolicy` (R2, R3, R6 to R8, R13)
 - `packages/core/src/node/policy.ts:31` — `findProjectPolicy`; `:61` — `loadPolicy`; `:72` — `PolicyError`; `:86` — `requirePolicy` (R1, R4)
 - `packages/core/src/plan.ts:300` — `buildPlan` (R8)
-- `packages/cli/src/policy.ts:13` — `cliPolicy`; `:23` — `printRefused`; `:43` — `stopBeforeManager` (R9)
+- `packages/cli/src/policy.ts:16` — `cliPolicy`; `:26` — `printRefused`; `:46` — `stopBeforeManager` (R9); `:67` — `contextPolicy`; `:76` — `contextRefusals`; `:85` — `stopContextChange` (R15, R16)
+- `packages/core/src/node/recommend.ts:167` — `recommend` (R16)
 - `packages/cli/src/commands/policy.ts:29` — `printAudit`; `:58` — `machineSubject`; `:84` — `policy` (R12, R13)
-- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:265` — `createTools` (R10)
+- `packages/cli/src/commands/project.ts:79` — `check` (R11); `packages/cli/src/mcp/tools.ts:271` — `createTools` (R10)
 
 ## Tests
 
-- `packages/core/test/policy.test.ts` — R1 to R8 and the audit lists
-- `packages/cli/test/policy.test.ts` — R4 and R9 to R13, with a fake home and a fake `executePlan`; the computer stays the same
+- `packages/core/test/policy.test.ts` — R1 to R8 and the audit lists; `packages/core/test/recommend.test.ts` — R16
+- `packages/cli/test/policy.test.ts` — R4, R9 to R13, R15 and R16, with a fake home and a fake `executePlan`; the computer stays the same
 
 ## Known failures
 
 - Decided on 2026-12-24, the conservative option in each: the owner check covers where the item really comes from (R7); a private item needs its id (R7); an id outside the catalog is a warning, so a new item does not stop every install, but a required one counts as missing.
-- The context controller does not read a policy: `profile` and `library return` can enable a forbidden item that is already installed, and can stash a required one. `policy` shows both; `profile pin <ids>` keeps the required one on.
+- Only an item linked to the catalog is judged (R15, R16): one installed under another name passes, and the manager's window and what the person does by hand do not go through these commands.
 - A command can install from an owner that `itemOwners` does not see (an npm package, for example): forbid the item by its id.
 - Outside this spec: the log of who installed what and when, planned after `manager/log.md`: a separate file, written only on the computer, off by default, exported by hand.

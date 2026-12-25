@@ -25,7 +25,7 @@ import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { claudeDir, defaultBase } from '../context.ts'
-import { openController } from '../context-controller.ts'
+import { cliCatalogOrNull, openController } from '../context-controller.ts'
 import { langOf, type Lang } from '../lang.ts'
 import { stepText } from '../install/print.ts'
 import { cliPolicy } from '../policy.ts'
@@ -223,6 +223,8 @@ export interface ToolOptions {
   hasPrereq?: (id: string) => boolean | null
   /** The policies that apply, read on every call; throws `PolicyError` when one is not valid (core/team-policy.md R10). */
   policy?: () => readonly PolicySource[]
+  /** The items the policies judge by: every one this computer knows, also those the connector does not show. */
+  policyItems?: () => CatalogIndex['byId']
   /** The context controller (in the test, one with the fake folder). Created only on first use. */
   controller?: () => ContextController
   /** The AI that called (from the MCP initialize); null while the client is unknown. */
@@ -257,7 +259,9 @@ export function createTools({
   has = (cmd) => commandExists(cmd, os),
   hasPrereq: prereqFound = (id) => hasPrereq(id, os),
   policy = cliPolicy,
-  controller = openController,
+  policyItems = () => indexCatalog(cliCatalogOrNull() ?? catalog).byId,
+  // The controller sees only what the connector shows: a hidden private item gives it no name, category or theme.
+  controller = () => openController(catalog),
   ai = () => null,
 }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
@@ -265,10 +269,14 @@ export function createTools({
   const getPC = () => (pc = pc || detect())
   let ctl: ContextController | null = null
   const getCtl = () => (ctl = ctl || controller())
-  const context: Tools = contextTools(getCtl, ai)
+  const readRules = () => {
+    const r = readPolicies(policy, lang)
+    return 'error' in r ? r : { sources: r.sources, byId: r.sources.length ? policyItems() : {} }
+  }
+  const context: Tools = contextTools(getCtl, ai, readRules)
   return {
     ...context,
-    ...recommendTool(getCtl, ai, { catalog, os, lang }),
+    ...recommendTool(getCtl, ai, { catalog, os, lang }, readRules),
     search_catalog({ query, kind, limit = SEARCH_ITEMS }) {
       const { packs, items, unmatched } = searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined })
       if (!packs.length && !items.length) return { total: 0, packs: [], items: [], message: NOTHING_FOUND }

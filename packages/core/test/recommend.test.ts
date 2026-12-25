@@ -89,3 +89,24 @@ describe('what to turn on and stash', () => {
     expect(ask(null, controller({ profile: false, store: [ctx('a')], enable: [ctx('b')] }))).toMatchObject({ profile: null, turnOn: null, stash: null })
   })
 })
+
+describe('the team policy (core/team-policy.md R16)', () => {
+  const policy = (p: object) => [{ scope: 'project' as const, file: '/p.json', policy: { version: 1 as const, forbidden: { items: [], owners: [] }, required: [], ...p } }]
+  const withPolicy = (cat: Catalog, p: object, ctl = controller(), policyItems?: Record<string, CatalogItem>) => recommend(ctl, 'edit a video', { ai: 'claude', os: 'linux', catalog: cat, policy: policy(p), policyItems })
+
+  it('an item it refuses, or that brings a refused one along, is not suggested', () => {
+    const cat = catalog([item('good'), item('bad'), item('needs-bad', { deps: ['bad'] })])
+    expect(ids(withPolicy(cat, {})).sort()).toEqual(['bad', 'good', 'needs-bad'])
+    expect(ids(withPolicy(cat, { forbidden: { items: ['bad'], owners: [] } }))).toEqual(['good'])
+    expect(ids(withPolicy(cat, { allowed: { items: ['needs-bad'], owners: [] } }))).toEqual([])
+  })
+
+  it('a refused item is not turned on and a required one is not stashed, also when the AI does not see it in the catalog', () => {
+    const enable = [ctx('bad', { catalogId: 'bad' }), ctx('fine')]
+    const store = [ctx('must', { catalogId: 'must' }), ctx('extra')]
+    const r = withPolicy(catalog([]), { forbidden: { items: ['bad'], owners: [] }, required: ['must'] }, controller({ enable, store }), { bad: item('bad'), must: item('must') })
+    expect(r.turnOn!.items.map((i) => i.name)).toEqual(['fine'])
+    expect(r.stash!.items.map((i) => i.name)).toEqual(['extra'])
+    expect(r.turnOn!.command + r.stash!.command).not.toMatch(/bad|must/)
+  })
+})

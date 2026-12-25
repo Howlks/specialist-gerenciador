@@ -19,6 +19,7 @@ vi.mock('../src/install/execute.ts', () => ({ executePlan: execute }))
 
 const { privateCatalog } = await import('../src/commands/private.ts')
 const { USER_DIR, loadCliCatalog } = await import('../src/context.ts')
+const { openController } = await import('../src/context-controller.ts')
 const { run } = await import('../src/run.ts')
 const { createTools } = await import('../src/mcp/tools.ts')
 const { decodeCode } = await import('@specialist-agent/core/codes')
@@ -228,6 +229,33 @@ describe('the private items in the terminal and in the connector', () => {
     expect(((await t.list_packs!({})) as { packs: { id: string; private?: boolean }[] }).packs.filter((p) => p.private).map((p) => p.id)).toEqual(['acme-start', 'acme-own'])
     expect(await t.open_in_app!({ ids: ['acme-review'] })).toMatchObject({ sent: false, private: ['acme-review'] })
     expect(((await tools(loadCliCatalog().publicCatalog).search_catalog!({ query: 'acme review' })) as { items: object[] }).items).toEqual([])
+  })
+
+  it('the guide tools and recommend hide a private item without --connector, and mark it with it', async () => {
+    commit(GOOD)
+    await add()
+    const { catalog, publicCatalog } = loadCliCatalog()
+    const make = (shown: typeof catalog) => createTools({ catalog: shown, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), has: () => true, hasPrereq: () => true, policy: () => [], ai: () => 'claude' })
+    const task = { task: 'acme review' }
+    const hidden = make(publicCatalog)
+    expect(await hidden.get_item!({ id: 'acme-review' })).toMatchObject({ error: expect.stringContaining('Unknown id') })
+    expect(await hidden.install_plan!({ ids: ['acme-review', 'pack:acme-start'] })).toMatchObject({ error: expect.stringContaining('No known ids') })
+    expect(JSON.stringify(await hidden.recommend!(task))).not.toMatch(/acme-review|Acme review/)
+    const shown = make(catalog)
+    expect(await shown.get_item!({ id: 'acme-review' })).toMatchObject({ private: true, guide: { analysis: { analyzed: false } } })
+    expect(((await shown.recommend!(task)) as { install: object[] }).install).toMatchObject([{ id: 'acme-review', private: true, security: null, securityLabel: null }])
+  })
+
+  it('without --connector the controller of the connector does not know the private catalog either', async () => {
+    commit(GOOD)
+    await add()
+    const skill = join(state.home, '.claude', 'skills', 'acme-review')
+    mkdirSync(skill, { recursive: true })
+    writeFileSync(join(skill, 'SKILL.md'), '---\nname: acme-review\ndescription: x\n---\n')
+    const { catalog, publicCatalog } = loadCliCatalog()
+    const linked = (c: typeof catalog) => openController(c).items('claude').find((i) => i.name === 'acme-review')!.catalogId
+    expect([linked(catalog), linked(publicCatalog)]).toEqual(['acme-review', undefined])
+    removeTree(join(state.home, '.claude'))
   })
 
   it('a copy that went bad is left out with a warning, and the public catalog works', async () => {

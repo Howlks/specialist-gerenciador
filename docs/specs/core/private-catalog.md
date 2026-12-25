@@ -27,7 +27,7 @@ R13. The joined catalog also passes `validateCatalog`: `deps`, `req.from` and `m
 
 **Where it shows, and what never leaves the computer**
 R14. `catalog`, `combos`, `install` and `project` see the private items, marked "privado". They have no stars, no seal and no "novo" mark (`isNew` is false). The plan carries the `private` notice: "Itens privados, sem verificação do Specialist Agent: (names)".
-R15. The MCP connector does not show them, because what it answers goes to the AI's company. `private add --connector` turns it on, after its own warning: then the cards and packs carry `private: true` and `security` is `null`. A new choice applies when the connector starts again.
+R15. The MCP connector does not show them, because what it answers goes to the AI's company. `private add --connector` turns it on, after its own warning: then the cards and packs carry `private: true` and `security` is `null`. `recommend` marks them with `private: true` too. Without it, `search_catalog`, `get_item`, `install_plan` and `recommend` answer as if the item did not exist, and the connector's controller does not know the private catalog. An item already installed is a local skill or connector like any other: `find_skills` finds it by its own name. A new choice applies when the connector starts again.
 R16. Nothing made to be shared carries a private id: the `SA-` code of `combos` leaves them out and says how many, `profile export` and `report` use only the public catalog, and `project --write` leaves out a private item that was not already in the file. A `specialist-agent://` link never reaches them. `open`, `open_in_app` and the window step of `project` do not send them to the manager: the terminal installs.
 
 **Manager (not built)**
@@ -39,7 +39,7 @@ R17. The agent joins the private catalog with `loadPrivateCatalog` and again aft
 - `packages/core/src/node/private-catalog.ts:63` — `loadPrivateCatalog`; `:121` — `fetchPrivateCatalog`; `:179` — `savePrivateCatalog`; `:190` — `removePrivateCatalog` (R3 to R8)
 - `packages/cli/src/commands/private.ts:62` — `privateCatalog`, the command (R1 to R8)
 - `packages/cli/src/context.ts:63` — `loadCliCatalog`: `catalog`, `publicCatalog` and `privateCatalog` (R9, R14 to R16)
-- `packages/cli/src/policy.ts:43` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)
+- `packages/cli/src/policy.ts:46` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)
 
 ## Tests
 
