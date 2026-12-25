@@ -76,14 +76,15 @@ export function createRules({ ctx, catalog, projects, policy, fetch: network = (
   /** The last catalog rules downloaded: the bytes are the ones of each hash, so the confirmation does not download them again. */
   const downloaded = new Map<string, Rule>()
   async function textOf(item: CatalogItem): Promise<Rule> {
-    const sha256 = item.i.sha256!
-    const have = downloaded.get(sha256)
+    // With the id: two rules may have the same text, and each one carries its name.
+    const key = `${item.id}:${item.i.sha256}`
+    const have = downloaded.get(key)
     if (have) return have
     const get = network()
     if (!get) throw new RuleSourceError('network', '')
     const rule = await downloadRule(item, { fetch: get })
     if (downloaded.size >= 50) downloaded.delete(downloaded.keys().next().value!)
-    downloaded.set(sha256, rule)
+    downloaded.set(key, rule)
     return rule
   }
 
