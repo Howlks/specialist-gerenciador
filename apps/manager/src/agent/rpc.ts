@@ -465,7 +465,7 @@ export function createRpc(d: RpcDeps) {
     backupList: async () => backup.list(),
     backupNow: async () => (inWindow(null), backup.backupNow(lang())),
     backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
-    backupRestore: async (id) => (inWindow(null), backup.restore(text(id, 200), lang())),
+    backupRestore: async (id, mark) => (inWindow(null), backup.restore(text(id, 200), text(mark, 64), lang())),
     // Hooks and permission rules: reading is free; switching one off or on only with the key, as a queue job (hooks-and-permissions.md R2, R6, R7).
     hooksAndPermissions: async () => hooks.read(lang()),
     settingOff: async (id) => {

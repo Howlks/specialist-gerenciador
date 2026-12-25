@@ -70,7 +70,7 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
     async restoreGo() {
       const m = get().modal
       if (m?.type !== 'restore' || !m.plan || m.plan.done) return
-      await restoreStep(() => api.backupRestore(m.plan!.copy.id))
+      await restoreStep(() => api.backupRestore(m.plan!.copy.id, m.plan!.mark))
     },
     updateCheck: () => api.updateCheck().then((update) => set({ update })),
     updateDownload: () => api.updateDownload().then((update) => set({ update })),

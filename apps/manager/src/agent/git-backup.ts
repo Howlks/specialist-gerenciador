@@ -63,7 +63,7 @@ export function createGitBackup(d: GitBackupDeps) {
         try {
           const done = inLanguage(lang, () => applyPull(gitController(place), plan))
           if (!plan.changes) return { ok: true, state: 'nothing', plan: view }
-          const items = done.items.map((i) => ({ id: showHidden(i.id, { line: true }), ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error) } : {}) }))
+          const items = done.items.map((i) => ({ id: showHidden(i.id, { exact: true }) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error, { exact: true }) } : {}) }))
           const problem = done.profilesError || done.routerError
           return { ok: true, state: 'done', plan: { ...view, items, profiles: done.profiles }, ...(problem ? { problem } : {}) }
         } catch (e) {

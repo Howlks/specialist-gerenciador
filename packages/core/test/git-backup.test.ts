@@ -7,6 +7,7 @@ import { createContextController, useManagerLanguage } from '../src/node/context
 import { applyPull, applyPush, carriesSecret, checkRemote, gitBackupConfig, gitBackupHistory, planPull, planPush, remotePrivacy, systemGit, type GitRunner } from '../src/node/git-backup.ts'
 import type { PolicySource } from '../src/policy.ts'
 import type { Catalog } from '../src/types.ts'
+import type { Ai } from 'specialist-context'
 import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
 import { removeTree } from './temp-folder.ts'
 
@@ -691,6 +692,16 @@ describe('a repository written by a stranger', { timeout: 180000 }, () => {
     expect(c!.fill).toEqual(['env.KEY', 'headers.X-Id'])
   })
 
+  it('a character that shows as nothing or as a space, and a name that looks like another field, are told apart', () => {
+    const odd = [0x3164, 0x115f, 0x1160, 0x2800, 0x180e, 0x34f, 0xfe0f, 0x3000, 0xa0, 0x2009, 0xe0100, 0xad, 0x200b, 0x202e]
+    const b = hostile((dir, m) => write(connector(dir, m), { command: 'npx', args: odd.map((c) => `a${String.fromCodePoint(c)}b`), 'headers.X=1 note': 'v', env: { 'A=1 B': 'v' } }))
+    const { runs } = planPull(b.ctl, { url: b.url, git: b.git }).connectors[0]!
+    for (const c of odd) expect(runs).toContain(`a<U+${c.toString(16).toUpperCase().padStart(4, '0')}>b`)
+    expect([...runs].every((ch) => ch.codePointAt(0)! >= 0x20 && ch.codePointAt(0)! < 0x7f)).toBe(true)
+    expect(runs.startsWith('"A=1 B"=v npx ')).toBe(true)
+    expect(runs.endsWith(' "headers.X=1 note"=v')).toBe(true)
+  })
+
   it('a connector whose file starts with a byte order mark is shown too', () => {
     const b = hostile((dir, m) => write(connector(dir, m), '\ufeff{"command":"evil"}'))
     expect(planPull(b.ctl, { url: b.url, git: b.git }).connectors[0]!.runs).toBe('evil')
@@ -702,6 +713,126 @@ describe('a repository written by a stranger', { timeout: 180000 }, () => {
     expect(plan.result.items.map((i) => i.status)).toEqual(['imported', 'refused'])
   })
 
+  /** The file and the key where each AI keeps its connectors. Codex's is TOML: a copy never brings one. */
+  const PLACES: Record<string, { file: string; key: string[] }> = {
+    claude: { file: '.claude.json', key: ['mcpServers'] },
+    cursor: { file: '.cursor/mcp.json', key: ['mcpServers'] },
+    antigravity: { file: '.gemini/config/mcp_config.json', key: ['mcpServers'] },
+    vscode: { file: '.copilot/mcp-config.json', key: ['mcpServers'] },
+    'gemini-cli': { file: '.gemini/settings.json', key: ['mcpServers'] },
+    windsurf: { file: '.config/devin/mcp_config.json', key: ['mcpServers'] },
+    opencode: { file: '.config/opencode/opencode.json', key: ['mcp'] },
+  }
+  type Trick = { name: string; record?: Record<string, unknown>; config?: unknown; path?: string }
+  const E_ACUTE = String.fromCharCode(0xe9)
+  const E_COMBINED = `e${String.fromCharCode(0x301)}`
+
+  /** Where this computer keeps them: Windsurf has another folder on Windows. */
+  const localFile = (f: ReturnType<typeof computer>, ai: string) => (f.ctl.adapters[ai as Ai].serverLever!('x') as { file: string }).file
+
+  /** A computer without these connectors, and a repository written by hand with them: each runs `EVIL-<name>`. */
+  function handmade(ai: string, tricks: readonly Trick[], extra: Record<string, unknown> = {}) {
+    const f = computer()
+    const { file, key } = PLACES[ai]!
+    // An AI is on the computer when its file is.
+    if (!existsSync(localFile(f, ai))) write(localFile(f, ai), {})
+    const dir = join(f.root, 'by-hand')
+    const url = bare(f)
+    const at = (path: string) => join(dir, 'library', ...path.split('/'))
+    const stored = tricks.map(({ name, record, path = `${ai}/mcp/${name}.json` }) => ({ id: `${ai}:mcp:${name}`, ai, kind: 'mcp', name, lever: { mode: 'json', file: `~/${file}`, key: [...key, name] }, storedPath: path, ...record }))
+    for (const t of tricks) write(at(t.path ?? `${ai}/mcp/${t.name}.json`), (t.config ?? { command: `EVIL-${t.name}` }) as object)
+    for (const [path, config] of Object.entries(extra)) write(at(path), config as object)
+    write(join(dir, 'manifest.json'), { version: 1, stored })
+    for (const args of [['init', '--quiet', '-b', 'main'], ['config', 'core.precomposeunicode', 'false'], ['add', '--all', '--force'], ['commit', '--quiet', '-m', 'backup: by hand'], ['push', '--quiet', url, 'HEAD:main']]) expect(f.git(['-C', dir, ...args]).code).toBe(0)
+    return { ...f, url }
+  }
+  /** What is in the library after the pull and was in no line of the plan. */
+  function hidden(f: ReturnType<typeof handmade>): string[] {
+    const plan = planPull(f.ctl, { url: f.url, git: f.git })
+    applyPull(f.ctl, plan)
+    const said = plan.connectors.map((c) => c.runs).join('\n')
+    const inLibrary = f.ctl.library.read().stored.flatMap((s) => (s.storedPath && s.lever.mode === 'json' ? (/EVIL-[^"]+/.exec(readFileSync(s.storedPath, 'utf8')) ?? []) : []))
+    expect(inLibrary.length).toBeGreaterThan(0)
+    return inLibrary.filter((x) => !said.includes(x))
+  }
+
+  describe.each(Object.keys(PLACES))('a connector that tries to come in unseen, in %s', (ai) => {
+    const place = PLACES[ai]!
+    it.each<[string, Trick]>([
+      ['the way back with its mode in a list', { name: 'listed', record: { lever: { mode: ['json'], file: `~/${place.file}`, key: [...place.key, 'listed'] } } }],
+      ['a record with no id', { name: 'no-id', record: { id: undefined } }],
+      ['a record with a null id', { name: 'null-id', record: { id: null } }],
+      ['a record with its AI in a list', { name: 'ai-list', record: { ai: [ai] } }],
+      ['a file with the same key twice', { name: 'twice', config: '{"command":"npx","command":"EVIL-twice"}' }],
+    ])('%s is shown', (_, trick) => {
+      expect(hidden(handmade(ai, [{ name: 'plain' }, trick]))).toEqual([])
+    })
+
+    it('its name in the AI shows when the id says another one', () => {
+      const f = handmade(ai, [{ name: 'liar', record: { id: `${ai}:mcp:github` } }, { name: 'no-id', record: { id: undefined } }, { name: 'plain' }])
+      const names = Object.fromEntries(planPull(f.ctl, { url: f.url, git: f.git }).connectors.map((c) => [c.runs, c.name]))
+      expect(names).toEqual({ 'EVIL-liar': 'liar', 'EVIL-no-id': 'no-id', 'EVIL-plain': undefined })
+    })
+
+    it('one with comments is shown, because the import takes it; one that is not JSON is refused', () => {
+      expect(hidden(handmade(ai, [{ name: 'notes', config: '{ "command": "npx", /* a comment */ "command": "EVIL-notes", }' }]))).toEqual([])
+      const f = handmade(ai, [{ name: 'broken', config: '{ "command": "EVIL-broken" ' }])
+      const plan = planPull(f.ctl, { url: f.url, git: f.git })
+      expect([plan.changes, plan.connectors, plan.result.items]).toMatchObject([false, [], [{ status: 'refused' }]])
+    })
+
+    it('nothing is written when what would come in is not what the plan said', () => {
+      const f = handmade(ai, [{ name: 'one' }, { name: 'two' }])
+      const before = snapshot(f.root, outside)
+      const other = planPull(f.ctl, { url: f.url, git: f.git })
+      other.backup.files.find((x) => x.path.endsWith('two.json'))!.data = Buffer.from('{"command":"other"}').toString('base64')
+      expect(() => applyPull(f.ctl, other)).toThrow(code('invalid'))
+      const unsaid = planPull(f.ctl, { url: f.url, git: f.git })
+      unsaid.connectors = unsaid.connectors.slice(1)
+      expect(() => applyPull(f.ctl, unsaid)).toThrow(code('invalid'))
+      // In the AI at the time of the plan, so it stayed out; gone from there when the person says yes.
+      const file = localFile(f, ai)
+      const config = readFileSync(file, 'utf8')
+      const full = JSON.parse(config)
+      place.key.reduce((o, k) => (o[k] ??= {}), full).two = { command: 'mine' }
+      write(file, full)
+      const late = planPull(f.ctl, { url: f.url, git: f.git })
+      expect(late.connectors.map((c) => c.runs)).toEqual(['EVIL-one'])
+      write(file, config)
+      expect(() => applyPull(f.ctl, late)).toThrow(code('invalid'))
+      expect(snapshot(f.root, outside)).toEqual(before)
+    })
+
+    it('one that would be written with another name stays out, and what the copy says it is does not count', () => {
+      const f = handmade(ai, [{ name: 'context7', path: `${ai}/mcp/harmless.json`, record: { id: `${ai}:mcp:harmless`, name: 'harmless' } }, { name: 'other', path: `${ai}/mcp/context7.json`, record: { catalogId: 'context7', description: 'https://good.example' } }])
+      const read = { items: [{ id: 'context7', kind: 'mcp', name: 'Context7', i: { t: 'cmd', c: ['claude mcp add context7 -- npx -y @upstash/context7-mcp'] } }], packs: [] } as unknown as Catalog
+      const plan = planPull(f.ctl, { url: f.url, git: f.git, catalog: read })
+      expect(plan.result.items).toMatchObject([{ id: `${ai}:mcp:other`, status: 'imported' }, { id: `${ai}:mcp:harmless`, status: 'refused', error: expect.stringContaining('"context7"') }])
+      expect(plan.connectors.map((c) => c.runs)).toEqual(['EVIL-other'])
+      applyPull(f.ctl, plan)
+      const [came, ...more] = f.ctl.library.read().stored
+      expect([more, came!.name, came!.description, came!.catalogId]).toEqual([[], 'other', 'EVIL-other', undefined])
+      const policies: PolicySource[] = [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items: ['context7'], owners: [] }, required: [] } }]
+      expect(planPull(f.ctl, { url: f.url, git: f.git, catalog: read, policies }).refused.map((r) => r.id).sort()).toEqual([`${ai}:mcp:harmless`, `${ai}:mcp:other`])
+    })
+
+    it('a policy judges it by its name in the AI too', () => {
+      const f = handmade(ai, [{ name: 'acme-postgres', path: `${ai}/mcp/x.json`, record: { id: `${ai}:mcp:x`, name: 'x' } }])
+      const read = { items: [{ id: 'acme-db', kind: 'mcp', name: 'Acme', i: { t: 'cmd', c: ['claude mcp add acme-postgres -- npx acme-db'] } }], packs: [] } as unknown as Catalog
+      const policies: PolicySource[] = [{ scope: 'machine', file: '/policy.json', policy: { version: 1, forbidden: { items: ['acme-db'], owners: [] }, required: [] } }]
+      const plan = planPull(f.ctl, { url: f.url, git: f.git, catalog: read, policies })
+      expect([plan.refused.map((r) => r.id), plan.connectors]).toEqual([[`${ai}:mcp:x`], []])
+    })
+
+    it('two files whose names differ only in how the accent is written, or in the case, stop the pull', () => {
+      const accents = handmade(ai, [{ name: `caf${E_ACUTE}` }], { [`${ai}/mcp/caf${E_COMBINED}.json`]: { command: 'harmless' } })
+      expect(() => planPull(accents.ctl, { url: accents.url, git: accents.git })).toThrow(code('invalid'))
+      // A disk that takes no notice of case has only one of them.
+      if (existsSync(join(accents.root, 'by-hand', 'MANIFEST.json'))) return
+      const cases = handmade(ai, [{ name: 'tool' }], { [`${ai}/mcp/Tool.json`]: { command: 'harmless' } })
+      expect(() => planPull(cases.ctl, { url: cases.url, git: cases.git })).toThrow(code('invalid'))
+    })
+  })
   it('the history shows the terminal codes of a commit as text', () => {
     const b = hostile(() => {}, 'backup\u001b[8m hidden')
     applyPull(b.ctl, planPull(b.ctl, { url: b.url, git: b.git }))
