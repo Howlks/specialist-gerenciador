@@ -7,6 +7,26 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "added:open-code-review",
+   "url": "https://specialistagent.com.br/items/open-code-review",
+   "title": "Novo no catálogo: Open Code Review · New in the catalog: Open Code Review",
+   "content_text": "Novo no catálogo: Open Code Review. Skill\n\nNew in the catalog: Open Code Review. Skill",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:career-ops",
+   "url": "https://specialistagent.com.br/items/career-ops",
+   "title": "Novo no catálogo: career-ops · New in the catalog: career-ops",
+   "content_text": "Novo no catálogo: career-ops. Linha de comando\n\nNew in the catalog: career-ops. Command-line tool",
+   "date_published": "2026-12-25T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "added:astrowind",
    "url": "https://specialistagent.com.br/items/astrowind",
    "title": "Novo no catálogo: AstroWind · New in the catalog: AstroWind",
@@ -481,26 +501,6 @@
    "url": "https://specialistagent.com.br/items/geo-seo-claude",
    "title": "Novo no catálogo: GEO-SEO Claude · New in the catalog: GEO-SEO Claude",
    "content_text": "Novo no catálogo: GEO-SEO Claude. Skill\n\nNew in the catalog: GEO-SEO Claude. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:video-cuts",
-   "url": "https://specialistagent.com.br/items/video-cuts",
-   "title": "Novo no catálogo: Cortes de vídeo · New in the catalog: Video cuts",
-   "content_text": "Novo no catálogo: Cortes de vídeo. Skill\n\nNew in the catalog: Video cuts. Skill",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "item"
-   ]
-  },
-  {
-   "id": "added:auto-editor",
-   "url": "https://specialistagent.com.br/items/auto-editor",
-   "title": "Novo no catálogo: Auto-Editor · New in the catalog: Auto-Editor",
-   "content_text": "Novo no catálogo: Auto-Editor. Linha de comando\n\nNew in the catalog: Auto-Editor. Command-line tool",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "item"

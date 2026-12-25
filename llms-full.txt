@@ -1718,6 +1718,22 @@ Sentry's official connector. The AI reads the errors your users hit, with the pl
 - Source: https://github.com/getsentry/toolkit
 - License: not stated
 
+### [Open Code Review](https://specialistagent.com.br/items/open-code-review)
+
+A terminal program picks the changed files and the rules for each one, and your AI does the review following that list. At the end it shows the problems by severity and says what was left out.
+
+- Type: skill
+- Source: https://github.com/alibaba/open-code-review
+- License: Apache-2.0
+
+### [career-ops](https://specialistagent.com.br/items/career-ops)
+
+Creates a work folder for your job search. The AI reads the job post, compares it with your resume, scores it and prepares the resume, cover letter and answers. You review and send them.
+
+- Type: cli
+- Source: https://github.com/career-ops-hq/career-ops
+- License: MIT
+
 ### [Agency code agents](https://specialistagent.com.br/items/agency-code-agents)
 
 Three agents from the Agency Agents collection for everyday code: one reviews, one makes only the change you asked for, and one explains a project you don't know.
