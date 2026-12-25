@@ -18,7 +18,7 @@ R7. In the demo, `boot` returns `demo: true`, and external links open in a new t
 R8. The interface tests mount the window on the demo API (`createDemoApi`). `vitest.config.ts` turns on `__SA_DEMO__` in every manager test. The exception is `window.test.tsx`, which also tests the real API (`createHttpApi`, `claimWindow`) with a fake `fetch`.
 R9. Running the real manager from the source code: `npm run app` (root) builds the data (`scripts/data.mjs`), packs the CLI and opens the manager without installing; `npm run app -- --install` installs like `npx`.
 R10. Without `--install`, if an installed agent is already up, that one answers: stop it first with `specialist-agent agent stop`. With `--install`, an agent that is up with a version lower than the source code's is stopped and started again.
-R11. In the demo, URL requests (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) work as in the app.
+R11. In the demo, URL requests (`?install`, `?code`, `?remove`, `?disable`, `?rollback`) work as in the app.
 R12. In the demo, the version shown is the one in `apps/manager/package.json`.
 R13. Sample installed items that point to an item outside the real catalog are dropped; those without a catalog item stay.
 R14. The demo writes its texts in the language of the window, also after the language changes in the settings: the plan, the jobs and the default profiles. A rule in the plan shows its file and its text, or why it stays out, as in the agent (`install-plan-and-advanced-use.md` R25).
