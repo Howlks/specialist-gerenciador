@@ -571,13 +571,13 @@ describe('what the window removes comes back from the terminal', { timeout: 300_
       write(codex, 'My own text.\r\n')
       const w = await windowOf(s, (url) => (items.some((i: { i: { file: string } }) => url.endsWith(i.i.file)) ? text : null))
       for (const ai of ['claude', 'codex']) {
-        const plan = (await w.click('plan', ids, ai)) as { fingerprint: string; rules: { plan?: unknown; error?: string }[] }
-        expect(plan.rules.map((r) => r.error)).toEqual([undefined, undefined])
+        const plan = (await w.click('plan', ids, ai)) as { fingerprint: string; rules: { plan?: { targets: { file: string; action: string }[]; problems: unknown[] }; error?: string }[] }
+        expect(plan.rules.map((r) => [r.error, r.plan?.problems, r.plan?.targets.map((t) => t.action)])).toEqual(ai === 'claude' ? [[undefined, [], ['create']], [undefined, [], ['create']]] : [[undefined, [], ['add']], [undefined, [], ['add']]])
         await w.done((await w.click('install', ids, true, plan.fingerprint, undefined, ai)) as Job)
       }
       const files = () => snapshot(s.root, (rel) => rel.startsWith('home/.specialist-agent/'))
       const before = files()
-      expect(ids.every((id) => readFileSync(codex, 'utf8').includes(`rule:${id}`))).toBe(true)
+      expect([...readFileSync(codex, 'utf8').matchAll(/<!--[^\n]*?(rule-[\w-]+)/g)].map((m) => m[1])).toEqual([ids[0], ids[0], ids[1], ids[1]])
       const remove = async (name: string) => {
         const request = { do: 'remove', name, ais: ['claude', 'codex'], project: null }
         const { plan } = (await w.click('rulePlan', request)) as { plan: { mark: string } }
