@@ -68,7 +68,7 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:189` — `parseArgs`: short flag, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:190` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:165` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:41-50` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags

@@ -1,6 +1,7 @@
 # Ranking by real installs
 
 > Status: planned · Area: core
+> Not in the 1.0 launch: the site and the app promise no telemetry, and an opt-in count is still a count. `tests/test-no-counts.mjs` keeps the code out until those texts change.
 
 ## What it does
 
@@ -37,8 +38,8 @@ R17. The details show "instalações contadas" with the number, only with `inst`
 R18. The privacy policy and the texts that today state "sem telemetria" (no telemetry) start mentioning the optional count, off at first, what it sends (R7) and that it only works after the project publishes the server. About the server, they say only what its code does (R20). Changes `site/legal-pages.md` R7.
 
 **Server (off until published)**
-R19. `apps/conector` (the same Worker as `planned/hosted-connector.md`, which creates it; this spec adds the routes) serves `POST /contar`: only `Content-Type: application/json`, a body of up to 200 bytes and exactly the keys `v` (value 1) and `item` (text matching `^[a-z0-9][a-z0-9._-]{0,63}$`). A body outside that: 400. Another method: 405. Correct: 204, no body.
-R20. The request only adds 1 to a counter per id (key `item:<id>` of the `CONTADOR` of `planned/hosted-connector.md` R6). No line per request; the code does not read or keep IP, header, cookie or date, and does not write the request to `console`.
+R19. `apps/conector` (the same Worker as `core/hosted-connector.md`, which creates it; this spec adds the routes) serves `POST /contar`: only `Content-Type: application/json`, a body of up to 200 bytes and exactly the keys `v` (value 1) and `item` (text matching `^[a-z0-9][a-z0-9._-]{0,63}$`). A body outside that: 400. Another method: 405. Correct: 204, no body.
+R20. The request only adds 1 to a counter per id (key `item:<id>` of the `CONTADOR` of `core/hosted-connector.md` R6). No line per request; the code does not read or keep IP, header, cookie or date, and does not write the request to `console`.
 R21. Limit per minute, without using IP: 30 requests per id and 300 in total. Above that, 429 and the request does not count. Clock and counter are injectable in the test.
 R22. `GET /instalacoes` returns `{ "itens": { "<id>": n } }` only with n greater than 0, with `Cache-Control: public, max-age=3600` and no cookie.
 R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empty and the repository does not publish the Worker. To turn it on: publish `apps/conector` (`wrangler deploy`), put the address in both and release a new agent version.

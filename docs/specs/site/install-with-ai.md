@@ -50,7 +50,7 @@ R17. The address row shows the whole address with the copy button and says to ad
 - `packages/core/src/catalog.ts:136` — `mcpProblem`, `:156` — `readMcpField`, `:163` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
 - `packages/core/src/catalog.ts:198` — `skillsProblems` (R14); `scripts/validate.mjs:304`
 - `packages/core/src/web-install.ts:123` — `readSkillIndex` (R16)
-- `scripts/zip-skills.mjs:167` — `zipSkills` (R15); `scripts/security-rules.mjs:532` — `scanReads`; `.github/workflows/publicar-site.yml:66`
+- `scripts/zip-skills.mjs:168` — `zipSkills` (R15); `scripts/security-rules.mjs:532` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
 - `data/config.json` and `apps/web/src/lib/config.ts:98` — `app.marketplaceOpen` (R11)

@@ -60,7 +60,7 @@ R23. A finding shows as in R8 and R17: the text, the file, the package and up to
 - `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed; no `security.*` or `pp.*` text with seguro, segura, safe or secure; a text and a tooltip for each label but `risk` (R19)
 - `tests/test-security.mjs:150` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
 - `tests/test-security.mjs:172` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
-- `packages/cli/test/cli.test.ts:43` — `search_catalog` and `get_item` say "security analysis" (R19)
+- `packages/cli/test/cli.test.ts:44` — `search_catalog` and `get_item` say "security analysis" (R19)
 - `packages/core/test/security-layers.test.ts` — the layer of each finding, the order, when a layer ran (`instalacao` without an install line, `pacotes` with `packagesRead`), when `pacotes` shows (not for a git address), and no finding of the real catalog left out (R22)
 - `apps/web/test/security-report.test.tsx` — a route per item in both languages, the commit and its link, the hash, a commit not released yet and code not read, the layers with "Não conferido" and never "Nenhum aviso" there, no snippet or line, no layers without `security`, the language and item links, the metadata, out of the sitemap and the drawer link (R5, R20 to R23)
 - `apps/web/test/export.test.ts` — `security/<id>.html`, `pt/security/<id>.html` and their folders for each item (R20)

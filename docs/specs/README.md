@@ -43,7 +43,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
-2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
+2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](core/hosted-connector.md) (done, not published), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](manager/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
@@ -143,7 +143,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (36)
+### core (37)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -167,6 +167,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
+- [Hosted connector](core/hosted-connector.md)
 - [Install plan](core/install-plan.md)
 - [Item guide in plain words](core/item-guide.md)
 - [MCP connector](core/mcp-connector.md)
@@ -218,14 +219,13 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (16)
+### planned (15)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
 - [Configuration backup in a Git repository](planned/git-backup.md): The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`).
 - [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent overlap` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
-- [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent at their own Git repository, with items and packs in the same format as the catalog.
 - [Profile requests from the terminal and the connector](planned/profile-requests.md): The terminal and the MCP connector ask the open window to apply a profile or go back, and the user confirms there, in the same modal as the "Perfis" screen (`manager/profiles-screen.md` R15 and R17).
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole of it.

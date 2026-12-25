@@ -39,7 +39,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 - `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:347` — `buildPlan` and `recusados` (R7); `:200` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/policy.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:12` and `:15` — the command; `packages/cli/src/run.ts:56` — dispatch
-- `packages/cli/src/mcp/tools.ts:299` — `install_plan`; `:334` — `open_in_app` (R9)
+- `packages/cli/src/mcp/tools.ts:189` — `install_plan`; `:224` — `open_in_app` (R9)
 - `apps/manager/src/agent/ops.ts:115` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:106` — the check next to `inWindow`; `:207-257` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
 - `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:420` — `Plan` gets `recusados`
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/manager/src/interface/src/api/http.ts:110` — the 403 `politica` (R12)
@@ -55,7 +55,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 
 ## Known failures
 
-- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:253`), the agent installs with the key (`apps/manager/src/agent/rpc.ts:118`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
+- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:253`), the agent installs with the key (`apps/manager/src/agent/rpc.ts:118`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:218`).
 - The controller does not read a policy: `profilePlan` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)) and `devolver` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)) enable a forbidden item, and `guardar` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)) and the profile stash a required item. The `fixos` are raw strings (`core/controller-profiles.md`, Known failures).
 - The agent only receives ids: `/api/request` does not carry the project folder (`apps/manager/src/agent/server.ts:383`), so the project policy does not apply in the window.
 - The owner comes from `repo`, but seven items install from another repository (`security-phase-2.md`, Known failures) and `repo` and `skilldir` clone `i.url` (`packages/core/src/plan.ts:125`, `:135`): `donos` may not be the real source's owner.
