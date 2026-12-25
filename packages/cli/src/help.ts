@@ -1,5 +1,6 @@
 // Help texts, in Portuguese and English. Commands and flags always appear with their English names.
 import type { Catalog } from '@specialist-agent/core/types'
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { Command } from './args.ts'
 import { REMOVABLE } from '@specialist-agent/core/node/remove-from-ai'
 import { AIS } from 'specialist-context'
@@ -13,7 +14,7 @@ const row = (cmd: string, desc: string, alias = '') => say(`    ${cmd.padEnd(24)
 function general(version: string) {
   say()
   say(`  ${c.bold(BRAND)} ${c.dim(version)}`)
-  say(tx('  Gerenciador de pacotes de IA: mods, skills, plugins, conectores MCP e programas para o Claude Code e para IA no seu PC.', '  AI package manager: mods, skills, plugins, MCP connectors and programs for Claude Code and for AI on your PC.'))
+  say(tx('  Gerenciador de pacotes de IA: mods, skills, plugins, conectores MCP e programas para ' + aiSentence('pt', 3) + ' e para IA no seu PC.', '  AI package manager: mods, skills, plugins, MCP connectors and programs for ' + aiSentence('en', 3) + ' and for AI on your PC.'))
   say()
   say('  ' + c.bold(tx('Comece por aqui', 'Start here')))
   say(`    ${CLI} open           ${c.dim(tx('liga o agente local e abre o gerenciador (Windows, Mac e Linux)', 'starts the local agent and opens the manager (Windows, Mac and Linux)'))}`)

@@ -398,7 +398,7 @@
     "ccpc"
    ],
    "sub": "Animações de nível profissional",
-   "what": "Do criador do Sonner. Fazem o Claude justificar cada animação e acertar curva e velocidade, e revisam animações que já existem.",
+   "what": "Do criador do Sonner. Fazem a sua IA justificar cada animação e acertar curva e velocidade, e revisam animações que já existem.",
    "powers": [
     "Cria animações com a curva, a duração e as propriedades certas",
     "Revisa as animações que já existem e aponta o que corrigir",
@@ -427,8 +427,8 @@
    "en": {
     "name": "Emil Kowalski's skills",
     "sub": "Pro-level animations",
-    "what": "From the creator of Sonner. They make Claude justify every animation and get the easing and speed right, and they review existing animations.",
-    "run": "Ask Claude to animate a screen or to review its animations.",
+    "what": "From the creator of Sonner. They make your AI justify every animation and get the easing and speed right, and they review existing animations.",
+    "run": "Ask your AI to animate a screen or to review its animations.",
     "powers": [
      "Builds animations with the right easing, duration and properties",
      "Reviews your existing animations and points out what to fix",
@@ -505,7 +505,7 @@
     "ccpc"
    ],
    "sub": "Substitui After Effects (por código)",
-   "what": "Skills oficiais do Remotion. O Claude escreve o vídeo em React e renderiza o MP4. Ótimo para vídeos explicativos.",
+   "what": "Skills oficiais do Remotion. A sua IA escreve o vídeo em React e renderiza o MP4. Ótimo para vídeos explicativos.",
    "powers": [
     "Cria o projeto Remotion e escreve o vídeo em código React",
     "Abre o Studio para você assistir à prévia do vídeo",
@@ -530,12 +530,12 @@
     "cursor",
     "codex"
    ],
-   "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
+   "run": "Peça um vídeo à sua IA; ela cria o projeto Remotion.",
    "note": "O Remotion é grátis para pessoas e equipes pequenas; empresas maiores pagam licença.",
    "en": {
     "sub": "Replaces After Effects (with code)",
-    "what": "Official Remotion skills. Claude writes the video in React and renders the MP4. Great for explainer videos.",
-    "run": "Ask Claude Code for a video; it creates the Remotion project.",
+    "what": "Official Remotion skills. Your AI writes the video in React and renders the MP4. Great for explainer videos.",
+    "run": "Ask your AI for a video; it creates the Remotion project.",
     "note": "Remotion is free for individuals and small teams; larger companies pay for a license.",
     "powers": [
      "Creates the Remotion project and writes the video in React code",
@@ -608,8 +608,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "Liga o ComfyUI ao Claude",
-   "what": "Você pede a imagem em português e o Claude monta o fluxo no ComfyUI, baixa o modelo se precisar, gera e devolve.",
+   "sub": "Liga o ComfyUI à sua IA",
+   "what": "Você pede a imagem em português e a sua IA monta o fluxo no ComfyUI, baixa o modelo se precisar, gera e devolve.",
    "powers": [
     "Gera imagens a partir do seu pedido, montando sozinho o fluxo no ComfyUI",
     "Procura e baixa do Hugging Face e do CivitAI os modelos que faltam",
@@ -640,13 +640,13 @@
      "comfyui-mcp@0.52.206"
     ]
    },
-   "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
-   "note": "Tem mais de 80 ferramentas, então pesa no contexto do Claude. Ligue só quando for gerar imagens.",
+   "run": "Deixe o ComfyUI aberto e peça a imagem à sua IA.",
+   "note": "Tem mais de 80 ferramentas, então pesa no contexto da sua IA. Ligue só quando for gerar imagens.",
    "en": {
-    "sub": "Connects ComfyUI to Claude",
-    "what": "You ask for the image in plain language and Claude builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.",
-    "run": "Keep ComfyUI open and ask Claude Code for the image.",
-    "note": "It has over 80 tools, so it takes up a lot of Claude's context. Turn it on only when you're generating images.",
+    "sub": "Connects ComfyUI to your AI",
+    "what": "You ask for the image in plain language and your AI builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.",
+    "run": "Keep ComfyUI open and ask your AI for the image.",
+    "note": "It has over 80 tools, so it takes up a lot of your AI's context. Turn it on only when you're generating images.",
     "powers": [
      "Generates images from your request, building the ComfyUI workflow itself",
      "Finds and downloads missing models from Hugging Face and CivitAI",
@@ -1898,7 +1898,7 @@
     "ccpc"
    ],
    "sub": "Jogos 3D no navegador",
-   "what": "Ensina o Claude a montar um jogo 3D completo em Three.js, do zero até jogável.",
+   "what": "Ensina a sua IA a montar um jogo 3D completo em Three.js, do zero até jogável.",
    "powers": [
     "Monta um jogo 3D em Three.js, do esqueleto até a versão jogável",
     "Cria menus, HUD e controles de toque para jogar no celular",
@@ -1932,11 +1932,11 @@
     "cursor",
     "codex"
    ],
-   "run": "Peça ao Claude um jogo 3D.",
+   "run": "Peça à sua IA um jogo 3D.",
    "en": {
     "sub": "3D games in the browser",
-    "what": "Teaches Claude to build a complete 3D game in Three.js, from scratch to playable.",
-    "run": "Ask Claude for a 3D game.",
+    "what": "Teaches your AI to build a complete 3D game in Three.js, from scratch to playable.",
+    "run": "Ask your AI for a 3D game.",
     "powers": [
      "Builds a 3D game in Three.js, from the skeleton to a playable version",
      "Creates menus, a HUD and touch controls for playing on a phone",
@@ -1956,7 +1956,7 @@
     "ccpc"
    ],
    "sub": "Jogos de Roblox",
-   "what": "O Claude cria jogos de Roblox em Luau e monta direto no Roblox Studio.",
+   "what": "A sua IA cria jogos de Roblox em Luau e monta direto no Roblox Studio.",
    "powers": [
     "Cria jogos de Roblox em Luau e monta direto no Roblox Studio",
     "Traz modelos prontos de simulador, tycoon, obby, RPG, terror e battle royale",
@@ -1980,11 +1980,11 @@
     "cursor",
     "codex"
    ],
-   "run": "Com o Roblox Studio e o MCP dele ligados, peça o jogo ao Claude Code.",
+   "run": "Com o Roblox Studio e o MCP dele ligados, peça o jogo à sua IA.",
    "en": {
     "sub": "Roblox games",
-    "what": "Claude creates Roblox games in Luau and builds them right in Roblox Studio.",
-    "run": "With Roblox Studio and its MCP running, ask Claude Code for the game.",
+    "what": "Your AI creates Roblox games in Luau and builds them right in Roblox Studio.",
+    "run": "With Roblox Studio and its MCP running, ask your AI for the game.",
     "powers": [
      "Creates Roblox games in Luau and builds them right in Roblox Studio",
      "Includes templates for simulator, tycoon, obby, RPG, horror and battle royale",
@@ -2647,9 +2647,9 @@
     "ccpc"
    ],
    "sub": "Documentação sempre atual",
-   "what": "Entrega ao Claude a documentação atualizada de milhares de bibliotecas, para ele não usar funções que já mudaram.",
+   "what": "Entrega à sua IA a documentação atualizada de milhares de bibliotecas, para ela não usar funções que já mudaram.",
    "powers": [
-    "Entrega ao Claude a documentação atual de milhares de bibliotecas",
+    "Entrega à sua IA a documentação atual de milhares de bibliotecas",
     "Busca a documentação da versão exata que você usa, com exemplos de código",
     "Entra em ação quando você pede para usar o Context7"
    ],
@@ -2693,12 +2693,12 @@
    "note": "A configuração pede login ou uma chave do Context7.",
    "en": {
     "sub": "Always up-to-date docs",
-    "what": "Gives Claude up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.",
-    "run": "Ask Claude to use Context7 when you talk about a library.",
+    "what": "Gives your AI up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.",
+    "run": "Ask your AI to use Context7 when you talk about a library.",
     "note": "Setup requires a login or a Context7 key.",
     "msg": "In the terminal, run npx ctx7@0.13.1 setup and choose Claude Code.",
     "powers": [
-     "Gives Claude current docs for thousands of libraries",
+     "Gives your AI current docs for thousands of libraries",
      "Fetches docs for the exact version you use, with code examples",
      "Kicks in when you ask it to use Context7"
     ]
@@ -2732,7 +2732,7 @@
     "ccpc"
    ],
    "sub": "Do time do Chrome",
-   "what": "O Claude abre e inspeciona um Chrome de verdade: navega, lê o console e a rede, mede o desempenho e confere o que construiu.",
+   "what": "A sua IA abre e inspeciona um Chrome de verdade: navega, lê o console e a rede, mede o desempenho e confere o que construiu.",
    "powers": [
     "Abre um Chrome de verdade, navega e preenche páginas sozinho",
     "Lê os erros do console e as requisições de rede do site",
@@ -2778,8 +2778,8 @@
    ],
    "en": {
     "sub": "From the Chrome team",
-    "what": "Claude opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.",
-    "run": "Ask Claude to open your site and look for errors or slowness.",
+    "what": "Your AI opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.",
+    "run": "Ask your AI to open your site and look for errors or slowness.",
     "note": "Requires Google Chrome to be installed.",
     "powers": [
      "Opens a real Chrome and browses and fills in pages on its own",
@@ -2971,7 +2971,7 @@
     "ccpc"
    ],
    "sub": "Da Microsoft: testes no navegador",
-   "what": "O Claude navega, clica e preenche formulários para testar o seu site como um usuário faria.",
+   "what": "A sua IA navega, clica e preenche formulários para testar o seu site como um usuário faria.",
    "powers": [
     "Navega no seu site, clica e preenche formulários como um usuário",
     "Lê a estrutura da página sem precisar de print",
@@ -3020,8 +3020,8 @@
    ],
    "en": {
     "sub": "From Microsoft: browser testing",
-    "what": "Claude browses, clicks and fills out forms to test your site the way a user would.",
-    "run": "Ask Claude to test a flow on your site, like sign-up or checkout.",
+    "what": "Your AI browses, clicks and fills out forms to test your site the way a user would.",
+    "run": "Ask your AI to test a flow on your site, like sign-up or checkout.",
     "powers": [
      "Browses your site, clicks and fills out forms like a user",
      "Reads the page structure without needing screenshots",
@@ -3461,7 +3461,7 @@
     "ccpc"
    ],
    "sub": "De documento para tarefas",
-   "what": "Transforma o documento do produto numa lista de tarefas com dependências e guia o Claude uma tarefa por vez.",
+   "what": "Transforma o documento do produto numa lista de tarefas com dependências e guia a sua IA uma tarefa por vez.",
    "powers": [
     "Transforma o documento do produto numa lista de tarefas com dependências",
     "Diz qual é a próxima tarefa e quebra as grandes em subtarefas",
@@ -3484,7 +3484,7 @@
    "note": "Na primeira vez, configure quais modelos ele usa.",
    "en": {
     "sub": "From document to tasks",
-    "what": "Turns the product document into a task list with dependencies and guides Claude one task at a time.",
+    "what": "Turns the product document into a task list with dependencies and guides your AI one task at a time.",
     "run": "Ask: initialize Task Master and read my PRD.",
     "note": "The first time, set up which models it uses.",
     "powers": [
@@ -3806,7 +3806,7 @@
     "ccpc"
    ],
    "sub": "Oficial do Supabase",
-   "what": "Liga o Claude ao seu Supabase: cria tabelas, roda SQL, gerencia o banco e lê os logs do projeto.",
+   "what": "Liga a sua IA ao seu Supabase: cria tabelas, roda SQL, gerencia o banco e lê os logs do projeto.",
    "powers": [
     "Cria e gerencia as tabelas do seu banco no Supabase",
     "Consulta os dados e lê as configurações e os logs do projeto",
@@ -3853,7 +3853,7 @@
    "access": "account",
    "en": {
     "sub": "Official, from Supabase",
-    "what": "Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
+    "what": "Connects your AI to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
     "run": "Log in to your Supabase account. Some AIs open the login by themselves; in the others, use their command: /mcp in Claude Code, codex mcp login supabase in Codex, /mcp auth supabase in Gemini CLI, opencode mcp auth supabase in OpenCode.",
     "note": "Preferably use it on a development project, not on your production database.",
     "powers": [
@@ -6172,8 +6172,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude controla o editor da Unity",
-   "what": "Liga o Claude Code ao editor da Unity: cria cenas e objetos, edita scripts em C#, gerencia assets e roda testes. Grátis e de código aberto.",
+   "sub": "A sua IA controla o editor da Unity",
+   "what": "Liga a sua IA ao editor da Unity: cria cenas e objetos, edita scripts em C#, gerencia assets e roda testes. Grátis e de código aberto.",
    "powers": [
     "Cria cenas e objetos na Unity a partir de pedidos em texto",
     "Edita scripts em C# e confere se estão corretos",
@@ -6190,13 +6190,13 @@
     "t": "info",
     "msg": "Na Unity, abra Window > Package Manager, clique em + > Add package from git URL e cole https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main. Depois, em Window > MCP for Unity, clique em Configure All Detected Clients."
    },
-   "run": "Com a Unity aberta, peça ao Claude Code: crie um cubo com Rigidbody na origem.",
+   "run": "Com a Unity aberta, peça à sua IA: crie um cubo com Rigidbody na origem.",
    "note": "Funciona da Unity 2021.3 LTS até a 6.x. Não é da Unity Technologies.",
    "en": {
-    "sub": "Claude drives the Unity editor",
-    "what": "Connects Claude Code to the Unity editor: it creates scenes and objects, edits C# scripts, manages assets and runs tests. Free and open source.",
+    "sub": "Your AI drives the Unity editor",
+    "what": "Connects your AI to the Unity editor: it creates scenes and objects, edits C# scripts, manages assets and runs tests. Free and open source.",
     "msg": "In Unity, open Window > Package Manager, click + > Add package from git URL and paste https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main. Then, in Window > MCP for Unity, click Configure All Detected Clients.",
-    "run": "With Unity open, ask Claude Code: create a cube with a Rigidbody at the origin.",
+    "run": "With Unity open, ask your AI: create a cube with a Rigidbody at the origin.",
     "note": "Works with Unity 2021.3 LTS through 6.x. Not made by Unity Technologies.",
     "powers": [
      "Creates scenes and objects in Unity from text requests",
@@ -6274,11 +6274,11 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude abre, roda e depura o seu jogo",
-   "what": "Liga o Claude Code à Godot: ele abre o editor, roda o jogo, lê os erros do console e cria cenas e nós. Assim ele vê o que funciona e corrige o resto.",
+   "sub": "A sua IA abre, roda e depura o seu jogo",
+   "what": "Liga a sua IA à Godot: ela abre o editor, roda o jogo, lê os erros do console e cria cenas e nós. Assim ela vê o que funciona e corrige o resto.",
    "powers": [
     "Abre o editor da Godot e roda o jogo em modo de depuração",
-    "Lê os erros do console para o Claude corrigir o que quebrou",
+    "Lê os erros do console para a sua IA corrigir o que quebrou",
     "Cria cenas, adiciona nós e carrega sprites no projeto"
    ],
    "lvl": "easy",
@@ -6307,16 +6307,16 @@
      "@coding-solo/godot-mcp@0.1.1"
     ]
    },
-   "run": "Peça ao Claude Code: crie um jogo de plataforma na Godot e rode para testar.",
+   "run": "Peça à sua IA: crie um jogo de plataforma na Godot e rode para testar.",
    "note": "Se ele não achar a Godot, informe o caminho do programa na variável GODOT_PATH.",
    "en": {
-    "sub": "Claude opens, runs and debugs your game",
-    "what": "Connects Claude Code to Godot: it opens the editor, runs the game, reads console errors and creates scenes and nodes, so it sees what works and fixes the rest.",
-    "run": "Ask Claude Code: make a platformer in Godot and run it to test.",
+    "sub": "Your AI opens, runs and debugs your game",
+    "what": "Connects your AI to Godot: it opens the editor, runs the game, reads console errors and creates scenes and nodes, so it sees what works and fixes the rest.",
+    "run": "Ask your AI: make a platformer in Godot and run it to test.",
     "note": "If it can't find Godot, set the program's path in the GODOT_PATH variable.",
     "powers": [
      "Opens the Godot editor and runs the game in debug mode",
-     "Reads console errors so Claude can fix what broke",
+     "Reads console errors so your AI can fix what broke",
      "Creates scenes, adds nodes and loads sprites into the project"
     ]
    }
@@ -6332,8 +6332,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude edita a cena aberta na Godot",
-   "what": "Complemento que liga o Claude Code ao editor da Godot aberto, com 46 ferramentas: monta cenas, edita nós e scripts, liga sinais e configura interface, materiais e animação.",
+   "sub": "A sua IA edita a cena aberta na Godot",
+   "what": "Complemento que liga a sua IA ao editor da Godot aberto, com 46 ferramentas: monta cenas, edita nós e scripts, liga sinais e configura interface, materiais e animação.",
    "powers": [
     "Monta cenas e edita nós no editor da Godot aberto",
     "Cria scripts em GDScript e liga sinais entre os nós",
@@ -6353,13 +6353,13 @@
     "t": "info",
     "msg": "Na Godot, abra a aba AssetLib, procure Godot AI e instale. Ligue em Project > Project Settings > Plugins e, no painel Godot AI, clique em Configure ao lado do Claude Code."
    },
-   "run": "Com o projeto aberto na Godot, peça ao Claude Code: mostre a hierarquia da cena atual.",
+   "run": "Com o projeto aberto na Godot, peça à sua IA: mostre a hierarquia da cena atual.",
    "note": "Precisa da Godot 4.7 ou mais nova. Instale em cada projeto.",
    "en": {
-    "sub": "Claude edits the scene open in Godot",
-    "what": "Add-on that connects Claude Code to the open Godot editor, with 46 tools: it builds scenes, edits nodes and scripts, wires signals and sets up UI, materials and animation.",
+    "sub": "Your AI edits the scene open in Godot",
+    "what": "Add-on that connects your AI to the open Godot editor, with 46 tools: it builds scenes, edits nodes and scripts, wires signals and sets up UI, materials and animation.",
     "msg": "In Godot, open the AssetLib tab, search for Godot AI and install it. Enable it in Project > Project Settings > Plugins and, in the Godot AI dock, click Configure next to Claude Code.",
-    "run": "With the project open in Godot, ask Claude Code: show me the current scene hierarchy.",
+    "run": "With the project open in Godot, ask your AI: show me the current scene hierarchy.",
     "note": "Requires Godot 4.7 or newer. Install it in each project.",
     "powers": [
      "Builds scenes and edits nodes in the open Godot editor",
@@ -6421,8 +6421,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude modela em 3D dentro do Blender",
-   "what": "Liga o Claude Code ao Blender: ele cria e edita objetos, materiais e cenas, confere o resultado pela câmera e busca texturas e modelos grátis no Poly Haven.",
+   "sub": "A sua IA modela em 3D dentro do Blender",
+   "what": "Liga a sua IA ao Blender: ela cria e edita objetos, materiais e cenas, confere o resultado pela câmera e busca texturas e modelos grátis no Poly Haven.",
    "powers": [
     "Cria, altera e apaga objetos 3D e materiais no Blender",
     "Busca texturas e modelos no Poly Haven e no Sketchfab",
@@ -6450,7 +6450,7 @@
      "mcp-for-blender@2.3.3"
     ]
    },
-   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender@2.3.3 install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
+   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender@2.3.3 install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo à sua IA.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=lCyQ717DuzQ",
@@ -6478,9 +6478,9 @@
    ],
    "note": "Gerar modelos 3D por IA usa serviços pagos (Tripo, Meshy, Hyper3D) ou o plano Premium do autor. Manda dados anônimos de uso; desligue com DISABLE_TELEMETRY=true.",
    "en": {
-    "sub": "Claude models in 3D inside Blender",
-    "what": "Connects Claude Code to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.",
-    "run": "After opening Blender once, run uvx mcp-for-blender@2.3.3 install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask Claude Code for the model.",
+    "sub": "Your AI models in 3D inside Blender",
+    "what": "Connects your AI to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.",
+    "run": "After opening Blender once, run uvx mcp-for-blender@2.3.3 install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask your AI for the model.",
     "note": "AI 3D model generation uses paid services (Tripo, Meshy, Hyper3D) or the author's Premium plan. It sends anonymous usage data; turn it off with DISABLE_TELEMETRY=true.",
     "powers": [
      "Creates, edits and deletes 3D objects and materials in Blender",
@@ -6615,7 +6615,7 @@
     "app"
    ],
    "sub": "Música e efeitos sonoros com IA, no seu PC",
-   "what": "O Claude Code gera música de fundo e efeitos sonoros com o Stable Audio 3, rodando no seu PC. Faz loop sem emenda, acerta o volume e exporta em OGG ou WAV para o jogo.",
+   "what": "A sua IA gera música de fundo e efeitos sonoros com o Stable Audio 3, rodando no seu PC. Faz loop sem emenda, acerta o volume e exporta em OGG ou WAV para o jogo.",
    "powers": [
     "Gera música de fundo e efeitos sonoros a partir de uma descrição",
     "Faz loops sem emenda e acerta o volume do áudio",
@@ -6645,16 +6645,16 @@
     "msgWin": "Na pasta audio-studio-mcp, rode powershell -ExecutionPolicy Bypass -File install.ps1. Antes, crie uma conta grátis no Hugging Face e aceite a licença do modelo stable-audio-3-medium. No fim, rode o comando claude mcp add que ele mostrar.",
     "msgMac": "Na pasta audio-studio-mcp, rode ./install.sh. Ele baixa o modelo, de uns 6 GB. No fim, rode o comando claude mcp add que ele mostrar."
    },
-   "run": "Peça ao Claude Code uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
+   "run": "Peça à sua IA uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
    "note": "O modelo usa a Stability AI Community License: uso comercial liberado para quem fatura menos de US$ 1 milhão por ano.",
    "access": "account",
    "disk": 6,
    "en": {
     "sub": "AI music and sound effects on your PC",
-    "what": "Claude Code generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.",
+    "what": "Your AI generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.",
     "msgWin": "In the audio-studio-mcp folder, run powershell -ExecutionPolicy Bypass -File install.ps1. First, create a free Hugging Face account and accept the stable-audio-3-medium model license. At the end, run the claude mcp add command it prints.",
     "msgMac": "In the audio-studio-mcp folder, run ./install.sh. It downloads the model, about 6 GB. At the end, run the claude mcp add command it prints.",
-    "run": "Ask Claude Code for a track or an effect, like footsteps on grass, as OGG for your game.",
+    "run": "Ask your AI for a track or an effect, like footsteps on grass, as OGG for your game.",
     "note": "The model uses the Stability AI Community License: commercial use is allowed if your yearly revenue is under US$1 million.",
     "powers": [
      "Generates background music and sound effects from a description",
@@ -6764,9 +6764,9 @@
     "ccpc"
    ],
    "sub": "Oficial do Phaser: jogos 2D no navegador",
-   "what": "33 skills oficiais do Phaser 4 que ensinam ao Claude cenas, física, animações, tilemaps, partículas e câmeras, para jogos 2D que rodam no navegador do PC e do celular.",
+   "what": "33 skills oficiais do Phaser 4 que ensinam à sua IA cenas, física, animações, tilemaps, partículas e câmeras, para jogos 2D que rodam no navegador do PC e do celular.",
    "powers": [
-    "Ensina ao Claude cenas, física, animações, tilemaps e câmeras do Phaser 4",
+    "Ensina à sua IA cenas, física, animações, tilemaps e câmeras do Phaser 4",
     "Cria jogos 2D que rodam no navegador do PC e do celular",
     "Ajuda a migrar jogos do Phaser 3 para o Phaser 4"
    ],
@@ -6821,7 +6821,7 @@
     "cursor",
     "codex"
    ],
-   "run": "Peça ao Claude um jogo 2D em Phaser.",
+   "run": "Peça à sua IA um jogo 2D em Phaser.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=XLhi9IW0rxg",
@@ -6833,10 +6833,10 @@
    ],
    "en": {
     "sub": "Official from Phaser: 2D browser games",
-    "what": "33 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.",
-    "run": "Ask Claude for a 2D game in Phaser.",
+    "what": "33 official Phaser 4 skills that teach your AI scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.",
+    "run": "Ask your AI for a 2D game in Phaser.",
     "powers": [
-     "Teaches Claude Phaser 4 scenes, physics, animation, tilemaps and cameras",
+     "Teaches your AI Phaser 4 scenes, physics, animation, tilemaps and cameras",
      "Builds 2D games that run in desktop and mobile browsers",
      "Helps migrate games from Phaser 3 to Phaser 4"
     ]
@@ -6899,8 +6899,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude testa o seu jogo no celular",
-   "what": "Liga o Claude Code a um Android ou iPhone, de verdade ou emulado: ele abre o app, toca na tela, tira prints e lê os erros para testar o seu jogo.",
+   "sub": "A sua IA testa o seu jogo no celular",
+   "what": "Liga a sua IA a um Android ou iPhone, de verdade ou emulado: ela abre o app, toca na tela, tira prints e lê os erros para testar o seu jogo.",
    "powers": [
     "Abre apps num Android ou iPhone, de verdade ou emulado",
     "Toca, desliza e digita na tela como uma pessoa faria",
@@ -6926,12 +6926,12 @@
      "@mobilenext/mobile-mcp@1.0.20"
     ]
    },
-   "run": "Com o celular ou o emulador ligado, peça ao Claude Code para abrir o seu jogo e testar.",
+   "run": "Com o celular ou o emulador ligado, peça à sua IA para abrir o seu jogo e testar.",
    "note": "No Android, precisa do Android Platform Tools (adb) e da depuração USB ligada. No iPhone, de um Mac com Xcode. Manda dados anônimos de uso; desligue com MOBILEMCP_DISABLE_TELEMETRY=1.",
    "en": {
-    "sub": "Claude tests your game on a phone",
-    "what": "Connects Claude Code to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.",
-    "run": "With the phone or emulator on, ask Claude Code to open your game and test it.",
+    "sub": "Your AI tests your game on a phone",
+    "what": "Connects your AI to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.",
+    "run": "With the phone or emulator on, ask your AI to open your game and test it.",
     "note": "Android needs Android Platform Tools (adb) and USB debugging on. iPhone needs a Mac with Xcode. It sends anonymous usage data; turn it off with MOBILEMCP_DISABLE_TELEMETRY=1.",
     "powers": [
      "Opens apps on an Android phone or iPhone, real or emulated",
@@ -7190,10 +7190,10 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude analisa programas dentro da Ghidra",
-   "what": "Liga o Claude Code à Ghidra: ele lê o código decompilado, lista funções, textos e importações, renomeia o que está sem nome e deixa comentários explicando o programa.",
+   "sub": "A sua IA analisa programas dentro da Ghidra",
+   "what": "Liga a sua IA à Ghidra: ela lê o código decompilado, lista funções, textos e importações, renomeia o que está sem nome e deixa comentários explicando o programa.",
    "powers": [
-    "Deixa o Claude ler o código decompilado do programa aberto na Ghidra",
+    "Deixa a sua IA ler o código decompilado do programa aberto na Ghidra",
     "Lista funções, classes, importações e exportações do programa",
     "Renomeia funções e dados sem nome para o código ficar legível"
    ],
@@ -7214,15 +7214,15 @@
      "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP@1e980252087b2479a21b9ca6d82d5829538651a7 ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
     ]
    },
-   "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise ao Claude Code.",
+   "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise à sua IA.",
    "note": "O plugin só carrega na versão exata da Ghidra para a qual foi feito (hoje, a 12.1.4). Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "en": {
-    "sub": "Claude analyzes programs inside Ghidra",
-    "what": "Connects Claude Code to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.",
-    "run": "Download the plugin zip from github.com/LaurieWired/GhidraMCP/releases. In Ghidra, use File > Install Extensions, restart and enable GhidraMCPPlugin under File > Configure > Developer. With the file open, ask Claude Code for the analysis.",
+    "sub": "Your AI analyzes programs inside Ghidra",
+    "what": "Connects your AI to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.",
+    "run": "Download the plugin zip from github.com/LaurieWired/GhidraMCP/releases. In Ghidra, use File > Install Extensions, restart and enable GhidraMCPPlugin under File > Configure > Developer. With the file open, ask your AI for the analysis.",
     "note": "The plugin only loads in the exact Ghidra version it was built for (currently 12.1.4). Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
-     "Lets Claude read the decompiled code of the program open in Ghidra",
+     "Lets your AI read the decompiled code of the program open in Ghidra",
      "Lists the program's functions, classes, imports and exports",
      "Renames unnamed functions and data so the code is readable"
     ]
@@ -7240,8 +7240,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "Oficial da Hex-Rays: o Claude dentro do IDA",
-   "what": "O conector oficial do IDA, o decompilador profissional. O Claude abre o arquivo no IDA, com ou sem a janela, decompila, renomeia e comenta por scripts e salva no banco do IDA.",
+   "sub": "Oficial da Hex-Rays: a sua IA dentro do IDA",
+   "what": "O conector oficial do IDA, o decompilador profissional. A sua IA abre o arquivo no IDA, com ou sem a janela, decompila, renomeia e comenta por scripts e salva no banco do IDA.",
    "powers": [
     "Abre e analisa arquivos no IDA, com ou sem a janela do programa",
     "Decompila, renomeia e comenta o código e salva no banco do IDA",
@@ -7262,16 +7262,16 @@
      "claude plugin install ida-mcp@HexRaysSA"
     ]
    },
-   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+   "run": "Peça à sua IA: analise este arquivo no IDA. Para ela usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "uses": [
     "security"
    ],
    "access": "paid",
    "en": {
-    "sub": "Official from Hex-Rays: Claude inside IDA",
-    "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
-    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+    "sub": "Official from Hex-Rays: your AI inside IDA",
+    "what": "The official connector for IDA, the professional decompiler. Your AI opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
+    "run": "Ask your AI: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
     "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
      "Opens and analyzes files in IDA, with or without the program window",
@@ -7469,8 +7469,8 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude depura programas no x64dbg",
-   "what": "Plugin que deixa o Claude Code controlar o x64dbg: põe pontos de parada, executa passo a passo, lê memória e registradores e explica o que o programa faz enquanto roda.",
+   "sub": "A sua IA depura programas no x64dbg",
+   "what": "Plugin que deixa a sua IA controlar o x64dbg: põe pontos de parada, executa passo a passo, lê memória e registradores e explica o que o programa faz enquanto roda.",
    "powers": [
     "Põe pontos de parada e executa o programa passo a passo",
     "Lê a memória, os registradores e a pilha de chamadas",
@@ -7493,26 +7493,26 @@
     "t": "info",
     "msg": "Baixe a versão mais nova em github.com/duty1g/x64dbg-mcp-server/releases, copie o conteúdo da pasta dist para a pasta do x64dbg e abra o x64dbg. Em Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e copie o token. Depois rode no terminal: claude mcp add --scope user --transport http x64dbg http://localhost:9094/ --header \"Authorization: Bearer SEU_TOKEN\" (no x32dbg, a porta é 9095)."
    },
-   "run": "Com o x64dbg aberto, peça ao Claude Code: carregue o programa e pare no ponto de entrada.",
+   "run": "Com o x64dbg aberto, peça à sua IA: carregue o programa e pare no ponto de entrada.",
    "note": "Vem aberto para a rede; troque para 127.0.0.1. Rode programas desconhecidos só numa máquina virtual e só em software seu ou com permissão; respeite licenças, termos e a lei.",
    "advanced": 1,
-   "risk": "Dá ao Claude o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
+   "risk": "Dá à sua IA o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
    "network": "Por padrão, o servidor do plugin escuta em toda a rede (0.0.0.0): outro computador da sua rede poderia controlar o depurador. Antes de usar, abra Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e não compartilhe o token.",
    "uses": [
     "security"
    ],
    "en": {
-    "sub": "Claude debugs programs in x64dbg",
-    "what": "A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
+    "sub": "Your AI debugs programs in x64dbg",
+    "what": "A plugin that lets your AI drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
     "msg": "Download the latest release from github.com/duty1g/x64dbg-mcp-server/releases, copy the contents of the dist folder into the x64dbg folder and open x64dbg. Under Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and copy the token. Then run in the terminal: claude mcp add --scope user --transport http x64dbg http://localhost:9094/ --header \"Authorization: Bearer YOUR_TOKEN\" (x32dbg uses port 9095).",
-    "run": "With x64dbg open, ask Claude Code: load the program and break at the entry point.",
+    "run": "With x64dbg open, ask your AI: load the program and break at the entry point.",
     "note": "It listens on the whole network by default; switch it to 127.0.0.1. Only run unknown programs in a virtual machine, and only software you own or may analyze; respect licenses, terms and the law.",
     "powers": [
      "Sets breakpoints and steps through the program",
      "Reads memory, registers and the call stack",
      "Disassembles functions and explains what the program does as it runs"
     ],
-    "risk": "Gives Claude control of a debugger that reads and changes program memory. Only run unknown programs in a virtual machine, and only software you own or may analyze.",
+    "risk": "Gives your AI control of a debugger that reads and changes program memory. Only run unknown programs in a virtual machine, and only software you own or may analyze.",
     "network": "By default, the plugin's server listens on the whole network (0.0.0.0): another computer on your network could control the debugger. Before using it, open Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and keep the token private."
    },
    "tools": [
@@ -7984,12 +7984,12 @@
    "env": [
     "ccpc"
    ],
-   "sub": "Oficial do radare2: o Claude analisa binários",
-   "what": "O conector oficial do radare2: o Claude Code abre o binário, analisa, lê o código desmontado e decompilado, renomeia funções e deixa comentários, tudo pelo radare2.",
+   "sub": "Oficial do radare2: a sua IA analisa binários",
+   "what": "O conector oficial do radare2: a sua IA abre o binário, analisa, lê o código desmontado e decompilado, renomeia funções e deixa comentários, tudo pelo radare2.",
    "powers": [
-    "Abre o binário no radare2 e roda a análise para o Claude",
+    "Abre o binário no radare2 e roda a análise para a sua IA",
     "Lê o código desmontado e decompilado para explicar o programa",
-    "Tem modo só leitura e sandbox para limitar o que o Claude pode fazer"
+    "Tem modo só leitura e sandbox para limitar o que a sua IA pode fazer"
    ],
    "lvl": "advanced",
    "req": {},
@@ -8011,17 +8011,17 @@
      "claude mcp add --scope user radare2 -- r2pm -r r2mcp"
     ]
    },
-   "run": "Peça ao Claude Code: abra este arquivo no radare2 e explique a função main.",
+   "run": "Peça à sua IA: abra este arquivo no radare2 e explique a função main.",
    "note": "A instalação compila o conector; no Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "en": {
-    "sub": "Official from radare2: Claude analyzes binaries",
-    "what": "radare2's official connector: Claude Code opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.",
-    "run": "Ask Claude Code: open this file in radare2 and explain the main function.",
+    "sub": "Official from radare2: your AI analyzes binaries",
+    "what": "radare2's official connector: your AI opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.",
+    "run": "Ask your AI: open this file in radare2 and explain the main function.",
     "note": "Installing it compiles the connector; on Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "powers": [
-     "Opens the binary in radare2 and runs the analysis for Claude",
+     "Opens the binary in radare2 and runs the analysis for your AI",
      "Reads the disassembly and decompiled code to explain the program",
-     "Has read-only and sandbox modes to limit what Claude can do"
+     "Has read-only and sandbox modes to limit what your AI can do"
     ]
    }
   },
@@ -8101,10 +8101,10 @@
    "env": [
     "ccpc"
    ],
-   "sub": "O Claude lê o app Android aberto no jadx",
-   "what": "Plugin do jadx com conector MCP: o Claude Code lê classes, manifesto e recursos do APK aberto, explica o código, renomeia o que está ofuscado e aponta possíveis falhas de segurança.",
+   "sub": "A sua IA lê o app Android aberto no jadx",
+   "what": "Plugin do jadx com conector MCP: a sua IA lê classes, manifesto e recursos do APK aberto, explica o código, renomeia o que está ofuscado e aponta possíveis falhas de segurança.",
    "powers": [
-    "Deixa o Claude ler classes, manifesto e recursos do APK aberto",
+    "Deixa a sua IA ler classes, manifesto e recursos do APK aberto",
     "Renomeia nomes ofuscados e deixa comentários no projeto",
     "Ajuda a achar senhas expostas e usos inseguros de API no código"
    ],
@@ -8126,15 +8126,15 @@
      "claude mcp add --scope user jadx -- jadx_mcp_server"
     ]
    },
-   "run": "No jadx-gui, instale o plugin pelo gerenciador de plugins com o código github:zinja-coder:jadx-ai-mcp, ou rode jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". Com o APK aberto, peça a análise ao Claude Code.",
+   "run": "No jadx-gui, instale o plugin pelo gerenciador de plugins com o código github:zinja-coder:jadx-ai-mcp, ou rode jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". Com o APK aberto, peça a análise à sua IA.",
    "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
    "en": {
-    "sub": "Claude reads the Android app open in jadx",
-    "what": "A jadx plugin with an MCP connector: Claude Code reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.",
-    "run": "In jadx-gui, install the plugin from the plugin manager with the code github:zinja-coder:jadx-ai-mcp, or run jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". With the APK open, ask Claude Code for the analysis.",
+    "sub": "Your AI reads the Android app open in jadx",
+    "what": "A jadx plugin with an MCP connector: your AI reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.",
+    "run": "In jadx-gui, install the plugin from the plugin manager with the code github:zinja-coder:jadx-ai-mcp, or run jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". With the APK open, ask your AI for the analysis.",
     "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law.",
     "powers": [
-     "Lets Claude read the open APK's classes, manifest and resources",
+     "Lets your AI read the open APK's classes, manifest and resources",
      "Renames obfuscated names and leaves comments in the project",
      "Helps find exposed secrets and insecure API use in the code"
     ]
@@ -8621,7 +8621,7 @@
    "powers": [
     "Grava o tráfego enquanto você ou um agente navega no site",
     "Escreve um cliente da API em Python, TypeScript e outras linguagens",
-    "Funciona como skill no Claude Code ou como comando no terminal"
+    "Funciona como skill na sua IA ou como comando no terminal"
    ],
    "lvl": "medium",
    "req": {},
@@ -8642,19 +8642,19 @@
     "cursor",
     "codex"
    ],
-   "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
+   "run": "Peça à sua IA: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
    "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
    "advanced": 1,
    "risk": "Gera cliente para APIs não documentadas de qualquer site. Coletar dados ou usar a API de um site sem permissão pode violar os termos de uso, a LGPD e a lei. Use só em sites seus ou com permissão, e revise o código gerado antes de rodar.",
    "en": {
     "sub": "Builds an API client from a website",
     "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
-    "run": "Ask Claude Code: build a client for this site's search. Or run reverse-api-engineer in the terminal.",
+    "run": "Ask your AI: build a client for this site's search. Or run reverse-api-engineer in the terminal.",
     "note": "It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law.",
     "powers": [
      "Records traffic while you or an agent browse the site",
      "Writes an API client in Python, TypeScript and other languages",
-     "Works as a Claude Code skill or as a terminal command"
+     "Works as a skill in your AI or as a terminal command"
     ],
     "risk": "Builds clients for any website's undocumented APIs. Scraping data or using a site's API without permission can break its terms of use, data protection law and other laws. Only use it on sites you own or may analyze, and review the generated code before running it."
    }
@@ -8715,10 +8715,10 @@
    "env": [
     "ccpc"
    ],
-   "sub": "Oficial da PortSwigger: o Claude dentro da Burp",
-   "what": "A extensão oficial que liga o Claude Code à Burp Suite: ele lê o histórico do proxy, envia requisições, abre abas no Repeater e ajuda a achar falhas no seu site. Funciona na edição grátis.",
+   "sub": "Oficial da PortSwigger: a sua IA dentro da Burp",
+   "what": "A extensão oficial que liga a sua IA à Burp Suite: ela lê o histórico do proxy, envia requisições, abre abas no Repeater e ajuda a achar falhas no seu site. Funciona na edição grátis.",
    "powers": [
-    "Deixa o Claude ler o histórico do proxy da Burp",
+    "Deixa a sua IA ler o histórico do proxy da Burp",
     "Envia requisições e abre abas no Repeater para testar",
     "Ajuda a achar falhas de segurança no seu site"
    ],
@@ -8737,15 +8737,15 @@
      "claude mcp add --scope user --transport sse burp http://127.0.0.1:9876"
     ]
    },
-   "run": "Na Burp, instale a extensão MCP Server pela BApp Store e confira na aba MCP se ela está ligada. Com a Burp aberta, peça ao Claude Code para revisar o histórico do proxy.",
+   "run": "Na Burp, instale a extensão MCP Server pela BApp Store e confira na aba MCP se ela está ligada. Com a Burp aberta, peça à sua IA para revisar o histórico do proxy.",
    "note": "Algumas funções, como o Collaborator, são só da versão paga. Teste só sites seus ou com autorização, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
    "en": {
-    "sub": "Official from PortSwigger: Claude inside Burp",
-    "what": "The official extension that connects Claude Code to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.",
-    "run": "In Burp, install the MCP Server extension from the BApp Store and check on the MCP tab that it is enabled. With Burp open, ask Claude Code to review the proxy history.",
+    "sub": "Official from PortSwigger: your AI inside Burp",
+    "what": "The official extension that connects your AI to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.",
+    "run": "In Burp, install the MCP Server extension from the BApp Store and check on the MCP tab that it is enabled. With Burp open, ask your AI to review the proxy history.",
     "note": "Some features, like Collaborator, are only in the paid version. Only test sites you own or are authorized to test, for security, study or interoperability; respect terms of use and the law.",
     "powers": [
-     "Lets Claude read Burp's proxy history",
+     "Lets your AI read Burp's proxy history",
      "Sends requests and opens Repeater tabs for testing",
      "Helps find security flaws in your site"
     ]
@@ -8811,7 +8811,7 @@
     "ccpc"
    ],
    "sub": "Laboratório de análise de malware num contêiner",
-   "what": "Conector oficial do REMnux: o Claude Code usa dezenas de ferramentas de análise de malware dentro de um contêiner Docker isolado, sugere a ferramenta certa para cada arquivo e monta o relatório.",
+   "what": "Conector oficial do REMnux: a sua IA usa dezenas de ferramentas de análise de malware dentro de um contêiner Docker isolado, sugere a ferramenta certa para cada arquivo e monta o relatório.",
    "powers": [
     "Usa dezenas de ferramentas de análise de malware num contêiner isolado",
     "Sugere a ferramenta certa para cada tipo de arquivo",
@@ -8831,14 +8831,14 @@
      "claude mcp add --scope user remnux -- npx @remnux/mcp-server@0.1.85 --mode=docker --container=remnux"
     ]
    },
-   "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
+   "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça à sua IA para analisar o arquivo dentro do REMnux.",
    "note": "Analise só amostras que você tem permissão para estudar, sempre dentro do contêiner e nunca no seu sistema, para pesquisa de segurança ou estudo. A imagem do REMnux é grande. Respeite licenças, termos e a lei.",
    "advanced": 1,
    "risk": "Análise de malware: um arquivo malicioso pode infectar o seu computador e a sua rede se escapar do contêiner. Use só amostras que você tem permissão para estudar, sempre dentro do contêiner do REMnux, de preferência numa máquina virtual sem acesso aos seus arquivos.",
    "en": {
     "sub": "A malware analysis lab in a container",
-    "what": "REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.",
-    "run": "With Docker Desktop open, run once: docker run -d --name remnux remnux/remnux-distro:noble (after that, just docker start remnux). Ask Claude Code to analyze the file inside REMnux.",
+    "what": "REMnux's official connector: your AI uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.",
+    "run": "With Docker Desktop open, run once: docker run -d --name remnux remnux/remnux-distro:noble (after that, just docker start remnux). Ask your AI to analyze the file inside REMnux.",
     "note": "Only analyze samples you are allowed to study, always inside the container and never on your own system, for security research or study. The REMnux image is large. Respect licenses, terms and the law.",
     "powers": [
      "Uses dozens of malware analysis tools in an isolated container",
@@ -8960,9 +8960,9 @@
     "ccpc"
    ],
    "sub": "Skills para resolver desafios de CTF",
-   "what": "Ensina o Claude a resolver desafios de CTF de engenharia reversa, criptografia, forense, web e outras categorias, com um orquestrador e um gerador de relatório da solução.",
+   "what": "Ensina a sua IA a resolver desafios de CTF de engenharia reversa, criptografia, forense, web e outras categorias, com um orquestrador e um gerador de relatório da solução.",
    "powers": [
-    "Ensina o Claude a resolver desafios de CTF de várias categorias",
+    "Ensina a sua IA a resolver desafios de CTF de várias categorias",
     "Cobre engenharia reversa, criptografia, forense e web",
     "Gera um relatório explicando a solução do desafio"
    ],
@@ -8982,21 +8982,21 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",
+   "run": "Peça à sua IA para usar a skill solve-challenge (no Claude Code, /solve-challenge), com a descrição ou o link do desafio.",
    "note": "Use só em desafios de CTF, laboratórios de treino ou sistemas com autorização, para estudo e segurança. Respeite as regras do evento, licenças, termos e a lei.",
    "advanced": 1,
-   "risk": "Ensina o Claude a atacar sistemas para resolver desafios. Usar contra site, app ou rede de outra pessoa sem autorização por escrito é crime no Brasil e em muitos países. Use só em CTFs, laboratórios de treino ou sistemas seus.",
+   "risk": "Ensina a sua IA a atacar sistemas para resolver desafios. Usar contra site, app ou rede de outra pessoa sem autorização por escrito é crime no Brasil e em muitos países. Use só em CTFs, laboratórios de treino ou sistemas seus.",
    "en": {
     "sub": "Skills for solving CTF challenges",
-    "what": "Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.",
-    "run": "In Claude Code: /solve-challenge plus the challenge description or link.",
+    "what": "Teaches your AI to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.",
+    "run": "Ask your AI to use the solve-challenge skill (in Claude Code, /solve-challenge), with the challenge description or link.",
     "note": "Use it only on CTF challenges, training labs or systems you're authorized to test, for study and security. Respect the event rules, licenses, terms and the law.",
     "powers": [
-     "Teaches Claude to solve CTF challenges across many categories",
+     "Teaches your AI to solve CTF challenges across many categories",
      "Covers reverse engineering, cryptography, forensics and web",
      "Writes a report explaining how the challenge was solved"
     ],
-    "risk": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
+    "risk": "Teaches your AI to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    }
   },
   {
@@ -9014,7 +9014,7 @@
     "ccpc"
    ],
    "sub": "Como a sua marca aparece nas respostas das IAs",
-   "what": "Skill da casa. O próprio Claude escreve 10 perguntas de quem vai comprar, responde primeiro só com o que sabe e depois com busca na web, e monta um relatório datado: se a marca aparece, como é descrita e quais concorrentes e fontes surgem. Não precisa de API paga nem chave.",
+   "what": "Skill da casa. A sua própria IA escreve 10 perguntas de quem vai comprar, responde primeiro só com o que sabe e depois com busca na web, e monta um relatório datado: se a marca aparece, como é descrita e quais concorrentes e fontes surgem. Não precisa de API paga nem chave.",
    "powers": [
     "Escreve 10 perguntas que um comprador faria sobre a categoria da sua marca",
     "Responde sem e com busca na web e anota se a marca aparece e como é descrita",
@@ -9037,13 +9037,13 @@
     "cursor",
     "codex"
    ],
-   "run": "Peça ao Claude para ver como a sua marca aparece nas respostas das IAs, dizendo a marca e a categoria.",
+   "run": "Peça à sua IA para ver como a sua marca aparece nas respostas das IAs, dizendo a marca e a categoria.",
    "note": "Os resultados mudam conforme o modelo, o dia e a conta. É um retrato do momento, não um ranking, e nada garante que a marca vai aparecer.",
    "en": {
     "name": "Brand in AI answers",
     "sub": "How your brand shows up in AI answers",
-    "what": "In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.",
-    "run": "Ask Claude to check how your brand shows up in AI answers, giving the brand and the category.",
+    "what": "In-house skill. Your AI itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.",
+    "run": "Ask your AI to check how your brand shows up in AI answers, giving the brand and the category.",
     "note": "Results vary by model, day and account. It is a snapshot, not a ranking, and nothing guarantees the brand will appear.",
     "powers": [
      "Writes 10 questions a buyer would ask about your brand's category",
@@ -9117,7 +9117,7 @@
     "ccpc"
    ],
    "sub": "Transcreve o vídeo no seu PC e sugere os cortes",
-   "what": "Skill da casa. O Claude confere se o ffmpeg e um Whisper estão no seu PC, transcreve o vídeo ali mesmo e sugere cortes com início, fim, duração, o motivo e a frase de abertura copiada da fala. Só corta o que você aprovar, sempre em arquivos novos. O vídeo não sai do seu PC: o Claude lê só a transcrição. Não usa API paga nem chave.",
+   "what": "Skill da casa. A sua IA confere se o ffmpeg e um Whisper estão no seu PC, transcreve o vídeo ali mesmo e sugere cortes com início, fim, duração, o motivo e a frase de abertura copiada da fala. Só corta o que você aprovar, sempre em arquivos novos. O vídeo não sai do seu PC: a sua IA lê só a transcrição. Não usa API paga nem chave.",
    "powers": [
     "Transcreve o vídeo no seu PC, com o Whisper ou com o Auto-Editor",
     "Sugere cortes para shorts de 15 a 60 segundos, melhores momentos ou tirar os silêncios",
@@ -9142,13 +9142,13 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code, peça cortes de um vídeo do seu PC, com o caminho do arquivo e o formato: shorts, melhores momentos ou tirar os silêncios.",
+   "run": "Na sua IA, peça cortes de um vídeo do seu PC, com o caminho do arquivo e o formato: shorts, melhores momentos ou tirar os silêncios.",
    "note": "Precisa do ffmpeg e de um Whisper no PC; o Whisper e o Auto-Editor do pack servem. Sem placa NVIDIA, a transcrição usa o processador e demora bem mais: a skill mede um minuto antes e avisa o tempo. Nada garante visualizações. Corte só vídeos que você tem direito de usar.",
    "en": {
     "name": "Video cuts",
     "sub": "Transcribes the video on your PC and suggests the cuts",
-    "what": "In-house skill. Claude checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: Claude reads only the transcript. No paid API, no key.",
-    "run": "In Claude Code, ask for cuts from a video on your PC, with the file path and the format: shorts, highlights or removing the silences.",
+    "what": "In-house skill. Your AI checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: your AI reads only the transcript. No paid API, no key.",
+    "run": "In your AI, ask for cuts from a video on your PC, with the file path and the format: shorts, highlights or removing the silences.",
     "note": "Needs ffmpeg and a Whisper on the PC; the pack's Whisper and Auto-Editor work. Without an NVIDIA card, transcription runs on the processor and takes much longer: the skill times one minute first and tells you how long it will take. Nothing guarantees views. Only cut videos you have the right to use.",
     "powers": [
      "Transcribes the video on your PC, with Whisper or with Auto-Editor",
@@ -9220,7 +9220,7 @@
     "ccpc"
    ],
    "sub": "Anúncio vertical curto, com o selo \"Feito com IA\" do começo ao fim",
-   "what": "Skill da casa. O Claude entrevista você sobre o produto, escreve um roteiro de 15 a 45 segundos no estilo de vídeo de criador (gancho, problema, produto em uso e chamada) e a lista de cenas, grava a narração com o Kokoro no seu PC e monta o vídeo 9:16 com o Remotion, usando só as suas fotos e vídeos e os fatos que você deu. O vídeo sempre diz que foi feito com IA: o selo \"Feito com IA\" fica na tela o tempo todo e aparece de novo no final, e a skill não renderiza sem ele. Sem rosto por padrão, sem depoimento falso. Não usa API paga nem chave.",
+   "what": "Skill da casa. A sua IA entrevista você sobre o produto, escreve um roteiro de 15 a 45 segundos no estilo de vídeo de criador (gancho, problema, produto em uso e chamada) e a lista de cenas, grava a narração com o Kokoro no seu PC e monta o vídeo 9:16 com o Remotion, usando só as suas fotos e vídeos e os fatos que você deu. O vídeo sempre diz que foi feito com IA: o selo \"Feito com IA\" fica na tela o tempo todo e aparece de novo no final, e a skill não renderiza sem ele. Sem rosto por padrão, sem depoimento falso. Não usa API paga nem chave.",
    "powers": [
     "Escreve o roteiro e a lista de cenas só com os fatos que você der",
     "Grava a narração no seu PC com uma voz pronta do Kokoro, em português ou inglês",
@@ -9245,13 +9245,13 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code, peça um anúncio em vídeo do seu produto e tenha à mão as fotos ou vídeos dele no seu PC.",
+   "run": "Na sua IA, peça um anúncio em vídeo do seu produto e tenha à mão as fotos ou vídeos dele no seu PC.",
    "note": "Precisa do Kokoro do pack e do Node.js; o projeto do Remotion e o modelo do Kokoro são baixados na primeira vez. O Remotion é grátis para pessoas, empresas com até 3 funcionários e organizações sem fins lucrativos; empresas maiores precisam da licença paga do Remotion. Rosto ou voz de uma pessoa real só com autorização por escrito dela. Nada garante vendas ou visualizações.",
    "en": {
     "name": "UGC ad made with AI",
     "sub": "A short vertical ad, with the \"Made with AI\" label from start to end",
-    "what": "In-house skill. Claude interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the \"Made with AI\" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.",
-    "run": "In Claude Code, ask for a video ad for your product and have its photos or clips on your PC.",
+    "what": "In-house skill. Your AI interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the \"Made with AI\" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.",
+    "run": "In your AI, ask for a video ad for your product and have its photos or clips on your PC.",
     "note": "Needs the pack's Kokoro and Node.js; the Remotion project and the Kokoro model are downloaded the first time. Remotion is free for individuals, companies with up to 3 employees and non-profits; larger companies need Remotion's paid license. A real person's face or voice only with their written consent. Nothing guarantees sales or views.",
     "powers": [
      "Writes the script and the shot list only with the facts you give",
@@ -9276,7 +9276,7 @@
     "ccpc"
    ],
    "sub": "Título, descrição, fotos e roteiro de vídeo, só com os fatos que você der",
-   "what": "Skill da casa. O Claude pega os fatos do seu produto e escreve, em português, o anúncio para a Shopee e o Mercado Livre: um título para cada um dentro do limite documentado, a ficha de atributos, a descrição, as palavras-chave, a lista de fotos (a principal em fundo branco) e um roteiro de vídeo vertical de 15 a 30 segundos. O que você não informou sai marcado como \"a confirmar\": nada de medida, selo, preço, avaliação ou \"mais vendido\" inventado, nem marca de concorrente ou alegação de saúde. Imagem ou vídeo feito com IA leva o selo \"Feito com IA\". Não usa API paga nem chave, e não publica nada.",
+   "what": "Skill da casa. A sua IA pega os fatos do seu produto e escreve, em português, o anúncio para a Shopee e o Mercado Livre: um título para cada um dentro do limite documentado, a ficha de atributos, a descrição, as palavras-chave, a lista de fotos (a principal em fundo branco) e um roteiro de vídeo vertical de 15 a 30 segundos. O que você não informou sai marcado como \"a confirmar\": nada de medida, selo, preço, avaliação ou \"mais vendido\" inventado, nem marca de concorrente ou alegação de saúde. Imagem ou vídeo feito com IA leva o selo \"Feito com IA\". Não usa API paga nem chave, e não publica nada.",
    "powers": [
     "Escreve título, atributos e descrição para a Shopee e o Mercado Livre, dentro das regras de cada um",
     "Marca como \"a confirmar\" tudo o que você não informou, sem inventar medida, selo ou preço",
@@ -9299,13 +9299,13 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code, peça um anúncio para a Shopee e o Mercado Livre e diga o produto, a marca e os fatos dele.",
+   "run": "Na sua IA, peça um anúncio para a Shopee e o Mercado Livre e diga o produto, a marca e os fatos dele.",
    "note": "As regras da Shopee e do Mercado Livre foram lidas nas páginas oficiais em 12/12/2026 e mudam com o tempo: confira o painel do vendedor antes de publicar. A foto principal é sempre uma foto real do produto. O modelo padrão do rembg pede contrato pago para uso comercial, por isso a skill usa o u2net. Nada garante vendas.",
    "en": {
     "name": "Listing for Shopee and Mercado Livre",
     "sub": "Title, description, photos and a video script, only from the facts you give",
-    "what": "In-house skill. Claude takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked \"a confirmar\" (to confirm): no invented size, seal, price, review or \"best seller\", no competitor brand and no health claim. An image or video made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, no key, and it publishes nothing.",
-    "run": "In Claude Code, ask for a Shopee and Mercado Livre listing and give the product, the brand and its facts.",
+    "what": "In-house skill. Your AI takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked \"a confirmar\" (to confirm): no invented size, seal, price, review or \"best seller\", no competitor brand and no health claim. An image or video made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, no key, and it publishes nothing.",
+    "run": "In your AI, ask for a Shopee and Mercado Livre listing and give the product, the brand and its facts.",
     "note": "The Shopee and Mercado Livre rules were read on their official pages on 2026-12-12 and change over time: check the seller panel before you publish. The main photo is always a real photo of the product. rembg's default model needs a paid agreement for commercial use, so the skill uses u2net. Nothing guarantees sales.",
     "powers": [
      "Writes the title, attributes and description for Shopee and Mercado Livre, within each one's rules",
@@ -9329,7 +9329,7 @@
     "ccpc"
    ],
    "sub": "Rascunhos para WhatsApp, Instagram e e-mail, só com os fatos do seu negócio",
-   "what": "Skill da casa. O Claude escreve, em português e no tom do seu negócio, rascunhos de resposta para clientes no WhatsApp, no Instagram e no e-mail, usando só o arquivo de fatos que você preenche: perguntas frequentes, preços, horários e regras. O que não está no arquivo vira \"vou confirmar\", nunca um chute. Toda resposta oferece falar com uma pessoa, e reclamação, reembolso, troca e defeito ficam com você. Nunca pede número de cartão nem senha, não guarda dado de cliente em arquivo e não envia nada: você confere e envia. Não usa API paga nem chave.",
+   "what": "Skill da casa. A sua IA escreve, em português e no tom do seu negócio, rascunhos de resposta para clientes no WhatsApp, no Instagram e no e-mail, usando só o arquivo de fatos que você preenche: perguntas frequentes, preços, horários e regras. O que não está no arquivo vira \"vou confirmar\", nunca um chute. Toda resposta oferece falar com uma pessoa, e reclamação, reembolso, troca e defeito ficam com você. Nunca pede número de cartão nem senha, não guarda dado de cliente em arquivo e não envia nada: você confere e envia. Não usa API paga nem chave.",
    "powers": [
     "Escreve rascunhos de resposta para WhatsApp, Instagram e e-mail, no tom do seu negócio",
     "Usa só os fatos que você preencheu e marca como \"a confirmar\" o que falta, sem inventar preço ou prazo",
@@ -9352,13 +9352,13 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code, cole a mensagem do cliente, diga o canal e peça um rascunho de resposta.",
+   "run": "Na sua IA, cole a mensagem do cliente, diga o canal e peça um rascunho de resposta.",
    "note": "Você envia cada resposta: a skill não usa robô nem automação do WhatsApp, que os termos do WhatsApp proíbem. O que você cola no chat vai para o modelo de IA que você usa, então cole só o que a resposta precisa. O aviso de privacidade que ela escreve é um resumo simples, não orientação jurídica. Nada garante vendas.",
    "en": {
     "name": "Customer replies",
     "sub": "Drafts for WhatsApp, Instagram and e-mail, only from your business facts",
-    "what": "In-house skill. Claude writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes \"vou confirmar\" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.",
-    "run": "In Claude Code, paste the customer's message, say the channel and ask for a draft reply.",
+    "what": "In-house skill. Your AI writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes \"vou confirmar\" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.",
+    "run": "In your AI, paste the customer's message, say the channel and ask for a draft reply.",
     "note": "You send each reply: the skill uses no bot and no WhatsApp automation, which WhatsApp's terms forbid. What you paste in the chat goes to the AI model you use, so paste only what the reply needs. The privacy notice it writes is a plain summary, not legal advice. Nothing guarantees sales.",
     "powers": [
      "Writes draft replies for WhatsApp, Instagram and e-mail, in your business's tone",
@@ -9382,7 +9382,7 @@
     "ccpc"
    ],
    "sub": "Item por item, com os seus preços, validade e forma de pagamento, em Markdown e PDF",
-   "what": "Skill da casa. O Claude transforma o pedido do cliente num orçamento claro, item por item, em português: quantidade, preço unitário, total, validade, forma de pagamento e prazo. Os preços e as condições vêm só do arquivo de fatos do seu negócio, e o que falta sai como \"a confirmar\". As contas são feitas pelo programa da skill, nunca de cabeça. Todo orçamento mostra \"Válido até\" e \"Orçamento, não é nota fiscal\", em Markdown e numa página para salvar em PDF. Não usa API paga nem chave, e não envia nada.",
+   "what": "Skill da casa. A sua IA transforma o pedido do cliente num orçamento claro, item por item, em português: quantidade, preço unitário, total, validade, forma de pagamento e prazo. Os preços e as condições vêm só do arquivo de fatos do seu negócio, e o que falta sai como \"a confirmar\". As contas são feitas pelo programa da skill, nunca de cabeça. Todo orçamento mostra \"Válido até\" e \"Orçamento, não é nota fiscal\", em Markdown e numa página para salvar em PDF. Não usa API paga nem chave, e não envia nada.",
    "powers": [
     "Monta o orçamento item por item com os preços do seu arquivo de fatos, sem inventar valor",
     "Faz as contas com um programa, em centavos, e confere cada soma duas vezes",
@@ -9405,13 +9405,13 @@
     "cursor",
     "codex"
    ],
-   "run": "No Claude Code, cole o pedido do cliente e peça um orçamento com os preços do seu arquivo de fatos.",
+   "run": "Na sua IA, cole o pedido do cliente e peça um orçamento com os preços do seu arquivo de fatos.",
    "note": "As contas são feitas pelo programa da skill, que só precisa do Node. Sem validade no arquivo de fatos, o orçamento vale 10 dias, o prazo do Código de Defesa do Consumidor para orçamento de serviço. A nota fiscal sai do sistema do seu negócio, não desta skill. Nada garante a venda.",
    "en": {
     "name": "Itemized quote",
     "sub": "Item by item, with your prices, validity and payment terms, as Markdown and PDF",
-    "what": "In-house skill. Claude turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as \"a confirmar\" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows \"Válido até\" (valid until) and \"Orçamento, não é nota fiscal\" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.",
-    "run": "In Claude Code, paste the customer's request and ask for a quote with the prices in your facts file.",
+    "what": "In-house skill. Your AI turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as \"a confirmar\" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows \"Válido até\" (valid until) and \"Orçamento, não é nota fiscal\" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.",
+    "run": "In your AI, paste the customer's request and ask for a quote with the prices in your facts file.",
     "note": "The sums are made by the skill's program, which needs only Node. With no validity in the facts file, the quote is valid for 10 days, the Brazilian Consumer Defence Code's term for a service quote. The invoice comes from your business's own system, not from this skill. Nothing guarantees the sale.",
     "powers": [
      "Builds the quote item by item with the prices in your facts file, with no invented amount",
@@ -11261,7 +11261,7 @@
    "goal": "Transcrever um vídeo no seu PC e receber sugestões de cortes com início, fim e a frase de abertura, para shorts, melhores momentos ou tirar os silêncios. O site e o gerenciador dizem se o seu PC aguenta a transcrição.",
    "theme": "media",
    "house": 1,
-   "pitch": "Tem um vídeo longo e quer cortes? O Claude transcreve no seu PC, sugere os trechos e só corta o que você aprovar.",
+   "pitch": "Tem um vídeo longo e quer cortes? A sua IA transcreve no seu PC, sugere os trechos e só corta o que você aprovar.",
    "mods": [
     "video-cuts",
     "whisper",
@@ -11270,7 +11270,7 @@
    "en": {
     "name": "Video cuts on your PC",
     "goal": "Transcribe a video on your PC and get suggested cuts with start, end and the opening line, for shorts, highlights or removing the silences. The site and the manager tell you whether your PC can handle the transcription.",
-    "pitch": "Got a long video and want cuts? Claude transcribes it on your PC, suggests the pieces and cuts only what you approve."
+    "pitch": "Got a long video and want cuts? Your AI transcribes it on your PC, suggests the pieces and cuts only what you approve."
    }
   },
   {
@@ -11279,7 +11279,7 @@
    "goal": "Fazer no seu PC um anúncio vertical de 15 a 45 segundos para o seu produto, com roteiro, narração e legendas, usando só as suas fotos e vídeos e os fatos que você der. O vídeo sempre diz que foi feito com IA, do começo ao fim. O Remotion é grátis para pessoas e empresas com até 3 funcionários; empresas maiores precisam da licença paga dele.",
    "theme": "media",
    "house": 1,
-   "pitch": "Tem um produto e algumas fotos dele? O Claude escreve, narra e monta um anúncio curto no seu PC, com o selo \"Feito com IA\" na tela.",
+   "pitch": "Tem um produto e algumas fotos dele? A sua IA escreve, narra e monta um anúncio curto no seu PC, com o selo \"Feito com IA\" na tela.",
    "mods": [
     "ugc-video-ad",
     "kokoro",
@@ -11288,7 +11288,7 @@
    "en": {
     "name": "UGC-style video ad, made with AI",
     "goal": "Make a 15 to 45 second vertical ad for your product on your PC, with a script, a voiceover and captions, using only your own photos and clips and the facts you give. The video always says it was made with AI, from start to end. Remotion is free for individuals and companies with up to 3 employees; larger companies need its paid license.",
-    "pitch": "Got a product and a few photos of it? Claude writes, voices and builds a short ad on your PC, with the \"Made with AI\" label on screen."
+    "pitch": "Got a product and a few photos of it? Your AI writes, voices and builds a short ad on your PC, with the \"Made with AI\" label on screen."
    }
   },
   {
@@ -11297,7 +11297,7 @@
    "goal": "Escrever o anúncio do seu produto para a Shopee e o Mercado Livre, com título, atributos, descrição, palavras-chave, lista de fotos e roteiro de vídeo, só com os fatos que você der. A foto principal sai em fundo branco com o rembg no seu PC, e o que for feito com IA leva o selo \"Feito com IA\". Não usa API paga, e nada garante vendas.",
    "theme": "media",
    "house": 1,
-   "pitch": "Vende na Shopee ou no Mercado Livre? O Claude escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
+   "pitch": "Vende na Shopee ou no Mercado Livre? A sua IA escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
    "mods": [
     "marketplace-listing",
     "rembg",
@@ -11306,7 +11306,7 @@
    "en": {
     "name": "Ready listing for Shopee and Mercado Livre",
     "goal": "Write your product's listing for Shopee and Mercado Livre, with a title, attributes, a description, keywords, a photo shot list and a video script, only from the facts you give. The main photo gets a white background with rembg on your PC, and anything made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, and nothing guarantees sales.",
-    "pitch": "Selling on Shopee or Mercado Livre? Claude writes the listing within each one's rules and marks what still needs checking."
+    "pitch": "Selling on Shopee or Mercado Livre? Your AI writes the listing within each one's rules and marks what still needs checking."
    }
   },
   {
@@ -11315,7 +11315,7 @@
    "goal": "Responder clientes no WhatsApp, no Instagram e no e-mail com rascunhos no tom do seu negócio, só com os fatos que você preenche, sempre oferecendo falar com uma pessoa. Áudio de cliente é transcrito no seu PC com o Whisper. Você confere e envia cada resposta: nada sai sozinho, não usa API paga, e nada garante vendas.",
    "theme": "local",
    "house": 1,
-   "pitch": "Recebe a mesma pergunta o dia todo no WhatsApp? O Claude rascunha a resposta com os seus fatos, e você confere e envia.",
+   "pitch": "Recebe a mesma pergunta o dia todo no WhatsApp? A sua IA rascunha a resposta com os seus fatos, e você confere e envia.",
    "mods": [
     "customer-replies",
     "whisper"
@@ -11323,7 +11323,7 @@
    "en": {
     "name": "Customer service from your business facts",
     "goal": "Reply to customers on WhatsApp, Instagram and e-mail with drafts in your business's tone, only from the facts you fill in, always offering a person. Customer voice messages are transcribed on your PC with Whisper. You check and send each reply: nothing goes out on its own, no paid API, and nothing guarantees sales.",
-    "pitch": "Getting the same question all day on WhatsApp? Claude drafts the reply from your facts, and you check and send it."
+    "pitch": "Getting the same question all day on WhatsApp? Your AI drafts the reply from your facts, and you check and send it."
    }
   },
   {
@@ -11646,9 +11646,9 @@
   {
    "id": "reversa-pc",
    "name": "Programas do PC por dentro",
-   "goal": "Entender o que um programa, um binário ou um executável de Windows, Mac ou Linux faz: o Claude lê o código decompilado na Ghidra, o capa lista o que ele consegue fazer e o Detect It Easy mostra compilador e proteções.",
+   "goal": "Entender o que um programa, um binário ou um executável de Windows, Mac ou Linux faz: a sua IA lê o código decompilado na Ghidra, o capa lista o que ele consegue fazer e o Detect It Easy mostra compilador e proteções.",
    "theme": "reverse",
-   "pitch": "Quer entender como um programa funciona por dentro? Este pack põe o Claude para ler o código dele com você.",
+   "pitch": "Quer entender como um programa funciona por dentro? Este pack põe a sua IA para ler o código dele com você.",
    "mods": [
     "ghidra",
     "ghidra-mcp",
@@ -11660,8 +11660,8 @@
    "risk": "Engenharia reversa de programas. Abra só programas seus, de código aberto ou com permissão, e nunca para quebrar licença ou proteção contra cópia. Rode arquivos desconhecidos só numa máquina virtual.",
    "en": {
     "name": "Inside desktop programs",
-    "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
-    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you.",
+    "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: your AI reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
+    "pitch": "Want to understand how a program works inside? This pack has your AI read its code alongside you.",
     "risk": "Reverse engineering of programs. Only open programs you own, open source programs or programs you may analyze, and never to crack licenses or copy protection. Only run unknown files in a virtual machine."
    }
   },
@@ -11690,9 +11690,9 @@
   {
    "id": "reversa-web",
    "name": "Sites e APIs por dentro",
-   "goal": "Ver o tráfego de sites e apps, documentar APIs que não têm documentação e testar a segurança do seu próprio site com a Burp Suite e o Claude.",
+   "goal": "Ver o tráfego de sites e apps, documentar APIs que não têm documentação e testar a segurança do seu próprio site com a Burp Suite e a sua IA.",
    "theme": "reverse",
-   "pitch": "Quer descobrir a API que um site ou app usa, mesmo sem documentação? Este pack captura o tráfego e o Claude escreve a API.",
+   "pitch": "Quer descobrir a API que um site ou app usa, mesmo sem documentação? Este pack captura o tráfego e a sua IA escreve a API.",
    "mods": [
     "mitmproxy",
     "mitmproxy2swagger",
@@ -11705,17 +11705,17 @@
    "risk": "Captura de tráfego e teste de segurança. Teste só o seu próprio site ou um com autorização por escrito: invadir sistema de outra pessoa é crime. As capturas podem ter senhas e dados pessoais.",
    "en": {
     "name": "Inside websites and APIs",
-    "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.",
-    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API.",
+    "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and your AI.",
+    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and your AI writes the API.",
     "risk": "Traffic capture and security testing. Only test your own site or one you have written permission to test: breaking into someone else's system is a crime. Captures can contain passwords and personal data."
    }
   },
   {
    "id": "reversa-firmware",
    "name": "Firmware e aparelhos por dentro",
-   "goal": "Extrair o conteúdo do firmware de roteadores, câmeras e placas, ver os bytes no ImHex e deixar o Claude analisar o código na Ghidra e no radare2.",
+   "goal": "Extrair o conteúdo do firmware de roteadores, câmeras e placas, ver os bytes no ImHex e deixar a sua IA analisar o código na Ghidra e no radare2.",
    "theme": "reverse",
-   "pitch": "Quer ver o que roda dentro do seu roteador ou da sua placa? Este pack abre o firmware e o Claude explica o código.",
+   "pitch": "Quer ver o que roda dentro do seu roteador ou da sua placa? Este pack abre o firmware e a sua IA explica o código.",
    "mods": [
     "binwalk",
     "imhex",
@@ -11727,17 +11727,17 @@
    "risk": "Abre o firmware de aparelhos. Gravar um firmware alterado pode estragar o aparelho para sempre e acabar com a garantia. Use só em aparelhos seus e não espalhe firmware de outras empresas.",
    "en": {
     "name": "Inside firmware and devices",
-    "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.",
-    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code.",
+    "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let your AI analyze the code in Ghidra and radare2.",
+    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and your AI explains the code.",
     "risk": "Opens device firmware. Flashing modified firmware can brick the device for good and void the warranty. Only use it on devices you own and don't share other companies' firmware."
    }
   },
   {
    "id": "reversa-ctf",
    "name": "CTF e análise de malware",
-   "goal": "Treinar segurança em desafios de CTF e analisar arquivos suspeitos com segurança, num laboratório REMnux isolado, com o Claude como parceiro.",
+   "goal": "Treinar segurança em desafios de CTF e analisar arquivos suspeitos com segurança, num laboratório REMnux isolado, com a sua IA como parceira.",
    "theme": "reverse",
-   "pitch": "Quer aprender segurança na prática? Este pack faz do Claude o seu parceiro de CTF e de laboratório de malware.",
+   "pitch": "Quer aprender segurança na prática? Este pack faz da sua IA a sua parceira de CTF e de laboratório de malware.",
    "mods": [
     "ctf-skills",
     "remnux-mcp",
@@ -11749,8 +11749,8 @@
    "risk": "Treino de ataque e análise de malware. Use só em CTFs, laboratórios e amostras que você pode estudar, sempre isolado numa máquina virtual ou no contêiner do REMnux.",
    "en": {
     "name": "CTF and malware analysis",
-    "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
-    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner.",
+    "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with your AI as your partner.",
+    "pitch": "Want to learn security hands-on? This pack makes your AI your CTF and malware-lab partner.",
     "risk": "Attack practice and malware analysis. Only use it on CTFs, labs and samples you are allowed to study, always isolated in a virtual machine or in the REMnux container."
    }
   },

@@ -35,10 +35,10 @@ R24. `project --write` builds `items` from the Claude Code items that have a `ca
 - [specialist-context project-manifest.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/controller/project-manifest.ts) — the format, `parseProjectManifest` and `checkProjectManifest` (R7, R9, R18), `analyzedCommit` (R21), `diffProjectManifest` (R8), `projectEntriesFromItems` and `projectManifestText` (R24), `projectProfile` (R23); [specialist-context project.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/project.ts) — the folders and their `HEAD`; [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/claude.ts) — the plugin's `gitCommitSha` as the item's `commit`
 - `packages/cli/src/commands/project.ts:247` — `project`; `:69` — `check`; `:89` — `write`; `:198` — `compare`; `:146` — `showCommitNotes`; `:162` — `offerStash`; `:181` — `offerProfile`
 - `packages/core/src/node/context-controller.ts:337` — `pinMatch`, the pin match of R22
-- `packages/cli/src/commands/install.ts:93` — `installPlan`; `:126` — `planAdvanced`; `:141` — `confirmAndRun`, shared with `install`
+- `packages/cli/src/commands/install.ts:95` — `installPlan`; `:128` — `planAdvanced`; `:143` — `confirmAndRun`, shared with `install`
 - `packages/core/src/node/git-info.ts:69` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
 - `packages/cli/src/context-controller.ts:42` — `readAi`; `:51` — `CLIENT_SUBSTRINGS`; `:60` — `aiOfClient`; `:36` — `aiValues`; `:39` — `aiNames` (R3, R16, R17)
-- `packages/cli/src/help.ts:254` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)
+- `packages/cli/src/help.ts:255` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)
 - `packages/cli/src/args.ts:30` — the command; `:107` — its flags; `packages/cli/src/run.ts:92` — dispatch
 
 ## Tests

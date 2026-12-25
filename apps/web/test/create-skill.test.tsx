@@ -108,7 +108,7 @@ describe('the /create-skill page', () => {
     expect(document.body.textContent).toContain('specialist-agent skill publish pdf-tools')
     expect(document.body.textContent).toContain('Nada é enviado daqui.')
     // Where each AI reads skills, and the folder named after the skill.
-    expect(items).toEqual(expect.arrayContaining(['Crie uma pasta chamada pdf-tools e ponha o SKILL.md dentro dela.', 'Claude Code: ~/.claude/skills (todos os projetos) ou .claude/skills (só um projeto).', 'Cursor: ~/.cursor/skills ou .cursor/skills. Codex: ~/.agents/skills ou .agents/skills.']))
+    expect(items).toEqual(expect.arrayContaining(['Crie uma pasta chamada pdf-tools e ponha o SKILL.md dentro dela.', 'Claude Code: ~/.claude/skills (todos os projetos) ou .claude/skills (só um projeto).', 'Cursor, Codex, VS Code, Gemini CLI, Windsurf e OpenCode: ~/.agents/skills (todos os projetos) ou .agents/skills (só um projeto). Antigravity: ~/.gemini/config/skills ou .agents/skills.']))
   })
 
   it('its title, its sitemap entry and the footer link', () => {

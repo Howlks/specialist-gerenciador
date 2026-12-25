@@ -45,7 +45,7 @@ const steps = (id: string, ai: InstallAi, os: OS = 'linux') =>
   itemSteps(index.byId[id]!, { os, base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai })
 
 describe('skills (R11)', () => {
-  const shared = { type: 'msg', text: `A skill fica em ${join('~', '.agents', 'skills')}, a pasta de skills que Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode e Antigravity leem: vale em todos os que estiverem neste computador.` }
+  const shared = { type: 'msg', text: `A skill fica em ${join('~', '.agents', 'skills')}, a pasta de skills que Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode leem: vale em todos os que estiverem neste computador.` }
 
   it('skills add with -a claude-code becomes -a cursor or -a codex; the other commands stay', () => {
     expect(steps('emil', 'cursor')).toEqual({ status: 'install', ai: 'cursor', steps: [{ type: 'shell', cwd: BASE, lenient: false, cmd: 'npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a cursor -g -y' }, shared] })

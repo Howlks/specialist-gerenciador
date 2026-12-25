@@ -1,6 +1,6 @@
 // Home page: hero with the example conversation, the AIs it works with, the numbers, the packs, the 3 steps, "por que
 // confiar", questions and the closing band; also the requests for the AI and the support banner of "Como funciona".
-import { aiSentence } from '@specialist-agent/core/ais'
+import { AI_LIMITS, aiSentence } from '@specialist-agent/core/ais'
 
 export const home = {
   "hero.eyebrow": [`Gerenciador de pacotes para agentes de IA · ${aiSentence('pt', 3)}`, `Package manager for AI coding agents · ${aiSentence('en', 3)}`],
@@ -68,7 +68,7 @@ export const home = {
   "ask.h": ["Peça direto para a sua IA", "Ask your AI directly"],
   "ask.sub": ["Com o conector ligado (o comando está no passo 3 da página inicial), copie um pedido e cole na conversa: o especialista procura no catálogo, confere o seu PC e monta o plano. Nada é instalado sem a sua confirmação.", "With the connector on (the command is in step 3 of the home page), copy a request and paste it into the chat: the specialist searches the catalog, checks your PC and builds the plan. Nothing is installed without your confirmation."],
   "ask.connect": ["Ligue no Claude Code com um comando", "Turn it on in Claude Code with one command"],
-  "ask.connectNote": ["Rode uma vez no terminal. No Cursor, no Codex ou em outro agente que aceite MCP, o comando do conector é npx -y specialist-agent mcp.", "Run it once in a terminal. In Cursor, Codex or any other agent that takes MCP, the connector's command is npx -y specialist-agent mcp."],
+  "ask.connectNote": ["Rode uma vez no terminal. Nas outras IAs, ou em qualquer agente que aceite MCP, o comando do conector é npx -y specialist-agent mcp.", "Run it once in a terminal. In the other AIs, or in any agent that takes MCP, the connector's command is npx -y specialist-agent mcp."],
   "ask.copyCmd": ["Copiar o comando que liga o especialista", "Copy the command that turns on the specialist"],
   "ask.copyReq": ["Copiar o pedido: {x}", "Copy the request: {x}"],
   "ask.copied": ["Pedido copiado. Cole na conversa com a sua IA.", "Request copied. Paste it into your AI chat."],
@@ -93,7 +93,7 @@ export const home = {
   "faq.changeA": ["Não. O site só monta o plano. O app mostra cada passo e pede a sua confirmação antes de instalar, e o script baixado mostra cada comando antes de rodar.", "No. The site only builds the plan. The app shows every step and asks you to confirm before installing, and the downloaded script shows every command before it runs."],
   "faq.changeL": ["Como funciona", "How it works"],
   "faq.aisQ": ["Funciona com quais IAs?", "Which AIs does it work with?"],
-  "faq.aisA": [`Com ${aiSentence('pt')}. Skills e conectores MCP instalam em todas elas; plugins e mods são só do Claude Code. No Claude (chat) e no ChatGPT entram o que cada um aceita: skills em .zip e conectores com endereço na internet. O filtro "Funciona com" do Explorar separa cada um.`, `With ${aiSentence('en')}. Skills and MCP connectors install in all of them; plugins and mods are for Claude Code only. Claude (chat) and ChatGPT take what each one accepts: skills as .zip files and connectors with a web address. The "Works with" filter in Explore sorts them out.`],
+  "faq.aisA": [`Com ${aiSentence('pt')}. Skills e conectores MCP instalam em todas elas, e a página de cada item diz quando ele não entra em uma. ${AI_LIMITS.pt} No Claude (chat) e no ChatGPT entram o que cada um aceita: skills em .zip e conectores com endereço na internet. O filtro "Funciona com" do Explorar separa cada um.`, `With ${aiSentence('en')}. Skills and MCP connectors install in all of them, and each item's page says when it does not go into one. ${AI_LIMITS.en} Claude (chat) and ChatGPT take what each one accepts: skills as .zip files and connectors with a web address. The "Works with" filter in Explore sorts them out.`],
   "faq.aisL": ["Explorar o catálogo", "Explore the catalog"],
   "faq.sealQ": ["O selo \"Analisado\" quer dizer que o projeto é seguro?", "Does the \"Analyzed\" seal mean the project is safe?"],
   "faq.sealA": ["Não. Quer dizer que o projeto passou por 8 verificações automáticas. Todo dia o robô procura mudanças e verifica de novo o que mudou. As verificações pegam problemas comuns, mas não garantem nada: leia o resultado na página do projeto antes de instalar.", "No. It means the project went through 8 automatic checks. Every day the bot looks for changes and checks again what changed. The checks catch common problems but guarantee nothing: read the result on the project's page before installing."],
@@ -109,7 +109,7 @@ export const home = {
   "home.supportH": ["Gostou do Specialist Agent?", "Enjoying Specialist Agent?"],
   "home.supportSub": ["O catálogo é grátis. O seu apoio mantém tudo atualizado.", "The catalog is free. Your support keeps everything up to date."],
   "how.h": ["Como funciona", "How it works"],
-  "how.lede": ["O Specialist Agent junta projetos famosos do GitHub para agentes de IA, como Claude Code, Cursor e Codex, e para IA no PC, e instala e gerencia tudo para você.", "Specialist Agent brings together famous GitHub projects for AI agents, such as Claude Code, Cursor and Codex, and for AI on your PC, and installs and manages them for you."],
+  "how.lede": [`O Specialist Agent junta projetos famosos do GitHub para agentes de IA (${aiSentence('pt', 3)}) e para IA no PC, e instala e gerencia tudo para você.`, `Specialist Agent brings together famous GitHub projects for AI agents (${aiSentence('en', 3)}) and for AI on your PC, and installs and manages them for you.`],
   "how.p1T": ["Escolha", "Pick"],
   "how.p1D": ["Pegue um pack pronto ou monte o seu com os projetos do catálogo.", "Grab a ready-made pack or build your own from the catalog."],
   "how.p2T": ["Confira o seu PC", "Check your PC"],

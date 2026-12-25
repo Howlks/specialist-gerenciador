@@ -1,4 +1,5 @@
 // Window texts in Portuguese: usage, queue, my PC, settings, drawer and windows.
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { Dict } from '../types'
 
 export const screens = {
@@ -157,7 +158,7 @@ export const screens = {
   'set.remove': 'Desinstalar o Specialist Agent',
   'set.removeSub': 'Tira o agente, os atalhos e o início automático deste computador. O que ele instalou continua no lugar. Rode no terminal:',
   'set.about': 'Sobre',
-  'set.aboutSub': 'Gerenciador de pacotes de IA para o Claude Code.',
+  'set.aboutSub': `Gerenciador de pacotes para agentes de IA: ${aiSentence('pt')}.`,
   'set.data': 'Dados do app',
   'set.dataSub': 'Ajustes, registro e índice de uso ficam em ~/.specialist-agent.',
   'set.windows': 'Outras janelas',

@@ -14,7 +14,7 @@
 //   server may use SSE (opencode.ai/docs/mcp-servers), so there is no recipe for one. How each AI writes a server is in the
 //   specialist-context library (table-adapter.ts), with the source of every path.
 import { readMcpField } from './catalog.ts'
-import { AI_LABEL, OTHER_AIS, type InstallAi, type OtherAi } from './ais.ts'
+import { AI_LABEL, OTHER_AIS, aiSentence, type InstallAi, type OtherAi } from './ais.ts'
 import type { CatalogItem, McpServerConfig, OS, Step } from './types.ts'
 
 export type { McpServerConfig } from './types.ts'
@@ -33,13 +33,13 @@ export const goesIntoAi = (kind: string): boolean => AI_KINDS.includes(kind) || 
 export const RECIPE_TXT = {
   noRecipe: (ai: string) => `Sem receita para o ${ai}`,
   claudeOnly: (ai: string) => `Sem receita para o ${ai}: só no Claude Code`,
-  sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode e Antigravity leem: vale em todos os que estiverem neste computador.`,
+  sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que ${aiSentence('pt', Infinity, OTHER_AIS)} leem: vale em todos os que estiverem neste computador.`,
 }
 export type RecipeTexts = typeof RECIPE_TXT
 export const RECIPE_TXT_EN: RecipeTexts = {
   noRecipe: (ai) => `No recipe for ${ai}`,
   claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
-  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor, Codex, VS Code, Gemini CLI, Windsurf, OpenCode and Antigravity read: it works in every one of them that is on this computer.`,
+  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder ${aiSentence('en', Infinity, OTHER_AIS)} read: it works in every one of them that is on this computer.`,
 }
 
 /**

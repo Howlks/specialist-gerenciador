@@ -1,4 +1,5 @@
 // Window texts in English: usage, queue, my PC, settings, drawer and windows.
+import { aiSentence } from '@specialist-agent/core/ais'
 import type { Entry } from '../types'
 import type { screens as pt } from '../pt/screens'
 
@@ -158,7 +159,7 @@ export const screens = {
   'set.remove': 'Uninstall Specialist Agent',
   'set.removeSub': 'Removes the agent, the shortcuts and the auto start from this computer. What it installed stays in place. Run in a terminal:',
   'set.about': 'About',
-  'set.aboutSub': 'AI package manager for Claude Code.',
+  'set.aboutSub': `Package manager for AI agents: ${aiSentence('en')}.`,
   'set.data': 'App data',
   'set.dataSub': 'Settings, registry and usage index live in ~/.specialist-agent.',
   'set.windows': 'Other windows',

@@ -49,7 +49,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 - `apps/web/scripts/prepare.mjs:18`, `apps/web/scripts/post-build.mjs:66`, `packages/cli/scripts/package.mjs:65`, `scripts/check.mjs:27` and `.gitignore:17` — the generated file (R13); `apps/web/src/app/tips.json/route.ts` (new)
 - `packages/core/src/community-tips.ts:52` — `cleanTipText`; `:61` — `parseAbout`; `:74` — `checkTips`; `:104` — `readTips`; `:113` — `tipsFor`; `:121` — `sendTipUrl` (R2, R5 to R7, R12)
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`; `:14` — `TIPS`; `apps/web/src/features/drawer/ItemDrawer.tsx:277` — the Details tab (R15); `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R21)
-- `apps/web/src/features/legal/common.ts:107` — `tipsOn`; `apps/web/src/features/legal/privacy.ts:70` — the section; `apps/web/src/features/legal/app.ts:10` — `tips.json` (R20)
+- `apps/web/src/features/legal/common.ts:107` — `tipsOn`; `apps/web/src/features/legal/privacy.ts:70` — the section; `apps/web/src/features/legal/app.ts:12` — `tips.json` (R20)
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:148` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
 - `apps/manager/src/agent/tips.ts:41` — `loadTips`; `:48` — `refreshTips`; `:20` — `bundledTipsText`; `apps/manager/src/agent/controller.ts:81` — `loadTips`; `:317` — `refreshTips`, in the round; `apps/manager/src/agent/env.ts:70` — `tipsCache`; `apps/manager/src/agent/rpc.ts:158` — boot; `apps/manager/src/interface/src/state/events.ts:56` — the `tips` event; `apps/manager/src/interface/src/state/store.ts:214` — `tips` (R17)
 - `docs/CURATION.md` — how to approve a tip

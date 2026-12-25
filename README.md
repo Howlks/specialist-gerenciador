@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>The package manager for AI coding agents.</b><br>
-Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor, Codex and other AI agents in one place.</p>
+Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor, Codex and 5 more AI agents in one place.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
@@ -17,7 +17,7 @@ Install, update, enable and disable skills, plugins, MCP servers, mods and AI ap
 Specialist Agent is a free, open source package manager that fixes this, for Windows, Mac and Linux:
 
 - **Find**: a curated catalog of well-known GitHub projects and ready-made packs, each with its stars, license, last update and a security check.
-- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor, Codex, Antigravity, VS Code (Copilot), Gemini CLI, Windsurf (Devin Desktop) and OpenCode ([what works in each](#which-ais-it-works-with)).
+- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf and OpenCode ([what works in each](#which-ais-it-works-with)).
 - **Manage**: one local screen shows what is installed and what has an update; enable, disable, update, roll back or remove with a switch.
 - **Check your PC**: what runs well, what runs at the limit and what does not run, and a risk warning before advanced tools.
 - **Keep the context lean**: `specialist-agent context` shows what each agent loads every session and its token cost.
@@ -61,7 +61,7 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 | Windsurf (Devin Desktop) | Yes | Yes | No |
 | OpenCode | Yes | Yes, except SSE ones | No |
 
-"Yes" means install, enable, disable and remove, from the manager or with `--ai` in the terminal. A few catalog items have no install steps outside Claude Code, and the plan says so before anything runs. Except in Antigravity, a catalog skill installed for an AI other than Claude Code goes to `~/.agents/skills`, a folder several AIs read: it then shows in each of them that is on the computer.
+"Yes" means install, enable, disable and remove, from the manager or with `--ai` in the terminal. A few catalog items have no install steps outside Claude Code, and the plan says so before anything runs. Except in Antigravity, a catalog skill installed for an AI other than Claude Code goes to `~/.agents/skills`, a folder several AIs read: it then shows in each of them that is on the computer. Plugins, mods and agents install only in Claude Code. In Antigravity, skills go to the folder its documentation names, but the program itself has not confirmed yet that it reads them.
 
 ## What it has
 
@@ -71,7 +71,7 @@ A Release without a `.tgz.sigstore.json` file is from before the signatures: com
 - **184 projects** with stars, contributors, license and update date from GitHub, and **43 ready-made packs** by theme: Terminal and mods, Games, Design, Video and voice, Programming, AI on the PC and Reverse engineering (marked as advanced use, with a risk warning before installing).
 - **PC check**: says what runs well, what runs at the limit and what does not run.
 - **Filters**: type, which AI it works with (the eight above, Claude in the browser, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
-- **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to Claude Code.
+- **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to your AI.
 - **Community showcase**: packs sent as an issue and approved by curation show up on the site.
 - **Community tips**: a short tip about an item, sent as an issue and approved by curation, shows on the item in the site and in the manager.
 - **Security analysis**: 8 automatic checks per project, shown on the site and in the manager.

@@ -98,8 +98,8 @@ export const homeTitle = (brand: PublicConfig['brand'], lang: Language = 'en') =
  * so no two pages share the slogan (site/seo.md R2). `/news` and `/profiles` pass theirs.
  */
 export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  '/explore': `Search skills, plugins, MCP servers, mods and AI apps for ${aiSentence('en', 3)}. Each item shows its source, license and security scan result.`,
-  '/packs': `Packs of skills, plugins, MCP servers and mods for ${aiSentence('en', 3)}, one per goal, installed in one go after you confirm the plan.`,
+  '/explore': `Search skills and MCP servers for ${aiSentence('en', 3)}, Claude Code plugins and mods, and AI apps, with their source, license and scan result.`,
+  '/packs': `One pack per goal, installed in one go: skills and MCP servers for ${aiSentence('en', 3)}, plus plugins and mods for Claude Code.`,
   '/community': 'Contributors, discussions, creator videos and community packs around Specialist Agent, the open source package manager for AI coding agents.',
   '/creators': 'The people around Specialist Agent: creators with videos about the projects in the catalog, and contributors of code, packs, profiles and tips.',
   '/pack': 'Someone shared an AI setup with you. See every item with its security scan result, then install it, copy it or start your own from it.',
@@ -109,13 +109,13 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/support': 'Specialist Agent is free, open source and has no ads. How to support it with a donation, and where the money goes.',
   '/recommended': 'Services and parts for AI agent work, grouped by need, with the free option first and every affiliate link labeled next to the button.',
   '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',
-  '/create-skill': 'Write a Claude Code skill (SKILL.md) in your browser: answer a few questions, check the preview and follow the steps to add it to the catalog.',
+  '/create-skill': `Write a skill (SKILL.md) for ${aiSentence('en', 3)} in your browser: answer a few questions, check the preview and send it to the catalog.`,
 }
 
 /** The same descriptions in Portuguese, for the pages under /pt. */
 export const ROUTE_DESCRIPTIONS_PT: Readonly<Record<string, string>> = {
-  '/explore': `Busque skills, plugins, servidores MCP, mods e apps de IA para ${aiSentence('pt', 3)}. Cada item mostra origem, licença e o resultado da análise.`,
-  '/packs': `Packs de skills, plugins, servidores MCP e mods para ${aiSentence('pt', 3)}, um por objetivo, instalados de uma vez depois que você confirma.`,
+  '/explore': `Busque skills e servidores MCP para ${aiSentence('pt', 3)}, plugins e mods do Claude Code e apps de IA, com origem, licença e análise.`,
+  '/packs': `Um pack por objetivo, instalado de uma vez: skills e servidores MCP para ${aiSentence('pt', 3)}, e plugins e mods para o Claude Code.`,
   '/community': 'Quem contribui, discussões, vídeos de criadores e packs da comunidade do Specialist Agent, o gerenciador de pacotes para agentes de IA.',
   '/creators': 'As pessoas em volta do Specialist Agent: criadores com vídeos sobre projetos do catálogo e quem contribui com código, packs, perfis e dicas.',
   '/pack': 'Alguém compartilhou um setup de IA com você. Veja cada item com o resultado da análise e depois instale, copie ou comece o seu a partir dele.',
@@ -125,7 +125,7 @@ export const ROUTE_DESCRIPTIONS_PT: Readonly<Record<string, string>> = {
   '/support': 'O Specialist Agent é grátis, de código aberto e sem anúncios. Veja como apoiar com uma doação e para onde vai o dinheiro.',
   '/recommended': 'Serviços e peças para trabalhar com agentes de IA, por necessidade, com a opção grátis primeiro e cada link de afiliado marcado ao lado do botão.',
   '/badge': 'Coloque o selo "Instalar com o Specialist Agent" no README do seu projeto, para quem lê instalar com o Specialist Agent.',
-  '/create-skill': 'Escreva uma skill do Claude Code (SKILL.md) no navegador: responda a algumas perguntas, confira a prévia e siga os passos para entrar no catálogo.',
+  '/create-skill': `Escreva no navegador uma skill (SKILL.md) para ${aiSentence('pt', 3)}: responda a algumas perguntas, confira a prévia e envie ao catálogo.`,
 }
 
 /** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */

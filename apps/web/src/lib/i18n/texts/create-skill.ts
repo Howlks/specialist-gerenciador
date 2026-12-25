@@ -1,5 +1,10 @@
+import { OTHER_AIS, aiSentence } from '@specialist-agent/core/ais'
+
 // The /create-skill page: the questions, the live preview, the check, where to put the file and the steps to the catalog
 // (site/create-skill-page.md). {n} is a limit of core/skill-text; {name} the skill's name; {cmd} a command in <code>.
+/** The AIs that read ~/.agents/skills: all but Claude Code and Antigravity, which has its own folder. */
+const SHARED = OTHER_AIS.filter((id) => id !== 'antigravity')
+
 export const createSkill = {
   "cs.title": ["Criar uma skill", "Create a skill"],
   "cs.lede": ["Responda algumas perguntas e veja o SKILL.md se montar ao lado, pelo mesmo modelo fixo do terminal e do app. Sem IA e sem conta: nada do que você digita sai desta página.", "Answer a few questions and watch the SKILL.md take shape beside them, from the same fixed template as the terminal and the app. No AI and no account: nothing you type leaves this page."],
@@ -34,7 +39,7 @@ export const createSkill = {
   "cs.installH": ["Onde pôr", "Where to put it"],
   "cs.install1": ["Crie uma pasta chamada {name} e ponha o SKILL.md dentro dela.", "Make a folder named {name} and put the SKILL.md in it."],
   "cs.install2": ["Claude Code: ~/.claude/skills (todos os projetos) ou .claude/skills (só um projeto).", "Claude Code: ~/.claude/skills (every project) or .claude/skills (one project)."],
-  "cs.install3": ["Cursor: ~/.cursor/skills ou .cursor/skills. Codex: ~/.agents/skills ou .agents/skills.", "Cursor: ~/.cursor/skills or .cursor/skills. Codex: ~/.agents/skills or .agents/skills."],
+  "cs.install3": [`${aiSentence('pt', Infinity, SHARED)}: ~/.agents/skills (todos os projetos) ou .agents/skills (só um projeto). Antigravity: ~/.gemini/config/skills ou .agents/skills.`, `${aiSentence('en', Infinity, SHARED)}: ~/.agents/skills (every project) or .agents/skills (one project). Antigravity: ~/.gemini/config/skills or .agents/skills.`],
   "cs.install4": ["A IA vê a skill numa conversa nova.", "The AI sees the skill in a new conversation."],
   "cs.publishH": ["Pôr no catálogo", "Put it in the catalog"],
   "cs.p.repository": ["Ponha a pasta da skill num repositório público do GitHub (skills/<nome>/SKILL.md, ou o SKILL.md na raiz).", "Put the skill's folder in a public GitHub repository (skills/<name>/SKILL.md, or the SKILL.md at the root)."],
