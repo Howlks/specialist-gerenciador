@@ -10,6 +10,7 @@ import { encodeSetup } from '@specialist-agent/core/codes'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../shared/types.ts'
+import { fetchAgain, type Get } from '@specialist-agent/core/ask-again'
 import type { FetchLike } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
@@ -355,7 +356,7 @@ export async function whatsNew(e: Entry, m: CatalogItem | null | undefined, stat
   if (f) {
     for (const url of attempts) {
       try {
-        const r = await f(url, { signal: AbortSignal.timeout(8000) })
+        const r = await fetchAgain(f as Get, { totalMs: 8000 })(url, { signal: AbortSignal.timeout(8000) })
         if (!r.ok) continue
         const j = (await r.json()) as { name?: string; tag_name?: string; body?: string; html_url?: string }
         const link = typeof j.html_url === 'string' && j.html_url.startsWith(`https://github.com/${repo}/`) ? j.html_url : `https://github.com/${repo}/releases`

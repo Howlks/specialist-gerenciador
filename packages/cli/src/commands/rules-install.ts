@@ -51,6 +51,7 @@ const sourceErrorText = (e: RuleSourceError, m: CatalogItem): string =>
   ({
     blocked: () => tx(`A curadoria bloqueou a regra ${m.id}. ${blockedNote(m, 'pt')}`, `Curation blocked the rule ${m.id}. ${blockedNote(m, 'en')}`).trim(),
     notAnalyzed: () => tx(`A análise de segurança ainda não leu o texto da regra ${m.id}, e sem isso ela não instala.`, `The security scan has not read the text of the rule ${m.id} yet, and without that it does not install.`),
+    noAnswer: () => tx(`O servidor do GitHub não respondeu (${e.message}). Basta tentar de novo mais tarde.`, `The GitHub server did not answer (${e.message}). Trying again later is enough.`),
     network: () => tx(`Não deu para baixar a regra (${e.message}). Confira a internet e tente de novo.`, `Could not download the rule (${e.message}). Check the internet and try again.`),
     status: () => tx(`O GitHub não entregou o arquivo da regra (resposta ${e.message}).`, `GitHub did not hand over the file of the rule (answer ${e.message}).`),
     tooBig: () => tx('O arquivo baixado passa de 64 KB.', 'The downloaded file is over 64 KB.'),

@@ -4,6 +4,7 @@
 // The previous version is kept; the loader (start.mjs) only points to the new one after it is checked.
 import { existsSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
+import { NoAnswerError, askAgain, type Get } from '@specialist-agent/core/ask-again'
 import { remove } from 'specialist-context'
 import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
@@ -15,6 +16,8 @@ import { cmpVersion } from './status.ts'
 export const FEED_URL = 'https://specialistagent.com.br/app.json'
 const FIRST = 30e3
 const ALWAYS = 6 * 3600e3
+/** All the tries of the package, together. */
+const PACKAGE_MS = 10 * 60e3
 /** Size cap of the downloaded package (the agent's is a few MB). */
 export const MAX_PACKAGE = 150 * 1024 * 1024
 
@@ -80,10 +83,13 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     if (process.env.SA_NO_NET) return state
     set({ status: 'checking', failure: null })
     try {
-      const r = await d.fetch(d.feedUrl || FEED_URL, { signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' } })
-      // A feed that is down or invalid is not "already up to date": it is a check that failed.
-      if (!r.ok) throw new Error(`the feed answered ${r.status}`)
-      const v = readAgentFeed(await r.json())
+      const attempt = async (get: Get): Promise<unknown> => {
+        const r = await get(d.feedUrl || FEED_URL, { headers: { accept: 'application/json' } })
+        // A feed that is down or invalid is not "already up to date": it is a check that failed.
+        if (!r.ok) throw new Error(`the feed answered ${r.status}`)
+        return r.json()
+      }
+      const v = readAgentFeed(await askAgain(attempt, { fetch: d.fetch as Get, tryMs: 15_000, totalMs: 30_000 }))
       if (!v) throw new Error('the feed has no valid version')
       // A version that already failed to start stays marked and is not reinstalled automatically.
       if (cmpVersion(v.version, d.version) <= 0) return set({ status: 'latest', version: null, percent: null })
@@ -95,12 +101,14 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       return state
     } catch (e) {
       d.log.warn('could not check for a new version', { error: errorTextWithoutPath(e) })
-      return set({ status: 'error', failure: 'check', percent: null })
+      return set({ status: 'error', failure: e instanceof NoAnswerError ? 'no-answer' : 'check', version: null, percent: null })
     }
   }
 
-  async function downloadPackage(v: NewVersion): Promise<Uint8Array> {
-    const r = await d.fetch(v.url, { redirect: 'follow', signal: AbortSignal.timeout(10 * 60e3) })
+  /** One try: it starts from the first byte, and what a failed one had read is dropped. */
+  async function downloadPackage(v: NewVersion, get: Get): Promise<Uint8Array> {
+    set({ percent: 0 })
+    const r = await get(v.url, { redirect: 'follow' })
     if (!r.ok || !r.body) throw new Error(`o download respondeu ${r.status}`)
     const total = Number(r.headers.get('content-length')) || 0
     // Size cap: a hostile server does not blow up memory before the sha256 check.
@@ -132,7 +140,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     const dir = d.dir!
     const tmp = join(dir, 'versions', `${v.version}.downloading`)
     try {
-      const data = await downloadPackage(v)
+      const data = await askAgain((get) => downloadPackage(v, get), { fetch: d.fetch as Get, tryMs: PACKAGE_MS, totalMs: PACKAGE_MS })
       if (sha256(data) !== v.sha256) throw new Error('the downloaded package does not match the published sha256')
       await (d.signature ?? checkSignature)({ url: v.url, sha256: v.sha256, dir: join(dir, 'trust'), fetch: d.fetch })
       remove(tmp)
@@ -149,7 +157,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     } catch (e) {
       remove(tmp)
       d.log.error('update failed', { version: v.version, error: errorTextWithoutPath(e) })
-      const failure = e instanceof SignatureError ? (e.code === 'invalid' ? 'signature' : 'signature-unchecked') : 'download'
+      const failure = e instanceof SignatureError ? (e.code === 'invalid' ? 'signature' : 'signature-unchecked') : e instanceof NoAnswerError ? 'no-answer' : 'download'
       return set({ status: 'error', failure, percent: null })
     }
   }

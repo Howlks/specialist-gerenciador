@@ -130,6 +130,7 @@ export const rules: Record<keyof typeof pt, Entry> = {
   'ri.err.secret': 'The text seems to have a key or password. Remove it first: the rule goes into every conversation.',
   'ri.err.blocked': 'Curation blocked this rule.',
   'ri.err.notAnalyzed': 'The security analysis has not read the text of this rule yet, and without that it does not install.',
+  'ri.err.noAnswer': 'The GitHub server did not answer. Trying again later is enough.',
   'ri.err.network': 'Could not download the rule. Check the internet and try again.',
   'ri.err.status': (n) => `GitHub did not hand over the file of the rule (answer ${n}).`,
   'ri.err.text': 'The downloaded file is not UTF-8 text.',
