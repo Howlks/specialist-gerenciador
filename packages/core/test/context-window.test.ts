@@ -1,12 +1,23 @@
 // The context window table and the share of it (manager/usage.md R24 to R26).
 import { expect, test } from 'vitest'
-import { CONTEXT_WINDOWS, LARGE_WINDOW, SMALL_WINDOW, contextModelFrom, contextShare, contextWindowFor, isContextWindow, parseModel } from '../src/context-window'
+import { CONTEXT_WINDOW_SOURCES, CONTEXT_WINDOWS, LARGE_WINDOW, SMALL_WINDOW, contextModelFrom, contextShare, contextWindowFor, isContextWindow, parseModel } from '../src/context-window'
 
 test('1,000,000 for Fable and Mythos, Opus 4.7 and later, Sonnet 5 and later and Haiku 5.5; 200,000 for older models (R25)', () => {
   const large = ['claude-fable-5', 'claude-fable-5-2', 'claude-mythos-5-1', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-opus-5', 'claude-opus-5-5', 'claude-sonnet-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
   for (const m of large) expect(contextWindowFor(m), m).toEqual({ window: LARGE_WINDOW, reason: 'model' })
   const small = ['claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-opus-4-1-20250805', 'claude-opus-4-20250514', 'claude-3-5-sonnet-20241022', 'claude-3-opus-20240229', 'claude-3-7-sonnet-latest']
   for (const m of small) expect(contextWindowFor(m), m).toEqual({ window: SMALL_WINDOW, reason: 'older' })
+})
+
+// Every model of the two pages in CONTEXT_WINDOW_SOURCES, as read on 2026-12-24. When a model comes out, read the pages
+// again, then change this list, the table and the date.
+test('every model in the official documentation has its documented window (R25)', () => {
+  expect(CONTEXT_WINDOW_SOURCES.checkedOn).toBe('2026-12-24')
+  const documented = {
+    [LARGE_WINDOW]: ['fable-5', 'fable-5-1', 'fable-5-2', 'mythos-5', 'mythos-5-1', 'mythos-5-2', 'opus-4-7', 'opus-4-8', 'opus-5', 'opus-5-5', 'opus-5-6', 'sonnet-5', 'sonnet-5-5', 'sonnet-5-6', 'haiku-5-5', 'opus-4-6[1m]', 'sonnet-4-6[1m]'],
+    [SMALL_WINDOW]: ['opus-4-6', 'sonnet-4-6', 'opus-4-5', 'opus-4-1', 'opus-4', 'sonnet-4-5', 'sonnet-4', 'haiku-4-5'],
+  }
+  for (const [window, models] of Object.entries(documented)) for (const m of models) expect(contextWindowFor(`claude-${m}`).window, m).toBe(Number(window))
 })
 
 test('Opus 4.6 and Sonnet 4.6 reach 1,000,000 only with the [1m] suffix; an older model does not (R25)', () => {

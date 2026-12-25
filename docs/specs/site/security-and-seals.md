@@ -12,7 +12,7 @@ The site only shows: the calculation is done by `scripts/security.mjs` (operatio
 ### Security seal
 R1. Levels: `ok`, `warning`, `risk`. An item without `security` shows no seal.
 R2. The curation review (`security.reviewed.level`) beats the automatic check.
-R3. The seal shows on the item card, in the drawer and in the "Ache o seu pack" ("Find your pack") result.
+R3. The seal shows on the item card, in the drawer, in the "Ache o seu pack" ("Find your pack") result and in every other list with an item's seal. When the code was not read (`codeNotRead`, from the core's `readState`: `security.reading.coverage` is `none` or, without `reading`, the `conteudo` check has no result), "Código não lido" ("Code not read"), with the label's tooltip (R5), takes the place of "Analisado" ("Analyzed"); beside "Revise antes" ("Review first") or "Risco" ("Risk") it is a second seal. The rule is `sealMarks` in the core, for the site and the manager; the label, the pack page and the compare page use the same `codeNotRead`.
 R4. The seal tooltip carries the summary, the check date and whether curation reviewed it, plus "Leitura parcial." or "O código não foi lido." when the reading was not full (`operations/full-catalog-scan.md` R13). When the review changes the level, the summary (`security.sum.rev.<nivel>`) says the curation set it; otherwise it speaks of the automatic analysis (`security.sum.<nivel>`). The drawer summary follows the same rule.
 R5. Drawer section: summary with date and short commit ("Analisado em <data>, no commit <7 hex>." / "Analyzed on <date>, at commit <7 hex>."), next to the summary the label the core computes (`securityLabel`, `planned/security-phase-2.md` R13) with its tooltip ("Bloqueado pela curadoria" (Blocked by curation), "Código não lido" (Code not read), "Instala uma versão fixa" (Installs a pinned version) or "Pode instalar uma versão mais nova" (May install a newer version); none for `risk`, which the seal already says; a screen reader reads the tooltip right after it), curation note (`noteEn` in English, when it exists), "O que foi lido" ("What was read", `operations/full-catalog-scan.md` R11), "Origem dos pacotes" (`operations/package-provenance.md` R4), findings, "bom saber" ("Good to know"), the 8 checks, a link to the item's report (R20, "Ver o relatório completo" ("See the full report")) and a link to the security page, both in the current language. The short commit is the first 7 characters and only shows when the commit has 7 to 40 hex characters. On the site the label is the core's, `security.commit` included: the site scripts clone the analyzed commit (`site/scripts-and-zip.md` R27).
 R6. A finding of level `info` goes in "bom saber" ("Good to know") and does not change the seal.
@@ -42,8 +42,8 @@ R23. A finding shows as in R8 and R17: the text, the file, the package and up to
 
 ## Files
 - `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:38`, `summaryKey`
-- `apps/web/src/features/security/SecuritySeal.tsx:8` — seal
-- `apps/web/src/features/security/SecuritySection.tsx:15` — drawer section; `apps/web/src/features/security/security.ts:121` — `labelOf`, the label without `security.commit` (R5)
+- `apps/web/src/features/security/SecuritySeal.tsx:8` — seal; `packages/core/src/filters.ts` — `codeNotRead` and `sealMarks` (R3)
+- `apps/web/src/features/security/SecuritySection.tsx:15` — drawer section; `apps/web/src/features/security/security.ts:124` — `labelOf`, the label without `security.commit` (R5)
 - `apps/web/src/features/drawer/Trust.tsx:16` — new project and stale warnings only without a seal
 - `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the regular packs or makes the pack advanced
 - `apps/web/src/features/advanced/AdvancedNotice.tsx:13` — advanced use warning
@@ -56,11 +56,12 @@ R23. A finding shows as in R8 and R17: the text, the file, the package and up to
 - `apps/web/test/logic.test.ts` — the review beats the check; the summary says the curation set the level (R4)
 - `apps/web/test/texts.test.ts` — 8 checks and 22 warnings with the same ids as the check
 - `apps/web/test/legal.test.ts` — security page: the 8 checks, every per-level warning text in both languages, and "every day" (R12)
-- `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8); the label of each kind with its tooltip, read by a screen reader, none for `risk`, `analyzed` for an item `pinned` only by its commit, and the date line with the 7 hex of the commit, in both languages (R5)
+- `packages/core/test/filters.test.ts` — what a seal says by level and reading (R3)
+- `apps/web/test/seal.test.tsx` — no card of the real catalog says "Analisado" for code nobody read (R3); snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8); the label of each kind with its tooltip, read by a screen reader, none for `risk`, `analyzed` for an item `pinned` only by its commit, and the date line with the 7 hex of the commit, in both languages (R5)
 - `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed; no `security.*` or `pp.*` text with seguro, segura, safe or secure; a text and a tooltip for each label but `risk` (R19)
 - `tests/test-security.mjs:150` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
 - `tests/test-security.mjs:172` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
-- `packages/cli/test/cli.test.ts:45` — `search_catalog` and `get_item` say "security analysis" (R19)
+- `packages/cli/test/cli.test.ts:44` — `search_catalog` and `get_item` say "security analysis" (R19)
 - `packages/core/test/security-layers.test.ts` — the layer of each finding, the order, when a layer ran (`instalacao` without an install line, `pacotes` with `packagesRead`), when `pacotes` shows (not for a git address), and no finding of the real catalog left out (R22)
 - `apps/web/test/security-report.test.tsx` — a route per item in both languages, the commit and its link, the hash, a commit not released yet and code not read, the layers with "Não conferido" and never "Nenhum aviso" there, no snippet or line, no layers without `security`, the language and item links, the metadata, out of the sitemap and the drawer link (R5, R20 to R23)
 - `apps/web/test/export.test.ts` — `security/<id>.html`, `pt/security/<id>.html` and their folders for each item (R20)

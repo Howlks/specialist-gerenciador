@@ -4,6 +4,7 @@
 import communityData from '../../../../../data/community.json'
 import profilesData from '../../../../../data/profiles.json'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
+import { codeNotRead } from '@specialist-agent/core/filters'
 import { PROFILE_TASKS, isProfileTask, profilePreview, profileTaskOfTheme, readCommunityProfiles, readCuratedProfiles, type PreviewItem, type ProfileTask, type SharedCommunityProfile, type ShowcaseProfile } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
 import { CATALOG, itemById } from '@/lib/catalog'
@@ -28,6 +29,10 @@ export const taskFromParam = (v: string | null | undefined): ProfileTask | '' =>
 /** A program (app, cli, lib) never enters the AI's context: the preview lists it apart. */
 const isProgram = (i: PreviewItem) => !AI_KINDS.includes(itemById(i.id)?.kind || '')
 
+/** The seal of an item in the preview. The library knows the levels only: a good one says "Código não lido" when it was not read. */
+export type PreviewSeal = PreviewItem['seal'] | 'not-analyzed'
+export const previewSeal = (i: PreviewItem): PreviewSeal => (i.seal === 'ok' && codeNotRead(itemById(i.id)) ? 'not-analyzed' : i.seal)
+
 /** What the card and the paste field show of a profile: the library's preview, split for the screen. */
 export interface ProfileView {
   /** The code's `enabled`, in its order. */
@@ -39,20 +44,21 @@ export interface ProfileView {
   /** Programs that come as dependencies: installed, never enabled or stashed. */
   programs: PreviewItem[]
   missing: string[]
-  seals: Record<PreviewItem['seal'], number>
+  seals: Record<PreviewSeal, number>
   cost: { tokens: number; withoutEstimate: number; estimated: boolean }
 }
 
 export function profileView(shared: Pick<SharedProfile, 'enabled' | 'stashed'>): ProfileView {
   const p = profilePreview(shared, CATALOG)
   const extra = [...p.dependencies, ...p.stashed]
+  const unread = [...p.enabled, ...extra].filter((i) => previewSeal(i) === 'not-analyzed').length
   return {
     enabled: p.enabled,
     dependencies: p.dependencies.filter((i) => !isProgram(i)),
     stashed: p.stashed.filter((i) => !isProgram(i)),
     programs: extra.filter(isProgram),
     missing: p.missing,
-    seals: p.seals,
+    seals: { ...p.seals, ok: p.seals.ok - unread, 'not-analyzed': unread },
     cost: { tokens: p.cost.tokens, withoutEstimate: p.cost.withoutEstimate.length, estimated: p.cost.estimated },
   }
 }

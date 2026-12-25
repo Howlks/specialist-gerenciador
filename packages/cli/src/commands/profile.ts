@@ -1,11 +1,12 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
 // profile --restore goes back to the state before the first profile. The profiles are specialist-context's.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
+import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai, type ChangeResult } from 'specialist-context'
 import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
-import { getCatalog } from '../context.ts'
+import { getCatalog, loadCliCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
+import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
 import { showExplanation } from './profile-explain.ts'
@@ -53,7 +54,7 @@ function askedAis(ctl: ContextController, flags: Flags): Ai[] {
   return [present.includes('claude') ? 'claude' : present[0] || 'claude']
 }
 
-export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps } = {}): Promise<number> {
+export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps; policy?: () => ContextPolicy } = {}): Promise<number> {
   const [name, ...others] = rest
   const action = name ? lookUp(PROFILE_ACTIONS, name) : undefined
   checkProfileFlags(action, flags)
@@ -67,8 +68,16 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     say()
     return 0
   }
+  const stops = (preview: (ai: Ai) => Pick<ChangeResult, 'enable' | 'store'> | null) => {
+    const policy = (share.policy ?? contextPolicy)()
+    if (!policy.sources.length) return false
+    const changes = askedAis(ctl, flags).flatMap((ai) => preview(ai) ?? [])
+    return stopContextChange({ enable: changes.flatMap((r) => r.enable), leave: changes.flatMap((r) => r.store) }, policy, { pinHint: !flags.restore })
+  }
   if (flags.restore) {
     if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
+    // Every AI is checked before the first one changes.
+    if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
     let nothing = true
     for (const ai of askedAis(ctl, flags)) {
       const r = ctl.restore(ai, { simulate: !!flags.dryRun })
@@ -86,9 +95,11 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     if (!others.length) throw new UsageError(tx(`Diga o que ${action === 'pin' ? 'fixar' : 'soltar'}: ${CLI} profile ${action} <id ou nome>`, `Say what to ${action}: ${CLI} profile ${action} <id or name>`))
     const pinned = action === 'pin' ? ctl.pin(others) : ctl.unpin(others)
     say(tx(`  Fixos: ${pinned.length ? pinned.join(', ') : 'nenhum'}`, `  Pinned: ${pinned.length ? pinned.join(', ') : 'none'}`))
+    if (action === 'pin') for (const x of ctl.unmatchedPins(others)) say(c.yellow(`  ! ${tx(`"${x}" não combina com nenhum item instalado. Confira o nome em`, `"${x}" matches no installed item. Check the name in`)}: ${CLI} context`))
     return 0
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
+  if (stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))) return 1
   let failed = false
   for (const ai of askedAis(ctl, flags)) {
     const r = ctl.applyProfile(name, ai, { simulate: !!flags.dryRun })
@@ -107,7 +118,9 @@ export async function cmdProfile(rest: string[], flags: Flags): Promise<number> 
   if (action !== 'export' && action !== 'import') return profile(openController(), rest, flags)
   let catalog: Catalog | null
   try {
-    catalog = action === 'import' && flags.update ? (await getCatalog(flags)).catalog : cliCatalogOrNull()
+    // An exported code is made to be shared: it only knows the public items (core/private-catalog.md).
+    if (action === 'export') catalog = loadCliCatalog().publicCatalog
+    else catalog = flags.update ? (await getCatalog(flags)).catalog : cliCatalogOrNull()
   } catch {
     catalog = null
   }

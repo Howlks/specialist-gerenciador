@@ -1,0 +1,7 @@
+/* Videos and posts about the item (operations/social-links.md R10): plain rows, the title is the link. */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.link{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) 0;border-bottom:1px solid var(--line);min-width:0}
+.link:first-child{padding-top:0}
+.title{color:var(--ink);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);font-size:var(--fs-sm);color:var(--muted)}
+.remove{display:inline-flex;align-items:center;min-height:24px;color:var(--muted)}

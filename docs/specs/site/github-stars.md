@@ -19,7 +19,7 @@ R8. The counts show from 50 stars (`SHOW_COUNTS_FROM`). Below that, live or from
 - `apps/web/src/features/layout/GitHubStars.tsx:16` — `GITHUB_SESSION_KEY`; `:22` — `countLabel` (R5); `:64` — `refreshCounts`, one request at a time (R3, R4); `:100` — `join`, the timer and the listeners (R3); `:134` — `GitHubStars` (R1, R4 to R6)
 - `packages/core/src/github-counts.ts:125` — `askGitHubCounts`, when to ask, the last good counts and the wait after a limit (R3, R4)
 - `apps/web/src/features/layout/GitHubStars.module.css` — the look (R7)
-- `apps/web/src/lib/config.ts:112` — `githubRepo`, the repository and the build counts (R1, R2, R4)
+- `apps/web/src/lib/config.ts:113` — `githubRepo`, the repository and the build counts (R1, R2, R4)
 - `scripts/data.mjs:60` — `PRODUCT_REPO`; `:63` — `repoStats` (R2)
 - `apps/web/src/features/layout/Header.tsx:97` — in the row; `:130` — in the menu; `apps/web/src/features/home/CtaBand.tsx:21` — in the closing band; `apps/web/src/features/layout/Footer.tsx:27` — in the footer (R6)
 - `apps/web/src/lib/i18n/texts/common.ts:92-98` — `gh.short`, `gh.star`, `gh.tail`, `gh.starsAria`, `gh.forksAria`

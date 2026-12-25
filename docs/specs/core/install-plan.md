@@ -8,7 +8,7 @@ Builds the list of steps of each item, the prerequisites and the warnings, for o
 
 ## Rules
 
-R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`. It takes `ai` (an id of `INSTALL_AIS`; default `claude`, which gives the Claude Code plan of R3 to R13). With another AI, the `skill`, `mcp`, `plugin`, `mod` and `agent` items follow the recipe of `manager/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
+R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude` and `refused`, what the `policy` option refuses: with any, `items` is empty (`team-policy.md` R8). It takes `ai` (an id of `INSTALL_AIS`; default `claude`, which gives the Claude Code plan of R3 to R13). With another AI, the `skill`, `mcp`, `plugin`, `mod` and `agent` items follow the recipe of `manager/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
 R2. Each item comes out with a `status` (`install`, `manual` or `skip`) and an `ai`: the destination AI for `skill`, `mcp`, `plugin` and `mod`, `null` for the rest.
 R3. `skip`: curation blocked the item (R27), the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
 R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.
@@ -29,7 +29,7 @@ R18. `installsClaude` is only true when `hasPrereq('claude')` answers `false`. W
 R19. `prereqs` joins the `need` of the non-skipped items (R3), in the `PRE_ORDER` order (git, uv, node, ffmpeg, espeak, docker, claude); ids outside it come at the end. `prereqSteps` only covers the ones that came out with `found: false`.
 R20. On Mac, a non-skipped item of type `one` whose `mac` line starts with `brew` puts the Homebrew install step in `prereqSteps` when `has('brew')` is false, even without a missing prerequisite. Without `has`, `has('brew')` is false.
 R21. `tx` replaces the texts of the steps (`TXT`) and `prereqTx` those of the prerequisites. `localize` replaces the item only to generate the steps: the plan's `m` stays the original item.
-R22. For every non-skipped item: security level `risk` (the reviewed one, or the automatic one without review) generates the `risk` warning, the first of the list ("A análise de segurança achou risco em" / "The security analysis found risk in"); `models` generates the one about multi-GB models; `gh.stars` lower than `starThreshold` generates the one about new projects, with the catalog's number in the text; `{TORCH}` in `i` or `run` generates the one about the PyTorch version (`cuda` or `cpu`).
+R22. For every non-skipped item: security level `risk` (the reviewed one, or the automatic one without review) generates the `risk` warning, the first of the list ("A análise de segurança achou risco em" / "The security analysis found risk in"); `models` generates the one about multi-GB models; `gh.stars` lower than `starThreshold` generates the one about new projects, with the catalog's number in the text; `{TORCH}` in `i` or `run` generates the one about the PyTorch version (`cuda` or `cpu`); a private catalog item generates `private` and never the new project one (`private-catalog.md` R14).
 R23. `{TORCH}` is only replaced in the `all` commands of `repo`. In `pip.pkgs` and `cmd.c` it stays literal.
 R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/manager/src/agent/jobs.ts:103`), with `checkClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
 R25. Analyzed commit (`pinnedCommit`): a `repo` or `skilldir` item whose `security.commit` is 40 lowercase hex and whose `i.url` is `https://github.com/<repo>` (any case, with or without `.git`) installs that commit. Right after the clone, in the item's folder, come `git fetch --depth 1 origin <security.commit>` and `git checkout --detach <security.commit>` (`checkoutSteps`), both with `afterClone` on that folder. Without `security.commit`, with a commit in another format or with another address (another owner, another host, a `/tree/…` path), there are no such steps and the clone takes HEAD. Only `repo` and `skilldir`: a plugin through a marketplace and a skill through `npx skills add` do not change. The update reuses `checkoutSteps` without `afterClone` (`planned/security-phase-2.md` R3), with `shallow: false` for a full clone: its fetch has no `--depth 1`, so the clone stays full and keeps its history. The plan adds these steps with `PIN_COMMITS` (on since the manager's status and update follow `security.commit`, `manager/update-check.md` R23 and `manager/install-update-toggle-remove.md` R6) unless `pinCommits` in the context says otherwise.
@@ -39,13 +39,13 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 
 ## Files
 
-- `packages/core/src/plan.ts:104` — `itemSteps`
-- `packages/core/src/filters.ts:58` — `isBlockedItem`; `:61` — `blockedNote` (R27)
+- `packages/core/src/plan.ts:106` — `itemSteps`
+- `packages/core/src/filters.ts:76` — `isBlockedItem`; `:79` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:221` — `planNotices`; `:242` — `planWarnings`
-- `packages/core/src/plan.ts:346` — `buildPlan`
+- `packages/core/src/plan.ts:224` — `planNotices`; `:246` — `planWarnings`
+- `packages/core/src/plan.ts:364` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`
-- `packages/core/src/catalog.ts:531` — `isNew`; `:534` — `securityLevel`
+- `packages/core/src/catalog.ts:532` — `isNew`; `:535` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:152` — `aiRecipe`, the recipe for every AI but Claude Code (R1)
 - `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)

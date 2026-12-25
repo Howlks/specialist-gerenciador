@@ -1,6 +1,6 @@
 // Privacy policy. The courses section only goes in with the student area or a lesson video;
 // the Google account one, only with sign-in configured (on the site or in the app).
-import { studentAreaOn, commentsOn, tipsOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
+import { studentAreaOn, commentsOn, tipsOn, socialOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
 import { appPrivacy } from './app'
 
 const LIMITED_USE_URL = "https://developers.google.com/terms/api-services-user-data-policy";
@@ -86,6 +86,24 @@ const tips = {
 </ul>`,
 };
 
+// Links to videos and posts (operations/social-links.md R11): only with community.social on.
+const social = {
+  pt: `
+<h2 id="links">0. Links para vídeos e posts</h2>
+<ul>
+<li>A página de um item pode mostrar links para vídeos e posts públicos de outras pessoas. Guardamos só o endereço, o título e o nome público de quem fez, sugeridos numa issue pública do GitHub e aprovados pela curadoria.</li>
+<li>São links simples: a página não carrega nada da rede social. Ela só recebe a sua visita se você clicar.</li>
+<li>Você fez um desses vídeos ou posts e quer tirar o link? Use "Pedir remoção" ao lado dele ou escreva para o contato do item {{ref:responsavel}}. Não precisa explicar o motivo.</li>
+</ul>`,
+  en: `
+<h2 id="links">0. Links to videos and posts</h2>
+<ul>
+<li>An item page may show links to other people's public videos and posts. We keep only the address, the title and the public name of who made it, suggested in a public GitHub issue and approved by curation.</li>
+<li>They are plain links: the page loads nothing from the social network. It only hears from you if you click.</li>
+<li>Did you make one of these videos or posts and want the link out? Use "Request removal" next to it or write to the contact in section {{ref:responsavel}}. You don't need to give a reason.</li>
+</ul>`,
+};
+
 function privacyCourses(lang: "pt" | "en", { student, video, login = ["google", "email"] }: { student: boolean; video: boolean; login?: string[] }) {
   if (!student && !video) return "";
   const pt = lang !== "en";
@@ -143,6 +161,7 @@ interface Features {
   account: boolean;
   comments: boolean;
   tips: boolean;
+  social: boolean;
   sponsors: boolean;
   pix: boolean;
   student: boolean;
@@ -168,6 +187,10 @@ function legalBases(lang: "pt" | "en", f: Features) {
       (pt
         ? "Dicas da comunidade: você publica a dica numa issue do GitHub, e nós só aprovamos o que aparece. Base legal: legítimo interesse (art. 7º, IX). Aparecem enquanto a issue estiver aberta e aprovada."
         : "Community tips: you publish the tip in a GitHub issue, and we only approve what shows. Legal basis: legitimate interest (art. 7, IX). They show while the issue is open and approved."),
+    f.social &&
+      (pt
+        ? "Links para vídeos e posts: mostramos o nome público de quem fez, para dar o crédito. Base legal: legítimo interesse sobre dados que a própria pessoa tornou públicos (art. 7º, IX e § 4º). Ficam até a página sair do ar ou alguém pedir a remoção."
+        : "Links to videos and posts: we show the public name of who made them, to give credit. Legal basis: legitimate interest over data the person made public (art. 7, IX and § 4). They stay until the page goes away or someone asks for the removal."),
     f.sponsors &&
       (pt
         ? "GitHub Sponsors: o GitHub nos mostra o seu usuário do GitHub, o valor e, se você permitir, o seu e-mail. Usamos para agradecer e para as contas do projeto. Base legal: legítimo interesse e cumprimento de obrigação legal (art. 7º, IX e II)."
@@ -193,6 +216,7 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
     pt ? "a contagem de estrelas do projeto" : "the project's star count",
     f.comments && (pt ? "os comentários" : "the comments"),
     f.tips && (pt ? "as dicas da comunidade" : "the community tips"),
+    f.social && (pt ? "as sugestões de links" : "the link suggestions"),
     f.sponsors && "GitHub Sponsors",
   ].filter(Boolean) as string[];
   const githubList = github.length > 1 ? `${github.slice(0, -1).join(", ")} ${pt ? "e" : "and"} ${github[github.length - 1]}` : github[0];
@@ -219,11 +243,11 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const n = esc(cfg.brand.name);
   const student = studentAreaOn(cfg);
   const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
-  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "");
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "") + (socialOn(cfg) ? social[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);
-  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), tips: tipsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
+  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), tips: tipsOn(cfg), social: socialOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
   const usesAndServices = legalBases(lang, features) + outsideBrazil(lang, features);
   if (lang === "en") {
     const analytics = cfg.analytics

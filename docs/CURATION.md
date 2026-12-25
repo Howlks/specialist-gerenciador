@@ -49,6 +49,14 @@ An issue with the `tip` label is a short tip about a catalog item, sent from the
 3. A tip edited after the approval by someone without write access goes back to `in-review` by itself; read it again and approve it again. At most the 5 newest approved tips per item show.
 4. To take a tip down, remove `approved` or close the issue; it leaves on the next run.
 
+## Links to videos and posts
+
+An issue with the `social` label suggests a public video or post about an item, from the "Suggest a link · Sugerir um link" form. It shows on the item page as a plain link (`docs/specs/operations/social-links.md`).
+
+1. Open the link: it is about that item, public, and not an advertisement in disguise. The title and the author match the post. If the person made it or was paid for it, the title says so.
+2. Approve with `approved`. The **Social links · Links das redes** Action writes `data/social.json` and "Publish site" publishes it. To take it down, remove `approved` or close the issue.
+3. An issue with `link-removal` asks for a link to go out. When it comes from whoever made the post, or the post exposes someone, approve it and **leave it open**: it blocks the address while it is open. A request by e-mail becomes a removal issue too, without the name of who asked.
+
 ## Creator courses
 
 An issue with the `course` label is a creator asking to show a course on their page and in "Creator courses" on the community page (`docs/specs/site/creator-courses.md`). Check that the channel is the one the catalog links and that the person speaks for it (a link to the issue from the channel's description or a pinned comment is enough), open the sales page, then add `{ "channel", "title", "url", "lang" }` to `data/creator-courses.json`, with `"en": { "title" }` when the course has an English title. Set `"affiliate": true` only when the link is an affiliate link of the person who keeps the project; the page then shows the affiliate notice. The `url` is the creator's own sales page, or the affiliate link their program gave: never a shortener, a redirect or a tracker of ours. The data build stops on a channel the catalog does not link and on a fourth course for one channel.

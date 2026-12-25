@@ -225,6 +225,8 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     // Cursor asks: it sees its own library.
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'cursor-vscode' } } }, tools, 'v1', options)
     expect((await call('find_skills', { task: 'tailwind landing page' })).items[0].id).toBe('cursor:skill:cursor-web')
+    // The command is for the AI that asked, not for the terminal's default one.
+    expect((await call('activate_profile', { name: 'web' })).command).toBe('specialist-agent profile web --ai cursor')
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, tools, 'v1', options)
     // The connector never changes the disk: it returns what the profile would enable and stash, and the command the user runs (R4).

@@ -37,6 +37,7 @@ import { Preview } from '../media/Preview'
 import { RelatedToItem } from '../recommended/Related'
 import { Comments } from './Comments'
 import { CommunityTips } from './CommunityTips'
+import { SocialLinks } from './SocialLinks'
 import { ConnectorTools } from './ConnectorTools'
 import { ItemGuide } from './ItemGuide'
 import { Trust } from './Trust'
@@ -287,6 +288,7 @@ function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
     return (
       <>
         <ItemFacts item={item} />
+        <SocialLinks item={item} />
         <CommunityTips item={item} />
         <Comments item={item} />
       </>

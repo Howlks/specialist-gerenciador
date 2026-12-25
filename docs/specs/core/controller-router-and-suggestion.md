@@ -20,10 +20,10 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:43` — `MANAGER_ROUTER_NAME`; `:49` — `MANAGER_ROUTER_DESCRIPTION`; `:63` — `managerRouterSkill`; `:66` — `managerRouterRule`; `:69` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
-- `packages/core/src/node/context-controller.ts:78` — `claudeRouter`; `:93` — `cursorRouter`; `:106` — `codexRouter` (R3, R5)
-- `packages/core/src/node/context-controller.ts:160` — `managerLine`; `:312` — `ensureRouter` (R6)
-- `packages/cli/src/mcp/context-tools.ts:38` — `contextTools` (R8)
+- `packages/core/src/node/context-controller.ts:40` — `MANAGER_ROUTER_NAME`; `:46` — `MANAGER_ROUTER_DESCRIPTION`; `:60` — `managerRouterSkill`; `:63` — `managerRouterRule`; `:66` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
+- `packages/core/src/node/context-controller.ts:75` — `claudeRouter`; `:90` — `cursorRouter`; `:103` — `codexRouter` (R3, R5)
+- `packages/core/src/node/context-controller.ts:119` — `managerLine`; `:272` — `ensureRouter` (R6)
+- `packages/cli/src/mcp/context-tools.ts:43` — `contextTools` (R8)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)
 
 ## Tests

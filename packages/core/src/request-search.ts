@@ -178,8 +178,13 @@ export interface RequestAnswer {
   unmatched: string[]
 }
 
-/** The packs and items of the catalog that answer a natural request in Portuguese or English, best first; none when nothing does. */
-export function searchRequest(request: string, cat: Catalog, { kind }: { kind?: string } = {}): RequestAnswer {
+/**
+ * The packs and items of the catalog that answer a natural request in Portuguese or English, best first; none when nothing
+ * does. `allowed` is the part of the catalog that may answer (`withoutRefused` in policy.ts): the words still weigh as in
+ * the whole one, so a short list of allowed items does not change what a word is worth.
+ */
+export function searchRequest(request: string, cat: Catalog, { kind, allowed = cat }: { kind?: string; allowed?: Pick<Catalog, 'items' | 'packs'> } = {}): RequestAnswer {
+  const may = new Set<Pack | CatalogItem>([...allowed.items, ...allowed.packs])
   const text = EXPRESSIONS.reduce((s, [from, to]) => s.replace(from, to), noAccents(String(request ?? '')).toLowerCase().slice(0, 500))
   // The name of an AI says where to install, not what is wanted: it only counts when it is the whole request.
   const named = aisNamedIn(text)
@@ -188,19 +193,19 @@ export function searchRequest(request: string, cat: Catalog, { kind }: { kind?: 
   if (!words.length) {
     const ids = named.map((a) => a.id)
     const works = (m: CatalogItem) => worksInAis(m).some((id) => ids.includes(id))
-    const items = cat.items.filter((m) => works(m) && (!kind || m.kind === kind) && !isBlockedItem(m)).sort(byStars)
+    const items = cat.items.filter((m) => may.has(m) && works(m) && (!kind || m.kind === kind) && !isBlockedItem(m)).sort(byStars)
     return { packs: [], items, unmatched: items.length ? [] : asked }
   }
   const byId = new Map(cat.items.map((m) => [m.id, m]))
   const known = new Set<string>()
-  const packPoints = scores(words, text, cat.packs.map((p) => packDoc(p, cat, byId)), known)
+  const packPoints = scores(words, text, cat.packs.map((p) => packDoc(p, cat, byId)), known).map((p, i) => (may.has(cat.packs[i]!) ? p : 0))
   const packs = best(cat.packs, packPoints, () => 0)
   const topPack = new Set(packs[0]?.mods)
   const topPoints = Math.max(0, ...packPoints)
   // The weight of a word comes from the whole catalog, also when only one kind is asked for. An item of the best pack
   // that also answers on its own goes up: the pack says which job it does.
   const itemPoints = scores(words, text, cat.items.map((m) => itemDoc(m, cat)), known)
-  const wanted = cat.items.map((m, i) => ({ m, p: itemPoints[i]! && itemPoints[i]! + (topPack.has(m.id) ? topPoints * PACK_SHARE : 0) })).filter((r) => !kind || r.m.kind === kind)
+  const wanted = cat.items.map((m, i) => ({ m, p: itemPoints[i]! && itemPoints[i]! + (topPack.has(m.id) ? topPoints * PACK_SHARE : 0) })).filter((r) => may.has(r.m) && (!kind || r.m.kind === kind))
   return {
     packs: kind ? [] : packs,
     items: best(wanted.map((r) => r.m), wanted.map((r) => r.p), byStars).sort((a, b) => Number(isBlockedItem(a)) - Number(isBlockedItem(b))),

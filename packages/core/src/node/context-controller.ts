@@ -38,6 +38,7 @@ import {
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
+import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
@@ -158,7 +159,8 @@ export const adapterOf = (ai: Ai, env: Environment): Adapter => ROUTERS[ai].crea
 
 /** The library writes its own connector's name in the router lines: here the connector is the manager's. */
 const managerLine = (line: string) => (line.startsWith(`${SERVER_NAME} (MCP`) ? MANAGER_SERVER_NAME + line.slice(SERVER_NAME.length) : line)
-const withManagerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine) })
+/** A rule is read when the session starts, so changing one also asks for a new session. */
+const withManagerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine), restartNeeded: r.restartNeeded || [...r.enable, ...r.store].some((i) => i.kind === 'rule') })
 
 const NOT_COMPACT = {
   pt: 'O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.',
@@ -250,7 +252,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       ai,
       (env: Environment): Adapter => {
         const base = (bases[ai] = ROUTERS[ai].create(env))
-        return { ...base, servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
+        return { ...base, inventory: (m) => withInstructions(ai, env, base.inventory(m)), servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>

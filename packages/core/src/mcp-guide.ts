@@ -1,17 +1,23 @@
-// The item guide in the connector (`core/item-guide.md` R14 to R18): the core's guide and sentences, as `get_item` and
-// `install_plan` return them, in the connector's language.
-import { homedir } from 'node:os'
-import { join } from 'node:path'
-import type { InstallAi } from '@specialist-agent/core/ai-recipe'
-import { itemGuide, type ItemGuide } from '@specialist-agent/core/guide'
-import { guideText } from '@specialist-agent/core/guide-texts'
-import type { PlannedItem } from '@specialist-agent/core/plan'
-import { resolveDeps } from '@specialist-agent/core/resolve'
-import { neverChecked } from '@specialist-agent/core/security-reading'
-import type { CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
-import { claudeDir, defaultBase } from '../context.ts'
+// The item guide as the connectors return it (docs/specs/core/item-guide.md R14 to R18), one copy for the local connector
+// and the hosted one: the core's guide and sentences, in the connector's language. No `node:*`: it also runs in a Worker.
+import type { InstallAi } from './ais.ts'
+import { itemGuide, type ItemGuide } from './guide.ts'
+import { guideText } from './guide-texts.ts'
+import type { CoreLang as Lang } from './lang.ts'
+import type { JoinPath, PlannedItem } from './plan.ts'
+import { resolveDeps } from './resolve.ts'
+import { neverChecked } from './security-reading.ts'
+import type { CatalogIndex, CatalogItem, OS } from './types.ts'
 
-type Lang = 'pt' | 'en'
+/** Where the install would happen: the system and the folders the sentences name. */
+export interface GuidePlace {
+  os: OS
+  base: string
+  home: string
+  /** Where Claude Code keeps its files, when it is not `<home>/.claude`. */
+  claudeDir?: string
+  join?: JoinPath
+}
 
 /** What the analysis read, in sentences. Never null: an item without an analysis says so, also in compact mode. */
 function analysis(g: ItemGuide, lang: Lang) {
@@ -25,11 +31,9 @@ function changes(g: ItemGuide, lang: Lang) {
   return { summary: t.intro, changes: t.changes.map((c) => (c.detail ? { text: c.text, detail: c.detail } : { text: c.text })), asksFor: t.notes }
 }
 
-const guideOf = (m: CatalogItem, os: OS, lang: Lang, ai: InstallAi, plan?: PlannedItem) => itemGuide(m, { os, base: defaultBase(), home: homedir(), claudeDir: claudeDir(), join, lang, ai, plan })
-
 /** The `guide` of `get_item`, for the AI that called. */
-export function guideOfItem(m: CatalogItem, index: CatalogIndex, os: OS, lang: Lang, ai: InstallAi = 'claude') {
-  const g = guideOf(m, os, lang, ai)
+export function guideOfItem(m: CatalogItem, index: CatalogIndex, place: GuidePlace, lang: Lang, ai: InstallAi = 'claude') {
+  const g = itemGuide(m, { ...place, lang, ai })
   const { whatItIs, howItWorks } = guideText(g, lang)
   return {
     whatItIs,
@@ -42,8 +46,8 @@ export function guideOfItem(m: CatalogItem, index: CatalogIndex, os: OS, lang: L
 }
 
 /** The guides of `install_plan`, from the plan already built: one per item, and what is the same for all of them once. */
-export function guideOfPlan(items: readonly PlannedItem[], os: OS, lang: Lang) {
-  const guides = items.map((it) => guideOf(it.m, os, lang, it.ai ?? 'claude', it))
+export function guideOfPlan(items: readonly PlannedItem[], place: GuidePlace, lang: Lang) {
+  const guides = items.map((it) => itemGuide(it.m, { ...place, lang, ai: it.ai ?? 'claude', plan: it }))
   const howItWorks: Record<string, string> = {}
   for (const g of guides) {
     const { whatItIs, howItWorks: how } = guideText(g, lang)

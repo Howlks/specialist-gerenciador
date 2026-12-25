@@ -11,7 +11,7 @@ import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
 import { ptRoute } from './site-path'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/help', '/support', '/recommended', '/badge', '/create-skill'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/creators', '/profiles', '/setup', '/how-it-works', '/help', '/support', '/recommended', '/badge', '/create-skill', '/marketplace-calculator'] as const
 
 /** The help page (site/help-page.md). */
 export const HELP_ROUTE = '/help'
@@ -21,6 +21,9 @@ export const CREATE_SKILL_ROUTE = '/create-skill'
 
 /** The recommended products (site/recommended.md R5). */
 export const RECOMMENDED_ROUTE = '/recommended'
+
+/** The profit calculator for Shopee and Mercado Livre sellers (site/marketplace-calculator.md). */
+export const CALCULATOR_ROUTE = '/marketplace-calculator'
 
 /** Alternate languages of a route: `/pt/<route>` in Portuguese, and the route itself in English and as `x-default` (the sitemap uses the same). */
 export const routeAlternates = (route: string) => ({ 'pt-BR': ptRoute(route), en: route, 'x-default': route })
@@ -110,6 +113,7 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/recommended': 'Services and parts for AI agent work, grouped by need, with the free option first and every affiliate link labeled next to the button.',
   '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',
   '/create-skill': `Write a skill (SKILL.md) for ${aiSentence('en', 3)} in your browser: answer a few questions, check the preview and send it to the catalog.`,
+  '/marketplace-calculator': TEXTS['calc.description'][1],
 }
 
 /** The same descriptions in Portuguese, for the pages under /pt. */
@@ -126,6 +130,7 @@ export const ROUTE_DESCRIPTIONS_PT: Readonly<Record<string, string>> = {
   '/recommended': 'Serviços e peças para trabalhar com agentes de IA, por necessidade, com a opção grátis primeiro e cada link de afiliado marcado ao lado do botão.',
   '/badge': 'Coloque o selo "Instalar com o Specialist Agent" no README do seu projeto, para quem lê instalar com o Specialist Agent.',
   '/create-skill': `Escreva no navegador uma skill (SKILL.md) para ${aiSentence('pt', 3)}: responda a algumas perguntas, confira a prévia e envie ao catálogo.`,
+  '/marketplace-calculator': TEXTS['calc.description'][0],
 }
 
 /** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */

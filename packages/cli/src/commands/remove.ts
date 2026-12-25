@@ -7,12 +7,13 @@ import { REMOVABLE, planRemoval, runRemoval } from '@specialist-agent/core/node/
 import { AI_NAME } from 'specialist-context'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
+import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
 
 const KIND_TEXT = { skill: 'skill', get mcp() { return tx('conector', 'connector') } }
 
-export async function remove(ctl: ContextController, targets: string[], flags: Flags): Promise<number> {
+export async function remove(ctl: ContextController, targets: string[], flags: Flags, readPolicy: () => ContextPolicy = contextPolicy): Promise<number> {
   if (!targets.length) throw new UsageError(tx(`Diga o que remover: ${CLI} remove <id ou nome> [--ai ${REMOVABLE.join('|')}].`, `Say what to remove: ${CLI} remove <id or name> [--ai ${REMOVABLE.join('|')}].`))
   const ai = readAi(flagText(flags, 'ai'))
   const plan = planRemoval(ctl, targets, { ai, lang: langOf() })
@@ -21,6 +22,8 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     say(c.dim(tx('  Nada foi removido.', '  Nothing was removed.')))
     return 1
   }
+  // A required item stays (core/team-policy.md R15): the message names the policy file that asks for it.
+  if (stopContextChange({ leave: plan.removals.map((r) => r.item) }, readPolicy())) return 1
   say()
   say('  ' + c.bold(tx('Vai sair', 'Will be removed')))
   for (const r of plan.removals) {

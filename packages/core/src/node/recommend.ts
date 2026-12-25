@@ -6,6 +6,8 @@ import { goesIntoAi } from '../ai-recipe.ts'
 import { isAdvancedItem, securityLevel } from '../catalog.ts'
 import { isBlockedItem, itemAttributes, securityLabel, type SecurityLabel } from '../filters.ts'
 import { itemSteps } from '../plan.ts'
+import { heldItems, refusedItems, withoutRefused, type PolicySource } from '../policy.ts'
+import { isPrivate } from '../private-catalog.ts'
 import { searchRequest } from '../request-search.ts'
 import type { Catalog, CatalogItem, OS } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
@@ -50,6 +52,8 @@ export interface AdvisedInstall {
   /** The level of the security analysis, or null when the item was not analyzed. */
   security: string | null
   securityLabel: SecurityLabel | null
+  /** From the person's private catalog, which nobody analyzed. */
+  private?: true
 }
 
 export interface Recommendation {
@@ -71,6 +75,10 @@ export interface RecommendOptions {
   lang?: 'pt' | 'en'
   /** The open project's folder: with an empty task, its package.json picks the profile. */
   project?: string | null
+  /** The policies that apply (`core/team-policy.md` R16): what they refuse is never suggested, and what they require is never stashed. */
+  policy?: readonly PolicySource[]
+  /** The items the policy judges by, when the computer knows more than `catalog` shows (a private catalog hidden from the AI). */
+  policyItems?: Record<string, CatalogItem>
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -98,9 +106,9 @@ const categoryNames = (cat: Catalog): Record<string, string>[] => {
 const targetOf = (ai: Ai): string => (ai === 'claude' ? 'claude-code' : ai)
 
 /** What `search_catalog` answers for the same words, in the same order, without what this AI cannot install or should not be told to: the two tools never disagree. */
-function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os, lang }: RecommendOptions): AdvisedInstall[] {
+function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os, lang, policy = [] }: RecommendOptions, judged: Record<string, CatalogItem>): AdvisedInstall[] {
   const names = categoryNames(cat)
-  const { packs, items } = searchRequest(task, cat)
+  const { packs, items } = searchRequest(task, cat, { allowed: withoutRefused(cat, judged, policy) })
   const advice: AdvisedInstall[] = []
   for (const m of items) {
     if (advice.length === MAX_INSTALL) break
@@ -114,7 +122,7 @@ function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string
     const pack = packs.find((p) => p.mods.includes(m.id))
     const reason = `Matches the task${words.length ? ` (${words.join(', ')})` : ''}${pack ? `, and is in the "${text((pack.en as Record<string, unknown> | undefined)?.name) || pack.name}" pack` : ''}.`
     const name = (lang === 'en' && text((m.en as Record<string, unknown> | undefined)?.name)) || m.name
-    advice.push({ id: m.id, name, kind: m.kind, insideAi, reason, tokens: typeof m.tok === 'number' ? m.tok : null, security: securityLevel(m), securityLabel: securityLabel(m) })
+    advice.push({ id: m.id, name, kind: m.kind, insideAi, reason, tokens: typeof m.tok === 'number' ? m.tok : null, security: securityLevel(m), securityLabel: securityLabel(m), ...(isPrivate(m) ? { private: true as const } : {}) })
   }
   return advice
 }
@@ -142,7 +150,10 @@ const namesOnly = (i: ContextItem) => i.kind === 'mcp' && typeof i.fullTokens ==
 
 /** What to turn on, stash and install for the task, or without one what to turn on and stash for the open project. Without a profile that fits, nothing is turned on or stashed. */
 export function recommend(ctl: AdvisorController, task: string, options: RecommendOptions): Recommendation {
-  const { ai, catalog } = options
+  const { ai, catalog, policy = [] } = options
+  const judged: Record<string, CatalogItem> = { ...Object.fromEntries((catalog?.items ?? []).map((m) => [m.id, m])), ...options.policyItems }
+  const refused = (i: ContextItem) => !!i.catalogId && refusedItems([i.catalogId], judged, policy).length > 0
+  const held = (i: ContextItem) => !!i.catalogId && heldItems([i.catalogId], judged, policy).length > 0
   const items = ctl.items(ai)
   const signal = task.trim() ? null : projectSignal(projectDependencies(options.project ?? null), ctl.profiles())
   const found = signal ? { items: [], profile: signal.profile } : ctl.find(task, { ai, limit: items.length + 1, all: true })
@@ -152,11 +163,11 @@ export function recommend(ctl: AdvisorController, task: string, options: Recomme
   let stash: AdvisedChange | null = null
   if (profile) {
     const plan = ctl.profilePlan(profile, ai)
-    turnOn = change(plan.enable, `Fits the "${profile.name}" profile and is off, in the library.`, ai, 'return')
+    turnOn = change(plan.enable.filter((i) => !refused(i)), `Fits the "${profile.name}" profile and is off, in the library.`, ai, 'return')
     // What the task itself finds stays on, even outside the profile.
     const useful = new Set(found.items.map((i) => i.id))
     const partOfUseful = (i: ContextItem) => useful.has(i.id) || !!i.parts?.some((p) => useful.has(p.id))
-    stash = change(plan.store.filter((i) => !partOfUseful(i) && !namesOnly(i)), `Is on in every conversation and ${signal ? 'does not match' : 'matches neither the task nor'} the "${profile.name}" profile${signal ? ' of this project' : ''}.`, ai, 'store')
+    stash = change(plan.store.filter((i) => !partOfUseful(i) && !namesOnly(i) && !held(i)), `Is on in every conversation and ${signal ? 'does not match' : 'matches neither the task nor'} the "${profile.name}" profile${signal ? ' of this project' : ''}.`, ai, 'store')
   }
   return {
     profile: profile && { id: profile.id, name: profile.name },
@@ -164,6 +175,6 @@ export function recommend(ctl: AdvisorController, task: string, options: Recomme
     tokensNow: items.reduce((n, i) => n + (i.enabled ? i.tokens : 0), 0),
     turnOn,
     stash,
-    install: catalog ? installAdvice(catalog, task, installed, options) : [],
+    install: catalog ? installAdvice(catalog, task, installed, options, judged) : [],
   }
 }
