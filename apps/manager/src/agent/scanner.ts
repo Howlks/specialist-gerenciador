@@ -5,6 +5,7 @@ import { type MatchIndex, buildMatchIndex, connectorItem, one, pluginItem, repoF
 import { securityLevel } from '@specialist-agent/core/catalog'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { type ContextItem, MEASUREMENTS_FILE } from 'specialist-context'
@@ -15,7 +16,7 @@ import { itemAgents, looseAgentEntries } from './agent-entries.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { folderMark, listDirs, readJson } from './files.ts'
+import { listDirs, readJson } from './files.ts'
 import { claudeItems, connectorFields, markWith, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>

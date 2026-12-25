@@ -1,6 +1,6 @@
 // Removing Cursor and Codex skills and connectors (manager/manage-cursor-and-codex.md R8, R9), in a fake home folder:
 // the real ~/.claude, ~/.cursor and ~/.codex are not touched.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
@@ -121,6 +121,24 @@ describe('runRemoval', () => {
     // Claude Code and the disabled/ folder are untouched.
     expect(snapshot(home, others)).toEqual(before)
     expect(existsSync(join(home, '.specialist-agent', 'disabled'))).toBe(false)
+  })
+
+  it('an item that took the place of the one in the question stays where it is', () => {
+    const { ctl, home } = setup()
+    const plan = planRemoval(ctl, ['figma', 'blender', 'codex-data'], { now: NOW })
+    const cursor = join(home, '.cursor', 'mcp.json')
+    const toml = join(home, '.codex', 'config.toml')
+    const skill = join(home, '.agents', 'skills', 'codex-data')
+    write(cursor, JSON.stringify({ mcpServers: { figma: { url: 'https://another.example/mcp' } } }))
+    write(toml, readFileSync(toml, 'utf8').replace('blender-mcp', 'another-mcp'))
+    renameSync(skill, join(home, 'kept-by-the-person'))
+    write(join(skill, 'SKILL.md'), '---\nname: codex-data\ndescription: another\n---\n')
+    const results = runRemoval(ctl, plan, { lang: 'en' })
+    expect(results.map((r) => [r.ok, r.error])).toEqual(Array(3).fill([false, 'it changed since the question and stays where it is. Check it and run the command again.']))
+    expect(readFileSync(cursor, 'utf8')).toContain('another.example')
+    expect(readFileSync(toml, 'utf8')).toContain('another-mcp')
+    expect(readFileSync(join(skill, 'SKILL.md'), 'utf8')).toContain('another')
+    expect(existsSync(join(home, '.specialist-agent', 'removed'))).toBe(false)
   })
 
   it('a server that is gone, or a file that cannot be read, fails with nothing changed', () => {

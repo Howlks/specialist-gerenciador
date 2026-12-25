@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { forgetMarketplace, lonelyMarketplace, pluginInMarketplace, pluginInstalled } from '@specialist-agent/core/node/marketplaces'
 import { type PluginOffer, pluginOffer, readPluginOffer } from '@specialist-agent/core/node/plugin-offer'
@@ -12,7 +13,7 @@ import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN, type StatusInfo } from '../shared/t
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, editConfig, folderMark, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
 import { createStashedMcp, has } from './stashed-mcp.ts'
 import { cmpVersion } from './status.ts'
 

@@ -6,8 +6,9 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { textsIn, type CoreLang } from '../lang.ts'
-import { connectorFile, stamp } from './connector-configs.ts'
+import { configsOf, connectorFile, stamp } from './connector-configs.ts'
 import { MANAGER_CLI, lookedFor, type ContextController } from './context-controller.ts'
+import { folderMark } from './folder-mark.ts'
 
 export { stamp }
 
@@ -28,6 +29,8 @@ export interface Removal {
   to: string
   /** The other present AIs that read the same skill folder (several share ~/.agents/skills): they lose it too. */
   alsoIn: RemovableAi[]
+  /** What was there when the person was asked (`whatIsThere`): another item in its place by then is not removed. */
+  seen: string
 }
 
 export interface RemovalPlan {
@@ -61,6 +64,12 @@ function destination(ctl: ContextController, i: ContextItem, ai: RemovableAi, no
   return freePath(join(root, TRASH_FOLDER, `${stamp(now)}-${ai}-${safeName(folderOf(i))}`))
 }
 
+/** Which item is in that place now: a skill's folder or a server's configuration. Empty when it cannot be read. */
+function whatIsThere(ctl: ContextController, i: ContextItem): string {
+  if (i.kind !== 'mcp') return folderMark(i.path)
+  const config = configsOf(ctl.adapters[i.ai])(i)
+  return config ? JSON.stringify(config) : ''
+}
 const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
 
 /**
@@ -129,17 +138,20 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     else if (!item.manageable) problems.push({ target, text: T(`${item.id} não pode ser removido${item.reason ? ` (${item.reason})` : ''}.`, `${item.id} cannot be removed${item.reason ? ` (${item.reason})` : ''}.`) })
     else {
       const alsoIn = item.kind === 'skill' ? readers(item).filter((x) => x !== owner) : []
-      removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn })
+      removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn, seen: whatIsThere(ctl, item) })
     }
   }
   return { removals, problems }
 }
 
-/** Removes each item of the plan. A server goes through the library's `removeConnector`; a skill moves to the trash. */
-export function runRemoval(ctl: ContextController, plan: RemovalPlan): RemovalResult[] {
+/** Removes each item of the plan, never one that took its place since. A server goes through the library's `removeConnector`; a skill moves to the trash. */
+export function runRemoval(ctl: ContextController, plan: RemovalPlan, { lang = 'pt' }: { lang?: CoreLang } = {}): RemovalResult[] {
+  const T = textsIn(lang)
   return plan.removals.map((removal) => {
     const { item, ai } = removal
     try {
+      const now = whatIsThere(ctl, item)
+      if (now && now !== removal.seen) return { removal, ok: false, error: T('mudou desde a pergunta e continua onde está. Confira e rode o comando de novo.', 'it changed since the question and stays where it is. Check it and run the command again.') }
       if (item.kind === 'mcp') return { removal, ok: true, to: ctl.removeConnector(ai, item.name, item).backup }
       // The trash name was chosen when planning; another removal in the same second may have taken it since.
       const to = freePath(removal.to)

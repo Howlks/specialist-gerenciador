@@ -146,7 +146,7 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
   const touched = new Set<Ai>()
   let failed = false
   const line = (ok: boolean, text: string) => (ok ? say(c.green(wrap(`✓ ${text}`, 2))) : say(c.red(wrap(text, 2))))
-  const results = runRemoval(ctl, plan)
+  const results = runRemoval(ctl, plan, { lang: langOf() })
   say()
   for (const r of results) {
     line(r.ok, `${r.removal.item.name}: ${r.ok ? `${r.removal.item.kind === 'mcp' ? tx('cópia em', 'copy in') : tx('foi para', 'went to')} ${tilde(r.to!)}` : r.error}`)

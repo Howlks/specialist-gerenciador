@@ -761,6 +761,8 @@ export function createSameHere(ctl: ContextController, files: readonly BackupFil
  * of them, which only a copy made to stop this computer has, would take hours.
  */
 export const MAX_OF_ONE_NAME = 50
+/** And, of all the names together, how many beyond the first of each: a few names with 50 each would take minutes too. */
+export const MAX_REPEATED = 200
 
 /** In the language of the library's own reasons (context-controller.ts). */
 const said = (pt: string, en: string) => (process.env.SPECIALIST_LANG === 'en' ? en : pt)
@@ -788,12 +790,14 @@ export function restoreBackup(ctl: ContextController, copy: LibraryBackup, { sim
   const tooMany = (r: StoredItem) => {
     const n = (times.get(nameKey(r)) ?? 0) + 1
     times.set(nameKey(r), n)
+    if (n > 1 && n <= MAX_OF_ONE_NAME && ++repeated > MAX_REPEATED) return said(`a cópia tem mais de ${MAX_REPEATED} itens de nome repetido; este continua na cópia`, `the copy has more than ${MAX_REPEATED} items with a repeated name; this one stays in the copy`)
     return n > MAX_OF_ONE_NAME ? said(`a cópia tem mais de ${MAX_OF_ONE_NAME} itens com este nome; este continua na cópia`, `the copy has more than ${MAX_OF_ONE_NAME} items of this name; this one stays in the copy`) : null
   }
   // A record that says one name and writes another is not one of ours: it stays out, and the others go on.
   const refused: RestoredItem[] = []
   const places = new Set<string>()
   const times = new Map<string, number>()
+  let repeated = 0
   const stored = decoded.stored.filter((r) => {
     // One file for two records: the second one would say of itself what the first one is.
     const twice = r.storedPath !== null && places.size === places.add(folded(r.storedPath)).size
