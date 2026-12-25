@@ -339,7 +339,7 @@ describe('the terminal in English', () => {
     const third = createContextController({ home: home('third'), project: null, catalog, env: {} })
     sources = []
     const security = { level: 'risk', reviewed: { level: 'risk', blocked: true, note: 'Apaga arquivos.', noteEn: 'Deletes files.' } }
-    const marked = (o: object) => () => ({ ...joined, items: joined.items.map((m) => (m.id === 'caveman' ? { ...m, security: { ...m.security, ...o } } : m)) }) as typeof joined
+    const marked = (o: object) => () => ({ ...joined, items: joined.items.map((m) => (m.id === 'caveman' ? { ...m, security: { ...(m as { security?: object }).security, ...o } } : m)) }) as typeof joined
     expect(await send('backup pull, a blocked item', ['pull', url], { dryRun: true }, { catalog: marked(security) }, third)).toBe(0)
     expect(await send('backup pull, an item with a risk', ['pull', url], { dryRun: true }, { catalog: marked({ level: 'risk' }) }, third)).toBe(0)
     await send('backup push, a blocked item stays', ['push'], { dryRun: true }, { catalog: marked(security) }, other)
