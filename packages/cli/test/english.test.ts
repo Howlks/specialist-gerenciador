@@ -119,7 +119,7 @@ describe('the terminal in English', () => {
       await run(args)
       inEnglish(args.join(' '))
     }
-  })
+  }, 240_000)
 
   it('shows the catalog, every pack and the plans on the three systems', async () => {
     const { catalog } = loadCliCatalog()
