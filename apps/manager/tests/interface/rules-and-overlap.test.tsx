@@ -17,6 +17,7 @@ async function setup(lang: Lang = 'pt', over: (demo: SaApi) => Partial<SaApi> = 
   const api = {
     ...demo,
     unifyRules: async (...args: Parameters<SaApi['unifyRules']>) => (sent.push(['unifyRules', ...args]), demo.unifyRules(...args)),
+    ruleApply: async (...args: Parameters<SaApi['ruleApply']>) => (sent.push(['ruleApply', ...args]), demo.ruleApply(...args)),
     libraryMove: async (...args: Parameters<SaApi['libraryMove']>) => (sent.push(['libraryMove', ...args]), demo.libraryMove(...args)),
     ...over(demo),
   } as SaApi
@@ -29,6 +30,62 @@ async function setup(lang: Lang = 'pt', over: (demo: SaApi) => Partial<SaApi> = 
 }
 
 afterEach(cleanup)
+
+describe('installing and removing a rule (R12 to R15)', () => {
+  test('own text: the plan shows before the button works, and what was done stays on screen', async () => {
+    const { sent } = await setup('en')
+    fireEvent.click(await screen.findByRole('button', { name: 'Install a rule of mine' }))
+    const box = await screen.findByRole('dialog', { name: 'Install a rule of yours' })
+    const go = within(box).getByRole('button', { name: 'Install rule' }) as HTMLButtonElement
+    expect(go.disabled).toBe(true)
+    fireEvent.change(within(box).getByRole('textbox', { name: 'Name of the rule' }), { target: { value: 'tone' } })
+    fireEvent.change(within(box).getByRole('textbox', { name: 'Text of the rule' }), { target: { value: 'Write short answers.' } })
+    fireEvent.click(within(box).getByRole('checkbox', { name: 'Codex' }))
+    expect(await within(box).findByText('~/.claude/rules/tone.md')).toBeTruthy()
+    expect(within(box).getByText('~/.codex/AGENTS.md')).toBeTruthy()
+    expect(within(box).getByRole('region', { name: 'Whole text of the rule' }).textContent).toContain('Write short answers.')
+    expect(sent).toEqual([])
+    fireEvent.click(go)
+    expect(await within(await screen.findByRole('dialog')).findByText('Rule installed.')).toBeTruthy()
+    expect(sent).toHaveLength(1)
+    expect(sent[0]!.slice(0, 2)).toEqual(['ruleApply', { ais: ['claude', 'codex'], project: null, do: 'install', from: { name: 'tone', text: 'Write short answers.' } }])
+    expect(await screen.findByRole('button', { name: 'Remove the rule tone' })).toBeTruthy()
+  })
+
+  test('a file fills the name and the text; one that is not UTF-8 is refused', async () => {
+    await setup('en')
+    fireEvent.click(await screen.findByRole('button', { name: 'Install a rule of mine' }))
+    const box = await screen.findByRole('dialog')
+    const input = box.querySelector('input[type=file]')!
+    const pick = (name: string, bytes: Uint8Array) => fireEvent.change(input, { target: { files: [{ name, size: bytes.length, arrayBuffer: async () => bytes.buffer }] } })
+    pick('Meu Padrão.md', new TextEncoder().encode('Short.'))
+    await waitFor(() => expect((within(box).getByRole('textbox', { name: 'Name of the rule' }) as HTMLInputElement).value).toBe('meu-padrao'))
+    expect((within(box).getByRole('textbox', { name: 'Text of the rule' }) as HTMLTextAreaElement).value).toBe('Short.')
+    pick('bad.md', new Uint8Array([0xff, 0xfe, 0x00]))
+    expect(await within(box).findByRole('alert')).toBeTruthy()
+  })
+
+  test('a taken name stops it and says so; removing asks first and the row leaves', async () => {
+    const { sent } = await setup()
+    fireEvent.click(await screen.findByRole('button', { name: 'Instalar uma regra minha' }))
+    const box = await screen.findByRole('dialog')
+    fireEvent.change(within(box).getByRole('textbox', { name: 'Nome da regra' }), { target: { value: 'commits' } })
+    fireEvent.change(within(box).getByRole('textbox', { name: 'Texto da regra' }), { target: { value: 'Oi.' } })
+    expect(await within(box).findByText(/Já existe um arquivo com este nome/)).toBeTruthy()
+    expect((within(box).getByRole('button', { name: 'Instalar regra' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(within(box).getByRole('button', { name: 'Cancelar' }))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Remover a regra estilo' }))
+    const out = await screen.findByRole('dialog', { name: 'Remover a regra estilo?' })
+    const go = within(out).getByRole('button', { name: 'Remover regra' }) as HTMLButtonElement
+    await waitFor(() => expect(go.disabled).toBe(false))
+    expect(sent).toEqual([])
+    fireEvent.click(go)
+    expect(await screen.findByText('Regra removida.')).toBeTruthy()
+    expect(screen.getByText(/rode no terminal: specialist-agent remove --undo/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Remover a regra estilo' })).toBeNull())
+  })
+})
 
 describe('the rules tab (R1 to R7)', () => {
   test('each AI with its total and files; storing one asks first and sends the plan shown', async () => {

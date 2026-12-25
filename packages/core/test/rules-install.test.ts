@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSyn
 import { join } from 'node:path'
 import { AIS, type Ai } from 'specialist-context'
 import { describe, expect, it } from 'vitest'
-import { RULE_AIS, RuleError, applyRule, planRuleInstall, planRuleRemoval, readRule, type Rule, type RulePlan } from '../src/node/rules-install.ts'
+import { RULE_AIS, RuleError, applyRule, installedRules, planRuleInstall, planRuleRemoval, planRuleReturn, readRule, type Rule, type RulePlan } from '../src/node/rules-install.ts'
 import { createContextController } from '../src/node/context-controller.ts'
 import { readInstructions } from '../src/node/instructions.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
@@ -20,6 +20,24 @@ const rule = (text = 'Write short answers.\nRun the tests.', name = 'style'): Ru
 const actions = (p: RulePlan) => p.targets.map((t) => [t.ais.join('+'), t.action])
 const problems = (p: RulePlan) => p.problems.map((x) => [x.ai, x.problem])
 const read = (file: string) => readFileSync(file, 'utf8')
+
+describe('the rules this program installed', () => {
+  it('are found by their marks in a folder and in a shared file, and leave with the removal', () => {
+    const s = setup()
+    write(join(s.home, '.claude', 'rules', 'mine.md'), 'My own rule.\n')
+    write(s.codex, 'My own text.\n')
+    const ais: Ai[] = ['claude', 'codex', 'cursor']
+    expect(installedRules(s.env, { ais })).toEqual([])
+    applyRule(s.env, planRuleInstall(s.env, rule(), { ais: ['claude', 'codex'] }))
+    applyRule(s.env, planRuleInstall(s.env, rule('Another.', 'other'), { ais: ['codex'] }))
+    const before = snapshot(s.home)
+    expect(installedRules(s.env, { ais }).map((r) => [r.ai, r.name])).toEqual([['claude', 'style'], ['codex', 'style'], ['codex', 'other']])
+    expect(installedRules(s.env, { ais, project: true })).toEqual([])
+    expect(snapshot(s.home)).toEqual(before)
+    applyRule(s.env, planRuleRemoval(s.env, 'style', { ais: ['claude', 'codex'] }))
+    expect(installedRules(s.env, { ais }).map((r) => r.name)).toEqual(['other'])
+  })
+})
 
 describe('the file of the rule (R14)', () => {
   const s = setup()
@@ -171,6 +189,16 @@ describe('install and remove (R16 to R19)', () => {
     applyRule(s.env, planRuleInstall(s.env, rule('One.', 'a'), { ais: ['codex'] }))
     applyRule(s.env, planRuleInstall(s.env, rule('Dotted.', 'a.b'), { ais: ['codex'] }))
     writeFileSync(s.codex, `${read(s.codex)}After.\n`)
+    // In one plan, each is planned over what the one before it leaves, and the second writes only over that.
+    const [c, d] = ['c', 'd'].map((n) => rule(`Text ${n}.`, n)) as [Rule, Rule]
+    const first = planRuleInstall(s.env, c, { ais: ['codex'] })
+    const second = planRuleInstall(s.env, d, { ais: ['codex'], written: new Map([[s.codex, first.targets[0]!.after!]]) })
+    expect(second.targets[0]).toMatchObject({ action: 'add', before: first.targets[0]!.after })
+    expect(applyRule(s.env, second)[0]).toMatchObject({ ok: false, error: 'changed' })
+    const alone = readFileSync(s.codex, 'utf8')
+    expect([...applyRule(s.env, first), ...applyRule(s.env, second)].map((r) => r.ok)).toEqual([true, true])
+    for (const n of ['d', 'c']) applyRule(s.env, planRuleRemoval(s.env, n, { ais: ['codex'] }))
+    expect(readFileSync(s.codex, 'utf8')).toBe(alone)
     const update = planRuleInstall(s.env, rule('Two.', 'a'), { ais: ['codex'] })
     expect(actions(update)).toEqual([['codex', 'update']])
     applyRule(s.env, update)
@@ -196,6 +224,38 @@ describe('install and remove (R16 to R19)', () => {
     writeFileSync(file, `${read(file)}Mine.\n`)
     expect(remove()).toBe('remove')
     expect(read(file)).toBe('---\nalwaysApply: true\n---\n\nMine.\n')
+  })
+
+  it('brings a removed rule back: byte for byte in a file as it was left, only the rule in one that changed', () => {
+    const s = setup()
+    const out = (ai: Ai) => applyRule(s.env, planRuleRemoval(s.env, 'style', { ais: [ai] }))[0]!
+    const back = (file: string, copy: string, ai: Ai) => planRuleReturn(s.env, { name: 'style', ais: [ai], file, copy })
+    write(s.codex, `Before.${CRLF}`)
+    applyRule(s.env, planRuleInstall(s.env, rule(), { ais: ['claude', 'codex'] }))
+    writeFileSync(s.codex, `${read(s.codex)}After.`)
+    const own = join(s.home, '.claude', 'rules', 'style.md')
+    for (const [ai, file] of [['claude', own], ['codex', s.codex]] as const) {
+      const was = read(file)
+      const { copy } = out(ai)
+      const plan = back(file, copy!, ai)!
+      expect(plan.targets).toMatchObject([{ exact: true, after: was }])
+      expect(applyRule(s.env, plan)[0]!.ok).toBe(true)
+      expect(read(file)).toBe(was)
+      expect(back(file, copy!, ai)!.targets[0]!.action).toBe('same')
+    }
+    const { copy } = out('codex')
+    writeFileSync(s.codex, 'All new.\n')
+    const plan = back(s.codex, copy!, 'codex')!
+    expect(plan.targets[0]!.exact).toBeUndefined()
+    applyRule(s.env, plan)
+    expect(read(s.codex)).toMatch(/^All new\.\n[^]*Write short answers\.\nRun the tests\.\n/)
+    // A copy that is gone, has no such rule or was changed by hand gives nothing back.
+    const text = read(copy!)
+    for (const bad of ['Mine.', text.replace('Run the tests.', 'Run all.'), null]) {
+      if (bad === null) rmSync(copy!)
+      else writeFileSync(copy!, bad)
+      expect(back(s.codex, copy!, 'codex')).toBeNull()
+    }
   })
 
   it('stops at a file that is not ours, a part changed by hand, broken marks and an unreadable file', () => {

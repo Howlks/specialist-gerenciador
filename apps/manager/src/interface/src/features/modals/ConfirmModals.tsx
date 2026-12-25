@@ -18,7 +18,7 @@ export function RemoveModal({ entryKey, mark }: { entryKey: string; mark?: strin
   if (!e) return null
   return (
     <Modal labelledBy="rm-h" width={480} onClose={a.closeModal}>
-      <ModalHeader id="rm-h" title={t('rm.title', nameOf(e, entries, byId, i18n))} sub={tl(removeNote(e, os), AI_LABEL[e.ai || 'claude']) + (e.alsoIn?.length ? ' ' + t('rm.alsoIn', e.alsoIn.map((ai) => AI_LABEL[ai]).join(', ')) : '')} />
+      <ModalHeader id="rm-h" title={t('rm.title', nameOf(e, entries, byId, i18n))} sub={tl(removeNote(e, os), AI_LABEL[e.ai || 'claude']) + (e.file ? ' ' + e.file : '') + (e.alsoIn?.length ? ' ' + t('rm.alsoIn', e.alsoIn.map((ai) => AI_LABEL[ai]).join(', ')) : '')} />
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
         <Button variant="solidDanger" onClick={() => void a.remove(e.key)}>

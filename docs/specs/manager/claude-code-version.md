@@ -21,7 +21,7 @@ R1. `CLAUDE_CODE_MIN` is the oldest Claude Code version the manager needs, one c
 | `claude plugin enable\|disable\|uninstall\|update <id> --json` | `install-update-toggle-remove.md` R4, R9, R13 | 2.1.268 (`--json`) |
 | `claude plugin update <id> --accept-command <sha256>` | `install-update-toggle-remove.md` R5 | 2.1.271 |
 | `claude plugin update <id>` without `--scope` | `install-update-toggle-remove.md` R4 | before 2.1.281 it means the user scope, and a plugin installed only at project or local scope fails with `Plugin "<name>" is not installed at scope user`; the reference says to pass `--scope` on those versions (no version stated for the flag). The agent passes `--scope <scope>` from the plugin's install record when it is `project`, `local` or `managed`, and no `--scope` for a user plugin, so the minimum does not rise for it |
-| `claude mcp remove <name> -s user`, `claude mcp add-json -s user <name> <json>` | connectors (`install-update-toggle-remove.md` R11, R13) | no version stated |
+| `claude mcp remove <name> -s user` | connectors (`claude-connectors.md` R4) | no version stated |
 
 `packages/core` and `packages/cli` run no `claude` command of their own: the catalog's install commands (`claude plugin marketplace add`, `claude plugin install`, `claude mcp add`) use none of these flags. A new call or flag with a higher requirement raises the constant in the same change.
 

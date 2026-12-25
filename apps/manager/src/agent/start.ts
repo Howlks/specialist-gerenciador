@@ -23,7 +23,7 @@ import { createLog, errorTextWithoutPath } from './log.ts'
 import { createProfiles, readProfileRequest } from './profiles.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
-import { PROGRAM_LIMIT, createSystem } from './system.ts'
+import { createSystem } from './system.ts'
 import { createRegistry, createSettings } from './store.ts'
 
 export interface AgentOptions {
@@ -93,9 +93,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   const registry = createRegistry(ctx)
   const token = ensureToken(ctx.agentStateFile)
   const events = createEvents()
-  // The trash of a removal runs through the agent's executor: it belongs to the job, and the job's cancel kills it.
-  const trashRun = (cmd: string, args: string[], input?: string) => c.exec.run(cmd, args, { input, timeout: PROGRAM_LIMIT }).then((r) => ({ status: r.code, stdout: r.out }))
-  const system = createSystem({ os: ctx.os, env: process.env, home: ctx.home, ownTrash: ctx.trashDir, trashRun })
+  const system = createSystem({ os: ctx.os, env: process.env, home: ctx.home, ownTrash: ctx.trashDir })
   const autoLang = (call?: CallContext): Lang => (call?.languages.length ? detectLang({ languages: call.languages, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) : systemLanguage())
   const langOf = (call?: CallContext) => resolveLang(settings.get().lang, autoLang(call))
   const lang = () => langOf()
@@ -116,7 +114,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     log,
     fetch: (url, init) => fetch(url, init),
     openUrl: (url) => system.openUrl(url),
-    trash: (p, signal) => system.trash(p, signal),
+    trash: (p) => system.trash(p),
     // A request with no window open: opens the manager, which shows the plan for the user to confirm.
     onRequest: () => {
       if (!events.windows()) void system.openWindow(enterUrl('/'))
@@ -188,7 +186,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     emit: (s) => events.emit('account', s),
   })
   const profiles = createProfiles({ ctx, catalog: () => c.catalog })
-  const rpc = createRpc({ c, ctx, profiles, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
+  const rpc = createRpc({ c, ctx, profiles, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init), profileAnswered: (r) => events.emit('profileAnswered', r) })
   const uiDir = join(o.distDir, 'interface')
   const server = createLocalServer({
     port,

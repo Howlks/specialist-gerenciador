@@ -38,7 +38,7 @@ const enabled = async (name: string) => {
 }
 
 const PUSH: GitPushView = { remote: URL, branch: 'main', privacy: 'unknown', added: [], removed: [{ id: 'claude:skill:old', ai: 'claude' }], changed: [{ id: 'claude:skill:notes', ai: 'claude' }], leftOut: [{ id: 'claude:skill:own', ai: 'claude', reason: 'private' }], kept: [{ id: 'claude:skill:x', ai: 'claude', reason: 'leftOut', why: 'secretText' }], profilesPrivate: 1, stripped: [], files: [], sent: { at: '2026-12-25T00:00:00.000Z', mark: 'a'.repeat(64) } }
-const PULL: GitPullView = { remote: URL, branch: 'main', items: [{ id: 'claude:skill:notes', ai: 'claude', status: 'imported' }], profiles: 'none', refused: [{ id: 'claude:skill:a', ai: 'claude', by: 'policy', why: { pt: 'o item é proibido', en: 'the item is forbidden' } }, { id: 'claude:skill:b', ai: 'claude', by: 'curation', why: { pt: 'motivo', en: 'reason' } }], risk: ['no-such-item'], connectors: [{ id: 'claude:mcp:db', ai: 'claude', runs: 'npx db <b>x</b>', fill: ['env.KEY'] }], changes: true, mark: 'b'.repeat(64) }
+const PULL: GitPullView = { remote: URL, branch: 'main', items: [{ id: 'claude:skill:notes', ai: 'claude', status: 'imported' }], profiles: 'none', refused: [{ id: 'claude:skill:a', ai: 'claude', by: 'policy', why: { pt: 'o item é proibido', en: 'the item is forbidden' } }, { id: 'claude:skill:b', ai: 'claude', by: 'curation', why: { pt: 'motivo', en: 'reason' } }], risk: ['no-such-item'], connectors: [{ id: 'claude:mcp:db', ai: 'claude', runs: 'npx db <b>x</b>', fill: ['env.KEY'] }], different: false, changes: true, mark: 'b'.repeat(64) }
 
 afterEach(cleanup)
 
@@ -84,8 +84,19 @@ describe('the Git backup in Settings', () => {
     for (const text of ['A análise de segurança achou risco em: no-such-item. Leia os alertas do item antes de instalar.', 'política da equipe, o item é proibido', 'bloqueado pela curadoria: motivo', 'npx db <b>x</b>', 'preencha de novo: env.KEY']) expect(await within(box).findByText(text), text).toBeTruthy()
     fireEvent.click(await enabled('Trazer agora'))
     expect(await screen.findByRole('dialog', { name: 'Cópia trazida' })).toBeTruthy()
-    expect(sent).toEqual([['pull', null, null], ['pull', null, PULL.mark]])
+    expect(sent).toEqual([['pull', null, null, false], ['pull', null, PULL.mark, false]])
     expect(screen.getByText('1 item entrou na biblioteca.')).toBeTruthy()
+  })
+
+  test('another version of an item here stays out by name, and comes in only when the person asks (R7)', async () => {
+    const version = (different: boolean): GitPullView => ({ ...PULL, risk: [], different, items: [{ id: 'claude:skill:notes', ai: 'claude', status: different ? 'imported' : 'different' }], changes: different, mark: (different ? 'c' : 'b').repeat(64) })
+    const { sent } = await setup('en', { gitBackup: async () => ({ ok: true, remote: URL, commits: [] }), gitPull: async (_url, mark, different) => ({ ok: true, state: mark ? 'done' : different ? 'plan' : 'nothing', plan: version(different) }) })
+    fireEvent.click(await enabled('Bring backup'))
+    expect(await screen.findByText('another version is already here, so the one in the copy stays out')).toBeTruthy()
+    fireEvent.click(await enabled('Bring the other version too'))
+    fireEvent.click(await enabled('Bring now'))
+    await waitFor(() => expect(sent).toEqual([['pull', null, null, false], ['pull', null, null, true], ['pull', null, 'c'.repeat(64), true]]))
+    expect(screen.queryByRole('button', { name: 'Bring the other version too' })).toBeNull()
   })
 
   test('an error shows in words with git’s message below, and closing leaves nothing on screen (R8)', async () => {
@@ -99,7 +110,7 @@ describe('the Git backup in Settings', () => {
   })
 
   test('every error code has a text in both languages (R8)', () => {
-    const codes: Record<GitBackupErrorCode, true> = { noGit: true, noIdentity: true, noUrl: true, url: true, otherUrl: true, config: true, public: true, notOurs: true, behind: true, empty: true, library: true, invalid: true, 'too-big': true, files: true, partial: true, private: true, git: true, busy: true, jobs: true, policy: true }
+    const codes: Record<GitBackupErrorCode, true> = { noGit: true, noIdentity: true, noUrl: true, url: true, otherUrl: true, config: true, public: true, notOurs: true, behind: true, empty: true, library: true, invalid: true, 'too-big': true, 'too-many': true, files: true, partial: true, private: true, git: true, busy: true, jobs: true, policy: true }
     for (const c of Object.keys(codes)) for (const dict of [pt, en]) expect(dict, c).toHaveProperty([`gb.err.${c}`])
   })
 })

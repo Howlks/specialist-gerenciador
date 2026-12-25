@@ -9,7 +9,7 @@ The window reflects the community. The agent downloads the approved community pa
 ## Rules
 
 **Download**
-R1. The agent fetches `<catalog site>/community.json` only when that site is https, in the same round as the catalog and the feed, right after the feed (`catalog-and-feed.md` R5): on start and once a day. `SA_NO_NET` turns it off, and without `site` in the catalog nothing is fetched. Timeout of 15 s; a body over 1 MB is refused, counted in bytes while it is read (the core's `readLimited`), so a body without a size is not read past the limit.
+R1. The agent fetches `<catalog site>/community.json` only when that site is https, in the same round as the catalog and the feed, right after the feed (`catalog-and-feed.md` R5): on start and once a day. `SA_NO_NET` turns it off, and without `site` in the catalog nothing is fetched. Up to 15 s for each try (`../core/download-retry.md` R6); a body over 1 MB is refused, counted in bytes while it is read (the core's `readLimited`), so a body without a size is not read past the limit.
 R2. A downloaded file is accepted only with `version: 1` and a `generatedAt` greater than the current one and not more than 24 h in the future. Its packs go through the core check (`readCommunityFeed`, the same rule as `readCommunityPacks`, `operations/community-showcase.md` R21): a pack without a title (a blank one counts as none), without a `https://github.com/` address or without an item is dropped, an invalid login or avatar becomes empty. Then it overwrites the cache (`~/.specialist-agent/community.json`) and the window receives the `community` event.
 R3. On start: the cached file when it passes the same check and its `generatedAt` is readable and not more than 24 h in the future; otherwise the bundled one, which is empty (`{ version: 1, generatedAt: '', packs: [] }`). A broken or future cache is dropped, so it never blocks the next download.
 R4. When the site cannot be reached (HTTP error, no network, timeout, invalid JSON), the agent keeps what it has, without a warning and without a log line, and tries again the next day.
@@ -37,8 +37,8 @@ R16. The privacy page's part about the desktop app (`site/legal-pages.md` R7) sa
 ## Files
 
 - `apps/manager/src/agent/community.ts` — `loadCommunity` (R3), `refreshCommunity` (R1, R2, R4)
-- `apps/manager/src/agent/controller.ts:384` — `refreshCommunity`, the community in the fetch round right after the feed (R1)
-- `apps/manager/src/agent/env.ts:69` — `communityCache`
+- `apps/manager/src/agent/controller.ts:447` — `refreshCommunity`, the community in the fetch round right after the feed (R1)
+- `apps/manager/src/agent/env.ts:71` — `communityCache`
 - `packages/core/src/community.ts` — `readCommunityFeed` (R2, R5)
 - `packages/core/src/github-repo.ts` — `PRODUCT_REPO`, `readGithubCounts` (R10, R11)
 - `packages/core/src/catalog.ts` — `readLimited`, the byte-counted read (R1)

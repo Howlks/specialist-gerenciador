@@ -5,6 +5,7 @@
 import { basename, dirname, resolve } from 'node:path'
 import { AgentFileError, agentFolders, agentOwners } from '@specialist-agent/core/node/agent-files'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { folderMark } from '@specialist-agent/core/node/folder-mark'
 import { type ContextItem, markdownsIn } from 'specialist-context'
 import type { Entry } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -49,6 +50,7 @@ export function looseAgentEntries(ctx: Pick<Ctx, 'home' | 'claudeDir' | 'os'>, i
     // One stashed and another put there again with the same name: the one Claude Code reads counts.
     if (out.has(key) && i.inLibrary) continue
     out.set(key, {
+      mark: folderMark(i.path),
       key,
       source: 'agent',
       id: key.slice('agent:'.length),
@@ -76,9 +78,10 @@ const refuse = (errors: readonly { error: string }[]) => {
 
 /** Takes the item's agents that a profile stashed back to Claude Code's folder; returns their ids. */
 export function bringBack(ctx: Pick<Ctx, 'home' | 'claudeDir' | 'os'>, ctl: ContextController, itemId: string): string[] {
-  const ids = agentsOfItem(ctx, ctl.items('claude'), itemId).filter((i) => i.inLibrary).map((i) => i.id)
-  if (ids.length) refuse(ctl.unstore(ids, { ai: 'claude', noRouter: true }).flatMap((r) => r.errors))
-  return ids
+  const stored = agentsOfItem(ctx, ctl.items('claude'), itemId).filter((i) => i.inLibrary)
+  const approved = stored.flatMap((i) => (i.storedRef ? [i.storedRef] : []))
+  if (approved.length) refuse(ctl.unstore(approved, { ai: 'claude', noRouter: true, approved }).flatMap((r) => r.errors))
+  return stored.map((i) => i.id)
 }
 
 /** Stashes again what `bringBack` took out, after the files changed. */

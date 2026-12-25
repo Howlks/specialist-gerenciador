@@ -2,12 +2,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, localize as localizeItem, parseCatalogText, type CatalogItem as CoreItem } from '@specialist-agent/core/catalog'
+import { askAgain, type Get } from '@specialist-agent/core/ask-again'
+import { CatalogError, checkCatalogFeed, downloadCatalog, indexCatalog, MAX_FEED_BYTES, readLimited, localize as localizeItem, parseCatalogText, type CatalogItem as CoreItem } from '@specialist-agent/core/catalog'
 import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
-import { readJson, repoFromUrl, writeJson } from './files.ts'
+import { readJson, writeJson } from './files.ts'
 import { type Log, errorTextWithoutPath } from './log.ts'
 
 export { indexCatalog }
@@ -59,6 +60,16 @@ export const httpsOrigin = (site: string | undefined): string | null => {
   }
 }
 
+/** A small file of the site, asked again only for a hiccup of the server (core/download-retry.md). Null for an answer that is not the file. */
+export const siteText = (url: string, fetchImpl: FetchLike, read: (res: Response) => Promise<string>): Promise<string | null> =>
+  askAgain(
+    async (get) => {
+      const res = await get(url)
+      return res.ok ? read(res) : null
+    },
+    { fetch: fetchImpl as Get, tryMs: 15_000, totalMs: 30_000 },
+  )
+
 export const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
 /**
@@ -91,72 +102,6 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
 
 /** Item in the chosen language (the core's rule), with the manager's item type. */
 export const localize = (m: CatalogItem, lang: string): CatalogItem => localizeItem(m as unknown as CoreItem, lang) as unknown as CatalogItem
-
-/** Connector name in "claude mcp add [options] NAME ...". */
-export function mcpNameFromCommand(cmd: string): string | null {
-  const t = String(cmd).split(/\s+/)
-  const i = t.findIndex((x, n) => x === 'add' && t[n - 1] === 'mcp')
-  if (i < 0) return null
-  const withValue = new Set(['--scope', '-s', '--transport', '-t', '-e', '--env', '--header', '-H'])
-  for (let n = i + 1; n < t.length; n++) {
-    const w = t[n]!
-    if (w === '--') return null
-    if (withValue.has(w)) {
-      n++
-      continue
-    }
-    if (w.startsWith('-')) continue
-    return w
-  }
-  return null
-}
-
-export type MatchIndex = Record<'plugin' | 'pluginName' | 'mcp' | 'skill' | 'repo' | 'dir' | 'cmd' | 'npm' | 'mkt', Map<string, Set<string>>>
-
-const add = (map: Map<string, Set<string>>, k: string | null | undefined, v: string) => {
-  if (!k) return
-  if (!map.has(k)) map.set(k, new Set())
-  map.get(k)!.add(v)
-}
-
-function indexCommand(idx: MatchIndex, c: string, id: string) {
-  let r: RegExpExecArray | null
-  for (const re of [/claude plugin install\s+([\w.-]+)@([\w.-]+)/, /plugin enable\s+([\w.-]+)@([\w.-]+)/]) {
-    if (!(r = re.exec(c))) continue
-    add(idx.plugin, `${r[1]}@${r[2]}`, id)
-    add(idx.pluginName, r[1], id)
-  }
-  if ((r = /claude plugin marketplace add\s+([\w.-]+\/[\w.-]+)/.exec(c))) add(idx.mkt, r[1]!.toLowerCase(), id)
-  const mcp = /claude mcp add\b/.test(c) ? mcpNameFromCommand(c) : null
-  if (mcp) add(idx.mcp, mcp, id)
-  if ((r = /skills(?:@[\w.]+)? add\s+([\w.-]+\/[\w.-]+)/.exec(c))) {
-    add(idx.repo, r[1]!.toLowerCase(), id)
-    const s = /--skill\s+['"]?([\w.-]+)['"]?/.exec(c)
-    if (s && s[1] !== '*') add(idx.skill, s[1], id)
-  }
-  if ((r = /npm (?:install|i) (?:-g|--global)\s+(@?[\w.-]+(?:\/[\w.-]+)?)/.exec(c))) add(idx.npm, r[1], id)
-}
-
-/** Indexes to recognize what is on the computer. */
-export function buildMatchIndex(cat: Catalog): MatchIndex {
-  const idx: MatchIndex = { plugin: new Map(), pluginName: new Map(), mcp: new Map(), skill: new Map(), repo: new Map(), dir: new Map(), cmd: new Map(), npm: new Map(), mkt: new Map() }
-  for (const m of cat.items) {
-    const i = m.i || {}
-    // An item of a newer app that this one never knew has only what recognizes it (core/catalog-validate-download.md R26).
-    const lines = [...(i.t === 'cmd' || m.newer ? i.c || [] : []), ...(i.t === 'repo' || m.newer ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
-    for (const c of lines) indexCommand(idx, c, m.id)
-    add(idx.repo, String(m.repo).toLowerCase(), m.id)
-    if (i.url) add(idx.repo, repoFromUrl(i.url), m.id)
-    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile' || (m.newer && i.t === 'info' && i.dir)) add(idx.dir, String(i.dir).toLowerCase(), m.id)
-    if (i.t === 'skilldir') add(idx.skill, i.dir, m.id)
-    for (const s of m.detect?.skills || []) add(idx.skill, s, m.id)
-    for (const x of m.detect?.cmd || []) add(idx.cmd, x, m.id)
-  }
-  return idx
-}
-
-/** Only returns when the answer is unique: better to not recognize than to recognize wrong. */
-export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
 export const validDate = (d: string | undefined) => {
   const t = Date.parse(d || '')
@@ -234,9 +179,9 @@ export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typ
 export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | undefined, fetchImpl: FetchLike, current?: Feed | null): Promise<Feed | null> {
   if (!site || !httpsOrigin(site)) return null
   try {
-    const res = await fetchImpl(siteFile(site, 'app.json'), { signal: AbortSignal.timeout(15000) })
-    if (!res.ok) return null
-    const raw = (await res.json()) as Feed
+    const text = await siteText(siteFile(site, 'app.json'), fetchImpl, (res) => readLimited(res, MAX_FEED_BYTES))
+    if (text === null) return null
+    const raw = JSON.parse(text) as Feed
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== 1) return null
     const generatedAt = Date.parse(raw.generatedAt || '')
     if (current?.generatedAt && validDate(current.generatedAt) && !(generatedAt > Date.parse(current.generatedAt))) return null

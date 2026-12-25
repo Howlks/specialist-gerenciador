@@ -1,5 +1,5 @@
 import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
-import { installedVersionOf } from '@specialist-agent/core/pinning'
+import { pinnedNpm } from '@specialist-agent/core/pinning'
 import { packagesText } from '@specialist-agent/core/package-provenance'
 import { readingText } from '@specialist-agent/core/security-reading'
 import type { CatalogItem } from '../../../../shared/catalog'
@@ -110,7 +110,7 @@ export function SecuritySection({ item: m, installed }: { item: CatalogItem; ins
   const sg = m.security
   const n = securityLevel(m)
   const label = securityLabel(m)
-  const ours = installed?.npm && installed.version ? installedVersionOf(m.i, installed.npm) : null
+  const ours = installed?.npm && installed.version ? pinnedNpm(m, installed.npm) : null
   const other = !!ours && ours !== installed!.version
   if (!sg || !n) return null
   const signals = sg.findings.filter((x) => x.level !== 'info')

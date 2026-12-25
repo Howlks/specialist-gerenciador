@@ -1,6 +1,7 @@
 // The contract between the manager window and the local agent.
 // Each function becomes POST /api/call/<name> (body: the argument list); each event arrives through GET /api/events (SSE).
 import type { GitHubCounts } from '@specialist-agent/core/github-counts'
+import type { Limits } from '@specialist-agent/core/sandbox'
 import type { Catalog } from './catalog.ts'
 import type {
   AnalysisResult,
@@ -51,6 +52,9 @@ import type {
   SkillTo,
   SettingsResult,
   UnifyResult,
+  RuleApplyResult,
+  RulePlanResult,
+  RuleRequest,
   UsageByDays,
   WebExportResult,
   WebRecord,
@@ -61,9 +65,10 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   /** ai: where the skills and connectors go (default Claude Code); an AI that is not on the computer is refused. */
-  plan(ids: string[], ai?: InstallAi): Promise<Plan>
+  /** limits: the ones the person typed for the connectors of the plan. */
+  plan(ids: string[], ai?: InstallAi, limits?: Limits): Promise<Plan>
   /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
-  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi): Promise<Job | null>
+  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource, ai?: InstallAi, limits?: Limits): Promise<Job | null>
   update(keys: string[], from?: UrlSource): Promise<Job | null>
   /** `mark` (here and in `remove`): the `Entry.mark` of the row that was clicked. When the key is another one's now, the answer is null and nothing changes. */
   toggle(key: string, on: boolean, from?: UrlSource, mark?: string): Promise<Job | null>
@@ -87,6 +92,8 @@ export interface SaCalls {
   pickFolder(): Promise<string | null>
   decode(code: string): Promise<string[] | null>
   dismissRequest(): Promise<null>
+  /** The user said no to a profile request of the terminal in this window: it leaves the others too (core/profile-requests.md R6). */
+  dismissProfileRequest(request: ProfileRequest): Promise<null>
   webList(): Promise<WebRecord[]>
   /** Builds the item's .zip files when one is missing or out of date (on-the-web.md R10). */
   webExport(key: string): Promise<WebExportResult>
@@ -129,10 +136,10 @@ export interface SaCalls {
   backupList(): Promise<BackupList>
   /** "Fazer cópia agora": sends the library and profiles to Drive; only with the window key (R1 to R11). */
   backupNow(): Promise<BackupResult>
-  /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
-  backupPlan(id: string): Promise<RestoreResult>
+  /** The plan of restoring that copy; changes nothing, only with the window key (R13). `different`: also the other version of what is here (R14b). */
+  backupPlan(id: string, different: boolean): Promise<RestoreResult>
   /** Restores that copy, only if the plan is still the one with this mark, never replacing anything here; only with the window key (R14). */
-  backupRestore(id: string, mark: string): Promise<RestoreResult>
+  backupRestore(id: string, mark: string, different: boolean): Promise<RestoreResult>
   /** The Claude Code hooks and permission rules, with where each comes from; reads only (hooks-and-permissions.md R2). */
   hooksAndPermissions(): Promise<HooksView>
   /** Switches a user, project or local hook or rule off, as a queue job; only with the window key (R6). null: not switchable now. */
@@ -171,14 +178,20 @@ export interface SaCalls {
   gitBackup(): Promise<GitBackupInfo>
   /** The plan of a send (`sent` null), or the send, only if the plan is still the one shown; only with the window key (R4, R5). `url` null: the repository kept. */
   gitPush(url: string | null, sent: GitSent | null): Promise<GitPushResult>
-  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). */
-  gitPull(url: string | null, mark: string | null): Promise<GitPullResult>
+  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). `different`: also the other version of what is here. */
+  gitPull(url: string | null, mark: string | null, different: boolean): Promise<GitPullResult>
   /** The security analysis of an installed thing (`key`) or of a public GitHub repository (`url`); only with the window key, kept nowhere (manager/analyze-in-the-window.md R1). */
   analyze(target: { key: string } | { url: string }, network: boolean): Promise<AnalysisResult>
+  /** Stops the analysis that is running, which then answers `stopped`; false: there was none. Only with the window key (R10). */
+  stopAnalysis(): Promise<boolean>
   /** The instruction and rule files each AI reads, in every conversation or also in one project (its id); reads only (manager/rules-and-overlap.md R2). */
   rules(project: string | null): Promise<RulesView>
   /** Creates the CLAUDE.md that reads AGENTS.md in that project, never over a file; only with the window key (R6). */
   unifyRules(project: string): Promise<UnifyResult>
+  /** What installing or removing a rule would do. Writes nothing; a catalog rule is downloaded, so it needs the window key. */
+  rulePlan(request: RuleRequest): Promise<RulePlanResult>
+  /** Does the plan that was shown (`mark`). `read`: the warning was read. */
+  ruleApply(request: RuleRequest, mark: string, read: boolean): Promise<RuleApplyResult>
   /** What is repeated between the global folders and the projects; reads only, in a separate thread (R8). */
   overlap(): Promise<OverlapView>
   /** What storing one item in the library (on: bringing it back) would do; reads only. null: it is not there to move. */
@@ -211,6 +224,8 @@ export interface SaEvents {
   request: PlanRequest | null
   /** Sent only to the windows that say they show it (`PROFILE_REQUESTS`); nothing is kept. */
   profileRequest: ProfileRequest
+  /** A profile request that a window answered with a no; with a yes, the job says it. */
+  profileAnswered: ProfileRequest
   catalog: Catalog
   feed: Feed
   /** The community packs, when a newer file came from the site (community.md R2). */
@@ -235,7 +250,7 @@ export interface SaApi extends SaCalls {
 const CALL_NAMES: Record<keyof SaCalls, true> = {
   boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
-  pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webMarkSent: true, webForget: true,
+  pickFolder: true, decode: true, dismissRequest: true, dismissProfileRequest: true, webList: true, webExport: true, webMarkSent: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
@@ -248,10 +263,10 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   profiles: true, profilePreview: true, restorePreview: true, profileSave: true, profileDelete: true, profilePin: true, budgetSave: true, profileApply: true, profileRestore: true,
   sessions: true,
   gitBackup: true, gitPush: true, gitPull: true,
-  analyze: true,
-  rules: true, unifyRules: true, overlap: true, libraryPreview: true, libraryMove: true,
+  analyze: true, stopAnalysis: true,
+  rules: true, unifyRules: true, rulePlan: true, ruleApply: true, overlap: true, libraryPreview: true, libraryMove: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'profileAnswered', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
 

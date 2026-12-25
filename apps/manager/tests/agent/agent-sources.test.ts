@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSy
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { agentFileId, agentFiles, agentTrashFolders, pathKey, projectAgentDirs, projectFolders, resolveAgents } from '../../src/agent/agent-sources'
+import { readRemovals } from '@specialist-agent/core/node/removals'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
@@ -136,7 +137,7 @@ function agent(folders: Record<string, string[]>) {
   const settings = createSettings(ctx)
   const c = createController({ ctx, here, settings, registry: createRegistry(ctx), lang: () => 'pt', version: '0.0.0', emit: () => undefined, fetch: async () => Promise.reject(new Error('sem rede')), openUrl: () => undefined, trash: async () => false })
   const trashed: string[] = []
-  const system = { trash: async (p: string) => (trashed.push(p), true) }
+  const system = { trash: async (p: string) => (trashed.push(p), '/trash/x.md') }
   const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate: {}, account: {}, system, autoLang: () => 'pt' } as never)
   const call = (method: string, args: unknown[], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<unknown>
   return { home, ctx, c, call, trashed }
@@ -164,13 +165,15 @@ describe('agentSources and removeAgent calls (usage.md R19 and R21)', () => {
     expect(await call('removeAgent', ['../../etc/passwd'])).toEqual({ ok: false, kept: null })
     expect(await call('removeAgent', ['Explore'])).toEqual({ ok: false, kept: null })
     expect(trashed).toEqual([])
-    expect(await call('removeAgent', ['mine'])).toEqual({ ok: true, kept: null })
+    expect(await call('removeAgent', ['mine'])).toEqual({ ok: true, kept: '/trash/x.md' })
     expect(trashed).toEqual([file])
+    // The same record as any other removal, for `remove --undo`.
+    expect(readRemovals(ctx.home).map((b) => b.items)).toEqual([[{ id: 'claude:agent:mine', name: 'mine', ai: 'claude', kind: 'files', from: file, to: '/trash/x.md' }]])
   })
 
-  test('remove reports where the app kept the file when the system trash did not take it, and a refusal', async () => {
+  test('remove reports where the app kept the file, and a refusal', async () => {
     let answer: boolean | string = '/trash/mine.md'
-    const c = { agentSources: () => [{ name: 'mine', kind: 'user', path: '/casa/.claude/agents/mine.md' }] }
+    const c = { agentSources: () => [{ name: 'mine', kind: 'user', path: '/casa/.claude/agents/mine.md' }], recordRemoved: () => undefined }
     const rpc = createRpc({ c, ctx: {}, settings: {}, registry: {}, selfUpdate: {}, account: {}, system: { trash: async () => answer }, autoLang: () => 'pt' } as never)
     const remove = () => rpc.call('removeAgent', ['mine'], { languages: [], confirmed: true })
     expect(await remove()).toEqual({ ok: true, kept: '/trash/mine.md' })
@@ -212,8 +215,8 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
     await expect(call('removeAgent', ['reviewer', siteFile])).rejects.toThrow()
     await expect(call('removeAgent', ['reviewer', 1])).rejects.toThrow()
     expect(trashed).toEqual([])
-    expect(await call('removeAgent', ['reviewer', agentFileId(siteFile)])).toEqual({ ok: true, kept: null })
-    expect(await call('removeAgent', ['reviewer', agentFileId(storeFile)])).toEqual({ ok: true, kept: null })
+    expect(await call('removeAgent', ['reviewer', agentFileId(siteFile)])).toEqual({ ok: true, kept: '/trash/x.md' })
+    expect(await call('removeAgent', ['reviewer', agentFileId(storeFile)])).toEqual({ ok: true, kept: '/trash/x.md' })
     expect(trashed).toEqual([siteFile, storeFile])
   })
 
@@ -234,7 +237,7 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
     expect(after.also![0]!.path).toBe(storeFile)
     const { c, call, trashed } = agent({ reviewer: [site, store] })
     await c.refreshUsage()
-    expect(await call('removeAgent', ['reviewer', confirmed.id])).toEqual({ ok: true, kept: null })
+    expect(await call('removeAgent', ['reviewer', confirmed.id])).toEqual({ ok: true, kept: '/trash/x.md' })
     expect(trashed).toEqual([siteFile])
   })
 

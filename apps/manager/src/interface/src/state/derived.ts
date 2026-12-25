@@ -10,8 +10,14 @@ export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).include
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 
+/** What the team policy judges an entry by: its catalog item and the ones its connectors run under another name (core/team-policy.md R21). */
+export const policyIds = (e: Entry): string[] => [...(e.itemId ? [e.itemId] : []), ...(e.runs ?? [])]
+
 /** Whether the team policy does not let this item be used (core/team-policy.md R18). */
-export const isRefused = (scan: ScanState, e: Entry) => !!e.itemId && !!scan.policy?.refused[e.itemId]
+export const isRefused = (scan: ScanState, e: Entry) => policyIds(e).some((id) => !!scan.policy?.refused[id])
+
+/** Whether "Atualizar" shows: the agent can update it from here, and neither our review nor the policy stops the version it would get (core/team-policy.md R23). */
+export const canUpdate = (scan: ScanState, e: Entry) => e.can.update && !scan.noUpdate?.[e.key]
 
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
@@ -44,12 +50,12 @@ export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
 export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
 
 export function counts(scan: ScanState, entries: readonly Entry[] = scan.entries) {
-  // upAllowed: the ones with an update that can be updated from here (can.update), the ones "Atualizar tudo" sends.
+  // upAllowed: the ones with an update that can be updated from here (canUpdate), the ones "Atualizar tudo" sends.
   const n = { all: entries.length, up: 0, upAllowed: 0, off: 0, dead: 0, stale: 0 }
   for (const e of entries) {
     const s = statusOf(scan, e)
     if (s === 'update') n.up++
-    if (s === 'update' && e.can.update) n.upAllowed++
+    if (s === 'update' && canUpdate(scan, e)) n.upAllowed++
     if (s === 'discontinued') n.dead++
     if (s === 'stale') n.stale++
     if (e.enabled === false) n.off++
@@ -65,7 +71,7 @@ export function nameOf(e: Entry, entries: Entry[], byId: Record<string, CatalogI
   return twins ? `${c.tx(m, 'name')} · ${e.id.split('@')[0]}` : c.tx(m, 'name')
 }
 
-export const typeOf = (e: Entry) => (['plugin', 'mod', 'skill', 'agent', 'mcp'].includes(e.kind) ? e.kind : 'app')
+export const typeOf = (e: Entry) => (['plugin', 'mod', 'skill', 'agent', 'mcp', 'rule'].includes(e.kind) ? e.kind : 'app')
 
 const hasInventory = (e: Entry) => {
   const inv = e.inventory
@@ -193,8 +199,10 @@ export function sourceLine(e: Entry, t: Translate, home?: string | null): string
     // With more than two, the line gives the count: the drawer and the remove modal have the names.
     const also = e.alsoIn || []
     const ai = AI_LABEL[e.ai!] + (also.length > 1 ? ' + ' + t('src.moreAis', also.length) : also.length ? ' + ' + AI_LABEL[also[0]!] : '')
-    if (e.stored) return `${ai} · ${t('src.stored')}`
-    if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}`
+    // Two of the same name in one AI may be in two files: the line says which.
+    const file = (e.stored && e.file && e.description ? ' · ' + e.description : '') + (e.file ? ' · ' + e.file : '')
+    if (e.stored) return `${ai} · ${t('src.stored')}${file}`
+    if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}${file}`
     return `${ai} · ${tildePath(e.path || e.id, home)}`
   }
   if (e.source === 'plugin') return e.id

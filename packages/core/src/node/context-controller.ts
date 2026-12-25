@@ -4,6 +4,7 @@
 // `specialist-router` router, which tells the AI to call `find_skills` on the `specialist-agent` connector, run as
 // `npx -y specialist-agent mcp --compact`. The library protects both names and removes them on restore like its own.
 import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import {
   MANAGER_SERVER_NAME,
@@ -17,12 +18,13 @@ import {
   createController,
   createCursorAdapter,
   createTableAdapter,
+  createToolFilters,
   cursorPaths,
-  findProfile,
   language,
-  readJson,
+  maskSecrets,
+  mcpNamesCost,
   readMeasurements,
-  readTextStrict,
+  toolCost,
   MEASUREMENTS_FILE,
   type Adapter,
   type Ai,
@@ -39,15 +41,19 @@ import {
   type ReportSignal,
   type RouterPlan,
   type SecurityReport,
+  type StoreOptions,
   type Summary,
   type TableAi,
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
 import { withNewer } from '../newer-types.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
+import { connectorItems, connectorSummary } from '../connector-items.ts'
 import { withInstructions } from './instructions.ts'
 import type { Catalog } from '../types.ts'
-import { createToolFilters, toolsFor, type ConnectorItem, type ToolFilterChange, type Wanted } from './tool-filters.ts'
+import { canFilterTools } from '../ais.ts'
+import { createItemLinker } from './installed-links.ts'
+import { configsOf } from './connector-configs.ts'
 
 export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 
@@ -133,49 +139,22 @@ function tableRouter(env: Environment, base: Adapter): RouterPlan {
   }
 }
 
-/**
- * OpenCode's adapter, writing a new connector as `mcp.<name>`. The library writes `mcp.servers.<name>`, and OpenCode 1.18.0
- * and older refuse to start with it ("Configuration is invalid"); `mcp.<name>` works in every 1.x tried, 1.0.224 to 1.19.6,
- * also next to a `mcp.servers`. A file that already has `mcp.servers` keeps that place: only newer versions open it.
- * Goes away when specialist-context 3.1.1 is on npm: the library then writes it this way itself.
- */
-function createOpenCodeAdapter(env: Environment): Adapter {
-  const base = createTableAdapter('opencode', env)
-  return {
-    ...base,
-    serverLever(name) {
-      const lever = base.serverLever!(name)
-      if (lever.mode !== 'json') return lever
-      const servers = readJson<{ mcp?: { servers?: { type?: unknown } } }>(lever.file, {})?.mcp?.servers
-      // With a `type` it is a connector called "servers", in the older shape.
-      const has = !!servers && typeof servers === 'object' && typeof servers.type !== 'string'
-      return has ? lever : { ...lever, key: ['mcp', name] }
-    },
-  }
-}
-
 type Router = (env: Environment, base: Adapter, options?: { project?: boolean }) => RouterPlan
 
 const ROUTERS: Record<Ai, { create: (env: Environment) => Adapter; router: Router }> = {
   claude: { create: createClaudeAdapter, router: claudeRouter },
   cursor: { create: createCursorAdapter, router: cursorRouter },
   codex: { create: createCodexAdapter, router: codexRouter },
-  ...(Object.fromEntries(TABLE_AIS.map((ai) => [ai, { create: (env: Environment) => (ai === 'opencode' ? createOpenCodeAdapter(env) : createTableAdapter(ai, env)), router: tableRouter }])) as Record<TableAi, { create: (env: Environment) => Adapter; router: Router }>),
+  ...(Object.fromEntries(TABLE_AIS.map((ai) => [ai, { create: (env: Environment) => createTableAdapter(ai, env), router: tableRouter }])) as Record<TableAi, { create: (env: Environment) => Adapter; router: Router }>),
 }
 
 /** The adapter of an AI as the library makes it (without the manager's router). */
 export const adapterOf = (ai: Ai, env: Environment): Adapter => ROUTERS[ai].create(env)
 
-/** The files a profile change touches, with the one that holds its tool filter. */
-export const withFilterFile = (files: readonly string[], change: ProfileChangeResult): string[] => {
-  const file = change.toolFilters?.file
-  return file && !files.includes(file) ? [file, ...files] : [...files]
-}
-
 /** The library writes its own connector's name in the router lines: here the connector is the manager's. */
 const managerLine = (line: string) => (line.startsWith(`${SERVER_NAME} (MCP`) ? MANAGER_SERVER_NAME + line.slice(SERVER_NAME.length) : line)
 /** A rule is read when the session starts, so changing one also asks for a new session. */
-const withManagerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine), restartNeeded: r.restartNeeded || [...r.enable, ...r.store].some((i) => i.kind === 'rule') })
+const managerLines = <T extends ChangeResult>(r: T): T => ({ ...r, router: r.router.map(managerLine), restartNeeded: r.restartNeeded || [...r.enable, ...r.store].some((i) => i.kind === 'rule') })
 
 const NOT_COMPACT = {
   pt: 'O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.',
@@ -242,17 +221,11 @@ export function withoutManagerItems(r: SecurityReport): SecurityReport {
   }
 }
 
-/** The library's change of a profile, plus what it does to the tools of each connector (per-tool-profile.md R16). */
-export interface ProfileChangeResult extends ChangeResult {
-  /** Only when the profile names tools, or a profile that did leaves. */
-  toolFilters?: ToolFilterChange
-}
-
-/** A connector's tools in one AI (`context --tools`). `tools` is missing when the connector was never measured. */
-export interface ConnectorTools {
-  ai: Ai
-  item: ContextItem
-  tools?: { name: string; tokens: number; on: boolean }[]
+/** What the profile editor shows of a connector (manager/profiles-screen.md R13); `on`: the person's own files do not turn the tool off. */
+export interface MeasuredTools {
+  /** Only the names load, so that is all each tool weighs. */
+  namesOnly: boolean
+  tools: { name: string; tokens: number; on: boolean }[]
 }
 
 export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapters' | 'cli' | 'catalog'> {
@@ -271,16 +244,34 @@ function withAgentNames(asked: Catalog | null | undefined): Catalog | null | und
   return { ...catalog, items: catalog.items.map((m) => (m.i?.t === 'agentfile' ? { ...m, detect: { ...(m.detect as object | undefined), skills: (m.i.agents ?? []).map((a) => a.name) } } : m)) }
 }
 
-/** A connector name that points to none, or to more than one. `userInput`: the terminal prints only the message. */
-export class ConnectorNameError extends Error {
-  readonly userInput = true
-  readonly code: 'not-found' | 'ambiguous'
-  constructor(code: 'not-found' | 'ambiguous', message: string) {
-    super(message)
-    this.name = 'ConnectorNameError'
-    this.code = code
-  }
+/**
+ * The items with what each connector runs (core/team-policy.md R21): `runs`, the catalog items it is under another name, and
+ * a description that says the command when the library's would show only an address or another package. A plugin
+ * answers for the connectors it brings.
+ */
+function withRuns(base: Adapter, items: readonly ContextItem[], catalog: Catalog | null | undefined): ContextItem[] {
+  if (!items.some((i) => i.kind === 'mcp' || i.kind === 'plugin')) return [...items]
+  const find = configsOf(base)
+  const servers = base.allServers?.() ?? []
+  const idsOf = (config: unknown, name?: string) => (catalog ? connectorItems(config, catalog.items, name) : [])
+  return items.map((i): ContextItem => {
+    const configs = i.kind === 'mcp' ? [find(i)] : i.kind === 'plugin' ? servers.filter((s) => s.plugin && s.plugin.id === i.name).map((s) => s.config) : []
+    const runs = [...new Set(configs.flatMap((c) => idsOf(c, i.kind === 'mcp' ? i.name : undefined)))].filter((id) => id !== i.catalogId)
+    const description = i.kind === 'mcp' ? connectorSummary(configs[0], i.description) : null
+    return runs.length || description ? { ...i, ...(description ? { description: maskSecrets(description) } : {}), ...(runs.length ? { runs } : {}) } : i
+  })
 }
+
+/**
+ * How a change that may bring items back is asked for: a simulation or, for real, with the items that were judged
+ * (`judged`). The library stops, with nothing done, when anything else would come back (core/team-policy.md R23).
+ */
+export type Judged = { simulate: true } | { simulate?: false; approved: readonly string[] }
+
+/** The items of a simulated change that would come back, for the real one to bring those and no other. */
+export const judged = (changes: ChangeResult | readonly ChangeResult[]): { approved: string[] } => ({
+  approved: [changes].flat().flatMap((r) => r.enable.flatMap((i) => (i.storedRef ? [i.storedRef] : []))),
+})
 
 /**
  * The library's controller with the manager's router and connector in each AI. The connector is left out of `servers()`,
@@ -288,198 +279,50 @@ export class ConnectorNameError extends Error {
  */
 export function createContextController(options: ContextControllerOptions = {}) {
   const bases: Partial<Record<Ai, Adapter>> = {}
-  /** Connectors the profile keeps only through its `tools`: the library does not read that key, so it must not stash them. */
-  const held = new Set<string>()
-  const hold = (ai: Ai, i: ContextItem): ContextItem => (i.kind === 'mcp' && i.scope === 'user' && held.has(`${ai}:${i.name}`) ? { ...i, manageable: false } : i)
+  // What is installed is recognized and judged even when only a newer app installs it (core/catalog-validate-download.md R26).
+  const installed = options.catalog && withNewer(options.catalog)
+  /** An item with the catalog's id by the manager's link, when the library's, by the name, has none (team-policy.md R19). */
+  const link = createItemLinker({ catalog: installed, home: options.home || homedir() })
+  const linked = <T extends ContextItem>(i: T): T => {
+    const id = i.catalogId ? null : link(i)
+    return id ? { ...i, catalogId: id } : i
+  }
   const adapters = Object.fromEntries(
     (Object.keys(ROUTERS) as Ai[]).map((ai) => [
       ai,
       (env: Environment): Adapter => {
         const base = (bases[ai] = ROUTERS[ai].create(env))
-        return { ...base, inventory: (m) => withInstructions(ai, env, filters.weigh(ai, base, base.inventory(m), m).map((i) => hold(ai, i))), servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
+        return { ...base, inventory: (m) => withInstructions(ai, env, base.inventory(m).map(linked)), servers: () => base.servers().filter((s) => s.name !== MANAGER_SERVER_NAME), router: (o) => ROUTERS[ai].router(env, base, o) }
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>
   const ctl = createController({ ...options, catalog: withAgentNames(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
-  const filters = createToolFilters({ root: ctl.root, environment: ctl.environment, ...(options.now ? { now: options.now } : {}) })
 
-  /** The profile as the library must read it: a connector in `tools` counts as one in `include` (`exclude` still wins). */
-  const withTools = (p: Profile): Profile => (p.tools ? { ...p, include: [...p.include, ...Object.keys(p.tools).map((k) => k.trim())] } : p)
-  /** The profile a name points to; an unknown name stays a name, and the library answers with its own error. */
-  const target = (name: string | Profile): string | Profile => {
-    const p = typeof name === 'string' ? findProfile(ctl.profiles(), name) : name
-    return p?.tools ? withTools(p) : name
+  /** A stashed item never went through the inventory: it gets its link here. */
+  const withManagerLines = <T extends ChangeResult>(r: T): T => managerLines({ ...r, enable: r.enable.map(linked), store: r.store.map(linked), pinned: r.pinned.map(linked) })
+  /** The same, with what each connector runs. */
+  const behind = <T extends ChangeResult>(r: T): T => {
+    const mark = (list: ContextItem[]) => withRuns(bases[r.ai]!, list, installed)
+    const done = withManagerLines(r)
+    return { ...done, enable: mark(done.enable), store: mark(done.store) }
   }
 
-  const isOnAfter = (r: ChangeResult) => {
-    const on = new Set(r.enable.map((i) => i.id))
-    const off = new Set(r.store.map((i) => i.id))
-    return (i: ContextItem) => on.has(i.id) || (i.enabled && !i.inLibrary && !off.has(i.id))
-  }
+  const toolFilters = () => createToolFilters({ root: ctl.root, environment: ctl.environment, lib: ctl.library, ...(options.now ? { now: options.now } : {}) })
 
-  /** The library's plan (a simulation) with the tools of each connector and the tokens counted with them (R16). */
-  function withFilters(plan: ChangeResult, profile: Profile | null): { result: ProfileChangeResult; wanted: Wanted[] } {
-    const { ai } = plan
-    if (!profile?.tools && !filters.current(ai)) return { result: plan, wanted: [] }
+  /** The measured tools of each connector of an AI a profile can filter, the stashed ones too, by item id; null: the AI has no filter. */
+  function profileTools(ai: Ai): Record<string, MeasuredTools> | null {
+    if (!canFilterTools(ai)) return null
     const items = ctl.items(ai)
-    const from = filters.reader(ai, bases[ai]!, readMeasurements(join(ctl.root, MEASUREMENTS_FILE)), ctl.library.read().stored.filter((g) => g.ai === ai))
-    const isOn = isOnAfter(plan)
-    // `exclude` wins over `tools`: a connector in both is not asked for.
-    const excluded = new Set((profile?.exclude ?? []).map((x) => x.toLowerCase()))
-    const asked = items.filter((i) => ![i.id, i.name, i.catalogId].some((x) => x !== undefined && excluded.has(x.toLowerCase())))
-    const { change, wanted } = filters.plan({ ai, tools: profile?.tools, items: asked, isOn, isPinned: pinMatch(ctl.profilesConfig().pinned), from })
-    const keep = new Map(wanted.map((w) => [w.item.id, w.enabled]))
-    const before = (i: ContextItem) => (i.enabled && !i.inLibrary ? i.tokens : 0)
-    const connectors = items.filter((i) => i.kind === 'mcp')
-    // The library counted each connector as it is now; here, as it is now against as it will be.
-    const changed = new Set([...plan.enable, ...plan.store].filter((i) => i.kind === 'mcp').map((i) => i.id))
-    const others = plan.savings - plan.store.filter((i) => changed.has(i.id)).reduce((n, i) => n + i.tokens, 0) + plan.enable.filter((i) => changed.has(i.id)).reduce((n, i) => n + (i.cost ?? i.tokens), 0)
-    const savings = others + connectors.reduce((n, i) => n + before(i) - (isOn(i) ? from.after(i, keep.get(i.id)) : 0), 0)
-    const touched = change.filtered.length > 0 || change.released.length > 0
-    return { result: { ...plan, savings, restartNeeded: plan.restartNeeded || touched, toolFilters: change }, wanted }
-  }
-
-  /** What was really done, over what was planned: an item that failed counts in neither side. */
-  const settle = (planned: ProfileChangeResult, done: ChangeResult, errors: ChangeResult['errors'], filtered: boolean): ProfileChangeResult => {
-    const failed = new Set(done.errors.map((e) => e.id))
-    const cost = (i: ContextItem) => i.cost ?? i.tokens
-    const lost = planned.store.filter((i) => failed.has(i.id)).reduce((n, i) => n + i.tokens, 0) - planned.enable.filter((i) => failed.has(i.id)).reduce((n, i) => n + cost(i), 0)
-    return {
-      ...planned,
-      enable: planned.enable.filter((i) => !failed.has(i.id)),
-      store: planned.store.filter((i) => !failed.has(i.id)),
-      savings: filtered ? planned.savings - lost : done.savings,
-      errors: [...done.errors, ...errors],
-      router: done.router,
-      simulated: false,
-      ...(filtered || !planned.toolFilters ? {} : { toolFilters: { ...planned.toolFilters, filtered: [], file: null } }),
-    }
-  }
-
-  const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
-
-  function applyProfile(name: string | Profile, ai: Ai, { simulate = false }: { simulate?: boolean } = {}): ProfileChangeResult {
-    const wantedProfile = target(name)
-    const profile = typeof wantedProfile === 'string' ? null : wantedProfile
-    const simulated = ctl.applyProfile(wantedProfile, ai, { simulate: true })
-    const { result: planned, wanted } = withFilters(simulated, profile)
-    if (simulate) return withManagerLines(planned)
-    if (!planned.toolFilters) return withManagerLines(ctl.applyProfile(name, ai))
-    ctl.library.check()
-    return withManagerLines(
-      ctl.library.operation(() => {
-        const file = filters.fileOf(ai)
-        const putBack = filters.release(ai)
-        const start = file ? readTextStrict(file) : null
-        let done: ChangeResult
-        try {
-          done = applyInLibrary(name, simulated, ai)
-        } catch (e) {
-          putBack?.()
-          throw e
-        }
-        try {
-          const failed = new Set(done.errors.map((e) => e.id))
-          // The library already kept the .sa-bak copy of a file it changed in this same operation.
-          const backups = new Set(file && readTextStrict(file) !== start ? [file] : [])
-          filters.write(ai, wanted.filter((w) => !failed.has(w.item.id)), backups)
-          return settle(planned, done, [], true)
-        } catch (e) {
-          return settle(planned, done, [{ id: `${ai}:mcp`, error: errorText(e) }], false)
-        }
+    const stored = ctl.library.read().stored.filter((g) => g.ai === ai)
+    const from = toolFilters().reader(ai, bases[ai]!, readMeasurements(join(ctl.root, MEASUREMENTS_FILE)), stored, items)
+    return Object.fromEntries(
+      items.flatMap((i) => {
+        const r = i.kind === 'mcp' && i.manageable ? from.read(i) : null
+        if (!r) return []
+        const { namesOnly, tools } = r.m
+        return [[i.id, { namesOnly, tools: tools.map((x) => ({ name: x.name, tokens: namesOnly ? mcpNamesCost(i.name, [x]) : toolCost(x), on: !r.off.has(x.name) })) }]]
       }),
     )
-  }
-
-  /** The library's own apply, with the connectors only `tools` keeps: the ones that are on stay, and the stored ones come back. */
-  function applyInLibrary(name: string | Profile, planned: ChangeResult, ai: Ai): ChangeResult {
-    const own = ctl.applyProfile(name, ai, { simulate: true })
-    const ownStore = new Set(own.store.map((i) => i.id))
-    const ownEnable = new Set(own.enable.map((i) => i.id))
-    const stays = own.store.filter((i) => !planned.store.some((x) => x.id === i.id))
-    const comes = planned.enable.filter((i) => !ownEnable.has(i.id))
-    for (const i of stays) held.add(`${ai}:${i.name}`)
-    let done: ChangeResult
-    try {
-      done = ctl.applyProfile(name, ai)
-    } finally {
-      held.clear()
-    }
-    if (!comes.length) return done
-    // Bringing an item back by hand takes it out of the state from before the profiles: here it stays there.
-    const state = ctl.library.read().profiles[ai]
-    const back = ctl.unstore(comes.map((i) => i.id), { ai, noRouter: true })
-    if (state) ctl.library.setProfile(ai, state)
-    return { ...done, enable: [...done.enable, ...back.flatMap((r) => r.enable)], errors: [...done.errors, ...back.flatMap((r) => r.errors)], savings: done.savings + back.reduce((n, r) => n + r.savings, 0) }
-  }
-
-  /** Storing by hand: a connector the profile's filter is inside of goes to the library with the person's own tools. */
-  function store(...[targets, options]: Parameters<typeof ctl.store>): ReturnType<typeof ctl.store> {
-    if (options?.simulate) return ctl.store(targets, options).map(withManagerLines)
-    return ctl.library.operation(() => {
-      const planned = ctl.store(targets, { ...options, simulate: true })
-      const released = new Map<Ai, () => void>()
-      try {
-        for (const r of planned) {
-          const putBack = filters.releaseStored(r.ai, r.store)
-          if (putBack) released.set(r.ai, putBack)
-        }
-        const done = ctl.store(targets, options)
-        // Nothing left the AI (every item failed): its filter goes back.
-        for (const r of done) if (!r.store.length) released.get(r.ai)?.()
-        return done.map((r) => withManagerLines(released.has(r.ai) ? asWeighed(r, planned) : r))
-      } catch (e) {
-        for (const putBack of released.values()) putBack()
-        throw e
-      }
-    })
-  }
-
-  /** The items and the savings by what they weighed with the filter on, which is what leaves the context. */
-  function asWeighed(r: ChangeResult, planned: readonly ChangeResult[]): ChangeResult {
-    const before = new Map(planned.find((p) => p.ai === r.ai)?.store.map((i) => [i.id, i]))
-    const items = r.store.map((i) => before.get(i.id) ?? i)
-    const sum = (list: readonly { tokens: number }[]) => list.reduce((n, i) => n + i.tokens, 0)
-    return { ...r, store: items, savings: r.savings - sum(r.store) + sum(items) }
-  }
-
-  function restore(ai: Ai, { simulate = false }: { simulate?: boolean } = {}): ProfileChangeResult | null {
-    const before = filters.current(ai)
-    if (!before) {
-      const r = ctl.restore(ai, { simulate })
-      return r && withManagerLines(r)
-    }
-    // The library may have no profile active (its own terminal took it out): the filter is still undone.
-    const nothing: ChangeResult = { ai, enable: [], store: [], pinned: [], errors: [], router: [], savings: 0, restartNeeded: false, simulated: simulate }
-    const { result: planned } = withFilters(ctl.restore(ai, { simulate: true }) ?? nothing, null)
-    if (simulate) return withManagerLines(planned)
-    ctl.library.check()
-    return withManagerLines(
-      ctl.library.operation(() => {
-        const putBack = filters.release(ai)
-        try {
-          return settle(planned, ctl.restore(ai) ?? { ...nothing, simulated: false }, [], true)
-        } catch (e) {
-          putBack?.()
-          throw e
-        }
-      }),
-    )
-  }
-
-  /** The connector a name points to in each AI: the whole id, the name or the end of the id, without case (R15). Reads only. */
-  function connectorTools(name: string, ais: readonly Ai[] = ctl.present()): ConnectorTools[] {
-    const tx = textsIn(language())
-    const wanted = name.trim().toLowerCase()
-    const found = ais.flatMap((ai) => {
-      const list = ctl.items(ai).filter((i): i is ConnectorItem => i.kind === 'mcp')
-      const exact = list.filter((i) => i.id.toLowerCase() === wanted)
-      const hits = exact.length ? exact : list.filter((i) => i.name.toLowerCase() === wanted || i.id.toLowerCase().endsWith(':' + wanted))
-      if (hits.length > 1) throw new ConnectorNameError('ambiguous', tx(`"${name}" pode ser mais de um conector: ${hits.map((i) => i.id).join(', ')}. Use o id.`, `"${name}" may be more than one connector: ${hits.map((i) => i.id).join(', ')}. Use the id.`))
-      return hits.map((item): ConnectorTools => (item.costPerTool ? { ai, item, tools: Object.entries(item.costPerTool).map(([tool, tokens]) => ({ name: tool, tokens, on: !!item.enabledTools?.includes(tool) })) } : { ai, item }))
-    })
-    if (!found.length) throw new ConnectorNameError('not-found', tx(`Não achei "${name}" entre os conectores. Veja os nomes com: ${MANAGER_CLI} context --all`, `Could not find "${name}" among the connectors. See the names with: ${MANAGER_CLI} context --all`))
-    return found
   }
 
   /** The manager's connector is on and its command has no --compact. */
@@ -490,14 +333,6 @@ export function createContextController(options: ContextControllerOptions = {}) 
       const line = config ? [config.command, ...(config.args || [])].filter(Boolean).join(' ') : ''
       return on && !/--compact\b/.test(line) && /specialist-agent\b.*\bmcp\b/.test(line) ? [{ ai: r.ai, text: NOT_COMPACT[language()], savings: 0 }] : []
     })
-  }
-
-  /** The library recommends stashing a connector the active profile does not name: one in its `tools` is named. */
-  function keptByTools(summaries: readonly Summary[], r: Recommendation): boolean {
-    const s = summaries.find((x) => x.ai === r.ai)
-    const tools = s?.profile ? findProfile(ctl.profiles(), s.profile)?.tools : undefined
-    const item = tools && s?.items.find((i) => i.kind === 'mcp' && r.command === `library store ${i.id}`)
-    return !!item && toolsFor(tools, item) !== null
   }
 
   /**
@@ -525,65 +360,58 @@ export function createContextController(options: ContextControllerOptions = {}) 
     if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(textsIn(language())(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`, `${MANAGER_SERVER_NAME} is Specialist Agent's own connector: the router creates and removes it. Nothing changed.`)), { userInput: true })
   }
 
+  /** Takes a connector out of its AI's file, with the copy the library keeps. With `item`, the one in that place and no other of the same name. */
+  function removeConnector(ai: Ai, name: string, item?: Pick<ContextItem, 'lever'>): ReturnType<typeof ctl.removeConnector> {
+    notManagerServer(name)
+    return ctl.removeConnector(ai, name, item?.lever ? { lever: item.lever } : {})
+  }
+
   return {
     ...ctl,
+    items: (ai: Ai) => withRuns(bases[ai]!, ctl.items(ai).map(linked), installed),
     /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex...). */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {
       notManagerServer(a[1])
       return ctl.register(...a)
     },
-    removeConnector: (...a: Parameters<typeof ctl.removeConnector>) => {
-      notManagerServer(a[1])
-      return ctl.removeConnector(...a)
-    },
+    removeConnector,
     /** The security report of the AIs read, without the manager's router and connector. Reads only (security-report.md R1, R10). */
     securityReport: (...a: Parameters<typeof ctl.securityReport>) => {
       const r = ctl.securityReport(...a)
       return withoutManagerItems({ ...r, signals: [...r.signals, ...managerSignals(a[0])] })
     },
-    recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries).filter((r) => !keptByTools(summaries, r)), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
+    recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
-    store,
-    unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
+    store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(behind),
+    unstore: (targets: readonly string[], o: Judged & Omit<StoreOptions, 'simulate' | 'approved'>) => ctl.unstore(targets, o).map(behind),
+    context: (...a: Parameters<typeof ctl.context>) => ctl.context(...a).map((s) => ({ ...s, items: withRuns(bases[s.ai]!, s.items, installed) })),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
       return { ...r, router: r.router.map(managerLine) }
     },
     /** Whether the person's Claude Code already has a connector with this name: `claude mcp add` would refuse it. */
     hasClaudeConnector: (name: string) => bases.claude?.servers().some((s) => s.name === name) ?? false,
-    profilePlan: (name: Parameters<typeof ctl.profilePlan>[0], ai: Ai) => ctl.profilePlan(target(name), ai),
-    applyProfile,
+    profilePlan: (...a: Parameters<typeof ctl.profilePlan>) => {
+      const p = ctl.profilePlan(...a)
+      const mark = (list: ContextItem[]) => withRuns(bases[a[1]]!, list.map(linked), installed)
+      return { ...p, enable: mark(p.enable), store: mark(p.store) }
+    },
+    applyProfile: (name: string | Profile, ai: Ai, o: Judged) => behind(ctl.applyProfile(name, ai, o)),
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */
     explainProfile: (...a: Parameters<typeof ctl.explainProfile>) => {
-      const [name, ai] = a
-      const x = ctl.explainProfile(target(name), ai)
-      const change = applyProfile(name, ai, { simulate: true })
-      const own = typeof name === 'string' ? findProfile(ctl.profiles(), name) : name
-      return { ...x, profile: own ?? x.profile, change, files: withFilterFile(x.files, change) }
+      const x = ctl.explainProfile(...a)
+      return { ...x, change: behind(x.change) }
     },
-    restore,
-    connectorTools,
+    restore: (ai: Ai, o: Judged) => {
+      const r = ctl.restore(ai, o)
+      return r && behind(r)
+    },
+    profileTools,
   }
 }
 
 export type ContextController = ReturnType<typeof createContextController>
-
-type PinnedItem = Pick<import('specialist-context').ContextItem, 'id' | 'name' | 'kind'>
-
-/**
- * Whether an item matches a pin of profiles.json (`pinned`): the whole id, the name or the end of the id; a plugin also by
- * its name before the @. The same match as the library's, which applies pins only to `--all` and profiles and does not
- * export it (more-ais-and-manifest.md, Known failures).
- */
-export function pinMatch(pins: readonly string[]): (item: PinnedItem) => boolean {
-  const set = pins.map((p) => String(p).trim().toLowerCase()).filter(Boolean)
-  return (item) => {
-    const id = item.id.toLowerCase()
-    const name = item.name.toLowerCase()
-    return set.some((a) => id === a || name === a || id.endsWith(':' + a) || (item.kind === 'plugin' && name.split('@')[0] === a))
-  }
-}
 
 /**
  * What was looked for when an AI is not on this computer, in both languages; `folder` is its folder and `shown` the way to

@@ -30,12 +30,11 @@ describe('install.sh', () => {
     expect(sh).not.toMatch(/\.nvm|\.volta|fnm_multishells/)
   })
   it('downloads only https URLs, before choosing curl or wget, and asks wget for TLS 1.2 when it knows the option (R11)', () => {
-    const fn = sh.slice(sh.indexOf('buscar() {'), sh.indexOf('baixar() {'))
-    expect(fn.indexOf('case "$1" in https://*) ;;')).toBeGreaterThan(-1)
-    expect(fn.indexOf('case "$1" in https://*) ;;')).toBeLessThan(fn.indexOf('command -v curl'))
+    const fn = sh.slice(sh.indexOf('pedir() {'), sh.indexOf('baixar() {'))
+    expect(sh.match(/\bpedir "/g)).toHaveLength(1)
     expect(fn).toContain("--proto '=https' --tlsv1.2")
-    expect(fn).toContain("grep -q -- '--secure-protocol'; then wget -q --secure-protocol=TLSv1_2")
-    expect(sh).toMatch(/baixar\(\) \{ buscar "\$1" "\$2" \|\| falha /)
+    expect(fn).toMatch(/\*--secure-protocol\*\) set -- wget .*--secure-protocol=TLSv1_2/)
+    expect(fn).toMatch(/buscar\(\) \{\r?\n  case "\$1" in https:\/\/\*\) ;; \*\) falha /)
   })
   it('each step that can fail has a message of its own (R14)', () => {
     const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'start.mjs" open --no-window', 'start.mjs" open ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
@@ -221,8 +220,8 @@ describe('install.ps1', () => {
     const home = mkdtempSync(join(tmpdir(), 'sa-ps1-'))
     const file = join(__dirname, '..', 'public', 'install.ps1')
     // Offline and in a temporary home folder: nothing is downloaded and nothing reaches the real home.
-    const offline = ["function Invoke-RestMethod { throw 'offline (test)' }", "function Invoke-WebRequest { throw 'offline (test)' }", `$env:USERPROFILE = '${home}'`]
-    const friendly = /(Algo deu errado|Something went wrong): offline \(test\)/
+    const offline = ["[Net.WebRequest]::DefaultWebProxy = New-Object Net.WebProxy('http://127.0.0.1:9')", `$env:USERPROFILE = '${home}'`]
+    const friendly = /(Algo deu errado|Something went wrong): \S/
     try {
       const asFile = powershell([...offline, `& '${file}'`, '[Console]::Out.WriteLine("exit=" + $LASTEXITCODE)'])
       expect(asFile.stdout).toMatch(friendly)

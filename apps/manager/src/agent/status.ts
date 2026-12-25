@@ -1,10 +1,11 @@
 // Checks whether each installed thing is up to date, has an update, was discontinued or is stale.
-import { PIN_COMMITS, pinnedCommit } from '@specialist-agent/core/pinning'
+import { PIN_COMMITS, pinnedCommit, pinnedNpm } from '@specialist-agent/core/pinning'
+import { offerRuns } from '@specialist-agent/core/node/plugin-offer'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
 import type { ExecLike } from './exec.ts'
-import { repoFromUrl } from './files.ts'
+import { repoFromUrl } from '@specialist-agent/core/catalog-links'
 
 export const S = { OK: 'current', UPDATE: 'update', DEAD: 'discontinued', STALE: 'stale', UNKNOWN: 'unknown' } as const
 
@@ -71,11 +72,12 @@ export function cmpVersion(a: string, b: string): number {
 }
 
 /** Plugin: compares the installed version with the marketplace one; without a version, compares the commit. */
-export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string } } | null): StatusInfo | null {
+export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string }; mark?: string; runs?: string[] | null | undefined } | null): StatusInfo | null {
   if (!avail) return null
-  if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version } : { status: S.OK, latest: avail.version }
+  const mark = { ...(avail.mark ? { mark: avail.mark } : {}), ...(avail.runs !== undefined ? { runs: avail.runs } : {}) }
+  if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version, ...mark } : { status: S.OK, latest: avail.version }
   const sha = avail.source?.sha
-  if (sha && entry.commit) return sha !== entry.commit ? { status: S.UPDATE, latest: sha.slice(0, 7) } : { status: S.OK }
+  if (sha && entry.commit) return sha !== entry.commit ? { status: S.UPDATE, latest: sha.slice(0, 7), ...mark } : { status: S.OK }
   return null
 }
 
@@ -185,7 +187,8 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
         }
       }
       for (const e of plugins) {
-        const s = pluginStatus(e, claude.marketplaceLatest(e.id))
+        const offer = claude.marketplaceLatest(e.id)
+        const s = pluginStatus(e, offer && { ...offer, runs: offerRuns(offer, cat.items) })
         const reason = old.get(marketplaceOf(e.id) || '')
         put(e, reason && s?.status !== S.UPDATE ? { status: S.UNKNOWN, reason: reason } : s)
         tick(e.name)
@@ -204,12 +207,19 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     }
     await pool(git.filter((e) => !released.get(e)), 4, async (e) => {
       const r = await remoteHeadOrReason(httpsRemote(e.remote)!)
-      if ('head' in r) put(e, r.head === e.commit ? { status: S.OK } : { status: S.UPDATE, latest: r.head.slice(0, 7) })
+      if ('head' in r) put(e, r.head === e.commit ? { status: S.OK } : { status: S.UPDATE, latest: r.head.slice(0, 7), commit: r.head })
       else put(e, { status: S.UNKNOWN, reason: r.reason })
       tick(e.name)
     })
 
-    const npm = entries.filter((e) => e.npm && !e.newer)
+    // A program the catalog installs in an exact version goes to that one, never past it (R24): nothing to ask npm.
+    const pins = new Map(entries.flatMap((e) => (e.npm && !e.newer ? [[e, pinnedNpm(byId[e.itemId || ''], e.npm)] as const] : [])))
+    for (const [e, pin] of pins) {
+      if (!pin) continue
+      put(e, !e.version ? { status: S.UNKNOWN } : cmpVersion(pin, e.version) > 0 ? { status: S.UPDATE, latest: pin } : { status: S.OK })
+      tick(e.name)
+    }
+    const npm = entries.filter((e) => e.npm && !e.newer && !pins.get(e))
     if (npm.length) {
       const r = await exec.tool('npm', ['outdated', '-g', '--json'], { timeout: 60000 })
       const data = npmOutdated(r)

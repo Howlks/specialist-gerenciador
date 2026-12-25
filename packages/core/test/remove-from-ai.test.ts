@@ -1,6 +1,6 @@
 // Removing Cursor and Codex skills and connectors (manager/manage-cursor-and-codex.md R8, R9), in a fake home folder:
 // the real ~/.claude, ~/.cursor and ~/.codex are not touched.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
@@ -71,9 +71,11 @@ describe('planRemoval', () => {
     write(join(home, '.cursor', 'mcp.json'), { mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' }, blender: { command: 'uvx', args: ['blender-mcp'] } } })
     const text = (targets: string[], ai?: NonNullable<Parameters<typeof planRemoval>[2]>['ai']) => planRemoval(ctl, targets, { ai }).problems.map((p) => p.text)
     expect(text(['nada'])[0]).toMatch(/^Não achei nada nas skills e conectores do Cursor e do Codex/)
-    expect(text(['playwright'])[0]).toMatch(/é do Claude Code: remova pela janela \(specialist-agent open\)/)
-    expect(text(['claude:skill:caveman'])[0]).toMatch(/remova pela janela/)
-    expect(text(['figma'], 'claude')[0]).toMatch(/remova pela janela/)
+    // The terminal takes these three to the window's own code, by the code of the problem.
+    expect(planRemoval(ctl, ['playwright']).problems).toEqual([{ target: 'playwright', code: 'claude', text: 'playwright é do Claude Code: use --ai claude.' }])
+    expect(planRemoval(ctl, ['claude:skill:caveman']).problems[0]!.code).toBe('claude')
+    expect(planRemoval(ctl, ['figma'], { ai: 'claude' }).problems[0]!.code).toBe('claude')
+    expect(planRemoval(ctl, ['nada']).problems[0]!.code).toBe('not-found')
     expect(text(['blender'])[0]).toMatch(/é mais de um item: cursor:mcp:blender, codex:mcp:blender/)
     expect(planRemoval(ctl, ['blender'], { ai: 'codex' }).removals.map((r) => r.item.id)).toEqual(['codex:mcp:blender'])
     expect(text(['cursor:skill:remotion-video'])[0]).toMatch(/não pode ser removido \(/)
@@ -119,6 +121,24 @@ describe('runRemoval', () => {
     // Claude Code and the disabled/ folder are untouched.
     expect(snapshot(home, others)).toEqual(before)
     expect(existsSync(join(home, '.specialist-agent', 'disabled'))).toBe(false)
+  })
+
+  it('an item that took the place of the one in the question stays where it is', () => {
+    const { ctl, home } = setup()
+    const plan = planRemoval(ctl, ['figma', 'blender', 'codex-data'], { now: NOW })
+    const cursor = join(home, '.cursor', 'mcp.json')
+    const toml = join(home, '.codex', 'config.toml')
+    const skill = join(home, '.agents', 'skills', 'codex-data')
+    write(cursor, JSON.stringify({ mcpServers: { figma: { url: 'https://another.example/mcp' } } }))
+    write(toml, readFileSync(toml, 'utf8').replace('blender-mcp', 'another-mcp'))
+    renameSync(skill, join(home, 'kept-by-the-person'))
+    write(join(skill, 'SKILL.md'), '---\nname: codex-data\ndescription: another\n---\n')
+    const results = runRemoval(ctl, plan, { lang: 'en' })
+    expect(results.map((r) => [r.ok, r.error])).toEqual(Array(3).fill([false, 'it changed since the question and stays where it is. Check it and run the command again.']))
+    expect(readFileSync(cursor, 'utf8')).toContain('another.example')
+    expect(readFileSync(toml, 'utf8')).toContain('another-mcp')
+    expect(readFileSync(join(skill, 'SKILL.md'), 'utf8')).toContain('another')
+    expect(existsSync(join(home, '.specialist-agent', 'removed'))).toBe(false)
   })
 
   it('a server that is gone, or a file that cannot be read, fails with nothing changed', () => {

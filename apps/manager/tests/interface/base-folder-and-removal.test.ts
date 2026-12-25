@@ -26,11 +26,11 @@ describe('confirm the removal of a system program', () => {
     expect(removeNote({ ...prog, source: 'skill' }, 'mac')).toBe('rm.skill')
   })
 
-  test('removing a skill or a folder warns that it may stay in a folder of the app, and that the job says where (R16)', () => {
+  test("removing a skill or a folder says it goes to the app's trash and how it comes back (R16)", () => {
     for (const lang of ['pt', 'en'] as const) {
       const { tl: t } = translator(lang)
       for (const source of ['skill', 'folder'] as const) {
-        expect(t(removeNote({ ...prog, source, kind: source === 'skill' ? 'skill' : 'app' }, 'linux'))).toMatch(lang === 'pt' ? /pasta do app, e a tarefa diz onde/ : /folder of the app, and the task says where/)
+        expect(t(removeNote({ ...prog, source, kind: source === 'skill' ? 'skill' : 'app' }, 'linux'))).toMatch(lang === 'pt' ? /lixeira do app.*specialist-agent remove --undo/ : /app's trash.*specialist-agent remove --undo/)
       }
     }
   })
@@ -49,6 +49,9 @@ describe("the app's own trash in Settings", () => {
     fireEvent.click(screen.getByRole('button', { name: /Esvaziar/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Esvaziar a lixeira do app?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Esvaziar/ }))
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(emptied).toBe(0)
     fireEvent.click(screen.getByRole('button', { name: /Esvaziar/ }))

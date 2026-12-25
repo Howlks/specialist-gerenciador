@@ -47,7 +47,7 @@ export const newToolsHelp = (row: Row): Partial<Record<Command, () => void>> => 
     row(tx('--folder <pasta>', '--folder <folder>'), tx('olha essa pasta e as pastas dentro dela, em vez dos projetos do Claude Code', "looks at that folder and the folders in it, instead of Claude Code's projects"))
   },
   backup() {
-    say(`  ${c.bold(`${CLI} backup <push | pull | history> [url] [--dry-run] [--yes] [--all]`)}`)
+    say(`  ${c.bold(`${CLI} backup <push | pull | history> [url] [--dry-run] [--yes] [--different] [--all]`)}`)
     say(tx('  Guarda a sua biblioteca e os seus perfis num repositório Git seu, que precisa ser privado, e traz de volta em outro', '  Keeps your library and profiles in a Git repository of yours, which must be private, and brings them back on another'))
     say(tx('  computador. Usa o git instalado e o seu login dele. Chaves, senhas e arquivos .env nunca vão: o item sai da cópia', '  computer. It uses the git you have installed and its login. Keys, passwords and .env files never go: the item stays'))
     say(tx('  ou vai sem o valor, e o plano mostra tudo antes de perguntar.', '  out or goes without the value, and the plan shows everything before asking.'))
@@ -58,6 +58,7 @@ export const newToolsHelp = (row: Row): Partial<Record<Command, () => void>> => 
     title(tx('Opções', 'Options'))
     row('--dry-run', tx('só mostra o plano', 'only shows the plan'))
     row('--yes', tx('faz sem perguntar', 'does it without asking'), '-y')
+    row('--different', tx('no pull, traz também a outra versão do que já está aqui, como mais um item', 'in a pull, also brings the other version of what is already here, as one more item'))
     title(tx('Exemplo', 'Example'))
     say(`    ${CLI} backup push git@github.com:${tx('voce/minha-copia', 'you/my-backup')}.git`)
   },

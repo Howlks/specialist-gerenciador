@@ -2,15 +2,17 @@
 // profiles.json, and a job changes only what the window showed. No real AI folder is touched.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { RunStep } from '../../src/agent/jobs'
-import { measurementKey, measurementsToDisk } from 'specialist-context'
+import { MANAGER_SERVER_NAME, measurementKey, measurementsToDisk } from 'specialist-context'
 import { createProfiles, readDraft } from '../../src/agent/profiles'
 import { createRpc } from '../../src/agent/rpc'
-import type { ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../src/shared/types'
+import { type ProfileChange, type ProfileDraft, type ProfileSaved, type ProfilesView } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
+
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
 
 function write(file: string, text: string | object) {
   mkdirSync(dirname(file), { recursive: true })
@@ -56,7 +58,7 @@ function agent() {
 }
 
 const MINE: ProfileDraft = { id: 'mine', name: 'Meu', description: 'Só vídeo.', keywords: ['video'], categories: [], include: [], exclude: [] }
-const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id) })
+const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id), ...(c!.tools ? { tools: c!.tools } : {}) })
 
 describe('reading (R2, R6, R9)', () => {
   test('each AI with its items, and no path, command or secret; nothing is written', async () => {
@@ -69,7 +71,7 @@ describe('reading (R2, R6, R9)', () => {
     expect(claude.items.map((i) => i.name)).toEqual(expect.arrayContaining(['video-cut', 'sql-helper', 'weather']))
     expect(claude.total).toBe(claude.items.filter((i) => i.enabled).reduce((n, i) => n + i.tokens, 0))
     expect(claude.items.find((i) => i.name === 'weather')).toMatchObject({ kind: 'mcp', estimated: true, manageable: true })
-    const known = ['id', 'name', 'kind', 'tokens', 'enabled', 'manageable', 'estimated', 'stored', 'pinned', 'hooks', 'reason']
+    const known = ['id', 'name', 'kind', 'tokens', 'enabled', 'manageable', 'estimated', 'stored', 'pinned', 'hooks', 'reason', 'tools', 'namesOnly']
     for (const x of v.ais) for (const i of x.items) for (const k of Object.keys(i)) expect(known).toContain(k)
     const text = JSON.stringify(v)
     expect(text).not.toContain(SECRET)
@@ -100,6 +102,24 @@ describe('reading (R2, R6, R9)', () => {
     expect(await a.call('profilePreview', [MINE, 'codex'])).toBeNull()
     expect(await a.call('restorePreview', ['claude'])).toBeNull()
   })
+})
+
+test('an item goes to the library and comes back by itself, and one of the same name kept later does not come in its place (core/team-policy.md R23)', async () => {
+  const a = agent()
+  const servers = () => (JSON.parse(readFileSync(join(a.home, '.claude.json'), 'utf8')) as { mcpServers: Record<string, unknown> }).mcpServers
+  const move = async (id: string, on: boolean) => {
+    await a.call('libraryMove', [id, 'claude', on, shown(await a.call<ProfileChange>('libraryPreview', [id, 'claude', on]))])
+    expect(await a.run()).toMatchObject({ ok: true })
+  }
+  const first = servers()
+  await move('claude:mcp:weather', false)
+  write(join(a.home, '.claude.json'), { mcpServers: { weather: { type: 'stdio', command: 'other' } } })
+  await move('claude:mcp:weather', false)
+  expect(servers()).not.toHaveProperty('weather')
+  const kept = (await a.call<ProfilesView>('profiles')).ais[0]!.items.filter((i) => i.name === 'weather')
+  expect(kept).toHaveLength(2)
+  await move(kept[0]!.id, true)
+  expect(servers().weather).toEqual(first.weather)
 })
 
 describe('writing profiles.json (R5, R7, R10 to R14)', () => {
@@ -153,14 +173,15 @@ describe('writing profiles.json (R5, R7, R10 to R14)', () => {
 
   test('a draft out of shape is refused', () => {
     expect(readDraft(MINE)).toEqual(MINE)
-    for (const bad of [{ id: 'Pin' }, { id: 'pin' }, { id: '../x' }, { name: '' }, { name: 'x'.repeat(41) }, { description: '' }, { keywords: ['two words'] }, { keywords: ['x'.repeat(25)] }, { keywords: Array(61).fill(0).map((_, i) => 'w' + i) }, { categories: 'video' }, { include: [''] }, { exclude: [3] }])
+    for (const bad of [{ id: 'Pin' }, { id: 'pin' }, { id: '../x' }, { name: '' }, { name: 'x'.repeat(41) }, { description: '' }, { keywords: ['two words'] }, { keywords: ['x'.repeat(25)] }, { keywords: Array(61).fill(0).map((_, i) => 'w' + i) }, { categories: 'video' }, { include: [''] }, { exclude: [3] }, { tools: [] }, { tools: { weather: [] } }, { tools: { weather: 'now' } }, { tools: { weather: [''] } }, { tools: { '': ['now'] } }])
       expect(readDraft({ ...MINE, ...bad })).toBeNull()
     expect(readDraft({ ...MINE, extra: 1 })).toEqual(MINE)
+    expect(readDraft({ ...MINE, tools: { weather: ['now'] } })).toEqual({ ...MINE, tools: { weather: ['now'] } })
   })
 })
 
 describe('applying and going back (R16, R17, R19)', () => {
-  test('the job applies what was shown, and going back leaves the files as they were', async () => {
+  test('the job applies what was shown, and going back leaves the files as they were, with the router and its connector', async () => {
     const a = agent()
     const before = snapshot(a.home)
     await a.call('profileSave', [MINE, true])
@@ -179,6 +200,11 @@ describe('applying and going back (R16, R17, R19)', () => {
     expect(a.queue.at(-1)!.kind).toBe('restore')
     expect((await a.run()).ok).toBe(true)
     const after = snapshot(a.home)
+    // The router stays once it is created (core/controller-router-and-suggestion.md R4).
+    const { [MANAGER_SERVER_NAME]: connector, ...servers } = JSON.parse(after['.claude.json']!).mcpServers
+    expect(connector).toBeDefined()
+    expect({ mcpServers: servers }).toEqual(JSON.parse(before['.claude.json']!))
+    delete before['.claude.json']
     for (const f of Object.keys(before)) expect([f, after[f]]).toEqual([f, before[f]])
     expect(await a.call('profileRestore', ['claude', { enable: [], store: [] }])).toBeNull()
   })
@@ -188,7 +214,7 @@ describe('applying and going back (R16, R17, R19)', () => {
     const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
     const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
     write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
-    write(a.file, { version: 1, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather: ['now'] } } } })
+    write(a.file, { version: 1, router: false, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather: ['now'] } } } })
     write(join(a.home, '.claude', 'settings.json'), '{\n  "permissions": { "deny": ["Read(./.env)"] }\n}')
     const files = () => Object.fromEntries(Object.entries(snapshot(a.home)).filter(([f]) => !f.startsWith('.specialist-agent') && !f.endsWith('.sa-bak')))
     const before = files()
@@ -204,6 +230,55 @@ describe('applying and going back (R16, R17, R19)', () => {
     await a.call('profileRestore', ['claude', shown(back)])
     expect((await a.run()).ok).toBe(true)
     expect(files()).toEqual(before)
+  })
+
+  test('the tools chosen in the editor: read with their weight, saved, kept when not sent, taken out when none is left', async () => {
+    const a = agent()
+    const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
+    const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
+    write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
+    const v = await a.call<ProfilesView>('profiles')
+    expect(v.ais.map((x) => [x.ai, x.toolFilter])).toEqual([['claude', true], ['cursor', false]])
+    const weather = v.ais[0]!.items.find((i) => i.name === 'weather')!
+    expect(weather.tools!.map((x) => [x.name, x.on])).toEqual([['now', true], ['week', true], ['alerts', true]])
+    expect(weather.tools!.every((x) => x.tokens > 0)).toBe(true)
+    const mine = { ...MINE, tools: { weather: ['now', 'gone'] } }
+    const c = (await a.call<ProfileChange>('profilePreview', [mine, 'claude']))!
+    expect(c).toMatchObject({ tools: [{ connector: 'weather', on: 1, total: 3 }], unknown: [{ connector: 'weather', tools: ['gone'] }] })
+    expect(existsSync(a.file)).toBe(false)
+    const saved = () => (a.profiles().profiles as Record<string, { tools?: object }>).mine!.tools
+    await a.call('profileSave', [mine, true])
+    expect(saved()).toEqual(mine.tools)
+    await a.call('profileSave', [{ ...MINE, name: 'Outro' }, false])
+    expect(saved()).toEqual(mine.tools)
+    // The list changes between the confirmation and the job: nothing is applied.
+    const before = snapshot(join(a.home, '.claude'))
+    await a.call('profileApply', ['mine', 'claude', shown(c)])
+    await a.call('profileSave', [{ ...MINE, tools: { weather: ['week'] } }, false])
+    expect((await a.run()).log).toMatch(/^! .*Não mudei nada/)
+    expect(snapshot(join(a.home, '.claude'))).toEqual(before)
+    await a.call('profileSave', [{ ...MINE, tools: {} }, false])
+    expect(saved()).toBeUndefined()
+  })
+
+  test('the tools of a connector changed in the profile between the confirmation and the job: nothing changes', async () => {
+    const a = agent()
+    const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
+    const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
+    write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
+    const sky = (weather: string[]) => write(a.file, { version: 1, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather } } } })
+    sky(['now'])
+    const plan = shown(await a.call<ProfileChange>('profilePreview', ['sky', 'claude']))
+    sky(['week'])
+    const before = snapshot(a.home)
+    // A window that does not send the tools is refused as well.
+    for (const sent of [plan, { enable: plan.enable, store: plan.store }]) {
+      await a.call('profileApply', ['sky', 'claude', sent])
+      const r = await a.run()
+      expect([r.ok, r.log]).toEqual([false, expect.stringMatching(/^! .*Não mudei nada/)])
+    }
+    expect(snapshot(a.home)).toEqual(before)
+    for (const bad of [{ tools: 'x' }, { tools: [{}] }, { tools: [{ connector: 'weather', on: 1, total: 3, off: [3] }] }]) await expect(a.call('profileApply', ['sky', 'claude', { ...plan, ...bad }])).rejects.toThrow('plan')
   })
 
   test('something installed between the confirmation and the job: nothing changes, and the log says why', async () => {

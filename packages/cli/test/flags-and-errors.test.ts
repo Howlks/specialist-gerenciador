@@ -1,11 +1,12 @@
 // Flags and errors of the terminal commands: --version together with a command, the Portuguese names of earlier
-// versions refused, --project outside the router, an agent error in rollback and the MCP connector with the core targets. Nothing really runs.
+// versions refused, --project outside the router, an error of the agent and the MCP connector with the core targets. Nothing really runs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { UsageError } from '../src/args.ts'
 import { library } from '../src/commands/library.ts'
-import { cmdRollback, agentRpc, rollback } from '../src/commands/rollback.ts'
+import { agentRpc } from '../src/agent/rpc.ts'
+import { cmdRollback } from '../src/commands/rollback.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools, expandIds } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
@@ -70,51 +71,28 @@ describe('library --project', () => {
 
   it('accepts --project in the router', async () => {
     const requests: unknown[] = []
-    const ctl = { present: () => ['claude'], ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
+    const ctl = { present: () => ['claude'], profilesConfig: () => ({}), ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
     expect(await library(ctl, ['router'], { project: true })).toBe(0)
     expect(requests).toEqual([{ project: true, simulate: false }])
   })
 })
 
-describe('rollback: agent errors, confirmation order and usage', () => {
-  const entry = { key: 'skill:roblox-game', itemId: 'roblox', name: 'Roblox', version: '2.0.0' }
-  const boot = { state: { entries: [entry], previous: { [entry.key]: { version: '1.0.0', at: '2026-11-06T12:00:00Z', how: 'git' } } } }
-  const fakeFetch = (respond: () => Promise<Response>) => (async () => respond()) as unknown as typeof fetch
+describe('rollback: agent errors and usage', () => {
+  const answer = (respond: () => Promise<Response>) => (async () => respond()) as unknown as typeof fetch
 
   it.each([
-    ['tempo esgotado', () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), 'não respondeu em 30 s'],
-    ['rede', () => Promise.reject(new TypeError('fetch failed')), 'não consegui falar com o agente'],
-    ['resposta que não é JSON', () => Promise.resolve(new Response('<html>', { status: 502 })), 'respondeu 502'],
-    ['resposta com erro', () => Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
+    ['no answer in time', () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), 'não respondeu em 30 s'],
+    ['no network', () => Promise.reject(new TypeError('fetch failed')), 'não consegui falar com o agente'],
+    ['an answer that is not JSON', () => Promise.resolve(new Response('<html>', { status: 502 })), 'respondeu 502'],
+    ['an answer with an error', () => Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
     // The agent sends the 200 and hangs before the data: the deadline runs out while reading the response.
-    ['tempo esgotado na leitura da resposta', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })) } as unknown as Response), 'não respondeu em 30 s'],
-  ])('%s: a message for the user and exit 1, without an exception', async (_name, respond, sentence) => {
-    const lines: string[] = []
-    const failures: string[] = []
-    const opened: string[] = []
-    const r = await rollback({ target: 'roblox', call: agentRpc(1, 'x', fakeFetch(respond as () => Promise<Response>)), open: async (goTo) => (opened.push(goTo), 0), say: (l = '') => void lines.push(l), fail: (l) => void failures.push(l) })
-    expect(r).toBe(1)
-    expect(failures.join('\n')).toContain(sentence)
-    expect(failures.join('\n')).toContain('agent status')
-    expect(opened).toEqual([])
+    ['no answer in time while reading', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })) } as unknown as Response), 'não respondeu em 30 s'],
+  ])('the call to the agent, %s: a message for the user', async (_name, respond, sentence) => {
+    await expect(agentRpc(1, 'x', answer(respond as () => Promise<Response>))('boot', [])).rejects.toThrow(sentence)
   })
 
-  it('a good agent answer goes on to the confirmation', async () => {
-    const call = agentRpc(1, 'x', fakeFetch(async () => new Response(JSON.stringify({ ok: true, value: boot }))))
-    expect(await rollback({ target: 'roblox', call, open: async () => 0, say: () => undefined })).toBe(0)
-  })
-
-  it('only asks to confirm after the window opened', async () => {
-    const lines: string[] = []
-    const open = async (r: number) => {
-      lines.push('<abriu>')
-      return r
-    }
-    expect(await rollback({ target: 'roblox', call: async () => boot, open: () => open(0), say: (l = '') => void lines.push(l) })).toBe(0)
-    expect(lines.findIndex((l) => l.includes('Confirme'))).toBeGreaterThan(lines.indexOf('<abriu>'))
-    lines.length = 0
-    expect(await rollback({ target: 'roblox', call: async () => boot, open: () => open(1), say: (l = '') => void lines.push(l) })).toBe(1)
-    expect(lines.join('\n')).not.toContain('Confirme')
+  it('a good answer gives its value', async () => {
+    expect(await agentRpc(1, 'x', answer(async () => new Response(JSON.stringify({ ok: true, value: { a: 1 } }))))('boot', [])).toEqual({ a: 1 })
   })
 
   it('the usage message cites the catalog id and the key', async () => {

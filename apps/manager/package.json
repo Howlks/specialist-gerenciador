@@ -18,7 +18,8 @@
   "exports": {
     "./agent": "./src/agent/start.ts",
     "./agent/*": "./src/agent/*.ts",
-    "./shared/*": "./src/shared/*.ts"
+    "./shared/*": "./src/shared/*.ts",
+    "./interface/i18n/*": "./src/interface/src/i18n/*.ts"
   },
   "scripts": {
     "build": "vite build",
@@ -41,7 +42,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "specialist-context": "3.1.0",
+    "specialist-context": "3.2.2",
     "vite": "8.4.4"
   }
 }

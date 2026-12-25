@@ -1,6 +1,6 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
-import { AI_LABEL, aiRecipe, goesIntoAi, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
+import { AI_LABEL, aiRecipe, goesIntoAi, readMcpAdd, RECIPE_TXT, RECIPE_TXT_EN, type InstallAi } from './ai-recipe.ts'
 import { isNew, localize, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
@@ -10,7 +10,7 @@ import { neededPrereqs, prereqSteps, PRE_LABELS, PRE_TX_EN, type PrereqTexts } f
 import { refusedItems, type PolicySource, type RefusedItem } from './policy.ts'
 import { isPrivate, type Bilingual } from './private-catalog.ts'
 import { resolveDeps } from './resolve.ts'
-import { CONNECTORS_DIR, connectorCommand, limitFlags, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
+import { CONNECTORS_DIR, connectorCommand, limitFlags, limitKind, packageFolder, prepareArgs, type Limits } from './sandbox.ts'
 import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
 export const BASE_DIR_NAME = 'SpecialistAgent'
@@ -67,6 +67,7 @@ export const TXT = {
   sandboxNone: 'este sistema não tem isolamento',
   sandboxRemote: 'conector remoto: não dá para isolar',
   sandboxOther: 'o isolamento só cobre conector que roda com npx e versão exata',
+  sandboxExists: 'já está no Claude Code: para dar limites a ele, remova e instale de novo',
   /** The copy of the agents, each with what its header asks for (core/agents-in-catalog.md R3). */
   agents: (list: readonly AgentFile[], folder = '~/.claude/agents') =>
     `Copiar para ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'todas as ferramentas, inclusive o terminal'}${a.model ? `; modelo ${a.model}` : ''})`).join('; ')}`,
@@ -86,6 +87,7 @@ export const STEP_TX_EN: PlanTexts = {
   sandboxNone: 'this system has no sandbox',
   sandboxRemote: 'remote connector: it cannot be sandboxed',
   sandboxOther: 'the sandbox only covers a connector that runs with npx and an exact version',
+  sandboxExists: 'already in Claude Code: to give it limits, remove it and install it again',
   agents: (list, folder = '~/.claude/agents') =>
     `Copy to ${folder}: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'every tool, the terminal included'}${a.model ? `; model ${a.model}` : ''})`).join('; ')}`,
   ...RECIPE_TXT_EN,
@@ -98,6 +100,8 @@ export interface PlanSandbox {
   can: boolean | null
   /** The npm package that starts the launcher, with its version (`specialist-agent@4.0.0`). */
   launcher: string
+  /** Whether Claude Code already has a connector with this name: `claude mcp add` refuses it, so it would keep running open. */
+  registered?: (name: string) => boolean
 }
 
 export interface StepContext {
@@ -136,16 +140,18 @@ export interface ItemPlan {
  * launcher. A connector that cannot be limited is skipped, never installed open. Null: the item is not a connector.
  */
 function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, T: PlanTexts, join: JoinPath): Pick<ItemPlan, 'status' | 'steps' | 'reason' | 'limits'> | null {
-  const found = (m.i.c || []).map(connectorCommand)
-  if (!sandbox || (m.kind !== 'mcp' && !found.some(Boolean))) return null
+  const kind = limitKind(m)
+  if (!sandbox || !kind) return null
   const skip = (reason: string) => ({ status: 'skip' as const, steps: [], reason })
   if (os !== 'linux' || sandbox.can === false) return skip(T.sandboxNone)
-  if (found.some((x) => x?.kind === 'remote')) return skip(T.sandboxRemote)
+  if (kind !== 'npx') return skip(kind === 'remote' ? T.sandboxRemote : T.sandboxOther)
+  if (sandbox.registered && m.i.c!.some((line) => sandbox.registered!(readMcpAdd(line)?.name ?? ''))) return skip(T.sandboxExists)
   const steps: Step[] = []
   // A variable the catalog sets reaches the launcher; the program only gets the ones on the list, so it goes there too.
+  const found = m.i.c!.map(connectorCommand)
   const limits: Limits = { ...sandbox.limits, env: [...new Set([...sandbox.limits.env, ...found.flatMap((x) => (x?.kind === 'npx' ? x.env : []))])] }
   for (const x of found) {
-    if (x?.kind !== 'npx') return skip(T.sandboxOther)
+    if (x?.kind !== 'npx') continue
     const dir = join(home, ...CONNECTORS_DIR, packageFolder(x.npx))
     steps.push(
       { type: 'mkdir', path: dir },
@@ -153,7 +159,7 @@ function sandboxSteps(m: CatalogItem, { sandbox, os, base, home }: StepContext, 
       { type: 'exec', file: 'claude', args: [...x.add.slice(1), '--', 'npx', '-y', sandbox.launcher, 'sandbox', ...limitFlags(limits), '--', ...x.command], cwd: base },
     )
   }
-  return steps.length ? { status: 'install', steps, limits } : skip(T.sandboxOther)
+  return { status: 'install', steps, limits }
 }
 
 /** Steps of an item for the chosen system. */
@@ -460,15 +466,18 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const refused = refusedItems(resolved.ids, index.byId, opts.policy ?? [], why)
   const ids = refused.length ? [] : resolved.ids
   const torch = torchFor(os, pc)
-  const seen = new Set<string>()
-  const planned: PlannedItem[] = ids
-    .map((id) => index.byId[id]!)
-    .map((m) => ({
+  const stepsOf = (list: readonly CatalogItem[]): PlannedItem[] => {
+    const seen = new Set<string>()
+    return list.map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
       ...itemSteps(opts.localize ? opts.localize(m) : localize(m, lang), { os, base, home, claudeDir: opts.claudeDir, torch, seen, has, tx, join: opts.join, ai, sandbox: opts.sandbox }),
     }))
-  const items = withoutOrphans(planned, requested)
+  }
+  const planned = stepsOf(ids.map((id) => index.byId[id]!))
+  const kept = withoutOrphans(planned, requested)
+  // The steps are made again without what left: it may have had the only line that adds a marketplace another item uses.
+  const items = kept.length < planned.length ? stepsOf(kept.map((it) => it.m)) : kept
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
   // Codex recipe does not need Claude Code.

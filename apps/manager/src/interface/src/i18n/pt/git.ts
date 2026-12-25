@@ -70,6 +70,7 @@ export const git = {
   'gb.err.library': 'Não consegui ler a biblioteca deste computador. Confira o arquivo ~/.specialist-agent/library/manifest.json.',
   'gb.err.invalid': 'A cópia do repositório está estragada, e nada mudou aqui.',
   'gb.err.too-big': 'A cópia passa de 20 MB. Tire da biblioteca o que não precisa.',
+  'gb.err.too-many': 'A cópia tem mais de 3.000 itens, e nada mudou. Tire o que não precisa da biblioteca do computador que envia.',
   'gb.err.files': 'Não consegui ler ou gravar um arquivo neste computador.',
   'gb.err.partial': 'Parou no meio: parte dos itens já entrou na biblioteca. Traga de novo.',
   'gb.err.private': 'O catálogo privado deste computador está com problema, então não dá para saber o que é privado e nada foi enviado. Corrija com "specialist-agent private update" ou tire com "specialist-agent private remove".',

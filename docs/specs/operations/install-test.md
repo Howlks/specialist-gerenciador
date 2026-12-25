@@ -39,12 +39,12 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 - `apps/web/public/install.sh`, `apps/web/public/install.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
 - `.github/workflows/lancar-versao.yml:125-132` — call before release, with the `pacote` artifact
-- `packages/cli/src/agent/installation.ts:266` — `configure`; `:601` — `remove`
+- `packages/cli/src/agent/installation.ts:265` — `configure`; `:616` — `remove`
 
 ## Tests
 
-- The workflow itself is the test. The installers have no unit test.
+- The workflow itself is the test. The pieces and the downloads of the installers are tested in `site/installers.md`.
 
 ## Known failures
 
-- The test always uses the local package (`SA_PACKAGE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/install.sh:149`, `apps/web/public/install.ps1:106`). No case installs a published Release: the version being released has no Release yet when the test runs (the `lancar` job comes after it).
+- The test always uses the local package (`SA_PACKAGE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is only exercised against a local server that stands in for the addresses (`apps/web/test/installer-retry.test.ts`), because the installer only accepts a `https://github.com/...` address (`apps/web/public/install.sh:257`, `apps/web/public/install.ps1:186`). No case installs a published Release: the version being released has no Release yet when the test runs (the `lancar` job comes after it).

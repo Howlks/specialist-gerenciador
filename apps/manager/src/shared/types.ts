@@ -9,6 +9,7 @@ import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
+import type { PlanLimits } from './limits.ts'
 
 export type { CommunityFeed, InstallAi, TipsFile }
 
@@ -61,6 +62,8 @@ export interface Entry {
   id: string
   name: string
   itemId: string | null
+  /** The other catalog items a connector is by what it runs, whatever its name: the policy judges them too (core/team-policy.md R21). */
+  runs?: string[]
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
@@ -81,7 +84,11 @@ export interface Entry {
   tokensEstimated?: boolean
   /** Off because it is stashed in the context controller's library: enabling brings it back (manage-cursor-and-codex.md R1). */
   stored?: boolean
-  /** A Claude Code connector or skill itself, on or off, among others of the same name: the open details follow it, and an action on another one is refused. */
+  /** The file a connector of another AI is in, or goes back to: two of the same name may be in two files (manage-cursor-and-codex.md R1). */
+  file?: string
+  /** Where the item is now, the library included: what tells two of the same name apart when one is switched or removed. */
+  place?: string
+  /** A connector or skill itself, on or off, among others of the same name: the open details follow it, and an action on another one is refused. */
   mark?: string
   /** The other AIs that read the same skill folder: what happens to it happens in them too. */
   alsoIn?: Ai[]
@@ -111,6 +118,12 @@ export type ItemStatus = 'current' | 'update' | 'discontinued' | 'stale' | 'unkn
 export interface StatusInfo {
   status: ItemStatus
   latest?: string
+  /** The whole commit `latest` is the start of, for a skill or folder that follows the remote: the update goes to it. */
+  commit?: string
+  /** For a plugin: what its marketplace offered at the check, as one hash. The update stops when it is another one. */
+  mark?: string
+  /** For a plugin: the catalog items the offered version runs, for the policy and our review. `null`: it cannot be read before it is installed. */
+  runs?: string[] | null
   reason?: string
   since?: string
   checkedAt?: string
@@ -245,6 +258,8 @@ export interface ScanState {
   privateCatalog?: PrivateCatalogInfo | null
   /** The team policy of this computer (core/team-policy.md R14); null without one, absent in an older agent. */
   policy?: PolicyInfo | null
+  /** The entries the policy or our review keeps from updating, by key, with the reason (absent in an older agent). */
+  noUpdate?: Record<string, { pt: string; en: string }>
 }
 
 /** The machine's policy over what is installed. With `problems` it is invalid: nothing installs or changes. */
@@ -352,6 +367,10 @@ export interface ContextItemView {
   pinned?: boolean
   /** A plugin with hooks: every profile keeps it on. */
   hooks?: boolean
+  /** The tools of a measured connector, where the AI has a filter. `on`: the person's own files do not turn it off. */
+  tools?: { name: string; tokens: number; on: boolean }[]
+  /** The AI loads only the names of the tools, so each one weighs little. */
+  namesOnly?: boolean
 }
 
 export interface AiContextView {
@@ -365,6 +384,8 @@ export interface AiContextView {
   profile: string | null
   advice: { text: string; command?: string; savings: number }[]
   items: ContextItemView[]
+  /** A file of this AI can turn off one tool of a connector (core/per-tool-profile.md R7). */
+  toolFilter: boolean
 }
 
 /** What the editor writes of a profile. */
@@ -376,6 +397,8 @@ export interface ProfileDraft {
   categories: string[]
   include: string[]
   exclude: string[]
+  /** Connector name to the tools that stay on (core/per-tool-profile.md R1). Missing: what the profile has stays; empty: none. */
+  tools?: Record<string, string[]>
 }
 
 export interface ProfileView extends ProfileDraft {
@@ -400,6 +423,9 @@ export interface ChangeItem {
   tokens: number
 }
 
+/** Why a connector with chosen tools stays whole (core/per-tool-profile.md R3 to R7). */
+export type WholeReason = 'pinned' | 'not-manageable' | 'not-measured' | 'off' | 'no-known-tools' | 'no-filter-in-ai' | 'multiline-value' | 'ambiguous-name' | 'no-filter-in-file' | 'own-permissions'
+
 /** What applying a profile, or going back, does; read before the confirmation. */
 export interface ProfileChange {
   enable: ChangeItem[]
@@ -407,6 +433,10 @@ export interface ProfileChange {
   pinned: ChangeItem[]
   /** Connectors that keep only some tools (`on` of `total`); a `total` of 0: the connector gets back the ones a profile turned off. */
   tools?: { connector: string; on: number; total: number; off: string[] }[]
+  /** Connectors with chosen tools that stay whole, and why. */
+  whole?: { connector: string; reason: WholeReason }[]
+  /** Chosen tools the connector does not have. */
+  unknown?: { connector: string; tools: string[] }[]
   savings: number
   /** Tokens in every conversation afterwards. */
   total: number
@@ -421,10 +451,11 @@ export interface ProfileChange {
   stops?: { pt: string; en: string }[]
 }
 
-/** The ids the window showed in the confirmation: the job changes only those. */
+/** What the window showed in the confirmation, the connector tools included: the job changes only that. */
 export interface ChangeIds {
   enable: string[]
   store: string[]
+  tools?: ProfileChange['tools']
 }
 
 /** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
@@ -464,7 +495,45 @@ export interface RulesView {
   project: string | null
   /** Whether CLAUDE.md of that project reads its AGENTS.md; null: no project, or it has no AGENTS.md. */
   unify: { status: 'create' | 'uses' | 'exists' | 'unreadable'; file: string; text: string } | null
+  /** The rules installed by this program: in every conversation, or in the project of the view. */
+  installed: { name: string; ais: Ai[]; project: string | null }[]
 }
+
+/** A rule to install, from a text of the person's or from the catalog, or to take out (manager/rules-and-overlap.md R12). */
+export type RuleRequest = { ais: Ai[]; project: string | null } & ({ do: 'install'; from: { name: string; text: string } | { id: string } } | { do: 'remove'; name: string })
+
+/** What one file goes through. `file` has `~`. */
+export interface RuleTargetView {
+  ais: Ai[]
+  file: string
+  action: 'create' | 'add' | 'update' | 'same' | 'remove' | 'deleteFile'
+  over?: number
+  hides?: string
+  shared: boolean
+}
+export interface RulePlanView {
+  name: string
+  /** The whole text that goes, and what it weighs; missing when it is a removal. */
+  text?: string
+  tokens?: number
+  targets: RuleTargetView[]
+  problems: { ai: Ai; problem: 'noUserFile' | 'noProject' | 'link' | 'unreadable' | 'taken' | 'edited' | 'damaged' | 'absent'; file: string }[]
+  /** The team policy refuses it: why. */
+  stops?: { pt: string; en: string }[]
+  /** Advanced use, or the risk seal: the person marks that the warning was read. */
+  warn?: boolean
+  /** What was shown: the change runs only while the plan is still this one. */
+  mark: string
+}
+export type RuleErrorCode =
+  | 'unreadable' | 'tooBig' | 'empty' | 'name' | 'reserved' | 'scoped' | 'marks' | 'secret'
+  | 'blocked' | 'notAnalyzed' | 'noAnswer' | 'network' | 'status' | 'text' | 'changed'
+  | 'stored' | 'unknown' | 'planChanged'
+export type RulePlanResult = { ok: true; plan: RulePlanView } | { ok: false; error: RuleErrorCode; detail: string }
+export type RuleApplyResult =
+  /** `unrecorded`: the removal could not be noted, so `remove --undo` will not bring it back. */
+  | { ok: true; unrecorded?: true; done: { ais: Ai[]; file: string; copy?: string }[]; failed: { ais: Ai[]; file: string; why: string | null }[] }
+  | { ok: false; error: RuleErrorCode; detail: string }
 export type UnifyResult = { ok: true; file: string } | { ok: false; error: 'noAgents' | 'unreadable' | 'exists' | 'write'; detail: string }
 
 /** What is repeated between the global folder of each AI and the projects (core/cross-project-overlap.md). Paths come with `~`. */
@@ -521,6 +590,19 @@ export interface Plan {
   refused?: PlanRefusal[]
   /** The policy is invalid: its file and its problems. Nothing installs until it is fixed. */
   policyProblem?: { file: string; problems: { pt: string; en: string }[] }
+  /** With a connector in the plan: the limits it can have here (install-plan-and-advanced-use.md R24). */
+  sandbox?: PlanLimits
+  /** With a rule in the plan: its text and what happens to its file (install-plan-and-advanced-use.md R25). */
+  rules?: PlanRule[]
+}
+
+/** A catalog rule of an install plan: what `rulePlan` answers for the AI the plan goes to, in every conversation. */
+export interface PlanRule {
+  id: string
+  plan?: RulePlanView
+  /** Why there is no plan. */
+  error?: RuleErrorCode
+  detail?: string
 }
 
 /** `via`: the item that brought it in. */
@@ -597,7 +679,7 @@ export interface AgentSource {
   also?: { path: string; project: string; id: string }[]
 }
 
-/** `removeAgent`: whether the file left, and where it was kept when the system trash did not take it. */
+/** `removeAgent`: whether the file left, and where it was kept, in the app's trash. */
 export interface AgentRemoval {
   ok: boolean
   kept: string | null
@@ -750,10 +832,10 @@ export interface AppUpdateState {
   /** Without automatic update: the user updates through the install command. */
   manual: boolean
   /**
-   * Why it did not proceed: the check or the download failed, the package signature is wrong or could not be checked now, or
+   * Why it did not proceed: the check or the download failed, the server did not answer in any of the tries, the package signature is wrong or could not be checked now, or
    * there is a job in the queue and the switch was refused.
    */
-  failure?: 'check' | 'download' | 'signature' | 'signature-unchecked' | 'queue' | 'bad' | null
+  failure?: 'check' | 'download' | 'no-answer' | 'signature' | 'signature-unchecked' | 'queue' | 'bad' | null
 }
 
 /** `disco`: signing out could not delete the vault, so the user stays signed in. */
@@ -781,13 +863,13 @@ export interface AccountState {
 
 /**
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
- * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
+ * cannot be read, nothing changed), `too-big` (above 20 MB), `too-many` (over 3,000 items), `invalid` (a copy that is not one of ours), `missing` (the
  * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
  * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in),
  * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent) and
  * `policy` (the team policy of this computer is invalid; nothing was restored).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'too-many' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {
@@ -823,7 +905,7 @@ export type BackupResult =
  * send or pull is running), `jobs` (an install or removal job is running) and `policy` (the team policy is invalid).
  */
 export type GitBackupErrorCode =
-  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'too-many' | 'files' | 'partial' | 'private' | 'git'
   | 'busy' | 'jobs' | 'policy'
 
 /** `detail`: git's message, a file or an address, with secrets masked by the core; plain text. */
@@ -891,6 +973,8 @@ export interface GitPullView {
   risk: string[]
   /** What each connector that comes in runs, the fields to fill in, and its name in the AI when the id says another one. */
   connectors: ConnectorIn[]
+  /** The person asked for the other version of what is here too. */
+  different: boolean
   /** Something new comes in. */
   changes: boolean
   mark: string
@@ -909,7 +993,7 @@ export type GitPullResult =
 export const canAnalyze = (e: Pick<Entry, 'itemId' | 'source'>) => !e.itemId && ['plugin', 'skill', 'agent', 'mcp', 'folder'].includes(e.source)
 
 /** Why there is no result. `no-files`: nothing to read there (a connector by address, a folder that is gone). */
-export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable'
+export type AnalysisErrorCode = 'busy' | 'no-files' | 'address' | 'needs-network' | 'offline' | 'unreadable' | 'stopped'
 
 /** What `install` would answer here for the repository: the team policy and the items curation blocked. */
 export interface AnalysisInstall {
@@ -941,21 +1025,22 @@ export interface AnalysisView {
 
 export type AnalysisResult = { ok: true; analysis: AnalysisView } | { ok: false; error: AnalysisErrorCode }
 
-/** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
+/** One item of a restore: goes in, already here, another version of what is here, AI missing, refused or failed; `fields` to fill in again. */
 export interface RestoreItem {
   id: string
   ai: string
-  status: 'imported' | 'exists' | 'aiMissing' | 'refused' | 'failed'
+  status: 'imported' | 'exists' | 'different' | 'aiMissing' | 'refused' | 'failed'
   error?: string
   fields: string[]
 }
 
 /**
  * The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. `mark` says which plan it is;
- * `changed`: a restore was asked for another one, so nothing was done.
+ * `changed`: a restore was asked for another one, so nothing was done. `risk`: the catalog ids of what
+ * comes in and the security analysis found risk in.
  */
 export type RestoreResult =
-  | { ok: true; done: boolean; changed?: boolean; mark: string; copy: BackupCopy; items: RestoreItem[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: true; done: boolean; changed?: boolean; mark: string; different: boolean; copy: BackupCopy; items: RestoreItem[]; risk: string[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {

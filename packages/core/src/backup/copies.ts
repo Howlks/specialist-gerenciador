@@ -4,6 +4,9 @@
 /** A copy above this size (the uploaded file, in bytes) is refused before any request: 20 MB. */
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024
 
+/** A copy with more items is refused, going and coming: no real library gets there, and one made to stop a computer would take minutes. */
+export const MAX_BACKUP_ITEMS = 3000
+
 /** How many copies each computer keeps in Drive. */
 export const KEEP_COPIES = 5
 

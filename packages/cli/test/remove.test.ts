@@ -1,4 +1,5 @@
-// specialist-agent remove (manager/manage-cursor-and-codex.md R6, R9): the real terminal with a fake home folder.
+// specialist-agent remove for the AIs other than Claude Code (manager/manage-cursor-and-codex.md R6, R9): the real terminal with a
+// fake home folder. Claude Code and --undo are in installed-in-terminal.test.ts.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -67,9 +68,8 @@ describe('remove', { timeout: 120000 }, () => {
     const cases: [string[], RegExp][] = [
       [['nada'], /Não achei nada/],
       [['figma', 'nada'], /Não achei nada/],
-      [['playwright'], /é do Claude Code: remova pela janela/],
-      [['claude:skill:caveman'], /remova pela janela/],
-      [['figma', '--ai', 'claude'], /remova pela janela/],
+      [['claude:skill:nada'], /Não achei claude:skill:nada/],
+      [['figma', '--ai', 'claude'], /Não achei figma/],
       [['blender'], /é mais de um item: cursor:mcp:blender, codex:mcp:blender/],
       [['codex-data'], /está guardado na biblioteca: devolva antes/],
       [['cursor:skill:remotion-video'], /não pode ser removido \(/],

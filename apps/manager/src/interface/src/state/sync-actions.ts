@@ -57,7 +57,12 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
       set({ modal: r.ok ? { type: 'restore', copies: r.copies } : { type: 'restore', copies: [], error: r.error } })
     },
     /** Picks a copy: the agent downloads it and shows what would come in, changing nothing. */
-    restorePlan: (id: string) => restoreStep(() => api.backupPlan(id)),
+    restorePlan: (id: string) => restoreStep(() => api.backupPlan(id, false)),
+    /** The plan of the same copy with the other version of what is here too (R14b). */
+    async restoreDifferent() {
+      const m = get().modal
+      if (m?.type === 'restore' && m.plan && !m.plan.done) await restoreStep(() => api.backupPlan(m.plan!.copy.id, true))
+    },
     /** Back from the plan to the list. */
     restoreBack() {
       const m = get().modal
@@ -70,7 +75,7 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
     async restoreGo() {
       const m = get().modal
       if (m?.type !== 'restore' || !m.plan || m.plan.done) return
-      await restoreStep(() => api.backupRestore(m.plan!.copy.id, m.plan!.mark))
+      await restoreStep(() => api.backupRestore(m.plan!.copy.id, m.plan!.mark, m.plan!.different))
     },
     updateCheck: () => api.updateCheck().then((update) => set({ update })),
     updateDownload: () => api.updateDownload().then((update) => set({ update })),

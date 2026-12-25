@@ -7,12 +7,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
-import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed, sanitizeFeed } from '../../src/agent/catalog'
+import { buildMatchIndex, mcpNameFromCommand, one, repoFromUrl } from '@specialist-agent/core/catalog-links'
+import { loadCatalog, loadFeed, localize, refreshCatalog, refreshFeed, sanitizeFeed } from '../../src/agent/catalog'
 import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { buildPath, createExec, unsafeInCmd, which } from '../../src/agent/exec'
-import { inOperation, readFrontmatter, repoFromUrl } from '../../src/agent/files'
+import { inOperation, readFrontmatter } from '../../src/agent/files'
 import { APPROVAL_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agent/jobs'
 import { detectLang, resolveLang } from '../../src/agent/lang'
 import { createOps, toJobStep } from '../../src/agent/ops'
@@ -324,7 +325,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   })
 
   test('update: fetch and check out the released commit, never pull; without security.commit, pull the remote HEAD', () => {
-    const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
     const dir = '/casa/.claude/skills/roblox-game'
     // A folder that is not a shallow clone fetches without --depth (the real-git cases are in update-git.test.ts).
@@ -468,6 +469,22 @@ test('queue: steps, manual step, tolerated error, approval and cancel', async ()
   expect(stripAnsi('\x1b[?25l\x1b[1Gok')).toBe('ok')
 })
 
+test('a change outside the queue holds it: a job asked for meanwhile starts only after', async () => {
+  const jobs = createJobs({ exec: noExec })
+  const order: string[] = []
+  const held = jobs.hold(async () => {
+    jobs.add({ kind: 'install', title: 't', targets: ['a'], steps: [{ k: 'fn', label: 'job', run: async () => (order.push('job'), { ok: true }) }] })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(jobs.busy()).toBe(true)
+    order.push('change')
+  })
+  await held
+  await vi.waitFor(() => expect(jobs.list()[0]!.state).toBe('done'))
+  expect(order).toEqual(['change', 'job'])
+  await expect(jobs.hold(async () => Promise.reject(new Error('x')))).rejects.toThrow('x')
+  expect(jobs.busy()).toBe(false)
+})
+
 test('queue: more than 60 jobs loses none that will still run, and runs in arrival order', async () => {
   const jobs = createJobs({ exec: noExec })
   let release: () => void = () => undefined
@@ -543,7 +560,7 @@ test('actions: a step with a password becomes "copy and run"; plan in English', 
   expect(toJobStep({ type: 'shell', cmd: 'claude plugin install a@b' }).k).toBe('shell')
   expect(toJobStep({ type: 'msg', text: 'oi' }).k).toBe('note')
   const ctx = ctxFor(tmp())
-  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
   const index = indexCatalog(cat)
   const pt = ops.installPlan(['comfyui'], cat, index, { lang: 'pt', pc: null })
   const en = ops.installPlan(['comfyui'], cat, index, { lang: 'en', pc: null })
@@ -703,40 +720,6 @@ describe('queue: cancel and time limits (R10, R11)', () => {
     }
   })
 
-  test('cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once (R13)', async () => {
-    const home = tmp()
-    const ctx = ctxFor(home)
-    const exec = createExec({ os: currentOS(process.platform), env: process.env, home })
-    // The Windows trash through the agent's executor, as in start.ts; here PowerShell is a program that never ends.
-    let trashStarted = false
-    const system = createSystem({
-      os: 'win',
-      env: {},
-      home,
-      ownTrash: join(home, 'trash'),
-      trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
-    })
-    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.trash(p, signal), registry: { unmark() {} } })
-    const folder = join(home, 'SpecialistAgent', 'comfyui')
-    mkdirSync(folder, { recursive: true })
-    const jobs = createJobs({ exec })
-    try {
-      const e = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', name: 'ComfyUI', path: folder } as Entry
-      const j = jobs.add({ kind: 'remove', title: 'r', targets: [e.key], steps: ops.removeSteps(e, { lang: 'pt' }) })
-      expect(await until(() => trashStarted)).toBe(true)
-      await wait(300)
-      expect(jobs.cancel(j.id)).toBe(true)
-      expect(await until(() => !jobs.busy(), 5000)).toBe(true)
-      expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
-      // Neither the system trash nor the app's own folder: the folder stays where it was.
-      expect(existsSync(folder)).toBe(true)
-      expect(existsSync(join(home, 'trash'))).toBe(false)
-      expect(existsSync(join(home, 'SpecialistAgent', '.sa-trash'))).toBe(false)
-    } finally {
-      exec.killAll()
-    }
-  })
-
   describe('limits of the exec and shell steps (fake clock)', () => {
     afterEach(() => vi.useRealTimers())
 
@@ -877,6 +860,16 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
     expect(r.signal).toBe('SIGKILL')
     expect(Date.now() - t0).toBeLessThan(6000)
   })
+
+  test.runIf(process.platform === 'win32')('Windows without taskkill in reach: the process still ends when the time runs out, and nothing is thrown', async () => {
+    for (const SystemRoot of [process.env.SystemRoot, tmp()]) {
+      const exec = createExec({ os: 'win', env: { SystemRoot }, home: tmp(), path: tmp() })
+      const t0 = Date.now()
+      const r = await exec.run(process.execPath, ['-e', 'setTimeout(()=>{},60000)'], { timeout: 1500 })
+      expect(r.code).not.toBe(0)
+      expect(Date.now() - t0).toBeLessThan(20_000)
+    }
+  }, 60_000)
 
   describe('approval (fake clock)', () => {
     afterEach(() => vi.useRealTimers())

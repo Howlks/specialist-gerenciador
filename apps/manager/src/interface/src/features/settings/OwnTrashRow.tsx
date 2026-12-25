@@ -26,6 +26,14 @@ export function OwnTrashRow() {
     }
   }, [api])
 
+  // This box is not the store's modal, which the Esc of the app closes.
+  useEffect(() => {
+    if (!asking) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setAsking(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [asking])
+
   async function empty() {
     setAsking(false)
     setBusy(true)

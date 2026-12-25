@@ -6,6 +6,7 @@ import { estimateTokens } from 'specialist-context'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
 import { InstructionsError, importsIn, planUnify, readInstructions, resolveImports, withoutComments, writeUnify } from '../src/node/instructions.ts'
 import { createFakeHome, snapshot, write } from './fake-home.ts'
+import { asShown } from './as-shown.ts'
 
 useManagerLanguage()
 const MS = 30000
@@ -151,7 +152,7 @@ describe('the five newer AIs (R1, R2, R6, R8, R10)', { timeout: MS }, () => {
       const before = readFileSync(file, 'utf8')
       expect(ctl.store([`${ai}:rule:tables`], { ai, noRouter: true })[0]!.errors).toEqual([])
       expect(readInstructions(ctl, [ai]).ais[0]!.files.find((x) => x.kind === 'rule')).toMatchObject({ state: 'library', tokens: 0 })
-      ctl.unstore([`${ai}:rule:tables`], { ai })
+      asShown(ctl).unstore([`${ai}:rule:tables`], { ai })
       expect(readFileSync(file, 'utf8')).toBe(before)
     }
   })
@@ -161,6 +162,8 @@ describe('a user rule in the library (R9 to R11)', { timeout: MS }, () => {
   it('goes and comes back byte for byte, asks for a new session, and is found and loaded meanwhile', () => {
     const f = createFakeHome()
     write(join(f.home, '.claude', 'rules', 'web', 'tabelas.md'), '---\ndescription: Spreadsheet formatting rules\n---\n\nAlign numbers right.\n')
+    // Without the router, which stays once it is created.
+    write(join(f.home, '.specialist-agent', 'profiles.json'), { version: 1, router: false })
     const ctl = open(f)
     const ignore = (r: string) => r.includes('.specialist-agent') || r.endsWith('.sa-bak')
     const before = snapshot(f.root, ignore)
@@ -170,7 +173,7 @@ describe('a user rule in the library (R9 to R11)', { timeout: MS }, () => {
     expect(byId(ctl, 'claude', 'claude:rule:web:tabelas')).toMatchObject({ state: 'library', tokens: 0 })
     expect(ctl.find('spreadsheet formatting', { ai: 'claude' }).items[0]).toMatchObject({ id: 'claude:rule:web:tabelas', kind: 'rule' })
     expect(ctl.load('claude:rule:web:tabelas', { ai: 'claude' })).toMatchObject({ instructions: 'Align numbers right.' })
-    expect(ctl.unstore(['claude:rule:web:tabelas'], { ai: 'claude' })[0]!.restartNeeded).toBe(true)
+    expect(asShown(ctl).unstore(['claude:rule:web:tabelas'], { ai: 'claude' })[0]!.restartNeeded).toBe(true)
     expect(snapshot(f.root, ignore)).toEqual(before)
   })
 

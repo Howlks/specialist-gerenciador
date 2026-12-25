@@ -1,5 +1,5 @@
-// The app's own trash: the folders a removal leaves in ~/.specialist-agent/trash or in <base>/.sa-trash when the system
-// trash does not take them, and the .zip files in "Para a web" that no item lists any more. They may hold many GB of the
+// The app's own trash: what a removal leaves in ~/.specialist-agent/trash, or in the .sa-trash next to it on another disk,
+// and the .zip files in "Para a web" that no item lists any more. They may hold many GB of the
 // user's apps and models, so nothing here runs on its own: Settings shows the size, and emptying only runs from its button,
 // after the window's confirmation (files-on-disk.md R15).
 import { chmod, lstat, readdir, rmdir, unlink } from 'node:fs/promises'

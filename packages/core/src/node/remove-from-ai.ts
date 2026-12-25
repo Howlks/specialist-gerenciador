@@ -1,12 +1,16 @@
 // Removing the skills and MCP servers of every AI but Claude Code from the terminal (manager/manage-cursor-and-codex.md R8, R9).
 // A skill folder goes to ~/.specialist-agent/trash/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
 // ~/.specialist-agent/removed/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
-// Claude Code items are removed from the window, which also updates registry.json.
+// Claude Code items are the manager's: the terminal removes them with the window's own code, which also updates registry.json.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { AIS, AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { textsIn, type CoreLang } from '../lang.ts'
+import { configsOf, connectorFile, stamp } from './connector-configs.ts'
 import { MANAGER_CLI, lookedFor, type ContextController } from './context-controller.ts'
+import { folderMark } from './folder-mark.ts'
+
+export { stamp }
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
 export const TRASH_FOLDER = 'trash'
@@ -25,12 +29,14 @@ export interface Removal {
   to: string
   /** The other present AIs that read the same skill folder (several share ~/.agents/skills): they lose it too. */
   alsoIn: RemovableAi[]
+  /** What was there when the person was asked (`whatIsThere`): another item in its place by then is not removed. */
+  seen: string
 }
 
 export interface RemovalPlan {
   removals: Removal[]
   /** One line per target that cannot be removed: when there is any, nothing is removed. */
-  problems: { target: string; text: string }[]
+  problems: { target: string; text: string; /** Not in these AIs: the caller looks in Claude Code. */ code?: 'claude' | 'not-found' }[]
 }
 
 export interface RemovalResult {
@@ -39,12 +45,6 @@ export interface RemovalResult {
   /** Where it went (the server's copy or the skill's folder in the trash). */
   to?: string
   error?: string
-}
-
-/** `yyyymmdd-hhmmss` in local time, like the library's copies of removed servers. */
-export const stamp = (d: Date) => {
-  const p = (x: number) => String(x).padStart(2, '0')
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
 }
 
 const safeName = (s: string) => s.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'item'
@@ -64,6 +64,12 @@ function destination(ctl: ContextController, i: ContextItem, ai: RemovableAi, no
   return freePath(join(root, TRASH_FOLDER, `${stamp(now)}-${ai}-${safeName(folderOf(i))}`))
 }
 
+/** Which item is in that place now: a skill's folder or a server's configuration. Empty when it cannot be read. */
+function whatIsThere(ctl: ContextController, i: ContextItem): string {
+  if (i.kind !== 'mcp') return folderMark(i.path)
+  const config = configsOf(ctl.adapters[i.ai])(i)
+  return config ? JSON.stringify(config) : ''
+}
 const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
 
 /**
@@ -75,11 +81,13 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const present = new Set(ctl.present())
   const problems: RemovalPlan['problems'] = []
   const removals: Removal[] = []
-  const claudeText = (t: string) => T(`${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`, `${t} belongs to Claude Code: remove it in the window (${MANAGER_CLI} open).`)
-  if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target) })) }
+  const claudeText = (t: string) => T(`${t} é do Claude Code: use --ai claude.`, `${t} belongs to Claude Code: use --ai claude.`)
+  if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target), code: 'claude' as const })) }
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
   const all = REMOVABLE.map((x) => AI_NAME[x]).join(', ')
   if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: T(`Nenhuma destas IAs está neste computador: ${all}.`, `None of these AIs is on this computer: ${all}.`) }] }
+  /** The ids; two connectors of the same name in one AI say their files, or the ids would not tell which is which. */
+  const idsOf = (list: readonly ContextItem[]) => list.map((i) => (i.kind === 'mcp' && list.some((o) => o !== i && o.ai === i.ai && o.name === i.name) ? `${i.id} (${connectorFile(i, ctl.environment.home)})` : i.id)).join(', ')
   for (const x of ais) {
     if (present.has(x)) continue
     const why = lookedFor(x, ctl.folder(x))
@@ -95,7 +103,7 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     const t = target.trim()
     const isId = AIS.some((x) => t.toLowerCase().startsWith(`${x}:`))
     if (/^claude:/i.test(t)) {
-      problems.push({ target, text: claudeText(target) })
+      problems.push({ target, text: claudeText(target), code: 'claude' })
       continue
     }
     const matches = (i: ContextItem) => (isId ? baseId(i.id) === t || i.id === t : i.name.toLowerCase() === t.toLowerCase() || folderOf(i).toLowerCase() === t.toLowerCase())
@@ -103,15 +111,17 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     // An exact id wins: the library names the second item with the same id `<id>#2`, and the first one must stay reachable.
     const exact = isId ? all.filter((i) => i.id === t) : []
     let found = exact.length ? exact : all.filter(matches)
+    // The name a person installed it by: the catalog's id.
+    if (!found.length && !isId) found = all.filter((i) => i.catalogId?.toLowerCase() === t.toLowerCase())
     // The same skill read from another AI's folder (Cursor also reads ~/.agents/skills) is not the one to remove.
     if (found.length > 1 && found.some((i) => i.manageable)) found = found.filter((i) => i.manageable)
     if (!found.length) {
       const inClaude = !isId && claudeItems().some(matches)
-      problems.push({ target, text: inClaude ? claudeText(target) : T(`Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.`, `Could not find ${target} among the skills and connectors of ${ais.map((x) => AI_NAME[x]).join(' and ')}.`) })
+      problems.push({ target, code: inClaude ? 'claude' : 'not-found', text: inClaude ? claudeText(target) : T(`Não achei ${target} nas skills e conectores do ${ais.map((x) => AI_NAME[x]).join(' e do ')}.`, `Could not find ${target} among the skills and connectors of ${ais.map((x) => AI_NAME[x]).join(' and ')}.`) })
       continue
     }
     if (found.length > 1) {
-      problems.push({ target, text: T(`${target} é mais de um item: ${found.map((i) => i.id).join(', ')}. Use o id ou --ai.`, `${target} is more than one item: ${found.map((i) => i.id).join(', ')}. Use the id or --ai.`) })
+      problems.push({ target, text: T(`${target} é mais de um item: ${idsOf(found)}. Use o id ou --ai.`, `${target} is more than one item: ${idsOf(found)}. Use the id or --ai.`) })
       continue
     }
     let item = found[0]!
@@ -128,18 +138,21 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
     else if (!item.manageable) problems.push({ target, text: T(`${item.id} não pode ser removido${item.reason ? ` (${item.reason})` : ''}.`, `${item.id} cannot be removed${item.reason ? ` (${item.reason})` : ''}.`) })
     else {
       const alsoIn = item.kind === 'skill' ? readers(item).filter((x) => x !== owner) : []
-      removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn })
+      removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn, seen: whatIsThere(ctl, item) })
     }
   }
   return { removals, problems }
 }
 
-/** Removes each item of the plan. A server goes through the library's `removeConnector`; a skill moves to the trash. */
-export function runRemoval(ctl: ContextController, plan: RemovalPlan): RemovalResult[] {
+/** Removes each item of the plan, never one that took its place since. A server goes through the library's `removeConnector`; a skill moves to the trash. */
+export function runRemoval(ctl: ContextController, plan: RemovalPlan, { lang = 'pt' }: { lang?: CoreLang } = {}): RemovalResult[] {
+  const T = textsIn(lang)
   return plan.removals.map((removal) => {
     const { item, ai } = removal
     try {
-      if (item.kind === 'mcp') return { removal, ok: true, to: ctl.removeConnector(ai, item.name).backup }
+      const now = whatIsThere(ctl, item)
+      if (now && now !== removal.seen) return { removal, ok: false, error: T('mudou desde a pergunta e continua onde está. Confira e rode o comando de novo.', 'it changed since the question and stays where it is. Check it and run the command again.') }
+      if (item.kind === 'mcp') return { removal, ok: true, to: ctl.removeConnector(ai, item.name, item).backup }
       // The trash name was chosen when planning; another removal in the same second may have taken it since.
       const to = freePath(removal.to)
       mkdirSync(join(ctl.environment.home, HOME_FOLDER, TRASH_FOLDER), { recursive: true })

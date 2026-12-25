@@ -12,17 +12,19 @@ import { tempFolder } from './temp-folder.ts'
 describe('limits', () => {
   it('network: takes host and host:port, and names every bad entry at once (R2, R5)', () => {
     expect(checkNetwork(['api.example.com', 'api.example.com:443', 'localhost:8188', 'a-b.example:1', 'xn--bcher-kva.example'])).toEqual([])
-    const bad = { 'https://x.com': 'port', '*.x.com': 'network', '1.2.3.4': 'network', '127.1': 'network', '2130706433': 'network', '0x7f.0x1': 'network', '[::1]:80': 'network', 'x.com/a': 'network', 'x.com.': 'network', '-a.com': 'network', ':80': 'network', 'x.com:0': 'port', 'x.com:65536': 'port', 'x.com:': 'port', 'x.com:8a': 'port', localhost: 'localhost' }
+    const bad = { 'https://x.com': 'network', '*.x.com': 'network', '1.2.3.4': 'network', '127.1': 'network', '2130706433': 'network', '0x7f.0x1': 'network', '[::1]:80': 'network', 'x.com/a': 'network', 'x.com.': 'network', '-a.com': 'network', ':80': 'network', 'x.com:0': 'port', 'x.com:65536': 'port', 'x.com:': 'port', 'x.com:8a': 'port', localhost: 'localhost' }
     expect(Object.fromEntries(checkNetwork(Object.keys(bad)).map((p) => [p.value, p.code]))).toEqual(bad)
   })
 
   it('network: opens only the host and port of the list', () => {
     const list = ['api.example.com', 'one.example.com:443', 'localhost:8188']
-    const yes: [string, number][] = [['api.example.com', 443], ['API.example.com', 22], ['one.example.com', 443], ['localhost', 8188]]
-    const no: [string, number][] = [['one.example.com', 80], ['localhost', 80], ['127.0.0.1', 8188], ['example.com', 443], ['x.api.example.com', 443], ['api.example.com.evil.com', 443], ['', 443]]
+    const yes: [string, number][] = [['api.example.com', 443], ['API.example.com', 22], ['one.example.com', 443], ['localhost', 8188], ['127.0.0.1', 8188], ['[::1]', 8188]]
+    const no: [string, number][] = [['one.example.com', 80], ['localhost', 80], ['127.0.0.1', 80], ['[::1]', 80], ...['127.1', '0.0.0.0', '2130706433', '0x7f.1', '0x7f000001', '0177.0.0.1', '127.0.0.2', '127.0.0.1.', '::1', '[::ffff:127.0.0.1]', '[::ffff:7f00:1]', '[0:0:0:0:0:0:0:1]', '[::]', '10.0.0.1', '8.8.8.8'].map((h): [string, number] => [h, 8188]), ['example.com', 443], ['x.api.example.com', 443], ['api.example.com.evil.com', 443], ['', 443]]
     for (const [h, p] of yes) expect(allowsDestination(list, h, p), h).toBe(true)
     for (const [h, p] of no) expect(allowsDestination(list, h, p), h).toBe(false)
     expect(allowsDestination([], 'api.example.com', 443)).toBe(false)
+    // Only `localhost` with that port opens them: not another name, and not a list that never passes the check.
+    for (const other of [[], ['localhost'], ['api.example.com'], ['localtest.example.com:8188'], ['127.0.0.1:8188']]) for (const h of ['127.0.0.1', '[::1]']) expect(allowsDestination(other, h, 8188), other.join()).toBe(false)
   })
 
   it('env: takes names, and not the ones the launcher sets (R4)', () => {
@@ -51,6 +53,15 @@ describe('limits', () => {
     const table = () => 'Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 100 /w/a/s.sock\n0000000000000000: 00000002 00000000 00010000 0001 01 101 /w/ab/s.sock\n0000000000000000: 00000003 00000000 00000000 0001 03 102\n0000000000000000: 00000002 00000000 00010000 0001 01 103 @/w/a/abstract\n'
     if (process.platform !== 'win32') expect(socketsIn(['/w/a'], table)).toEqual(['/w/a/s.sock'])
     expect(socketsIn([], table)).toEqual([])
+  })
+
+  it.skipIf(process.platform === 'win32')('refuses a folder whose path ends in a space, also behind a link: the launcher would open the one without it', () => {
+    const at = realpathSync(tempFolder('sa-space-'))
+    mkdirSync(join(at, 'work '))
+    mkdirSync(join(at, 'work'))
+    symlinkSync(join(at, 'work '), join(at, 'link'))
+    expect(splitList(limitFlags({ ...NO_LIMITS_OPEN, folders: [join(at, 'work ')] })[1])).toEqual([join(at, 'work')])
+    for (const p of ['work ', 'link']) expect(checkFolders([join(at, p)], { home: join(at, 'none') })).toEqual({ folders: [], problems: [{ code: 'space', value: join(at, p) }] })
   })
 
   it('reads only an npx command with one package at an exact version (R20)', () => {
@@ -111,6 +122,11 @@ describe('plan with limits', () => {
     expect(got).toEqual({ npx: 'install', switch: 'install', unpinned: STEP_TX_EN.sandboxOther, uvx: STEP_TX_EN.sandboxOther, remote: STEP_TX_EN.sandboxRemote, plugin: STEP_TX_EN.sandboxOther, mixed: STEP_TX_EN.sandboxOther, page: STEP_TX_EN.sandboxOther, skill: 'install', hidden: STEP_TX_EN.sandboxOther })
   })
 
+  it('skips one that Claude Code already has: it would keep running open (R13)', () => {
+    expect(plan({ registered: (name) => name === 'npx' }).items[0]).toMatchObject({ status: 'skip', steps: [], reason: STEP_TX_EN.sandboxExists })
+    expect(plan({ registered: () => false }).items[0]!.status).toBe('install')
+  })
+
   it('skips every connector where nothing applies the limits (R14)', () => {
     const connectors = (p: ReturnType<typeof plan>) => p.items.filter((x) => x.m.id !== 'skill').map((x) => x.status)
     for (const p of [plan({ can: false }), plan({}, { os: 'win' }), plan({}, { os: 'mac' }), plan({ can: null }, { os: 'mac' })]) expect(new Set(connectors(p))).toEqual(new Set(['skip']))
@@ -127,6 +143,17 @@ describe('plan with limits', () => {
     expect(ids(['mcp'], 'win')).toEqual(['mcp'])
     expect(ids(['mcp', 'tool'], 'win')).toEqual(['shared', 'mcp', 'tool'])
     expect(ids(['mcp', 'engine'], 'win')).toEqual(['base', 'engine', 'mcp'])
+    const registered = buildPlan(['mcp'], c, indexCatalog(c), { os: 'linux', base: '/b', home: '/h', sandbox: { limits, can: true, launcher: 'x@1.0.0', registered: () => true } })
+    expect(registered.items.map((x) => [x.m.id, x.status])).toEqual([['mcp', 'skip']])
+  })
+
+  it('a dependency that leaves the plan does not take the marketplace another item uses', () => {
+    const plugin = (id: string) => cmd(id, 'claude plugin marketplace add a/b', `claude plugin install ${id}@b`)
+    const some = [{ ...plugin('left'), kind: 'plugin' }, { ...cmd('mcp', 'claude mcp add --scope user g -- npx -y g@1.2.3'), deps: ['left'] }, { ...plugin('stays'), kind: 'plugin' }] as CatalogItem[]
+    const c = { items: some, packs: [], prerequisites: {}, starThreshold: 500 } as unknown as Catalog
+    const { items } = buildPlan(['mcp', 'stays'], c, indexCatalog(c), { os: 'win', base: '/b', home: '/h', sandbox: { limits, can: true, launcher: 'x@1.0.0' } })
+    expect(items.map((x) => x.m.id)).toEqual(['mcp', 'stays'])
+    expect(items[1]!.steps.map((x) => (x as { cmd?: string }).cmd)).toEqual(['claude plugin marketplace add a/b', 'claude plugin install stays@b'])
   })
 
   it('is the plan of today without the option', () => {

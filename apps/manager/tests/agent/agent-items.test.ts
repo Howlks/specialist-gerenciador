@@ -1,7 +1,7 @@
 // Agent items in the manager (docs/specs/core/agents-in-catalog.md R2, R4, R5): the scanner's entry and the job steps, in a fake home.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '@specialist-agent/core/catalog'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
@@ -14,6 +14,8 @@ import type { Catalog } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
 import { idleEligible, sourceLine, usageOf, weighsOnContext } from '../../src/interface/src/state/derived'
 import { tempFolder } from '../temp-folder'
+
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
 
 const home = tempFolder('sa-agent-items-')
 
@@ -42,7 +44,7 @@ async function run(steps: RunStep[]) {
 
 test('an agent item installs, turns off and on, and leaves with its agents', async () => {
   const ctx = createEnv({ home, os: 'linux', env: {} })
-  const ops = createOps({ ctx, claude: {} as never, exec, registry: { unmark() {} }, trash: async (p) => (rmSync(p, { recursive: true, force: true }), true) })
+  const ops = createOps({ ctx, claude: {} as never, exec, registry: { get: () => ({ version: 1, items: {} }), unmark() {} }, trash: async (p) => (rmSync(p, { recursive: true, force: true }), '/trash/x') })
   const { scan } = createScanner(ctx, { claude: createClaude(ctx, exec), exec })
   const entry = async () => (await scan(cat, { items: {} } as never)).entries.find((e) => e.itemId === 'crew')
   const src = join(ctx.base, 'crew', ...file.split('/'))
@@ -81,7 +83,7 @@ async function setup(moved = false) {
   const claudeDir = join(h, moved ? 'claude-config' : '.claude')
   const ctx = createEnv({ home: h, os: 'linux', env: moved ? { CLAUDE_CONFIG_DIR: claudeDir } : {} })
   const trashed: string[] = []
-  const ops = createOps({ ctx, claude: {} as never, exec, registry: { unmark() {} }, trash: async (p) => (trashed.push(p), rmSync(p, { recursive: true, force: true }), true) })
+  const ops = createOps({ ctx, claude: {} as never, exec, registry: { get: () => ({ version: 1, items: {} }), unmark() {} }, trash: async (p) => (trashed.push(p), rmSync(p, { recursive: true, force: true }), '/trash/x') })
   const { scan } = createScanner(ctx, { claude: createClaude(ctx, exec), exec })
   const entries = async () => (await scan(cat, { items: { crew: { at: '2026-12-01T00:00:00.000Z' } } } as never)).entries
   const entry = async (key: string) => (await entries()).find((e) => e.key === key) as Entry

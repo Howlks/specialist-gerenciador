@@ -21,6 +21,9 @@ export const AI_LABEL: Record<InstallAi, string> = {
 
 export const OTHER_AIS: readonly OtherAi[] = INSTALL_AIS.filter((a) => a !== 'claude')
 
+/** The AIs whose own files turn off one tool of a connector at a time (`core/per-tool-profile.md` R5). In the others, it stays whole. */
+export const canFilterTools = (ai: string): boolean => ai !== 'cursor' && ai !== 'windsurf'
+
 const EXTRA_LABEL: Record<string, string> = { chatgpt: 'ChatGPT' }
 
 /** The name of an AI by its id; the id itself when it has none. */

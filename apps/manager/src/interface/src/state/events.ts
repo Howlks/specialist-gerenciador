@@ -57,6 +57,8 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     api.on('community', (community) => community && set({ community })),
     api.on('tips', (tips) => tips && set({ tips })),
     api.on('request', (r) => actions.receiveRequest(r, actions.openPlan)),
+    api.on('profileRequest', (r) => actions.receiveProfileRequest(r, actions.askProfile)),
+    api.on('profileAnswered', (r) => actions.profileAnswered(r)),
     api.on('update', (update) => set({ update })),
     api.on('account', (account) => set({ account })),
   ]

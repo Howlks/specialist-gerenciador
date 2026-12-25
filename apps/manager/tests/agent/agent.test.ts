@@ -5,7 +5,6 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { request } from 'node:http'
 import { type Server as NetServer, createServer as createNetServer } from 'node:net'
-import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentFeed, cleanVersions, currentVersion, isBadVersion } from '../../src/agent/update'
 import { createSettings } from '../../src/agent/store'
@@ -20,34 +19,10 @@ import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
 import type { AppUpdateState } from '../../src/shared/types'
 import { removeTree, tempFolder } from '../temp-folder'
+import { createTgz } from './tgz'
 
 const tmp = (p = 'sa-agente-') => tempFolder(p)
 const noLog = createLog({ dir: null })
-
-/** .tgz in npm format, to test without depending on the system's tar. */
-function createTgz(files: Record<string, string>): Buffer {
-  const blocks: Buffer[] = []
-  for (const [name, content] of Object.entries(files)) {
-    const body = Buffer.from(content)
-    const header = Buffer.alloc(512)
-    header.write(name, 0, 100)
-    header.write('0000644\0', 100)
-    header.write('0000000\0', 108)
-    header.write('0000000\0', 116)
-    header.write(body.length.toString(8).padStart(11, '0') + '\0', 124)
-    header.write('00000000000\0', 136)
-    header.write('        ', 148)
-    header.write('0', 156)
-    header.write('ustar\0', 257)
-    header.write('00', 263)
-    let sum = 0
-    for (const b of header) sum += b
-    header.write(sum.toString(8).padStart(6, '0') + '\0 ', 148)
-    blocks.push(header, body, Buffer.alloc((512 - (body.length % 512)) % 512))
-  }
-  blocks.push(Buffer.alloc(1024))
-  return gzipSync(Buffer.concat(blocks))
-}
 
 /**
  * Request as the browser makes it: the window cookie carries the port in its name and the request says it comes from the window itself
@@ -267,21 +242,19 @@ describe('malformed cookie (R12)', () => {
 })
 
 describe('an open dialog does not block the agent (R9)', () => {
-  test('picking a folder and sending to the trash wait for the system program, and the other calls and /health answer first', async () => {
-    const waiting = new Map<string, (r: { status: number | null; stdout: string }) => void>()
-    let deleted = false
-    const target = 'C:\\Users\\a\\pasta velha'
+  test('picking a folder waits for the system program, and the other calls and /health answer first', async () => {
+    let end: ((r: { status: number | null; stdout: string }) => void) | undefined
     // The fake run only ends when the test says so: like the Windows dialog open in front of the user.
-    const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((end) => waiting.set(args[0] === '-STA' ? 'pasta' : 'trash', end))
-    const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run, exists: (p) => p === target && !deleted, isFolder: () => true })
+    const run = () => new Promise<{ status: number | null; stdout: string }>((done) => void (end = done))
+    const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run })
     const token = 'x'.repeat(43)
     const server = createLocalServer({
       port: 0,
       token,
       version: '9.9.9',
       uiDir: null,
-      methods: new Set(['pickFolder', 'trash', 'plan']),
-      call: async (method) => (method === 'pickFolder' ? system.pickFolder('C:\\base', 'Escolha') : method === 'trash' ? system.trash(target) : { ok: 1 }),
+      methods: new Set(['pickFolder', 'plan']),
+      call: async (method) => (method === 'pickFolder' ? system.pickFolder('C:\\base', 'Escolha') : { ok: 1 }),
       events: createEvents(),
       log: noLog,
     })
@@ -289,21 +262,15 @@ describe('an open dialog does not block the agent (R9)', () => {
     const header = { 'content-type': 'application/json', cookie: `${COOKIE}=${cookieValue(token)}` }
     try {
       const folder = ask(port, '/api/call/pickFolder', { method: 'POST', headers: header, body: '[]' })
-      const junk = ask(port, '/api/call/trash', { method: 'POST', headers: header, body: '[]' })
       let responded = 0
       void folder.then(() => responded++)
-      void junk.then(() => responded++)
-      while (waiting.size < 2) await new Promise((r) => setTimeout(r, 5))
-      // Both dialogs are open: the agent still answers.
+      while (!end) await new Promise((r) => setTimeout(r, 5))
+      // The dialog is open: the agent still answers.
       expect((await ask(port, '/health')).status).toBe(200)
       expect((await ask(port, '/api/call/plan', { method: 'POST', headers: header, body: '[]' })).status).toBe(200)
       expect(responded).toBe(0)
-      // The user picks the folder and the trash finishes.
-      deleted = true
-      waiting.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
-      waiting.get('trash')!({ status: 0, stdout: '' })
+      end({ status: 0, stdout: 'C:\\nova\r\n' })
       expect(JSON.parse((await folder).body).value).toBe('C:\\nova')
-      expect(JSON.parse((await junk).body).value).toBe(true)
     } finally {
       await server.stop()
     }
@@ -515,7 +482,7 @@ describe('agent update', () => {
     }) as unknown as typeof fetch
     expect(await base(dir, network).check()).toMatchObject({ status: 'error', failure: 'check' })
     const http = (async () => new Response('x', { status: 503 })) as unknown as typeof fetch
-    expect(await base(dir, http).check()).toMatchObject({ status: 'error', failure: 'check' })
+    expect(await base(dir, http).check()).toMatchObject({ status: 'error', failure: 'no-answer' })
     const invalid = (async () => new Response('{"app":{}}')) as unknown as typeof fetch
     expect(await base(dir, invalid).check()).toMatchObject({ status: 'error', failure: 'check' })
     // good feed with no new version is still "latest"

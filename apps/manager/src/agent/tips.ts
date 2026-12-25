@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { readLimited } from '@specialist-agent/core/catalog'
 import { EMPTY_TIPS, readTips } from '@specialist-agent/core/community-tips'
 import type { TipsFile } from '../shared/types.ts'
-import { type FetchLike, httpsOrigin, siteFile, validDate } from './catalog.ts'
+import { type FetchLike, httpsOrigin, siteFile, siteText, validDate } from './catalog.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
@@ -48,10 +48,10 @@ export function loadTips(ctx: Pick<Ctx, 'tipsCache'>, bundled: string = bundledT
 export async function refreshTips(ctx: Pick<Ctx, 'tipsCache'>, site: string | undefined, fetchImpl: FetchLike, current?: TipsFile | null): Promise<TipsFile | null> {
   if (!site || !httpsOrigin(site)) return null
   try {
-    const res = await fetchImpl(siteFile(site, 'tips.json'), { signal: AbortSignal.timeout(15000) })
-    if (!res.ok) return null
     // The core's capped read: it counts bytes while reading and stops past the limit, with or without a content-length.
-    const file = usable(JSON.parse(await readLimited(res, MAX_TIPS_BYTES)))
+    const text = await siteText(siteFile(site, 'tips.json'), fetchImpl, (res) => readLimited(res, MAX_TIPS_BYTES))
+    if (text === null) return null
+    const file = usable(JSON.parse(text))
     if (!file) return null
     if (current?.generatedAt && validDate(current.generatedAt) && !(Date.parse(file.generatedAt) > Date.parse(current.generatedAt))) return null
     writeJson(ctx.tipsCache, file)

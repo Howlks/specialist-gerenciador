@@ -33,10 +33,11 @@ export function demoGit(): GitCalls {
     ],
     sent: { at: new Date().toISOString(), mark },
   })
-  const pullPlan = (from: string): GitPullView => ({
+  const pullPlan = (from: string, different: boolean): GitPullView => ({
     remote: from,
     branch: 'main',
-    items: [{ ...skill('revisar-texto'), status: 'imported' }, { ...GITHUB, status: 'imported' }, { ...skill('frontend-ui'), status: 'exists' }],
+    items: [{ ...skill('revisar-texto'), status: 'imported' }, { ...GITHUB, status: 'imported' }, { ...skill('frontend-ui'), status: 'exists' }, { ...skill('video-cuts'), status: different ? 'imported' : 'different' }],
+    different,
     profiles: 'kept',
     refused: [],
     risk: [],
@@ -59,13 +60,13 @@ export function demoGit(): GitCalls {
       commits.unshift({ hash: '4c1f9ab', at: new Date().toISOString(), subject: 'backup: 2 items, 1 profile', lines: view.added.map((i) => `+ ${i.id}`) })
       return { ok: true, state: 'sent', commit: '4c1f9ab', items: 2, profiles: 1 }
     },
-    gitPull: async (url, shown) => {
+    gitPull: async (url, shown, different) => {
       await wait()
       const from = url ?? remote
       if (!from) return { ok: false, error: 'noUrl', detail: '' }
-      if (!shown) return { ok: true, state: 'plan', plan: pullPlan(from) }
+      if (!shown) return { ok: true, state: 'plan', plan: pullPlan(from, different) }
       remote = from
-      return { ok: true, state: 'done', plan: pullPlan(from) }
+      return { ok: true, state: 'done', plan: pullPlan(from, different) }
     },
   }
 }

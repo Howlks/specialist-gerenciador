@@ -80,7 +80,7 @@ describe('preview and videos in the manager', () => {
     expect(box.querySelector('video')).toBeNull()
   })
 
-  test('measured score: the section shows with a measurement and hides without one (core/eval-score.md R15)', async () => {
+  test('measured score: the section shows a measurement, and a skill without one says so (core/eval-score.md R12, R13)', async () => {
     const api = createDemoApi()
     const boot = await api.boot()
     const store = createStore({ ...initialState(boot), lang: 'pt' })
@@ -92,7 +92,9 @@ describe('preview and videos in the manager', () => {
           <Score item={m} />
         </AppProvider>,
       ).container
-    expect(show({ ...item, evaluation: undefined }).textContent).toBe('')
+    expect(show({ ...item, evaluation: undefined }).textContent).toBe('Nota medidaNinguém mediu esta skill ainda. A nota só aparece depois de um teste de verdade, sem e com a skill.')
+    cleanup()
+    expect(show({ ...item, kind: 'plugin', evaluation: undefined }).textContent).toBe('')
     cleanup()
     const text = show({ ...item, evaluation, security: undefined }).textContent
     expect(text).toMatch(/Nota medida.*\+35 pontos · −25% de tokens.*10 rodadas, test-model, 20\/12\/2026/)

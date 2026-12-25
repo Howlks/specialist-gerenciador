@@ -142,7 +142,8 @@ export function createExec({ os, env, home, path, graceMs = GRACE_MS }: { os: OS
   function kill(child: ChildProcess) {
     if (!child || child.exitCode !== null) return
     try {
-      if (os === 'win') spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
+      // By its full path: with a PATH that lacks System32, a failed start would be an uncaught error and take the agent down.
+      if (os === 'win') spawn(join(env.SystemRoot || env.SYSTEMROOT || 'C:\\Windows', 'System32', 'taskkill.exe'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }).on('error', () => child.kill())
       else {
         process.kill(-(child.pid || 0), 'SIGTERM')
         // Whoever ignores SIGTERM gets SIGKILL on the whole group.

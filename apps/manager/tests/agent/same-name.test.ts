@@ -1,318 +1,188 @@
-// Two Claude Code connectors or skills with the same name, one of them turned off (install-update-toggle-remove.md R10, R11, R13):
-// no stored configuration is ever replaced or lost, and each row of Installed acts on its own. Through the real controller and rpc.
-import { readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+// Two connectors of the same name in one AI (manage-cursor-and-codex.md R1, core/team-policy.md R21): in two files the AI reads,
+// one kept in the library and one put in the file again, or two kept. Each one is an entry, and what the person saw is
+// what moves. The real controller and job queue over a fake home; nothing is installed and no program runs.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { installedMap } from '../../src/agent/account/snapshot'
-import type { Entry } from '../../src/shared/types'
-import { type Config, claudeHome as setup, conn, json, put } from '../claude-home'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
+import { readRemovals } from '@specialist-agent/core/node/removals'
+import { createController } from '../../src/agent/controller'
+import { createEnv } from '../../src/agent/env'
+import { createRpc } from '../../src/agent/rpc'
+import { createRegistry, createSettings } from '../../src/agent/store'
+import type { Entry, ScanState } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-// What happens around the write of ~/.claude.json: `before` runs between the store and it, `after` right after it.
-const edit: { before?: () => void; after?: () => void } = {}
-vi.mock('../../src/agent/files', async (original) => {
-  const files = await original<typeof import('../../src/agent/files')>()
-  return { ...files, editConfig: (...args: Parameters<typeof files.editConfig>) => (edit.before?.(), files.editConfig(...args), edit.after?.()) }
-})
+// Every switch and removal of these tests says what it judged.
+vi.mock('specialist-context', async (original) => (await import('@specialist-agent/core/test/only-judged')).onlyJudged(original))
 
 beforeEach(() => vi.stubEnv('SA_NO_NET', '1'))
-afterEach(() => {
-  delete edit.before
-  delete edit.after
-  vi.unstubAllEnvs()
-})
+afterEach(() => vi.unstubAllEnvs())
 
-const [A, B, C] = [conn('first'), conn('second'), conn('third')]
-const STORED = 'mcp:docs@~/.specialist-agent/disabled/mcp.json#'
-const shown = (list: Entry[]) => list.map((e) => [e.key.replace(/#[0-9a-f]{12}$/, '#'), e.enabled, e.description])
-const rowOf = (list: Entry[], x: Config) => list.find((e) => e.description === x.url)!
+const put = (file: string, value: unknown) => (mkdirSync(dirname(file), { recursive: true }), writeFileSync(file, JSON.stringify(value, null, 2)))
+const FORBIDDEN = { version: 1, forbidden: { items: ['godot-mcp'] } }
+const URL = 'https://example.com/mcp'
+const RUN = 'npx -y @coding-solo/godot-mcp'
+/** What a kept one shows: the library's description, which carries no path nor argument that could be a secret. */
+const KEPT = { url: 'https://example.com', run: 'npx @coding-solo/godot-mcp' }
 
-describe.each([true, false])('with the claude command: %s', (command) => {
-  test('turning off a second and a third one with the same name keeps every configuration, and the one clicked comes back whole', async () => {
-    const s = setup({ command })
-    // Fields the claude command does not know, and drops, come back too.
-    const all = [A, { ...B, extra: { kept: true }, disabled: false }, C]
-    for (const x of all) {
-      s.live({ docs: x })
-      await s.entries()
-      expect((await s.act('toggle', 'mcp:docs', false)).ok).toBe(true)
-      expect(s.live()).toEqual({})
-    }
-    expect(all.map(s.kept)).toEqual([1, 1, 1])
-    const list = await s.entries()
-    expect(shown(list)).toEqual(all.map((x) => [STORED, false, x.url]))
-    expect(new Set(list.map((e) => e.key)).size).toBe(3)
-    expect((await s.act('toggle', rowOf(list, B).key, true)).ok).toBe(true)
-    expect(s.live()).toEqual({ docs: all[1] })
-    expect(all.map(s.kept)).toEqual([1, 1, 1])
-    const after = await s.entries()
-    expect(shown(after)).toEqual([['mcp:docs', true, B.url], [STORED, false, A.url], [STORED, false, C.url]])
-    // The keys of the others did not change, and the one that came back is still itself.
-    for (const x of [A, C]) expect(rowOf(after, x).key).toBe(rowOf(list, x).key)
-    expect(rowOf(after, B).mark).toBe(rowOf(list, B).mark)
-  })
-
-  test('the key of a connector that left never passes to another: the action is refused, and nothing changes', async () => {
-    const s = setup({ command })
-    put(s.ctx.disabledMcp, { docs: A })
-    s.live({ docs: B })
-    const [live, a] = await s.entries()
-    expect((await s.act('toggle', live!.key, false)).ok).toBe(true)
-    const off = await s.entries()
-    expect(shown(off)).toEqual([[STORED, false, A.url], [STORED, false, B.url]])
-    // The old key of B, now of nobody.
-    for (const [method, ...rest] of [['remove'], ['toggle', true], ['toggle', false]] as const) expect(await s.call(method, [live!.key, ...rest])).toBeNull()
-    expect((await s.act('toggle', rowOf(off, B).key, true)).ok).toBe(true)
-    expect(s.live()).toEqual({ docs: B })
-    // The key of a stored one that was removed is of nobody too, even when another takes its place in the file.
-    await s.entries()
-    expect((await s.act('remove', a!.key)).ok).toBe(true)
-    await s.entries()
-    expect((await s.act('toggle', 'mcp:docs', false)).ok).toBe(true)
-    expect(json(s.ctx.disabledMcp)).toEqual({ docs: B })
-    await s.entries()
-    expect(await s.call('remove', [a!.key])).toBeNull()
-  })
-
-  test('the same configuration turned off again is stored once', async () => {
-    const s = setup({ command })
-    put(s.ctx.disabledMcp, { docs: A })
-    // Another order of the keys is still the same configuration.
-    s.live({ docs: Object.fromEntries(Object.entries(A).reverse()) })
-    await s.entries()
-    expect((await s.act('toggle', 'mcp:docs', false)).ok).toBe(true)
-    expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
-  })
-
-  test('turning on is refused while another with the name is on, in both languages', async () => {
-    for (const [lang, text] of [['en', 'A connector named docs is already on.'], ['pt', 'Já existe um conector ligado com o nome docs.']] as const) {
-      const s = setup({ command, lang })
-      put(s.ctx.disabledMcp, { docs: A })
-      s.live({ docs: B })
-      const list = await s.entries()
-      expect(shown(list)).toEqual([['mcp:docs', true, B.url], [STORED, false, A.url]])
-      const r = await s.act('toggle', list[1]!.key, true)
-      expect(r.ok).toBe(false)
-      expect(r.log).toContain(text)
-      expect(s.calls).toEqual([])
-      expect(s.live()).toEqual({ docs: B })
-      expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
-    }
-  })
-
-  test('removing acts on the row that was clicked, the others stay, and each one leaves a copy in the trash of the app', async () => {
-    for (const [lang, text] of [['en', 'To bring the connector back, copy'], ['pt', 'Para trazer o conector de volta, copie']] as const) {
-      const s = setup({ command, lang })
-      put(s.ctx.disabledMcp, { docs: A, 'docs-same-name-aaaaaaaa': B })
-      s.live({ docs: C })
-      const list = await s.entries()
-      const r = await s.act('remove', rowOf(list, B).key)
-      expect([r.ok, r.log.includes(text), r.log.includes('~/.claude.json.sa-bak')]).toEqual([true, true, true])
-      expect([A, B, C].map(s.kept)).toEqual([1, 0, 1])
-      expect(s.calls).toEqual([])
-      expect((await s.act('remove', 'mcp:docs')).ok).toBe(true)
-      expect(s.live()).toEqual({})
-      expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
-      expect((await s.act('remove', rowOf(list, A).key)).ok).toBe(true)
-      expect(json(s.ctx.disabledMcp)).toEqual({})
-      expect(s.inTrash().sort((x, y) => x.docs.url.localeCompare(y.docs.url))).toEqual([{ docs: A }, { docs: B }, { docs: C }])
-    }
-  })
-
-  test('a connector that another program changed after the list was read is neither turned off nor removed', async () => {
-    const s = setup({ command })
-    s.live({ docs: B })
-    const [e] = await s.entries()
-    s.live({ docs: C })
-    for (const r of [await s.act('toggle', e!.key, false), await (s.live({ docs: B }), s.entries()).then(() => (s.live({ docs: C }), s.act('remove', e!.key)))]) {
-      expect(r.ok).toBe(false)
-      expect(r.log).toContain('docs changed in Claude Code since the last read')
-    }
-    expect(s.live()).toEqual({ docs: C })
-    expect(s.inTrash()).toEqual([])
-  })
-
-  test('a window older than the list of the agent: the row that was clicked goes with its mark, and the connector that has the key now stays', async () => {
-    const s = setup({ command })
-    put(s.ctx.disabledMcp, { docs: A })
-    s.live({ docs: B })
-    const shownB = (await s.entries())[0]!
-    s.live({ docs: C })
-    const now = (await s.entries())[0]!
-    expect([now.key, now.mark === shownB.mark]).toEqual([shownB.key, false])
-    expect(await s.call('remove', [shownB.key, null, shownB.mark])).toBeNull()
-    expect(await s.call('toggle', [shownB.key, false, null, shownB.mark])).toBeNull()
-    expect(s.live()).toEqual({ docs: C })
-    expect((await s.act('toggle', now.key, false, null, now.mark)).ok).toBe(true)
-    expect(Object.values(json(s.ctx.disabledMcp))).toEqual([A, C])
-  })
-
-  test('odd names come back whole and go off again, and the one beside them stays', async () => {
-    // JSON.parse makes `__proto__` a name like any other; an assignment does not.
-    const servers = (name: string, x: Config) => JSON.parse(`{${JSON.stringify(name)}:${JSON.stringify(x)}}`) as Record<string, Config>
-    for (const name of ['__proto__', 'constructor', 'a#b @c', 'á/é']) {
-      const s = setup({ command })
-      put(s.ctx.disabledMcp, servers(name, B))
-      s.live({ docs: A })
-      const off = rowOf(await s.entries(), B)
-      expect((await s.act('toggle', off.key, true)).ok).toBe(true)
-      expect(Object.entries(s.live())).toEqual([['docs', A], [name, B]])
-      expect(json(s.ctx.disabledMcp)).toEqual({})
-      expect((await s.direct.setMcp('docs', false)).ok).toBe(true)
-      expect(Object.entries(s.live())).toEqual([[name, B]])
-      expect((await s.direct.setMcp(name, false)).ok).toBe(true)
-      expect(Object.entries(json(s.ctx.disabledMcp))).toEqual([['docs', A], [name, B]])
-    }
-  })
-  test('a damaged configuration is not written to Claude Code, and nothing changes', async () => {
-    for (const [lang, text] of [['en', 'The configuration of docs is damaged'], ['pt', 'A configuração de docs está danificada']] as const) {
-      const s = setup({ command, lang })
-      put(s.ctx.disabledMcp, { docs: 'text' })
-      s.live({})
-      const [off] = await s.entries()
-      const r = await s.act('toggle', off!.key, true)
-      expect([r.ok, r.log.includes(text)]).toEqual([false, true])
-      expect(s.live()).toEqual({})
-      expect(json(s.ctx.disabledMcp)).toEqual({ docs: 'text' })
-    }
-  })
-
-  test('two changes at once: each waits for the other, and nothing is lost', async () => {
-    const s = setup({ command })
-    s.live({ docs: A, other: B })
-    const r = await Promise.all([s.direct.setMcp('docs', false), s.direct.setMcp('other', false), s.direct.setMcp('docs', true), s.direct.setMcp('docs', true)])
-    expect(r.map((x) => x.ok)).toEqual([true, true, true, false])
-    expect(s.live()).toEqual({ docs: A })
-    expect(json(s.ctx.disabledMcp)).toEqual({ other: B })
-  })
-})
-
-describe('a failure between the store and the file', () => {
-  test('the store is written before the connector leaves, and a write that fails undoes only its own copy', async () => {
-    const s = setup()
-    put(s.ctx.disabledMcp, { docs: A, other: C })
-    s.live({ docs: B })
-    let seen: unknown[] = []
-    edit.before = () => {
-      seen = Object.values(json(s.ctx.disabledMcp))
-      throw new Error('disk full')
-    }
-    await expect(s.direct.setMcp('docs', false)).rejects.toThrow('disk full')
-    expect(seen).toEqual([A, C, B])
-    expect(s.live()).toEqual({ docs: B })
-    expect(json(s.ctx.disabledMcp)).toEqual({ docs: A, other: C })
-    // The one after it still runs.
-    delete edit.before
-    expect((await s.direct.setMcp('docs', false)).ok).toBe(true)
-  })
-
-  test('a file changed or made unreadable midway: nothing of the other program is lost, and the stored copy stays', async () => {
-    for (const [now, left] of [[{ docs: C }, { docs: C }], [{}, {}], ['{ broken', null]] as const) {
-      const s = setup()
-      s.live({ docs: B })
-      edit.before = () => (typeof now === 'string' ? writeFileSync(s.ctx.claudeJson, now) : void s.live({ ...now }))
-      expect((await s.direct.setMcp('docs', false)).ok).toBe(false)
-      expect(json(s.ctx.disabledMcp)).toEqual({ docs: B })
-      if (left) expect(s.live()).toEqual(left)
-      else expect(readFileSync(s.ctx.claudeJson, 'utf8')).toBe(now)
-    }
-  })
-
-  test('turning on: the stored one stays when the write fails, or when another took the name midway', async () => {
-    const s = setup()
-    put(s.ctx.disabledMcp, { docs: A })
-    s.live({})
-    edit.before = () => {
-      throw new Error('disk full')
-    }
-    await expect(s.direct.setMcp('docs', true)).rejects.toThrow('disk full')
-    edit.before = () => void s.live({ docs: B })
-    expect((await s.direct.setMcp('docs', true)).why).toBe('taken')
-    expect(s.live()).toEqual({ docs: B })
-    expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
-  })
-
-  test('turning on: the stored one stays when the write says it worked and the connector is not in the file', async () => {
-    for (const [lang, text] of [['en', 'did not stay in ~/.claude.json'], ['pt', 'não ficou no ~/.claude.json']] as const) {
-      const s = setup({ lang })
-      put(s.ctx.disabledMcp, { docs: A })
-      s.live({})
-      const [off] = await s.entries()
-      edit.after = () => void s.live({})
-      const r = await s.act('toggle', off!.key, true)
-      expect([r.ok, r.log.includes(text)]).toEqual([false, true])
-      expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
-      delete edit.after
-    }
-  })
-
-  test('removing: a command that fails, or that says it worked with the connector still on, is not "done"', async () => {
-    const s = setup()
-    s.live({ docs: B })
-    for (const [answer, text] of [[{ ok: false, code: 1, out: '', err: 'error' }, ''], [{ ok: true, code: 0, out: 'removed', err: '' }, 'docs is still on in Claude Code']] as const) {
-      s.hook.before = () => answer
-      await s.entries()
-      const r = await s.act('remove', 'mcp:docs')
-      expect(r.ok).toBe(false)
-      expect(r.log).toContain(text)
-      expect(s.live()).toEqual({ docs: B })
-      expect(s.inTrash()).toEqual([])
-    }
-    // It left, and then the command broke: the copy stays.
-    s.hook.before = () => {
-      s.live({})
-      return { ok: false, code: 1, out: '', err: 'killed' }
-    }
-    await s.entries()
-    expect((await s.act('remove', 'mcp:docs')).ok).toBe(false)
-    expect(s.inTrash()).toEqual([{ docs: B }])
-  })
-})
-
-test('an older version and this one share the store without losing anything', async () => {
-  const s = setup()
-  // Written by an older version.
-  put(s.ctx.disabledMcp, { docs: A, plain: C })
-  expect(shown(await s.entries())).toEqual([[STORED, false, A.url], ['mcp:plain@~/.specialist-agent/disabled/mcp.json#', false, C.url]])
-  s.live({ docs: B })
-  await s.entries()
-  expect((await s.act('toggle', 'mcp:docs', false)).ok).toBe(true)
-  // 3.66.0 shows every key as a connector and turns it on with that name, so each one must be a name Claude Code accepts.
-  const store = json(s.ctx.disabledMcp)
-  expect(Object.values(store)).toEqual([A, C, B])
-  for (const name of Object.keys(store)) expect(name).toMatch(/^[\w-]+$/)
-  // It writes the whole object back without the one it turned on.
-  delete store.docs
-  put(s.ctx.disabledMcp, store)
-  s.live({ docs: A })
-  const list = await s.entries()
-  expect(shown(list)).toEqual([['mcp:docs', true, A.url], ['mcp:plain@~/.specialist-agent/disabled/mcp.json#', false, C.url], [STORED, false, B.url]])
-  // The Google profile keeps one of each name, with the key it always had.
-  expect(Object.values(installedMap(list)).map((i) => [i.key, i.enabled])).toEqual([['mcp:docs', true], ['mcp:plain', false]])
-  if (process.platform !== 'win32') {
-    expect((await s.direct.setMcp('docs', false)).ok).toBe(true)
-    expect(statSync(s.ctx.disabledMcp).mode & 0o777).toBe(0o600)
+function agent(files: Record<string, unknown>) {
+  const home = tempFolder('sa-same-name-')
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  mkdirSync(ctx.data, { recursive: true })
+  mkdirSync(join(home, '.claude'), { recursive: true })
+  for (const [file, value] of Object.entries(files)) put(join(home, file), value)
+  const settings = createSettings(ctx)
+  const registry = createRegistry(ctx)
+  const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: null, out: '', err: '', missing: true }), killAll: () => undefined }
+  const c = createController({ ctx, here: home, settings, registry, lang: () => 'en', version: '1.0.0', emit: () => undefined, fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => '/trash/x', exec: exec as never })
+  const rpc = createRpc({ c, ctx, settings, registry, selfUpdate: { get: () => ({}) }, account: { get: () => ({}), webSent: vi.fn() }, system: {}, autoLang: () => 'en' } as never)
+  const call = <T>(method: string, args: unknown[] = []) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<T>
+  /** The connectors named `docs`, read again. */
+  const docs = async (): Promise<Entry[]> => (await call<ScanState>('scan')).entries.filter((e) => e.source === 'mcp' && e.id === 'docs')
+  /** Runs a change to the end: `done`, or `error` with its log. */
+  async function run(method: string, ...args: unknown[]): Promise<{ state: string; log: string }> {
+    const j = await call<{ id: string } | null>(method, args)
+    if (!j) return { state: 'nothing', log: '' }
+    const job = () => c.jobs.list().find((x) => x.id === j.id) as unknown as { state: string; log: string[] }
+    await vi.waitFor(() => expect(['done', 'error', 'manual']).toContain(job().state), { timeout: 15_000 })
+    return { state: job().state, log: job().log.join('\n') }
   }
+  return { home, call, docs, run, read: (file: string) => JSON.parse(readFileSync(join(home, file), 'utf8')), policy: () => put(join(ctx.data, 'policy.json'), FORBIDDEN) }
+}
+
+const args = ['-y', '@coding-solo/godot-mcp']
+/** The AIs that read more than one file: the address in the first, the forbidden command in the second. */
+const CASES = [
+  { ai: 'vscode', one: '.copilot/mcp-config.json', two: '.config/Code/User/mcp.json', first: { mcpServers: { docs: { type: 'http', url: URL } } }, second: { servers: { docs: { command: 'npx', args } } } },
+  { ai: 'windsurf', one: '.config/devin/mcp_config.json', two: '.codeium/windsurf/mcp_config.json', first: { mcpServers: { docs: { url: URL } } }, second: { mcpServers: { docs: { command: 'npx', args } } } },
+  { ai: 'opencode', one: '.config/opencode/opencode.jsonc', two: '.config/opencode/opencode.json', first: { mcp: { docs: { type: 'remote', url: URL } } }, second: { mcp: { docs: { type: 'local', command: ['npx', ...args] } } } },
+] as const
+
+describe.each(CASES)('$ai: the same name in two files', ({ ai, one, two, first, second }) => {
+  const setup = () => agent({ [one]: first, [two]: second })
+
+  test('each one is an entry, with its own key, file and command', async () => {
+    const list = await setup().docs()
+    expect(list.map((e) => [e.ai, e.file, e.description, e.runs, e.enabled])).toEqual([
+      [ai, `~/${one}`, URL, undefined, true],
+      [ai, `~/${two}`, RUN, ['godot-mcp'], true],
+    ])
+    expect(new Set(list.map((e) => e.key)).size).toBe(2)
+  })
+
+  test('off and on moves the one that was picked, and the other file stays as it was', async () => {
+    const a = setup()
+    for (const at of [0, 1]) {
+      const mine = [one, two][at]!
+      const other = [two, one][at]!
+      const kept = a.read(other)
+      const before = a.read(mine)
+      const { key } = (await a.docs())[at]!
+      expect((await a.run('toggle', key, false)).state).toBe('done')
+      expect(JSON.stringify(a.read(mine))).not.toContain('docs')
+      const off = (await a.docs()).find((e) => e.key === key)!
+      expect(off).toMatchObject({ enabled: false, stored: true, file: `~/${mine}`, description: [KEPT.url, KEPT.run][at] })
+      expect((await a.docs()).filter((e) => e.enabled)).toHaveLength(1)
+      expect((await a.run('toggle', key, true)).state).toBe('done')
+      expect(a.read(mine)).toEqual(before)
+      expect(a.read(other)).toEqual(kept)
+    }
+  })
+
+  test('the policy judges the one that would be written, not the one of the same name (R21)', async () => {
+    const a = setup()
+    const [address, command] = (await a.docs()) as [Entry, Entry]
+    await a.run('toggle', command.key, false)
+    a.policy()
+    await a.docs()
+    await expect(a.run('toggle', command.key, true)).rejects.toMatchObject({ name: 'PolicyRefused' })
+    await a.run('toggle', address.key, false)
+    expect((await a.run('toggle', address.key, true)).state).not.toBe('nothing')
+    expect(JSON.stringify([a.read(one), a.read(two)])).not.toContain('godot')
+  })
+
+  test('remove takes out the one that was picked, and its record says the file', async () => {
+    const a = setup()
+    const kept = a.read(one)
+    expect((await a.run('remove', (await a.docs())[1]!.key)).state).toBe('done')
+    expect(a.read(one)).toEqual(kept)
+    expect(JSON.stringify(a.read(two))).not.toContain('docs')
+    expect(readRemovals(a.home)[0]!.items).toEqual([expect.objectContaining({ kind: 'connector', ai, lever: expect.objectContaining({ file: join(a.home, two) }) })])
+  })
+
+  test('an entry that is gone does not move the other one', async () => {
+    const a = setup()
+    const [address] = (await a.docs()) as [Entry]
+    writeFileSync(join(a.home, one), '{}')
+    const before = a.read(two)
+    const r = await a.run('toggle', address.key, false)
+    expect(r.state).toBe('error')
+    expect(a.read(two)).toEqual(before)
+  })
 })
 
-test('a skill turned off and another put there with its name: two rows, and each acts on its own folder', async () => {
-  for (const [lang, text] of [['en', 'There is already another skill docs in'], ['pt', 'Já existe outra skill docs em']] as const) {
-    const s = setup({ lang })
-    const [on, off] = [join(s.ctx.skillsDir, 'docs'), join(s.ctx.disabledSkills, 'docs')]
-    put(join(off, 'SKILL.md'), '---\nname: docs\ndescription: kept\n---\n')
-    const [alone] = await s.entries('skill')
-    put(join(on, 'SKILL.md'), '---\nname: docs\ndescription: live\n---\n')
-    const key = 'skill:docs@~/.specialist-agent/disabled/skills/docs'
-    const list = await s.entries('skill')
-    expect(shown(list)).toEqual([['skill:docs', true, 'live'], [key, false, 'kept']])
-    // The mark goes with the folder: the details that were open follow it to its new key.
-    expect(list.map((e) => e.mark === alone!.mark)).toEqual([false, true])
-    // Neither side goes over the other.
-    for (const r of [await s.act('toggle', 'skill:docs', false), await s.act('toggle', key, true)]) {
-      expect(r.ok).toBe(false)
-      expect(r.log).toContain(text)
-    }
-    expect([on, off].map((d) => readFileSync(join(d, 'SKILL.md'), 'utf8').includes(d === on ? 'live' : 'kept'))).toEqual([true, true])
-    expect((await s.act('remove', key)).ok).toBe(true)
-    expect(s.trashed).toEqual([off])
-  }
+describe('one kept in the library and one put in the file again', () => {
+  const server = { address: { url: URL }, command: { command: 'npx', args } }
+
+  test('Cursor: both show, each with its own command, and the kept one is judged by its copy', async () => {
+    const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: server.command } } })
+    await a.run('toggle', (await a.docs())[0]!.key, false)
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: { docs: server.address } })
+    a.policy()
+    const list = await a.docs()
+    expect(list.map((e) => [e.description, e.enabled, e.runs])).toEqual([[URL, true, undefined], [KEPT.run, false, ['godot-mcp']]])
+    await expect(a.run('toggle', list[1]!.key, true)).rejects.toMatchObject({ name: 'PolicyRefused' })
+    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: { docs: server.address } })
+  })
+
+  test('Cursor: with both kept under one id, the one that was picked comes back, and not the last one kept (R23)', async () => {
+    const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: server.address } } })
+    await a.run('toggle', (await a.docs())[0]!.key, false)
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: { docs: server.command } })
+    await a.run('toggle', (await a.docs()).find((e) => e.enabled)!.key, false)
+    const list = await a.docs()
+    expect(list.map((e) => e.description).sort()).toEqual([KEPT.url, KEPT.run])
+    const r = await a.run('toggle', list.find((e) => e.description === KEPT.url)!.key, true)
+    expect(r.state, r.log).toBe('done')
+    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: { docs: server.address } })
+    expect(readdirSync(join(a.home, '.specialist-agent/library/cursor/mcp'))).toHaveLength(1)
+  })
+
+  test('Cursor: a window that still shows the list of before never moves the other one: its key may be of that one now', async () => {
+    const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: server.address } } })
+    await a.run('toggle', (await a.docs())[0]!.key, false)
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: { docs: server.command } })
+    await a.run('toggle', (await a.docs()).find((e) => e.enabled)!.key, false)
+    const [first, second] = (await a.docs()) as [Entry, Entry]
+    expect([first.key === second.key, first.mark === second.mark, !!first.mark]).toEqual([false, false, true])
+    // The first one comes back and leaves for good, so the second has the short key now.
+    expect((await a.run('toggle', first.key, true, null, first.mark)).state).toBe('done')
+    put(join(a.home, '.cursor/mcp.json'), { mcpServers: {} })
+    const [now] = (await a.docs()) as [Entry]
+    expect([now.key, now.mark]).toEqual([first.key, second.mark])
+    expect((await a.run('toggle', first.key, true, null, first.mark)).state).toBe('nothing')
+    expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: {} })
+    expect((await a.run('toggle', now.key, true, null, now.mark)).state).toBe('done')
+    expect(JSON.stringify(a.read('.cursor/mcp.json'))).toContain(now.description === KEPT.url ? URL : 'godot-mcp')
+  })
+})
+
+test('the policy counts again when the job runs: what is on the disk may have changed since the list', async () => {
+  const a = agent({ '.cursor/mcp.json': { mcpServers: { docs: { url: URL } } } })
+  await a.run('toggle', (await a.docs())[0]!.key, false)
+  a.policy()
+  const [e] = await a.docs()
+  const folder = join(a.home, '.specialist-agent/library/cursor/mcp')
+  put(join(folder, readdirSync(folder)[0]!), { command: 'npx', args })
+  const r = await a.run('toggle', e!.key, true)
+  expect(r).toMatchObject({ state: 'error', log: expect.stringMatching(/does not allow Godot MCP/) })
+  expect(a.read('.cursor/mcp.json')).toEqual({ mcpServers: {} })
+})
+
+test('a profile and the terminal see the same two connectors', () => {
+  const a = agent({ [CASES[0].one]: CASES[0].first, [CASES[0].two]: CASES[0].second })
+  const ctl = createContextController({ home: a.home, project: null, env: {}, os: 'linux', catalog: null })
+  expect(ctl.items('vscode').filter((i) => i.name === 'docs').map((i) => [i.id, i.description])).toEqual([['vscode:mcp:docs', KEPT.url], ['vscode:mcp:docs#2', KEPT.run]])
+  expect(existsSync(join(a.home, '.specialist-agent', 'library'))).toBe(false)
 })

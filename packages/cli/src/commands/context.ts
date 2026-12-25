@@ -1,7 +1,6 @@
 // specialist-agent context: what each AI loads in every conversation, how much it costs in tokens and where to save.
-import type { ConnectorTools, ContextController } from '@specialist-agent/core/node/context-controller'
-import type { ConnectorItem } from '@specialist-agent/core/node/tool-filters'
-import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai, type ConnectorTools, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
 import { flagText, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
@@ -28,7 +27,7 @@ const short = (i: ContextItem) => {
   return rest.startsWith(project) ? project + rest.slice(project.length + kind.length + 1) : rest.slice(kind.length + 1)
 }
 /** `3/12` next to a connector with tools turned off. */
-const toolCount = (i: ConnectorItem) => {
+const toolCount = (i: ContextItem) => {
   const all = Object.keys(i.costPerTool ?? {}).length
   return i.enabledTools && i.enabledTools.length < all ? ` ${i.enabledTools.length}/${all}` : ''
 }
@@ -66,7 +65,7 @@ function showTools({ ai, item, tools }: ConnectorTools): void {
   const saved = tools.filter((x) => !x.on).reduce((n, x) => n + x.tokens, 0)
   const total = '~' + formatTokens(item.cost ?? item.tokens)
   say(tx(`    Ligadas ${on.length} de ${tools.length}: ${c.bold(total + ' tokens')} por conversa${saved ? `, ~${formatTokens(saved)} a menos com o filtro` : ''}.`, `    On ${on.length} of ${tools.length}: ${c.bold(total + ' tokens')} per conversation${saved ? `, ~${formatTokens(saved)} fewer with the filter` : ''}.`))
-  if ((item as ConnectorItem).namesOnly) say(c.dim(tx('    Com a busca de ferramentas do Claude Code ligada, só o nome de cada uma pesa: o ganho é pequeno.', '    With the tool search of Claude Code on, only the name of each one weighs: the gain is small.')))
+  if (item.namesOnly) say(c.dim(tx('    Com a busca de ferramentas do Claude Code ligada, só o nome de cada uma pesa: o ganho é pequeno.', '    With the tool search of Claude Code on, only the name of each one weighs: the gain is small.')))
 }
 
 export async function context(ctl: ContextController, flags: Flags): Promise<number> {

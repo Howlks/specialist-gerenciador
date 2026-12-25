@@ -1,5 +1,5 @@
 // Base folder and item removal (#132).
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
@@ -10,7 +10,7 @@ import { createOps } from '../../src/agent/ops'
 import { createOwnTrash } from '../../src/agent/own-trash'
 import { createRpc } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
-import { createSystem, windowsTrashScript } from '../../src/agent/system'
+import { createSystem } from '../../src/agent/system'
 
 /**
  * `other`: folders that are "on another disk" (renaming between them and the rest gives EXDEV, as between two HDDs).
@@ -73,7 +73,7 @@ describe('base folder', () => {
     expect(entries.map((e) => e.key)).toContain('manual:comfyui')
   })
 
-  test('own trash on another disk: only a rename, to the .sa-trash next to the item, without copying (Linux without gio and Mac without access to the trash)', async () => {
+  test('own trash on another disk: only a rename, to the .sa-trash next to the item, without copying', async () => {
     for (const os of ['linux', 'mac'] as const) {
       const home = tmp()
       const own = join(tmp(), 'trash')
@@ -83,14 +83,14 @@ describe('base folder', () => {
       const target = join(base, 'ollama')
       mkdirSync(join(target, 'modelos'), { recursive: true })
       writeFileSync(join(target, 'modelos', 'm.bin'), 'pesado')
-      const s = createSystem({ os, env: {}, home: home, ownTrash: own, find: () => null })
+      const s = createSystem({ os, env: {}, home: home, ownTrash: own })
       const where = await s.trash(target)
       expect(existsSync(target)).toBe(false)
       // Nothing was copied to the other disk.
       expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
       const [saved] = readdirSync(join(base, '.sa-trash'))
       expect(saved).toMatch(/-ollama$/)
-      // Returns where it ended up: the system trash does not show the folder.
+      // Returns where it ended up, for the record of the removal.
       expect(where).toBe(join(base, '.sa-trash', saved!))
       expect(readFileSync(join(base, '.sa-trash', saved!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
@@ -102,55 +102,28 @@ describe('base folder', () => {
     mkdirSync(join(target, '.venv'), { recursive: true })
     writeFileSync(join(target, '.venv', 'python.exe'), 'aberto')
     disk.inUse.add(target)
-    const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: async () => ({ status: 3, stdout: '' }) })
+    const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own })
     expect(await s.trash(target)).toBe(false)
     expect(readFileSync(join(target, '.venv', 'python.exe'), 'utf8')).toBe('aberto')
     expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
     disk.inUse.delete(target)
   })
 
-  test('Windows Recycle Bin: only sends when it keeps the item; otherwise goes to the own folder', async () => {
-    const script = windowsTrashScript("C:\\Users\\Ana\\SpecialistAgent\\o'llama")
-    const erase = script.indexOf('DeleteDirectory')
-    // Network or removable disk, "do not move to the Recycle Bin", policy, unreadable configuration and an item larger than the trash: exits before deleting.
-    for (const check of ['NoRecycleFiles', "DriveType -ne 'Fixed'", 'NukeOnDelete -eq 1', '$null -eq $cfg.MaxCapacity', '-ge [int64]$cfg.MaxCapacity * 1MB']) {
-      const i = script.indexOf(check)
-      expect(i, check).toBeGreaterThan(-1)
-      expect(i, check).toBeLessThan(erase)
-    }
-    expect(script).toContain("$p = 'C:\\Users\\Ana\\SpecialistAgent\\o''llama'")
-    // The script refused (exit 3): the whole folder goes to the own trash.
-    const own = join(tmp(), 'trash')
-    const target = join(tmp(), 'grande')
-    mkdirSync(target)
-    writeFileSync(join(target, 'modelo.bin'), 'pesado')
-    const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: async () => ({ status: 3, stdout: '' }) })
-    const where = await s.trash(target)
-    expect(existsSync(target)).toBe(false)
-    expect(where).toBe(join(own, readdirSync(own)[0]!))
-    expect(readFileSync(join(own, readdirSync(own)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
-    // The Windows Recycle Bin kept it (exit 0 and the folder left): nothing to warn about.
-    const other = join(tmp(), 'pequena')
-    mkdirSync(other)
-    const rmdir = async () => (rmSync(other, { recursive: true }), { status: 0, stdout: '' })
-    expect(await createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: rmdir }).trash(other)).toBe(true)
-  })
-
-  test('removing a folder that stayed in the own folder: the job says where it is; in the system trash, it does not', async () => {
+  test('removing a folder: the job says where it is and how it comes back, and the record keeps both; one in use leaves none', async () => {
     const folder = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', kind: 'app', name: 'ComfyUI', enabled: null, path: '/base/ComfyUI', can: { toggle: false, update: false, remove: true, open: true } } as Entry
     const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
+    const kept = 'D:\\SpecialistAgent\\.sa-trash\\2026-ComfyUI'
     for (const lang of ['pt', 'en'] as const) {
-      for (const [response, warning] of [['D:\\SpecialistAgent\\.sa-trash\\2026-ComfyUI', true], [true, false], [false, false]] as const) {
-        const ops = createOps({ ctx, claude: {} as never, exec: {} as never, trash: async () => response, registry: { unmark() {} } as never })
+      for (const answer of [kept, false] as const) {
+        const removed: unknown[] = []
+        const registry = { get: () => ({ version: 1 as const, items: { comfyui: { at: '', via: 'app' } } }), unmark() {} }
+        const ops = createOps({ ctx, claude: {} as never, exec: {} as never, trash: async () => answer, registry, onRemoved: (_e, r) => void removed.push(r) })
         const step = ops.removeSteps(folder, { lang })[1]!
         const lines: string[] = []
-        expect(await step.run!((l) => void lines.push(l), {} as never)).toEqual({ ok: response !== false })
-        if (warning) {
-          expect(lines).toHaveLength(1)
-          expect(lines[0]).toMatch(/^! /)
-          expect(lines[0]).toContain('D:\\SpecialistAgent\\.sa-trash\\2026-ComfyUI')
-          expect(lines[0]).toMatch(lang === 'pt' ? /apague de lá/ : /delete it from there/)
-        } else expect(lines).toEqual([])
+        expect(await step.run!((l) => void lines.push(l), {} as never)).toEqual({ ok: !!answer })
+        expect(removed).toEqual(answer ? [{ id: 'folder:comfyui', name: 'ComfyUI', catalogId: 'comfyui', mark: 'app', kind: 'files', from: '/base/ComfyUI', to: kept }] : [])
+        expect(lines).toEqual(answer ? [expect.stringMatching(lang === 'pt' ? /lixeira do app/ : /app's trash/)] : [])
+        if (answer) for (const text of [kept, 'specialist-agent remove --undo']) expect(lines[0]).toContain(text)
       }
     }
   })
@@ -183,7 +156,7 @@ describe('base folder', () => {
     expect(prog.npm).toBeUndefined()
     expect(prog.can.remove).toBe(true)
     const steps = (os: 'win' | 'mac' | 'linux', lang: 'pt' | 'en' = 'pt') =>
-      createOps({ ctx: { ...ctx, os }, claude: {} as never, exec: withOllama, trash: async () => true, registry: { unmark() {} } as never }).removeSteps(prog, { lang }) as { k: string; url?: string; text?: string }[]
+      createOps({ ctx: { ...ctx, os }, claude: {} as never, exec: withOllama, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } as never }).removeSteps(prog, { lang }) as { k: string; url?: string; text?: string }[]
     expect(steps('win').map((s) => s.k)).toEqual(['header', 'open', 'note', 'fn'])
     expect(steps('win')[1]!.url).toBe('ms-settings:appsfeatures')
     for (const os of ['mac', 'linux'] as const) {
@@ -208,7 +181,7 @@ describe('base folder', () => {
       hw: null,
       pendingRequest: null,
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
-      ops: { updateSteps: (e: { key: string }) => (requests.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
+      statusInfo: () => null, ops: { updateSteps: (e: { key: string }) => (requests.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
       versions: { beforeUpdate: async () => '', unsaved: () => null },
       jobs: { add: (j: { targets: string[] }) => (queue.push(j), { id: '1', ...j }) },
     }

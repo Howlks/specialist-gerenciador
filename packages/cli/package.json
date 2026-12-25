@@ -53,6 +53,6 @@
     "@specialist-agent/core": "*",
     "@specialist-agent/manager": "*",
     "esbuild": "0.28.2",
-    "specialist-context": "3.1.0"
+    "specialist-context": "3.2.2"
   }
 }

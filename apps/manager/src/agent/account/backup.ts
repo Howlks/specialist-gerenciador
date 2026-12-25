@@ -1,27 +1,17 @@
 // The library backup in the person's Drive (spec manager/drive-backup-and-export.md), in the agent: the tokens and the
 // Drive calls stay here, the window only asks. What a copy carries, the secret detector and the restore are the rules
-// of packages/core; the Drive requests are packages/sync's.
-import { createHash } from 'node:crypto'
+// of packages/core; the Drive requests are packages/sync's. The plan and the import run in the thread of tools.ts.
 import { byNewest, copiesToPrune } from '@specialist-agent/core/backup/copies'
 import { privateCheck } from '@specialist-agent/core/backup/private'
-import { withoutRefused, type RefusedRecord } from '@specialist-agent/core/backup/refused'
-import { blockedNote } from '@specialist-agent/core/filters'
-import { refusalText } from '@specialist-agent/core/policy'
-import { showHidden } from '@specialist-agent/core/private-catalog'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
-import { BackupError, buildBackup, parseBackup, restoreBackup, shownConnector } from '@specialist-agent/core/node/drive-backup'
+import { BackupError, buildBackup } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { BackupEntry, BackupStore } from '@specialist-agent/sync/drive'
 import type { AccountErrorCode, BackupCopy, BackupErrorCode, BackupList, BackupResult, Lang, RestoreResult } from '../../shared/types.ts'
 import type { PolicyFiles } from '../../shared/policy.ts'
 import type { Ctx } from '../env.ts'
-
-/** Why an item of the copy does not come in (R13a). */
-function refusedWhy(x: RefusedRecord, lang: Lang): string {
-  if ('policy' in x) return (lang === 'en' ? 'team policy, ' : 'política da equipe, ') + refusalText(x.policy)[lang]
-  return [lang === 'en' ? 'blocked by curation' : 'bloqueado pela curadoria', blockedNote(x.blocked, lang)].filter(Boolean).join(': ')
-}
+import { ToolError, type RunTool, type ToolPlace } from '../tools.ts'
 
 export interface DriveBackupDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
@@ -40,8 +30,13 @@ export interface DriveBackupDeps {
   now?: () => Date
   /** Where the restore's temporary folder goes (tests). */
   tempRoot?: string
+  /** Runs the plan and the import in the thread of tools.ts. */
+  tool: RunTool
+  place: () => ToolPlace
   /** An install or removal job is running (the job queue). */
-  jobsBusy?: () => boolean
+  jobsBusy: () => boolean
+  /** Runs a change while no job starts: the ones asked for wait. */
+  holdJobs: <T>(fn: () => Promise<T>) => Promise<T>
 }
 
 const NAME_MAX = 60
@@ -128,45 +123,26 @@ export function createDriveBackup(d: DriveBackupDeps) {
     })
   }
 
-  /** Downloads and checks a copy and gives its plan, or imports it when `mark` is still the one of the plan the person saw (R13 to R15). */
-  function restore(id: string, lang: Lang, mark: string | null): Promise<RestoreResult> {
+  /**
+   * Downloads a copy and gives its plan, or imports it when `mark` is still the one of the plan the person saw (R13 to
+   * R15). The sign-in and the download stay here; the thread gets only the text of the copy.
+   */
+  function restore(id: string, lang: Lang, mark: string | null, different: boolean): Promise<RestoreResult> {
     return exclusive(async (store) => {
       const text = await store.download(id)
       if (text === null) return { ok: false as const, error: 'missing' as const }
-      const backup = parseBackup(text)
       const policy = d.policy?.() ?? { files: [], sources: [] }
       if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
-      const { stored, refused } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
-      backup.manifest = { ...backup.manifest, stored }
-      const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
-      // The import itself runs without a pause, so no job starts in the middle of it.
-      if (mark !== null && d.jobsBusy?.()) return { ok: false as const, error: 'jobs' as const }
-      const where = d.tempRoot ? { tempRoot: d.tempRoot } : {}
-      let connectors: ReturnType<typeof shownConnector>[] = []
-      const plan = inLanguage(lang, () => restoreBackup(controller(), backup, { ...where, simulate: true, check: (_, all) => void (connectors = all.map(shownConnector)) }))
-      const now = createHash('sha256').update(JSON.stringify([text, plan.items.map((i) => [i.id, i.ai, i.status]), plan.profiles, refused.map((x) => [x.id, x.ai]), connectors])).digest('hex')
-      // Another file under the same id, or something that changed here: the person sees the plan of now, and nothing is written.
-      const go = mark === now
-      const r = go ? inLanguage(lang, () => restoreBackup(controller(), backup, where)) : plan
-      // The copy may have been written by somebody else: a hidden character shows as its code.
-      const shown = (v: string) => showHidden(v, { exact: true })
-      const fieldsOf = (itemId: string, ai: string) => backup.stripped.find((s) => s.id === itemId && s.ai === ai)?.fields ?? []
-      const copy: BackupCopy = { id, computer: backup.computer.name, at: backup.at, size: Buffer.byteLength(text), here: backup.computer.id === device }
-      return {
-        ok: true as const,
-        done: go,
-        ...(mark !== null && !go ? { changed: true } : {}),
-        mark: now,
-        copy,
-        items: [
-          ...r.items.map((i) => ({ id: shown(i.id) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: shown(i.error) } : {}), fields: fieldsOf(i.id, i.ai).map(shown) })),
-          ...refused.map((x) => ({ id: shown(x.id) || '?', ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
-        ],
-        connectors: connectors.map((c) => ({ ...c, id: shown(c.id) || '?' })),
-        profiles: r.profiles,
-        router: r.router,
-        ...(r.profilesError || r.routerError ? { problem: r.profilesError || r.routerError } : {}),
+      if (mark !== null && d.jobsBusy()) return { ok: false as const, error: 'jobs' as const }
+      const run = () => d.tool({ tool: 'driveRestore', place: d.place(), lang, id, text, policies: policy.sources, different, mark, device: d.computer().id, ...(d.tempRoot ? { tempRoot: d.tempRoot } : {}) })
+      try {
+        // No job starts from the plan to the last item: the ones asked for meanwhile wait.
+        return await (mark === null ? run() : d.holdJobs(run))
+      } catch (e) {
+        // The thread ended without an answer: an import may have been in the middle.
+        if (e instanceof ToolError) return { ok: false as const, error: mark === null ? ('files' as const) : ('partial' as const) }
+        throw e
       }
     })
   }
@@ -174,8 +150,9 @@ export function createDriveBackup(d: DriveBackupDeps) {
   return {
     list,
     backupNow,
-    plan: (id: string, lang: Lang) => restore(id, lang, null),
-    restore: (id: string, mark: string, lang: Lang) => restore(id, lang, mark),
+    /** `different`: the person asked for the other version of what is here too (R14b). */
+    plan: (id: string, lang: Lang, different = false) => restore(id, lang, null, different),
+    restore: (id: string, mark: string, lang: Lang, different = false) => restore(id, lang, mark, different),
   }
 }
 

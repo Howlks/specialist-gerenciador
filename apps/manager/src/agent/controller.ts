@@ -5,24 +5,26 @@ import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import { withNewer } from '@specialist-agent/core/newer-types'
 import { privateCheck } from '@specialist-agent/core/backup/private'
+import { MARKETPLACE_ADD, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
+import { type Removed, recordRemoval } from '@specialist-agent/core/node/removals'
 import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-agent/core/node/private-catalog'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import { policyInfo } from '../shared/policy.ts'
+import { noUpdates, policyInfo } from '../shared/policy.ts'
 import type { Entry, Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, PrivateCatalogInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
-import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
+import { type FetchLike, indexCatalog, loadCatalog, localize, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
 import { loadTips, refreshTips } from './tips.ts'
 import { createClaude } from './claude.ts'
 import { createClaudeCode } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
-import { readJson, writeJson } from './files.ts'
+import { fileStamp, readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
-import type { Log } from './log.ts'
+import { type Log, errorTextWithoutPath } from './log.ts'
 import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
 import { readPolicy } from './policy.ts'
@@ -37,6 +39,8 @@ const DAY = 24 * 3600e3
 /** After a hash error the round runs once more this much later: longer than the 10 minutes the site's cache keeps a file. */
 export const CATALOG_RETRY_MS = 15 * 60e3
 const CHECK_EVERY = 6 * 3600e3
+/** A thread asked to stop is terminated after this long: git has 3 s to end, and Windows can hold its folder for some more. */
+const WORKER_STOP_MS = 20e3
 
 /** Catalog index with the full items (the window's ones). */
 interface AppIndex {
@@ -57,8 +61,12 @@ interface Deps {
   emit: <E extends SaEvent>(event: E, data: SaEvents[E]) => void
   fetch: FetchLike
   openUrl: (url: string) => unknown
-  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
+  /** Where it ended up in the app's own trash; false: it did not go. */
+  trash: (path: string) => Promise<string | false>
+  /** The terminal's: records all that one command removes as one removal. Without it, each removal is its own. */
+  onRemoved?: (entry: Entry, removed: Removed) => void
+  /** The terminal's: the language of the catalog names in the entries. The window translates them on its own. */
+  namesIn?: () => Lang
   /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
   /** After each job that changes what is installed (to sync the account). */
@@ -98,6 +106,7 @@ export function createController(d: Deps) {
   let community = loadCommunity(ctx)
   let tips = loadTips(ctx)
   let lastScan: ScanResult | null = null
+  let statusStamp = fileStamp(ctx.statusFile)
   let statuses: Record<string, StatusInfo> = readStatuses(readJson<unknown>(ctx.statusFile, null))
   let hw: Hardware | null = null
   let usage: UsageByDays | null = null
@@ -145,7 +154,7 @@ export function createController(d: Deps) {
   function privateEntries(): (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => boolean {
     if (!privateCatalog) return () => false
     const check = privateCheck(catalog)
-    return (e) => isPrivate(index.byId[e.itemId || '']) || check.entry(e.id) || check.entry(e.name)
+    return (e) => isPrivate(installedIndex.byId[e.itemId || '']) || check.entry(e.id) || check.entry(e.name)
   }
   const privateUnread = () => !!privateCatalog?.problems.length
 
@@ -159,6 +168,10 @@ export function createController(d: Deps) {
     return out
   }
 
+  const policyOf = (entries: readonly Entry[]) => {
+    const files = readPolicy(ctx)
+    return { policy: policyInfo(files, installedIndex.byId, entries, (file) => homeTilde(file, ctx.home)), noUpdate: noUpdates(entries, statuses, installedIndex.byId, files) }
+  }
   const stateForWindow = (): ScanState => ({
     entries: lastScan?.entries || [],
     statuses: withSkipped(statuses, versions.ignored()),
@@ -171,20 +184,38 @@ export function createController(d: Deps) {
     claudeCode: claudeCode.state(),
     privateCatalog,
     // Read on each state: the file may have changed on the disk (core/team-policy.md R1, R14).
-    policy: policyInfo(readPolicy(ctx), installedIndex.byId, lastScan?.entries || [], (file) => homeTilde(file, ctx.home)),
+    ...policyOf(lastScan?.entries || []),
   })
   const pushState = () => send('state', stateForWindow())
+
+  /** Takes what the terminal's `update`, `rollback`, `remove` and `list --check` wrote while the agent runs. */
+  function refreshFromDisk(): void {
+    registry.refresh()
+    versions.refresh()
+    const now = fileStamp(ctx.statusFile)
+    if (!now || now === statusStamp) return
+    const saved = readJson<unknown>(ctx.statusFile, null)
+    if ((saved as { version?: unknown } | null)?.version !== 1) return
+    statuses = readStatuses(saved)
+    statusStamp = now
+  }
 
   /** The things of a job in the queue, running or waiting. */
   const alive = () => new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
 
   async function rescan() {
+    refreshFromDisk()
     // Before the read: the things in a job and the newest stored version of each one. A job that ends in the middle
     // of the read leaves the read with the version from before it.
     const before = alive()
     const since = versions.all()
     refreshPrivate()
     lastScan = await scanner.scan(catalog, registry.get())
+    if (d.namesIn)
+      for (const e of lastScan.entries) {
+        const m = installedIndex.byId[e.itemId || '']
+        if (m) e.name = e.name.replace(m.name, () => localize(m, d.namesIn!()).name)
+      }
     // The Claude Code version for the banner: read once, again only when the claude on the PATH changed (claude-code-version.md R2).
     await claude.version().catch(() => null)
     // A stored version that is already the one in use leaves the list: an update that changed nothing (failed, cancelled, lost on
@@ -207,6 +238,7 @@ export function createController(d: Deps) {
       if (!keys) settings.set({ lastCheck: new Date().toISOString() })
       try {
         writeJson(ctx.statusFile, { version: 1, items: statuses })
+        statusStamp = fileStamp(ctx.statusFile)
       } catch {
         // without saving: checks again next time
       }
@@ -219,9 +251,10 @@ export function createController(d: Deps) {
 
   /**
    * Runs a thread. Without a useful answer, `erro` gives the reason: the message of what the thread threw or the code with which it
-   * exited silently. The window builds the text in its own language.
+   * exited silently. The window builds the text in its own language. `signal` asks the thread to stop, so it can clean up after
+   * itself; one that does not end in time is terminated.
    */
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; error: HwError | null }> {
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined, signal?: AbortSignal): Promise<{ result: T | null; error: HwError | null }> {
     return new Promise((resolve) => {
       const reason = (e: unknown): HwError => ({ reason: String((e as Error)?.message || e) })
       let w: Worker
@@ -235,13 +268,24 @@ export function createController(d: Deps) {
       w.on('message', (m) => (result = onMessage(m) ?? result))
       // 'error' can come before a message the thread posted earlier; 'exit' comes after every message, so the answer waits for it.
       w.on('error', (e) => (threw = reason(e)))
-      w.on('exit', (code) => resolve({ result, error: result ? null : threw || { code: code } }))
+      let late: NodeJS.Timeout | undefined
+      const stop = () => {
+        w.postMessage('stop')
+        late = setTimeout(() => void w.terminate(), WORKER_STOP_MS)
+      }
+      if (signal?.aborted) stop()
+      else signal?.addEventListener('abort', stop, { once: true })
+      w.on('exit', (code) => {
+        clearTimeout(late)
+        signal?.removeEventListener('abort', stop)
+        resolve({ result, error: result ? null : threw || { code: code } })
+      })
     })
   }
 
   /** One task of tools.ts in its thread; what the thread threw is thrown here. */
-  const runTool: RunTool = async <T extends ToolTask>(task: T) => {
-    const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] })
+  const runTool: RunTool = async <T extends ToolTask>(task: T, signal?: AbortSignal) => {
+    const { result, error } = await runWorker<{ value: ToolResults[T['tool']] }>('tools-worker.mjs', { task, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as { value: ToolResults[T['tool']] }, signal)
     if (!result) throw new ToolError(error?.reason, String(error?.code ?? 'thrown'))
     return result.value
   }
@@ -345,8 +389,27 @@ export function createController(d: Deps) {
     if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
   }
 
-  const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry })
+  /** An install step that adds a plugin marketplace records the one it brought, so the last removal can take it out. */
+  const jobExec = {
+    ...exec,
+    shell: async (...args: Parameters<typeof exec.shell>) => {
+      const record = MARKETPLACE_ADD.test(args[0]) ? watchMarketplaces(ctx) : null
+      const r = await exec.shell(...args)
+      record?.()
+      return r
+    },
+  }
+  const jobs = createJobs({ exec: jobExec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
+  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, items: () => installedIndex.byId, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
+
+  /** An agent file the usage screen took out, which has no entry in the list. Without the record the copy is still there, and the window says where. */
+  const recordRemoved = (r: Removed) => {
+    try {
+      recordRemoval(ctx.home, [r])
+    } catch (e) {
+      d.log?.info('removal-not-recorded', { error: errorTextWithoutPath(e) })
+    }
+  }
 
   let retryPending = false
   /**
@@ -456,6 +519,7 @@ export function createController(d: Deps) {
       return publicIndex
     },
     refreshPrivate,
+    recordRemoved,
     /** The private catalog is here and cannot be used: what is private is not known. */
     privateUnread: () => (refreshPrivate(), privateUnread()),
     isPrivateEntry: (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => privateEntries()(e),

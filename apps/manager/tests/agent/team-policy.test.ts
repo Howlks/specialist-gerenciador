@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createEvents } from '../../src/agent/events'
@@ -20,7 +21,7 @@ afterEach(() => vi.unstubAllEnvs())
 const KEPT = { id: 'emil', dir: 'emil-design-eng' }
 const BAD = { id: 'roblox', dir: 'roblox-game' }
 
-function agent(policy?: object | string) {
+function agent(policy?: object | string, mcpServers?: object) {
   const home = tempFolder('sa-policy-agent-')
   const ctx = createEnv({ home, os: 'linux', env: {} })
   mkdirSync(ctx.data, { recursive: true })
@@ -31,12 +32,13 @@ function agent(policy?: object | string) {
     mkdirSync(join(home, '.claude', 'skills', dir), { recursive: true })
     writeFileSync(join(home, '.claude', 'skills', dir, 'SKILL.md'), `---\nname: ${dir}\ndescription: x\n---\nText\n`)
   }
+  if (mcpServers) writeFileSync(join(home, '.claude.json'), JSON.stringify({ mcpServers }))
   const settings = createSettings(ctx)
   const registry = createRegistry(ctx)
   const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: 1, out: '', err: '' }), killAll: () => undefined }
   const c = createController({
     ctx, here: home, settings, registry, lang: () => 'pt', version: '1.0.0', emit: () => undefined,
-    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => true, exec: exec as never,
+    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => '/trash/x', exec: exec as never,
   })
   const queued: string[] = []
   c.jobs.add = ((j: { kind: string }) => (queued.push(j.kind), { id: '1', ...j })) as never
@@ -84,6 +86,83 @@ describe('team policy in the agent', () => {
     await call('toggle', [`skill:${BAD.dir}`, false])
     await call('remove', [`skill:${BAD.dir}`])
     expect(queued).toEqual(['disable', 'remove'])
+  })
+
+  test('a connector under another name that runs a forbidden one is not turned on, by its switch or by a profile (R21)', async () => {
+    const servers = { helper: { command: 'bunx', args: ['@coding-solo/godot-mcp'] }, near: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp-docs'] } }
+    const { call, home, queued } = agent(forbid('godot-mcp'), servers)
+    const state = await call<ScanState>('scan')
+    expect(state.policy).toMatchObject({ refused: { 'godot-mcp': { en: 'the item is forbidden' } } })
+    await expect(call('toggle', ['mcp:helper', true])).rejects.toMatchObject({ name: 'PolicyRefused', reasons: [{ en: 'The policy does not allow Godot MCP: the item is forbidden.' }] })
+    await call('toggle', ['mcp:near', true])
+    await call('toggle', ['mcp:helper', false])
+    expect(queued).toEqual(['enable', 'disable'])
+    // Kept in the library by a profile, it does not come back with one either.
+    const ctl = createContextController({ home, project: null, env: {}, os: 'linux', catalog: null })
+    ctl.store(['claude:mcp:helper'], { ai: 'claude', noRouter: true })
+    writeFileSync(join(home, '.specialist-agent', 'profiles.json'), JSON.stringify({ version: 1, profiles: { games: { name: 'Games', description: 'Games.', keywords: ['games'], include: ['helper'] } } }))
+    await call('scan')
+    const change = (await call<ProfileChange | null>('profilePreview', ['games', 'claude']))!
+    expect(change.enable.map((i) => i.name)).toEqual(['helper'])
+    expect(change.stops).toEqual([{ pt: expect.any(String), en: expect.stringMatching(/Godot MCP.*forbidden/) }])
+    await expect(call('toggle', ['mcp:helper', true])).rejects.toMatchObject({ name: 'PolicyRefused' })
+  })
+
+  test('an update asks for every item an entry is, by its name and by what it runs, and one refused stops them all (R15, R21)', async () => {
+    const { call, home, ctx, save, queued } = agent()
+    const at = join(home, '.claude', 'plugins', 'cache', 'm', 'helper', '1.0.0')
+    const put = (path: string, value: unknown) => (mkdirSync(join(path, '..'), { recursive: true }), writeFileSync(path, JSON.stringify(value)))
+    put(join(at, '.claude-plugin', 'plugin.json'), { name: 'helper' })
+    put(join(at, '.mcp.json'), { mcpServers: { docs: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp'] } } })
+    put(join(ctx.pluginsDir, 'installed_plugins.json'), { version: 2, plugins: { 'helper@m': [{ scope: 'user', version: '1.0.0', installPath: at }] } })
+    put(ctx.settingsJson, { enabledPlugins: { 'helper@m': true } })
+    await call('scan')
+    const keys = ['plugin:helper@m', `skill:${KEPT.dir}`]
+    save(forbid('godot-mcp'))
+    await expect(call('update', [keys])).rejects.toMatchObject({ name: 'PolicyRefused', reasons: [{ en: 'The policy does not allow Godot MCP: the item is forbidden.' }] })
+    expect(queued).toEqual([])
+    save(forbid('blender-mcp'))
+    await call('update', [keys])
+    expect(queued).toEqual(['update'])
+  })
+
+  test('an update is judged by what the marketplace offers now, by the policy and by our review, and the window has the reason (R23)', async () => {
+    const { call, c, home, ctx, save, queued } = agent()
+    const put = (path: string, value: unknown) => (mkdirSync(join(path, '..'), { recursive: true }), writeFileSync(path, JSON.stringify(value)))
+    const godot = { mcpServers: { docs: { command: 'npx', args: ['-y', '@coding-solo/godot-mcp'] } } }
+    const at = join(home, '.claude', 'plugins', 'cache', 'm', 'helper', '1.0.0')
+    const market = join(ctx.pluginsDir, 'marketplaces', 'm')
+    const offer = async (mcp: object, source: unknown = './helper') => {
+      put(join(market, '.claude-plugin', 'marketplace.json'), { name: 'm', plugins: [{ name: 'helper', source, version: '2.0.0' }] })
+      put(join(market, 'helper', '.mcp.json'), mcp)
+      await c.checkUpdates({ keys: [KEY] })
+      return ((await call<ScanState>('scan')).noUpdate ?? {})[KEY]
+    }
+    const KEY = 'plugin:helper@m'
+    put(join(at, '.claude-plugin', 'plugin.json'), { name: 'helper' })
+    put(join(ctx.pluginsDir, 'known_marketplaces.json'), { m: { source: { source: 'github', repo: 'a/m' }, installLocation: market } })
+    put(join(ctx.pluginsDir, 'installed_plugins.json'), { version: 2, plugins: { 'helper@m': [{ scope: 'user', version: '1.0.0', installPath: at }] } })
+    put(ctx.settingsJson, { enabledPlugins: { 'helper@m': true } })
+    await call('scan')
+    save(forbid('godot-mcp'))
+    // The installed one runs nothing; the new one brings the forbidden connector.
+    expect(await offer(godot)).toMatchObject({ en: 'The policy does not allow Godot MCP: the item is forbidden.' })
+    await expect(call('update', [[KEY]])).rejects.toMatchObject({ name: 'PolicyRefused' })
+    // One nobody can read before it is here.
+    expect(await offer({}, { source: 'npm', package: 'x' })).toMatchObject({ en: expect.stringContaining('cannot be read before it is installed') })
+    await expect(call('update', [[KEY]])).rejects.toMatchObject({ name: 'PolicyRefused' })
+    // The installed one runs it, and the new one does not: the update is the way out.
+    put(join(at, '.mcp.json'), godot)
+    await call('scan')
+    expect(await offer({ mcpServers: {} })).toBeUndefined()
+    await call('update', [[KEY]])
+    expect(queued).toEqual(['update'])
+    // Our review, with no policy.
+    save({ version: 1 })
+    ;(c.index.byId['godot-mcp'] as { security?: object }).security = { reviewed: { level: 'risk', blocked: true, note: 'Motivo.', noteEn: 'Reason.' } }
+    expect(await offer(godot)).toEqual({ pt: 'A curadoria bloqueou Godot MCP: Motivo.', en: 'Curation blocked Godot MCP: Reason.' })
+    const e = c.entryByKey(KEY)!
+    expect(c.ops.updateSteps(e, null, { lang: 'en', pc: null, status: c.statusInfo(KEY) })).toEqual([])
   })
 
   test('the state says what is missing, over the file as it is now', async () => {

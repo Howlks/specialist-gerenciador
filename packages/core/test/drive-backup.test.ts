@@ -1,9 +1,10 @@
 // What a Drive backup copy carries and how it comes back (manager/drive-backup-and-export.md R2 to R9, R13, R14), with
 // fake home folders: the real ~/.claude, ~/.cursor, ~/.codex and ~/.specialist-agent are not touched.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { createContextController, MANAGER_SERVER_NAME, useManagerLanguage } from '../src/node/context-controller.ts'
+import { asShown } from './as-shown.ts'
 import { privateCheck } from '../src/backup/private.ts'
 import { withoutRefused } from '../src/backup/refused.ts'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
@@ -82,11 +83,25 @@ describe('the newer AIs between computers (core/git-backup.md R24)', () => {
       ['windsurf:mcp:notes', 'imported', undefined],
       ['windsurf:skill:maps', 'imported', undefined],
     ])
-    to.unstore(['windsurf:mcp:notes', 'windsurf:skill:maps'], { ai: 'windsurf' })
-    to.unstore(['opencode:mcp:notes'], { ai: 'opencode' })
+    asShown(to).unstore(['windsurf:mcp:notes', 'windsurf:skill:maps'], { ai: 'windsurf' })
+    asShown(to).unstore(['opencode:mcp:notes'], { ai: 'opencode' })
     expect(readFileSync(join(b.devin, 'skills', 'maps', 'SKILL.md'), 'utf8')).toContain('Draws maps')
     expect(JSON.parse(readFileSync(join(b.devin, 'mcp_config.json'), 'utf8')).mcpServers.notes.url).toBe('https://notes.example/mcp')
-    expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other'])
+    expect(Object.keys(JSON.parse(readFileSync(join(b.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8')).mcp.servers).sort()).toEqual(['notes', 'other', MANAGER_SERVER_NAME])
+  }, FAKE_HOME_MS)
+})
+
+describe('a copy where two files are the same file on some systems', () => {
+  it('is refused whole: which of the two would be written depends on the computer', () => {
+    const { ctl } = source()
+    const { text } = buildBackup(ctl, { computer: COMPUTER, check: null, now: NOW })
+    expect(() => parseBackup(text)).not.toThrow()
+    const copy = JSON.parse(text) as { files: { path: string; data: string }[] }
+    const file = copy.files.find((x) => x.path.endsWith('SKILL.md'))!
+    for (const path of [file.path, file.path.replace(/SKILL\.md$/, 'skill.MD')]) {
+      const two = { ...copy, files: [...copy.files, { ...file, path, data: Buffer.from('other').toString('base64') }] }
+      expect(() => parseBackup(JSON.stringify(two)), path).toThrow(BackupError)
+    }
   }, FAKE_HOME_MS)
 })
 
@@ -232,7 +247,7 @@ describe('restoreBackup', () => {
         one('claude:skill:folder', 'skill', '~/.claude/skills/folder', 'Another name'),
         one('claude:command:git:commit', 'command', '~/.claude/commands/git/commit.md', 'commit'),
       ]
-      const backup = parseBackup(JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored: records }, files: records.map((r) => ({ path: r.storedPath, data: '' })) }))
+      const backup = parseBackup(JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored: records }, files: [...new Set(records.map((r) => r.storedPath))].map((path) => ({ path, data: '' })) }))
       const { items } = restoreBackup(ctl, backup, { simulate: true, tempRoot: tempFolder('sa-restore-root-') })
       const false_ = (id: string) => items.filter((i) => i.id === id && i.status === 'refused' && i.error?.includes('~/.claude/')).length
       expect(records.map((r) => false_(r.id))).toEqual([1, 1, 1, 0, 0])
@@ -297,17 +312,19 @@ describe('restoreBackup', () => {
     const backup = parseBackup(buildBackup(from, { computer: COMPUTER, check: null }).text)
     const temp = tempFolder('sa-restore-root-')
     // A controller whose import fails after its own checks (as `addOrders` could, after items went in).
-    const failing = {
+    const failing = (planToo: boolean) => ({
       environment: { home: '/home/bia', env: {} },
-      library: { check: () => undefined },
-      importLibrary: () => {
+      library: { check: () => undefined, read: () => ({ stored: [] }) },
+      importLibrary: (_: unknown, { simulate }: { simulate: boolean }) => {
+        if (simulate && !planToo) return { items: [], profiles: 'none', router: [] }
         throw new Error('disk full')
       },
-    } as unknown as ReturnType<typeof createContextController>
-    expect(() => restoreBackup(failing, backup, { tempRoot: temp })).toThrow(expect.objectContaining({ code: 'partial', message: 'disk full' }))
-    expect(() => restoreBackup(failing, backup, { simulate: true, tempRoot: temp })).toThrow(expect.objectContaining({ code: 'library' }))
+    }) as unknown as ReturnType<typeof createContextController>
+    expect(() => restoreBackup(failing(false), backup, { tempRoot: temp })).toThrow(expect.objectContaining({ code: 'partial', message: 'disk full' }))
+    // Every restore makes the plan first: a failure there wrote nothing.
+    for (const simulate of [true, false]) expect(() => restoreBackup(failing(true), backup, { simulate, tempRoot: temp })).toThrow(expect.objectContaining({ code: 'library' }))
     expect(readdirSync(temp)).toEqual([])
-    expect(() => restoreBackup(failing, backup, { tempRoot: join(temp, 'nao', 'existe') })).toThrow(expect.objectContaining({ code: 'files' }))
+    expect(() => restoreBackup(failing(false), backup, { tempRoot: join(temp, 'nao', 'existe') })).toThrow(expect.objectContaining({ code: 'files' }))
   }, FAKE_HOME_MS)
 })
 
@@ -381,6 +398,53 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
   const inLibrary = (ctl: ReturnType<typeof open>, id: string) => ctl.library.read().stored.filter((r) => r.id === id).map((r) => readFileSync(r.lever.mode === 'file' ? join(r.storedPath!, 'SKILL.md') : r.storedPath!, 'utf8'))
   const rows = (r: ReturnType<typeof restoreBackup>) => r.items.map((i) => [i.id, i.status, i.error])
 
+  it('brings up to 50 of one name, and refuses each of the others by name', () => {
+    const k = KINDS.connector
+    const { text } = build(storing(k, [{ text: 'first-one' }]).ctl)
+    const copy = JSON.parse(text)
+    const [record] = copy.manifest.stored
+    const all = Array.from({ length: 60 }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n + 1}.json` }))
+    copy.manifest.stored = all
+    copy.files = all.map((r, n) => ({ path: r.storedPath, data: Buffer.from(JSON.stringify({ command: 'npx', args: ['-y', `word-${n}`] })).toString('base64') }))
+    const { ctl } = empty(k)
+    const { items } = restoreBackup(ctl, parseBackup(JSON.stringify(copy)))
+    expect(items.map((i) => i.status)).toEqual([...Array(50).fill('imported'), ...Array(10).fill('refused')])
+    expect(items.at(-1)).toMatchObject({ id: `${k.id}#60`, error: expect.stringContaining('50') })
+    expect(inLibrary(ctl, k.id)).toHaveLength(50)
+  })
+
+  it('refuses a copy with more than 3,000 items before reading any', () => {
+    const k = KINDS.connector
+    const copy = JSON.parse(build(storing(k, [{ text: 'first-one' }]).ctl).text)
+    const [record] = copy.manifest.stored
+    const of = (count: number) => JSON.stringify({ ...copy, files: [], manifest: { ...copy.manifest, stored: Array.from({ length: count }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n}.json` })) } })
+    expect(() => parseBackup(of(3001))).toThrow(expect.objectContaining({ code: 'too-many' }))
+    expect(() => parseBackup(of(3000))).not.toThrow()
+  })
+
+  it('a restore removes the temporary folders an interrupted one left more than a day ago, and nothing else', () => {
+    const from = storing(KINDS.connector, [{ text: 'first-one' }]).ctl
+    const tempRoot = tempFolder('sa-leftovers-')
+    const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+    for (const name of ['sa-restore-Ab12Cd', 'sa-restore-Now123', 'sa-restore-of-mine', 'other']) {
+      mkdirSync(join(tempRoot, name))
+      writeFileSync(join(tempRoot, name, 'SKILL.md'), 'copy')
+      if (name !== 'sa-restore-Now123') utimesSync(join(tempRoot, name), old, old)
+    }
+    restoreBackup(from, parseBackup(build(from).text), { simulate: true, tempRoot })
+    expect(readdirSync(tempRoot).sort()).toEqual(['other', 'sa-restore-Now123', 'sa-restore-of-mine'])
+  })
+
+  it('counts the files with no record of their own in the 3,000 items', () => {
+    const stored = Array.from({ length: 100 }, (_, n) => ({ id: `claude:skill:s${n}`, ai: 'claude', kind: 'skill', name: `s${n}`, description: '', tags: [], at: '2026-12-25', storedPath: `claude/skill/s${n}`, lever: { mode: 'file', path: `~/.claude/skills/s${n}` } }))
+    const of = (extra: number) => {
+      const files = stored.flatMap((r) => ['', ...Array.from({ length: extra }, (_, k) => `-${k + 2}`)].map((end) => ({ path: `${r.storedPath}${end}/SKILL.md`, data: Buffer.from(`---\nname: ${r.name}\ndescription: t${end}\n---\n`).toString('base64') })))
+      return JSON.stringify({ version: 1, kind: 'library', manifest: { version: 1, stored }, files })
+    }
+    expect(() => parseBackup(of(40))).toThrow(expect.objectContaining({ code: 'too-many' }))
+    expect(parseBackup(of(5)).manifest.stored).toHaveLength(600)
+  })
+
   for (const [name, k] of Object.entries(KINDS)) {
     it(`${name}: the copy has each one with its own record and its own file, and the count says two`, () => {
       const built = build(storing(k, [{ text: 'first-one' }, { text: 'second-one' }]).ctl)
@@ -397,19 +461,21 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
       }
     })
 
-    it(`${name}: the restore brings one, says the other by name, and is honest the second time too`, () => {
+    it(`${name}: the restore brings both, and the second time both are already here`, () => {
       const { ctl: from } = storing(k, [{ text: 'first-one' }, { text: 'second-one' }])
       const { text } = build(from)
       const { ctl, home } = empty(k)
-      const other = [`${k.id}#2`, 'refused', expect.stringContaining('mesmo nome')]
+      const other = [`${k.id}#2`, 'imported', undefined]
       const before = snapshot(home)
       const seen: string[] = []
       expect(rows(restoreBackup(ctl, parseBackup(text), { simulate: true, check: (_, c) => seen.push(...c.map((x) => x.id)) }))).toEqual([[k.id, 'imported', undefined], other])
-      expect(seen).toEqual(name === 'connector' ? [k.id] : [])
+      expect(seen).toEqual(name === 'connector' ? [k.id, `${k.id}#2`] : [])
       expect(snapshot(home)).toEqual(before)
       expect(rows(restoreBackup(ctl, parseBackup(text)))).toEqual([[k.id, 'imported', undefined], other])
-      expect(inLibrary(ctl, k.id)).toEqual([expect.stringContaining('first-one')])
-      expect(rows(restoreBackup(ctl, parseBackup(text)))).toEqual([[k.id, 'exists', undefined], other])
+      expect(inLibrary(ctl, k.id)).toEqual([expect.stringContaining('first-one'), expect.stringContaining('second-one')])
+      const after = snapshot(home)
+      expect(rows(restoreBackup(ctl, parseBackup(text)))).toEqual([[k.id, 'exists', undefined], [`${k.id}#2`, 'exists', undefined]])
+      expect(snapshot(home)).toEqual(after)
       // Where both already are, both are said to be there.
       expect(restoreBackup(from, parseBackup(text), { simulate: true }).items.map((i) => i.status)).toEqual(['exists', 'exists'])
     })
@@ -421,7 +487,7 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
       copy.manifest.stored = [first]
       const both = parseBackup(JSON.stringify(copy))
       expect((both.manifest.stored as { id: string; storedPath: string }[]).map((r) => [r.id, r.storedPath])).toEqual([[k.id, first.storedPath], [`${k.id}#2`, k.file.split('/').slice(0, 3).join('/')]])
-      expect(restoreBackup(empty(k).ctl, both).items.map((i) => [i.id, i.status])).toEqual([[k.id, 'imported'], [`${k.id}#2`, 'refused']])
+      expect(rows(restoreBackup(empty(k).ctl, both))).toEqual([[k.id, 'imported', undefined], [`${k.id}#2`, 'imported', expect.stringContaining('sem o registro')]])
       // The first one left out for a secret: 3.66.0 sent its record with the file of the second one, and brought neither.
       copy.files = copy.files.filter((f: { path: string }) => f.path === k.file)
       const { ctl } = empty(k)
@@ -456,6 +522,39 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
     const back = parseBackup(built.text)
     expect(back.stripped[0]!.id).toBe(`${k.id}#2`)
     expect(restoreBackup(ctl, back, { simulate: true }).items.map((i) => i.status)).toEqual(['exists', 'exists'])
+  })
+
+  for (const [name, k] of Object.entries(KINDS))
+    it(`${name}: another version of the only item of its name stays in the copy, unless the person asks for it (R14b)`, () => {
+      const { text } = build(storing(k, [{ text: 'first-one' }]).ctl)
+      const inUse = empty(k)
+      k.put(inUse.home, { text: 'other-one' })
+      for (const there of [storing(k, [{ text: 'other-one' }]), { ...inUse, ctl: open(inUse) }]) {
+        const stored = inLibrary(there.ctl, k.id).length
+        const before = snapshot(there.home)
+        for (const simulate of [true, false]) expect(rows(restoreBackup(there.ctl, parseBackup(text), { simulate }))).toEqual([[k.id, 'different', undefined]])
+        expect(snapshot(there.home)).toEqual(before)
+        expect(rows(restoreBackup(there.ctl, parseBackup(text), { different: true }))).toEqual([[k.id, 'imported', undefined]])
+        expect(inLibrary(there.ctl, k.id)).toHaveLength(stored + 1)
+        expect(rows(restoreBackup(there.ctl, parseBackup(text), { different: true }))).toEqual([[k.id, 'exists', undefined]])
+      }
+    })
+
+  it('a connector with its secret here is already here, stored or in use: no empty twin (R14b)', () => {
+    const k = KINDS.connector
+    const secret = { DOCS_TOKEN: 'segredo-dois' }
+    const { text } = build(storing(k, [{ text: 'first-one', env: secret }]).ctl)
+    const inUse = empty(k)
+    k.put(inUse.home, { text: 'first-one', env: secret })
+    for (const [there, stored] of [[storing(k, [{ text: 'first-one', env: secret }]), 1], [{ ...inUse, ctl: open(inUse) }, 0]] as const) {
+      for (const different of [false, true]) expect(rows(restoreBackup(there.ctl, parseBackup(text), { different }))).toEqual([[k.id, 'exists', undefined]])
+      expect(inLibrary(there.ctl, k.id)).toHaveLength(stored)
+    }
+    // Two of one name, only one of them with a secret, where only that one is.
+    const both = build(storing(k, [{ text: 'first-one', env: secret }, { text: 'second-one' }]).ctl).text
+    const one = storing(k, [{ text: 'first-one', env: secret }])
+    expect(rows(restoreBackup(one.ctl, parseBackup(both))).sort(([a], [b]) => (a! < b! ? -1 : 1))).toEqual([[k.id, 'exists', undefined], [`${k.id}#2`, 'imported', undefined]])
+    expect(inLibrary(one.ctl, k.id)).toEqual([expect.stringContaining('segredo-dois'), expect.stringContaining('second-one')])
   })
 
   it('a file with no record and no item of its name is said by its place, and two records of one file bring one', () => {

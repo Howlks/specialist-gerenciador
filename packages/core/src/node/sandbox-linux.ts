@@ -3,7 +3,7 @@ import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
 import { lstatSync, readlinkSync, realpathSync } from 'node:fs'
 import { endianness } from 'node:os'
 import type { Writable } from 'node:stream'
-import type { Limits } from '@specialist-agent/core/sandbox'
+import type { Limits } from '../sandbox.ts'
 
 /** Where the parts show inside the sandbox. */
 export const INSIDE = {

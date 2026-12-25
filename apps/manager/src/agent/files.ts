@@ -113,6 +113,12 @@ export function editConfig(file: string, change: (data: Record<string, unknown>)
   }
 }
 
+/** The size and the date of a file, to know that another process wrote it; empty when it is missing. */
+export function fileStamp(file: string): string {
+  const st = statSync(file, { throwIfNoEntry: false })
+  return st ? `${st.size}-${st.mtimeMs}` : ''
+}
+
 export function isDir(p: string) {
   try {
     return statSync(p).isDirectory()
@@ -165,7 +171,7 @@ export function realPath(p: string) {
 // the source; a copy that fails midway leaves nothing at the destination. A source that does not go away (folder in use) gives SourceLeftError,
 // with the folder already whole at the destination.
 export function moveDir(from: string, to: string, ops?: MoveOps) {
-  if (existsSync(to)) throw new Error('destino já existe: ' + to)
+  if (existsSync(to)) throw new Error(`Já existe algo em ${to}; nada foi movido. / There is already something at ${to}; nothing was moved.`)
   move(from, to, ops)
 }
 
@@ -192,10 +198,4 @@ export function readFrontmatter(file: string): Frontmatter | null {
     if (kv) out[kv[1] as 'name' | 'description' | 'version'] = kv[2]!.replace(/^["']|["']$/g, '').trim()
   }
   return out
-}
-
-// "https://github.com/Dono/Projeto.git" or "git@github.com:Dono/Projeto" become "dono/projeto".
-export function repoFromUrl(url: string | null | undefined): string | null {
-  const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i.exec(String(url || '').trim())
-  return m ? `${m[1]}/${m[2]}`.toLowerCase() : null
 }

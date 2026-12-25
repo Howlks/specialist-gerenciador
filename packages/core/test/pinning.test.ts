@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { validatePinning } from '../../../scripts/validate.mjs'
 import { normalizeCatalog, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository } from '../src/filters.ts'
-import { checkoutSteps, installLines, lineStates, PIN_COMMITS, pinnedCommit, shownTexts, unpinnedInstall, unpinnedPackages } from '../src/pinning.ts'
+import { checkoutSteps, installLines, lineStates, PIN_COMMITS, pinnedCommit, pinnedNpm, shownTexts, unpinnedInstall, unpinnedPackages } from '../src/pinning.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { Catalog, CatalogItem } from '../src/types.ts'
 
@@ -215,6 +215,14 @@ describe('an install without a fixed version says so (catalog-validation R20)', 
     expect(lineStates({ t: 'pip', dir: 'x', pkgs: 'a==1.0 b' }).map((x) => x.state)).toEqual(['pinned', 'unpinned'])
   })
 
+  it('what claude mcp add launches counts behind a shell too, and a program already here downloads nothing', () => {
+    expect(state('claude mcp add x -- cmd /c npx -y foo')).toEqual(['unpinned'])
+    expect(state('claude mcp add x -- cmd /c npx -y foo@1.0.0')).toEqual(['pinned'])
+    expect(state('claude mcp add x -- sh -c "npx -y foo@1.0.0 && npx -y bar"')).toEqual(['unpinned'])
+    expect(state('claude mcp add x -- npm exec --yes foo')).toEqual(['unpinned'])
+    expect(state('claude mcp add x -- node server.js')).toEqual(['none'])
+  })
+
   it('the clone of a repository other than the item counts, since no analyzed commit fits it', () => {
     const i = { t: 'repo', url: 'https://github.com/Outro/Projeto', dir: 'p', all: ['npm install'] } as never
     expect(unpinnedInstall({ repo: 'Dono/Projeto', i })).toEqual(['git clone https://github.com/Outro/Projeto'])
@@ -279,5 +287,18 @@ describe('security.commit is a full commit (R16)', () => {
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: '--upload-pack=x' } }, 'item x').join()).toMatch(/item x: "security\.commit"/)
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: COMMIT } }, 'item x')).toEqual([])
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { level: 'ok' } }, 'item x')).toEqual([])
+  })
+})
+
+describe('the version of a global npm program (update-check.md R24)', () => {
+  it('is the exact one of the item, and null when it follows the newest', () => {
+    const cmd = (...c: string[]) => item({ i: { t: 'cmd', c } })
+    expect(pinnedNpm(cmd('npm install -g @a/b@2.4.1'), '@a/b')).toBe('2.4.1')
+    expect(pinnedNpm(cmd('uv tool install z', 'npm i --global one@1.0.0 two@2.0.0-rc.1'), 'two')).toBe('2.0.0-rc.1')
+    expect(pinnedNpm(cmd('npm install -g @a/b'), '@a/b')).toBeNull()
+    expect(pinnedNpm(cmd('npm install -g @a/b@latest'), '@a/b')).toBeNull()
+    // Another package, and one that is not global.
+    expect(pinnedNpm(cmd('npm install -g @a/bc@1.0.0', 'npm install @a/b@3.0.0'), '@a/b')).toBeNull()
+    expect(pinnedNpm(undefined, '@a/b')).toBeNull()
   })
 })

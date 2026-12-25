@@ -33,7 +33,7 @@ O site mostra o comando certo para o sistema de quem visita. O instalador (o có
 | Comando `specialist-agent` no terminal | `~\.specialist-agent\bin`, somado ao PATH do usuário | `~/.local/bin` | `~/.local/bin` |
 | Desinstalar | **Configurações > Aplicativos** ou `specialist-agent agent uninstall` | `specialist-agent agent uninstall` | `specialist-agent agent uninstall` |
 
-O `uninstall` tira o agente, os atalhos e o início automático. Com `--all-data`, ele também apaga os ajustes e o log. As skills, plugins e programas que o gerenciador instalou ficam onde estão.
+O `uninstall` tira o agente, os atalhos e o início automático. Com `--all-data`, ele também apaga os ajustes e o log, e tira das suas IAs a skill `specialist-router` e o conector `specialist-agent`; sem ele, os dois ficam. As skills, plugins e programas que o gerenciador instalou ficam onde estão.
 
 ## Segurança
 
@@ -67,20 +67,22 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 | Tipo | Desligar | Ligar | Remover |
 |---|---|---|---|
 | Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
-| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
-| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | a mesma configuração volta para o `~/.claude.json` | `claude mcp remove`, com uma cópia da configuração na lixeira do app |
-| Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira |
+| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira do app |
+| Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | a mesma configuração volta para o `~/.claude.json` | `claude mcp remove`, com uma cópia da configuração guardada pelo app |
+| Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira do app |
+
+O que a janela ou o terminal remove volta com `specialist-agent remove --undo`, até você esvaziar a lixeira do app em Ajustes.
 
 ### Como ele sabe que tem atualização
 
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
-- Programas instalados pelo npm: `npm outdated -g`.
+- Programas instalados pelo npm: a versão exata que o catálogo instala, ou `npm outdated -g` quando ele não fixa uma.
 - Um projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano, ele vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
 
 ### Voltar versão, ignorar versão e novidades
 
-- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/previous-versions.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent rollback <id>` mostram para qual versão ele volta; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (ele recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes pip com as versões guardadas. Plugins e programas do sistema não têm como fixar uma versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/previous-versions.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent rollback <id>` mostram para qual versão ele volta; a volta só roda depois da sua confirmação, na janela ou no terminal. Skills e pastas voltam com `git reset --keep <commit>` (ele recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes pip com as versões guardadas. Plugins e programas do sistema não têm como fixar uma versão: o gerenciador abre a página da versão no GitHub para você baixar.
 - **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
 - **Novidades.** Na gaveta e em cada atualização na **Fila**, **O que mudou** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para itens que atualizam por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto simples.
 
@@ -153,7 +155,10 @@ Para testar direto do código, antes de uma versão: `claude mcp add --scope use
 | `specialist-agent agent start [--background]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agent stop` | desliga o agente |
 | `specialist-agent agent setup` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--no-autostart`, `--no-desktop`, `--no-protocol`) |
-| `specialist-agent rollback <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
+| `specialist-agent rollback <id>` | mostra a versão de antes da última atualização, pergunta e volta para ela |
+| `specialist-agent list` | o que cada IA tem instalado, a versão e o que tem atualização |
+| `specialist-agent update [itens]` | mostra o que a versão nova muda, pergunta e atualiza |
+| `specialist-agent remove <itens>` | tira itens de qualquer IA e guarda uma cópia; `remove --undo` traz de volta |
 | `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agent uninstall [--all-data]` | desinstala |
 

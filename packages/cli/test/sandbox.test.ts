@@ -8,9 +8,10 @@ import { NO_LIMITS_OPEN } from '@specialist-agent/core/sandbox'
 import { cmdSandbox } from '../src/commands/sandbox.ts'
 import { TOOLS } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
-import { bwrapArgs, keyringFilter, programEnv } from '../src/sandbox/linux.ts'
-import { isPublic, startProxy } from '../src/sandbox/proxy.ts'
-import { refused, sandboxReady } from '../src/sandbox/ready.ts'
+import { bwrapArgs, keyringFilter, programEnv } from '@specialist-agent/core/node/sandbox-linux'
+import { isPublic, startProxy, writtenHost } from '../src/sandbox/proxy.ts'
+import { refused } from '@specialist-agent/core/node/sandbox-ready'
+import { sandboxReady } from '../src/sandbox/ready.ts'
 import { tempFolder } from './temp-folder.ts'
 
 let out: string[]
@@ -45,9 +46,8 @@ describe('sandbox', () => {
   })
 
   it('says in Portuguese and in English why it refused', () => {
-    expect(refused('x')).toMatch(/did not apply every limit on this computer \(x\)/)
-    vi.stubEnv('SA_LANG', 'pt')
-    expect(refused('x')).toMatch(/não aplicou todos os limites neste computador \(x\)/)
+    expect(refused('x').en).toMatch(/did not apply every limit on this computer \(x\)/)
+    expect(refused('x').pt).toMatch(/não aplicou todos os limites neste computador \(x\)/)
   })
 
   it('builds the arguments with every space closed and no value of a variable (R7, R10)', () => {
@@ -131,6 +131,10 @@ describe('install --sandbox', () => {
 
 describe('proxy', () => {
   it('knows the addresses of the internet from the ones of this computer and the local network (R19)', () => {
+    for (const h of ['127.0.0.1', '[::1]', 'localhost', 'a.example']) expect(writtenHost(`http://${h}:8188/x?y`), h).toBe(h)
+    expect(writtenHost('http://127.0.0.1')).toBe('127.0.0.1')
+    // What `URL` would turn into 127.0.0.1 or [::1] is no host at all.
+    for (const h of ['127.1', '2130706433', '0x7f.1', '0177.0.0.1', '127%2E0.0.1', '127.0.0.1.', 'x@127.0.0.1', '[0:0:0:0:0:0:0:1]', '/127.0.0.1']) expect(writtenHost(`http://${h}:8188/`), h).toBe('')
     for (const ip of ['1.1.1.1', '172.32.0.1', '2606:4700::1111']) expect(isPublic(ip), ip).toBe(true)
     for (const ip of ['127.0.0.1', '0.0.0.0', '10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '224.0.0.1', '255.255.255.255', '::1', '::', '::ffff:127.0.0.1', '::ffff:7f00:1', 'fe80::1', 'fd00::1', '64:ff9b::7f00:1', '2002:7f00:1::', '2001::1', 'x']) expect(isPublic(ip), ip).toBe(false)
   })

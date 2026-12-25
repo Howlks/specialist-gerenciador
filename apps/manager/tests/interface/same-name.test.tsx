@@ -79,11 +79,11 @@ test('clicked, switched off, removed: only that connector leaves, with a copy, a
   fireEvent.click(await s.button('Disable'))
   await s.button('Enable')
   fireEvent.click(await s.button('Remove'))
-  const confirm = await waitFor(() => screen.getAllByRole('dialog').find((d) => d.textContent?.includes('the app\'s trash'))!)
+  const confirm = await waitFor(() => screen.getAllByRole('dialog').find((d) => d.textContent?.includes('the Specialist Agent folder'))!)
   fireEvent.click(within(confirm).getByRole('button', { name: 'Remove' }))
   await waitFor(() => expect(json(s.ctx.disabledMcp)).toEqual({ docs: A }))
   await waitFor(() => expect(s.store.get().scan.entries.filter((e) => e.source === 'mcp').map((e) => e.description)).toEqual([A.url]))
-  expect(s.inTrash()).toEqual([{ docs: B }])
+  expect(s.inTrash()).toEqual([B])
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 

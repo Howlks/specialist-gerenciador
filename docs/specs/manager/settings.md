@@ -36,14 +36,14 @@ R22. In a narrow window (760 px or less) a settings row keeps its text at a read
 - `apps/manager/src/agent/store.ts:8` — defaults; `:11` — the valid value of each setting; `:48` — read and write
 - `apps/manager/src/agent/own-trash.ts:65` — the app's trash, with the extra folders (R20); `apps/manager/src/agent/agent-sources.ts:84` — `agentTrashFolders`, the `.sa-trash` in agents folders; `:68` — `projectAgentDirs`; `apps/manager/src/agent/controller.ts:68` — the user's and the known projects' agents folders
 - `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:265` `pickFolder`
-- `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
-- `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
+- `apps/manager/src/agent/files.ts:134` — `canWriteIn`, the base folder's write test
+- `apps/manager/src/agent/system.ts:204` — folder dialog; `:29` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
 - `apps/manager/src/agent/start.ts:92` — `base` on start; `:99` system and per-call language; `:166` version switch without a window
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:197` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
-- `apps/manager/src/interface/src/state/actions.ts:99` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
+- `apps/manager/src/interface/src/state/actions.ts:131` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
 - `apps/manager/src/interface/src/features/settings/Settings.module.css` — the row in a narrow window (R22)
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
 - `apps/manager/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`

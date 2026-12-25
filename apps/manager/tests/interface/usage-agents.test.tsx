@@ -130,7 +130,7 @@ describe('Most called agents', () => {
   test('the file kept in the app folder and a refusal are said in a warning', async () => {
     const { a } = await setup('pt', { removeAgent: async () => ({ ok: true, kept: '/home/voce/.specialist-agent/trash/x-db-migrator.md' }) })
     await a.removeAgent('db-migrator')
-    expect(await screen.findByText('A lixeira do sistema não recebeu. O arquivo ficou guardado em /home/voce/.specialist-agent/trash/x-db-migrator.md.')).toBeTruthy()
+    expect(await screen.findByText('O arquivo está na lixeira do app, em /home/voce/.specialist-agent/trash/x-db-migrator.md.')).toBeTruthy()
     cleanup()
     const other = await setup('pt', { removeAgent: async () => ({ ok: false, kept: null }) })
     await other.a.removeAgent('db-migrator')

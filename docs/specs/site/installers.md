@@ -25,12 +25,17 @@ R15. The `.sh` warns when `~/.local/bin` is not in the `PATH`.
 R16. On a phone (My PC or browser), the site only shows the `app.mobile` warning, with no command.
 R17. Below the command there is always the `app.safe` warning. Outside compact mode, the three steps of the chosen system and the link to the installers' code also show.
 R18. The installers check only the sha256: the package's comes from `app.json` on the same site, and Node's from `SHASUMS256.txt` on `nodejs.org`, without a signature or GPG check (`operations/supply-chain.md` R14; `README.md` shows the manual check of the signature).
+R19. A download is asked again, at most twice, after 1 s and 2 s, only for a hiccup of the server, as in `core/download-retry.md` R1 and R2: 429, 502, 503, 504, a time out or a connection that drops. Any other answer, a refused connection, a name that does not exist, a bad certificate and a wrong sha256 are final. A longer `Retry-After` (seconds or a date) is respected up to 10 s; over that, the script stops at once. Limits: 30 s for a try and 60 s in all for the two text files; 30 minutes in all for Node.js and the package, where 30 s without a byte end a try. The file of a failed try is deleted before the next one, and nothing is opened before its sha256 is checked.
+R20. When the server still did not answer, the message says so, with the address, and that trying again later is enough.
+R21. The `.sh` uses only options that old versions know, and does the tries itself: `curl --retry` also repeats a 500 and does not repeat a dropped connection. The `wget` of BusyBox does not show the headers of an error, so there `Retry-After` is not read; one that takes half a file for a good one is caught by its `Content-Length`; without the `timeout` command, `wget` has no limit for the whole try, only 30 s without a byte.
+R22. The `.ps1` downloads with `HttpWebRequest`, the same in PowerShell 5.1 and 7, with the proxy of the system. .NET itself sends again a request whose connection closed without a single byte (once in 5.1, up to three times in 7), and this cannot be turned off: such a try can reach the server more than once.
+R23. A script cut in the middle runs nothing. The `.sh` is one function (`instalar`) that only the last line calls; the `.ps1` is one function too, and `Invoke-Expression` runs nothing of a text that does not parse.
 
 ## Files
 - `apps/web/public/install.ps1:24` — `Texto`, the Portuguese message; `:28`, `NodeEmDia`; `:30`, `VersaoValida`
-- `apps/web/public/install.ps1:43` — own Node; `:106`, `app.json` check; `:129`, version and target; `:181`, exit code
-- `apps/web/public/install.sh:47` — `buscar`, https only; `:62`, `node_em_dia`; `:68`, `versao_valida`
-- `apps/web/public/install.sh:94` — musl exception; `:102`, own Node; `:149`, `app.json` check
+- `apps/web/public/install.ps1:121` — own Node; `:186`, `app.json` check; `:209`, version and target; `:267`, exit code; `:34`, `Soluco`; `:65`, `Baixar` (R19, R22)
+- `apps/web/public/install.sh:137` — `buscar`, https only; `:170`, `node_em_dia`; `:176`, `versao_valida`; `:52`, `pedir`; `:89`, `soluco`; `:114`, `espera_pedida` (R19, R21)
+- `apps/web/public/install.sh:202` — musl exception; `:210`, own Node; `:257`, `app.json` check
 - `apps/web/src/features/app/links.ts:16` — command per system
 - `apps/web/src/features/app/useHasApp.ts:14` — system of the command
 - `apps/web/src/features/app/InstallCommand.tsx:20` — selector, copy, warning and steps
@@ -41,7 +46,8 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `apps/web/test/logic.test.ts:231` — command for each system
 - `apps/web/test/agent-installers.test.ts` — what the scripts must and must not do, by reading their text (R3, R6, R11, R14), and that the site's install text says the Node is always its own (R3). Runs `node_em_dia` and `versao_valida` in real `sh` when there is one. Windows only: runs in PowerShell the message function with every Portuguese message (R13), `NodeEmDia` and `VersaoValida` (R4, R7), and the whole `.ps1` offline in a temporary home, as a file and through `iex`, for the message and the exit code (R14)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule; an uppercase sha256 is refused by both
-- No test of the path that downloads from the Release (R5, R6: the installer only accepts a GitHub address, so a local copy cannot stand in for it; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `open` with a window.
+- `apps/web/test/installer-retry.test.ts` — the whole scripts with real downloads from a server on this machine, which stands in for the three addresses, and a package that only leaves marks: `curl`, `wget` and the `wget` of BusyBox on Mac and Linux, PowerShell 5.1 and 7 on Windows; and the scripts cut at every line (R4 to R7, R14, R19 to R23)
+- No test with a published Release (`operations/install-test.md`) nor of `open` with a window.
 
 ## Known failures
 None.

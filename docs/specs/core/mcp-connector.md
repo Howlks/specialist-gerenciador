@@ -54,7 +54,7 @@ R23. The tool list goes into every conversation, so it has a ceiling: 1,375 toke
 - `packages/cli/src/mcp/tools.ts:41` — `TOOLS`, list of tools; `:79` — `toolList`; `:131` — `askManager`, the `reason` of `open_in_app` (R8); `:196` — `createTools`
 - `packages/core/src/mcp-catalog.ts:21` — `SECURITY_LABEL_NOTES` and `:29` — `itemCard`, the label (R20); `:117` — `catalogTools`, the three tools the hosted connector shares
 - `packages/cli/src/mcp/context-tools.ts:13` — `CONTEXT_TOOLS`, list of the controller tools; `:51` — `contextTools`; `:97` — `activate_profile` (R9, R11, R18)
-- `packages/cli/src/context-controller.ts:54` — `MCP_CLIENTS`, supported clients; `:60` — `aiOfClient` (R12)
+- `packages/cli/src/context-controller.ts:63` — `MCP_CLIENTS`, supported clients; `:69` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 - `packages/core/src/request-search.ts` — `searchRequest` (R22)
 - `packages/cli/src/mcp/tools.ts:194` — the blocked items of `install_plan`; `:222` — those of `open_in_app` (R21)

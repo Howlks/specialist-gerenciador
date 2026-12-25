@@ -1,13 +1,14 @@
-// What takes long enough to freeze the window if it ran in the agent's own thread: comparing every project, git, and
-// the analysis of what is outside the catalog. It
-// runs in workers/tools-worker.ts; the tests call it directly. Data in, data out: both sides cross a thread.
+// What takes long enough to freeze the window if it ran in the agent's own thread: comparing every project, git,
+// a restore from Drive, and the analysis of what is outside the catalog. It runs in workers/tools-worker.ts; the tests
+// call it directly. Data in, data out: both sides cross a thread.
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { analyzeOverlap } from '@specialist-agent/core/node/overlap'
 import type { OutsideAnalysis } from '@specialist-agent/core/node/analyze-outside'
 import type { GitRunner } from '@specialist-agent/core/node/git-backup'
 import type { Catalog } from '../shared/catalog.ts'
-import type { OS, OverlapView } from '../shared/types.ts'
+import type { OS, OverlapView, RestoreResult } from '../shared/types.ts'
 import { type AnalysisNet, type AnalysisTask, analysisTask } from './analysis.ts'
+import { driveRestore, type DriveTask } from './drive-tasks.ts'
 import { gitInfo, gitPull, gitPush, type GitResults, type GitTask } from './git-tasks.ts'
 
 export interface ToolPlace {
@@ -17,10 +18,11 @@ export interface ToolPlace {
   catalog: Catalog | null
 }
 
-export type ToolTask = { tool: 'overlap'; place: ToolPlace } | GitTask | AnalysisTask
+export type ToolTask = { tool: 'overlap'; place: ToolPlace } | GitTask | DriveTask | AnalysisTask
 
 export interface ToolResults extends GitResults {
   overlap: OverlapView
+  driveRestore: RestoreResult
   analyze: OutsideAnalysis | null
 }
 
@@ -52,6 +54,8 @@ function run(task: ToolTask, git: GitRunner | undefined, net: AnalysisNet | unde
       return gitPush(task, git)
     case 'gitPull':
       return gitPull(task, git)
+    case 'driveRestore':
+      return driveRestore(task)
     case 'analyze':
       return analysisTask(task, net)
   }
@@ -70,5 +74,5 @@ export class ToolError extends Error {
   }
 }
 
-/** Runs one of them: in a thread in the agent, directly in the tests. */
-export type RunTool = <T extends ToolTask>(task: T) => Promise<ToolResults[T['tool']]>
+/** Runs one of them: in a thread in the agent, directly in the tests. `signal` stops an analysis, which then throws. */
+export type RunTool = <T extends ToolTask>(task: T, signal?: AbortSignal) => Promise<ToolResults[T['tool']]>
