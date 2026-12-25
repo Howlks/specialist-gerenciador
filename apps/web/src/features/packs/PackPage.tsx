@@ -254,7 +254,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
         </nav>
       </WithShare>
       <header className={s.head}>
-        <PackCover pack={pack} className={s.cover} />
+        <PackCover pack={pack} className={s.cover} first sizes="(max-width: 900px) 94vw, 880px" />
         <PackTags pack={pack} items={state.items} className={s.tags} />
         <h1>{name}</h1>
         {phrase && <p className={s.tagline}>{phrase}</p>}

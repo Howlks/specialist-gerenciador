@@ -6,7 +6,7 @@ import Link from '@/components/SiteLink'
 import { useMemo, type CSSProperties } from 'react'
 import { bestPacks } from '@specialist-agent/core/filters'
 import { CATALOG, packById, themeColor } from '@/lib/catalog'
-import { COVER_SIZE, packCover, packRoute } from '@/lib/seo'
+import { COVER_SIZE, coverSrcSet, packCover, packRoute } from '@/lib/seo'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { PACK_ENTRIES } from './filters'
 import s from './PackMatches.module.css'
@@ -21,7 +21,7 @@ export function PackMatches({ q }: { q: string }) {
       <div className={s.row}>
         {packs.map((p) => (
           <Link key={p.id} className={s.pack} href={packRoute(p.id)} prefetch={false} style={{ '--c': themeColor(p.theme) } as CSSProperties}>
-            <img className={s.cover} src={packCover(p)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading="lazy" decoding="async" />
+            <img className={s.cover} src={packCover(p)} srcSet={coverSrcSet(p)} sizes="76px" alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading="lazy" decoding="async" />
             <span className={s.text}>
               <span className={s.name}>{T.tx(p, 'name') || p.name}</span>
               {CATALOG.themes[p.theme] && (

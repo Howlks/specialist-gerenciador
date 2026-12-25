@@ -337,6 +337,13 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
       expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
   })
+  it('offers the WebP copies the build makes, and only the PNG for the default image (R9)', async () => {
+    const { container } = render(<Providers><PackCard pack={{ ...agency, cover: '/covers/agencia.png' }} /><PackCard pack={{ ...agency, id: 'sem-capa', cover: undefined }} /></Providers>)
+    const [own, none] = [...container.querySelectorAll('img[data-cover]')]
+    expect(own!.getAttribute('srcset')).toBe('/cover-sizes/agencia-400.webp 400w, /cover-sizes/agencia-800.webp 800w, /cover-sizes/agencia-1200.webp 1200w')
+    expect(own!.getAttribute('sizes')).toMatch(/400px$/)
+    expect(none!.hasAttribute('srcset') || none!.hasAttribute('sizes')).toBe(false)
+  })
   it('the first card of the packs list loads its cover at once and first; the others stay lazy (R5)', () => {
     const { container } = render(<Providers><PackCard pack={agency} first /><PackCard pack={{ ...agency, id: 'outro' }} /></Providers>)
     const [first, other] = [...container.querySelectorAll('img[data-cover]')]

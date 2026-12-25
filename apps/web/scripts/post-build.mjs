@@ -5,6 +5,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { copyName, WIDTHS } from "./cover-sizes.mjs";
 import { creatorPagesOf } from "./creator-pages.mjs";
 import { feedHashProblem } from "./feed-hash.mjs";
 
@@ -63,7 +64,9 @@ for (const [parent, name] of nextFolders(OUT)) {
   }
 }
 
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "numbers.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "pt.html", "pt/index.html", "pt/explore.html", "pt/packs.html", "pt/packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
+// The small copies of each pack's cover (site/pack-cover.md R9).
+const coverCopies = CATALOG.packs.flatMap((p) => (p.cover ? WIDTHS.map((w) => `cover-sizes/${copyName(p.cover.replace(/^\/covers\/|\.png$/g, ""), w)}`) : []));
+const required = [...new Set(coverCopies), ".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "numbers.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "pt.html", "pt/index.html", "pt/explore.html", "pt/packs.html", "pt/packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
