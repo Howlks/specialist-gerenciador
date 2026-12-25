@@ -67,15 +67,17 @@ Without the agent running (computer just turned on, agent stopped), the window i
 | Type | Disable | Enable | Remove |
 |---|---|---|---|
 | Plugin and mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
-| Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the trash |
+| Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the app's trash |
 | MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | `claude mcp add-json` with the same configuration | `claude mcp remove` |
-| Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the trash |
+| Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the app's trash |
+
+What the window or the terminal removes comes back with `specialist-agent remove --undo`, until the app's trash is emptied in Settings.
 
 ### How it knows there is an update
 
 - Plugins and mods: updates the marketplaces (`claude plugin marketplace update`) and compares the installed version with the marketplace one. Without a version, it compares the commit.
 - Skills and folders that came from GitHub: compares the local commit with the GitHub one (`git ls-remote`).
-- Programs installed by npm: `npm outdated -g`.
+- Programs installed by npm: the exact version the catalog installs, or `npm outdated -g` when it has none.
 - A project archived on GitHub becomes "Descontinuado" (Discontinued). With no changes for more than a year it becomes "Parado" (stale). These two come from the catalog, which the bot updates every week.
 
 ### Roll back, skip version and what's new

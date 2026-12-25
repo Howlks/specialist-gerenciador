@@ -13,7 +13,7 @@ R2. Plugins: `claude plugin list --json` (45 s limit). If the output is not a li
 R3. Skills (one stashed in the library: R18): folders with `SKILL.md` in `~/.claude/skills` (enabled, the adapter's user skills) and in `~/.specialist-agent/disabled/skills` (disabled, the library's `skillsIn`). A folder that is a plugin (`.claude-plugin/plugin.json`) stays out. The name, the description and the cost are the library's: the name is the front matter's `name` or the folder, the description is the front matter's `description` (or the first line of the body) followed by `when_to_use`.
 R4. Connectors: `mcpServers` from `~/.claude.json` (enabled, the adapter's `servers()`) and `~/.specialist-agent/disabled/mcp.json` (disabled). User scope only: project connectors (`.mcp.json`) are not read, and a plugin's connectors show only in its inventory (R13). A disabled one with the same name as an enabled one is ignored.
 R5. Folders: each subfolder of the base folder (`~/SpecialistAgent` by default), with the commit and the remote read from the git files and `venv` = a `.venv` exists inside it. Only a folder linked to a catalog item can be removed or updated. In skills and folders, the list ignores names that start with `.` and follows symbolic links to folders.
-R6. Apps: command in the PATH (`detect.cmd`), path from the system's `detect.paths` (accepts `~`, `%VAR%` and `$VAR`), and packages from `npm ls -g --depth=0 --json` (30 s limit). `npm ls` only runs if the catalog has an item installed by `npm -g` and `npm` exists. Invalid npm output becomes no app.
+R6. Apps: command in the PATH (`detect.cmd`), path from the system's `detect.paths` (accepts `~`, `%VAR%` and `$VAR`), and packages from `npm ls -g --depth=0 --json` (30 s limit). `npm ls` only runs if the catalog has an item installed by `npm -g` and `npm` exists. Invalid npm output becomes no app. An app found by npm and by its command is one entry, with npm's version, so it updates and leaves through npm.
 R7. "Já tenho" (I have it): items from `~/.specialist-agent/registry.json` that no other source found; the Cursor and Codex entries do not count here (`manager-across-ais.md` R1). An item that does not exist in the current catalog does not show.
 R8. Key of each thing: `plugin:<id>`, `skill:<pasta>`, `mcp:<nome>`, `agent:<path>` (`core/agents-in-catalog.md` R12), `folder:<pasta>`, `program:<itemId>`, `manual:<itemId>`; Cursor and Codex: `<ai>:skill:<folder>` and `<ai>:mcp:<name>`. Each entry carries `ai`: `claude` on plugins, skills, agents and connectors of Claude Code (and on the folder of an agent item), the AI's name on the others', none on the other folders, apps and marked items (`manager-across-ais.md` R3).
 R9. The link to the catalog only counts with a single answer. A plugin with another marketplace is accepted by name, if the name is unique. A skill links by the skill name and, without it, by the git repository. A folder links by the directory name (case-insensitive) and, without it, by the git repository. When in doubt, the thing stays without `itemId`. These links come from the core's index (`buildMatchIndex`), the same one the terminal's policy uses (`core/team-policy.md` R19), not from the library's `createCatalogLinker` (see "Known failures").
@@ -35,9 +35,9 @@ R18. A Claude Code skill or connector stashed in the library (by a profile, or b
 - `packages/core/src/catalog-links.ts` — catalog link indexes (R9)
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
-- `apps/manager/src/agent/ops.ts:278` — `forget` step on remove
-- `apps/manager/src/agent/rpc.ts:367` and `:390` — `settings` and `mark`
-- `apps/manager/src/agent/controller.ts:197` — `rescan`
+- `apps/manager/src/agent/ops.ts:294` — `forget` step on remove
+- `apps/manager/src/agent/rpc.ts:390` and `:413` — `settings` and `mark`
+- `apps/manager/src/agent/controller.ts:198` — `rescan`
 
 ## Tests
 

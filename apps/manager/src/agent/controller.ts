@@ -7,6 +7,7 @@ import { privateCheck } from '@specialist-agent/core/backup/private'
 import { MARKETPLACE_ADD, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
+import { type Removed, recordRemoval } from '@specialist-agent/core/node/removals'
 import { hasPrivateFolder, loadPrivateCatalog, privatePaths } from '@specialist-agent/core/node/private-catalog'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
@@ -22,7 +23,7 @@ import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
 import { fileStamp, readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
-import type { Log } from './log.ts'
+import { type Log, errorTextWithoutPath } from './log.ts'
 import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
 import { readPolicy } from './policy.ts'
@@ -59,10 +60,10 @@ interface Deps {
   emit: <E extends SaEvent>(event: E, data: SaEvents[E]) => void
   fetch: FetchLike
   openUrl: (url: string) => unknown
-  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
-  /** The terminal's: `trash` always keeps in the app's own folder, and where each thing went is told here instead of in the log. */
-  onKept?: (entry: Entry, path: string) => void
+  /** Where it ended up in the app's own trash; false: it did not go. */
+  trash: (path: string) => Promise<string | false>
+  /** The terminal's: records all that one command removes as one removal. Without it, each removal is its own. */
+  onRemoved?: (entry: Entry, removed: Removed) => void
   /** The terminal's: the language of the catalog names in the entries. The window translates them on its own. */
   namesIn?: () => Lang
   /** An install request arrived (from the site, the terminal or the MCP connector). */
@@ -391,7 +392,16 @@ export function createController(d: Deps) {
     },
   }
   const jobs = createJobs({ exec: jobExec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry, onKept: d.onKept })
+  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
+
+  /** An agent file the usage screen took out, which has no entry in the list. Without the record the copy is still there, and the window says where. */
+  const recordRemoved = (r: Removed) => {
+    try {
+      recordRemoval(ctx.home, [r])
+    } catch (e) {
+      d.log?.info('removal-not-recorded', { error: errorTextWithoutPath(e) })
+    }
+  }
 
   let retryPending = false
   /**
@@ -498,6 +508,7 @@ export function createController(d: Deps) {
       return publicIndex
     },
     refreshPrivate,
+    recordRemoved,
     /** The private catalog is here and cannot be used: what is private is not known. */
     privateUnread: () => (refreshPrivate(), privateUnread()),
     isPrivateEntry: (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => privateEntries()(e),

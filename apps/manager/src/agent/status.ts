@@ -1,5 +1,5 @@
 // Checks whether each installed thing is up to date, has an update, was discontinued or is stale.
-import { PIN_COMMITS, pinnedCommit } from '@specialist-agent/core/pinning'
+import { PIN_COMMITS, pinnedCommit, pinnedNpm } from '@specialist-agent/core/pinning'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
@@ -208,7 +208,14 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
       tick(e.name)
     })
 
-    const npm = entries.filter((e) => e.npm)
+    // A program the catalog installs in an exact version goes to that one, never past it (R24): nothing to ask npm.
+    const pins = new Map(entries.flatMap((e) => (e.npm ? [[e, pinnedNpm(byId[e.itemId || ''], e.npm)] as const] : [])))
+    for (const [e, pin] of pins) {
+      if (!pin) continue
+      put(e, !e.version ? { status: S.UNKNOWN } : cmpVersion(pin, e.version) > 0 ? { status: S.UPDATE, latest: pin } : { status: S.OK })
+      tick(e.name)
+    }
+    const npm = entries.filter((e) => e.npm && !pins.get(e))
     if (npm.length) {
       const r = await exec.tool('npm', ['outdated', '-g', '--json'], { timeout: 60000 })
       const data = npmOutdated(r)

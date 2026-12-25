@@ -41,7 +41,7 @@ R24. A plan with a connector for Claude Code that can have limits (`core/sandbox
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:222` — `plan`; `:272` — `install`, with the "li os avisos" check; `:672` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:222` — `plan`; `:272` — `install`, with the "li os avisos" check; `:674` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:29` — the blocked reason of a skipped item; `apps/manager/src/agent/ops.ts:84` — no step for a blocked item; `apps/manager/src/agent/rpc.ts:177` — the `blocked` refusal; `apps/manager/src/agent/ops.ts:106` — no update step (R22)
 - `apps/manager/src/interface/src/features/plan/ConnectorLimits.tsx` — the lists and the reasons; `apps/manager/src/shared/limits.ts` — which connectors of a plan can have them (R24)

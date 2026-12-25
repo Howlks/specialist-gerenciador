@@ -325,7 +325,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   })
 
   test('update: fetch and check out the released commit, never pull; without security.commit, pull the remote HEAD', () => {
-    const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
     const dir = '/casa/.claude/skills/roblox-game'
     // A folder that is not a shallow clone fetches without --depth (the real-git cases are in update-git.test.ts).
@@ -542,7 +542,7 @@ test('actions: a step with a password becomes "copy and run"; plan in English', 
   expect(toJobStep({ type: 'shell', cmd: 'claude plugin install a@b' }).k).toBe('shell')
   expect(toJobStep({ type: 'msg', text: 'oi' }).k).toBe('note')
   const ctx = ctxFor(tmp())
-  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
   const index = indexCatalog(cat)
   const pt = ops.installPlan(['comfyui'], cat, index, { lang: 'pt', pc: null })
   const en = ops.installPlan(['comfyui'], cat, index, { lang: 'en', pc: null })
@@ -699,40 +699,6 @@ describe('queue: cancel and time limits (R10, R11)', () => {
     } finally {
       exec.killAll()
       await outside
-    }
-  })
-
-  test('cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once (R13)', async () => {
-    const home = tmp()
-    const ctx = ctxFor(home)
-    const exec = createExec({ os: currentOS(process.platform), env: process.env, home })
-    // The Windows trash through the agent's executor, as in start.ts; here PowerShell is a program that never ends.
-    let trashStarted = false
-    const system = createSystem({
-      os: 'win',
-      env: {},
-      home,
-      ownTrash: join(home, 'trash'),
-      trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
-    })
-    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.trash(p, signal), registry: { unmark() {} } })
-    const folder = join(home, 'SpecialistAgent', 'comfyui')
-    mkdirSync(folder, { recursive: true })
-    const jobs = createJobs({ exec })
-    try {
-      const e = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', name: 'ComfyUI', path: folder } as Entry
-      const j = jobs.add({ kind: 'remove', title: 'r', targets: [e.key], steps: ops.removeSteps(e, { lang: 'pt' }) })
-      expect(await until(() => trashStarted)).toBe(true)
-      await wait(300)
-      expect(jobs.cancel(j.id)).toBe(true)
-      expect(await until(() => !jobs.busy(), 5000)).toBe(true)
-      expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
-      // Neither the system trash nor the app's own folder: the folder stays where it was.
-      expect(existsSync(folder)).toBe(true)
-      expect(existsSync(join(home, 'trash'))).toBe(false)
-      expect(existsSync(join(home, 'SpecialistAgent', '.sa-trash'))).toBe(false)
-    } finally {
-      exec.killAll()
     }
   })
 

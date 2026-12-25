@@ -478,6 +478,82 @@ async function terminal(m, check, same) {
   same("the other files are what they were", before, files());
 }
 
+/** A real plugin and two real npm programs, each one version behind: updated and rolled back by the terminal, removed by the window and brought back by the terminal. */
+async function realUpdates(m, check) {
+  const p = m.home("Livia", { ais: ["claude"] });
+  // The npm programs of this person go to a folder of this home, and not to the machine's.
+  const prefix = p.path("npm programs");
+  mkdirSync(prefix);
+  for (const name of Object.keys(p.env)) if (/^npm_config_prefix$/i.test(name)) delete p.env[name];
+  p.env.npm_config_prefix = prefix;
+  const path = Object.keys(p.env).find((k) => k.toUpperCase() === "PATH");
+  p.env[path] = `${WIN ? prefix : join(prefix, "bin")}${delimiter}${p.env[path]}`;
+  const globalVersion = (name) => readJson(join(prefix, ...(WIN ? [] : ["lib"]), "node_modules", name, "package.json"))?.version;
+  const published = async (name) => JSON.parse(await must(`npm view ${quote(name)} versions --json`, { env: p.env })).filter((v) => /^\d+\.\d+\.\d+$/.test(v));
+
+  // openspec: the catalog says which version. pixel-agents: the newest one.
+  const line = readJson(join(REPO, "catalog", "catalog.json")).items.find((i) => i.id === "openspec").i.c[0];
+  const [, spec, pinned] = /(\S+)@(\d+\.\d+\.\d+)$/.exec(line);
+  const [specs, pixels] = [await published(spec), await published("pixel-agents")];
+  const olderSpec = specs[specs.indexOf(pinned) - 1];
+  const [olderPixel, newestPixel] = pixels.slice(-2);
+  console.log(`   ${spec}: ${olderSpec}, the catalog's ${pinned}, the newest ${specs.at(-1)}. pixel-agents: ${olderPixel}, ${newestPixel}`);
+  await must(`npm install -g ${quote(`${spec}@${olderSpec}`)} ${quote(`pixel-agents@${olderPixel}`)}`, { cwd: p.project, env: p.env });
+  check("two npm programs are one version behind", globalVersion(spec) === olderSpec && globalVersion("pixel-agents") === olderPixel);
+
+  // claude-hud: the marketplace goes back to before the last change of version, and the plugin is installed from there.
+  const plugin = "claude-hud@claude-hud";
+  const pluginVersion = () => readJson(p.path(".claude", "plugins", "installed_plugins.json"))?.plugins?.[plugin]?.[0]?.version;
+  check("the plugin installs", (await p.sa("install", "claude-hud", "--yes")).code === 0);
+  const newest = pluginVersion();
+  const market = p.path(".claude", "plugins", "marketplaces", "claude-hud");
+  const git = (args) => must(`git ${args}`, { cwd: market, env: p.env });
+  if ((await git("rev-parse --is-shallow-repository")) === "true") await git("fetch --unshallow");
+  let older;
+  for (const commit of (await git("log --format=%H -- .claude-plugin/plugin.json")).split(/\s+/)) {
+    older = JSON.parse(await git(`show ${commit}:.claude-plugin/plugin.json`)).version;
+    if (older === newest) continue;
+    await git(`reset --hard ${commit}`);
+    break;
+  }
+  for (const does of ["uninstall", "install"]) await must(`claude plugin ${does} ${plugin}`, { cwd: p.project, env: p.env });
+  check("the plugin is one version behind", older && older !== newest && pluginVersion() === older, `${older}, ${newest}, ${pluginVersion()}`);
+
+  const offered = await p.sa("update");
+  check("update offers the three, openspec only up to the catalog's version", offered.code === 0 && [`${olderSpec} → ${pinned}`, `${olderPixel} → ${newestPixel}`, `${older} → ${newest}`].every((t) => offered.text.includes(t)));
+  check("the three update", (await p.sa("update", "openspec", "pixel-agents", "claude-hud", "--yes")).code === 0);
+  check("the plugin is at the newest version", pluginVersion() === newest, pluginVersion());
+  check("openspec is at the catalog's version and runs", globalVersion(spec) === pinned && (await p.run("openspec --version")).out.includes(pinned), globalVersion(spec));
+  check("pixel-agents is at the newest version", globalVersion("pixel-agents") === newestPixel, globalVersion("pixel-agents"));
+  check("nothing else has an update from here", (await p.sa("update", "openspec", "pixel-agents", "claude-hud", "--yes")).code === 0 && globalVersion(spec) === pinned);
+
+  const page = await p.sa("rollback", "claude-hud", "--yes");
+  check("the rollback of the plugin prints the page of its version and changes nothing", page.code === 0 && page.text.includes(`https://github.com/jarrodwatts/claude-hud/releases?q=${older}&expanded=true`) && pluginVersion() === newest);
+  check("the rollback of the npm programs installs the versions before", (await p.sa("rollback", "openspec", "--yes")).code === 0 && (await p.sa("rollback", "pixel-agents", "--yes")).code === 0 && globalVersion(spec) === olderSpec && globalVersion("pixel-agents") === olderPixel);
+
+  // The window removes, the terminal brings back.
+  check("a skill and a connector install", (await p.sa("install", "emil", "playwright-mcp", "--yes")).code === 0);
+  const skills = filesOf(p.home, [".claude/skills"]);
+  check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
+  try {
+    const w = await openWindow(p.path);
+    const { entries } = await w.call("scan");
+    for (const id of ["emil", "playwright-mcp", "openspec", "claude-hud"]) {
+      const job = await w.job("remove", entries.find((e) => e.itemId === id)?.key);
+      check(`the window removes ${id}`, job?.state === "done", job?.state);
+    }
+  } finally {
+    check("the agent stops", (await p.sa("agent", "stop")).code === 0);
+  }
+  check("the four left", !pluginVersion() && !globalVersion(spec) && !claudeServers(p) && !existsSync(p.path(".claude", "skills", "emil-design-eng")));
+  for (const id of ["claude-hud", "openspec", "playwright-mcp", "emil"]) check(`the terminal brings back ${id}`, (await p.sa("remove", "--undo", "--yes")).code === 0);
+  check("the plugin is back", pluginVersion() === newest, pluginVersion());
+  check("openspec is back in the version that left", globalVersion(spec) === olderSpec, globalVersion(spec));
+  check("the connector is back", claudeServers(p).includes("playwright"), claudeServers(p));
+  const lost = differences(skills, filesOf(p.home, [".claude/skills"]));
+  check("the skill is back as it was", !lost.length, lost.join(", "));
+}
+
 async function installInOther(m, ai, check, same) {
   const p = m.home(ai === "cursor" ? "Bruno" : "Carla", { ais: [ai] });
   const before = p.files(ai);
@@ -723,6 +799,7 @@ const JOURNEYS = {
   "install-cursor": (m, ...rest) => installInOther(m, "cursor", ...rest),
   "install-codex": (m, ...rest) => installInOther(m, "codex", ...rest),
   terminal,
+  "real-updates": realUpdates,
   rules, profile, backup,
   "private-catalog": privateCatalog,
   policy, reading,

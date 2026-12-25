@@ -5,7 +5,9 @@
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { knownMarketplaces, lonelyMarketplace } from '@specialist-agent/core/node/marketplaces'
+import { forgetRemoved, pickRemoved, readRemovals, recordRemoval, type Removed } from '@specialist-agent/core/node/removals'
 import { REMOVABLE, planRemoval, runRemoval, type Removal } from '@specialist-agent/core/node/remove-from-ai'
+import { localize } from '@specialist-agent/manager/agent/catalog'
 import type { Entry, Job } from '@specialist-agent/manager/shared/types'
 import { join } from 'node:path'
 import { AIS, AI_NAME, isProtected, type Ai, type ContextItem, type Lever } from 'specialist-context'
@@ -15,13 +17,13 @@ import { findEntries, kindOf, typedId } from '../installed.ts'
 import { langOf, say as tx } from '../lang.ts'
 import { openEngine, printPolicyRefused, type Engine } from '../manager-engine.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { bringBackRemoved, forgetRemoved, pickRemoved, readRemovals, recordRemoval, undoProblem, type Removed } from '../removals.ts'
+import { bringBackRemoved, npmInstall, undoProblem } from '../removals.ts'
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, quoteArg, say, tilde, wrap } from '../ui.ts'
 
 const nothing = () => tx('Nada foi removido.', 'Nothing was removed.')
 /** The names of the AIs, always in the same order. */
 const and = (ais: Iterable<Ai>) => {
-  const all = new Set(ais)
+  const all = new Set<Ai>(ais)
   return AIS.filter((x) => all.has(x)).map((x) => AI_NAME[x]).join(tx(' e do ', ' and '))
 }
 const folderName = (i: ContextItem) => i.id.replace(/#\d+$/, '').split(':').pop()
@@ -67,23 +69,7 @@ function claudeWhere({ ctx }: Engine, e: Entry): string {
   return tx(`vai para ${tilde(ctx.trashDir)}`, `goes to ${tilde(ctx.trashDir)}`)
 }
 
-/** What `--undo` needs, read before the removal. Without the copy (`kept`), there is nothing to bring back. */
-function claudeRecord({ ctx, registry }: Engine, e: Entry): (kept: string | undefined) => Removed | null {
-  const mark = e.itemId ? registry.get().items[e.itemId]?.via : undefined
-  const common = { id: typedId(e), name: e.source === 'mcp' ? e.id : e.name, ai: 'claude' as const, ...(e.itemId ? { catalogId: e.itemId } : {}), ...(mark ? { mark } : {}) }
-  if (e.source === 'plugin') {
-    const name = e.id.split('@')[1] ?? ''
-    const source = knownMarketplaces(ctx)[name]
-    return () => ({ ...common, kind: 'plugin', plugin: e.id, scope: e.scope ?? 'user', enabled: e.enabled !== false, ...(source ? { marketplace: { name, source } } : {}) })
-  }
-  if (e.source === 'mcp') {
-    const lever = e.enabled === false ? { mode: 'json' as const, file: ctx.disabledMcp, key: [e.id] } : { mode: 'json' as const, file: ctx.claudeJson, key: ['mcpServers', e.id] }
-    return (copy) => (copy ? { ...common, kind: 'connector', lever, copy } : null)
-  }
-  const agents = e.source === 'folder' && e.kind === 'agent' ? { agents: e.enabled !== false } : {}
-  return (to) => (to && e.path ? { ...common, kind: 'files', from: e.path, to, ...agents } : null)
-}
-
+/** The record of another AI's item, which leaves by the core's own code. */
 const otherRecord = ({ item, ai }: Removal, to: string): Removed | null => {
   const common = { id: item.id, name: item.name, ai, ...(item.catalogId ? { catalogId: item.catalogId } : {}) }
   if (item.kind !== 'mcp') return { ...common, kind: 'files', from: item.path, to }
@@ -115,7 +101,9 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
       if (twin) problems.push(tx(`${r.target} é mais de um item: ${r.item.id}, ${twin.id}. Use o id ou --ai.`, `${r.target} is more than one item: ${r.item.id}, ${twin.id}. Use the id or --ai.`))
     }
   }
-  const engine = forClaude.length && !problems.length ? await openEngine({ changes: !flags.dryRun, home }) : null
+  // One command is one removal: `--undo` brings back all of it.
+  const at = new Date().toISOString()
+  const engine = forClaude.length && !problems.length ? await openEngine({ changes: !flags.dryRun, home, at }) : null
   if (forClaude.length && !problems.length && !engine) return 1
   const entries: Entry[] = []
   for (const target of engine ? forClaude : []) {
@@ -149,7 +137,7 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
   const stop = await stopped(flags, tx('  Remover agora? [s/N] ', '  Remove now? [y/N] '), nothing())
   if (stop !== null) return stop
 
-  const kept: Removed[] = []
+  let recorded = 0
   const touched = new Set<Ai>()
   let failed = false
   const line = (ok: boolean, text: string) => (ok ? say(c.green(wrap(`✓ ${text}`, 2))) : say(c.red(wrap(text, 2))))
@@ -163,12 +151,10 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     }
     for (const x of [r.removal.ai, ...r.removal.alsoIn]) touched.add(x)
     const record = otherRecord(r.removal, r.to!)
-    if (record) kept.push(record)
+    if (record) recordRemoval(home, [record], at), recorded++
   }
-  // Kept before Claude Code's turn, which can stop in the middle.
   let refused = 0
   for (const e of entries) {
-    const record = claudeRecord(engine!, e)
     let job: Job | null
     try {
       job = await engine!.run((await engine!.call('remove', e.key, 'terminal')) as Job | null)
@@ -178,30 +164,39 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     }
     // The job says "done" with a step that needs the person too: the list is what tells whether it left.
     const ok = job?.state === 'done' && !engine!.c.entryByKey(e.key)
+    // Claude Code's own code wrote the record in the step that took the item out.
+    const r = engine!.removed.get(e.key)
+    if (r) recorded++
     if (!ok) failed = true
-    else {
-      touched.add('claude')
-      const r = record(engine!.kept.get(e.key))
-      if (r) kept.push(r)
-    }
-    const copy = engine!.kept.get(e.key)
+    else touched.add('claude')
+    const copy = r?.kind === 'files' ? r.to : r?.kind === 'connector' ? r.copy : undefined
     line(ok, `${e.name}: ${!ok ? tx('não saiu. O erro está acima.', 'it was not removed. The error is above.') : !copy ? tx('removido', 'removed') : `${e.source === 'mcp' ? tx('cópia em', 'copy in') : tx('foi para', 'went to')} ${tilde(copy)}`}`)
   }
-  recordRemoval(home, kept)
   await engine?.done()
   if (touched.size) say(c.dim(tx(`  Vale numa sessão nova do ${and(touched)}.`, `  Takes effect in a new ${and(touched)} session.`)))
-  if (kept.length) say(c.dim(tx(`  Para trazer de volta: ${CLI} remove --undo`, `  To bring it back: ${CLI} remove --undo`)))
+  if (recorded) say(c.dim(tx(`  Para trazer de volta: ${CLI} remove --undo`, `  To bring it back: ${CLI} remove --undo`)))
   return failed || refused ? 1 : 0
 }
 
-/** `remove --undo`: the last removal, or the last one of each name. */
+/** Where an item goes back to: its AI, or the computer for a program, an app folder and a mark. */
+const placeOf = (r: Removed) => (r.ai ? AI_NAME[r.ai] : tx('computador', 'computer'))
+/** The window records the catalog's name in one language: the terminal shows its own. */
+const nameIn = (engine: Engine | null, r: Removed) => {
+  const item = r.kind === 'connector' ? undefined : engine?.c.index.byId[r.catalogId ?? '']
+  return item ? localize(item, langOf()).name : r.name
+}
+/** The window of older versions removed without a record: said, instead of leaving the person looking for it. */
+const noRecord = () => tx('O que uma versão antiga da janela removeu não tem registro e não volta por aqui: procure na lixeira do sistema e em ~/.specialist-agent (trash e removed).', 'What the window of an older version removed has no record and does not come back from here: look in the system trash and in ~/.specialist-agent (trash and removed).')
+
+/** `remove --undo`: the last removal, from the window or from here, or the last one of each name. */
 async function undo(ctl: ContextController, targets: string[], flags: Flags, readPolicy: () => ContextPolicy): Promise<number> {
   if (flags.ai) throw new UsageError(tx('Use --undo sem --ai: cada item volta para a IA de onde saiu.', 'Use --undo without --ai: each item goes back to the AI it left.'))
   const { home } = ctl.environment
   const unchanged = tx('Nada mudou.', 'Nothing changed.')
   const { items, missing } = pickRemoved(home, targets)
   const problems = missing.map((t) => tx(`Não há remoção guardada de ${t}.`, `There is no removal kept for ${t}.`))
-  if (!items.length && !missing.length) problems.push(tx(`Não há nada para trazer de volta: o ${CLI} remove ainda não tirou nada.`, `There is nothing to bring back: ${CLI} remove has not taken anything out yet.`))
+  if (!items.length && !missing.length) problems.push(tx('Não há nada para trazer de volta: nenhuma remoção guardada.', 'There is nothing to bring back: no removal is kept.'))
+  if (problems.length) problems.push(noRecord())
   for (const r of items) {
     const why = undoProblem(r, ctl)
     if (why) problems.push(`${r.name}: ${why}`)
@@ -210,7 +205,7 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   if (!problems.length && !engine) return 1
   for (const r of engine ? items : []) {
     const item = engine!.c.index.byId[r.catalogId ?? '']
-    if (isBlockedItem(item)) problems.push(tx(`${r.name}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${r.name}: blocked by our review. ${blockedNote(item, 'en')}`))
+    if (isBlockedItem(item)) problems.push(tx(`${nameIn(engine, r)}: bloqueado pela nossa revisão. ${blockedNote(item, 'pt')}`, `${nameIn(engine, r)}: blocked by our review. ${blockedNote(item, 'en')}`))
   }
   if (problems.length) {
     for (const p of problems) fail(wrap(p, 2))
@@ -221,8 +216,9 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   say()
   say('  ' + c.bold(tx('Vai voltar', 'Will come back')))
   for (const r of items) {
-    const how = r.kind === 'files' ? tx(`de ${tilde(r.to)} para ${tilde(r.from)}`, `from ${tilde(r.to)} to ${tilde(r.from)}`) : r.kind === 'connector' ? tx(`a configuração guardada volta para ${tilde(leverFile(r.lever))}`, `the kept configuration goes back to ${tilde(leverFile(r.lever))}`) : tx('o Claude Code baixa e instala de novo', 'Claude Code downloads and installs it again')
-    say(wrap(`${r.name} (${AI_NAME[r.ai]}): ${how}`, 4))
+    const how = r.kind === 'files' ? tx(`de ${tilde(r.to)} para ${tilde(r.from)}`, `from ${tilde(r.to)} to ${tilde(r.from)}`) : r.kind === 'connector' ? tx(`a configuração guardada volta para ${tilde(leverFile(r.lever))}`, `the kept configuration goes back to ${tilde(leverFile(r.lever))}`) : r.kind === 'npm' ? tx('o npm baixa e instala de novo', 'npm downloads and installs it again') : r.kind === 'mark' ? tx('volta a marca de instalado', 'the installed mark comes back') : tx('o Claude Code baixa e instala de novo', 'Claude Code downloads and installs it again')
+    say(wrap(`${nameIn(engine, r)} (${placeOf(r)}): ${how}`, 4))
+    if (r.kind === 'npm') say(c.dim(`      $ npm ${npmInstall(r).map(quoteArg).join(' ')}`))
     if (r.kind !== 'plugin') continue
     if (r.marketplace && !Object.hasOwn(knownMarketplaces(engine!.ctx), r.marketplace.name)) say(c.dim(`      $ claude plugin marketplace add ${quoteArg(r.marketplace.source)}`))
     say(c.dim(`      $ claude plugin install ${quoteArg(r.plugin)} --scope ${r.scope}`))
@@ -238,15 +234,16 @@ async function undo(ctl: ContextController, targets: string[], flags: Flags, rea
   const back: Removed[] = []
   for (const r of items) {
     const error = await bringBackRemoved(r, engine!, ctl)
-    if (error) say(c.red(wrap(`${r.name}: ${error}`, 2)))
+    if (error) say(c.red(wrap(`${nameIn(engine, r)}: ${error}`, 2)))
     else {
       back.push(r)
-      say(c.green(wrap(tx(`✓ ${r.name}: voltou para o ${AI_NAME[r.ai]}`, `✓ ${r.name}: back in ${AI_NAME[r.ai]}`), 2)))
+      say(c.green(wrap(tx(`✓ ${nameIn(engine, r)}: voltou para o ${placeOf(r)}`, `✓ ${nameIn(engine, r)}: back in ${r.ai ? '' : 'the '}${placeOf(r)}`), 2)))
     }
   }
   forgetRemoved(home, back)
   await engine!.done()
-  if (back.length) say(c.dim(tx(`  Vale numa sessão nova do ${and(back.map((r) => r.ai))}.`, `  Takes effect in a new ${and(back.map((r) => r.ai))} session.`)))
+  const ais = back.flatMap((r) => r.ai ?? [])
+  if (ais.length) say(c.dim(tx(`  Vale numa sessão nova do ${and(ais)}.`, `  Takes effect in a new ${and(ais)} session.`)))
   if (back.length && readRemovals(home).length) say(c.dim(tx(`  Há remoções mais antigas guardadas: ${CLI} remove --undo traz a próxima.`, `  Older removals are kept: ${CLI} remove --undo brings the next one.`)))
   return back.length === items.length ? 0 : 1
 }

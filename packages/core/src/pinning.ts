@@ -142,6 +142,19 @@ type Texts = { run?: unknown; note?: unknown; msg?: unknown; msgWin?: unknown; m
 export const shownTexts = (m: Texts & { i?: Texts | null; en?: Texts | null }): string[] =>
   [m.run, m.note, m.i?.msg, m.i?.msgWin, m.i?.msgMac, m.en?.run, m.en?.note, m.en?.msg, m.en?.msgWin, m.en?.msgMac].filter((x): x is string => typeof x === 'string' && !!x.trim())
 
+/** The exact version the item's own lines install a global npm package in, or null: then it follows the newest one. */
+export function pinnedNpm(m: { i?: Partial<InstallSpec> | null } | null | undefined, pkg: string): string | null {
+  for (const line of installLines(m?.i)) {
+    const w = line.split(/\s+/)
+    for (let n = 0; n < w.length; n++) {
+      if (w[n] !== 'npm' || (w[n + 1] !== 'install' && w[n + 1] !== 'i') || !(w.includes('-g', n) || w.includes('--global', n))) continue
+      const found = w.slice(n + 2).find((x) => x.startsWith(`${pkg}@`))
+      if (found && /^\d+\.\d+\.\d+[\w.+-]*$/.test(found.slice(pkg.length + 1))) return found.slice(pkg.length + 1)
+    }
+  }
+  return null
+}
+
 const sameGitHub =(url: string, repo: string) => {
   const m = /^https:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?$/i.exec(url)
   return !!m && m[1]!.toLowerCase() === repo.toLowerCase()

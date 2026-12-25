@@ -1,6 +1,7 @@
 // specialist-agent update [<item>...|--all] [--ai <ai>] [--dry-run] [--yes] [--explain]: what has a newer version, what it changes and
 // the update, by the window's own code (core/cli-update-and-list.md). With no item and no --all it only lists.
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
+import { pinnedNpm } from '@specialist-agent/core/pinning'
 import type { RunStep } from '@specialist-agent/manager/agent/jobs'
 import { releasedCommit } from '@specialist-agent/manager/agent/status'
 import type { Changelog, Entry, Job, StatusInfo } from '@specialist-agent/manager/shared/types'
@@ -15,7 +16,7 @@ import { cliPolicy, contextRefusals, refusalLine } from '../policy.ts'
 import { notesLines, releaseLines } from '../release-lines.ts'
 import { CLI, ask, c, fail, isYes, noTerminalText, nobodyAnswered, quoteArg, say, wrap } from '../ui.ts'
 
-const label = (e: Entry) => `${e.name} (${kindOf(e)}, ${aiOf(e)})`
+const label = (e: Entry) => `${e.name} (${e.ai ? `${kindOf(e)}, ${aiOf(e)}` : kindOf(e)})`
 
 /** Why an item does not update; `problem` when the person asked for it by name and it cannot be done. */
 interface Left {
@@ -60,10 +61,11 @@ async function printPlan(engine: Engine, ready: readonly Entry[], explain: boole
   say('  ' + c.bold(tx('Vai atualizar', 'Will be updated')))
   ready.forEach((e, n) => {
     const to = statusOf(engine, e)?.latest ?? engine.c.statusInfo(e.key)?.latest ?? tx('a mais nova', 'the newest')
-    const reviewed = !!releasedCommit(e, byId[e.itemId || ''])
+    const m = byId[e.itemId || '']
+    const from = releasedCommit(e, m) ? tx('Versão revisada por nós.', 'A version we reviewed.') : e.npm && pinnedNpm(m, e.npm) ? tx('A versão que o nosso catálogo instala.', 'The version our catalog installs.') : tx('A mais nova do projeto, que não revisamos.', 'The newest of the project, which we did not review.')
     say()
     say(`    ${c.bold(label(e))}: ${versionOf(e) ?? '?'} → ${to}`)
-    say(c.dim(wrap(reviewed ? tx('Versão revisada por nós.', 'A version we reviewed.') : tx('A mais nova do projeto, que não revisamos.', 'The newest of the project, which we did not review.'), 6)))
+    say(c.dim(wrap(from, 6)))
     if (e.alsoIn?.length) say(c.dim(wrap(tx(`A mesma pasta é lida por: ${e.alsoIn.map((x) => AI_NAME[x]).join(', ')}.`, `The same folder is read by: ${e.alsoIn.map((x) => AI_NAME[x]).join(', ')}.`), 6)))
     const log = logs[n]
     for (const l of log?.release ? releaseLines(log.release, { explain }) : log ? notesLines(log) : []) {

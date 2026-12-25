@@ -23,7 +23,7 @@ const git = (cwd: string, ...args: string[]) => {
 }
 
 const noExec = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: null, out: '', err: '' }), killAll() {} } as ExecLike
-const ops = () => createOps({ ctx: createEnv({ home: tempFolder('sa-ug-home-'), os: 'linux', env: {} }), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+const ops = () => createOps({ ctx: createEnv({ home: tempFolder('sa-ug-home-'), os: 'linux', env: {} }), claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
 const can = { toggle: true, update: true, remove: true, open: true }
 const item = (commit: string | null) =>
   ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, security: { level: 'ok', checks: [], findings: [], ...(commit ? { commit } : {}) } }) as unknown as CatalogItem

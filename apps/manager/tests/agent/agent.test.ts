@@ -267,21 +267,19 @@ describe('malformed cookie (R12)', () => {
 })
 
 describe('an open dialog does not block the agent (R9)', () => {
-  test('picking a folder and sending to the trash wait for the system program, and the other calls and /health answer first', async () => {
-    const waiting = new Map<string, (r: { status: number | null; stdout: string }) => void>()
-    let deleted = false
-    const target = 'C:\\Users\\a\\pasta velha'
+  test('picking a folder waits for the system program, and the other calls and /health answer first', async () => {
+    let end: ((r: { status: number | null; stdout: string }) => void) | undefined
     // The fake run only ends when the test says so: like the Windows dialog open in front of the user.
-    const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((end) => waiting.set(args[0] === '-STA' ? 'pasta' : 'trash', end))
-    const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run, exists: (p) => p === target && !deleted, isFolder: () => true })
+    const run = () => new Promise<{ status: number | null; stdout: string }>((done) => void (end = done))
+    const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run })
     const token = 'x'.repeat(43)
     const server = createLocalServer({
       port: 0,
       token,
       version: '9.9.9',
       uiDir: null,
-      methods: new Set(['pickFolder', 'trash', 'plan']),
-      call: async (method) => (method === 'pickFolder' ? system.pickFolder('C:\\base', 'Escolha') : method === 'trash' ? system.trash(target) : { ok: 1 }),
+      methods: new Set(['pickFolder', 'plan']),
+      call: async (method) => (method === 'pickFolder' ? system.pickFolder('C:\\base', 'Escolha') : { ok: 1 }),
       events: createEvents(),
       log: noLog,
     })
@@ -289,21 +287,15 @@ describe('an open dialog does not block the agent (R9)', () => {
     const header = { 'content-type': 'application/json', cookie: `${COOKIE}=${cookieValue(token)}` }
     try {
       const folder = ask(port, '/api/call/pickFolder', { method: 'POST', headers: header, body: '[]' })
-      const junk = ask(port, '/api/call/trash', { method: 'POST', headers: header, body: '[]' })
       let responded = 0
       void folder.then(() => responded++)
-      void junk.then(() => responded++)
-      while (waiting.size < 2) await new Promise((r) => setTimeout(r, 5))
-      // Both dialogs are open: the agent still answers.
+      while (!end) await new Promise((r) => setTimeout(r, 5))
+      // The dialog is open: the agent still answers.
       expect((await ask(port, '/health')).status).toBe(200)
       expect((await ask(port, '/api/call/plan', { method: 'POST', headers: header, body: '[]' })).status).toBe(200)
       expect(responded).toBe(0)
-      // The user picks the folder and the trash finishes.
-      deleted = true
-      waiting.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
-      waiting.get('trash')!({ status: 0, stdout: '' })
+      end({ status: 0, stdout: 'C:\\nova\r\n' })
       expect(JSON.parse((await folder).body).value).toBe('C:\\nova')
-      expect(JSON.parse((await junk).body).value).toBe(true)
     } finally {
       await server.stop()
     }

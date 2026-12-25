@@ -7,6 +7,7 @@ import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai
 import { type MatchIndex, connectorItem, one, skillItem } from '@specialist-agent/core/catalog-links'
 import { type ContextController, createContextController } from '@specialist-agent/core/node/context-controller'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
+import type { Removed } from '@specialist-agent/core/node/removals'
 import type { Ai, ContextItem, McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import { type Entry, isOtherAi } from '../shared/types.ts'
@@ -213,12 +214,13 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
   return { ok: true }
 }
 
-/** Takes a connector out of the AI's file, with the copy the library keeps first (R8). */
-export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts): { ok: boolean } {
+/** Takes a connector out of the AI's file, with the copy the library keeps first (R8). Returns what brings it back. */
+export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts): Removed | null {
+  const item = ctl.items(e.ai!).find((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === e.id && !i.inLibrary)
   const r = ctl.removeConnector(e.ai!, e.id)
   log(T.connectorRemoved(r.file, r.backup))
   log(T.newSession(AI_LABEL[e.ai!]))
-  return { ok: true }
+  return item?.lever ? { id: e.key, name: e.id, ai: e.ai!, ...(e.itemId ? { catalogId: e.itemId } : {}), kind: 'connector', lever: item.lever, copy: r.backup } : null
 }
 
 /** Registers a connector in the AI's file; a key that is already there, or stashed, stays as it is (R13). */

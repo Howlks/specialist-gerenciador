@@ -4,10 +4,11 @@ import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { type PlanSandbox, buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
-import { checkoutSteps } from '@specialist-agent/core/pinning'
+import { checkoutSteps, pinnedNpm } from '@specialist-agent/core/pinning'
 import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import type { Removed } from '@specialist-agent/core/node/removals'
 import { homeTilde } from '@specialist-agent/core/node/security-report'
 import { refusalText } from '@specialist-agent/core/policy'
 import { AI_LABEL, readMcpAdd, type InstallAi } from '@specialist-agent/core/ai-recipe'
@@ -26,6 +27,7 @@ import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
+import { removedEntry } from './removed.ts'
 import type { RegistryStore } from './store.ts'
 
 // Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
@@ -75,17 +77,16 @@ interface OpsDeps {
   ctx: Ctx
   claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
-  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
-  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
-  registry: Pick<RegistryStore, 'unmark'>
-  /** Where each removed thing was kept (see Deps of the controller). */
-  onKept?: (entry: Entry, path: string) => void
+  /** Where it ended up in the app's own trash; false: it did not go. */
+  trash: (path: string) => Promise<string | false>
+  registry: Pick<RegistryStore, 'get' | 'unmark'>
+  /** Each thing that left, with what `remove --undo` needs to bring it back. */
+  onRemoved?: (entry: Entry, removed: Removed) => void
   /** The context controller of the other AIs, made again for each read (tests: with a fake home). */
   controller?: () => ContextController
 }
 
-export function createOps({ ctx, claude, exec, trash, registry, onKept, controller = () => aiController(ctx) }: OpsDeps) {
+export function createOps({ ctx, claude, exec, trash, registry, onRemoved, controller = () => aiController(ctx) }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
@@ -239,7 +240,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onKept, controll
       }
       return steps
     }
-    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@latest`], label: T.updating(e.name) }]
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@${pinnedNpm(m, e.npm) ?? 'latest'}`], label: T.updating(e.name) }]
     if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
     return []
   }
@@ -275,25 +276,48 @@ export function createOps({ ctx, claude, exec, trash, registry, onKept, controll
   function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
-    const forget = fn(T.unmark, async () => {
-      registry.unmark(e.itemId)
+    /** The record of what left. Without it the copy is still there, and the log said where. */
+    const keep = (removed: Removed | null, log: Log) => {
+      try {
+        if (removed) onRemoved?.(e, removed)
+      } catch {
+        log('! ' + T.removalNotRecorded)
+      }
+    }
+    const unmark = (removed?: boolean) =>
+      fn(T.unmark, async (log) => {
+        const record = removed ? removedEntry(ctx, registry, e)() : null
+        registry.unmark(e.itemId)
+        keep(record, log)
+        return { ok: true }
+      })
+    const forget = unmark()
+    const toTrash = fn(T.trash, async (log) => {
+      const record = removedEntry(ctx, registry, e)
+      const where = await trash(e.path || '')
+      if (where === false) return { ok: false }
+      log(T.keptInOwnTrash(where))
+      keep(record(where), log)
       return { ok: true }
     })
-    const toTrash = fn(T.trash, async (log, _job, _answer, signal) => {
-      const r = await trash(e.path || '', signal)
-      // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
-      if (typeof r === 'string') onKept ? onKept(e, r) : log('! ' + T.keptInOwnTrash(r))
-      return { ok: r !== false }
-    })
     // registry.json holds what went into Claude Code, so another AI's removal leaves it as it is (R7).
-    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => removeConnectorOf(controller(), e, log, T))] : e.source === 'skill' ? [header, toTrash] : []
-    if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
+    if (isOtherAi(e)) return e.source === 'mcp' ? [header, fn(T.remove(e.name), (log) => (keep(removeConnectorOf(controller(), e, log, T), log), { ok: true }))] : e.source === 'skill' ? [header, toTrash] : []
+    if (e.source === 'plugin') {
+      const out = async (log: Log) => {
+        const record = removedEntry(ctx, registry, e)
+        const r = await claude.uninstallPlugin(e.id, log)
+        if (r.ok) keep(record(), log)
+        return r
+      }
+      return [header, fn(T.remove(e.name), out), forget]
+    }
     if (e.source === 'mcp') {
       const out = async (log: Log) => {
+        const record = removedEntry(ctx, registry, e)
         const r = await claude.removeMcp(e.id, log)
         if (r.ok && r.backup) {
           log(T.connectorRemoved(ctx.claudeJson, r.backup))
-          onKept?.(e, r.backup)
+          keep(record(r.backup), log)
         }
         return r
       }
@@ -304,14 +328,14 @@ export function createOps({ ctx, claude, exec, trash, registry, onKept, controll
       const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), lang, (log) => (bringBack(ctx, controller(), e.itemId!), removeAgents(ctx, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path)))))] : []
       return [header, ...agents, toTrash, forget]
     }
-    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, unmark(true)]
     if (e.source === 'program') {
       const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
       const open: RunStep[] = url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []
       const note = ctx.os === 'win' ? T.uninstallApp(e.name) : ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallLinux(e.name)
       return [header, ...open, { k: 'note', text: note }, forget]
     }
-    if (e.source === 'manual') return [header, forget]
+    if (e.source === 'manual') return [header, unmark(true)]
     return []
   }
 

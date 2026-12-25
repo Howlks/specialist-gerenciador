@@ -67,15 +67,17 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 | Tipo | Desligar | Ligar | Remover |
 |---|---|---|---|
 | Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
-| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
+| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira do app |
 | Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
-| Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira |
+| Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira do app |
+
+O que a janela ou o terminal remove volta com `specialist-agent remove --undo`, até você esvaziar a lixeira do app nas Configurações.
 
 ### Como ele sabe que tem atualização
 
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
-- Programas instalados pelo npm: `npm outdated -g`.
+- Programas instalados pelo npm: a versão exata que o catálogo instala, ou `npm outdated -g` quando ele não fixa uma.
 - Um projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano, ele vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
 
 ### Voltar versão, ignorar versão e novidades

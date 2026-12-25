@@ -42,7 +42,7 @@ async function run(steps: RunStep[]) {
 
 test('an agent item installs, turns off and on, and leaves with its agents', async () => {
   const ctx = createEnv({ home, os: 'linux', env: {} })
-  const ops = createOps({ ctx, claude: {} as never, exec, registry: { unmark() {} }, trash: async (p) => (rmSync(p, { recursive: true, force: true }), true) })
+  const ops = createOps({ ctx, claude: {} as never, exec, registry: { get: () => ({ version: 1, items: {} }), unmark() {} }, trash: async (p) => (rmSync(p, { recursive: true, force: true }), '/trash/x') })
   const { scan } = createScanner(ctx, { claude: createClaude(ctx, exec), exec })
   const entry = async () => (await scan(cat, { items: {} } as never)).entries.find((e) => e.itemId === 'crew')
   const src = join(ctx.base, 'crew', ...file.split('/'))
@@ -81,7 +81,7 @@ async function setup(moved = false) {
   const claudeDir = join(h, moved ? 'claude-config' : '.claude')
   const ctx = createEnv({ home: h, os: 'linux', env: moved ? { CLAUDE_CONFIG_DIR: claudeDir } : {} })
   const trashed: string[] = []
-  const ops = createOps({ ctx, claude: {} as never, exec, registry: { unmark() {} }, trash: async (p) => (trashed.push(p), rmSync(p, { recursive: true, force: true }), true) })
+  const ops = createOps({ ctx, claude: {} as never, exec, registry: { get: () => ({ version: 1, items: {} }), unmark() {} }, trash: async (p) => (trashed.push(p), rmSync(p, { recursive: true, force: true }), '/trash/x') })
   const { scan } = createScanner(ctx, { claude: createClaude(ctx, exec), exec })
   const entries = async () => (await scan(cat, { items: { crew: { at: '2026-12-01T00:00:00.000Z' } } } as never)).entries
   const entry = async (key: string) => (await entries()).find((e) => e.key === key) as Entry

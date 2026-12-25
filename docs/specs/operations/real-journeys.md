@@ -18,6 +18,7 @@ R3. The journeys:
 | `install-claude` | a skill, a connector, agents and a pack with plugins; the list; again; in the window's API, with the key a window gets: the update of a clone that is one commit behind, the rollback and the removal of everything |
 | `install-cursor`, `install-codex` | a skill, connectors of both kinds and a pack; the list; again; `remove` of everything |
 | `terminal` | everything in the terminal, next to a plugin and a marketplace the person has: `list`, `update` and `rollback` of a clone that is one commit behind, `remove` of a skill, agents, a connector and a plugin and `--undo`, the window seeing it while the agent runs, and at the end only what the person had |
+| `real-updates` | a plugin of a real marketplace and two real npm programs, one with the catalog's exact version and one without, each a version behind: `update`, `rollback` (npm installs the version before; the plugin prints its page and nothing changes); then the window removes a skill, a connector, an npm program and the plugin, and `remove --undo` brings each one back |
 | `rules` | the real download of a catalog rule, in the user's files and in a project; `remove`; `unify` |
 | `profile` | the question answered no and yes in a real pseudo-terminal (`node-pty`, installed by the script at a fixed version), and the restore |
 | `backup` | a bare Git repository on disk and two homes: push, change, the refusal of a computer that is behind, pull, history |

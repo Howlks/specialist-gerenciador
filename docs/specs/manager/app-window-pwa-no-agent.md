@@ -39,7 +39,7 @@ R28. "Copiar" (Copy), anywhere in the window, says "Copiado" (Copied) only when 
 
 ## Files
 
-- `apps/manager/src/agent/system.ts:84` — allowed URLs (`:134` browsers with app mode, `:289` opening the window)
+- `apps/manager/src/agent/system.ts:76` — allowed URLs (`:99` browsers with app mode, `:235` opening the window)
 - `apps/manager/src/interface/src/main.tsx:15` — registers the SW and decides between `App` and the no-agent screen
 - `apps/manager/src/interface/public/sw.js:3` — service worker
 - `apps/manager/src/interface/public/manifest.webmanifest` — manifest

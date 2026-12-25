@@ -174,16 +174,11 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const m = byId[itemId]!
       out.push({ key: 'program:' + itemId, source: 'program', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, can: { toggle: false, update: m.i.t === 'one' || !!extra.npm, remove: true, open: !!extra.path }, ...extra })
     }
-    for (const [cmd, ids] of index(cat).cmd) {
-      const found = exec.which(cmd)
-      if (found) push(one(ids), { path: found, command: cmd })
-    }
-    for (const m of cat.items) {
-      for (const p of m.detect?.paths?.[ctx.os] || []) {
-        const full = expand(p, ctx)
-        if (existsSync(full)) push(m.id, { path: full })
-      }
-    }
+    const commands = new Map([...index(cat).cmd].flatMap(([cmd, ids]) => {
+      const [itemId, path] = [one(ids), exec.which(cmd)]
+      return itemId && path ? [[itemId, { path, command: cmd }] as const] : []
+    }))
+    // npm first: a program found only by its command has no version, and it would neither update nor leave through npm.
     if (index(cat).npm.size && exec.has('npm')) {
       const r = await exec.tool('npm', ['ls', '-g', '--depth=0', '--json'], { timeout: 30000 })
       let deps: Record<string, { version?: string }> = {}
@@ -192,7 +187,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       } catch {
         // npm with no answer: no global program
       }
-      for (const [pkg, ids] of index(cat).npm) if (deps[pkg]) push(one(ids), { npm: pkg, version: deps[pkg]!.version || null })
+      for (const [pkg, ids] of index(cat).npm) if (deps[pkg]) push(one(ids), { npm: pkg, version: deps[pkg]!.version || null, ...commands.get(one(ids) ?? '') })
+    }
+    for (const [itemId, found] of commands) push(itemId, found)
+    for (const m of cat.items) {
+      for (const p of m.detect?.paths?.[ctx.os] || []) {
+        const full = expand(p, ctx)
+        if (existsSync(full)) push(m.id, { path: full })
+      }
     }
     return out
   }

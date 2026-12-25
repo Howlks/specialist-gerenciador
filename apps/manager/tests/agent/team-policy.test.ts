@@ -36,7 +36,7 @@ function agent(policy?: object | string) {
   const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: 1, out: '', err: '' }), killAll: () => undefined }
   const c = createController({
     ctx, here: home, settings, registry, lang: () => 'pt', version: '1.0.0', emit: () => undefined,
-    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => true, exec: exec as never,
+    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => '/trash/x', exec: exec as never,
   })
   const queued: string[] = []
   c.jobs.add = ((j: { kind: string }) => (queued.push(j.kind), { id: '1', ...j })) as never

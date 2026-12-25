@@ -5,8 +5,18 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'nod
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { AIS, type Ai } from 'specialist-context'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createFakeHome, snapshot, skill, write } from '@specialist-agent/core/test/fake-home'
+import type { Account } from '@specialist-agent/manager/agent/account/account'
+import { createController } from '@specialist-agent/manager/agent/controller'
+import { createEnv } from '@specialist-agent/manager/agent/env'
+import { createExec } from '@specialist-agent/manager/agent/exec'
+import { createLog } from '@specialist-agent/manager/agent/log'
+import { createRpc } from '@specialist-agent/manager/agent/rpc'
+import { createRegistry, createSettings } from '@specialist-agent/manager/agent/store'
+import { createSystem } from '@specialist-agent/manager/agent/system'
+import type { SelfUpdate } from '@specialist-agent/manager/agent/update'
+import type { Job } from '@specialist-agent/manager/shared/types'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MAIN = join(HERE, '..', 'src', 'main.ts')
@@ -72,6 +82,31 @@ function withSkill() {
   const save = () => write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
   save()
   return { ...s, folders, commits, item, save, at: (n: number) => s.git(folders[n]!, 'rev-parse', 'HEAD') }
+}
+
+/** The window's own code over the same home folder, with nothing passed about the record: what the agent does when a person clicks. */
+async function windowOf(s: ReturnType<typeof setup>) {
+  const ctx = createEnv({ home: s.home, env: s.env })
+  const [settings, registry] = [createSettings(ctx), createRegistry(ctx)]
+  const system = createSystem({ os: ctx.os, env: s.env, home: ctx.home, ownTrash: ctx.trashDir })
+  const offline: typeof fetch = async () => {
+    throw new TypeError('offline')
+  }
+  const c = createController({ ctx, here: dirname(CATALOG), settings, registry, lang: () => 'pt', version: '0.0.0', emit: () => undefined, exec: createExec({ os: ctx.os, env: s.env, home: ctx.home }), log: createLog({ dir: ctx.logsDir }), fetch: offline, openUrl: () => undefined, trash: system.trash })
+  const rpc = createRpc({ c, ctx, settings, registry, system, autoLang: () => 'pt', fetch: offline, selfUpdate: {} as SelfUpdate, account: {} as Account })
+  const click = async (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true })
+  await c.rescan()
+  return {
+    click,
+    keys: () => c.entries.map((e) => e.key),
+    /** Clicks Remove and waits for the queue. */
+    remove: async (key: string) => {
+      const made = (await click('remove', key)) as Job
+      await vi.waitFor(() => expect([c.jobs.busy(), c.jobs.list().find((j) => j.id === made.id)?.state]).toEqual([false, expect.stringMatching(/^(done|error|manual)$/)]), { timeout: 60_000, interval: 50 })
+      const { state, log } = c.jobs.list().find((j) => j.id === made.id)!
+      expect(state, log.join('\n')).toBe('done')
+    },
+  }
 }
 
 describe('list', { timeout: 200_000 }, () => {
@@ -184,15 +219,21 @@ if (line.startsWith('mcp remove')) { const m = read(files.main, {}); delete m.mc
 stop('unexpected: ' + line, 1)
 `
 
+/** Puts a command written in JavaScript first in the PATH. */
+function command(s: ReturnType<typeof setup>, name: string, code: string) {
+  const script = join(s.root, `fake-${name}.mjs`)
+  write(script, code)
+  if (process.platform === 'win32') write(join(s.bin, `${name}.cmd`), `@"${process.execPath}" "${script}" %*\r\n`)
+  else {
+    write(join(s.bin, name), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`)
+    chmodSync(join(s.bin, name), 0o755)
+  }
+}
+
 function withClaude() {
   const s = setup()
-  const script = join(s.root, 'fake-claude.mjs')
-  write(script, FAKE_CLAUDE)
-  if (process.platform === 'win32') write(join(s.bin, 'claude.cmd'), `@"${process.execPath}" "${script}" %*\r\n`)
-  else {
-    write(join(s.bin, 'claude'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`)
-    chmodSync(join(s.bin, 'claude'), 0o755)
-  }
+  command(s, 'claude', FAKE_CLAUDE)
+
   const plugins = join(s.home, '.claude', 'plugins')
   write(join(plugins, 'installed_plugins.json'), { version: 2, plugins: { 'ours-tool@ours': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'vid') }], 'theirs-tool@theirs': [{ scope: 'user', version: '1.0.0', installPath: join(s.cache, 'hooky') }] } })
   write(join(plugins, 'known_marketplaces.json'), { ours: { source: { source: 'github', repo: 'acme/ours' } }, theirs: { source: { source: 'github', repo: 'acme/theirs' } } })
@@ -330,5 +371,110 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     // The record came back too: the next removal takes the marketplace again.
     expect(s.run('remove', 'ours-tool', '--yes').code).toBe(0)
     expect(s.marketplaces()).toEqual(['theirs'])
+  })
+})
+
+/** The part of npm the app uses, over a file with what is installed. */
+const FAKE_NPM = `
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+const file = join(process.env.HOME, 'npm-global.json')
+const have = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+const args = process.argv.slice(2), last = args.at(-1)
+appendFileSync(join(process.env.HOME, 'npm-calls.txt'), args.join(' ') + '\\n')
+if (args[0] === 'ls') console.log(JSON.stringify({ dependencies: Object.fromEntries(Object.entries(have).map(([n, version]) => [n, { version }])) }))
+else if (args[0] === 'outdated') { console.log(JSON.stringify(Object.fromEntries(Object.entries(have).map(([n, v]) => [n, { current: v, wanted: '9.9.9', latest: '9.9.9' }])))); process.exit(1) }
+else if (args[0] === 'install') { const at = last.lastIndexOf('@'); have[last.slice(0, at)] = last.slice(at + 1); writeFileSync(file, JSON.stringify(have)) }
+else if (args[0] === 'uninstall') { delete have[last]; writeFileSync(file, JSON.stringify(have)) }
+else if (args[0] !== '--version') process.exit(1)
+`
+const OPENSPEC = '@fission-ai/openspec'
+
+describe('an npm program of the catalog', { timeout: 300_000 }, () => {
+  it("updates to the catalog's version and not past it, rolls back, leaves by the window and comes back in the same version", async () => {
+    const s = setup()
+    command(s, 'npm', FAKE_NPM)
+    const global = join(s.home, 'npm-global.json')
+    const calls = () => readFileSync(join(s.home, 'npm-calls.txt'), 'utf8').split('\n').filter((l) => /^(un)?install/.test(l))
+    const pinned = /@(\d+\.\d+\.\d+)$/.exec(json(CATALOG).items.find((i: { id: string }) => i.id === 'openspec').i.c[0])![1]!
+    write(global, { [OPENSPEC]: '0.1.0' })
+    // A program found by its command too still has npm's version.
+    command(s, 'openspec', "console.log('0.1.0')")
+    const plan = s.run('update', 'openspec', '--dry-run')
+    expect([plan.code, plan.text]).toEqual([0, expect.stringContaining(`0.1.0 → ${pinned}`)])
+    expect(plan.text).toContain('A versão que o nosso catálogo instala.')
+    const up = s.run('update', 'openspec', '--yes')
+    expect(up.code, up.text).toBe(0)
+    expect(json(global)).toEqual({ [OPENSPEC]: pinned })
+    expect(s.run('update', 'openspec', '--yes').text).toContain('OpenSpec (programa): atualizado')
+    const back = s.run('rollback', 'openspec', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect(json(global)).toEqual({ [OPENSPEC]: '0.1.0' })
+
+    const w = await windowOf(s)
+    await w.remove('program:openspec')
+    expect(json(global)).toEqual({})
+    expect(s.run('remove', '--undo', '--dry-run').text).toContain(`$ npm install -g ${OPENSPEC}@0.1.0`)
+    const undo = s.run('remove', '--undo', '--yes')
+    expect(undo.code, undo.text).toBe(0)
+    expect(json(global)).toEqual({ [OPENSPEC]: '0.1.0' })
+    expect(calls()).toEqual([`install -g ${OPENSPEC}@${pinned}`, `install -g ${OPENSPEC}@0.1.0`, `uninstall -g ${OPENSPEC}`, `install -g ${OPENSPEC}@0.1.0`])
+  })
+})
+
+describe('what the window removes comes back from the terminal', { timeout: 300_000 }, () => {
+  it('a skill, a connector, an agent and an item of another AI, the last one first', async () => {
+    const s = setup()
+    const mine = (rel: string) => rel.startsWith('.specialist-agent/') || rel.endsWith('.sa-bak')
+    const before = snapshot(s.home, mine)
+    const w = await windowOf(s)
+    await w.remove('skill:sql-helper')
+    await w.remove('mcp:postgres')
+    expect(await w.click('removeAgent', 'game-designer')).toMatchObject({ ok: true })
+    await w.remove('cursor:mcp:figma')
+    expect(json(join(s.home, '.specialist-agent', 'removals.json')).removals.map((b: { items: { id: string }[] }) => b.items.map((i) => i.id))).toEqual([['cursor:mcp:figma'], ['claude:agent:game-designer'], ['claude:mcp:postgres'], ['claude:skill:sql-helper']])
+    // A removal of the terminal enters the same record, on top.
+    expect(s.run('remove', 'claude:mcp:playwright', '--yes').code).toBe(0)
+    for (const name of ['playwright', 'figma', 'game-designer', 'postgres', 'sql-helper']) {
+      const r = s.run('remove', '--undo', '--yes')
+      expect([r.code, r.text]).toEqual([0, expect.stringContaining(`✓ ${name}: voltou para o`)])
+    }
+    expect(Object.keys(snapshot(s.home, mine))).toEqual(Object.keys(before))
+    expect(Object.keys(json(join(s.home, '.claude.json')).mcpServers).sort()).toEqual(['playwright', 'postgres'])
+    expect(json(join(s.home, '.cursor', 'mcp.json')).mcpServers).toEqual({ figma: { url: 'https://mcp.figma.com/mcp' } })
+    expect((await windowOf(s)).keys()).toEqual(expect.arrayContaining(['skill:sql-helper', 'mcp:postgres', 'cursor:mcp:figma']))
+  })
+
+  it('a plugin comes back with its marketplace, off as it was', async () => {
+    const s = withClaude()
+    await (await windowOf(s)).remove('plugin:ours-tool@ours')
+    expect([s.installed(), s.marketplaces()]).toEqual([['theirs-tool@theirs'], ['theirs']])
+    const back = s.run('remove', '--undo', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect([s.installed().sort(), s.marketplaces().sort()]).toEqual([['ours-tool@ours', 'theirs-tool@theirs'], ['ours', 'theirs']])
+    expect(s.settings().enabledPlugins['ours-tool@ours']).toBe(false)
+  })
+
+  it('what a window of an older version removed has no record, and the terminal says so', () => {
+    const s = setup()
+    // The older window moved the folder and wrote nothing about it.
+    write(join(s.home, '.specialist-agent', 'trash', 'old-skill', 'SKILL.md'), skill('old-skill', 'Old.'))
+    for (const args of [[], ['old-skill']]) {
+      const r = s.run('remove', '--undo', ...args, '--yes')
+      expect([r.code, r.text]).toEqual([1, expect.stringContaining('O que uma versão antiga da janela removeu não tem registro')])
+    }
+    expect(existsSync(join(s.home, '.specialist-agent', 'trash', 'old-skill', 'SKILL.md'))).toBe(true)
+  })
+})
+
+describe('rollback of a plugin', { timeout: 200_000 }, () => {
+  it('prints the page of the version and changes nothing', () => {
+    const s = withClaude()
+    write(join(s.home, '.specialist-agent', 'previous-versions.json'), { version: 1, ignored: {}, previous: { 'plugin:ours-tool@ours': [{ key: 'plugin:ours-tool@ours', itemId: null, name: 'ours-tool', source: 'plugin', version: '0.9.0', commit: null, npm: null, repo: 'acme/ours', at: '2026-12-01T00:00:00.000Z', code: '' }] } })
+    const before = snapshot(join(s.home, '.claude'))
+    const r = s.run('rollback', 'ours-tool', '--yes')
+    expect([r.code, r.text]).toEqual([0, expect.stringContaining('Este tipo não volta sozinho')])
+    expect(r.text).toContain('https://github.com/acme/ours/releases?q=0.9.0&expanded=true')
+    expect(snapshot(join(s.home, '.claude'))).toEqual(before)
   })
 })

@@ -98,6 +98,20 @@ describe('npm outdated', () => {
     const ok = await createUpdater({ claude: claude as never, exec: execWith(() => ({ code: 0, out: '{}', err: '' })) }).check([prog], cat)
     expect(ok[prog.key]).toMatchObject({ status: S.OK })
   })
+
+  test('a program the catalog installs in an exact version goes to that one, never past it, and npm is not asked (R24)', async () => {
+    const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => null }
+    const exec = execWith((cmd) => {
+      throw new Error(`asked ${cmd}`)
+    })
+    const pinned = { items: [{ id: 'ccusage', name: 'ccusage', i: { t: 'cmd', c: ['npm install -g ccusage@15.3.0'] } }] } as unknown as Catalog
+    const at = async (version: string | null) => (await createUpdater({ claude: claude as never, exec }).check([{ ...prog, itemId: 'ccusage', version }], pinned))[prog.key]
+    expect(await at('15.2.0')).toMatchObject({ status: S.UPDATE, latest: '15.3.0' })
+    expect(await at('15.3.0')).toMatchObject({ status: S.OK })
+    // The person already has a newer one: it is not taken back.
+    expect(await at('16.0.0')).toMatchObject({ status: S.OK })
+    expect(await at(null)).toMatchObject({ status: S.UNKNOWN })
+  })
 })
 
 describe('git and marketplace without an answer', () => {

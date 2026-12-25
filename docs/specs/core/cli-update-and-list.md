@@ -17,9 +17,9 @@ R6. An item blocked by our review or refused by the team policy does not update.
 R7. The version before is kept, and the result shows the `rollback` command of each item. An item that fails, or that needs a step by hand, is said; any failure exits with 1.
 R8. The terminal and a running agent write the same files: `registry.json`, `previous-versions.json` and `status.json` are read again when their size or date changed, before a write and at each scan. A file that cannot be read leaves what is in memory.
 R9. `remove <items> [--ai <ai>] [--yes] [--dry-run]` takes out skills and connectors of any AI, and plugins, mods and agents of Claude Code. The other AIs follow `../manager/manage-cursor-and-codex.md` R8 and R9. A name that is in Claude Code and in another AI is ambiguous and needs the id or `--ai`. A program, an app folder, a stored item, the manager's own router and connector and an item the policy requires are refused. Any refusal means nothing is removed.
-R10. A copy stays: a skill, an agent and an agent item's folder go to `~/.specialist-agent/trash`, whole, with what the person wrote inside; the configuration of a Claude Code connector goes to `~/.specialist-agent/removed/claude/mcp/<name>-<yyyymmdd-hhmmss>.json` (mode 600 outside Windows) before it leaves, from the window too. A removal that failed leaves no copy. Nothing else of the AI's files changes.
+R10. A copy stays: a skill, an agent and an agent item's folder go to `~/.specialist-agent/trash`, whole, with what the person wrote inside; the configuration of a Claude Code connector goes to `~/.specialist-agent/removed/claude/mcp/<name>-<yyyymmdd-hhmmss>.json` (mode 600 outside Windows) before it leaves. The window does the same, by the same code (`../manager/install-update-toggle-remove.md` R16). A removal that failed leaves no copy. Nothing else of the AI's files changes.
 R11. An install step that adds a plugin marketplace that was not there records its name and source in `~/.specialist-agent/marketplaces.json`. When the last plugin of a recorded marketplace leaves, from the window or the terminal, the marketplace leaves with it (`claude plugin marketplace remove`). It stays when it has no record (the person added it, or it came before this rule), when its source is another one now, or when any plugin of it is installed or named in `settings.json`.
-R12. `remove --undo [items]` brings back the last removal made by the terminal, or the last one of each name. `~/.specialist-agent/removals.json` (mode 600) keeps the last 20, with where each thing was. Files go back to their folder, a connector's configuration to its file in the shape it had, and a plugin is downloaded and installed again, with its marketplace, and turned off if it was off. It asks as `remove` does. A copy that is gone, a place that is taken, an item now blocked or refused by the policy: exit 1 and nothing changes. `--ai` is refused.
+R12. `remove --undo [items]` brings back the last removal, made by the window or by the terminal, or the last one of each name. Both write the same record, `~/.specialist-agent/removals.json` (mode 600), which keeps the last 20, with where each thing was; what one command takes out is one removal, and each click in the window is one. Files go back to their folder, a connector's configuration to its file in the shape it had, an npm program is installed again in the version that left, the "I have it" mark comes back, and a plugin is downloaded and installed again, with its marketplace, and turned off if it was off. It asks as `remove` does. A removal whose copies all left with the app's trash gives the turn to the one before. A copy that is gone, a place that is taken, an item now blocked or refused by the policy: exit 1 and nothing changes. When it finds nothing, or not a name, it says that the window of an older version left no record, and where to look. `--ai` is refused.
 
 ## Files
 
@@ -27,20 +27,20 @@ R12. `remove --undo [items]` brings back the last removal made by the terminal, 
 - `packages/cli/src/installed.ts` — names and words (R2)
 - `packages/cli/src/commands/list.ts`, `update.ts`, `remove.ts` — the commands
 - `packages/cli/src/release-lines.ts` — the summary of a new version (R5)
-- `packages/cli/src/removals.ts` — the record and the way back (R12)
+- `packages/core/src/node/removals.ts` — the record; `apps/manager/src/agent/removed.ts` — what it says of an entry; `packages/cli/src/removals.ts` — the way back (R12)
 - `packages/core/src/node/marketplaces.ts` — the marketplaces our installs added (R11)
 - `apps/manager/src/agent/claude.ts` — `removeMcp`, `uninstallPlugin` (R10, R11); `store.ts`, `versions.ts`, `controller.ts` — `refresh` (R8)
 
 ## Tests
 
-- `packages/cli/test/installed-in-terminal.test.ts` — the real terminal, a fake home, a local Git repository and a fake `claude`: the list and its JSON (R3), update and rollback in Claude Code and Cursor to the reviewed commit (R4, R6, R7), blocked and forbidden items (R6), removal and `--undo` in each of the eight AIs with everything else compared (R9, R10, R12), the marketplace (R11)
+- `packages/cli/test/installed-in-terminal.test.ts` — the real terminal, a fake home, a local Git repository, a fake `claude` and a fake `npm`: the list and its JSON (R3), update and rollback in Claude Code and Cursor to the reviewed commit (R4, R6, R7), blocked and forbidden items (R6), removal and `--undo` in each of the eight AIs with everything else compared (R9, R10, R12), the marketplace (R11), what the window's code removed brought back by the terminal, an npm program in the version that left, and the message about an older window (R12)
 - `packages/cli/test/release-lines.test.ts` — the sentences against the window's, in both languages (R5)
-- `packages/core/test/marketplaces.test.ts` — which marketplace may leave (R11)
+- `packages/core/test/marketplaces.test.ts` — which marketplace may leave (R11); `removals.test.ts` — the record: order, names, the last 20, copies that are gone, a broken file (R12)
 - `apps/manager/tests/agent/terminal-beside.test.ts` — two processes over the same files (R8), the copy of a connector (R10), the marketplace (R11)
-- `scripts/check-journeys.mjs`, journey `terminal` — the same with the real `claude` (`../operations/real-journeys.md`)
+- `scripts/check-journeys.mjs`, journeys `terminal` and `real-updates` — the same with the real `claude` and `npm` (`../operations/real-journeys.md`)
 
 ## Known failures
 
-- `--undo` only knows what the terminal removed: what left by the window is in the trash or in `removed`, and is put back by hand.
+- What the window of a version before the shared record removed is in the system's trash or in `~/.specialist-agent` (`trash`, `removed`), and is put back by hand.
 - A plugin comes back in the version its marketplace has now, not in the one that left.
 - A marketplace an install added before R11 has no record and stays.

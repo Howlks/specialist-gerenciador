@@ -26,7 +26,7 @@ R1. Agent data in `~/.specialist-agent/`:
 | `tips.json` | community tips downloaded from the website (`operations/community-tips.md` R17) | `tips.ts` |
 | `disabled/skills/` | folders of disabled skills | `claude.ts` |
 | `disabled/mcp.json` | configuration of disabled connectors (mode 600) | `claude.ts` |
-| `trash/` | removed folders when the system has no trash | `system.ts` |
+| `trash/` | removed skills, agents and folders | `system.ts` |
 | `saved-settings.json` | the Claude Code hooks and permission rules switched off in the window, with their text: the only copy until they are switched back on (owner-only, `hooks-and-permissions.md` R6, R7) | the `specialist-context` library (`stashSetting`, `restoreSetting`), through `hooks.ts` |
 | `logs/agent.log`, `.1` | log; over 1 MB, it becomes `.1` (`log.ts:7,20`) | `log.ts` |
 | `account/account.json` | Google refresh token (mode 600) | `account/vault.ts` |

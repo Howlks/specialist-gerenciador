@@ -256,7 +256,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const { ctx } = fakeHome()
     const { by } = await scanOf(ctx)
     const e = by['cursor:skill:roblox-game']!
-    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     // Without the analyzed commit, whatever the daily scan wrote in the catalog: the update is the pull.
     const bare = { ...byId.roblox!, security: { ...byId.roblox!.security!, commit: undefined } }
     expect(ops.updateSteps(e, bare, { lang: 'pt', pc: null })[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', realPath(e.path!), 'pull', '--ff-only', 'origin', 'HEAD'] })
@@ -274,7 +274,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const { r } = await scanOf(ctx)
     const queue: { kind: string; targets: string[] }[] = []
     const versions = createVersions({ ctx: { data: tempFolder('sa-ias-') } })
-    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     const c = {
       index: { byId },
       catalog: {},

@@ -346,7 +346,7 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
     const setSkill = () => {
       throw e
     }
-    const ops = createOps({ ctx: {} as never, claude: { setSkill } as never, exec: { has: () => false } as never, trash: async () => true, registry: {} as never })
+    const ops = createOps({ ctx: {} as never, claude: { setSkill } as never, exec: { has: () => false } as never, trash: async () => '/trash/x', registry: {} as never })
     for (const [lang, text] of [['pt', `apague ${from} à mão`], ['en', `delete ${from} by hand`]] as const) {
       const lines: string[] = []
       const step = ops.toggleSteps({ source: 'skill', id: 'roblox', key: 'skill:roblox', name: 'roblox' } as Entry, false, { lang })[1]!

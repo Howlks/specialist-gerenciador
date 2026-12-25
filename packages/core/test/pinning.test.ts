@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { validatePinning } from '../../../scripts/validate.mjs'
 import { normalizeCatalog, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository } from '../src/filters.ts'
-import { checkoutSteps, installLines, PIN_COMMITS, pinnedCommit, shownTexts, unpinnedPackages } from '../src/pinning.ts'
+import { checkoutSteps, installLines, PIN_COMMITS, pinnedCommit, pinnedNpm, shownTexts, unpinnedPackages } from '../src/pinning.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { Catalog, CatalogItem } from '../src/types.ts'
 
@@ -187,5 +187,18 @@ describe('security.commit is a full commit (R16)', () => {
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: '--upload-pack=x' } }, 'item x').join()).toMatch(/item x: "security\.commit"/)
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: COMMIT } }, 'item x')).toEqual([])
     expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { level: 'ok' } }, 'item x')).toEqual([])
+  })
+})
+
+describe('the version of a global npm program (update-check.md R24)', () => {
+  it('is the exact one of the item, and null when it follows the newest', () => {
+    const cmd = (...c: string[]) => item({ i: { t: 'cmd', c } })
+    expect(pinnedNpm(cmd('npm install -g @a/b@2.4.1'), '@a/b')).toBe('2.4.1')
+    expect(pinnedNpm(cmd('uv tool install z', 'npm i --global one@1.0.0 two@2.0.0-rc.1'), 'two')).toBe('2.0.0-rc.1')
+    expect(pinnedNpm(cmd('npm install -g @a/b'), '@a/b')).toBeNull()
+    expect(pinnedNpm(cmd('npm install -g @a/b@latest'), '@a/b')).toBeNull()
+    // Another package, and one that is not global.
+    expect(pinnedNpm(cmd('npm install -g @a/bc@1.0.0', 'npm install @a/b@3.0.0'), '@a/b')).toBeNull()
+    expect(pinnedNpm(undefined, '@a/b')).toBeNull()
   })
 })

@@ -25,13 +25,13 @@ R11. "Na web" (`manager/on-the-web.md`) takes Claude Code's skills and connector
 
 ## Files
 
-- `apps/manager/src/agent/scanner.ts:201` — `scan`: the new source between the Claude Code lists and the folders (R1)
-- `apps/manager/src/agent/other-ais.ts:64` — `otherAiEntries`, reads the adapters (R1, R2, R8); `:141` — `skillEntry` and `:174` — `connectorEntry` (R3, R5 to R7); `:36` — `connectorFields`, shared with Claude Code (R5)
+- `apps/manager/src/agent/scanner.ts:203` — `scan`: the new source between the Claude Code lists and the folders (R1)
+- `apps/manager/src/agent/other-ais.ts:65` — `otherAiEntries`, reads the adapters (R1, R2, R8); `:142` — `skillEntry` and `:175` — `connectorEntry` (R3, R5 to R7); `:37` — `connectorFields`, shared with Claude Code (R5)
 - [specialist-context cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts) and [specialist-context codex.ts:90](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L90) — `inventory`, used unchanged; [specialist-context adapter.ts:59](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L59) — `Adapter`
 - `apps/manager/src/shared/types.ts:59` — `Entry` with `ai` (R3); `:101` — `isOtherAi`, shared by the agent and the window
 - `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` and `:64` — `chosenHere`, without Cursor and Codex (R6)
 - `apps/manager/src/agent/web.ts:116` — `skillDirs`, no `.zip` for them; `apps/manager/src/interface/src/features/web/rows.ts:26` — `skillNames`, no row; `apps/manager/src/interface/src/features/web/WebScreen.tsx:216` — the connector list (R11)
-- `apps/manager/src/agent/ops.ts:247` — `toggleSteps` and `:275` — `removeSteps`, no step for these entries (R7)
+- `apps/manager/src/agent/ops.ts:248` — `toggleSteps` and `:276` — `removeSteps`, no step for these entries (R7)
 - `apps/manager/src/interface/src/state/derived.ts:23` — `isOtherAi`; `:39` — `installedIds` (R6); `:81` — `usageOf`, `:123` — `idleEligible` and `:132` — `weighsOnContext` (R10); `:193` — `sourceLine` and `:173` — `tildePath` (R9); `:231` — `tabOf` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:73` — lines of the Usage screen (R10)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:45` — `EntryTable`, chip row and filter by AI, and `apps/manager/src/interface/src/state/store.ts:130` — `Filters` (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:137` and `apps/manager/src/interface/src/i18n/en/base.ts:138`

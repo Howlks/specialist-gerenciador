@@ -32,7 +32,7 @@ const nvidia = { os: 'linux', name: 'PC', source: 'teste', brand: 'nvidia', vram
 
 function opsFor() {
   const ctx = ctxFor(tmp())
-  return { ctx, ops: createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } }) }
+  return { ctx, ops: createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } }) }
 }
 
 test('updating a program with {TORCH} uses the wheel of the PC\'s GPU, like the folder one', () => {
@@ -47,7 +47,7 @@ test('updating a program with {TORCH} uses the wheel of the PC\'s GPU, like the 
 
 test('updating a pip folder runs the same command as installing it, with the Windows quotes (R6)', () => {
   const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
-  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
   const base = cat.items[0]!
   const m = { ...base, id: 'voz', os: { win: true, mac: true, linux: true }, i: { t: 'pip', dir: 'voz', pkgs: "'a>=1' b" } } as CatalogItem
   const e = { key: 'folder:voz', source: 'folder', id: 'voz', name: 'Voz', itemId: 'voz', path: join(ctx.base, 'voz') } as Entry

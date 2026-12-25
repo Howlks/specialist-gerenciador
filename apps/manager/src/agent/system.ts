@@ -1,4 +1,4 @@
-// What the agent asks of the system: open links and folders, send to the trash, pick a folder
+// What the agent asks of the system: open links and folders, send to the app's trash, pick a folder
 // and open the manager in its own browser window. Nothing here goes through a shell that interprets text.
 import { type SpawnOptions, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
@@ -11,11 +11,8 @@ export interface System {
   openUrl(url: string): boolean
   openFolder(filePath: string): boolean
   reveal(filePath: string): boolean
-  /**
-   * true: went to the system trash; text: was kept in the app's own folder, at that path; false: it did not go. With the
-   * job cancelled (`signal`), it stops without the app's own folder: the folder stays where it was.
-   */
-  trash(filePath: string, signal?: AbortSignal): Promise<boolean | string>
+  /** Where it was kept, in the app's own trash; false: it did not go. The system trash gives no path back, so `remove --undo` could not use it. */
+  trash(filePath: string): Promise<string | false>
   pickFolder(initial: string, title: string): Promise<string | null>
   /** Opens the manager address in an app window (Chrome, Edge or Brave); without them, in the default browser. */
   openWindow(url: string): Promise<boolean>
@@ -25,8 +22,8 @@ type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'erro
 /** A system program that may take a while (dialog open in front of the user): returns a promise, never blocks the agent. */
 export type Run = (cmd: string, args: string[], input?: string) => Promise<{ status: number | null; stdout: string }>
 
-/** The limit of a system program (the trash, the folder dialog): 10 minutes. */
-export const PROGRAM_LIMIT = 10 * 60e3
+/** The limit of a system program (the folder dialog): 10 minutes. */
+const PROGRAM_LIMIT = 10 * 60e3
 
 /** Runs the program without blocking the process and returns the code and the output; past the limit, ends it and returns status null. */
 export function runProgram(cmd: string, args: string[], input?: string, limit = PROGRAM_LIMIT): Promise<{ status: number | null; stdout: string }> {
@@ -66,15 +63,10 @@ interface Deps {
   os: OS
   env: Env
   home: string
-  /** The app's own folder for when the system trash is not accessible. */
+  /** The app's own trash. */
   ownTrash: string
   spawn?: Spawn
   run?: Run
-  /**
-   * Runs the trash program (PowerShell, `gio`). The agent passes its executor, so a removal's trash belongs to the job and
-   * dies with its cancel; without it, the same as `run`.
-   */
-  trashRun?: Run
   exists?: (p: string) => boolean
   isFolder?: (p: string) => boolean
   find?: (cmd: string) => string | null
@@ -102,33 +94,6 @@ export const psText = (s: string) => "'" + String(s).replace(PS_SINGLE_QUOTES, '
 export const psEncoded = (script: string) => Buffer.from(script, 'utf16le').toString('base64')
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
-
-/**
- * Sends to the Windows Recycle Bin only when it keeps the item: without the recycle bin enabled on the disk (network or
- * removable disk, "do not move to the Recycle Bin", a policy that turns it off, a configuration that could not be read) or with the item larger
- * than its size, Windows would delete it for good without asking. In those cases it exits with 3 and nothing is deleted.
- */
-export function windowsTrashScript(filePath: string): string {
-  return [
-    'Add-Type -AssemblyName Microsoft.VisualBasic',
-    `$p = ${psText(filePath)}`,
-    '$pol = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"',
-    'foreach ($r in @("HKCU:\\$pol", "HKLM:\\$pol")) { if ((Get-ItemProperty -LiteralPath $r -Name NoRecycleFiles -ErrorAction SilentlyContinue).NoRecycleFiles -eq 1) { exit 3 } }',
-    '$raiz = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($p))',
-    "if ($raiz -notmatch '^[A-Za-z]:\\\\$') { exit 3 }",
-    "if (([IO.DriveInfo]::new($raiz)).DriveType -ne 'Fixed') { exit 3 }",
-    "$letra = $raiz.Substring(0, 2)",
-    '$vol = (Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter=\'$letra\'" -ErrorAction SilentlyContinue | Select-Object -First 1).DeviceID',
-    "$guid = [regex]::Match([string]$vol, '\\{[0-9A-Fa-f-]+\\}').Value",
-    "if (-not $guid) { exit 3 }",
-    '$cfg = Get-ItemProperty -LiteralPath "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\$guid" -ErrorAction SilentlyContinue',
-    'if (-not $cfg -or $cfg.NukeOnDelete -eq 1 -or $null -eq $cfg.MaxCapacity) { exit 3 }',
-    'if (Test-Path -LiteralPath $p -PathType Container) { $tam = (Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction Stop | Measure-Object -Property Length -Sum).Sum } else { $tam = (Get-Item -LiteralPath $p -Force).Length }',
-    'if ([int64]$tam -ge [int64]$cfg.MaxCapacity * 1MB) { exit 3 }',
-    "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-    "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-  ].join('\n')
-}
 
 /** Browsers with an app window mode (--app), in each system's order of preference. */
 export function appBrowsers(os: OS, env: Env, home: string): { name: string; path: string }[] {
@@ -168,8 +133,8 @@ export async function windowsDefault(run: Run): Promise<'chrome' | 'edge' | 'bra
 /**
  * Only renames, never copies: copying dozens of GB would freeze the agent and could fill the system disk. On another
  * disk (EXDEV), the folder goes to `.sa-trash` next to it, on the same disk (name with a dot: out of the list). If the
- * rename fails (folder in use), nothing was touched. Returns where the folder ended up: the system trash does not show it.
- * The terminal removes with it too, so `remove --undo` knows where everything is.
+ * rename fails (folder in use), nothing was touched. Returns where the folder ended up, for the
+ * record of `remove --undo`. The window and the terminal both remove with it.
  */
 export function moveToOwnTrash(filePath: string, ownTrash: string): string | false {
   const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(filePath)}`
@@ -185,7 +150,8 @@ export function moveToOwnTrash(filePath: string, ownTrash: string): string | fal
   return false
 }
 
-export function createSystem(d: Deps): System {  const { os } = d
+export function createSystem(d: Deps): System {
+  const { os } = d
   const exists = d.exists || existsSync
   const isFolder =
     d.isFolder ||
@@ -198,7 +164,6 @@ export function createSystem(d: Deps): System {  const { os } = d
     })
   const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
   const run: Run = d.run || runProgram
-  const trashRun: Run = d.trashRun || run
   const find = d.find || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
 
   function detached(cmd: string, args: string[]) {
@@ -234,29 +199,7 @@ export function createSystem(d: Deps): System {  const { os } = d
     return openFolder(dirname(filePath))
   }
 
-  const moveToOwn = (filePath: string) => moveToOwnTrash(filePath, d.ownTrash)
-
-
-  async function trash(filePath: string, signal?: AbortSignal): Promise<boolean | string> {
-    if (!filePath || !exists(filePath) || signal?.aborted) return false
-    if (os === 'win') {
-      if ((await trashRun('powershell.exe', [...PS, psEncoded(windowsTrashScript(filePath))])).status === 0 && !exists(filePath)) return true
-      // Cancelled while PowerShell was running (the cancel killed it): nothing more is done with the folder.
-      if (signal?.aborted) return false
-      return moveToOwn(filePath)
-    }
-    if (os === 'linux' && find('gio') && (await trashRun('gio', ['trash', filePath])).status === 0 && !exists(filePath)) return true
-    if (signal?.aborted) return false
-    if (os === 'mac') {
-      try {
-        renameSync(filePath, join(d.home, '.Trash', `${basename(filePath)} ${Date.now()}`))
-        return true
-      } catch {
-        // no access to the Mac trash: goes to the app's own folder
-      }
-    }
-    return moveToOwn(filePath)
-  }
+  const trash = async (filePath: string) => !!filePath && exists(filePath) && moveToOwnTrash(filePath, d.ownTrash)
 
   async function pickFolder(initial: string, title: string) {
     if (os === 'win') {

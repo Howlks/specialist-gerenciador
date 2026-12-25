@@ -31,10 +31,10 @@ R11. The window still opens a rollback from its address (`?rollback=`): a key of
 ## Tests
 
 - `packages/cli/test/rollback.test.ts` — by key, name and id, and with the item in two AIs (R3)
-- `packages/cli/test/installed-in-terminal.test.ts` — the simulation and the rollback with a real git, and no kept version (R4, R6, R7)
+- `packages/cli/test/installed-in-terminal.test.ts` — the simulation and the rollback with a real git, no kept version, an npm program and a plugin's page (R4, R6, R7, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — the errors of the call to the agent (R10), the usage message (R1) and the help
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — the window's address (R11)
 
 ## Known failures
 
-- `how: page` (R8) has no test in the terminal.
+- The page of a plugin's version is a search in the Releases of its repository: a project that publishes no Release shows an empty list.

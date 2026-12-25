@@ -653,7 +653,7 @@ export interface AgentSource {
   also?: { path: string; project: string; id: string }[]
 }
 
-/** `removeAgent`: whether the file left, and where it was kept when the system trash did not take it. */
+/** `removeAgent`: whether the file left, and where it was kept, in the app's trash. */
 export interface AgentRemoval {
   ok: boolean
   kept: string | null

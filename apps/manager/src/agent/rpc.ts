@@ -517,8 +517,10 @@ export function createRpc(d: RpcDeps) {
         path = lines.find((l) => l.id === id)?.path
       }
       if (!path) return { ok: false, kept: null }
-      const r = await d.system.trash(path).catch(() => false as const)
-      return { ok: r !== false, kept: typeof r === 'string' ? r : null }
+      const kept = await d.system.trash(path).catch(() => false as const)
+      if (!kept) return { ok: false, kept: null }
+      c.recordRemoved({ id: `claude:agent:${found.name}`, name: found.name, ai: 'claude', kind: 'files', from: path, to: kept })
+      return { ok: true, kept }
     },
     // Runs `claude update` on this computer: only with the key, after the window's confirmation (claude-code-version.md R10).
     claudeUpdate: async () => {

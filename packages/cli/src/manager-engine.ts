@@ -3,6 +3,7 @@
 // comes first: nothing starts here while a job of the window runs, and the agent reads everything again at the end.
 import { homedir } from 'node:os'
 import { setLibraryLanguage } from '@specialist-agent/core/node/context-controller'
+import { recordRemoval, type Removed } from '@specialist-agent/core/node/removals'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { Account } from '@specialist-agent/manager/agent/account/account'
 import { type Controller, createController } from '@specialist-agent/manager/agent/controller'
@@ -32,8 +33,8 @@ export interface Engine {
   call: (method: string, ...args: unknown[]) => Promise<unknown>
   /** Follows a job to its end, with each step as it starts. null when there was nothing to run. */
   run: (job: Job | null) => Promise<Job | null>
-  /** Where each removed thing was kept, by the key of its entry. */
-  kept: Map<string, string>
+  /** What the jobs of this command removed, by the key of the entry, already in the record. */
+  removed: Map<string, Removed>
   /** Tells the agent, when it is running, to read what changed. */
   done: () => Promise<void>
 }
@@ -62,7 +63,7 @@ async function approve(a: Approval): Promise<boolean> {
 }
 
 /** Reads what is installed. `changes: false` only reads, so the agent's queue does not matter. null: the reason is on the screen. */
-export async function openEngine({ changes = true, home = homedir() }: { changes?: boolean; home?: string } = {}): Promise<Engine | null> {
+export async function openEngine({ changes = true, home = homedir(), at }: { changes?: boolean; home?: string; /** All that this command removes is one removal in the record, with this mark. */ at?: string } = {}): Promise<Engine | null> {
   // Another home folder (the tests' controller) has no agent of its own to ask.
   const agent = changes && home === homedir() ? await agentFree() : null
   if (agent === false) return null
@@ -73,7 +74,7 @@ export async function openEngine({ changes = true, home = homedir() }: { changes
   // The texts of the jobs come in the terminal's language, whatever the window's is.
   const settings = { ...saved, get: () => ({ ...saved.get(), lang: langOf() }) }
   const registry = createRegistry(ctx)
-  const kept = new Map<string, string>()
+  const removed = new Map<string, Removed>()
   const get: typeof fetch = (url, init) => fetch(url, init)
   const c = createController({
     ctx,
@@ -88,7 +89,10 @@ export async function openEngine({ changes = true, home = homedir() }: { changes
     fetch: get,
     openUrl: (url) => say(wrap(tx(`Abra: ${url}`, `Open: ${url}`), 4)),
     trash: async (path) => moveToOwnTrash(path, ctx.trashDir),
-    onKept: (e: Entry, path: string) => void kept.set(e.key, path),
+    onRemoved: (e: Entry, r: Removed) => {
+      removed.set(e.key, r)
+      recordRemoval(ctx.home, [r], at)
+    },
   })
   const rpc = createRpc({
     c,
@@ -134,7 +138,7 @@ export async function openEngine({ changes = true, home = homedir() }: { changes
     c,
     ctx,
     registry,
-    kept,
+    removed,
     run,
     call: (method, ...args) => rpc.call(method, args, { languages: [], confirmed: true }),
     done: async () => void (await agent?.('scan', []).catch(() => undefined)),

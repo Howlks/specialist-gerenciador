@@ -26,7 +26,7 @@ function agent({ os = 'linux', ready = true }: { os?: OS; ready?: boolean | null
   const jobs: { steps: RunStep[] }[] = []
   const requests: unknown[][] = []
   let trials = 0
-  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
   const c = { index, catalog: cat, hw: null, ops, version: () => '4.0.0', entryByKey: () => null, jobs: { add: (j: { steps: RunStep[] }) => (jobs.push(j), { id: String(jobs.length), ...j }) }, handleRequest: (...r: unknown[]) => (requests.push(r), true), pendingRequest: null, pushState: () => undefined }
   // `ready: null`: the real check, which answers with no trial outside Linux.
   const sandbox = ready === null ? undefined : async () => (trials++, ready ? { ok: true as const, bwrap: '/usr/bin/bwrap' } : { ok: false as const, why: { pt: 'falta o bubblewrap.', en: 'bubblewrap is missing.' } })
