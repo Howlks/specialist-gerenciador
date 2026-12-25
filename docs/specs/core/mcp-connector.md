@@ -8,7 +8,7 @@
 
 ## Rules
 
-R1. Transport: JSON-RPC over stdin and stdout, one message per line. Only stdio; there is no remote (HTTP) server.
+R1. Transport: JSON-RPC over stdin and stdout, one message per line. This one is only stdio; the one by address is `core/hosted-connector.md`.
 R2. Accepted protocols: `2025-06-18`, `2025-03-26`, `2024-11-05`. Any other request gets `2025-06-18`.
 R3. Only the `tools` capability. Methods: `initialize`, `ping`, `tools/list`, `tools/call`. Any other method: error `-32601`. An unknown tool in `tools/call`, or a name the tools object only inherits (`constructor`, `__proto__`), gets error `-32602` `Unknown tool: <name>`.
 R4. A line that is not JSON: error `-32700`. JSON that is not an object: error `-32600`. Both go out with `id: null`. The connector does not crash.
@@ -48,12 +48,13 @@ R22. `search_catalog` takes a whole request ("I want to make videos with AI"), n
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:39` — `pick`, a catalog text in the connector's language (R11); `:46` — `SECURITY_LABEL_NOTES` and `:56` — `itemCard`, the label (R20); `:92` — `TOOLS`, list of tools; `:152` — `toolList`; `:204` — `askManager`, the `reason` of `open_in_app` (R8); `:254` — `createTools`
+- `packages/cli/src/mcp/tools.ts:39` — `TOOLS`, list of tools; `:75` — `toolList`; `:127` — `askManager`, the `reason` of `open_in_app` (R8); `:177` — `createTools`
+- `packages/core/src/mcp-catalog.ts:21` — `SECURITY_LABEL_NOTES` and `:29` — `itemCard`, the label (R20); `:117` — `catalogTools`, the three tools the hosted connector shares
 - `packages/cli/src/mcp/context-tools.ts:12` — `CONTEXT_TOOLS`, list of the controller tools; `:43` — `contextTools`; `:64` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
-- `packages/cli/src/mcp/tools.ts:321` — the blocked items of `install_plan`; `:348` — those of `open_in_app` (R21)
 - `packages/core/src/request-search.ts` — `searchRequest` (R22)
+- `packages/cli/src/mcp/tools.ts:194` — the blocked items of `install_plan`; `:222` — those of `open_in_app` (R21)
 
 ## Tests
 

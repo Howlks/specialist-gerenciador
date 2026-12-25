@@ -40,7 +40,7 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 ## Files
 
 - `packages/core/src/plan.ts:106` — `itemSteps`
-- `packages/core/src/filters.ts:58` — `isBlockedItem`; `:61` — `blockedNote` (R27)
+- `packages/core/src/filters.ts:76` — `isBlockedItem`; `:79` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:224` — `planNotices`; `:246` — `planWarnings`
 - `packages/core/src/plan.ts:364` — `buildPlan`
@@ -48,7 +48,7 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 - `packages/core/src/catalog.ts:532` — `isNew`; `:535` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:116` — `aiRecipe`, the Cursor and Codex recipe (R1)
-- `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
+- `packages/core/src/pinning.ts:157` — `pinnedCommit`; `:170` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 

@@ -32,6 +32,9 @@ const withSecurity = (security: (s: NonNullable<CatalogItem['security']>) => Non
   return { ...m, security: security({ ...m.security!, reviewed: undefined }) }
 }
 
+/** What the scan writes when it could not read the code: the check has no result and the reading says so. */
+const unreadCode = (s: NonNullable<CatalogItem['security']>) => ({ ...s, reading: { read: 0, large: 0, overLimit: 0, binaries: 0, otherSource: 0, coverage: 'none' }, checks: s.checks.map((c) => (c.id === 'conteudo' ? { ...c, ok: null } : c)) })
+
 const LABELS = {
   pt: ['Bloqueado pela curadoria', 'Código não lido', 'Instala uma versão fixa', 'Pode instalar uma versão mais nova'],
   en: ['Blocked by curation', 'Code not read', 'Installs a pinned version', 'May install a newer version'],
@@ -41,7 +44,7 @@ describe('the label next to the seal', () => {
   test.each(['pt', 'en'] as const)('each label with its tooltip, in %s', async (lang) => {
     const cases: [number, (items: CatalogItem[]) => CatalogItem][] = [
       [0, withSecurity((s) => ({ ...s, reviewed: { blocked: true } }))],
-      [1, withSecurity((s) => ({ ...s, checks: s.checks.map((c) => (c.id === 'conteudo' ? { ...c, ok: null } : c)) }))],
+      [1, withSecurity(unreadCode)],
       // The released commit of a skill folder (the demo gives the roblox skill one).
       [2, (items) => items.find((x) => x.id === 'roblox')!],
       [3, withSecurity((s) => s)],
@@ -53,6 +56,17 @@ describe('the label next to the seal', () => {
       for (const other of LABELS[lang].filter((_, j) => j !== i)) expect(screen.queryByText(other)).toBeNull()
       cleanup()
     }
+  })
+
+  test('the badge of a card: "Código não lido" in the place of "Analisado", beside "Revise antes"', async () => {
+    const unread = (level: string) => withSecurity((s) => ({ ...unreadCode(s), level }) as typeof s)
+    await show('pt', unread('ok'))
+    expect(screen.getAllByText('Código não lido')).toHaveLength(1)
+    expect(screen.queryByText('Analisado')).toBeNull()
+    cleanup()
+    await show('pt', unread('warning'))
+    expect(screen.getByText('Revise antes')).toBeTruthy()
+    expect(screen.getAllByText('Código não lido')).toHaveLength(1)
   })
 
   test('risco: no second pill, the seal already says it', async () => {

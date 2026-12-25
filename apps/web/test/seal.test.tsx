@@ -10,7 +10,8 @@ import { Seal } from '@/features/seal/Seal'
 import { SEAL_FILE, sealSnippets } from '@/features/seal/snippets'
 import { WhyManager } from '@/features/one-click/WhyManager'
 import { SecuritySection } from '@/features/security/SecuritySection'
-import { labelOf, securityTip } from '@/features/security/security'
+import { ItemCard } from '@/features/catalog/ItemCard'
+import { labelOf, notRead, securityLevel, securityTip } from '@/features/security/security'
 import { securityLabel } from '@specialist-agent/core/filters'
 import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
@@ -67,6 +68,37 @@ describe('security section of the drawer', () => {
     // The seal already says Risco: no second label.
     expect(shown(plugin, { level: 'risk' }).label).toBeNull()
     expect(shown(plugin, { reviewed: { level: 'risk' } }).label).toBeNull()
+  })
+
+  it('a card never says Analisado for code nobody read (R3)', () => {
+    const cardOf = (item: Item) => {
+      const { container, unmount } = render(<Providers><ItemCard item={item} /></Providers>)
+      const seals = [...container.querySelectorAll('[data-seal]')]
+      const out = { marks: seals.map((x) => x.getAttribute('data-seal')), text: seals.map((x) => x.textContent).join(' ') }
+      unmount()
+      return out
+    }
+    const plugin = itemById('superpowers')!
+    const unread = { checks: [{ id: 'conteudo', ok: null }] }
+    expect(cardOf({ ...plugin, security: security() } as Item).marks).toEqual(['ok'])
+    const card = cardOf({ ...plugin, security: security(unread) } as Item)
+    expect(card.marks).toEqual(['not-analyzed'])
+    expect(card.text).toMatch(/Código não lido/)
+    expect(card.text).not.toMatch(/Analisado|não achou problemas/)
+    expect(cardOf({ ...plugin, security: security({ ...unread, level: 'warning' }) } as Item).marks).toEqual(['warning', 'not-analyzed'])
+    expect(cardOf({ ...plugin, security: undefined } as Item).marks).toEqual([])
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    expect(cardOf({ ...plugin, security: security(unread) } as Item).text).toMatch(/Code not read/)
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+    // The real catalog: the card, the label of the other pages and the reading agree on every item.
+    const some = ITEMS.filter((m) => m.security?.reading?.coverage === 'none')
+    expect(some.length).toBeGreaterThan(0)
+    for (const m of some) {
+      expect(cardOf(m).marks, m.id).toContain('not-analyzed')
+      expect(cardOf(m).marks, m.id).not.toContain('ok')
+      if (securityLevel(m) === 'ok') expect([notRead(m), labelOf(m)], m.id).toEqual([true, 'not-analyzed'])
+    }
+    expect(ITEMS.filter((m) => labelOf(m) === 'not-analyzed').every((m) => some.includes(m))).toBe(true)
   })
 
   it('the date line names the first 7 hex of the commit, and the label is in English (security-phase-2 R13, R15)', () => {

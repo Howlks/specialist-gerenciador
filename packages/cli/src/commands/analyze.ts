@@ -1,9 +1,9 @@
-// specialist-agent analyze <folder | https://github.com/owner/repo> (spec planned/analyze-outside-item.md R1, R7, R13): the
+// specialist-agent analyze <folder | agent file | https://github.com/owner/repo> (spec planned/analyze-outside-item.md R1, R7, R13): the
 // catalog's security checks on something from outside the catalog. It runs nothing of what it reads and writes nothing.
 // Before anything leaves the computer it says what goes out and asks; --yes answers yes, --offline and SA_NO_NET=1 answer no.
-import { statSync } from 'node:fs'
+import { realpathSync, statSync, type Stats } from 'node:fs'
 import { resolve } from 'node:path'
-import { cleanText, finishAnalysis, githubAddress, readAddress, readFolder, type OutsideAnalysis, type OutsideFinding, type OutsideReading } from '@specialist-agent/core/node/analyze-outside'
+import { cleanText, finishAnalysis, githubAddress, readAddress, readAgent, readFolder, type OutsideAnalysis, type OutsideFinding, type OutsideReading } from '@specialist-agent/core/node/analyze-outside'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { PolicyError } from '@specialist-agent/core/node/policy'
@@ -134,8 +134,19 @@ export function printAnalysis(r: OutsideAnalysis, target: string, out: AnalyzeDe
   const { reading } = r
   const total = reading.lidos.length + reading.maisLidos
   out(`    ${total ? files(total) : say('nenhum arquivo que a análise lê', 'no file the analysis reads')}`)
-  for (const p of reading.lidos) out(`      ${p.slice(0, 200)}`)
+  const agents = new Set(reading.agentes)
+  for (const p of reading.lidos) out(`      ${p.slice(0, 200)}${agents.has(p) ? ` (${say('agente', 'agent')})` : ''}`)
   if (reading.maisLidos) out(`      ${say(`e mais ${reading.maisLidos}`, `and ${reading.maisLidos} more`)}`)
+  if (agents.size)
+    out(
+      wrap(
+        say(
+          `${files(agents.size)} ${agents.size === 1 ? 'lido como agente' : 'lidos como agentes'} do Claude Code, porque o cabeçalho tem nome e descrição.`,
+          `${files(agents.size)} read as ${agents.size === 1 ? 'a Claude Code agent' : 'Claude Code agents'}, because the front matter has a name and a description.`,
+        ),
+        4,
+      ),
+    )
   for (const [key, why] of LEFT_OUT) if (reading[key]) out(`    ${say('Ficou de fora', 'Left out')}: ${reading[key]} ${tell(why)}.`)
   if (reading.parcial) out(`    ${say('Passa de 20.000 arquivos: a leitura parou no meio.', 'Over 20,000 files: the reading stopped halfway.')}`)
   if (r.unchecked.length) out(wrap(`${say('Pacotes não conferidos', 'Packages not checked')}: ${r.unchecked.map(packageName).join(', ')}.`, 4))
@@ -250,20 +261,29 @@ export async function analyze(rest: readonly string[], flags: Flags, deps: Analy
   }
 
   const folder = resolve(deps.cwd, target)
-  let isFolder = false
+  let what: Stats | null = null
   try {
-    isFolder = statSync(folder).isDirectory()
+    what = statSync(folder)
   } catch {
     // does not exist: the message below
   }
-  if (!isFolder)
+  // The link is the user's own, named on the command line: the file it points to is the one read.
+  const agent = what?.isFile() ? readAgent(realpathSync(folder)) : null
+  if (what?.isFile() && !agent)
+    throw new UsageError(
+      say(
+        `${cleanText(target)} não é um arquivo de agente: precisa ser um .md de até 300 KB com nome e descrição no cabeçalho. Para o resto, use a pasta.`,
+        `${cleanText(target)} is not an agent file: it must be a .md of up to 300 KB with a name and a description in its front matter. For anything else, use the folder.`,
+      ),
+    )
+  if (!agent && !what?.isDirectory())
     throw new UsageError(
       say(
         `Não achei a pasta ${cleanText(target)}. Use uma pasta que existe ou https://github.com/<dono>/<repositório>.`,
         `No folder at ${cleanText(target)}. Use a folder that exists or https://github.com/<owner>/<repository>.`,
       ),
     )
-  const read = readFolder(folder)
+  const read = agent ?? readFolder(folder)
   let network = false
   if (read.pacotes.length && !offline) {
     if (flags.yes) network = true
@@ -272,8 +292,8 @@ export async function analyze(rest: readonly string[], flags: Flags, deps: Analy
       out(
         wrap(
           say(
-            'Li a pasta sem usar a internet. Para conferir os pacotes que ela cita, saem deste computador só o nome e a versão deles, para o npm, o PyPI e o OSV:',
-            'The folder was read without the internet. To check the packages it cites, only their name and version leave your computer, to npm, PyPI and OSV:',
+            'Li tudo sem usar a internet. Para conferir os pacotes citados, saem deste computador só o nome e a versão deles, para o npm, o PyPI e o OSV:',
+            'Everything was read without the internet. To check the packages cited, only their name and version leave your computer, to npm, PyPI and OSV:',
           ),
           2,
         ),

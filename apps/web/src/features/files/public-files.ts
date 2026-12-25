@@ -5,7 +5,7 @@ import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
 import { installCommand } from '@/features/app/links'
-import { CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, REPORT_ROUTE, reportRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { CALCULATOR_ROUTE, CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, REPORT_ROUTE, reportRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -116,6 +116,7 @@ export function llmsTxt(brand: LlmsBrand, packs: readonly LlmsPack[], { manager 
     `- [Packs](${link('/packs')}): ready-made sets of items for one goal`,
     `- [How it works](${link('/how-it-works')}): install, the manager window and what runs on the computer`,
     `- [Create a skill](${link(CREATE_SKILL_ROUTE)}): write a SKILL.md in the browser`,
+    `- [Profit calculator](${link(CALCULATOR_ROUTE)}): the profit of a sale on Shopee and Mercado Livre in Brazil, with the official rates (in Portuguese and English)`,
     `- [Security](${link('/security')}): how items are scanned and reviewed`,
     `- [News](${link('/news')}): what changed in the catalog`,
     '',

@@ -30,6 +30,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   auto: ['automa', 'n8n', 'zapier', 'fluxo', 'integra', 'workflow'],
   docs: ['documento', 'pdf', 'planilha', 'word', 'excel', 'powerpoint', 'slide', 'document', 'spreadsheet'],
   youtube: ['youtube', 'canal', 'channel'],
+  starters: ['modelo de site', 'modelo de app', 'template', 'boilerplate', 'starter', 'site pronto', 'blog'],
 }
 
 /** Points per synonym found, by category (the others are worth 1). */
