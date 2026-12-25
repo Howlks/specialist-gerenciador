@@ -109,6 +109,9 @@ export function releasedCommit(e: Pick<Entry, 'source' | 'remote'>, m: CatalogIt
   return commit && repoFromUrl(e.remote) === m.repo.toLowerCase() ? commit : null
 }
 
+/** The version the catalog fixes for a thing: the released commit or the exact npm version (update-check.md R23, R24). */
+export const fixedVersion = (e: Pick<Entry, 'source' | 'remote' | 'npm'>, m: CatalogItem | null | undefined): string | null => (e.npm ? pinnedNpm(m, e.npm) : releasedCommit(e, m))
+
 /** The marketplace of a plugin ("name@marketplace"). */
 const marketplaceOf = (id: string) => id.split('@')[1] || null
 

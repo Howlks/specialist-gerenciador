@@ -34,7 +34,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 - `apps/manager/src/agent/server.ts:401` — `ROUTES.request` (the `/api/request` path)
 - `apps/manager/src/agent/start.ts:200` — `onRequest`: `/api/request` becomes a request with source `app`
-- `apps/manager/src/agent/controller.ts:367` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
+- `apps/manager/src/agent/controller.ts:385` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:204` — `inWindow`; `:455` and `:459` — `decode` and `dismissRequest`; `:684` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:19` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
 - `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:142` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:170` — `jobAdded`, the new job closes the modal of the replaced request; `:74` — `withoutHandled` (R20); `:221` — `confirmBulk`

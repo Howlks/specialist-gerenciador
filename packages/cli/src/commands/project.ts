@@ -204,14 +204,18 @@ function showCommitNotes(missing: readonly ProjectEntry[], catalog: Catalog): vo
  * R22: offers to stash the extra items in the library. `--yes` is not an answer. Never removes anything. An explicit
  * store moves a pinned item too, so the pinned ones are left out here.
  */
-async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: ContextPolicy): Promise<number> {
+async function offerStash(ctl: ContextController, diff: ProjectDiff, readPolicy: () => ContextPolicy): Promise<number> {
   // What the policy requires stays on, like a pinned item (core/team-policy.md R15).
-  const required = new Set(heldItems(diff.extra.map((e) => e.id), policy.byId, policy.sources).map((r) => r.id))
+  const free = () => {
+    const policy = readPolicy()
+    const required = new Set(heldItems(diff.extra.map((e) => e.id), policy.byId, policy.sources).map((r) => r.id))
+    return diff.extra.filter((e) => !required.has(e.id)).flatMap((e) => e.items)
+  }
   const storable = (items: readonly ContextItem[]) => {
     const pinned = pinMatch(ctl.profilesConfig().pinned)
     return items.filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
   }
-  const stash = storable(diff.extra.filter((e) => !required.has(e.id)).flatMap((e) => e.items))
+  const stash = storable(free())
   if (!stash.length) return 0
   const seen = new Map(stash.map((i) => [i.id, whatIsThere(ctl, i)]))
   say()
@@ -222,8 +226,12 @@ async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: Con
     return 0
   }
   // What goes is what was shown: the computer may have changed while the question was open.
-  const same = new Set(storable(ctl.items(AI)).filter((i) => seen.get(i.id) === whatIsThere(ctl, i)).map((i) => i.id))
-  const changed = stash.filter((i) => !same.has(i.id)).map((i) => i.name).join(', ')
+  const allowed = new Set(free().map((i) => i.id))
+  const same = new Set(storable(ctl.items(AI)).filter((i) => allowed.has(i.id) && seen.get(i.id) === whatIsThere(ctl, i)).map((i) => i.id))
+  const named = (list: readonly ContextItem[]) => list.map((i) => i.name).join(', ')
+  const held = named(stash.filter((i) => !allowed.has(i.id)))
+  const changed = named(stash.filter((i) => allowed.has(i.id) && !same.has(i.id)))
+  if (held) say(c.yellow(wrap(tx(`A política agora exige estes itens, e eles ficam como estão: ${held}.`, `The policy now requires these items, so they stay as they are: ${held}.`), 2)))
   if (changed) say(c.yellow(wrap(tx(`Mudaram enquanto você decidia e ficam como estão: ${changed}.`, `Changed while you were deciding, so they stay as they are: ${changed}.`), 2)))
   const ids = stash.map((i) => i.id).filter((id) => same.has(id))
   if (!ids.length) {
@@ -233,15 +241,15 @@ async function offerStash(ctl: ContextController, diff: ProjectDiff, policy: Con
   const results = ctl.store(ids, { ai: AI })
   results.forEach(showChange)
   say(c.dim(wrap(tx(`Para trazer de volta: ${CLI} library return ${ids.join(' ')}`, `To bring them back: ${CLI} library return ${ids.join(' ')}`), 2)))
-  return changed || results.some((r) => r.errors.length) ? 1 : 0
+  return held || changed || results.some((r) => r.errors.length) ? 1 : 0
 }
 
 /** R23: the manifest's profile, shown like `profile --dry-run`, applied only after a yes (`--yes` is not an answer). */
-async function offerProfile(ctl: ContextController, manifest: ProjectManifest, flags: Flags, policy: ContextPolicy): Promise<number> {
+async function offerProfile(ctl: ContextController, manifest: ProjectManifest, flags: Flags, readPolicy: () => ContextPolicy): Promise<number> {
   const profile = projectProfile(manifest)
   if (!profile) return 0
   const preview = ctl.applyProfile(profile, AI, { simulate: true })
-  if (stopContextChange({ enable: preview.enable, leave: preview.store }, policy, { pinHint: true })) return 1
+  if (stopContextChange({ enable: preview.enable, leave: preview.store }, readPolicy(), { pinHint: true })) return 1
   showChange(preview)
   if (flags.dryRun || (!preview.enable.length && !preview.store.length)) return 0
   say()
@@ -252,7 +260,7 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
   // What applies is what was shown, as in `profile`.
   const now = ctl.applyProfile(profile, AI, { simulate: true })
   if (!sameChange([preview], [now])) return 1
-  if (stopContextChange({ enable: now.enable, leave: now.store }, policy, { pinHint: true })) return 1
+  if (stopContextChange({ enable: now.enable, leave: now.store }, readPolicy(), { pinHint: true })) return 1
   const r = ctl.applyProfile(profile, AI, judged(now))
   showChange(r)
   say(c.dim(tx(`  Para voltar: ${CLI} profile --restore`, `  To go back: ${CLI} profile --restore`)))
@@ -280,7 +288,9 @@ async function compare(file: string, folder: string, ctl: () => ContextControlle
   showLists(file, manifest, diff)
   let code = 0
   const policy = cliPolicy(folder)
-  const rules: ContextPolicy = { sources: policy, byId: indexCatalog(withNewer(catalog)).byId }
+  const { byId } = indexCatalog(withNewer(catalog))
+  /** Read again after each question: the file may have changed while it was open. */
+  const rules = (): ContextPolicy => ({ sources: cliPolicy(folder), byId })
   const index = indexCatalog(catalog)
   const tooNew = (catalog.newer ?? []).filter((m) => diff.missing.some((e) => e.id === m.id))
   if (tooNew.length) say()

@@ -28,7 +28,7 @@ import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
 import type { Log, RunStep } from './jobs.ts'
-import { releasedCommit } from './status.ts'
+import { fixedVersion, releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
 import { aiController, installDestinations, markWith, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
@@ -206,15 +206,17 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
   /** What the catalog makes an update install. A plugin's is its marketplace's, compared in its own step (`updatePlugin`). */
   const fromCatalog = (e: Entry, m: CatalogItem | null | undefined) => {
     const byRecipe = !!m && (e.source === 'folder' || (e.source === 'program' && !e.npm))
-    return { version: e.npm ? pinnedNpm(m, e.npm) : releasedCommit(e, m), recipe: byRecipe ? [m.i, pinnedCommit(m)] : null, newer: !!m?.newer }
+    return { version: fixedVersion(e, m), recipe: byRecipe ? [m.i, pinnedCommit(m)] : null, newer: !!m?.newer }
   }
 
   /** Whether an update may still go in as it was shown, by the disk, the policy and the catalog of this moment. The log says why not. */
   function stillTheSame(e: Entry, m: CatalogItem | null | undefined, { lang, status }: UpdateOptions, log: Log): boolean {
     const byId = items()
     const now = fromCatalog(e, byId[e.itemId || ''])
-    const shown = status?.status === 'update' ? status.latest : null
-    const other = !isDeepStrictEqual(now, fromCatalog(e, m)) || (!!now.version && !!shown && shown !== now.version && shown !== now.version.slice(0, 7))
+    const shown = status?.status === 'update' ? status : null
+    // A skill or folder shown at a released commit that the catalog no longer has would go to the newest one, which nobody saw.
+    const saw = !shown?.latest || (now.version ? [now.version, now.version.slice(0, 7)].includes(shown.latest) : !!shown.commit || (e.source !== 'skill' && e.source !== 'folder'))
+    const other = !saw || !isDeepStrictEqual(now, fromCatalog(e, m))
     const why = replacedOnDisk(e)
       ? [texts(lang).replaced(e.name)]
       : [...updateStops(afterUpdate(e, status), byId, readPolicy(ctx)).map((r) => r[lang]), ...(e.source !== 'plugin' && other ? [texts(lang).updateChanged(e.name)] : [])]

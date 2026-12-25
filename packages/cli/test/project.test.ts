@@ -289,6 +289,47 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
     expect(text()).toMatch(/library return claude:skill:roblox-game/)
   })
 
+  const PLUGIN = 'frontend-design@claude-plugins-official'
+  it.each<[string, string, (h: Home) => void]>([
+    ['a connector', 'playwright', (h) => write(join(h.home, '.claude.json'), { mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@0.0.87'] } } })],
+    ['a plugin', 'frontend-design', (h) => {
+      const file = join(h.home, '.claude', 'plugins', 'installed_plugins.json')
+      const next = join(h.home, 'cache', 'fd-2')
+      write(join(next, '.claude-plugin', 'plugin.json'), { name: 'frontend-design', description: 'Another version.' })
+      const data = JSON.parse(readFileSync(file, 'utf8'))
+      data.plugins[PLUGIN] = [{ scope: 'user', installPath: next, version: '2.0.0' }]
+      write(file, data)
+    }],
+  ])('%s that became another one while the question was open stays, and the skill next to it goes', async (_kind, name, change) => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, ...(name === 'playwright' ? [`frontend-design@${'d'.repeat(40)}`] : ['playwright-mcp'])] })
+    answers.list = ['s']
+    answers.during = () => change(h)
+    const text = output()
+    expect(await run(h, {}), text()).toBe(1)
+    expect(text().replace(/\s+/g, ' ')).toMatch(new RegExp(`Mudaram enquanto você decidia e ficam como estão: ${name}[^,]*\\.`))
+    expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
+    expect(readFileSync(join(h.home, '.claude.json'), 'utf8')).toContain('@playwright/mcp')
+    expect(JSON.parse(readFileSync(join(h.home, '.claude', 'settings.json'), 'utf8')).enabledPlugins[PLUGIN]).toBe(true)
+  })
+
+  it('reads the policy again after the question: what it now requires stays, and an invalid file stops everything', async () => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    const file = join(h.folder, 'specialist-policy.json')
+    const [caveman, roblox] = ['caveman', 'roblox-game'].map((x) => join(h.home, '.claude', 'skills', x)) as [string, string]
+    answers.list = ['s', 's']
+    answers.during = () => writeFileSync(file, '{ "version": 1, "skip": true }')
+    const text = output()
+    await expect(run(h, {})).rejects.toMatchObject({ name: 'PolicyError' })
+    rmSync(file)
+    expect([existsSync(caveman), existsSync(roblox)]).toEqual([true, true])
+    answers.during = () => write(file, { version: 1, required: ['caveman'] })
+    expect(await run(h, {}), text()).toBe(1)
+    expect(text().replace(/\s+/g, ' ')).toContain('A política agora exige estes itens, e eles ficam como estão: caveman.')
+    expect([existsSync(caveman), existsSync(roblox)]).toEqual([true, false])
+  })
+
   it.each(['gone', 'pinned'])('with nothing left to store, because the only extra is now %s, nothing changes', async (how) => {
     const h = fakeHome()
     manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
@@ -315,6 +356,19 @@ describe('project: the profile that applies is the one shown (R23)', () => {
     expect(await run(h, {}), text()).toBe(1)
     expect(answers.asked, text()).toEqual([expect.stringMatching(/Guardar esses itens/), expect.stringMatching(/Aplicar o perfil do projeto\?/)])
     expect(text().replace(/\s+/g, ' ')).toContain('mudaram enquanto você decidia')
+    expect(existsSync(join(h.home, '.claude', 'skills', 'roblox-game'))).toBe(true)
+  })
+})
+
+describe('project: the policy of the moment also judges the profile (R23)', () => {
+  it('a required item the profile would store, with the policy written while the question was open, stops it', async () => {
+    const h = fakeHome()
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'], profile: { include: [], exclude: ['roblox'], categories: [] } })
+    answers.list = ['n', 's']
+    answers.during = () => answers.asked.length === 2 && write(join(h.folder, 'specialist-policy.json'), { version: 1, required: ['roblox'] })
+    const text = output()
+    expect(await run(h, {}), text()).toBe(1)
+    expect(text()).toContain('A política exige estes itens')
     expect(existsSync(join(h.home, '.claude', 'skills', 'roblox-game'))).toBe(true)
   })
 })

@@ -28,7 +28,7 @@ R16. A cached or website catalog with items of an install type this version does
 ## Files
 
 - `apps/manager/src/agent/catalog.ts:29` — package or cached catalog
-- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:420` — `retryLater`, the round once more after a hash error (R2)
+- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:438` — `retryLater`, the round once more after a hash error (R2)
 - `apps/manager/src/agent/catalog.ts:82` — item translation
 - `apps/manager/src/agent/catalog.ts:158` — cached and package feed; `:167` — website feed; `:117` — the filter of the fields the window uses
 - `apps/manager/src/agent/controller.ts:259` — fetch round and daily read

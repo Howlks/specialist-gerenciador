@@ -33,6 +33,8 @@ R22. Cancelling a job kills only the processes that job's steps opened (`job-que
 R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with a commit, linked to a `repo` or `skilldir` catalog item that installs its released commit (`pinnedCommit`, `core/install-plan.md` R25) and whose remote is that item's repository (`https://github.com/<repo>`, https or SSH, any case, with or without `.git`), is compared with `security.commit`, without `git ls-remote` and without the network: the same commit becomes `current`; another one becomes `update` with `latest` the first 7 hex of `security.commit`, even when the folder is at a newer commit nobody analyzed (someone who installed from HEAD). A commit that is not the released one never becomes `latest`. A folder linked to the item with another remote, and an item without `security.commit`, keep R4.
 R24. An npm app whose catalog item installs an exact version (`npm install -g <pacote>@<n.n.n>`, `pinnedNpm`) is compared with that version, without asking npm: a lower one becomes `update` with the catalog's version as `latest`; the same or a higher one, `current`. The update never goes past the version we checked, and never takes a newer one back.
 
+R25. When another catalog arrives, or arrives during a check, the things already checked that follow it (R23, R24) are compared again at once, without the network, so the version on the screen is the one that goes in.
+
 ## Files
 
 - `apps/manager/src/agent/status.ts:41` — version comparison (pre- and post-release in `:19`)
@@ -40,7 +42,7 @@ R24. An npm app whose catalog item installs an exact version (`npm install -g <p
 - `apps/manager/src/agent/status.ts:132` — full check; marketplaces one at a time in `:147`
 - `apps/manager/src/agent/status.ts:106` — `releasedCommit`, the released commit of a folder (R23); `packages/core/src/pinning.ts:191` — `pinnedCommit`; `:166` — `pinnedNpm` (R24)
 - `apps/manager/src/agent/claude.ts:158` — newest version in the local marketplace; `:234` — `marketplaceEntry`; `:289` — updating a marketplace
-- `apps/manager/src/agent/controller.ts:230` — `checkUpdates`; timers in `:271`
+- `apps/manager/src/agent/controller.ts:244` — `checkUpdates`; timers in `:271`
 - `apps/manager/src/agent/rpc.ts:113` — the `check` request from the button
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:41` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
@@ -48,6 +50,7 @@ R24. An npm app whose catalog item installs an exact version (`npm install -g <p
 ## Tests
 
 - `apps/manager/tests/agent/core.test.ts:224` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
+- `apps/manager/tests/agent/update-at-its-turn.test.ts` — a new catalog before and during a check (R25).
 - `apps/manager/tests/agent/status-and-versions.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5), the exact version of the catalog (R24).
 - `apps/manager/tests/interface/status-reason.test.ts` — text of each reason in both languages (R20).
 - `apps/manager/tests/agent/core.test.ts:570` — "cancel kills only the processes the job's steps opened": a process opened outside the queue goes on (R22).
