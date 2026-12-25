@@ -154,6 +154,12 @@ export function EntryTable() {
             {n.dead > 0 && statusChip('dead', t('f.dead'), n.dead)}
             {n.stale > 0 && statusChip('stale', t('f.stale'), n.stale)}
           </Chips>
+          {/* The top bar has no room for one more button (analyze-in-the-window.md R6). */}
+          <span className={s.address}>
+            <Button small icon="search" onClick={a.openAnalyzeAddress}>
+              {t('ana.address')}
+            </Button>
+          </span>
         </Toolbar>
         <Chips label={t('f.byType')}>
           {TYPES.filter((ty) => typeCount(ty)).map((ty) => (

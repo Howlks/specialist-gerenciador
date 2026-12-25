@@ -53,7 +53,7 @@ Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: comp
 - **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com um botão, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.pt-BR.md](docs/APP.pt-BR.md).
 - **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
 - **Conta Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/ACCOUNT.pt-BR.md](docs/ACCOUNT.pt-BR.md).
-- **189 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
+- **191 projetos** com estrelas, colaboradores, licença e data de atualização do GitHub, e **43 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcado como uso avançado, com aviso de risco antes de instalar).
 - **Conferência do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa de vídeo e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, idioma, tamanho, internet, conta ou chave, e o que já está instalado. Cada valor mostra quantos sobram, a busca tolera erros de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
@@ -69,7 +69,7 @@ Cada skill, agente, comando, plugin e conector MCP instalado põe a sua descriç
 
 | Comando | O que faz |
 |---|---|
-| `specialist-agent context` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--measure` liga os conectores MCP e mede as ferramentas reais |
+| `specialist-agent context` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--measure` liga os conectores MCP e mede as ferramentas reais; `--tools <conector>` mostra cada ferramenta de um deles |
 | `specialist-agent library store <item>` | move o item para `~/.specialist-agent/library` com um manifesto (nada é apagado); `library return` devolve o item como estava |
 | `specialist-agent profile video` | liga só o que é de vídeo e guarda o resto (`video`, `web`, `data`, `games`, `dev`... vêm dos temas do catálogo); `profile --restore` volta como estava |
 | `specialist-agent project` | compara o `specialist.json` do projeto (as skills, plugins, mods e conectores do catálogo que ele usa, com o commit do que vem de um repositório) com o Claude Code: o que falta, o que sobra ou o que está em outro commit; instala o que falta depois de um sim; `--check` só confere o arquivo, para CI; `--write` monta o arquivo a partir do que o Claude Code tem |

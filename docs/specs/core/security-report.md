@@ -23,12 +23,12 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 ## Files
 
 - [specialist-context security-report.ts](https://github.com/Howlks/specialist-agent/blob/v3.0.0/src/core/controller/security-report.ts) — `buildSecurityReport`, lists, signals, hooks and permissions, masking and the three formats (R2 to R5, R7, R8); [hooks-and-permissions.ts](https://github.com/Howlks/specialist-agent/blob/v3.0.0/src/core/node/controller/hooks-and-permissions.ts) — the read of hooks and rules (R2); [secrets.ts](https://github.com/Howlks/specialist-agent/blob/v3.0.0/src/core/controller/secrets.ts) — what counts as a secret (R4)
-- `packages/core/src/node/context-controller.ts:176` — `withoutManagerItems`; `:161` `unreadableReason`, the fixed reason of an unreadable file; `:217` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:250` the controller's `securityReport` (R1, R2, R5, R8, R10)
+- `packages/core/src/node/context-controller.ts:189` — `withoutManagerItems`; `:161` `unreadableReason`, the fixed reason of an unreadable file; `:217` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:250` the controller's `securityReport` (R1, R2, R5, R8, R10)
 - `packages/core/src/node/security-report.ts:15` — `inLanguage`; `:27` `reportMarkdown`; `:36` `homeTilde`; `:52` `writeReportFile`; `:63` `saveReportIn` (R5, R6, R9)
 - `packages/cli/src/commands/report.ts:39` — `report`: flags, output, file and exit code (R1, R6, R8)
-- `packages/cli/src/args.ts:121` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
+- `packages/cli/src/args.ts:127` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
 - `apps/manager/src/agent/security-report.ts:21` — `createSecurityReports`, the window's read and save (R9)
-- `apps/manager/src/agent/rpc.ts:412-413` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
+- `apps/manager/src/agent/rpc.ts:457-458` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
 - `apps/manager/src/interface/src/features/installed/SecurityReport.tsx:121` — `SecurityReportModal`, the view (R9)
 
 ## Tests
@@ -44,6 +44,6 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - The window's scanner only sees Claude Code (`manager/scan-installed.md`, "Known failures"); the report uses the core controller's inventory, which reads the three AIs.
 - The window reads no project's settings: a project's hooks and rules only appear in the terminal, run in that project's folder.
 - The terminal's report text comes out in the language of `SPECIALIST_LANG` when the person set it, not in the terminal's.
-- An item outside the catalog comes out as "não lido" until `planned/analyze-outside-item.md`.
+- An item outside the catalog comes out as "não lido" in the report: the analysis of `core/analyze-outside-item.md` is kept nowhere, so the report cannot use it.
 - The library skips every signal of a server named `specialist-agent` (its own old name) and quotes the parser in the reason of an unreadable file; until a library version changes both, `packages/core` reads the manager connector's signals again under a stand-in name and replaces each reason with a fixed one.
 - Outside this spec: a report of several computers together; sending the report to someone; usage over the last 30 days (`manager/usage.md`).

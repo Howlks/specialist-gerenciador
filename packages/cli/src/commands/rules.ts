@@ -1,14 +1,15 @@
 // specialist-agent rules: the instruction and rule files each AI reads and what they cost in every conversation, and
-// `rules unify`, which creates the CLAUDE.md that reads AGENTS.md. The rules are in the core
+// `rules unify`, which creates the CLAUDE.md that reads AGENTS.md; install and remove are in rules-install.ts. The rules are in the core
 // (`@specialist-agent/core/node/instructions`).
 import { homedir } from 'node:os'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { InstructionsError, planUnify, readInstructions, writeUnify, type InstructionFile, type InstructionState } from '@specialist-agent/core/node/instructions'
 import { KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, type Ai } from 'specialist-context'
-import { UsageError, flagName, flagText, type Flags } from '../args.ts'
+import { UsageError, flagName, flagText, type Flag, type Flags } from '../args.ts'
 import { aiNames, openController, readAi } from '../context-controller.ts'
 import { say as tx } from '../lang.ts'
 import { CLI, ask, c, fail, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
+import { changeRule } from './rules-install.ts'
 
 const STATE: Record<InstructionState, () => string> = {
   on: () => tx('ligado', 'on'),
@@ -65,6 +66,7 @@ function list(ctl: ContextController, flags: Flags): number {
   }
   say()
   if (view.ais.some((r) => r.files.some((f) => f.manageable))) say(c.dim(`  ${tx('Guardar ou devolver uma regra sua', 'Store or return a rule of yours')}: ${CLI} library store <id>  |  ${CLI} library return <id>`))
+  say(c.dim(`  ${tx('Instalar uma regra em cada IA', 'Install a rule in each AI')}: ${CLI} rules install ${tx('<arquivo.md>', '<file.md>')} --ai all`))
   say(c.dim(`  ${tx('Fazer o CLAUDE.md ler o AGENTS.md', 'Make CLAUDE.md read AGENTS.md')}: ${CLI} rules unify`))
   say()
   return 0
@@ -124,13 +126,22 @@ export async function unify(flags: Flags, { folder, home, confirm }: UnifyDeps):
   }
 }
 
+const FLAGS: Record<'list' | 'unify' | 'install' | 'remove', readonly Flag[]> = {
+  list: ['ai'],
+  unify: ['yes', 'dryRun'],
+  install: ['ai', 'project', 'yes', 'dryRun'],
+  remove: ['ai', 'project', 'yes', 'dryRun'],
+}
+const isAction = (a: string): a is keyof typeof FLAGS => Object.hasOwn(FLAGS, a)
+
 export async function rules(ctl: () => ContextController, rest: string[], flags: Flags, deps: UnifyDeps): Promise<number> {
   const [first, ...more] = rest
   const action = (first ?? 'list').toLowerCase()
-  if (action !== 'list' && action !== 'unify') throw new UsageError(tx(`Ação desconhecida: ${first}. Use list ou unify.`, `Unknown action: ${first}. Use list or unify.`))
-  if (more.length) throw new UsageError(tx(`O comando rules ${action} não recebe "${more[0]}".`, `The command rules ${action} does not take "${more[0]}".`))
-  const wrong = (action === 'list' ? (['yes', 'dryRun'] as const) : (['ai'] as const)).find((f) => flags[f] !== undefined)
+  if (!isAction(action)) throw new UsageError(tx(`Ação desconhecida: ${first}. Use list, install, remove ou unify.`, `Unknown action: ${first}. Use list, install, remove or unify.`))
+  const wrong = (['ai', 'yes', 'dryRun', 'project'] as const).find((f) => flags[f] !== undefined && !FLAGS[action].includes(f))
   if (wrong) throw new UsageError(tx(`A opção ${flagName(wrong)} não serve para rules ${action}.`, `The option ${flagName(wrong)} does not work with rules ${action}.`))
+  if (action === 'install' || action === 'remove') return changeRule(ctl, action, more, flags, deps)
+  if (more.length) throw new UsageError(tx(`O comando rules ${action} não recebe "${more[0]}".`, `The command rules ${action} does not take "${more[0]}".`))
   return action === 'list' ? list(ctl(), flags) : unify(flags, deps)
 }
 

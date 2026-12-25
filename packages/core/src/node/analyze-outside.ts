@@ -1,4 +1,4 @@
-// The analysis of a folder or a GitHub repository from outside the catalog (spec planned/analyze-outside-item.md R1, R6
+// The analysis of a folder or a GitHub repository from outside the catalog (spec core/analyze-outside-item.md R1, R6
 // to R15): the same rules as the catalog, on this computer. Nothing of what is read runs. An address is cloned without
 // checkout into a temporary folder that is deleted at the end. Nothing leaves but what the caller confirmed: the address,
 // and the name and version of each package. The result is returned and written nowhere.
@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PACKAGES_TOTAL_MS, RULES_VERSION, buildSecurity, checkPackages, githubAddress, queryPackage, type FoundPackage } from '../../../../scripts/security-read.mjs'
-import { securityLayers, type SecurityLayer } from '../security-layers.ts'
+import { packagesOf, securityLayers, type SecurityLayer } from '../security-layers.ts'
 import { MAX_ENTRIES, MAX_FILES, analisarAgente, analisarPasta, citedIn, findAgents, maybeAgents, readTree, wantedFiles, type AnaliseLocal, type Leitura } from './analise.ts'
 import { FILE_MAX_BYTES } from './skill-draft.ts'
 
@@ -59,6 +59,8 @@ export interface OutsideAnalysis {
 export interface OutsideReading extends AnaliseLocal {
   repo: string | null
   commit: string | null
+  /** The command line of a connector (R5): what `finishAnalysis` checks as an install line. It is not in the result. */
+  command?: string
 }
 
 const hidden = (c: number) =>
@@ -67,13 +69,24 @@ const hidden = (c: number) =>
 /** Control and text direction characters as `?` (R14): a file name or a line from a repository never writes to the terminal. */
 export const cleanText = (s: string): string => Array.from(s, (ch) => (hidden(ch.codePointAt(0)!) ? '?' : ch)).join('')
 
-/** Reads a folder (R2 to R4). Synchronous, without network. */
-export const readFolder = (folder: string): OutsideReading => ({ ...analisarPasta(folder, { rede: false }), repo: null, commit: null })
+/** Reads a folder (R2 to R4); `skill`: it is the folder of a skill. Synchronous, without network. */
+export const readFolder = (folder: string, { skill = false }: { skill?: boolean } = {}): OutsideReading => ({ ...analisarPasta(folder, { rede: false, skill }), repo: null, commit: null })
 
 /** Reads one agent file (R1); null when it is not one. Synchronous, without network. */
 export const readAgent = (file: string): OutsideReading | null => {
   const read = analisarAgente(file)
   return read && { ...read, repo: null, commit: null }
+}
+
+/**
+ * What the command line of a connector says (R5): the packages it runs and, in `finishAnalysis`, the `comandos` check. No file
+ * is read. On Windows the runner often has its extension (`npx.cmd`), which the rules do not expect.
+ */
+export function readCommand(line: string): OutsideReading {
+  const command = line.replace(/\b(npx|bunx|pnpm|uvx)\.(?:cmd|exe|ps1)\b/gi, '$1')
+  const pacotes: FoundPackage[] = packagesOf(command)
+  const leitura: Leitura = { lidos: [], maisLidos: 0, grandes: 0, limite: 0, binarios: 0, fonte: 0, ignorados: 0, links: 0, parcial: false, agentes: [] }
+  return { leitura, achados: [], pacotes, pacotesNaoConferidos: pacotes, nivel: 'ok', repo: null, commit: null, command }
 }
 
 interface GitOptions {
@@ -225,7 +238,7 @@ export async function finishAnalysis(read: OutsideReading, { network, starThresh
     : { findings: [], unanswered: read.pacotes }
   const today = now()
   const date = new Date(today).toISOString().slice(0, 10)
-  const i = null
+  const i = read.command ? { t: 'cmd', c: [read.command] } : null
   const security = buildSecurity({
     item: { repo: read.repo ?? '', i },
     ...(facts ? { stats: facts } : {}),

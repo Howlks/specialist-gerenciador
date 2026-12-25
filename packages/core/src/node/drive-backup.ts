@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { backupManifestFromDisk, claudePaths, type ImportResult, type LeftOutReason } from 'specialist-context'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { publicKeyOrders, publicProfiles, type PrivateCheck } from '../backup/private.ts'
 import { cleanConnector, cleanStrings, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import type { ContextController } from './context-controller.ts'
 
@@ -37,11 +38,14 @@ export interface StrippedConnector {
   fields: string[]
 }
 
-/** An item that stayed out, with the library's reason or the detector's; `profiles.json` comes with `ai: ""`. */
+/**
+ * An item that stayed out, with the library's reason or the detector's; `private`: it comes from a private catalog;
+ * `unknown`: its id is in no catalog of this computer. `profiles.json` comes with `ai: ""`.
+ */
 export interface BackupLeftOut {
   id: string
   ai: string
-  reason: LeftOutReason | SecretReason | 'unreadable'
+  reason: LeftOutReason | SecretReason | 'unreadable' | 'private' | 'unknown'
 }
 
 /** A file of the library, relative to its folder with `/`, and its content in base64. */
@@ -60,6 +64,7 @@ export interface LibraryBackup {
   profiles: string | null
   files: BackupFile[]
   stripped: StrippedConnector[]
+  /** What stayed out, without the private and unknown items: a copy never names one. */
   leftOut: BackupLeftOut[]
 }
 
@@ -70,6 +75,10 @@ export interface BuiltBackup {
   bytes: number
   /** How many items go. */
   items: number
+  /** Everything that stayed out, the private items included: for the person at this computer, never sent. */
+  leftOut: BackupLeftOut[]
+  /** Entries of profiles.json that name something private and do not go. */
+  profilesPrivate: number
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -116,10 +125,11 @@ function withPlaces(manifest: Record<string, unknown>, change: (place: string) =
 /**
  * What one copy carries (R2 to R9). Reads only. Items in place, outside the home folder or gone are left out by the
  * library; the detector leaves out an item with a secret file, a secret in a text file or a link; connectors lose their
- * env and header values; the home folder becomes `~`. Throws `library` for an unreadable manifest and `too-big` above
+ * env and header values; the home folder becomes `~`. `check` says what is private (`privateCheck`): it stays out, with
+ * whatever names it in the key orders and in profiles.json; null only where there is no catalog to compare with. Throws `library` for an unreadable manifest and `too-big` above
  * 20 MB, before anything is sent.
  */
-export function buildBackup(ctl: ContextController, { computer, now = new Date() }: { computer: BackupComputer; now?: Date }): BuiltBackup {
+export function buildBackup(ctl: ContextController, { computer, check, now = new Date() }: { computer: BackupComputer; check: PrivateCheck | null; now?: Date }): BuiltBackup {
   const found = ctl.library.inspect()
   if (found.manifest === null) throw new BackupError('library', found.error)
   let exp
@@ -137,13 +147,26 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
   const folder = ctl.library.folder
   const records = Array.isArray(exp.manifest.stored) ? (exp.manifest.stored as Record<string, unknown>[]) : []
   const recordOf = (id: string, ai: string) => records.find((r) => r.id === id && r.ai === ai)
-  const leftOut: BackupLeftOut[] = exp.leftOut.map((l) => ({ id: l.id, ai: l.ai, reason: l.reason }))
+  const here = Array.isArray(found.manifest.stored) ? (found.manifest.stored as unknown[]).filter(isObj) : []
+  /** By the item's record in the library, or by its id alone when there is none. */
+  const own = (id: string, ai: string): 'private' | 'unknown' | null => {
+    if (!check) return null
+    if (check.entry(id)) return 'private'
+    const why = here.concat(records).filter((r) => r.id === id && r.ai === ai).map(check.record)
+    return why.includes('private') ? 'private' : why.includes('unknown') ? 'unknown' : null
+  }
+  const leftOut: BackupLeftOut[] = exp.leftOut.map((l) => ({ id: l.id, ai: l.ai, reason: own(l.id, l.ai) ?? l.reason }))
   const stripped: StrippedConnector[] = []
   const files: BackupFile[] = []
   const kept = new Set<Record<string, unknown>>()
 
   for (const item of exp.items) {
     const out = (reason: BackupLeftOut['reason']) => leftOut.push({ id: item.id, ai: item.ai, reason })
+    const reserved = own(item.id, item.ai)
+    if (reserved) {
+      out(reserved)
+      continue
+    }
     if (item.files.some((f) => f.link)) {
       out('link')
       continue
@@ -212,7 +235,16 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
     profiles = null
     leftOut.push({ id: PROFILES_ID, ai: '', reason: 'secretText' })
   }
-  const manifest = cleanStrings(withPlaces({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, claudePlaces(ctl).toCopy), home)
+  let profilesPrivate = 0
+  if (profiles !== null && check) {
+    const { text, removed } = publicProfiles(profiles, check)
+    profiles = text
+    profilesPrivate = removed
+    // Not JSON: it may name something private, and there is no way to take it out.
+    if (text === null) leftOut.push({ id: PROFILES_ID, ai: '', reason: 'unreadable' })
+  }
+  const orders = check && 'keyOrders' in exp.manifest ? { keyOrders: publicKeyOrders(exp.manifest.keyOrders, check) } : {}
+  const manifest = cleanStrings(withPlaces({ ...exp.manifest, ...orders, stored: records.filter((r) => kept.has(r)) }, claudePlaces(ctl).toCopy), home)
   const backup: LibraryBackup = {
     version: 1,
     kind: 'library',
@@ -222,12 +254,12 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
     profiles: profiles === null ? null : toTilde(profiles, home),
     files,
     stripped,
-    leftOut,
+    leftOut: leftOut.filter((l) => l.reason !== 'private' && l.reason !== 'unknown'),
   }
   const text = JSON.stringify(backup)
   const bytes = Buffer.byteLength(text)
   if (bytes > MAX_BACKUP_BYTES) throw new BackupError('too-big')
-  return { backup, text, bytes, items: kept.size }
+  return { backup, text, bytes, items: kept.size, leftOut, profilesPrivate }
 }
 
 /** A path inside the library a copy may write to: relative, with `/`, no empty, `.` or `..` segment, no drive letter. */

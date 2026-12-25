@@ -6,16 +6,18 @@ import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@spec
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
-import { buildPlan, hasTorch, type Plan } from '@specialist-agent/core/plan'
+import { buildPlan, hasTorch, type Plan, type PlanSandbox } from '@specialist-agent/core/plan'
 import type { PolicySource } from '@specialist-agent/core/policy'
 import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/resolve'
 import type { Catalog, OS, PC } from '@specialist-agent/core/types'
-import { UsageError, flagText, type Flags } from '../args.ts'
-import { catalogNote, claudeDir, defaultBase, getCatalog } from '../context.ts'
+import { UsageError, flagName, flagText, type Flags } from '../args.ts'
+import { catalogNote, claudeDir, defaultBase, getCatalog, packageVersion } from '../context.ts'
 import { aiValues, openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { cliPolicy, printRefused } from '../policy.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
+import { readLimits } from '../sandbox/limits.ts'
+import { sandboxReady } from '../sandbox/ready.ts'
 import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { langOf, say as tx } from '../lang.ts'
 
@@ -32,6 +34,26 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
 /** When simulating another system, the installers that system usually has (Linux without Homebrew, with apt-get and sudo). */
 const IN_PREVIEW: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
 export const hasInPreview = (os: OS) => (cmd: string) => IN_PREVIEW[os].includes(cmd)
+
+/**
+ * `--sandbox` and its lists (`core/sandboxed-connector.md` R14, R16). The version of the launcher is this program's: the
+ * registered line keeps starting the same one.
+ */
+async function readSandbox(flags: Flags, ai: InstallAi, os: OS, preview: boolean): Promise<{ sandbox: PlanSandbox | null; note: string | null }> {
+  if (!flags.sandbox) {
+    const loose = (['network', 'folder', 'env'] as const).find((k) => flags[k] !== undefined)
+    if (loose) throw new UsageError(tx(`A opção ${flagName(loose)} só funciona junto com --sandbox.`, `The ${flagName(loose)} option only works with --sandbox.`))
+    return { sandbox: null, note: null }
+  }
+  if (ai !== 'claude') throw new UsageError(tx(`--sandbox só cobre o Claude Code: tire o --ai ${ai}.`, `--sandbox only covers Claude Code: remove --ai ${ai}.`))
+  const limits = readLimits(flags)
+  const ready = preview && os === 'linux' ? null : await sandboxReady(preview ? (os === 'win' ? 'win32' : 'darwin') : process.platform)
+  const version = packageVersion()
+  return {
+    sandbox: { limits, can: ready && ready.ok, launcher: version === '0.0.0' ? CLI : `${CLI}@${version}` },
+    note: !ready ? tx('Não conferi se este sistema isola: é uma simulação.', 'Did not check whether this system has a sandbox: this is a simulation.') : ready.ok ? null : tx('Sem isolamento: ', 'No sandbox: ') + ready.why,
+  }
+}
 
 export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
@@ -78,12 +100,13 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
     }
   }
   const preview = os !== here
-  const plan = installPlan(ids, cat, index, flags, { ai, os, preview })
+  const { sandbox, note } = await readSandbox(flags, ai, os, preview)
+  const plan = installPlan(ids, cat, index, flags, { ai, os, preview, sandbox })
   if (plan.refused.length) {
     printRefused(plan.refused, index.byId)
     return 1
   }
-  printPlan(plan, { catalogNote: tx('Catálogo com ', 'Catalog with ') + catalogNote(res) + (preview ? tx(`. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.`, `. Simulation for ${OS_NAMES[os]}: the prerequisites show as if they were missing.`) : '') })
+  printPlan(plan, { sandbox: sandbox && { note }, catalogNote: tx('Catálogo com ', 'Catalog with ') + catalogNote(res) + (preview ? tx(`. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.`, `. Simulation for ${OS_NAMES[os]}: the prerequisites show as if they were missing.`) : '') })
   // Advanced-use packs requested by name (a combo); the ones that apply to the plan items come in planAdvanced.
   const requested = used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : []))
   const advanced = planAdvanced(plan, cat, index, requested)
@@ -96,7 +119,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
 }
 
 /** The plan of `install <ids>` (with their dependencies) for one AI. With `preview`, as on another system. */
-export function installPlan(ids: readonly string[], cat: Catalog, index: CatalogIndex, flags: Flags, { ai, os, preview = false, policy = cliPolicy() }: { ai: InstallAi; os: OS; preview?: boolean; policy?: readonly PolicySource[] }): Plan {
+export function installPlan(ids: readonly string[], cat: Catalog, index: CatalogIndex, flags: Flags, { ai, os, preview = false, policy = cliPolicy(), sandbox = null }: { ai: InstallAi; os: OS; preview?: boolean; policy?: readonly PolicySource[]; sandbox?: PlanSandbox | null }): Plan {
   const list = resolveDeps([...ids], index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
   const pc = readPC(flags, os, needsPC)
@@ -108,9 +131,10 @@ export function installPlan(ids: readonly string[], cat: Catalog, index: Catalog
     cat,
     index,
     preview
-      ? { os, ai, pc, base, home, claudeDir: claudeDir(home), join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false, policy }
+      ? { sandbox, os, ai, pc, base, home, claudeDir: claudeDir(home), join, lang: langOf(), has: hasInPreview(os), hasPrereq: () => false, policy }
       : {
           policy,
+          sandbox,
           os,
           ai,
           pc,

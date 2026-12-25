@@ -27,6 +27,8 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     }
     // A hook or permission rule switched off or on: the tab reads again (hooks-and-permissions.md R9).
     if ((j.state === 'done' || j.state === 'error') && j.targets.some((k) => k.startsWith('setting:'))) void actions.loadHooks()
+    // An item stored or brought back: the comparison on screen reads again (rules-and-overlap.md R9); the rules follow the new scan.
+    if (j.state === 'done' && get().overlap && j.targets.some((k) => k.startsWith('library:'))) void actions.loadOverlap()
   }
 
   const offs = [

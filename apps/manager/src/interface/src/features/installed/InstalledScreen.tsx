@@ -119,6 +119,9 @@ export function InstalledBody() {
           <Button variant="pri" icon="layers" onClick={() => a.nav('packs')}>
             {t('inst.emptyBtn')}
           </Button>
+          <Button icon="search" onClick={a.openAnalyzeAddress}>
+            {t('ana.address')}
+          </Button>
         </Empty>
         <Suggestions />
       </>

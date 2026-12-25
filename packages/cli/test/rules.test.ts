@@ -51,7 +51,7 @@ describe('rules', { timeout: 120000 }, () => {
 
   it('refuses another action, a flag of the other action and an extra word', () => {
     const f = createFakeHome()
-    for (const args of [['install'], ['list', '--yes'], ['unify', '--ai', 'claude'], ['unify', 'x'], ['list', '--all']]) expect(run(f, ['rules', ...args]).code, args.join(' ')).toBe(1)
+    for (const args of [['dance'], ['install'], ['remove'], ['install', 'a.md', 'b.md'], ['list', '--project'], ['unify', '--project'], ['list', '--yes'], ['unify', '--ai', 'claude'], ['unify', 'x'], ['list', '--all']]) expect(run(f, ['rules', ...args]).code, args.join(' ')).toBe(1)
   })
 
   it('unify shows the plan first, needs a yes and creates only what does not exist', () => {
@@ -70,6 +70,69 @@ describe('rules', { timeout: 120000 }, () => {
     expect(exists.code).toBe(0)
     expect(exists.out).toMatch(/already\s+exists/)
     expect(readFileSync(file, 'utf8')).toBe('mine')
+  })
+
+  it('installs a rule in every AI and takes it out, with the text of the person as it was', () => {
+    const f = createFakeHome()
+    write(join(f.project, 'style.md'), '---\ndescription: d\n---\nShort answers.\n')
+    const before = snapshot(f.root)
+    const install = ['rules', 'install', 'style.md', '--ai', 'all']
+    const stop = run(f, install)
+    expect(stop.code).toBe(1)
+    expect(stop.all).toContain('--yes')
+    const dry = run(f, [...install, '--dry-run'])
+    expect(dry.code).toBe(0)
+    expect(dry.out).toContain('| Short answers.')
+    expect(dry.out).toMatch(/Cursor: keeps/)
+    expect(run(f, ['rules', 'install', 'style.md', '--ai', 'cursor', '--yes']).code).toBe(1)
+    expect(run(f, ['rules', 'remove', 'style', '--ai', 'all', '--yes']).code).toBe(1)
+    expect(snapshot(f.root)).toEqual(before)
+
+    const done = run(f, [...install, '--yes'], 'pt')
+    expect(done.code, done.all).toBe(0)
+    expect(done.out).toContain('Vai instalar a regra style')
+    expect(run(f, ['rules']).out).toMatch(/rule\s+style\s+on/)
+    expect(run(f, [...install, '--yes']).out).toContain('already installed')
+    const out = run(f, ['rules', 'remove', 'style', '--ai', 'all', '--yes'])
+    expect(out.code, out.all).toBe(0)
+    const after = Object.fromEntries(Object.entries(snapshot(f.root)).filter(([k]) => !k.startsWith('home/.specialist-agent/removed/')))
+    expect(after).toEqual(before)
+  })
+
+  it('does not install a rule that is stored in the library', () => {
+    const f = createFakeHome()
+    write(join(f.project, 'style.md'), 'Short answers.\n')
+    expect(run(f, ['rules', 'install', 'style.md', '--yes']).code).toBe(0)
+    const store = run(f, ['library', 'store', 'style'])
+    expect(store.code, store.all).toBe(0)
+    const again = run(f, ['rules', 'install', 'style.md', '--yes'])
+    expect(again.code).toBe(1)
+    expect(again.all).toContain('library return style')
+    expect(existsSync(join(f.home, '.claude', 'rules', 'style.md'))).toBe(false)
+  })
+
+  it('the team policy decides by the name of the rule, and an invalid one stops both', () => {
+    const f = createFakeHome()
+    const policy = (p: object) => write(join(f.project, 'specialist-policy.json'), JSON.stringify({ version: 1, ...p }))
+    write(join(f.project, 'style.md'), 'Short answers.\n')
+    const go = (...args: string[]) => run(f, ['rules', ...args, '--yes'])
+    const own = join(f.home, '.claude', 'rules', 'style.md')
+    for (const p of [{ forbidden: { items: ['style'] } }, { allowed: { items: ['other'], owners: ['howlks'] } }, { version: 9 }]) {
+      policy(p)
+      expect(go('install', 'style.md').code).toBe(1)
+      expect(existsSync(own)).toBe(false)
+    }
+    policy({ allowed: { items: ['style'] }, required: ['style'] })
+    expect(go('install', 'style.md').code).toBe(0)
+    const held = go('remove', 'style')
+    expect(held.code).toBe(1)
+    expect(held.all).toContain('requires')
+    policy({ version: 9 })
+    expect(go('remove', 'style').code).toBe(1)
+    expect(existsSync(own)).toBe(true)
+    policy({ forbidden: { items: ['style'] } })
+    expect(go('remove', 'style').code).toBe(0)
+    expect(existsSync(own)).toBe(false)
   })
 
   it('a no in the question changes nothing', async () => {

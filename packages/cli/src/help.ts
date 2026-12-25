@@ -39,6 +39,7 @@ function general(version: string) {
   row('project', tx('Confere o specialist.json do projeto e instala o que falta', "Check the project's specialist.json and install what is missing"))
   row('report', tx('Relatório de segurança do que está instalado nas IAs', 'Security report of what the AIs have installed'))
   row(tx('analyze <alvo>', 'analyze <target>'), tx('Analisa uma pasta, um agente ou um repositório do GitHub de fora do catálogo', 'Analyze a folder, an agent file or a GitHub repository from outside the catalog'))
+  row('sandbox -- <npx>', tx('Roda um conector com rede, pastas e variáveis limitadas (só Linux)', 'Run a connector with limited network, folders and variables (Linux only)'))
   row(tx('geo ask <arquivo>', 'geo ask <file>'), tx('Pergunta a outras IAs com a sua chave, digitada só aqui', 'Ask other AIs with your own key, typed only here'))
   row(tx('skill create [pasta]', 'skill create [folder]'), tx('Cria uma skill nova respondendo algumas perguntas', 'Create a new skill by answering a few questions'))
   row(tx('skill validate <pasta>', 'skill validate <folder>'), tx('Confere o formato e a segurança de uma skill', 'Check the format and the security of a skill'))
@@ -149,10 +150,26 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--gpu --vram --ram', tx('informa a placa e a memória, se a detecção errar', 'sets the graphics card and memory, if detection gets them wrong'))
     row('--update', tx('baixa o catálogo mais novo antes', 'downloads the newest catalog first'))
     row(tx('--os <nome>', '--os <name>'), tx('com --dry-run, mostra o plano para win, mac ou linux', 'with --dry-run, shows the plan for win, mac or linux'))
+    row('--sandbox', tx(`registra os conectores com limites, no Linux (veja: ${CLI} help sandbox)`, `registers the connectors with limits, on Linux (see: ${CLI} help sandbox)`))
     row(tx('--ai <ia>', '--ai <ai>'), tx('claude (padrão), cursor ou codex: onde entram skills e conectores', 'claude (default), cursor or codex: where skills and connectors go'))
     say()
     say(tx('  Os programas ficam na pasta SpecialistAgent, dentro da sua pasta de usuário.', '  Programs go in the SpecialistAgent folder, inside your home folder.'))
     say(tx('  No Cursor e no Codex, plugins e mods ficam de fora: só existem no Claude Code.', '  On Cursor and Codex, plugins and mods are left out: they only exist in Claude Code.'))
+  },
+  sandbox() {
+    say(`  ${c.bold(tx(`${CLI} sandbox [opções] -- npx -y <pacote@versão>`, `${CLI} sandbox [options] -- npx -y <package@version>`))}`)
+    say(tx('  Roda um conector só com a rede, as pastas e as variáveis que você listar. Sem uma lista, ele não recebe nada dela.', '  Runs a connector with only the network, folders and variables you list. With no list, it gets none of them.'))
+    say(tx('  Só no Linux, com o bubblewrap instalado. Se um limite não puder ser aplicado, o conector não abre.', '  Linux only, with bubblewrap installed. If a limit cannot be applied, the connector does not start.'))
+    say(tx('  Quem escreve este comando é o install --sandbox; estas opções também valem lá.', '  install --sandbox writes this command; these options also work there.'))
+    say()
+    say('  ' + c.bold(tx('Opções', 'Options')))
+    row(tx('--network <lista>', '--network <list>'), tx('endereços liberados, como api.exemplo.com ou localhost:8188', 'open addresses, like api.example.com or localhost:8188'))
+    row(tx('--folder <lista>', '--folder <list>'), tx('pastas em que ele lê e escreve', 'folders it reads and writes'))
+    row(tx('--env <lista>', '--env <list>'), tx('nomes das variáveis que ele recebe', 'names of the variables it gets'))
+    say()
+    say('  ' + c.bold(tx('Exemplos', 'Examples')))
+    say(tx(`    ${CLI} install godot-mcp --sandbox --folder ~/jogos/meu-jogo --dry-run`, `    ${CLI} install godot-mcp --sandbox --folder ~/games/my-game --dry-run`))
+    say(`    ${CLI} install task-master --sandbox --network api.anthropic.com --env ANTHROPIC_API_KEY`)
   },
   remove() {
     say(`  ${c.bold(tx(`${CLI} remove <itens...> [--ai cursor|codex] [--yes] [--dry-run]`, `${CLI} remove <items...> [--ai cursor|codex] [--yes] [--dry-run]`))}`)
@@ -203,13 +220,14 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(tx('  Para uma tarefa, sugere o que ligar, guardar ou instalar, com o motivo e o peso (recommend). Só sugere: quem muda é você.', '  For a task, it suggests what to turn on, store or install, with the reason and the weight (recommend). It only suggests: the change is yours to make.'))
   },
   context() {
-    say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--all]`))}`)
+    say(`  ${c.bold(tx(`${CLI} context [--ai <ia>] [--measure] [--tools <conector>] [--all]`, `${CLI} context [--ai <ai>] [--measure] [--tools <connector>] [--all]`))}`)
     say(tx(`  Mostra, para cada IA (${aiNames('e')}), o que carrega em toda conversa (descrições de skills, agentes,`, `  Shows, for each AI (${aiNames('e')}), what loads in every conversation (descriptions of skills, agents,`))
     say(tx('  comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.', '  commands, plugins, rules, instructions and MCP tools) and its cost in tokens. Says where to save.'))
     say()
     say('  ' + c.bold(tx('Opções', 'Options')))
     row(tx('--ai <ia>', '--ai <ai>'), tx(`${aiValues()} (padrão: as que estão no computador)`, `${aiValues()} (default: the ones on this computer)`))
     row('--measure', tx('liga cada conector MCP do usuário e mede as ferramentas de verdade', "starts each of the user's MCP connectors and measures the real tools"))
+    row(tx('--tools <conector>', '--tools <connector>'), tx('mostra cada ferramenta do conector, quanto pesa e se está ligada', 'shows each tool of the connector, its weight and whether it is on'))
     row('--all', tx('mostra todos os itens, também os sem custo', 'shows every item, also the ones with no cost'))
   },
   library() {

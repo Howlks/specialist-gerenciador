@@ -268,7 +268,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
       pendingRequest: null,
       pushState: () => undefined,
     }
-    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     const window = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<unknown>
     // Turned off by hand in Codex: nothing to turn on, so nothing in the queue.
     expect(await window('toggle', 'codex:skill:codex-off', true)).toBeNull()

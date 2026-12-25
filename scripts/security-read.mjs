@@ -1,5 +1,5 @@
 // Shared reading of the security check: what the daily catalog scan (scripts/security.mjs) and the analysis of an item
-// from outside the catalog (docs/specs/planned/analyze-outside-item.md) both do with the files read and the packages
+// from outside the catalog (docs/specs/core/analyze-outside-item.md) both do with the files read and the packages
 // found. Nothing here clones, writes or runs anything: it gets the texts already read and asks the registries.
 import { scanFile, hookFindings, binaryFindings, packagesInFile, agentPackages, packageFindings, bySeverity } from "./security-rules.mjs";
 
@@ -147,15 +147,4 @@ export async function checkPackages(list, { query = queryPackage, max = MAX_PACK
   return { findings, unanswered, provenance };
 }
 
-/**
- * A GitHub repository address (submit-by-url R2, analyze-outside-item R1): `https://github.com/<owner>/<name>`, with an
- * optional `.git` and trailing `/`. Another host (`github.com.outro.example` too), `http`, a user or port, `www`, a path
- * after the repository (`/tree/main/x`), `?`, `#` and spaces are refused. Returns `{ owner, name, repo }` or null.
- */
-export function githubAddress(text) {
-  const m = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([\w.-]+?)(?:\.git)?\/?$/.exec(typeof text === "string" ? text : "");
-  if (!m) return null;
-  const [, owner, name] = m;
-  if (name.length > 100 || name === "." || name === "..") return null;
-  return { owner, name, repo: `${owner}/${name}` };
-}
+export { githubAddress } from "../packages/core/src/github-address.ts";

@@ -1,4 +1,4 @@
-// The folder reading without network (spec planned/analyze-outside-item.md R2 to R4, R8 with `rede: false`), the part
+// The folder reading without network (spec core/analyze-outside-item.md R2 to R4, R8 with `rede: false`), the part
 // `skill validate` uses (core/create-skill.md R16). Every folder is temporary; nothing here touches a real home folder.
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

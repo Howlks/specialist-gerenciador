@@ -40,7 +40,7 @@ export function printPolicyError(err: PolicyError): void {
 }
 
 /**
- * Before a request goes to the manager, which does not know the project folder nor the private catalog yet: the reason
+ * Before a request goes to the manager, which does not know the project folder and takes no request with a private item: the reason
  * it cannot go, already printed (true), or false when it can.
  */
 export function stopBeforeManager(ids: readonly string[], index: Pick<CatalogIndex, 'byId'>, sources: readonly PolicySource[] = cliPolicy()): boolean {
@@ -52,8 +52,8 @@ export function stopBeforeManager(ids: readonly string[], index: Pick<CatalogInd
   }
   const own = all.ids.filter((id) => isPrivate(index.byId[id]))
   if (!own.length) return false
-  fail('  ' + tx(`O gerenciador ainda não mostra itens do catálogo privado: ${own.join(', ')}.`, `The manager does not show private catalog items yet: ${own.join(', ')}.`))
-  say('  ' + tx('Instale pelo terminal:', 'Install from the terminal:') + ` specialist-agent install ${ids.join(' ')}`)
+  fail('  ' + tx(`Um item do catálogo privado não vai em um pedido ao gerenciador: ${own.join(', ')}.`, `A private catalog item does not go in a request to the manager: ${own.join(', ')}.`))
+  say('  ' + tx('Instale em "Descobrir", na janela, ou pelo terminal:', 'Install it in "Discover", in the window, or from the terminal:') + ` specialist-agent install ${ids.join(' ')}`)
   return true
 }
 

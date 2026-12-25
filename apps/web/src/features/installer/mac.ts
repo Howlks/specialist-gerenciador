@@ -33,6 +33,9 @@ export const macGitUpdate = (dir: string) =>
 export const macPinnedClone = (url: string, dir: string, commit: string) =>
   `if [ ! -d ${dir} ]; then { git clone --depth 1 ${url} ${dir} && git -C ${dir} fetch --quiet --depth 1 origin ${commit} && git -C ${dir} checkout --quiet --detach ${commit}; } || ERRO=1; fi`
 
+/** Claude Code's folder, as the manager and the terminal find it: `$CLAUDE_CONFIG_DIR` when it is set, else `~/.claude`. Goes inside double quotes. */
+export const MAC_CLAUDE_DIR = '${CLAUDE_CONFIG_DIR:-$HOME/.claude}'
+
 export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
@@ -62,16 +65,16 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   else if (i.t === 'pip') L.push(`mkdir -p "${i.dir}" && cd "${i.dir}"${f}`, `uv venv --python 3.11 --allow-existing${f}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${f}`)
   else if (i.t === 'skilldir') {
     const commit = commitOf(m)
-    const dir = `"$HOME/.claude/skills/${i.dir}"`
+    const dir = `"${MAC_CLAUDE_DIR}/skills/${i.dir}"`
     L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`)
   } else if (i.t === 'agentfile') {
     const commit = commitOf(m)
     const dir = `"${i.dir}"`
-    L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`, 'mkdir -p "$HOME/.claude/agents"')
+    L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`, `mkdir -p "${MAC_CLAUDE_DIR}/agents"`)
     // An agent of the same name with another text is left alone (core/agents-in-catalog.md R2).
     for (const a of i.agents ?? []) {
       const name = a.file.split('/').pop()
-      const to = `"$HOME/.claude/agents/${name}"`
+      const to = `"${MAC_CLAUDE_DIR}/agents/${name}"`
       L.push(`if [ -e ${to} ] && ! cmp -s "${i.dir}/${a.file}" ${to}; then echo "${shq(c.T.t('sw.agentKept', { x: name ?? '' }))}"; ERRO=1; else cp "${i.dir}/${a.file}" ${to}${f}; fi`)
     }
   } else if (i.t === 'repo') {

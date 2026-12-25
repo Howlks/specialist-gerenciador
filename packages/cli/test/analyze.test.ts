@@ -1,4 +1,4 @@
-// specialist-agent analyze (spec planned/analyze-outside-item.md R1, R7, R13, R20): the question, the output and the exit code,
+// specialist-agent analyze (spec core/analyze-outside-item.md R1, R7, R13, R20): the question, the output and the exit code,
 // with a fake fetch and temporary folders.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -207,7 +207,7 @@ describe('analyze: the same answer as install (team-policy R17)', () => {
     expect(await look('new', { version: 1, forbidden: { owners: ['owner'] } })).toMatch(/owner\/new: the owner owner is forbidden/)
     expect(await look('new', { version: 1 })).not.toContain(REFUSED)
     expect(await look('blocked', { version: 1 })).toMatch(/Curation blocked it in the catalog[\s\S]*STOPPED \(stopped\): Deletes files\./)
-    expect(await look('repo', '{ broken')).toMatch(/The policy has problems[\s\S]*is not valid JSON/)
+    expect(await look('repo', '{ broken')).toMatch(/The policy has problems[\s\S]*is\s+not\s+valid\s+JSON/)
     vi.stubEnv('SA_LANG', 'pt')
     expect(await look('blocked', { version: 1, forbidden: { items: ['stopped'] } })).toMatch(/A política daqui não deixa instalar:[\s\S]*o item é proibido[\s\S]*A curadoria bloqueou no catálogo[\s\S]*Apaga arquivos\./)
   }, 120_000)

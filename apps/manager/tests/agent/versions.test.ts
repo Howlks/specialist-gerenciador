@@ -159,7 +159,7 @@ describe('window calls', () => {
       stateForWindow: () => ({ ok: true }),
     }
     const settings = { get: () => ({ lang: 'pt' }) }
-    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     // Like the real window: with the window key.
     const windowCall = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
     return { rpc, jobs, order, versions, windowCall, c }

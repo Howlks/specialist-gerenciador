@@ -185,7 +185,7 @@ test('the agent refuses an install of only blocked items, even with the window k
   const blocked = { ...cat.items[0]!, security: { level: 'ok', checks: [], findings: [], reviewed: { blocked: true } } } as CatalogItem
   const added: unknown[] = []
   const c = { index: { byId: { [blocked.id]: blocked } }, catalog: cat, hw: null, pendingRequest: null, jobs: { add: (j: unknown) => (added.push(j), 'job') }, ops: { installPlan: () => { throw new Error('no plan for a blocked item') } } }
-  const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const rpc = createRpc({ c, ctx: { home: '/no-home' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
   const install = rpc.call('install', [[blocked.id], true], { languages: [], confirmed: true } as never)
   await expect(install).rejects.toBeInstanceOf(ArgumentError)
   await expect(install).rejects.toThrow('blocked')
