@@ -79,14 +79,15 @@ export interface LayerResult<F> {
 
 /**
  * The layers of an item, in the order of the list, with its findings. Null without `security`. `pacotes` only shows when the
- * plan runs a registry package or a finding names one; it is read unless `packagesRead` is false (an analysis that could not
+ * plan runs a registry package or a finding names one, or the check
+ * recorded where one was built (`security.packages`); it is read unless `packagesRead` is false (an analysis that could not
  * query the registries). A finding without a text id is dropped, as on the screens.
  */
 export function securityLayers<F extends Finding = Finding>(
   m: { i?: unknown; security?: unknown } | null | undefined,
   { packagesRead = true }: { packagesRead?: boolean } = {},
 ): LayerResult<F>[] | null {
-  const security = m?.security as { checks?: unknown; findings?: unknown } | null | undefined
+  const security = m?.security as { checks?: unknown; findings?: unknown; packages?: unknown } | null | undefined
   if (!security || typeof security !== 'object') return null
   const checks = (Array.isArray(security.checks) ? security.checks : []) as Check[]
   const ran = (ids: string[]) => checks.some((c) => !!c && ids.includes(c.id as string) && typeof c.ok === 'boolean')
@@ -100,6 +101,6 @@ export function securityLayers<F extends Finding = Finding>(
     reputacao: ran(REPUTATION_CHECKS),
   }
   const of = (id: SecurityLayer) => findings.filter((a) => findingLayer(a) === id)
-  const withPackages = runsPackage(m?.i) || of('pacotes').length > 0
+  const withPackages = runsPackage(m?.i) || of('pacotes').length > 0 || (Array.isArray(security.packages) && security.packages.length > 0)
   return SECURITY_LAYERS.filter((id) => id !== 'pacotes' || withPackages).map((id) => ({ id, read: read[id], findings: of(id) }))
 }

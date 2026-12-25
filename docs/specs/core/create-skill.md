@@ -49,7 +49,7 @@ All built: 1, R1 to R11; 2, R12 to R15; 3, the manager screen (`manager/create-s
 - `packages/core/src/node/skill-targets.ts:52` — `skillTargets`, with the library's paths (`:20`) and the project layout (`:32`) (R12)
 - `packages/core/src/node/skill-validate.ts:90` — `validateSkill`, with `openSkill` (`:50`) and `hasLicense` (`:81`) (R14) and the `header` (R17); `:39` — `readFolder` (R16)
 - `packages/core/src/node/analise.ts:171` — `analisarPasta`, with `walk` (`:64`) and `readOne` (`:92`) (R16)
-- `scripts/security-read.mjs:30` — `scanReadFiles`; `:8` — `overallLevel` and the R16 path rules re-exported; `scripts/security-read.d.mts` — their types (R5)
+- `scripts/security-read.mjs:31` — `scanReadFiles`; `:8` — `overallLevel` and the R16 path rules re-exported; `scripts/security-read.d.mts` — their types (R5)
 - `packages/cli/src/commands/skill.ts:392` — `skill`, actions (R8); `:268` — `create`, terminal check, questions, preview and save (R9 to R11), with `aiTargets` (`:254`, R12) and `answersFromFile` (`:240`, R13); `:343` — `checked`, for `validate` (`:361`, R14) and `publish` (`:375`, R17); `:213` — `showChecks` (R10); `:199` — `showFolder` (R16)
 - `packages/cli/src/args.ts:12`, `:33`, `:88`, `:120` and `packages/cli/src/run.ts:103` — command and flags (R8); `packages/cli/src/help.ts:305` — help
 

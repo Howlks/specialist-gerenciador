@@ -549,6 +549,8 @@ export function scanFile(filePath, text, repo = "", { cited = false, instruction
   }
   if (lang) for (const [id, n] of langFindings(lang, code)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
   let n = findings.some((f) => f.id === "envia-dados") ? -1 : secretUploadLine(code, type === "instrucoes" ? type : SHELL.test(filePath) ? "shell" : "codigo");
+  // A command the front matter runs on its own (a hook, a connector) counts whatever the sentence around it says.
+  if (n < 0 && type === "instrucoes" && !findings.some((f) => f.id === "envia-dados")) n = frontMatterCommands(raw).find((c) => c.command.split("\n").some((_, i, all) => sendsSecret(wholeCommand(all, i))))?.line ?? -1;
   if (n >= 0) findings.push(finding("envia-dados", filePath, lines, n));
   if (type === "instrucoes") {
     // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
@@ -653,10 +655,12 @@ export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12
 
 /**
  * The packages of an item for the public catalog (package-provenance R3), up to 20: those of its own install commands when several items share
- * the repository (another item's package says nothing about this one), or all of the record.
+ * the repository (another item's package says nothing about this one), or all of the record. An item that installs agents
+ * also has the packages its own agent files run (R5).
  */
 export function itemProvenance(item, record, shared) {
-  const own = itemPackages(item);
+  const files = item.i?.t === "agentfile" ? (item.i.agents || []).map((a) => a.file) : [];
+  const own = [...itemPackages(item), ...files.flatMap((f) => record?.agentPackages?.[f] || [])];
   return (record?.provenance || []).filter((x) => !shared || own.some((p) => ofPackage(x, p))).slice(0, 20);
 }
 
@@ -712,7 +716,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
 export function skippedRecord(before, { today, rules, reason = "size" }) {
-  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "history", "released"];
+  const keep = ["checkedAt", "findings", "pacotes", "provenance", "tokens", "agentPackages", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }
 
@@ -1003,6 +1007,51 @@ export function allowedTools(text) {
 }
 
 const EVENT = /^[A-Za-z][A-Za-z0-9_]{0,59}$/;
+
+const COMMAND_KEY = /^(\s*(?:-\s+)*)["']?command["']?\s*:\s*(.*)$/;
+const COMMAND_AND_ARGS = /["']?\bcommand["']?\s*:\s*("[^"]*"|'[^']*'|[^,}\n]+)\s*,\s*["']?args["']?\s*:\s*\[([^\]]*)\]/g;
+
+/**
+ * The commands the front matter of an instruction file runs on its own: those of its `hooks` and of its `mcpServers`, each
+ * with its `args` (a skill and an agent can bring both). `line` is the index in the file.
+ */
+export function frontMatterCommands(text) {
+  const lines = frontMatterLines(text);
+  if (!lines) return [];
+  const out = [];
+  lines.forEach((l, i) => {
+    const flow = [...l.matchAll(COMMAND_AND_ARGS)];
+    if (flow.length) {
+      for (const m of flow) out.push({ line: i + 1, command: [unquote(m[1]), ...m[2].split(",").map(unquote)].join(" ") });
+      return;
+    }
+    const m = COMMAND_KEY.exec(l);
+    if (!m) return;
+    // The other keys of the same map: the lines around it at its indentation or deeper, up to the "-" that opens the map.
+    const deep = m[1].length;
+    const inside = (x) => x !== undefined && (!x.trim() || /^\s*/.exec(x)[0].length >= deep);
+    let first = i;
+    while (!lines[first].slice(0, deep).includes("-") && first > 0 && (inside(lines[first - 1]) || new RegExp(`^\\s*(-\\s+)+(?<=^.{${deep}})\\S`).test(lines[first - 1]))) first--;
+    let end = i + 1;
+    while (end < lines.length && inside(lines[end])) end++;
+    const map = lines.slice(first, end).map((x) => x.slice(deep));
+    let command = unquote(withoutComment(m[2]));
+    if (/^[|>][1-9+-]*$/.test(command)) {
+      const joined = command.startsWith("|") ? "\n" : " ";
+      const body = [];
+      for (const x of map.slice(i - first + 1)) {
+        if (x.trim() && !/^\s/.test(x)) break;
+        body.push(x.trim());
+      }
+      command = body.filter(Boolean).join(joined);
+    }
+    out.push({ line: i + 1, command: [command, ...listValue(map, "args")].join(" ").trim() });
+  });
+  return out.filter((c) => c.command);
+}
+
+/** The registry packages an agent file runs: in the commands of its front matter (package-provenance R5). */
+export const agentPackages = (text) => packagesOf(frontMatterCommands(text).map((c) => c.command).join("\n"));
 
 /** The hook event names of a front matter `hooks` map: its keys one level below `hooks:` (catalog-security R27). */
 export function frontMatterHookEvents(text) {

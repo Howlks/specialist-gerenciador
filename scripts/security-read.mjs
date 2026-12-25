@@ -1,7 +1,7 @@
 // Shared reading of the security check: what the daily catalog scan (scripts/security.mjs) and the analysis of an item
 // from outside the catalog (docs/specs/planned/analyze-outside-item.md) both do with the files read and the packages
 // found. Nothing here clones, writes or runs anything: it gets the texts already read and asks the registries.
-import { scanFile, hookFindings, binaryFindings, packagesInFile, packageFindings, bySeverity } from "./security-rules.mjs";
+import { scanFile, hookFindings, binaryFindings, packagesInFile, agentPackages, packageFindings, bySeverity } from "./security-rules.mjs";
 
 // The level of a list of findings, for the TypeScript modules that read through this file (core/create-skill.md R6), and
 // what the folder reading of analyze-outside-item R2 and R3 picks with, the same rules as the catalog's.
@@ -25,7 +25,8 @@ const toPosix = (p) => String(p).replace(/\\/g, "/");
  * order, `cited` the paths an install script runs (catalog-security R22), `agentFiles` the ones a catalog item installs as
  * agents, read as instructions wherever they are (core/agents-in-catalog.md R6), and `paths` every path of the tree, for the
  * binaries (R23). Paths are relative to the repository root; a `\` is read as `/`. The findings are sorted the most
- * severe first and cut at `max`; the packages are unique by ecosystem and name, in reading order.
+ * severe first and cut at `max`; the packages are unique by ecosystem and name, in reading order, and `agentPackages` has
+ * those each agent file runs (package-provenance R5).
  */
 export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles = new Set(), paths = [], max = MAX_FINDINGS } = {}) {
   files = files.map((a) => ({ ...a, caminho: toPosix(a.caminho) }));
@@ -36,9 +37,14 @@ export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles 
     for (const x of scanFile(a.caminho, a.texto, repo, { cited: cited.has(a.caminho), instruction: agentFiles.has(a.caminho) })) if (!repeated(findings, x)) findings.push(x);
   }
   findings.push(...hookFindings(files), ...binaryFindings(paths));
+  const ofAgents = {};
+  for (const a of files) {
+    const list = agentFiles.has(a.caminho) ? agentPackages(a.texto) : [];
+    if (list.length) ofAgents[a.caminho] = list;
+  }
   const pacotes = [];
-  for (const a of files) for (const p of packagesInFile(a.caminho, a.texto)) if (!pacotes.some((x) => x.eco === p.eco && x.nome === p.nome)) pacotes.push(p);
-  return { findings: findings.sort(bySeverity).slice(0, max), pacotes };
+  for (const a of files) for (const p of [...packagesInFile(a.caminho, a.texto), ...(ofAgents[a.caminho] || [])]) if (!pacotes.some((x) => x.eco === p.eco && x.nome === p.nome)) pacotes.push(p);
+  return { findings: findings.sort(bySeverity).slice(0, max), pacotes, ...(Object.keys(ofAgents).length ? { agentPackages: ofAgents } : {}) };
 }
 
 async function json(url, { fetch: fetchImpl = globalThis.fetch, timeout = PACKAGE_TIMEOUT_MS, ...options } = {}) {
