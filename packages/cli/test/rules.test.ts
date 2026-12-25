@@ -64,7 +64,7 @@ describe('rules', { timeout: 120000 }, () => {
     const dry = run(f, ['rules', 'unify', '--dry-run'])
     expect(dry.code).toBe(0)
     expect(dry.out).toContain('@AGENTS.md')
-    expect(existsSync(file)).toBe(false)
+    expect(() => readFileSync(file)).toThrow('ENOENT')
     expect(run(f, ['rules', 'unify', '--yes']).code).toBe(0)
     expect(readFileSync(file, 'utf8')).toBe('@AGENTS.md\n')
     expect(run(f, ['rules', 'unify', '--yes']).out).toContain('already reads AGENTS.md')

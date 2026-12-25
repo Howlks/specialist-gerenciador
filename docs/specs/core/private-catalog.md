@@ -37,7 +37,7 @@ R18. What the agent sends or receives knows only the public one: an install requ
 ## Files
 
 - `packages/core/src/private-catalog.ts:29` — `isPrivate`; `:40` — `hasHiddenChars`; `:58` — `privateUrlProblem`; `:200` — `mergePrivateCatalog` (R1, R9 to R13)
-- `packages/core/src/node/private-catalog.ts:63` — `loadPrivateCatalog`; `:121` — `fetchPrivateCatalog`; `:179` — `savePrivateCatalog`; `:193` — `removePrivateCatalog` (R3 to R8); `privateUnread`, shared by both backups
+- `packages/core/src/node/private-catalog.ts:68` — `loadPrivateCatalog`; `:126` — `fetchPrivateCatalog`; `:184` — `savePrivateCatalog`; `:198` — `removePrivateCatalog` (R3 to R8); `privateUnread`, shared by both backups
 - `packages/cli/src/commands/private.ts:62` — `privateCatalog`, the command (R1 to R8)
 - `packages/cli/src/context.ts:68` — `loadCliCatalog`: `catalog`, `publicCatalog` and `privateCatalog` (R9, R14 to R16)
 - `packages/cli/src/policy.ts:46` — `stopBeforeManager` (R16); `packages/cli/src/mcp/server.ts:62` — `runMcp` (R15)

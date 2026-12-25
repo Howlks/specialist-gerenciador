@@ -5,7 +5,7 @@
 // address for as long as it stays open, whoever suggests it again. docs/specs/operations/social-links.md
 // Usage: GITHUB_TOKEN=... node scripts/social.mjs [--check-links]
 //   --check-links   also asks each network if the page still exists; missing on two different days, the link is hidden
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAbout } from "../packages/core/src/community-tips.ts";
@@ -97,7 +97,12 @@ export async function checkLinks(links, { f = globalThis.fetch, today = new Date
 async function main() {
   const config = JSON.parse(readFileSync(join(ROOT, "data/config.json"), "utf8"));
   const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8")).items.map((m) => m.id));
-  const previous = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : null;
+  let previous = null;
+  try {
+    previous = JSON.parse(readFileSync(FILE, "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e; // the first run has no file; a broken one must not be replaced
+  }
   const repo = repository(config);
   let issues;
   try {
