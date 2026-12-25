@@ -2189,7 +2189,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -2210,15 +2210,16 @@
      }
     ],
     "reading": {
-     "large": 22,
-     "overLimit": 1442,
-     "binaries": 2,
-     "otherSource": 314,
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
@@ -5486,7 +5487,7 @@
       "file": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "49394378c5431239292cd9091db22e319cd18b45",
+    "commit": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
     "files": 1500,
     "filesSha256": "388ce275177903ee0ae1d7de4a22c966a1f35fbc3bbbd200659ba3c340bd5973",
     "reading": {
@@ -5502,16 +5503,15 @@
      "source": "outside"
     },
     "changes": {
-     "from": "ff48a07d3757af172f872b73df0d97143f0330d9",
+     "from": "49394378c5431239292cd9091db22e319cd18b45",
      "at": "2026-12-25",
      "findings": [],
-     "rulesChanged": true,
      "instructions": {
       "files": [],
       "lines": 0
      },
      "added": 0,
-     "removed": 2,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -6371,7 +6371,7 @@
       "file": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "49394378c5431239292cd9091db22e319cd18b45",
+    "commit": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
     "files": 1500,
     "filesSha256": "388ce275177903ee0ae1d7de4a22c966a1f35fbc3bbbd200659ba3c340bd5973",
     "reading": {
@@ -6387,16 +6387,15 @@
      "source": "outside"
     },
     "changes": {
-     "from": "ff48a07d3757af172f872b73df0d97143f0330d9",
+     "from": "49394378c5431239292cd9091db22e319cd18b45",
      "at": "2026-12-25",
      "findings": [],
-     "rulesChanged": true,
      "instructions": {
       "files": [],
       "lines": 0
      },
      "added": 0,
-     "removed": 2,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -6699,7 +6698,7 @@
      },
      {
       "id": "conteudo",
-      "ok": false
+      "ok": null
      }
     ],
     "findings": [
@@ -6728,15 +6727,16 @@
     "files": 1431,
     "filesSha256": "49b041d4a2f649312eafbe47131064531cffabe76258bb3057303b127247c578",
     "reading": {
-     "large": 11,
+     "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 197,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1431,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -11470,7 +11470,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -11484,15 +11484,16 @@
     "files": 620,
     "filesSha256": "52a32c2ac41461f23a45f857c0cdddbc133012d61637c903c100cada6b8afeab",
     "reading": {
-     "large": 2,
+     "large": 0,
      "overLimit": 0,
-     "binaries": 2,
-     "otherSource": 965,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 620,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -11954,7 +11955,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -11974,14 +11975,15 @@
     "filesSha256": "aa9957b00bc35414429ffba7d3a36628276127216a8af55f05e5a7a69bc0d9b5",
     "reading": {
      "large": 0,
-     "overLimit": 14363,
+     "overLimit": 0,
      "binaries": 0,
-     "otherSource": 1793,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -14927,7 +14929,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -14941,15 +14943,16 @@
     "files": 1500,
     "filesSha256": "71d364bdb54afbf45c6fcf3dde4b8f9768bc5cb8caec67dada3348107fc85d23",
     "reading": {
-     "large": 29,
-     "overLimit": 293,
+     "large": 0,
+     "overLimit": 0,
      "binaries": 0,
      "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     },
     "changes": {
@@ -16725,7 +16728,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -16741,13 +16744,14 @@
     "reading": {
      "large": 0,
      "overLimit": 0,
-     "binaries": 2,
-     "otherSource": 8392,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 170,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
@@ -17123,7 +17127,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [],
@@ -17131,15 +17135,16 @@
     "files": 1007,
     "filesSha256": "1ee25d1c29e1ecb24415ef5abd6663d9a1b2f6dfd84a7ddeadf802b01c7d970f",
     "reading": {
-     "large": 5,
+     "large": 0,
      "overLimit": 0,
      "binaries": 0,
-     "otherSource": 6644,
+     "otherSource": 0,
      "links": 0,
-     "submodules": 5,
+     "submodules": 0,
      "lfs": 0,
-     "read": 1007,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
@@ -20139,7 +20144,7 @@
      }
     ],
     "findings": [],
-    "commit": "3dd9d36273c0473a70315889d9f33ba0d13859b8",
+    "commit": "caefeef9a1344056932d8e386457819422aa9c4b",
     "files": 170,
     "filesSha256": "da1a9499a5813384e1092df735f0ede0e85b072c6071486f6575a9646179c098",
     "reading": {
@@ -20155,15 +20160,14 @@
      "source": "outside"
     },
     "changes": {
-     "from": "51fb2d7f802bff3241c13639ce2cbd5730de269a",
+     "from": "3dd9d36273c0473a70315889d9f33ba0d13859b8",
      "at": "2026-12-25",
      "findings": [],
-     "rulesChanged": true,
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 0,
+     "added": 1,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -24477,7 +24481,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -24493,15 +24497,16 @@
      }
     ],
     "reading": {
-     "large": 5,
-     "overLimit": 5856,
-     "binaries": 2,
-     "otherSource": 539,
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
@@ -24740,7 +24745,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -24766,15 +24771,16 @@
      }
     ],
     "reading": {
-     "large": 1,
+     "large": 0,
      "overLimit": 0,
-     "binaries": 7,
-     "otherSource": 349,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 870,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
@@ -24874,7 +24880,7 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": null
      }
     ],
     "findings": [
@@ -24895,15 +24901,16 @@
      }
     ],
     "reading": {
-     "large": 1,
-     "overLimit": 3931,
-     "binaries": 2,
-     "otherSource": 2951,
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0,
      "links": 0,
      "submodules": 0,
      "lfs": 0,
-     "read": 1500,
-     "coverage": "partial",
+     "read": 0,
+     "coverage": "none",
+     "reason": "size",
      "source": "outside"
     }
    }
