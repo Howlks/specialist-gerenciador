@@ -44,7 +44,7 @@ The installer puts a small agent in your home folder, creates the shortcut and o
 gh attestation verify specialist-agent-<version>.tgz --repo Howlks/specialist-gerenciador
 ```
 
-A Release without a `.tgz.sigstore.json` file is from before the signatures: compare the sha256 with its `SHA256SUMS.txt`. When it updates itself, the agent makes both checks on its own. The installers check only the sha256.
+A Release without a `.tgz.sigstore.json` file is from before the signatures: compare the sha256 with its `SHA256SUMS.txt`. When it updates itself, the agent makes both checks on its own and refuses a version without a signature. The installers check only the sha256.
 
 <p align="center"><img src="docs/screenshots/en-1-installed.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 

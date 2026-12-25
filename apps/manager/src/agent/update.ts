@@ -134,9 +134,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     try {
       const data = await downloadPackage(v)
       if (sha256(data) !== v.sha256) throw new Error('the downloaded package does not match the published sha256')
-      const signature = await (d.signature ?? checkSignature)({ url: v.url, sha256: v.sha256, dir: join(dir, 'trust'), fetch: d.fetch })
-      // A Release from before the signed ones has no signature: the sha256 alone lets it in, as it always did.
-      if (signature === 'absent') d.log.warn('this release has no signature: only the sha256 was checked', { version: v.version })
+      await (d.signature ?? checkSignature)({ url: v.url, sha256: v.sha256, dir: join(dir, 'trust'), fetch: d.fetch })
       remove(tmp)
       extractTgz(data, tmp)
       if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('the package has no agent')
@@ -144,7 +142,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       remove(final)
       renameSync(join(tmp, 'package'), final)
       remove(tmp)
-      d.log.info('new version ready', { version: v.version, signature })
+      d.log.info('new version ready', { version: v.version, signature: 'verified' })
       const ready = set({ status: 'ready', percent: 100 })
       maybeInstall()
       return ready

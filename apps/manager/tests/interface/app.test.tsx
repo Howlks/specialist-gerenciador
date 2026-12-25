@@ -153,7 +153,7 @@ describe('window in demo mode', () => {
     expect(await screen.findByRole('button', { name: 'Como atualizar' })).toBeTruthy()
     // A signature problem is never silent (agent-self-update R20).
     act(() => store.set({ update: { status: 'error', failure: 'signature', version: '9.9.9', percent: null, manual: false } }))
-    expect(await screen.findByText(/assinatura da versão 9\.9\.9 não confere/)).toBeTruthy()
+    expect(await screen.findByText(/assinatura da versão 9\.9\.9 não existe ou não confere/)).toBeTruthy()
     act(() => store.set({ update: { status: 'error', failure: 'signature-unchecked', version: '9.9.9', percent: null, manual: false } }))
     expect(await screen.findByText(/Não consegui conferir a assinatura da versão 9\.9\.9/)).toBeTruthy()
   })

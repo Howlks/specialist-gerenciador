@@ -239,6 +239,6 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
-- [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature and a signature of the catalog itself.
+- [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases that the agent requires: a signature of the catalog itself.
 
 <!-- index:end -->
