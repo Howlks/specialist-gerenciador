@@ -155,12 +155,21 @@ describe('the path (R4, R6)', () => {
 
   it('an item that works with the AI but has no path here says so and links to the author, never "only in Claude Code"', () => {
     act(() => changeState((e) => ({ ...e, ia: 'cursor' })))
-    const works = ITEMS.find((m) => m.id === 'github-mcp')!
+    const works = ITEMS.find((m) => m.kind === 'mcp' && securityLevel(m) && !isBlocked(m) && webPath('cursor', m, { packs: PACKS }).kind === 'none' && itemAttributes(m, { packs: PACKS }).target.includes('cursor'))!
     renderBox([works])
     expect(document.body.textContent).toContain('Funciona com o Cursor, mas o site ainda não tem o caminho pronto. Siga o guia do autor:')
     expect(screen.getByRole('link', { name: new RegExp(`^${works.name}`) }).getAttribute('href')).toBe(`https://github.com/${works.repo}`)
     expect(screen.queryByText(PT.t('iwa.claudeOnly'))).toBeNull()
     expect(screen.queryByText(PT.t('iwa.today'))).toBeNull()
+  })
+
+  it('GitHub MCP gives the author\'s Docker command and the link, with no token in either', () => {
+    const github = ITEMS.find((m) => m.id === 'github-mcp')!
+    const run = 'docker run -i --rm -p 127.0.0.1:8085:8085 -e GITHUB_OAUTH_CALLBACK_PORT=8085 ghcr.io/github/github-mcp-server'
+    expect(`${github.mcp!.command} ${github.mcp!.args!.join(' ')}`).toBe(run)
+    expect(webPath('claude', github, { packs: PACKS })).toMatchObject({ kind: 'commands', commands: [`claude mcp add --scope user github -- ${run}`] })
+    for (const ia of ['cursor', 'vscode'] as const) expect(webPath(ia, github, { packs: PACKS }).kind).toBe('link')
+    expect(JSON.stringify(github)).not.toMatch(/PERSONAL_ACCESS_TOKEN|YOUR_/)
   })
 
   it('a list goes item by item, with the items with no path together at the end (R5)', () => {

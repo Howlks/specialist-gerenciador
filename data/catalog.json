@@ -10876,24 +10876,41 @@
    "lvl": "medium",
    "req": {},
    "ctx": 3,
-   "need": [],
+   "need": [
+    "docker",
+    "claude"
+   ],
    "i": {
-    "t": "info",
-    "msg": "Abra github.com/github/github-mcp-server, entre em docs/installation-guides e siga o guia da sua IA. Prefira entrar com a conta; se usar um token, dê só as permissões necessárias."
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user github -- docker run -i --rm -p 127.0.0.1:8085:8085 -e GITHUB_OAUTH_CALLBACK_PORT=8085 ghcr.io/github/github-mcp-server"
+    ]
+   },
+   "mcp": {
+    "command": "docker",
+    "args": [
+     "run",
+     "-i",
+     "--rm",
+     "-p",
+     "127.0.0.1:8085:8085",
+     "-e",
+     "GITHUB_OAUTH_CALLBACK_PORT=8085",
+     "ghcr.io/github/github-mcp-server"
+    ]
    },
    "targets": [
     "chatgpt",
     "other"
    ],
    "access": "account",
-   "run": "Peça um resumo das issues abertas de um repositório.",
-   "note": "A IA pode criar e alterar coisas na sua conta. Issues de outras pessoas podem trazer instruções escondidas: revise antes de aprovar.",
+   "run": "Com o Docker Desktop aberto, peça um resumo das issues abertas de um repositório. Na primeira vez, a IA mostra o link para você entrar no GitHub: não precisa criar token.",
+   "note": "Uma IA aberta por vez: a porta 8085 fica ocupada, e a entrada no GitHub vale até você fechar a IA. A IA pode criar e alterar coisas na sua conta. Issues de outras pessoas podem trazer instruções escondidas: revise antes de aprovar.",
    "en": {
     "sub": "Official: the AI in your GitHub",
     "what": "GitHub's official connector. The AI reads repositories, organizes issues, follows pull requests and sees why a check failed.",
-    "run": "Ask for a summary of the open issues in a repository.",
-    "note": "The AI can create and change things in your account. Other people's issues can carry hidden instructions: review before approving.",
-    "msg": "Open github.com/github/github-mcp-server, go to docs/installation-guides and follow the guide for your AI. Prefer signing in with your account; if you use a token, give it only the permissions it needs.",
+    "run": "With Docker Desktop open, ask for a summary of the open issues in a repository. The first time, the AI shows the link for you to sign in to GitHub: no token to create.",
+    "note": "One open AI at a time: port 8085 stays busy, and the GitHub sign-in lasts until you close the AI. The AI can create and change things in your account. Other people's issues can carry hidden instructions: review before approving.",
     "powers": [
      "Reads your repositories' code and history",
      "Creates and organizes issues and pull requests",
