@@ -1,8 +1,12 @@
 // The "O que foi lido" block and the seal tip (full-catalog-scan R11 and R13).
 import { describe, expect, it } from 'vitest'
-import { readingText, readingTip, readReading } from '../src/security-reading.ts'
+import { neverChecked, readingText as text, readingTip as tip, readReading, readState } from '../src/security-reading.ts'
 
 const base = { read: 12, large: 0, overLimit: 0, binaries: 0, otherSource: 0, source: 'repo' }
+
+type Lang = 'pt' | 'en'
+const readingText = (reading: unknown, lang: Lang) => text({ reading }, lang)
+const readingTip = (reading: unknown, lang: Lang) => tip({ reading }, lang)
 
 describe('security.reading', () => {
   it('a full reading: the count, nothing left out, no tip', () => {
@@ -26,13 +30,31 @@ describe('security.reading', () => {
     expect(readingText({ ...none, reason: 'size' }, 'pt')!.coverage).toContain('grande demais')
     expect(readingText({ ...none, reason: 'clone' }, 'en')!.coverage).toContain('could not be downloaded')
     expect(readingText(none, 'pt')!.coverage).toBe('O código não foi lido.')
-    expect(readingTip(none, 'pt')).toBe('Código não lido.')
+    expect(readingTip(none, 'pt')).toBe('O código não foi lido.')
+  })
+
+  it('nothing read this time, with an earlier reading: says whose the warnings are', () => {
+    const security = { reading: { ...base, read: 0, coverage: 'none', reason: 'size' }, commit: '19472b6abfe79a308849ae102cc9cfa4d8c25eb5', files: 1431, checkedAt: '2026-12-09' }
+    expect(readState(security)).toMatchObject({ codeRead: false, earlier: { files: 1431, date: '2026-12-09' } })
+    expect(text(security, 'pt')!.coverage).toBe('O código não foi lido na última análise: o repositório é grande demais para a análise. O resultado mostrado vem de uma leitura anterior, do commit 19472b6 (1.431 arquivos).')
+    expect(text(security, 'en')!.coverage).toBe('The code was not read in the latest analysis: the repository is too large for the analysis. The result shown comes from an earlier reading, of commit 19472b6 (1,431 files).')
+    expect(tip(security, 'en')).toBe('The code was not read in the latest analysis.')
+    expect(readState({ ...security, commit: undefined }).earlier).toBeNull()
+  })
+
+  it('without the field, the content check says whether the code was read', () => {
+    const checks = (ok: boolean | null) => ({ checks: [{ id: 'conteudo', ok }] })
+    expect([readState(checks(false)).codeRead, readState(checks(null)).codeRead]).toEqual([true, false])
+    expect([tip(checks(true), 'pt'), tip(checks(null), 'pt')]).toEqual(['', 'O código não foi lido.'])
+  })
+
+  it('the block ends with what no analysis checks', () => {
+    for (const lang of ['pt', 'en'] as const) expect(readingText({ ...base, coverage: 'full' }, lang)!.never).toEqual(neverChecked(lang))
   })
 
   it('without the field or with an unknown coverage there is no block, and a bad counter is not shown', () => {
     for (const v of [undefined, null, 'x', {}, { coverage: 'x' }]) {
       expect(readingText(v, 'pt')).toBeNull()
-      expect(readingTip(v, 'pt')).toBe('')
     }
     expect(readReading({ coverage: 'partial', read: '9', large: -1, binaries: 1.5, source: '<b>' })).toEqual({ read: 0, large: 0, overLimit: 0, binaries: 0, otherSource: 0, coverage: 'partial', source: null, reason: null })
   })

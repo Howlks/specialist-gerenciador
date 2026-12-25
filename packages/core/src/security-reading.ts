@@ -1,5 +1,6 @@
 // What the security analysis read and what it left out (`security.reading`, operations/catalog-security.md R26), with the
-// texts in both languages: the site, the manager and the terminal show the same lines.
+// texts in both languages. The only source: the security section, the item's report, the seal tip, the item guide and the
+// connector take their sentences from here, so they never say different things about one item.
 
 /** The counters of what was not read, in the order they show. */
 export const NOT_READ = ['large', 'overLimit', 'binaries', 'otherSource'] as const
@@ -33,6 +34,28 @@ export function readReading(value: unknown): SecurityReading | null {
   }
 }
 
+export interface ReadState {
+  reading: SecurityReading | null
+  /** The last analysis read the code; without `reading`, what the `conteudo` check says. */
+  codeRead: boolean
+  /**
+   * The last analysis did not read the code, but an earlier one did, and the findings, the commit and the hash shown come
+   * from it: its commit, how many files and the date (catalog-security R25).
+   */
+  earlier: { commit: string; files: number; date: string | null } | null
+}
+
+/** The one answer to "was the code of this item read?", from `security`. */
+export function readState(security: unknown): ReadState {
+  const s = (security && typeof security === 'object' ? security : {}) as Record<string, unknown>
+  const reading = readReading(s.reading)
+  const checks = (Array.isArray(s.checks) ? s.checks : []) as ({ id?: unknown; ok?: unknown } | null)[]
+  const codeRead = reading ? reading.coverage !== 'none' : checks.some((c) => c?.id === 'conteudo' && typeof c.ok === 'boolean')
+  const commit = typeof s.commit === 'string' && /^[0-9a-f]{7,40}$/.test(s.commit) ? s.commit : null
+  const files = count(s.files)
+  return { reading, codeRead, earlier: reading && !codeRead && commit && files ? { commit, files, date: typeof s.checkedAt === 'string' ? s.checkedAt : null } : null }
+}
+
 type Lang = 'pt' | 'en'
 const number = (n: number, lang: Lang) => n.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US')
 const plural = (n: number, lang: Lang, one: string, many: string) => `${number(n, lang)} ${n === 1 ? one : many}`
@@ -60,6 +83,43 @@ const LEFT_OUT: Record<NotRead, Record<Lang, readonly [string, string]>> = {
 export const leftOutLines = (r: Pick<SecurityReading, NotRead>, lang: Lang): string[] =>
   NOT_READ.filter((k) => r[k] > 0).map((k) => plural(r[k], lang, ...LEFT_OUT[k][lang]))
 
+/** What no analysis of this catalog checks, whatever the item (`operations/catalog-security.md`). */
+const NEVER_CHECKED: Record<Lang, readonly string[]> = {
+  pt: [
+    'Um pedido enganoso para a IA escrito em linguagem comum, sem nenhum sinal que o robô conheça',
+    'O que um comando automático (hook) faz além dos padrões perigosos conhecidos',
+    'Senhas e chaves esquecidas no código',
+    'O conteúdo de arquivos binários',
+  ],
+  en: [
+    'A trick request to the AI written in everyday language, with no sign the bot knows',
+    'What an automatic command (hook) does beyond the known dangerous patterns',
+    'Passwords and keys left in the code',
+    'What is inside binary files',
+  ],
+}
+export const neverChecked = (lang: Lang): string[] => [...NEVER_CHECKED[lang]]
+
+/** How much of the code was read, in one or two sentences; null without `security.reading`. */
+export function coverageText(security: unknown, lang: Lang): string | null {
+  const { reading: r, earlier } = readState(security)
+  if (!r) return null
+  const pt = lang === 'pt'
+  const files = (n: number) => plural(n, lang, pt ? 'arquivo' : 'file', pt ? 'arquivos' : 'files')
+  if (r.coverage === 'full') return pt ? `Leitura completa: ${files(r.read)}, tudo o que a análise lê neste repositório.` : `Full reading: ${files(r.read)}, everything the analysis reads in this repository.`
+  if (r.coverage === 'partial') return pt ? `Leitura parcial: ${files(r.read)}.` : `Partial reading: ${files(r.read)}.`
+  const why =
+    r.reason === 'size'
+      ? pt ? ': o repositório é grande demais para a análise' : ': the repository is too large for the analysis'
+      : r.reason === 'clone'
+        ? pt ? ': não deu para baixar o repositório' : ': the repository could not be downloaded'
+        : ''
+  const line = readingTip(security, lang).slice(0, -1) + why + '.'
+  if (!earlier) return line
+  const from = `${earlier.commit.slice(0, 7)} (${files(earlier.files)})`
+  return `${line} ${pt ? `O resultado mostrado vem de uma leitura anterior, do commit ${from}.` : `The result shown comes from an earlier reading, of commit ${from}.`}`
+}
+
 export interface ReadingText {
   title: string
   coverage: string
@@ -67,24 +127,17 @@ export interface ReadingText {
   leftOutTitle: string
   leftOut: string[]
   source: string
+  /** What the analysis checks in no item. */
+  neverTitle: string
+  never: string[]
 }
 
 /** The "O que foi lido" block of an item, or null without `security.reading`. */
-export function readingText(value: unknown, lang: Lang): ReadingText | null {
-  const r = readReading(value)
-  if (!r) return null
+export function readingText(security: unknown, lang: Lang): ReadingText | null {
+  const { reading: r } = readState(security)
+  const coverage = coverageText(security, lang)
+  if (!r || !coverage) return null
   const pt = lang === 'pt'
-  const files = plural(r.read, lang, pt ? 'arquivo' : 'file', pt ? 'arquivos' : 'files')
-  const coverage = {
-    full: pt ? `Leitura completa: ${files}, tudo o que a análise lê neste repositório.` : `Full reading: ${files}, everything the analysis reads in this repository.`,
-    partial: pt ? `Leitura parcial: ${files}.` : `Partial reading: ${files}.`,
-    none:
-      r.reason === 'size'
-        ? pt ? 'O código não foi lido: o repositório é grande demais para a análise.' : 'The code was not read: the repository is too large for the analysis.'
-        : r.reason === 'clone'
-          ? pt ? 'O código não foi lido: não deu para baixar o repositório.' : 'The code was not read: the repository could not be downloaded.'
-          : pt ? 'O código não foi lido.' : 'The code was not read.',
-  }[r.coverage]
   const source =
     r.source === 'repo'
       ? pt ? 'A instalação usa os arquivos deste repositório.' : 'The install uses the files in this repository.'
@@ -99,13 +152,16 @@ export function readingText(value: unknown, lang: Lang): ReadingText | null {
     leftOutTitle: pt ? 'Ficou de fora:' : 'Left out:',
     leftOut: leftOutLines(r, lang),
     source,
+    neverTitle: pt ? 'O que esta análise não confere, em nenhum item' : 'What this analysis does not check, in any item',
+    never: neverChecked(lang),
   }
 }
 
-/** What the seal tip adds: "Leitura parcial." or "Código não lido."; empty with a full reading or without `security.reading`. */
-export function readingTip(value: unknown, lang: Lang): string {
-  const c = readReading(value)?.coverage
-  if (c === 'partial') return lang === 'pt' ? 'Leitura parcial.' : 'Partial reading.'
-  if (c === 'none') return lang === 'pt' ? 'Código não lido.' : 'Code not read.'
-  return ''
+/** What the seal tip and the guide's summary add: a partial reading or a code that was not read; empty with a full reading. */
+export function readingTip(security: unknown, lang: Lang): string {
+  const { reading, codeRead, earlier } = readState(security)
+  if (reading?.coverage === 'partial') return lang === 'pt' ? 'Leitura parcial.' : 'Partial reading.'
+  if (codeRead) return ''
+  if (earlier) return lang === 'pt' ? 'O código não foi lido na última análise.' : 'The code was not read in the latest analysis.'
+  return lang === 'pt' ? 'O código não foi lido.' : 'The code was not read.'
 }

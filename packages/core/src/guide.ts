@@ -48,10 +48,6 @@ const LAYER_NAME: Record<SecurityLayer, GuideLayer> = {
   reputacao: 'reputation',
 }
 
-/** Why part of the files was left out of the analysis (`security.reading`, `operations/catalog-security.md` R26). */
-export const NOT_READ_REASONS = ['large', 'overLimit', 'binaries', 'otherSource'] as const
-export type NotReadReason = (typeof NOT_READ_REASONS)[number]
-
 /**
  * Which version the install takes: the analyzed `commit`, an `exact` package version written in the command, or the
  * author's `latest`, which may be newer than the analyzed one. Null when the data does not say.
@@ -60,10 +56,8 @@ export type InstalledVersion = 'commit' | 'exact' | 'latest' | null
 
 export interface GuideRead {
   layers: { layer: GuideLayer; read: boolean }[]
-  /** How many files the analysis read, or null when it was not recorded. */
-  files: number | null
-  /** Files left out, by reason; only the reasons with at least one. */
-  skipped: Partial<Record<NotReadReason, number>>
+  /** `security` as the catalog has it: how much was read and what stayed out is said by `security-reading.ts`. */
+  security: unknown
   /** `ok`, `warning` or `risk`; curation's review wins. */
   level: string | null
   label: SecurityLabel | null
@@ -189,23 +183,16 @@ export function stepEffect(step: Step, manual = false): Effect | null {
 }
 
 const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
-const count = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
 
 /** What the security analysis read, per layer; null without `security`. */
 export function guideRead(m: CatalogItem): GuideRead | null {
   const layers = securityLayers(m)
   if (!layers) return null
-  const s = m.security as { files?: unknown; checkedAt?: unknown; commit?: unknown; reading?: Record<string, unknown> | null }
+  const s = m.security as { checkedAt?: unknown; commit?: unknown }
   const label = securityLabel(m)
-  const skipped: GuideRead['skipped'] = {}
-  for (const reason of NOT_READ_REASONS) {
-    const n = count(s.reading?.[reason])
-    if (n) skipped[reason] = n
-  }
   return {
     layers: layers.map((l) => ({ layer: LAYER_NAME[l.id], read: l.read })),
-    files: count(s.files),
-    skipped,
+    security: m.security,
     level: securityLevel(m),
     label,
     findings: layers.reduce((n, l) => n + l.findings.length, 0),

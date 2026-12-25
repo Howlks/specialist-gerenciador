@@ -49,7 +49,7 @@ export function securityTip(m: Item, T: Translator): string {
   const k = summaryKey(m)
   if (!k) return ''
   const d = securityDate(m, T)
-  const reading = readingTip(m.security?.reading, T.lang)
+  const reading = readingTip(m.security, T.lang)
   return T.t(k) + (d ? ' ' + T.t('security.when', { d }) : '') + (review(m) ? ' ' + T.t('security.reviewed') : '') + (reading ? ' ' + reading : '')
 }
 

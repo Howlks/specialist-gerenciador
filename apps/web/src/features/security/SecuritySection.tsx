@@ -26,7 +26,7 @@ export function SecuritySection({ item }: { item: Item }) {
   const checks = orderedChecks(item)
   // The label next to the summary (security-phase-2 R13). Risk has none: the seal already says it.
   const label = labelOf(item)
-  const reading = readingText(item.security?.reading, T.lang)
+  const reading = readingText(item.security, T.lang)
   const packages = packagesText(item.security?.packages, item.repo, T.lang)
   return (
     <div className={s.section}>
@@ -70,6 +70,14 @@ export function SecuritySection({ item }: { item: Item }) {
               </>
             )}
             {reading.source && <p>{reading.source}</p>}
+            <details>
+              <summary>{reading.neverTitle}</summary>
+              <ul>
+                {reading.never.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
           </div>
         </div>
       )}

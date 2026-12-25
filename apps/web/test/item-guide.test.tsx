@@ -30,7 +30,7 @@ const open = (id: string) =>
 const guide = (name: RegExp = /Entenda antes de instalar/) => screen.getByRole('region', { name })
 
 describe('item guide in the drawer', () => {
-  it('says what a connector is, what changes and what the analysis read, in Portuguese and then in English', () => {
+  it('says what a connector is, what changes and what the analysis found, in Portuguese and then in English', () => {
     open('playwright-mcp')
     expect(guide().textContent).toMatch(/Um conector: uma ponte/)
     expect(within(guide()).getByRole('heading', { name: 'O que muda no seu computador' })).toBeTruthy()
@@ -52,20 +52,26 @@ describe('item guide in the drawer', () => {
     changeState((e) => ({ ...e, have: ['kokoro'] }))
     open('kokoro')
     expect(within(guide()).queryByRole('heading', { name: 'O que muda no seu computador' })).toBeNull()
-    expect(within(guide()).getByRole('heading', { name: 'O que a análise leu' })).toBeTruthy()
+    expect(within(guide()).getByRole('heading', { name: 'O que a análise achou' })).toBeTruthy()
   })
 
-  it('an item without an analysis says so, and has no list of what was read', () => {
+  it('an item without an analysis says so, and does not send to the Security tab', () => {
     const item = itemById('kokoro')!
     const saved = item.security
     delete (item as { security?: unknown }).security
     try {
       open('kokoro')
       expect(guide().textContent).toMatch(/ainda não passou pela análise/)
-      expect(guide().querySelector('details')).toBeNull()
+      expect(guide().textContent).not.toMatch(/aba Segurança/)
     } finally {
       Object.assign(item, { security: saved })
     }
+  })
+
+  it('says what the analysis found and leaves what was read to the Security tab, said once', () => {
+    open('kokoro')
+    expect(guide().textContent).toContain('O que foi lido, o que ficou de fora e os avisos estão na aba Segurança.')
+    expect(guide().textContent).not.toMatch(/Leitura (completa|parcial): |Ficou de fora:/)
   })
 
   it('never promises safety', () => {

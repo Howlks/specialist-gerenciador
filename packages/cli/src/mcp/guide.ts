@@ -3,9 +3,10 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { itemGuide, type ItemGuide } from '@specialist-agent/core/guide'
-import { guideText, neverChecked } from '@specialist-agent/core/guide-texts'
+import { guideText } from '@specialist-agent/core/guide-texts'
 import type { PlannedItem } from '@specialist-agent/core/plan'
 import { resolveDeps } from '@specialist-agent/core/resolve'
+import { neverChecked } from '@specialist-agent/core/security-reading'
 import type { CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
 import { claudeDir, defaultBase } from '../context.ts'
 
@@ -13,8 +14,8 @@ type Lang = 'pt' | 'en'
 
 /** What the analysis read, in sentences. Never null: an item without an analysis says so, also in compact mode. */
 function analysis(g: ItemGuide, lang: Lang) {
-  const { summary, read, notRead, version } = guideText(g, lang).security
-  return { analyzed: !!g.read, summary, read, notRead, version }
+  const { summary, coverage, read, notRead, version } = guideText(g, lang).security
+  return { analyzed: !!g.read, summary, coverage, read, notRead, version }
 }
 
 /** The changes and what the item asks for. */

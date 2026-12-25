@@ -24,12 +24,14 @@ async function mount(id: string, { lang = 'pt', installed = false }: { lang?: 'p
 }
 
 describe('the item guide in the manager', () => {
-  test('says what it is, what changes in this computer and what the analysis read, in both languages', async () => {
+  test('says what it is, what changes in this computer and what the analysis found, in both languages', async () => {
     const pt = await mount('kokoro')
     expect(screen.getByRole('heading', { name: 'O que muda no seu computador' })).toBeTruthy()
     expect(pt.text()).toContain(pt.base)
     expect(pt.text()).toMatch(/Nada muda antes de você confirmar/)
     expect(pt.text()).not.toMatch(/\bsegur[oa]\b/i)
+    expect(pt.text()).toContain('estão na aba Segurança')
+    expect(pt.text()).not.toMatch(/Leitura (completa|parcial): |Ficou de fora/)
     cleanup()
     const en = await mount('kokoro', { lang: 'en' })
     expect(screen.getByRole('heading', { name: 'What changes on your computer' })).toBeTruthy()
@@ -39,7 +41,7 @@ describe('the item guide in the manager', () => {
   test('an installed item keeps the explanation and drops the changes', async () => {
     const { text } = await mount('kokoro', { installed: true })
     expect(screen.queryByRole('heading', { name: 'O que muda no seu computador' })).toBeNull()
-    expect(screen.getByRole('heading', { name: 'O que a análise leu' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'O que a análise achou' })).toBeTruthy()
     expect(text()).toMatch(/Um modelo ou ferramenta de IA/)
   })
 })

@@ -65,7 +65,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       </div>
     )
   }
-  const reading = readingText(sg.reading, en ? 'en' : 'pt')
+  const reading = readingText(sg, en ? 'en' : 'pt')
   const packages = packagesText(sg.packages, m.repo, en ? 'en' : 'pt')
   const note = sg.reviewed && ((en && sg.reviewed.noteEn) || sg.reviewed.note)
   return (
@@ -110,6 +110,14 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
               {reading.leftOut.length > 0 && ` ${reading.leftOutTitle} ${reading.leftOut.join('; ')}.`}
             </div>
             {reading.source && <div className={s.small}>{reading.source}</div>}
+            <details className={s.never}>
+              <summary>{reading.neverTitle}</summary>
+              <ul>
+                {reading.never.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
           </div>
         )}
         {packages && (

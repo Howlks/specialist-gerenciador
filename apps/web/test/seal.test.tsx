@@ -86,7 +86,7 @@ describe('security section of the drawer', () => {
   it('the block says what was read and what was left out, and is absent without security.reading (R5)', () => {
     const plugin = itemById('superpowers')!
     const { body } = shown(plugin, { reading: READING })
-    for (const part of ['O que foi lido', 'Leitura parcial: 12 arquivos.', 'Ficou de fora:', '3 arquivos com mais de 300 KB', '1 programa já compilado', 'só como referência']) expect(body, part).toContain(part)
+    for (const part of ['O que foi lido', 'Leitura parcial: 12 arquivos.', 'Ficou de fora:', '3 arquivos com mais de 300 KB', '1 programa já compilado', 'só como referência', 'O que esta análise não confere']) expect(body, part).toContain(part)
     expect(body).not.toContain('além do limite')
     expect(shown(plugin).body).not.toContain('O que foi lido')
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
@@ -102,7 +102,7 @@ describe('security section of the drawer', () => {
   it('the seal tip says a partial or missing reading, and nothing more for a full one (R4)', () => {
     const tip = (coverage: string) => securityTip({ ...itemById('superpowers')!, security: security({ reading: { ...READING, coverage } }) } as Item, PT)
     expect(tip('partial')).toMatch(/Leitura parcial\.$/)
-    expect(tip('none')).toMatch(/Código não lido\.$/)
+    expect(tip('none')).toMatch(/O código não foi lido\.$/)
     expect(tip('full')).not.toMatch(/Leitura|não lido/)
   })
 })
