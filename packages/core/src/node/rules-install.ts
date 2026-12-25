@@ -3,7 +3,7 @@
 // changed or removed, and only while it is as this program left it. The plan reads; `applyRule` writes, after a copy of
 // what was there.
 import { createHash } from 'node:crypto'
-import { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, copyFileSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { HOME_FOLDER, REMOVED_FOLDER, claudePaths, codexPaths, cursorPaths, estimateTokens, isProtected, parseFrontmatter, readJson, type Ai, type Environment } from 'specialist-context'
 import { hasSecret } from '../backup/secrets.ts'
@@ -167,15 +167,30 @@ export interface RulePlan {
   problems: { ai: Ai; problem: RuleProblem; file: string }[]
 }
 
-/** A strict UTF-8 text that keeps a byte order mark, so what is not ours goes back byte for byte. */
-function readExact(file: string): { text: string } | { problem: RuleProblem } | null {
+const isLink = (file: string) => {
   try {
-    const st = lstatSync(file)
-    if (st.isSymbolicLink()) return { problem: 'link' }
+    return lstatSync(file).isSymbolicLink()
+  } catch {
+    return false
+  }
+}
+
+/** A strict UTF-8 text that keeps a byte order mark, so what is not ours goes back byte for byte. */
+function readExact(file: string): { text: string; mode: number } | { problem: RuleProblem } | null {
+  let fd: number | null = null
+  try {
+    // What is checked and what is read come from the same open file. Without O_NONBLOCK, a pipe with this name would hold the open.
+    fd = openSync(file, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0))
+    const st = fstatSync(fd)
+    if (isLink(file)) return { problem: 'link' }
     if (!st.isFile()) return { problem: 'unreadable' }
-    return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(file)) }
+    return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(fd)), mode: st.mode }
   } catch (e) {
+    // A link to nothing is there, although the file it leads to is not.
+    if (isLink(file)) return { problem: 'link' }
     return ['ENOENT', 'ENOTDIR'].includes((e as NodeJS.ErrnoException).code ?? '') ? null : { problem: 'unreadable' }
+  } finally {
+    if (fd !== null) closeSync(fd)
   }
 }
 
@@ -218,7 +233,7 @@ function findBlock(text: string, name: string): Found | 'damaged' | null {
   const starts = text.split(`${START}${name} `).length - 1
   const ends = text.split(`${END}${name} -->`).length - 1
   if (!starts && !ends) return null
-  const id = name.replace(/\./g, '\\.')
+  const id = name.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
   const m = new RegExp(`(?<=^\\ufeff?|\\n)${START}${id} ([0-9a-f]{16}) gap=([0-2])( new)? -->\\r?\\n([\\s\\S]*?)\\r?\\n${END}${id} -->(?=\\r?\\n|$)`).exec(text)
   if (starts !== 1 || ends !== 1 || !m) return 'damaged'
   return { from: m.index, to: m.index + m[0].length, gap: Number(m[2]), made: !!m[3], text: m[4]!, edited: print(m[4]!) !== m[1] }
@@ -362,7 +377,7 @@ export function applyRule(env: Environment, plan: RulePlan, { project = false, n
       try {
         const found = readExact(file)
         if ((found && 'text' in found ? found.text : found) !== before || (project && !staysIn(env.project!, file))) return { target, ok: false, error: 'changed' }
-        if (before === null) {
+        if (!found || !('text' in found)) {
           mkdirSync(dirname(file), { recursive: true })
           // `wx` fails when anything is already there, a broken link included.
           writeFileSync(file, after!, { flag: 'wx' })
@@ -373,7 +388,7 @@ export function applyRule(env: Environment, plan: RulePlan, { project = false, n
         else {
           const temp = `${file}.${process.pid}.sa-tmp`
           try {
-            writeFileSync(temp, after, { flag: 'wx', mode: statSync(file).mode })
+            writeFileSync(temp, after, { flag: 'wx', mode: found.mode })
             renameSync(temp, file)
           } catch (e) {
             try {
