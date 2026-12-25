@@ -281,7 +281,7 @@ export function createTools({
     search_catalog({ query, kind, limit = SEARCH_ITEMS }) {
       const rules = readRules()
       if ('error' in rules) return { ...rules, items: [] }
-      const search = (cat: Catalog) => searchRequest(String(query ?? ''), cat, { kind: kind ? String(kind) : undefined })
+      const search = (part: Catalog) => searchRequest(String(query ?? ''), catalog, { kind: kind ? String(kind) : undefined, allowed: part })
       const allowed = withoutRefused(catalog, rules.byId, rules.sources)
       const { packs, items } = search(allowed)
       // Only a count: the AI does not offer what an install would refuse, and does not say the catalog has nothing either.

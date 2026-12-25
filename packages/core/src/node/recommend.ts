@@ -108,7 +108,7 @@ const targetOf = (ai: Ai): string => (ai === 'claude' ? 'claude-code' : ai)
 /** What `search_catalog` answers for the same words, in the same order, without what this AI cannot install or should not be told to: the two tools never disagree. */
 function installAdvice(cat: Catalog, task: string, installed: ReadonlySet<string>, { ai, os, lang, policy = [] }: RecommendOptions, judged: Record<string, CatalogItem>): AdvisedInstall[] {
   const names = categoryNames(cat)
-  const { packs, items } = searchRequest(task, withoutRefused(cat, judged, policy))
+  const { packs, items } = searchRequest(task, cat, { allowed: withoutRefused(cat, judged, policy) })
   const advice: AdvisedInstall[] = []
   for (const m of items) {
     if (advice.length === MAX_INSTALL) break
