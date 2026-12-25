@@ -23,7 +23,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # The real sandbox of a connector runs here (docs/specs/core/sandboxed-connector.md): a skip is a failure.
       - run: npm test
+        env:
+          SA_ISOLATION: require
       # Claude Code's own check of the generated marketplace (docs/specs/site/install-with-ai.md R10), at a version
       # published at least 7 days before. It needs no sign-in; its HOME is a temporary folder. A sample with a 12-hex
       # sha must fail: the pinned version knows the full-commit sha.

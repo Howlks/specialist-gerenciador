@@ -46,7 +46,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](manager/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
-5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
+5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](core/sandboxed-connector.md) (done on Linux) and [submit by URL](operations/submit-by-url.md) (done).
 
 Alongside the stages: [English names](planned/english-names.md), one slice per PR, in its own order, with no compatibility (P1 to P3 and slice 1 are done).
 
@@ -141,7 +141,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (36)
+### core (37)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -173,6 +173,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Reference setups](core/reference-setups.md)
+- [Sandboxed MCP connector](core/sandboxed-connector.md)
 - [Security report](core/security-report.md)
 - [Setup codes](core/setup-codes.md)
 - [Shared profiles](core/shared-profiles.md)
@@ -215,7 +216,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (16)
+### planned (15)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
@@ -229,7 +230,6 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
 - [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
-- [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature, the SBOM as a file of its own in the Release and a signature of the catalog itself.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
