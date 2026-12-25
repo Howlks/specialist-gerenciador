@@ -180,7 +180,11 @@ function checkApp(ai, app, ci) {
   const file = join(home, app.file);
   for (const folder of [cwd, join(home, "AppData", "Local"), dirname(file)]) mkdirSync(folder, { recursive: true });
   // The AI's settings file is what says that it is on the computer.
-  if (!existsSync(file)) writeFileSync(file, "{}\n");
+  try {
+    writeFileSync(file, "{}\n", { flag: "wx" });
+  } catch (e) {
+    if (e.code !== "EEXIST") throw e;
+  }
   const env = environmentFor(home, own);
   const ask = (args) => run(`${app.bin} ${args}`, { cwd, env });
   const lists = () => ({ mcp: ask(app.mcp).text, skills: app.skills && ask(app.skills).text });
