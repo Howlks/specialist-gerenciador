@@ -23,7 +23,7 @@ R9. The effect of the draft comes from `profilePreview(draft, ai)` (without the 
 R10. `profileSave(draft, isNew)` (with the key) writes `profiles.<id>` in `profiles.json`: all the fields of a profile of the user's own; of a default one, only the fields that differ from it (`core/controller-profiles.md` R4). It keeps `pinned`, `budget`, the profile's `tools` and any other key. A new profile with a taken id is refused (`exists`).
 R11. `profileDelete(id)` (with the key, after a modal) removes the entry. The user's own profile disappears; a changed default goes back to the default; an untouched default is refused (`default`), and so is a profile active in some AI (`active`).
 R12. `profilePin(name, on)` (with the key) keeps an item enabled in every profile: the "Sempre ligado" switch of the items table.
-R13. Choosing a connector's tools is not on this screen: `planned/per-tool-profile.md` owns it, because the library stores the list and does not apply it yet.
+R13. Choosing a connector's tools is not on this screen: the person writes `tools` in `profiles.json` (`core/per-tool-profile.md` R1), and saving a profile here keeps it. The confirmation of R15 shows, per connector, how many tools stay and which ones turn off.
 R14. With `profiles.json` present and unreadable (it does not read as an object), the four writes answer `unreadable` with the path and the file stays the same, byte for byte. The screen names the file and locks the changes; applying a default profile still works.
 
 **Apply and go back**

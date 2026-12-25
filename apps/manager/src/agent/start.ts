@@ -183,8 +183,8 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     openBrowser: (url) => system.openUrl(url),
     lang,
     // Until a read of what is installed succeeds, the list is unknown (null), not empty (google-account.md R18).
-    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.scannedAt ? c.entries : null, pc: c.hw?.pc }),
-    knownItem: (id) => !!c.index.byId[id],
+    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.accountEntries(), pc: c.hw?.pc }),
+    knownItem: (id) => !!c.publicIndex.byId[id],
     emit: (s) => events.emit('account', s),
   })
   const profiles = createProfiles({ ctx, catalog: () => c.catalog })

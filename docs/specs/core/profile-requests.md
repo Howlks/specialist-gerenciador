@@ -22,7 +22,7 @@ R5. The plan the terminal prints, and the answer of both tools, carry the warnin
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:399` — `ROUTES.request`, the answer (R1); `apps/manager/src/agent/profiles.ts` — `readProfileRequest` and `canShow` (R1)
+- `apps/manager/src/agent/server.ts:401` — `ROUTES.request`, the answer (R1); `apps/manager/src/agent/profiles.ts` — `readProfileRequest` and `canShow` (R1)
 - `apps/manager/src/agent/events.ts` — `sendProfile` (R2); `apps/manager/src/shared/routes.ts` — `PROFILE_REQUESTS`
 - `packages/cli/src/agent/open.ts` — `askProfile` (R3); `packages/cli/src/commands/profile.ts` — `change`, the question (R3)
 - `packages/cli/src/cache-cost.ts` — `cacheCost` and `cacheText` (R5)

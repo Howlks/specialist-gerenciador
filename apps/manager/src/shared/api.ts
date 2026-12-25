@@ -3,6 +3,7 @@
 import type { GitHubCounts } from '@specialist-agent/core/github-counts'
 import type { Catalog } from './catalog.ts'
 import type {
+  AnalysisResult,
   AccountState,
   Ai,
   AgentRemoval,
@@ -16,12 +17,17 @@ import type {
   CommunityFeed,
   TipsFile,
   Feed,
+  GitBackupInfo,
+  GitPullResult,
+  GitPushResult,
+  GitSent,
   Hardware,
   InstallAi,
   HooksView,
   Job,
   OpenSessions,
   OpenTarget,
+  OverlapView,
   OwnTrashInfo,
   Plan,
   PlanRequest,
@@ -33,6 +39,7 @@ import type {
   Progress,
   Registry,
   RestoreResult,
+  RulesView,
   ScanState,
   SecurityReport,
   SecurityReportSave,
@@ -43,6 +50,7 @@ import type {
   SkillProject,
   SkillTo,
   SettingsResult,
+  UnifyResult,
   UsageByDays,
   WebExportResult,
   WebRecord,
@@ -158,6 +166,24 @@ export interface SaCalls {
   profileRestore(ai: Ai, shown: ChangeIds): Promise<Job | null>
   /** The Claude Code sessions a change would make read everything again; reads only (manager/cache-cost-warning.md R7). */
   sessions(): Promise<OpenSessions>
+  /** The Git repository of the library backup and its last sends; no network, reads only (manager/git-backup-screen.md R2). */
+  gitBackup(): Promise<GitBackupInfo>
+  /** The plan of a send (`sent` null), or the send, only if the plan is still the one shown; only with the window key (R4, R5). `url` null: the repository kept. */
+  gitPush(url: string | null, sent: GitSent | null): Promise<GitPushResult>
+  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). */
+  gitPull(url: string | null, mark: string | null): Promise<GitPullResult>
+  /** The security analysis of an installed thing (`key`) or of a public GitHub repository (`url`); only with the window key, kept nowhere (manager/analyze-in-the-window.md R1). */
+  analyze(target: { key: string } | { url: string }, network: boolean): Promise<AnalysisResult>
+  /** The instruction and rule files each AI reads, in every conversation or also in one project (its id); reads only (manager/rules-and-overlap.md R2). */
+  rules(project: string | null): Promise<RulesView>
+  /** Creates the CLAUDE.md that reads AGENTS.md in that project, never over a file; only with the window key (R6). */
+  unifyRules(project: string): Promise<UnifyResult>
+  /** What is repeated between the global folders and the projects; reads only, in a separate thread (R8). */
+  overlap(): Promise<OverlapView>
+  /** What storing one item in the library (on: bringing it back) would do; reads only. null: it is not there to move. */
+  libraryPreview(id: string, ai: Ai, on: boolean): Promise<ProfileChange | null>
+  /** Stores the item or brings it back, as a queue job, only if the plan is still the one shown; only with the window key (R7). */
+  libraryMove(id: string, ai: Ai, on: boolean, shown: ChangeIds): Promise<Job | null>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -220,6 +246,9 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   skillPreview: true, skillCreate: true, skillProject: true,
   profiles: true, profilePreview: true, restorePreview: true, profileSave: true, profileDelete: true, profilePin: true, budgetSave: true, profileApply: true, profileRestore: true,
   sessions: true,
+  gitBackup: true, gitPush: true, gitPull: true,
+  analyze: true,
+  rules: true, unifyRules: true, overlap: true, libraryPreview: true, libraryMove: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

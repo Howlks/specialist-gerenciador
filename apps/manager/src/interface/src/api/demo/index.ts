@@ -5,6 +5,7 @@ import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
+import { policyInfo } from '../../../../shared/policy'
 import type { Catalog } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
@@ -13,14 +14,18 @@ import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, d
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
+import { demoAnalysis } from './analysis'
+import { demoGit } from './git'
+import { demoRules } from './rules'
 import { demoSecurityReport } from './security-report'
 import { demoSkill } from './skill'
+import { DEMO_POLICY, DEMO_PRIVATE, NO_POLICY, addDemoPrivate, demoPolicyCheck } from './team'
 import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm,team (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update; team: a private catalog and a policy) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -32,7 +37,12 @@ export function createDemoApi(): SaApi {
   const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
   // Sample weekly gains, so "Em alta esta semana" shows (community.md R13).
   for (const m of cat.items) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
+  const team = scenario('team')
+  if (team) addDemoPrivate(cat)
   const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
+  const policy = team ? DEMO_POLICY : NO_POLICY
+  const mayChange = (change: Parameters<typeof demoPolicyCheck>[0]) => demoPolicyCheck(change, byId, policy)
+  const linked = (list: readonly (Entry | undefined)[]) => list.flatMap((e) => (e?.itemId ? [e.itemId] : []))
   // A released commit with its change summary, so the update and "O que mudou" show them (security-phase-2 R3).
   demoRelease(byId)
   const autoLang: Lang = browserLang()
@@ -68,7 +78,7 @@ export function createDemoApi(): SaApi {
   const claudeUpdated = () => (claudeCode = { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: { kind: 'updated', version: CLAUDE_CODE_MIN, at: claudeAt() } })
   const state = (): ScanState => {
     if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null, claudeCode }
-    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode, privateCatalog: team ? DEMO_PRIVATE : null, policy: policyInfo(policy, byId, entries, (f) => f) }
     return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
   }
   let loading: Promise<void> | null = null
@@ -107,8 +117,9 @@ export function createDemoApi(): SaApi {
       settings.lastCheck = new Date().toISOString()
       return state()
     },
-    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai),
+    plan: async (ids, ai) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai, policy),
     install: async (ids, _warningsRead, _fingerprint, _from, ai = 'claude') => {
+      mayChange({ enable: ids })
       const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw, ai)
       const n = p.items.filter((i) => i.status !== 'skip').length
       const where = ai === 'claude' ? '' : (en() ? ' in ' : ' no ') + AI_LABEL[ai]
@@ -135,6 +146,7 @@ export function createDemoApi(): SaApi {
     },
     update: async (keys) => {
       const list = keys.map(find).filter((e): e is Entry => !!e)
+      mayChange({ enable: linked(list) })
       // Like the agent: an item with a released commit fetches and checks it out; the others pull (install-update-toggle-remove.md R6).
       const released = (e: Entry) => demoReleasedCommit(e, e.itemId ? byId[e.itemId] : undefined)
       const getCode = (e: Entry, c: string | null) => (c ? [{ k: 'exec' as const, file: 'git', args: ['fetch', '--depth', '1', 'origin', c], cwd: e.path }, { k: 'exec' as const, file: 'git', args: ['checkout', '--detach', c], cwd: e.path }] : [{ k: 'exec' as const, file: 'git', args: ['pull', '--ff-only', 'origin', 'HEAD'] }])
@@ -153,6 +165,7 @@ export function createDemoApi(): SaApi {
       const e = find(key)
       // Like the agent: without the permission (an item turned off by hand in its AI), nothing goes into the queue.
       if (!e || !e.can.toggle) return null
+      mayChange(on ? { enable: linked([e]) } : { leave: linked([e]) })
       const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + e.name
       return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: title } : { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => {
         e.enabled = !!on
@@ -170,6 +183,7 @@ export function createDemoApi(): SaApi {
     remove: async (key) => {
       const e = find(key)
       if (!e || !e.can.remove) return null
+      mayChange({ leave: linked([e]) })
       return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, isOtherAi(e) ? { k: 'fn', label: (en() ? 'Remove ' : 'Remover ') + e.name } : { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
         const i = entries.indexOf(e)
         if (i >= 0) entries.splice(i, 1)
@@ -180,6 +194,7 @@ export function createDemoApi(): SaApi {
       const e = find(key)
       const v = previous[key]
       if (!e || !v) return null
+      mayChange({ enable: linked([e]) })
       const step = v.how === 'git' ? { k: 'exec' as const, file: 'git', args: ['-C', e.path || '', 'reset', '--keep', v.commit || ''] } : { k: 'open' as const, url: `https://github.com/${v.repo}/releases?q=${v.version}&expanded=true`, label: e.name }
       return jobs.run('rollback', (en() ? 'Roll back ' : 'Voltar a versão de ') + e.name, [{ k: 'header', key, label: e.name }, step], [key], done(() => {
         if (v.commit) e.commit = v.commit.slice(0, 7)
@@ -303,7 +318,10 @@ export function createDemoApi(): SaApi {
       const label = hooks.on(id)
       return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
     },
-    ...demoProfiles({ cat, byId, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoProfiles({ cat, byId, policy, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoGit(),
+    ...demoAnalysis(() => entries),
+    ...demoRules({ en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {

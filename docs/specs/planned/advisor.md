@@ -29,7 +29,7 @@ R19. Done: `profile <name>` and `profile --restore` show what changes and ask be
 
 ## Files
 
-- `packages/cli/src/mcp/context-tools.ts:9` — new tools `ver_contexto` and `restaurar_contexto`; `:95` — `activate_profile` returns the plan and the `command` (R10, R13, R14)
+- `packages/cli/src/mcp/context-tools.ts:9` — new tools `ver_contexto` and `restaurar_contexto`; `:97` — `activate_profile` returns the plan and the `command` (R10, R13, R14)
 - [specialist-context controller.ts:489](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L489) — `restore` (R10, R14); [specialist-context controller.ts:529](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L529) — `store`, which runs `library store --all` (R11); [specialist-context controller.ts:120](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L120) — `profilesConfig` reads `budget` and `router` (R2, R9); [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts) — the router no longer goes away with the library empty (R2)
 - `specialist-context: src/core/node/controller/projeto.ts` (new) — reads the `specialist.json` (R9). It lives in `src/node` because `src/core/controller` runs in the browser ([specialist-context types.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/types.ts))
 - `specialist-context: src/core/node/controller/uso.ts` (new) — usage per item, taken from `apps/manager/src/interface/src/state/derived.ts:57` (R11)

@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { RunStep } from '../../src/agent/jobs'
+import { measurementKey, measurementsToDisk } from 'specialist-context'
 import { createProfiles, readDraft } from '../../src/agent/profiles'
 import { createRpc } from '../../src/agent/rpc'
 import type { ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../src/shared/types'
@@ -180,6 +181,29 @@ describe('applying and going back (R16, R17, R19)', () => {
     const after = snapshot(a.home)
     for (const f of Object.keys(before)) expect([f, after[f]]).toEqual([f, before[f]])
     expect(await a.call('profileRestore', ['claude', { enable: [], store: [] }])).toBeNull()
+  })
+
+  test('a profile with tools: the confirmation says which leave, the job turns them off and going back gives the file as it was', async () => {
+    const a = agent()
+    const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
+    const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
+    write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
+    write(a.file, { version: 1, profiles: { sky: { name: 'Sky', description: 'Only the sky.', keywords: ['sky'], tools: { weather: ['now'] } } } })
+    write(join(a.home, '.claude', 'settings.json'), '{\n  "permissions": { "deny": ["Read(./.env)"] }\n}')
+    const files = () => Object.fromEntries(Object.entries(snapshot(a.home)).filter(([f]) => !f.startsWith('.specialist-agent') && !f.endsWith('.sa-bak')))
+    const before = files()
+    const c = await a.call<ProfileChange>('profilePreview', ['sky', 'claude'])
+    expect(c.tools).toEqual([{ connector: 'weather', on: 1, total: 3, off: ['week', 'alerts'] }])
+    expect(c.files).toContain('~/.claude/settings.json')
+    expect(files()).toEqual(before)
+    await a.call('profileApply', ['sky', 'claude', shown(c)])
+    expect((await a.run()).ok).toBe(true)
+    expect(JSON.parse(readFileSync(join(a.home, '.claude', 'settings.json'), 'utf8'))).toEqual({ permissions: { deny: ['Read(./.env)', 'mcp__weather__week', 'mcp__weather__alerts'] } })
+    const back = await a.call<ProfileChange>('restorePreview', ['claude'])
+    expect(back.tools).toEqual([{ connector: 'weather', on: 0, total: 0, off: [] }])
+    await a.call('profileRestore', ['claude', shown(back)])
+    expect((await a.run()).ok).toBe(true)
+    expect(files()).toEqual(before)
   })
 
   test('something installed between the confirmation and the job: nothing changes, and the log says why', async () => {

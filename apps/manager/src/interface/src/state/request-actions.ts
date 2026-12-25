@@ -1,7 +1,8 @@
 // Remove and disable requests that arrive from the site (specialist-agent:// links), roll back and skip version:
 // the window shows what will change and only calls the agent after the click on confirm.
 import type { SaApi, UrlSource } from '../../../shared/api'
-import { type Entry, type Job, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi } from '../../../shared/types'
+import { type Entry, type Job, type Lang, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi } from '../../../shared/types'
+import { AgentError } from '../api/http'
 import { translator } from '../i18n'
 import { withNotify } from '../lib/notify'
 import type { Store, UiState } from './store'
@@ -29,6 +30,13 @@ export const outsideList = (outside: readonly string[]) => outside.slice(0, 5).j
 
 /** The source of a request from the window's address: the terminal's `open` comes as `app` (request-from-url.ts). */
 export const urlSource = (from: RequestOrigin): UrlSource => (from === 'app' ? 'terminal' : from)
+
+/** What the toast says when a call fails: the policy's reasons (the first two), or the generic warning. */
+export function failureText(e: unknown, lang: Lang): string {
+  const reasons = e instanceof AgentError ? (e.reasons ?? []) : []
+  if (!reasons.length) return translator(lang).t('err.action')
+  return reasons.slice(0, 2).map((r) => r[lang]).join(' ') + (reasons.length > 2 ? ` (+${reasons.length - 2})` : '')
+}
 
 type Target = { action: RequestAction; ids: readonly string[] }
 const requestTarget = (r: PlanRequest): Target => ({ action: r.action || 'install', ids: r.ids })
@@ -138,8 +146,8 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       let job = null
       try {
         job = await api.rollback(m.key, m.source)
-      } catch {
-        toast(translator(get().lang).t('err.action'))
+      } catch (e) {
+        toast(failureText(e, get().lang))
         return
       }
       if (!job) {
@@ -172,7 +180,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       if (m.request) await api.dismissRequest().catch(() => undefined)
       // Only counts what became a job: without the window key (null) or with an error, nothing entered the queue.
       let completed = 0
-      let failed = false
+      let failure: unknown = null
       try {
         if (m.action === 'update') completed = (await api.update(list.map((e) => e.key), m.source)) ? 1 : 0
         else
@@ -180,10 +188,10 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
             const job = m.action === 'remove' ? await api.remove(e.key, m.source) : await api.toggle(e.key, m.action === 'enable', m.source)
             if (job) completed++
           }
-      } catch {
-        failed = true
+      } catch (e) {
+        failure = e
       }
-      if (failed) toast(translator(get().lang).t('err.action'))
+      if (failure) toast(failureText(failure, get().lang))
       if (!completed) return
       toast(done)
       set({ view: 'activity' })

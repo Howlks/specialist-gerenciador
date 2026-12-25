@@ -8896,6 +8896,86 @@
     }
    }
   },
+  "alibaba/open-code-review": {
+   "checkedAt": "2026-12-25",
+   "commit": "34f6eda725bd3eb32a703e9f43a393cd2affd764",
+   "regras": 5,
+   "files": 371,
+   "filesSha256": "d54f1b676471e6307e538ce27ce8527827f4ebbc4909e84048ff4b29c618c28c",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 1,
+    "otherSource": 88
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 17,
+     "trecho": "\"postinstall\": \"node scripts/install.js\","
+    },
+    {
+     "id": "binario",
+     "level": "info",
+     "file": "extensions/idea/gradle/wrapper/gradle-wrapper.jar"
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "open-code-review-delegate": 115,
+     "open-code-review": 121
+    },
+    "plugins": {
+     "open-code-review": 307
+    }
+   },
+   "history": [
+    {
+     "commit": "34f6eda725bd3eb32a703e9f43a393cd2affd764",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 5,
+     "files": 371,
+     "filesSha256": "d54f1b676471e6307e538ce27ce8527827f4ebbc4909e84048ff4b29c618c28c",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 1,
+      "otherSource": 88
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 17,
+       "trecho": "\"postinstall\": \"node scripts/install.js\","
+      },
+      {
+       "id": "binario",
+       "level": "info",
+       "file": "extensions/idea/gradle/wrapper/gradle-wrapper.jar"
+      }
+     ]
+    }
+   ],
+   "provenance": [
+    {
+     "package": "npm:skills@1.9.1",
+     "provenance": "declared",
+     "builtFrom": "vercel-labs/skills"
+    }
+   ]
+  },
   "alufers/mitmproxy2swagger": {
    "checkedAt": "2026-12-09",
    "commit": "f432acafa5907258f0f529ff582c75fefdca00d7",
@@ -11281,6 +11361,72 @@
     },
     "findings": []
    }
+  },
+  "career-ops-hq/career-ops": {
+   "checkedAt": "2026-12-25",
+   "commit": "9f657a7a14e95df7462d3cc645533befdd6a2f8d",
+   "regras": 5,
+   "files": 1112,
+   "filesSha256": "19fdd80557313aad245c003d6cc654e4bdca04ceb2179feaa348e9b32c188165",
+   "reading": {
+    "large": 4,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 164
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 98,
+     "trecho": "\"postinstall\": \"node -e \\\"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\\\" || npx playwright inst"
+    },
+    {
+     "id": "hooks",
+     "level": "info",
+     "file": "hooks/hooks.json"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "career-ops": 73
+    },
+    "plugins": {
+     "career-ops": 76
+    }
+   },
+   "history": [
+    {
+     "commit": "9f657a7a14e95df7462d3cc645533befdd6a2f8d",
+     "firstRead": "2026-12-25",
+     "checkedAt": "2026-12-25",
+     "regras": 5,
+     "files": 1112,
+     "filesSha256": "19fdd80557313aad245c003d6cc654e4bdca04ceb2179feaa348e9b32c188165",
+     "reading": {
+      "large": 4,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 164
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 98,
+       "trecho": "\"postinstall\": \"node -e \\\"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\\\" || npx playwright inst"
+      },
+      {
+       "id": "hooks",
+       "level": "info",
+       "file": "hooks/hooks.json"
+      }
+     ]
+    }
+   ]
   },
   "ccusage/ccusage": {
    "checkedAt": "2026-12-24",

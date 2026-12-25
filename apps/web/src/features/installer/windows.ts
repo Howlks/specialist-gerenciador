@@ -39,6 +39,9 @@ export const winPinnedClone = (url: string, dir: string, commit: string) =>
   `if (-not (Test-Path ${dir})) { git clone --depth 1 ${url} ${dir}; if ($LASTEXITCODE -eq 0) { git -C ${dir} fetch --quiet --depth 1 origin ${commit} }; ` +
   `if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach ${commit} }; if ($LASTEXITCODE -ne 0) { $erro = $true } }`
 
+/** Claude Code's folder, as the manager and the terminal find it: `$env:CLAUDE_CONFIG_DIR` when it is set, else `~/.claude`. */
+export const WIN_CLAUDE_DIR = '$(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" })'
+
 export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
@@ -70,17 +73,17 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   else if (i.t === 'pip') L.push(`New-Item -ItemType Directory -Force -Path "${i.dir}" | Out-Null`, `Set-Location "${i.dir}"`, `uv venv --python 3.11 --allow-existing${chk}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${chk}`)
   else if (i.t === 'skilldir') {
     const commit = commitOf(m)
-    L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, commit ? winPinnedClone(i.url ?? '', '$destino', commit) : `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { ${winGitUpdate('$destino')} }`)
+    L.push(`$destino = Join-Path ${WIN_CLAUDE_DIR} "skills\\${i.dir}"`, commit ? winPinnedClone(i.url ?? '', '$destino', commit) : `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { ${winGitUpdate('$destino')} }`)
   } else if (i.t === 'agentfile') {
     const commit = commitOf(m)
     const dir = `"${i.dir}"`
-    L.push(commit ? winPinnedClone(i.url ?? '', dir, commit) : `if (-not (Test-Path ${dir})) { git clone --depth 1 ${i.url} ${dir}${chk} } else { ${winGitUpdate(dir)} }`, 'New-Item -ItemType Directory -Force -Path (Join-Path $HOME ".claude\\agents") | Out-Null')
+    L.push(commit ? winPinnedClone(i.url ?? '', dir, commit) : `if (-not (Test-Path ${dir})) { git clone --depth 1 ${i.url} ${dir}${chk} } else { ${winGitUpdate(dir)} }`, `New-Item -ItemType Directory -Force -Path (Join-Path ${WIN_CLAUDE_DIR} "agents") | Out-Null`)
     // An agent of the same name with another text is left alone (core/agents-in-catalog.md R2).
     for (const a of i.agents ?? []) {
       const name = a.file.split('/').pop()
       const from = `"${i.dir}/${a.file}"`
       L.push(
-        `$destino = Join-Path $HOME ".claude\\agents\\${name}"`,
+        `$destino = Join-Path ${WIN_CLAUDE_DIR} "agents\\${name}"`,
         `if (-not (Test-Path ${from})) { $erro = $true } elseif ((Test-Path $destino) -and ((Get-FileHash ${from}).Hash -ne (Get-FileHash $destino).Hash)) { Write-Host "${psQuote(c.T.t('sw.agentKept', { x: name ?? '' }))}" -ForegroundColor Yellow; $erro = $true } else { Copy-Item ${from} $destino }`,
       )
     }

@@ -38,12 +38,12 @@ R21. Only the English cookie and header count. The 3.2.0 cookie `sa_sessao_<port
 - `apps/manager/src/agent/server.ts:142` — window keys (digest, limit of 20, fingerprint of the code, `isValid`, `keepOnly`)
 - `apps/manager/src/agent/server.ts:233` — entry code and claim
 - `apps/manager/src/agent/server.ts:323` — the `/api/` routes, claim exchange (303)
-- `apps/manager/src/agent/server.ts:433` — `ROUTES.enter`, the `/enter` path
+- `apps/manager/src/agent/server.ts:435` — `ROUTES.enter`, the `/enter` path
 - `apps/manager/src/agent/server.ts:260` — the cookie and the window key header (R21)
 - `apps/manager/src/agent/start.ts:97` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:36` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
-- `apps/manager/src/agent/rpc.ts:405` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
+- `apps/manager/src/agent/rpc.ts:450` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
 
 ## Tests
 

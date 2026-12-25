@@ -48,7 +48,25 @@ export function printSteps(steps: Step[], indent: string): void {
   }
 }
 
-export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } = {}): void {
+/** What each connector is limited to, before the commands and the question (`core/sandboxed-connector.md` R15). */
+function printLimits(active: Plan['items'], note: string | null): void {
+  const list = (label: string, values: string[], extra = '') => say(`        ${label}: ${values.length ? values.join(', ') + extra : tx('nenhuma', 'none')}`)
+  say()
+  say('  ' + c.bold(tx('Limites', 'Limits')))
+  if (note) say(c.yellow('    ! ' + wrap(note, 6).slice(6)))
+  for (const it of active) {
+    if (!it.limits) continue
+    say(`    ${it.m.name}`)
+    list(tx('rede', 'network'), it.limits.network)
+    list(tx('pastas', 'folders'), it.limits.folders.map(tilde), tx(' (lê e escreve)', ' (reads and writes)'))
+    list(tx('variáveis', 'variables'), it.limits.env)
+  }
+  const open = active.filter((it) => !it.limits).map((it) => it.m.name)
+  if (open.length) say(wrap(tx(`Sem limites: ${open.join(', ')}`, `No limits: ${open.join(', ')}`), 4))
+  if (open.length < active.length) say(c.dim(wrap(tx('Um conector que usa a internet, outro programa deste computador ou uma chave só funciona com o endereço, a pasta ou a variável na lista. Os programas do sistema, em /usr, ficam visíveis para ele, sem escrita.', 'A connector that uses the internet, another program on this computer or a key only works with the address, the folder or the variable on the list. It sees the system programs, in /usr, and cannot write there.'), 4)))
+}
+
+export function printPlan(plan: Plan, { catalogNote, sandbox }: { catalogNote?: string; sandbox?: { note: string | null } | null } = {}): void {
   const active = plan.items.filter((it) => it.status !== 'skip')
   const skipped = plan.items.filter((it) => it.status === 'skip')
   say()
@@ -90,6 +108,7 @@ export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } 
     say('  ' + c.bold(tx('Avisos', 'Warnings')))
     plan.warnings.forEach((w) => say(c.yellow('    ! ' + wrap(w, 6).slice(6))))
   }
+  if (sandbox) printLimits(active, sandbox.note)
   if (active.length) {
     say()
     say('  ' + c.bold(tx('Comandos, na ordem', 'Commands, in order')))

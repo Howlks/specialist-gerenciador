@@ -24,7 +24,7 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 | `open_in_app` | `ids[]`* (at most 200 after expanding the packs; past that, `error` and nothing is sent) | `sent`, `reason`, `ids`, `unknown`, `message` |
 | `find_skills` | `task`*, `limit` (clamped between 1 and 10, default 5) | `items[]` (id, name, kind, summary), `profile`, `tip`; unknown client: `items: []`, `profile: null` and `notice` |
 | `load_skill` | `id`* | `id`, `name`, `kind`, `instructions` (above 60000 characters, cut with `\n[...]`); for a skill, `folder` and up to 40 `files`; for a subagent, `note`. For MCP or plugin: `enabled`, `parts` (only if there are any), `howToEnable` (`null` if it is not stashed) |
-| `activate_profile` | `name`* | `profile`, `enabled[]`, `stored` (number), `savings`, `restart`, `openSessions` (only when the change costs them their cache), `command`, `notice`; nothing changes on disk |
+| `activate_profile` | `name`* | `profile`, `enabled[]`, `stored` (number), `savings`, `filtered[]`, `unfiltered[]` (`core/per-tool-profile.md` R17), `restart`, `openSessions` (only when the change costs them their cache), `command`, `notice`; nothing changes on disk |
 | `restore_profile` | none | `active`, and with a profile active the same as `activate_profile`; nothing changes on disk |
 | `recommend` | `task`* | `profile`, `tokensNow`, `turnOn`, `stash`, `install[]`, `notice` (`advisor.md`); nothing changes on disk |
 
@@ -51,7 +51,7 @@ R22. `search_catalog` takes a whole request ("I want to make videos with AI"), n
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
 - `packages/cli/src/mcp/tools.ts:39` — `TOOLS`, list of tools; `:75` — `toolList`; `:127` — `askManager`, the `reason` of `open_in_app` (R8); `:177` — `createTools`
 - `packages/core/src/mcp-catalog.ts:21` — `SECURITY_LABEL_NOTES` and `:29` — `itemCard`, the label (R20); `:117` — `catalogTools`, the three tools the hosted connector shares
-- `packages/cli/src/mcp/context-tools.ts:13` — `CONTEXT_TOOLS`, list of the controller tools; `:51` — `contextTools`; `:95` — `activate_profile` (R9, R11, R18)
+- `packages/cli/src/mcp/context-tools.ts:13` — `CONTEXT_TOOLS`, list of the controller tools; `:51` — `contextTools`; `:97` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:61` — `MCP_CLIENTS`, supported clients; `:67` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 - `packages/core/src/request-search.ts` — `searchRequest` (R22)

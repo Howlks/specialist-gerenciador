@@ -5,13 +5,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AI_LABEL, INSTALL_AIS } from '@specialist-agent/core/ais'
-import { type ContextController, createContextController, pinMatch } from '@specialist-agent/core/node/context-controller'
+import { type ContextController, type ProfileChangeResult, createContextController, pinMatch, withFilterFile } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
-import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
+import { type Ai, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId } from 'specialist-context'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import type { RunStep } from './jobs.ts'
+import { type AgentPolicy, PolicyRefused, createPolicy } from './policy.ts'
 import { texts } from './lang.ts'
 
 const MAX_ADVICE = 8
@@ -70,9 +71,17 @@ const ids = (r: { enable: readonly { id: string }[]; store: readonly { id: strin
 export interface ProfilesDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
   catalog: () => Catalog | null
+  /** The team policy of this computer (core/team-policy.md R15). Without it, the one of `ctx`. */
+  policy?: AgentPolicy
+  /** The scan's link of a thing to the catalog, which finds more than the context controller's: by the command that installed it, too. */
+  itemOf?: (contextId: string) => string | null | undefined
 }
 
-export function createProfiles({ ctx, catalog }: ProfilesDeps) {
+export function createProfiles({ ctx, catalog, policy: given, itemOf }: ProfilesDeps) {
+  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
+  const linked = (items: readonly ContextItem[]) => items.flatMap((i) => i.catalogId ?? itemOf?.(i.id) ?? [])
+  /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
+  const stopsOf = (r: ProfileChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
   const controller = (): ContextController => createContextController({ home: ctx.home, project: null, env: ctx.env, os: ctx.os, catalog: catalog() })
   const profilesFile = () => join(ctx.home, HOME_FOLDER, PROFILES_FILE)
   const tilde = (p: string) => homeTilde(p, ctx.home)
@@ -174,10 +183,14 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     return { ...d, catalogItems: now?.catalogItems ?? [], ...(now?.tools ? { tools: now.tools } : {}) }
   }
 
-  function change(ctl: ContextController, r: ChangeResult): ProfileChange {
+  function change(ctl: ContextController, r: ProfileChangeResult): ProfileChange {
     const total = ctl.context([r.ai])[0]?.total ?? 0
+    const stops = stopsOf(r)
     const cat = catalog()
+    const f = r.toolFilters
+    const tools = f && [...f.filtered.map((x) => ({ connector: x.connector, on: x.enabled.length, total: x.total, off: x.disabled.map((d) => d.name) })), ...f.released.map((connector) => ({ connector, on: 0, total: 0, off: [] }))]
     return {
+      ...(tools?.length ? { tools } : {}),
       enable: r.enable.map(changeItem),
       store: r.store.map(changeItem),
       pinned: r.pinned.map(changeItem),
@@ -185,8 +198,9 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
       total: total - r.savings,
       budget: ctl.profilesConfig().budget?.[r.ai] ?? null,
       restart: r.restartNeeded,
-      files: filesThatChange(r, ctl.library.folder).map(tilde),
+      files: withFilterFile(filesThatChange(r, ctl.library.folder), r).map(tilde),
       security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
+      ...(stops.length ? { stops } : {}),
     }
   }
 
@@ -205,6 +219,20 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     return inLanguage(lang, () => {
       const ctl = readingOnce()
       const r = ctl.present().includes(ai) ? ctl.restore(ai, { simulate: true }) : null
+      return r && change(ctl, r)
+    })
+  }
+
+  /** One item to the library, or back with `on` (manager/rules-and-overlap.md R7). null: it is not there to move. */
+  function moveOne(ctl: ContextController, id: string, ai: Ai, on: boolean, simulate: boolean): ProfileChangeResult | null {
+    if (!ctl.present().includes(ai) || !ctl.items(ai).some((i) => i.id === id && (on ? i.inLibrary : i.manageable && i.enabled && !i.inLibrary))) return null
+    return (on ? ctl.unstore([id], { ai, simulate }) : ctl.store([id], { ai, simulate }))[0] ?? null
+  }
+
+  function movePreview(id: string, ai: Ai, on: boolean, lang: Lang): ProfileChange | null {
+    return inLanguage(lang, () => {
+      const ctl = readingOnce()
+      const r = moveOne(ctl, id, ai, on, true)
       return r && change(ctl, r)
     })
   }
@@ -239,7 +267,7 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
   const budget = (ai: Ai, tokens: number | null, lang: Lang) => write(lang, (ctl) => void ctl.setBudget(ai, tokens))
 
   /** Runs the change if it is still the one the window showed (R16); the library's own words go to the log when an item fails. */
-  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ChangeResult | null): RunStep {
+  function step(label: string, lang: Lang, seen: ChangeIds, ai: Ai, run: (ctl: ContextController, simulate: boolean) => ProfileChangeResult | null): RunStep {
     const T = texts(lang)
     return {
       k: 'fn',
@@ -250,6 +278,12 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
           const plan = run(ctl, true)
           if (!plan || ids(plan) !== ids({ enable: seen.enable.map((id) => ({ id })), store: seen.store.map((id) => ({ id })) })) {
             log('! ' + T.profileChanged)
+            return { ok: false }
+          }
+          // The policy may have changed while the job waited.
+          const stops = stopsOf(plan)
+          if (stops.length) {
+            for (const s of stops) log('! ' + s[lang])
             return { ok: false }
           }
           const r = run(ctl, false)!
@@ -263,12 +297,19 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     }
   }
 
+  /** Before a job: the policy's 403 with the reasons. */
+  function refuse(r: ProfileChangeResult): void {
+    const stops = stopsOf(r)
+    if (stops.length) throw new PolicyRefused(stops)
+  }
+
   /** The job that applies the profile (R16); null: no such profile, or the AI is not on this computer. */
   function applyJob(id: string, ai: Ai, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
     return inLanguage(lang, () => {
       const ctl = controller()
       const p = ctl.profiles().find((x) => x.id === id)
       if (!p || !ctl.present().includes(ai)) return null
+      refuse(ctl.applyProfile(id, ai, { simulate: true }))
       const title = texts(lang).profileApply(p.name, AI_LABEL[ai])
       const target = `profile:${ai}`
       return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.applyProfile(id, ai, { simulate }))] }
@@ -277,7 +318,10 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
 
   /** The job that goes back to the state before the first profile (R17); null with no active profile in the AI. */
   function restoreJob(ai: Ai, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
-    if (!controller().library.read().profiles[ai]) return null
+    const ctl = controller()
+    if (!ctl.library.read().profiles[ai]) return null
+    const plan = inLanguage(lang, () => ctl.restore(ai, { simulate: true }))
+    if (plan) refuse(plan)
     const title = texts(lang).profileRestore(AI_LABEL[ai])
     const target = `profile:${ai}`
     return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => c.restore(ai, { simulate }))] }
@@ -290,7 +334,21 @@ export function createProfiles({ ctx, catalog }: ProfilesDeps) {
     return ctl.present().includes(r.profile.ai) && ctl.profiles().some((p) => p.id === r.profile.id)
   }
 
-  return { canShow, view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
+  /** The job that stores one item or brings it back; null: it is not there to move. */
+  function moveJob(id: string, ai: Ai, on: boolean, seen: ChangeIds, lang: Lang): { title: string; steps: RunStep[]; target: string } | null {
+    return inLanguage(lang, () => {
+      const plan = moveOne(controller(), id, ai, on, true)
+      if (!plan) return null
+      refuse(plan)
+      const T = texts(lang)
+      const name = [...plan.enable, ...plan.store][0]?.name ?? id
+      const title = on ? T.libraryReturn(name, AI_LABEL[ai]) : T.libraryStore(name, AI_LABEL[ai])
+      const target = `library:${id}`
+      return { title, target, steps: [{ k: 'header', key: target, label: title }, step(title, lang, seen, ai, (c, simulate) => moveOne(c, id, ai, on, simulate))] }
+    })
+  }
+
+  return { canShow, movePreview, moveJob, view, preview, restorePreview, save, remove, pin, budget, applyJob, restoreJob }
 }
 
 export type Profiles = ReturnType<typeof createProfiles>
