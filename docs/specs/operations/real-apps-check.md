@@ -14,6 +14,7 @@ R3. Everything runs in a temporary home folder, without the person's keys, token
 R4. `--install` installs the programs in their newest versions, with npm and the installers of Antigravity and Devin, and is refused outside CI. On Linux it also checks OpenCode 1.4.17, 1.17.20 and 1.18.0, which do not start with a connector in `mcp.servers` (`core/controller-adapters.md`). `--only=<ai>` checks one program.
 R5. The exit code is 1 when a part is disproven or, with `--install`, when a program does not start. The table goes to the log and to the run's summary.
 R6. The workflow "Real programs" has only `workflow_dispatch`: no schedule, `contents: read`, no secret, on Ubuntu and Windows. It is not a gate: the programs change without notice, so a failure asks for a look, not for a blocked pull request.
+R7. The rule and the tool filter come after R2, with `rules install`, `context --measure` and a profile whose `tools` keeps two tools of the connector (`core/per-tool-profile.md`). Devin lists its rules by itself. OpenCode and Copilot CLI are asked "hi" four times, with their own setting for a local model: a small server of the script, on `127.0.0.1`, that answers "ok" and keeps the tools and the text of each request. The rule is `proven` when it is in the request only while installed; the filter, when the tool that leaves is in it before and after the profile and not during it, and the one that stays is. When no request arrives, both are `not proven`. Gemini CLI and Antigravity show neither without a login; Devin has no filter.
 
 ## Files
 
@@ -22,7 +23,7 @@ R6. The workflow "Real programs" has only `workflow_dispatch`: no schedule, `con
 
 ## Tests
 
-- `tests/test-real-apps.mjs` — the verdict (R2), the list of programs (R1), the environment (R3) and the refusal outside CI (R4)
+- `tests/test-real-apps.mjs` — the verdicts (R2, R7), the list of programs (R1), the environment (R3) and the refusal outside CI (R4)
 - `tests/test-workflows.mjs` — the rules of every workflow
 
 ## Known failures

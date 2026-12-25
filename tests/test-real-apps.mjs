@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { OTHER_AIS } from "../packages/core/src/ais.ts";
-import { appsFor, environmentFor, verdict } from "../scripts/check-real-apps.mjs";
+import { appsFor, environmentFor, sentIn, sentVerdicts, verdict } from "../scripts/check-real-apps.mjs";
 
 test("proven only when the program lists it after installing and at no other moment (R2)", () => {
   assert.equal(verdict("supabase", "", "supabase: connected", ""), "proven");
@@ -12,6 +12,21 @@ test("proven only when the program lists it after installing and at no other mom
   assert.match(verdict("supabase", "supabase", "supabase", ""), /^disproven/);
   assert.match(verdict("supabase", "", "supabase", "supabase"), /^disproven/);
   assert.equal(verdict("emil-design-eng", null, null, null), "not proven");
+});
+
+test("the rule and the filter: what each question sent to the local model says (R7)", () => {
+  const sent = (text, ...tools) => sentIn(`${JSON.stringify({ tools: [], text: "title" })}\n${JSON.stringify({ tools, text })}\n`);
+  const RULE = "x SA-CHECK-RULE-TEXT x";
+  const all = ["playwright_browser_click", "playwright_browser_close"];
+  const good = [sent("", "bash"), sent(RULE, ...all), sent(RULE, all[0]), sent("", ...all)];
+  assert.deepEqual(sentVerdicts(good), { rule: "proven", filter: "proven" });
+  assert.match(sentVerdicts(good.with(1, sent("", ...all))).rule, /^disproven/);
+  assert.match(sentVerdicts(good.with(3, sent(RULE, ...all))).rule, /^disproven/);
+  assert.match(sentVerdicts(good.with(2, sent(RULE, ...all))).filter, /^disproven/);
+  assert.match(sentVerdicts(good.with(2, sent(RULE))).filter, /^disproven/);
+  assert.match(sentVerdicts(good.with(1, sent(RULE))).filter, /^disproven/);
+  assert.equal(sentIn(""), null);
+  assert.match(sentVerdicts(good.with(0, null)).rule, /^not proven/);
 });
 
 test("every AI but Cursor and Codex has its program (R1)", () => {

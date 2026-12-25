@@ -2,14 +2,17 @@
 // Asks the real programs what Specialist Agent installs in them (docs/specs/operations/real-apps-check.md).
 // For each AI: reads its lists, installs one skill, one connector with an address and one with a command, reads the lists
 // again, removes the three and reads them once more. "proven" needs absent, present and absent, in the program's own answer.
+// Then a rule and a profile that keeps on two tools of the connector: Devin lists its rules, and OpenCode and Copilot CLI are
+// asked "hi" with their own setting for a local model, which here is a small server that keeps what they send to it.
 // No login and no key: what a program only shows after signing in stays "not proven".
 // Usage: node scripts/check-real-apps.mjs [--install] [--only=<ai>]
 //   --install   first installs the programs, in their newest versions, and also checks the older OpenCode ones (only in CI)
 //   --only=<ai> one AI only
 // Everything runs in a temporary home folder. Exit code 1 when something is disproven or, with --install, when a program
 // did not start.
-import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,13 +20,25 @@ import { AI_LABEL } from "../packages/core/src/ais.ts";
 
 const MAIN = fileURLToPath(new URL("../packages/cli/src/main.ts", import.meta.url));
 
-/** The program of each AI and how it lists what it has. `skills: null`: it only lists them after a login. */
+/**
+ * The program of each AI and how it lists what it has. `skills: null`: it only lists them after a login. `rules`: its list of
+ * rules. `model`: how it talks to a model on this computer, which shows the rules and tools it sends.
+ */
 export const appsFor = (win) => ({
   "gemini-cli": { bin: "gemini", file: ".gemini/settings.json", mcp: "mcp list", skills: "skills list" },
-  opencode: { bin: "opencode", file: ".config/opencode/opencode.json", mcp: "mcp list", skills: "debug skill" },
-  vscode: { bin: "copilot", file: ".copilot/mcp-config.json", mcp: "mcp list", skills: "skill list" },
+  opencode: { bin: "opencode", file: ".config/opencode/opencode.json", mcp: "mcp list", skills: "debug skill", model: {
+    file: ".config/opencode/opencode.json",
+    settings: (baseURL) => ({ model: "local/m", provider: { local: { npm: "@ai-sdk/openai-compatible", options: { baseURL }, models: { m: { name: "m", tool_call: true } } } } }),
+    ask: "run hi",
+  } },
+  vscode: { bin: "copilot", file: ".copilot/mcp-config.json", mcp: "mcp list", skills: "skill list", model: {
+    file: ".copilot/providers.json",
+    settings: (baseUrl) => ({ providers: [{ name: "local", type: "openai", baseUrl }], models: [{ id: "m", provider: "local" }] }),
+    ask: "--model local/m -p hi --allow-all-tools",
+    env: { COPILOT_OFFLINE: "true" },
+  } },
   // On Windows Devin reads the account's folder and not USERPROFILE: only a CI machine may run it.
-  windsurf: { bin: "devin", file: `${win ? "AppData/Roaming" : ".config"}/devin/mcp_config.json`, mcp: "mcp list", skills: "skills list", ownHome: win },
+  windsurf: { bin: "devin", file: `${win ? "AppData/Roaming" : ".config"}/devin/mcp_config.json`, mcp: "mcp list", skills: "skills list", rules: "rules list", ownHome: win },
   antigravity: { bin: "agy", file: ".gemini/config/mcp_config.json", mcp: "mcp list", skills: null },
 });
 
@@ -49,6 +64,62 @@ export function verdict(word, before, installed, removed) {
   if (before === null) return "not proven";
   const seen = [before, installed, removed].map((text) => text.includes(word));
   return !seen[0] && seen[1] && !seen[2] ? "proven" : `disproven (listed before: ${seen[0]}, installed: ${seen[1]}, removed: ${seen[2]})`;
+}
+
+/** The rule and the tools of the second part. The profile keeps `KEPT` and turns `GONE` off. */
+const RULE = "sa-check-rule";
+const MARK = "SA-CHECK-RULE-TEXT";
+const KEPT = "browser_click";
+const GONE = "browser_close";
+
+/** What one question sent to the model: the tools and whether the rule was in it. null: nothing reached the model. */
+export function sentIn(log) {
+  const requests = log.split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  if (!requests.length) return null;
+  return { rule: requests.some((r) => r.text.includes(MARK)), tools: [...new Set(requests.flatMap((r) => r.tools))] };
+}
+
+/** The verdicts of the rule and of the filter from the questions: before all, with both on, with the profile, after taking both out. */
+export function sentVerdicts([before, installed, profile, after]) {
+  if (![before, installed, profile, after].every(Boolean)) return { rule: "not proven (nothing reached the local model)", filter: "not proven (nothing reached the local model)" };
+  const has = (x, tool) => x.tools.some((name) => name.endsWith(tool));
+  const rule = [before.rule, installed.rule, after.rule];
+  const filter = [has(installed, GONE), has(profile, GONE), has(profile, KEPT), has(after, GONE)];
+  return {
+    rule: rule.join() === "false,true,false" ? "proven" : `disproven (sent before: ${rule[0]}, installed: ${rule[1]}, removed: ${rule[2]})`,
+    filter: filter.join() === "true,false,true,true" ? "proven" : `disproven (the tool that leaves was sent before: ${filter[0]}, with the profile: ${filter[1]}, after: ${filter[3]}; the one that stays, with the profile: ${filter[2]})`,
+  };
+}
+
+/** The local model: answers "ok" to everything and writes in `log` the tools and the text of each request. */
+function serveModel(log) {
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      if (req.method === "GET") return res.writeHead(200, { "content-type": "application/json" }).end('{"object":"list","data":[{"id":"m","object":"model"}]}');
+      try {
+        const { tools = [], ...rest } = JSON.parse(body);
+        appendFileSync(log, `${JSON.stringify({ tools: tools.map((t) => t.function?.name ?? t.name), text: JSON.stringify(rest) })}\n`);
+      } catch {}
+      const chunk = (delta, finish_reason = null) => `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
+      res.writeHead(200, { "content-type": "text/event-stream" }).end(`${chunk({ role: "assistant", content: "ok" })}${chunk({}, "stop")}data: [DONE]\n\n`);
+    });
+  });
+  server.listen(0, "127.0.0.1", () => writeFileSync(`${log}.port`, String(server.address().port)));
+}
+
+/** Starts the local model in its own process: the questions block this one. */
+function startModel(folder) {
+  const log = join(folder, "model.log");
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), `--serve-model=${log}`], { stdio: "ignore" });
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  for (let i = 0; i < 100 && !existsSync(`${log}.port`); i++) Atomics.wait(wait, 0, 0, 100);
+  if (!existsSync(`${log}.port`)) {
+    child.kill();
+    throw new Error("The local model did not start.");
+  }
+  return { url: `http://127.0.0.1:${readFileSync(`${log}.port`, "utf8")}/v1`, log, stop: () => child.kill() };
 }
 
 const FOLDERS = ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "COPILOT_HOME", "GEMINI_CLI_HOME", "OPENCODE_CONFIG_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"];
@@ -113,9 +184,56 @@ function checkApp(ai, app, ci) {
   const env = environmentFor(home, own);
   const ask = (args) => run(`${app.bin} ${args}`, { cwd, env });
   const lists = () => ({ mcp: ask(app.mcp).text, skills: app.skills && ask(app.skills).text });
-  const cli = (...args) => {
-    const p = spawnSync(process.execPath, [MAIN, ...args, "--ai", ai, "--yes"], { cwd, env, encoding: "utf8", timeout: 240_000 });
-    if (p.status) show(`${p.stdout}${p.stderr}`);
+  const manager = (args, always = false) => {
+    const p = spawnSync(process.execPath, [MAIN, ...args, "--ai", ai], { cwd, env, encoding: "utf8", timeout: 240_000 });
+    if (p.status || always) show(`${p.stdout}${p.stderr}`);
+  };
+  const cli = (...args) => manager([...args, "--yes"]);
+  /** The rule and the filter (R7): their rows. */
+  const rulesAndFilter = () => {
+    const login = "not proven (it only shows it after a login)";
+    writeFileSync(join(cwd, `${RULE}.md`), `${MARK}: write short answers.\n`);
+    const installRule = () => cli("rules", "install", `${RULE}.md`);
+    const removeRule = () => cli("rules", "remove", RULE);
+    if (app.rules) {
+      const list = () => ask(app.rules).text;
+      const before = list();
+      installRule();
+      const installed = list();
+      show(installed);
+      removeRule();
+      return [["rule", verdict(RULE, before, installed, list())]];
+    }
+    if (!app.model) return [["rule", login], ["tool filter of a profile", login]];
+    const model = startModel(root);
+    try {
+      const settings = join(home, app.model.file);
+      mkdirSync(dirname(settings), { recursive: true });
+      const current = existsSync(settings) ? JSON.parse(readFileSync(settings, "utf8")) : {};
+      writeFileSync(settings, JSON.stringify({ ...current, ...app.model.settings(model.url) }));
+      const question = () => {
+        writeFileSync(model.log, "");
+        const r = run(`${app.bin} ${app.model.ask}`, { cwd, env: { ...env, ...app.model.env } });
+        const sent = sentIn(readFileSync(model.log, "utf8"));
+        if (!sent) show(r.text);
+        return sent;
+      };
+      const before = question();
+      installRule();
+      cli("install", "playwright-mcp");
+      manager(["context", "--measure"]);
+      mkdirSync(join(home, ".specialist-agent"), { recursive: true });
+      writeFileSync(join(home, ".specialist-agent", "profiles.json"), JSON.stringify({ version: 1, profiles: { check: { name: "Check", keywords: ["check"], tools: { playwright: ["browser_navigate", KEPT] } } } }));
+      const installed = question();
+      manager(["profile", "check"], true);
+      const profile = question();
+      manager(["profile", "--restore"]);
+      removeRule();
+      const v = sentVerdicts([before, installed, profile, question()]);
+      return [["rule", v.rule], ["tool filter of a profile", v.filter]];
+    } finally {
+      model.stop();
+    }
   };
   try {
     const v = ask("--version");
@@ -129,7 +247,8 @@ function checkApp(ai, app, ci) {
     if (installed.skills) show(installed.skills);
     cli("remove", ...PARTS.map((p) => p.word));
     const removed = lists();
-    return { version, rows: PARTS.map(({ part, list, word }) => [part, verdict(word, before[list], installed[list], removed[list])]), started: true };
+    const rows = PARTS.map(({ part, list, word }) => [part, verdict(word, before[list], installed[list], removed[list])]);
+    return { version, rows: [...rows, ...rulesAndFilter()], started: true };
   } finally {
     // A program may still hold a file on Windows: the temporary folder stays then.
     try {
@@ -139,6 +258,8 @@ function checkApp(ai, app, ci) {
 }
 
 function main(args) {
+  const log = args.find((a) => a.startsWith("--serve-model="))?.slice(14);
+  if (log) return serveModel(log);
   const win = process.platform === "win32";
   const ci = process.env.CI === "true";
   const install = args.includes("--install");
