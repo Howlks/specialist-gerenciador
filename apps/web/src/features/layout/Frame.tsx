@@ -19,6 +19,7 @@ import { UrlEffects } from './UrlEffects'
 import { Ruler } from './Ruler'
 import { Footer } from './Footer'
 import { PageTitle } from './PageTitle'
+import { MAIN_ID, SkipLink } from './SkipLink'
 import { BackToTop } from './BackToTop'
 import { CompareBar } from '../compare/CompareBar'
 
@@ -40,11 +41,13 @@ export function Frame({ config, initialNow, newsletter, report, children }: Prop
           <WindowsProvider>
             <AccountProvider>
               <DrawerProvider>
+                {/* First in the tab order: goes past the header (site/site-header.md R9). */}
+                <SkipLink />
                 <UrlEffects />
                 <PageTitle />
                 <TopNotice />
                 <Header />
-                <main className="gutter page-main">
+                <main id={MAIN_ID} tabIndex={-1} className="gutter page-main">
                   <div className="wrap">{children}</div>
                 </main>
                 <CompareBar />
