@@ -234,6 +234,9 @@ describe('window in demo mode', () => {
     const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
     fireEvent.click(await within(plan).findByRole('button', { name: 'Codex' }))
     await waitFor(() => expect((within(plan).getByRole('button', { name: /^Instalar 1/ }) as HTMLButtonElement).disabled).toBe(false))
+    // No command runs: the agent registers the connector itself, and the line says so instead of "(0)" (install-plan-and-advanced-use.md R7).
+    expect(within(plan).getByText('Ver o que vai ser feito (1)')).toBeTruthy()
+    expect(within(plan).queryByText(/Ver os comandos/)).toBeNull()
     fireEvent.click(within(plan).getByRole('button', { name: /^Instalar 1/ }))
     const entry = () => store.get().scan.entries.find((e) => e.key.startsWith('codex:mcp:'))
     await waitFor(() => expect(entry()).toBeTruthy(), { timeout: 8000 })

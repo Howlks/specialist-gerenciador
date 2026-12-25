@@ -64,6 +64,9 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
     .map((st) => (st.k === 'header' ? '\n# ' + st.label : prefix(st.k) + stepText(st)))
     .join('\n')
     .trim()
+  const runs = plan.steps.filter((st) => RUNS.includes(st.k)).length
+  // No command, only what the agent itself does (an entry in another AI's file): the line says so, instead of "(0)" (R7).
+  const does = plan.steps.filter((st) => st.k !== 'header' && st.k !== 'mkdir').length
   const sub = from === 'site' ? t('plan.fromSite') : from === 'link' ? t('plan.fromLink') : t('plan.sub', plan.base)
   return (
     <>
@@ -100,7 +103,7 @@ function PlanContent({ plan, from, ai, busy }: { plan: Plan; from: RequestOrigin
           </div>
         )}
         <details className={s.cmds}>
-          <summary>{t('plan.cmds', plan.steps.filter((st) => RUNS.includes(st.k)).length)}</summary>
+          <summary>{runs || !does ? t('plan.cmds', runs) : t('plan.does', does)}</summary>
           {/* It scrolls inside the modal: a named region the keyboard reaches and scrolls (R7). */}
           <pre tabIndex={0} role="region" aria-label={t('plan.cmdsLabel')}>
             {cmds}

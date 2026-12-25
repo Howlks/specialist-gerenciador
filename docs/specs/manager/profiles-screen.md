@@ -50,5 +50,6 @@ R20. The texts come in Portuguese and English. Demo mode has the screen with sam
 ## Known failures
 
 - The plugin token count differs between screens: both use the library's estimate, but Installed changes to the answer of `claude plugin details` once the drawer reads it.
+- In demo mode the names and descriptions of the ready profiles follow the browser's language, not the one picked in Settings: the library reads its language from the environment, which a browser does not have. With the agent they follow the window (R2).
 - suspected: the terminal and the agent write the library's manifest without a lock, and two `profile` runs at the same time can lose the state from before.
 - Outside this spec: the terminal and the connector asking the window to apply a profile (`planned/profile-requests.md`); measuring a connector from the window (it runs a process); exporting and importing a profile from the screen (`core/shared-profiles.md`); the cost of the open project (the window has no project); applying in every AI at once.

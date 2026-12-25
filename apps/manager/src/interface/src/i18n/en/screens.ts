@@ -250,6 +250,7 @@ export const screens = {
   'plan.preMissing': 'missing',
   'plan.preUnknown': 'not checked',
   'plan.cmds': (n) => `See the commands (${n})`,
+  'plan.does': (n) => `See what will be done (${n})`,
   'plan.legal': 'Every project comes from its original repository. You install at your own risk.',
   'rm.title': (n) => `Remove ${n}?`,
   'rm.plugin': 'Uninstalls it from Claude Code. To use it again, just install it again.',
