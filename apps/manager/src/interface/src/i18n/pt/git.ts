@@ -50,6 +50,7 @@ export const git = {
   'gb.refused': (n) => `Não entra (${n})`,
   'gb.by.policy': (why) => `política da equipe, ${why}`,
   'gb.by.curation': (why) => (why ? `bloqueado pela curadoria: ${why}` : 'bloqueado pela curadoria'),
+  'gb.inAi': (name) => `nome na IA: ${name}`,
   'gb.connectors': 'Conectores que entram: confira o que eles rodam',
   'gb.router': 'O roteador e o conector do Specialist Agent são criados nas IAs que receberem itens.',
   'gb.nothingTitle': 'Nada novo para trazer',

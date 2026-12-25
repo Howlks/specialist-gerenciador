@@ -26,7 +26,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-25 · Security fix: `backup pull` shows everything a connector would run, and nothing in the repository runs on the way in (`specs/core/git-backup.md` R2, R16) · #401
+- 2026-12-25 · Security fix: the plan of `backup pull` and the Drive restore judge a copy exactly as the library imports it, so no connector comes in unseen (`specs/core/git-backup.md` R16) · #402
+- 2026-12-25 · Security fix: `backup pull` shows everything a connector would run, and nothing in the repository runs on the way in (`specs/core/git-backup.md` R2, R16) · #401 · 3.65.1
 - 2026-12-25 · Control in the window and the terminal: windows for team policy, private catalog, rules, overlap, Git backup and analysis; install your own rule file in each AI (`specs/core/rules-and-instructions.md`); a profile that keeps only some tools of a connector (`specs/core/per-tool-profile.md`); a connector with limits on Linux (`specs/core/sandboxed-connector.md`) · #400 · 3.65.0
 - 2026-12-25 · Site and teams: every page has its `/pt` twin, readable contrast, the marketplace calculator and site starters (`specs/site/routes-and-static-export.md`); private catalog, team policy, rules, overlap and Git backup in the terminal (`specs/core/team-policy.md`, `specs/core/git-backup.md`) · #398 · 3.64.0
 - 2026-12-25 · Security and trust: what was read of each item and what no analysis checks, `analyze` for a folder or repository outside the catalog, and a signed package that the agent checks before it updates (`specs/planned/security-phase-2.md`, `specs/planned/signing-and-sbom.md`) · #397 · 3.63.0
@@ -35,4 +36,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-25 · Launch content: a guide in plain words before each install, also through the AI (`specs/core/item-guide.md`, `specs/core/advisor.md`); shared setups, community profiles and creators pages (`specs/site/profile-showcase.md`); 32 items, 4 packs and agents as a kind of item (`specs/core/agents-in-catalog.md`) · #393 · 3.61.0
 - 2026-12-24 · Recommended products: `/recommended` by need, related products on item and pack pages, one data file for every affiliate program; a link becomes an affiliate one, with its notice, only when its id is filled in (`specs/site/recommended.md`) · #392 · 3.60.0
 - 2026-12-18 · English names, slice 15b: the tests' own helper names are English, which ends the English names work except the CI and GitHub names of slice 14 (`specs/planned/english-names.md` R30, R13c) · #380 · 3.59.13
-- 2026-12-18 · English names, slice 15a: English is canonical for the user docs, each with a `.pt-BR.md` copy next to it; the screenshots moved to `docs/screenshots/` with English names; the docs name the real buttons (`specs/planned/english-names.md` R30) · #379

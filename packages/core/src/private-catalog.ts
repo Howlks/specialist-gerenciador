@@ -46,6 +46,16 @@ export function hasHiddenChars(text: string, { line = false }: { line?: boolean 
   return false
 }
 
+/**
+ * Characters that show as nothing or as a space: fillers, variation selectors, wide and narrow spaces and halves of a
+ * character. A normal text may have them (an emoji does), so only `exact` counts them.
+ */
+const BLANK: readonly (readonly [number, number])[] = [
+  [0xa0, 0xa0], [0x34f, 0x34f], [0x115f, 0x1160], [0x1680, 0x1680], [0x17b4, 0x17b5], [0x180b, 0x180f], [0x2000, 0x200a], [0x202f, 0x202f], [0x205f, 0x205f],
+  [0x2800, 0x2800], [0x3000, 0x3000], [0x3164, 0x3164], [0xd800, 0xdfff], [0xfe00, 0xfe0f], [0xffa0, 0xffa0], [0xfff0, 0xfff8], [0x1d173, 0x1d17a], [0xe0100, 0xe01ef],
+]
+const isBlank = (ch: string) => BLANK.some(([from, to]) => ch.codePointAt(0)! >= from && ch.codePointAt(0)! <= to)
+
 /** A piece of untrusted text inside a message: short, on one line and with no hidden character. */
 export const quoteUntrusted = (v: unknown, max = 60): string => {
   const text = [...String(v)].filter((ch) => !hasHiddenChars(ch, { line: true })).join('')
@@ -55,8 +65,9 @@ export const quoteUntrusted = (v: unknown, max = 60): string => {
 /**
  * Untrusted text as it is, with every hidden character shown as its code (`<U+202E>`): what the screen shows is what is
  * there. For text a person has to judge, such as a command; `quoteUntrusted` is for a short quote in a message.
+ * `exact`: on one line, with the characters that only look like a space too.
  */
-export const showHidden = (text: string, options: { line?: boolean } = {}): string => [...text].map((ch) => (hasHiddenChars(ch, options) ? `<U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}>` : ch)).join('')
+export const showHidden = (text: string, { line = false, exact = false }: { line?: boolean; exact?: boolean } = {}): string => [...text].map((ch) => (hasHiddenChars(ch, { line: line || exact }) || (exact && isBlank(ch)) ? `<U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}>` : ch)).join('')
 
 export type PrivateUrlProblem = 'credentials' | 'address'
 

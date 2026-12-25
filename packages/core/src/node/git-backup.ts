@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson, type ImportResult } from 'specialist-context'
-import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
+import { connectorRuns, hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
 import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
@@ -19,7 +19,7 @@ import { showHidden } from '../private-catalog.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import type { ContextController } from './context-controller.ts'
 import { agentFolders } from './agent-files.ts'
-import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type BuiltBackup, type LibraryBackup, type StrippedConnector } from './drive-backup.ts'
+import { BackupError, buildBackup, claudePlaces, parseBackup, restoreBackup, type BackupLeftOut, type BuiltBackup, type IncomingConfig, type LibraryBackup, type RestoreOptions, type StrippedConnector } from './drive-backup.ts'
 
 /**
  * `noGit`: git is not installed; `noIdentity`: no user.name or user.email; `noUrl`: the first time needs an address;
@@ -638,6 +638,8 @@ export function applyPush(ctl: ContextController, plan: PushPlan): { commit: str
 export interface IncomingConnector {
   id: string
   ai: string
+  /** The name it gets in the AI, when the id says another one. */
+  name?: string
   /** The variables it sets, the command with its arguments or the address, and any other field. Hidden characters show as their code. */
   runs: string
   fill: string[]
@@ -659,20 +661,13 @@ export interface PullPlan {
   head: string
 }
 
-/** Everything in a connector's configuration that decides what it runs, so nothing comes in without being shown. */
-export function connectorRuns(c: Record<string, unknown>): string {
-  const word = (x: unknown) => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
-  const { command, args, url, env, headers, type: _type, ...rest } = c
-  const vars = isObj(env) ? Object.entries(env).filter(([, v]) => v !== '').map(([k, v]) => `${k}=${word(v)}`) : env === undefined ? [] : [`env=${word(env)}`]
-  const list = Array.isArray(args) ? args.map(word) : args === undefined ? [] : [`args=${word(args)}`]
-  const main = [command, url].filter((x) => x !== undefined)
-  // `${GITHUB_TOKEN}` in a header goes to the address, so a header with a value shows too.
-  const heads = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => `headers.${k}=${word(v)}`) : headers === undefined ? [] : [`headers=${word(headers)}`]
-  return showHidden([...vars, ...(main[0] === undefined ? [] : [word(main[0])]), ...list, ...main.slice(1).map(word), ...heads, ...Object.entries(rest).map(([k, v]) => `${k}=${word(v)}`)].join(' '), { line: true })
+/** What the person sees of a connector that comes in. One that cannot be shown stops the pull, so nobody confirms what they did not see. */
+function shownConnector({ id, ai, name, config }: IncomingConfig): IncomingConnector {
+  if (!config) throw new BackupError('invalid', showHidden(id || name, { exact: true }))
+  const fill = ['env', 'headers'].flatMap((k) => (isObj(config[k]) ? Object.entries(config[k]).filter(([, v]) => v === '').map(([n]) => showHidden(`${k}.${n}`, { exact: true })) : []))
+  const runs = connectorRuns(config)
+  return { id, ai, ...(id === `${ai}:mcp:${name}` ? {} : { name: showHidden(name, { exact: true }) }), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
 }
-
-/** The same path for a disk that takes no notice of case or of how an accent is written. */
-const folded = (p: unknown) => String(p).normalize('NFC').toLowerCase()
 
 const toGit = (e: unknown): never => {
   if (e instanceof BackupError) throw new GitBackupError(e.code, e.message)
@@ -685,14 +680,15 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
   const remote = openRemote(ctl, git, url, config)
   if (!remote.head) throw new GitBackupError('empty', url)
   const files = filesIn(remote.clone)
-  const whole = manifestOf(files)
-  if (!whole) throw new GitBackupError('notOurs', url)
-  const { stored, refused } = withoutRefused(whole.stored as unknown[], { catalog, policies })
-  const judge = installJudge(catalog, policies)
-  const manifest = { ...whole, stored }
+  const manifest = manifestOf(files)
+  if (!manifest) throw new GitBackupError('notOurs', url)
   let backup: LibraryBackup
+  let judged: Record<string, unknown>[]
+  let refused: RefusedRecord[]
   let result: ImportResult
+  let connectors: IncomingConnector[] = []
   try {
+    // From here on the records are the ones the library read (`parseBackup`), never the ones of the file.
     backup = parseBackup(
       JSON.stringify({
         version: 1,
@@ -702,37 +698,35 @@ export function planPull(ctl: ContextController, { url: asked, git = systemGit()
         files: [...files].filter(([p]) => p.startsWith(LIBRARY)).map(([p, d]) => ({ path: p.slice(LIBRARY.length), data: d.toString('base64') })),
       }),
     )
-    result = restoreBackup(ctl, backup, { simulate: true })
+    judged = recordsOf(backup.manifest)
+    const allowed = withoutRefused(backup.manifest.stored as unknown[], { catalog, policies })
+    refused = allowed.refused
+    backup.manifest = { ...backup.manifest, stored: allowed.stored }
+    result = restoreBackup(ctl, backup, { simulate: true, check: (_, incoming) => void (connectors = incoming.map(shownConnector)) })
   } catch (e) {
     return toGit(e)
   }
-  const incoming = new Set(result.items.filter((i) => i.status === 'imported').map((i) => `${i.id}\n${i.ai}`))
-  const connectors = recordsOf(manifest)
-    .filter((r) => incoming.has(keyOf(r)) && isObj(r.lever) && r.lever.mode === 'json')
-    .map((r): IncomingConnector => {
-      let c: unknown = null
-      try {
-        const data = backup.files.find((f) => folded(f.path) === folded(r.storedPath))?.data ?? ''
-        c = JSON.parse(Buffer.from(data, 'base64').toString('utf8').replace(/^\ufeff/, ''))
-      } catch {
-        // Said below.
-      }
-      // The import takes it and what it runs cannot be shown: the pull stops, so nobody confirms what they did not see.
-      if (!isObj(c)) throw new GitBackupError('invalid', showHidden(String(r.id), { line: true }))
-      const at = c
-      const fill = ['env', 'headers'].flatMap((k) => (isObj(at[k]) ? Object.entries(at[k]).filter(([, v]) => v === '').map(([n]) => showHidden(`${k}.${n}`, { line: true })) : []))
-      const runs = connectorRuns(at)
-      return { id: String(r.id), ai: String(r.ai), runs, fill: runs.includes('***') ? [...fill, '***'] : fill }
-    })
-  const risk = [...new Set(recordsOf(manifest).flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
+  const judge = installJudge(catalog, policies)
+  const incoming = new Set(result.items.filter((i) => i.status === 'imported').map(keyOf))
+  const risk = [...new Set(judged.flatMap((r) => (incoming.has(keyOf(r)) ? (judge(r).risk ?? []) : [])))]
   return { remote: url, branch: remote.branch, result, connectors, refused, risk, changes: incoming.size > 0 || result.profiles === 'written', backup, head: remote.head }
+}
+
+/** Stops a pull that would bring something the plan did not say: checked with the real files, before the library changes. */
+function onlyPlanned(plan: PullPlan): NonNullable<RestoreOptions['check']> {
+  const planned = new Set(plan.result.items.filter((i) => i.status === 'imported').map(keyOf))
+  const shown = new Set(plan.connectors.map((c) => JSON.stringify(c)))
+  return (now, connectors) => {
+    for (const i of now.items) if (i.status === 'imported' && !planned.has(keyOf(i))) throw new BackupError('invalid', showHidden(i.id, { exact: true }))
+    for (const c of connectors) if (!shown.has(JSON.stringify(shownConnector(c)))) throw new BackupError('invalid', showHidden(c.id || c.name, { exact: true }))
+  }
 }
 
 /** Brings the copy in after the person confirmed. Nothing here is replaced; the items wait in the library. */
 export function applyPull(ctl: ContextController, plan: PullPlan): ImportResult {
   let result: ImportResult
   try {
-    result = plan.changes ? restoreBackup(ctl, plan.backup) : plan.result
+    result = plan.changes ? restoreBackup(ctl, plan.backup, { check: onlyPlanned(plan) }) : plan.result
   } catch (e) {
     return toGit(e)
   }
@@ -770,5 +764,5 @@ export function gitBackupHistory(ctl: ContextController, { limit = 20, git = sys
     .split('\x1e')
     .map((x) => x.trim().split('\x1f'))
     .filter((x) => x.length === 4)
-    .map(([hash, at, subject, body]) => ({ hash: hash!, at: at!, subject: showHidden(subject!, { line: true }), lines: body!.split(/\r?\n/).filter(Boolean).map((l) => showHidden(l, { line: true })) }))
+    .map(([hash, at, subject, body]) => ({ hash: hash!, at: at!, subject: showHidden(subject!, { exact: true }), lines: body!.split(/\r?\n/).filter(Boolean).map((l) => showHidden(l, { exact: true })) }))
 }

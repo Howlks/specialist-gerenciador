@@ -2,6 +2,7 @@
 // person's home folder. Pure (no node:): the Drive and Git backups use it.
 // The key formats and the masking are the library's own (specialist-context), so a secret means the same everywhere.
 import { MASK, hasKeyFormat, isPlainSecretEntry, isVariableReference, maskSecrets } from 'specialist-context/browser'
+import { showHidden } from '../private-catalog.ts'
 
 /** Why an item stays out of a backup. */
 export type SecretReason = 'secretFile' | 'secretText' | 'link'
@@ -168,4 +169,18 @@ export function cleanStrings<T>(value: T, home: string): T {
     return x
   }
   return walk(value) as T
+}
+
+/** Everything in a connector's configuration that decides what it runs, so nothing comes in without being shown. */
+export function connectorRuns(c: Record<string, unknown>): string {
+  const word = (x: unknown) => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
+  // A name with a space or a `=` in it would read as another field.
+  const field = (name: string, v: unknown) => `${/^[^\s="]+$/.test(name) ? name : JSON.stringify(name)}=${word(v)}`
+  const { command, args, url, env, headers, type: _type, ...rest } = c
+  const vars = isObj(env) ? Object.entries(env).filter(([, v]) => v !== '').map(([k, v]) => field(k, v)) : env === undefined ? [] : [field('env', env)]
+  const list = Array.isArray(args) ? args.map(word) : args === undefined ? [] : [field('args', args)]
+  const main = [command, url].filter((x) => x !== undefined)
+  // `${GITHUB_TOKEN}` in a header goes to the address, so a header with a value shows too.
+  const heads = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => field(`headers.${k}`, v)) : headers === undefined ? [] : [field('headers', headers)]
+  return showHidden([...vars, ...(main[0] === undefined ? [] : [word(main[0])]), ...list, ...main.slice(1).map(word), ...heads, ...Object.entries(rest).map(([k, v]) => field(k, v))].join(' '), { exact: true })
 }
