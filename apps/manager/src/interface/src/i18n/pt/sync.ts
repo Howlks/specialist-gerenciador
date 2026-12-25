@@ -81,6 +81,7 @@ export const sync = {
   'bk.profWent': 'profiles.json entrou (não havia um neste computador).',
   'bk.err.library': 'Não consegui ler o manifesto da biblioteca neste computador, então não mexi em nada. Confira o arquivo ~/.specialist-agent/library/manifest.json.',
   'bk.err.too-big': 'A cópia passa de 20 MB e não foi enviada. Tire da biblioteca o que for grande demais e tente de novo.',
+  'bk.err.too-many': 'A cópia tem mais de 3.000 itens, e nada mudou. Tire o que não precisa da biblioteca do computador que envia.',
   'bk.err.invalid': 'Esse arquivo do Drive não é uma cópia da biblioteca que eu reconheça. Nada mudou.',
   'bk.err.missing': 'Essa cópia não está mais no Drive.',
   'bk.err.busy': 'Já tem uma cópia ou restauração em andamento. Espere terminar.',

@@ -3,11 +3,11 @@
 import { createHash } from 'node:crypto'
 import { blockedNote } from '@specialist-agent/core/filters'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
-import { GitBackupError, applyPush, gitBackupConfig, gitBackupHistory, planPull, planPush, systemGit, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
+import { GitBackupError, applyPull, applyPush, gitBackupConfig, gitBackupHistory, planPull, planPush, systemGit, type GitRunner, type PullPlan, type PushPlan } from '@specialist-agent/core/node/git-backup'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { refusalText, type PolicySource } from '@specialist-agent/core/policy'
 import { showHidden } from '@specialist-agent/core/private-catalog'
-import type { GitBackupFailure, GitBackupInfo, GitPullView, GitPushResult, GitPushView, GitSent, Lang } from '../shared/types.ts'
+import type { GitBackupFailure, GitBackupInfo, GitPullResult, GitPullView, GitPushResult, GitPushView, GitSent, Lang } from '../shared/types.ts'
 import type { ToolPlace } from './tools.ts'
 
 interface GitRequest {
@@ -22,14 +22,13 @@ export type GitTask =
   | { tool: 'gitInfo'; place: ToolPlace }
   /** `sent`: the plan the person confirmed; null: only the plan. */
   | ({ tool: 'gitPush'; sent: GitSent | null } & GitRequest)
-  /** `different`: the person asked for the other version of what is here too (core/git-backup.md R28). */
-  | ({ tool: 'gitPull'; different: boolean } & GitRequest)
+  /** `mark`: of the plan the person confirmed; null: only the plan. `different`: the person asked for the other version of what is here too (core/git-backup.md R28). */
+  | ({ tool: 'gitPull'; different: boolean; mark: string | null } & GitRequest)
 
 export interface GitResults {
   gitInfo: GitBackupInfo
   gitPush: GitPushResult
-  /** The whole plan goes back to the agent, which writes the library in its own thread (R7). */
-  gitPull: { ok: true; plan: PullPlan; view: GitPullView } | GitBackupFailure
+  gitPull: GitPullResult
 }
 
 export const gitController = (p: ToolPlace): ContextController => createContextController({ home: p.home, project: null, env: p.env, os: p.os, catalog: p.catalog })
@@ -110,11 +109,19 @@ export function gitPush({ place, lang, url, policies, sent }: Extract<GitTask, {
   }
 }
 
-export function gitPull({ place, lang, url, policies, different }: Extract<GitTask, { tool: 'gitPull' }>, git: GitRunner = systemGit()): GitResults['gitPull'] {
+/** The plan of a pull, or the pull when `mark` is still the plan's: with anything different the new plan comes back (R7). */
+export function gitPull({ place, lang, url, policies, different, mark }: Extract<GitTask, { tool: 'gitPull' }>, git: GitRunner = systemGit()): GitResults['gitPull'] {
   try {
     return inLanguage(lang, () => {
-      const plan = planPull(gitController(place), { catalog: place.catalog, policies, different, git, ...(url === null ? {} : { url }) })
-      return { ok: true, plan, view: pullView(plan) }
+      const ctl = gitController(place)
+      const plan = planPull(ctl, { catalog: place.catalog, policies, different, git, ...(url === null ? {} : { url }) })
+      const view = pullView(plan)
+      if (plan.changes && mark !== view.mark) return { ok: true, state: 'plan', plan: view, ...(mark === null ? {} : { changed: true }) }
+      const done = applyPull(ctl, plan)
+      if (!plan.changes) return { ok: true, state: 'nothing', plan: view }
+      const items = done.items.map((i) => ({ id: showHidden(i.id, { exact: true }) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error, { exact: true }) } : {}) }))
+      const problem = done.profilesError || done.routerError
+      return { ok: true, state: 'done', plan: { ...view, items, profiles: done.profiles }, ...(problem ? { problem } : {}) }
     })
   } catch (e) {
     return gitFailure(e, place.home)

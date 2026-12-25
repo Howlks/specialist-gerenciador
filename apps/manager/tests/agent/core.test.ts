@@ -469,6 +469,22 @@ test('queue: steps, manual step, tolerated error, approval and cancel', async ()
   expect(stripAnsi('\x1b[?25l\x1b[1Gok')).toBe('ok')
 })
 
+test('a change outside the queue holds it: a job asked for meanwhile starts only after', async () => {
+  const jobs = createJobs({ exec: noExec })
+  const order: string[] = []
+  const held = jobs.hold(async () => {
+    jobs.add({ kind: 'install', title: 't', targets: ['a'], steps: [{ k: 'fn', label: 'job', run: async () => (order.push('job'), { ok: true }) }] })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(jobs.busy()).toBe(true)
+    order.push('change')
+  })
+  await held
+  await vi.waitFor(() => expect(jobs.list()[0]!.state).toBe('done'))
+  expect(order).toEqual(['change', 'job'])
+  await expect(jobs.hold(async () => Promise.reject(new Error('x')))).rejects.toThrow('x')
+  expect(jobs.busy()).toBe(false)
+})
+
 test('queue: more than 60 jobs loses none that will still run, and runs in arrival order', async () => {
   const jobs = createJobs({ exec: noExec })
   let release: () => void = () => undefined

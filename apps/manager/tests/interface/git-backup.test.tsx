@@ -110,7 +110,7 @@ describe('the Git backup in Settings', () => {
   })
 
   test('every error code has a text in both languages (R8)', () => {
-    const codes: Record<GitBackupErrorCode, true> = { noGit: true, noIdentity: true, noUrl: true, url: true, otherUrl: true, config: true, public: true, notOurs: true, behind: true, empty: true, library: true, invalid: true, 'too-big': true, files: true, partial: true, private: true, git: true, busy: true, jobs: true, policy: true }
+    const codes: Record<GitBackupErrorCode, true> = { noGit: true, noIdentity: true, noUrl: true, url: true, otherUrl: true, config: true, public: true, notOurs: true, behind: true, empty: true, library: true, invalid: true, 'too-big': true, 'too-many': true, files: true, partial: true, private: true, git: true, busy: true, jobs: true, policy: true }
     for (const c of Object.keys(codes)) for (const dict of [pt, en]) expect(dict, c).toHaveProperty([`gb.err.${c}`])
   })
 })

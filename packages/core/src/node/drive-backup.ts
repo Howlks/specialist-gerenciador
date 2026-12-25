@@ -6,7 +6,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkS
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { backupManifestFromDisk, backupManifestToDisk, claudePaths, readConfigJsonc, readJson, type Ai, type ImportResult, type LeftOutReason, type StoredItem } from 'specialist-context'
-import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { MAX_BACKUP_BYTES, MAX_BACKUP_ITEMS } from '../backup/copies.ts'
 import { publicKeyOrders, publicProfiles, type PrivateCheck } from '../backup/private.ts'
 import { cleanConnector, cleanStrings, connectorRuns, emptyFields, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
 import { showHidden } from '../private-catalog.ts'
@@ -14,10 +14,10 @@ import type { ContextController } from './context-controller.ts'
 import { readRegular } from './read-regular.ts'
 import { andFolders, filesUnder, lostRecords, shownIds } from './same-name.ts'
 
-export type BackupErrorCode = 'library' | 'too-big' | 'invalid' | 'files' | 'partial'
+export type BackupErrorCode = 'library' | 'too-big' | 'too-many' | 'invalid' | 'files' | 'partial'
 
 /**
- * `library`: the library manifest cannot be read (nothing changed); `too-big`: above 20 MB; `invalid`: a copy that is
+ * `library`: the library manifest cannot be read (nothing changed); `too-big`: above 20 MB; `too-many`: over 3,000 items; `invalid`: a copy that is
  * not one of ours; `files`: a file on this computer could not be read or written (a library file, the temporary
  * folder); `partial`: the restore stopped after items had already gone into the library.
  */
@@ -212,6 +212,7 @@ export function buildBackup(ctl: ContextController, { computer, check, now = new
     // The manifest was read just above: what failed is an item's copy in the library (or the manifest changed meanwhile).
     throw new BackupError('files', e instanceof Error ? e.message : String(e))
   }
+  if (exp.items.length > MAX_BACKUP_ITEMS) throw new BackupError('too-many')
   // The raw size first: base64 only makes it bigger, so a library past the limit is refused before reading it.
   const raw = exp.items.reduce((n, i) => n + i.files.reduce((m, f) => m + f.size, 0), 0) + (exp.profiles?.length ?? 0)
   if (raw > MAX_BACKUP_BYTES) throw new BackupError('too-big')
@@ -428,6 +429,7 @@ export function parseBackup(text: string): LibraryBackup {
     read = null
   }
   if (!read) throw new BackupError('invalid', 'manifest')
+  if (read.stored.length + read.opaque.length > MAX_BACKUP_ITEMS) throw new BackupError('too-many')
   const manifest = backupManifestToDisk(read.stored, read.orders)
   if (!Array.isArray(raw.files)) throw new BackupError('invalid', 'files')
   const files: BackupFile[] = []
@@ -761,8 +763,6 @@ export function createSameHere(ctl: ContextController, files: readonly BackupFil
  * of them, which only a copy made to stop this computer has, would take hours.
  */
 export const MAX_OF_ONE_NAME = 50
-/** And, of all the names together, how many beyond the first of each: a few names with 50 each would take minutes too. */
-export const MAX_REPEATED = 200
 
 /** In the language of the library's own reasons (context-controller.ts). */
 const said = (pt: string, en: string) => (process.env.SPECIALIST_LANG === 'en' ? en : pt)
@@ -790,14 +790,12 @@ export function restoreBackup(ctl: ContextController, copy: LibraryBackup, { sim
   const tooMany = (r: StoredItem) => {
     const n = (times.get(nameKey(r)) ?? 0) + 1
     times.set(nameKey(r), n)
-    if (n > 1 && n <= MAX_OF_ONE_NAME && ++repeated > MAX_REPEATED) return said(`a cópia tem mais de ${MAX_REPEATED} itens de nome repetido; este continua na cópia`, `the copy has more than ${MAX_REPEATED} items with a repeated name; this one stays in the copy`)
     return n > MAX_OF_ONE_NAME ? said(`a cópia tem mais de ${MAX_OF_ONE_NAME} itens com este nome; este continua na cópia`, `the copy has more than ${MAX_OF_ONE_NAME} items of this name; this one stays in the copy`) : null
   }
   // A record that says one name and writes another is not one of ours: it stays out, and the others go on.
   const refused: RestoredItem[] = []
   const places = new Set<string>()
   const times = new Map<string, number>()
-  let repeated = 0
   const stored = decoded.stored.filter((r) => {
     // One file for two records: the second one would say of itself what the first one is.
     const twice = r.storedPath !== null && places.size === places.add(folded(r.storedPath)).size

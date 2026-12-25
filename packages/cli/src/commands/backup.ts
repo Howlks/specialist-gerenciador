@@ -90,6 +90,8 @@ function problem(e: GitBackupError): string[] {
       return [tx(`A cópia do repositório está estragada (${more}).`, `The copy in the repository is damaged (${more}).`)]
     case 'too-big':
       return [tx('A cópia passa de 20 MB. Tire da biblioteca o que não precisa.', 'The backup is over 20 MB. Take what you do not need out of the library.')]
+    case 'too-many':
+      return [tx('A cópia tem mais de 3.000 itens, e nada mudou. Tire o que não precisa da biblioteca do computador que envia.', 'The backup has more than 3,000 items, and nothing changed. Take what you do not need out of the library of the computer that sends it.')]
     case 'files':
       return [tx(`Não deu para ler ou gravar um arquivo (${more}).`, `Could not read or write a file (${more}).`)]
     case 'partial':

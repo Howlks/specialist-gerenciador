@@ -70,6 +70,7 @@ export const git: Record<keyof typeof pt, Entry> = {
   'gb.err.library': "Couldn't read this computer's library. Check the file ~/.specialist-agent/library/manifest.json.",
   'gb.err.invalid': 'The copy in the repository is damaged, and nothing changed here.',
   'gb.err.too-big': 'The backup is over 20 MB. Take what you do not need out of the library.',
+  'gb.err.too-many': 'The backup has more than 3,000 items, and nothing changed. Take what you do not need out of the library of the computer that sends it.',
   'gb.err.files': "Couldn't read or write a file on this computer.",
   'gb.err.partial': 'It stopped halfway: some items are already in the library. Bring it again.',
   'gb.err.private': 'The private catalog of this computer has a problem, so what is private is not known and nothing was sent. Fix it with "specialist-agent private update" or take it out with "specialist-agent private remove".',

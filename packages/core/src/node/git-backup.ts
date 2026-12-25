@@ -12,7 +12,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { claudePaths, maskSecrets, readConfigJson } from 'specialist-context'
 import { hasAssignedSecret, hasSecret, isSecretFileName } from '../backup/secrets.ts'
-import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { MAX_BACKUP_BYTES, MAX_BACKUP_ITEMS } from '../backup/copies.ts'
 import { privateCheck, type PrivateCheck } from '../backup/private.ts'
 import { installJudge, withoutRefused, type RefusedRecord } from '../backup/refused.ts'
 import type { PolicySource } from '../policy.ts'
@@ -28,11 +28,11 @@ import { BackupError, buildBackup, configFileText, copyConfigs, createSameHere, 
  * `url`: an address that is not accepted; `otherUrl`: not the one kept; `config`: git-backup.json cannot be read;
  * `public`: anyone can read the repository; `notOurs`: the repository holds something else; `behind`: another computer
  * sent something, bring it first; `empty`: nothing to bring; `library`: the library manifest cannot be read; `invalid`:
- * the copy is not readable; `too-big`: above 20 MB; `files`: a file here could not be read or written; `partial`: the
+ * the copy is not readable; `too-big`: above 20 MB; `too-many`: over 3,000 items; `files`: a file here could not be read or written; `partial`: the
  * restore stopped halfway; `private`: the private catalog of this computer has a problem, so what is private is not known;
  * `git`: git refused, with its message.
  */
-export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+export type GitBackupErrorCode = 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'too-many' | 'files' | 'partial' | 'private' | 'git'
 
 export class GitBackupError extends Error {
   readonly code: GitBackupErrorCode
@@ -650,6 +650,7 @@ function withKept(next: ReadonlyMap<string, Buffer>, kept: readonly Record<strin
   }
   files.set(MANIFEST, Buffer.from(`${JSON.stringify({ ...manifest, stored, ...(Object.keys(orders).length ? { keyOrders: orders } : {}) }, null, 2)}\n`))
   if ([...files.values()].reduce((n, d) => n + d.length, 0) > MAX_BACKUP_BYTES) throw new GitBackupError('too-big')
+  if (stored.length > MAX_BACKUP_ITEMS) throw new GitBackupError('too-many')
   return { files, paths }
 }
 

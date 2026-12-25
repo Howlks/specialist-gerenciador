@@ -82,6 +82,7 @@ export const sync = {
   'bk.profWent': "profiles.json went in (there wasn't one on this computer).",
   'bk.err.library': "Couldn't read the library manifest on this computer, so I changed nothing. Check the file ~/.specialist-agent/library/manifest.json.",
   'bk.err.too-big': "The backup is over 20 MB and wasn't sent. Take what is too big out of the library and try again.",
+  'bk.err.too-many': 'The backup has more than 3,000 items, and nothing changed. Take what you do not need out of the library of the computer that sends it.',
   'bk.err.invalid': "That Drive file isn't a library backup I recognize. Nothing changed.",
   'bk.err.missing': "That backup isn't on Drive anymore.",
   'bk.err.busy': 'A backup or restore is already running. Wait for it to finish.',

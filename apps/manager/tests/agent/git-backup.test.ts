@@ -29,10 +29,11 @@ function computer({ stored = true, items = PUBLIC as object[] } = {}) {
     put(join(f.home, '.claude', 'skills', 'notes', 'SKILL.md'), skill('notes', 'Takes notes.'))
     ctl.store([SKILL, NOTES], { ai: 'claude', noRouter: true })
   }
-  const state = { jobs: false, unread: false, policy: { files: [], sources: [] } as PolicyFiles, tools: [] as string[] }
-  const c = { catalog: { items, packs: [] }, entryByKey: () => null, index: { byId: {} }, installedIndex: { byId: {} }, jobs: { busy: () => state.jobs }, projectFolders: () => [], privateUnread: () => state.unread }
+  const state = { jobs: false, held: false, heldIn: [] as boolean[], unread: false, policy: { files: [], sources: [] } as PolicyFiles, tools: [] as string[] }
+  const c = { catalog: { items, packs: [] }, entryByKey: () => null, index: { byId: {} }, installedIndex: { byId: {} }, jobs: { busy: () => state.jobs, hold: async (fn: () => Promise<unknown>) => ((state.held = true), fn().finally(() => (state.held = false))) }, projectFolders: () => [], privateUnread: () => state.unread }
   const tool = async (task: Parameters<typeof runTool>[0]) => {
     state.tools.push(task.tool)
+    state.heldIn.push(state.held)
     return structuredClone(await runTool(structuredClone(task), git))
   }
   const rpc = createRpc({ c, ctx, settings: { get: () => ({ lang: 'en' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'en', policy: { read: () => state.policy }, tool } as never)
@@ -102,7 +103,10 @@ describe('the Git backup', { timeout: 120_000 }, () => {
     expect(b.library()).toEqual([])
     expect(await b.call('gitPull', [url, '0'.repeat(64)])).toMatchObject({ state: 'plan', changed: true })
     expect(b.library()).toEqual([])
+    // The library is written in the thread of git, and no job starts meanwhile.
+    expect(b.state.heldIn).toEqual([false, true])
     expect(await b.call('gitPull', [url, plan.mark])).toMatchObject({ ok: true, state: 'done' })
+    expect([b.state.heldIn, b.state.held]).toEqual([[false, true, true], false])
     expect(b.library()).toContain(NOTES)
     expect(await b.call('gitPull', [null, null])).toMatchObject({ ok: true, state: 'nothing' })
   })

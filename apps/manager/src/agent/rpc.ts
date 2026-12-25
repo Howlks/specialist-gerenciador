@@ -194,7 +194,7 @@ export function createRpc(d: RpcDeps) {
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
-  const gitBackup = createGitBackup({ place, privateUnread: () => c.privateUnread(), policy: () => policy.read(), tool, jobsBusy: () => c.jobs.busy() })
+  const gitBackup = createGitBackup({ place, privateUnread: () => c.privateUnread(), policy: () => policy.read(), tool, jobsBusy: () => c.jobs.busy(), holdJobs: (fn) => c.jobs.hold(fn) })
   const analysis = createAnalysis({ entry: (key) => c.entryByKey(key), catalog: () => c.catalog, policy: () => policy.read(), home: ctx.home, tool, offline: () => !!process.env.SA_NO_NET })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })

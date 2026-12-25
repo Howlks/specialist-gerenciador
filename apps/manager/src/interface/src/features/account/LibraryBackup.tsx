@@ -10,7 +10,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Account.module.css'
 
-const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial', 'private', 'policy']
+const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'too-many', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial', 'private', 'policy']
 
 /** The text of a backup error: the backup's own codes, or else the account's. */
 function useErrorText() {

@@ -413,20 +413,13 @@ describe('two items of one name (R3a)', { timeout: 120000 }, () => {
     expect(inLibrary(ctl, k.id)).toHaveLength(50)
   })
 
-  it('brings up to 200 beyond the first of each name, and the others of one name alone still come', () => {
+  it('refuses a copy with more than 3,000 items before reading any', () => {
     const k = KINDS.connector
     const copy = JSON.parse(build(storing(k, [{ text: 'first-one' }]).ctl).text)
-    const text = JSON.stringify(copy.manifest.stored[0])
-    const named = (name: string, times: number) => Array.from({ length: times }, (_, n) => ({ ...JSON.parse(text.replaceAll('docs', name)), storedPath: `cursor/mcp/${name}-${n + 1}.json` }))
-    const all = [...['a', 'b', 'c', 'd', 'e'].flatMap((x) => named(`name-${x}`, 50)), ...named('alone', 1)]
-    copy.manifest.stored = all
-    copy.files = all.map((r, n) => ({ path: r.storedPath, data: Buffer.from(JSON.stringify({ command: 'npx', args: ['-y', `word-${n}`] })).toString('base64') }))
-    const { items } = restoreBackup(empty(k).ctl, parseBackup(JSON.stringify(copy)), { simulate: true })
-    const refused = items.filter((i) => i.status === 'refused')
-    // Four names bring 49 each beyond the first; the fifth brings its first and four more.
-    expect(refused).toHaveLength(45)
-    expect(refused.every((i) => i.id.startsWith('cursor:mcp:name-e') && /200/.test(i.error!))).toBe(true)
-    expect(items.find((i) => i.id === 'cursor:mcp:alone')!.status).not.toBe('refused')
+    const [record] = copy.manifest.stored
+    const of = (count: number) => JSON.stringify({ ...copy, manifest: { ...copy.manifest, stored: Array.from({ length: count }, (_, n) => ({ ...record, storedPath: `cursor/mcp/docs-${n}.json` })) } })
+    expect(() => parseBackup(of(3001))).toThrow(expect.objectContaining({ code: 'too-many' }))
+    expect(() => parseBackup(of(3000))).not.toThrow()
   })
 
   for (const [name, k] of Object.entries(KINDS)) {

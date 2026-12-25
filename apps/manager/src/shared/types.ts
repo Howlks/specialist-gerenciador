@@ -863,13 +863,13 @@ export interface AccountState {
 
 /**
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
- * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
+ * cannot be read, nothing changed), `too-big` (above 20 MB), `too-many` (over 3,000 items), `invalid` (a copy that is not one of ours), `missing` (the
  * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
  * (a file on this computer could not be read or written), `partial` (the restore stopped after items went in),
  * `private` (the private catalog of this computer has a problem, so what is private is not known; nothing was sent) and
  * `policy` (the team policy of this computer is invalid; nothing was restored).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'too-many' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial' | 'private' | 'policy'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {
@@ -905,7 +905,7 @@ export type BackupResult =
  * send or pull is running), `jobs` (an install or removal job is running) and `policy` (the team policy is invalid).
  */
 export type GitBackupErrorCode =
-  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'files' | 'partial' | 'private' | 'git'
+  | 'noGit' | 'noIdentity' | 'noUrl' | 'url' | 'otherUrl' | 'config' | 'public' | 'notOurs' | 'behind' | 'empty' | 'library' | 'invalid' | 'too-big' | 'too-many' | 'files' | 'partial' | 'private' | 'git'
   | 'busy' | 'jobs' | 'policy'
 
 /** `detail`: git's message, a file or an address, with secrets masked by the core; plain text. */
