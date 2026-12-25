@@ -4,7 +4,7 @@ import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
 import { recipeAis } from './ai-recipe.ts'
 import { OTHER_AIS, aisNamedIn } from './ais.ts'
 import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
-import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
+import { clonesRepo, installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
 import { noAccents } from './text.ts'
 
 /** Value of an attribute that the catalog does not provide. */
@@ -24,10 +24,10 @@ export type SecurityLabel = (typeof SECURITY_LABELS)[number]
 
 type Analysis = { level?: string; checks?: { id?: string; ok?: boolean | null }[]; reviewed?: { level?: string; blocked?: unknown } }
 
-/** Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
+/** Not for a cloned repository, whose files come at the newest commit whatever the commands say. Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
 const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
   const lines = installLines(m.i)
-  return lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
+  return !clonesRepo(m.i) && lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
 }
 
 /**

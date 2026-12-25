@@ -343,6 +343,10 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analyzed')
     // Another address than the scanned repository: the plan takes HEAD, so not fixado.
     expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analyzed')
+    // A cloned repository with no released commit takes HEAD, even when its command runs an exact version.
+    const repo = { t: 'repo', url: 'https://github.com/Dono/Projeto', dir: 'projeto', all: ['npx -y pnpm@12.23.0 install'] }
+    expect(securityLabel(item(repo, {}))).toBe('analyzed')
+    expect(securityLabel(item(repo, { commit: COMMIT }))).toBe('pinned')
   })
 
   it('commitPinned false: security.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {

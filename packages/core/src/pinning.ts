@@ -147,12 +147,15 @@ const sameGitHub =(url: string, repo: string) => {
   return !!m && m[1]!.toLowerCase() === repo.toLowerCase()
 }
 
+/** Kinds of install that download the repository itself: what they take is fixed only by the commit. */
+export const clonesRepo = (i: Pick<InstallSpec, 't'> | null | undefined): boolean => i?.t === 'repo' || i?.t === 'skilldir' || i?.t === 'agentfile'
+
 /**
  * The analyzed commit a `repo`, `skilldir` or `agentfile` item installs (`core/install-plan.md` R25): `security.commit` in 40 hex, when the
  * install address is the scanned repository's (`https://github.com/<repo>`, any case, with or without `.git`). Otherwise null.
  */
 export function pinnedCommit(m: Pick<CatalogItem, 'repo' | 'i'> & { security?: unknown }): string | null {
-  if (m.i?.t !== 'repo' && m.i?.t !== 'skilldir' && m.i?.t !== 'agentfile') return null
+  if (!clonesRepo(m.i)) return null
   const commit = (m.security as { commit?: unknown } | null | undefined)?.commit
   if (typeof commit !== 'string' || !COMMIT_RE.test(commit)) return null
   return typeof m.i.url === 'string' && typeof m.repo === 'string' && sameGitHub(m.i.url, m.repo) ? commit : null
