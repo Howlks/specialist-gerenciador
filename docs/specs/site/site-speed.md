@@ -9,14 +9,17 @@ The first screen of every page comes ready in its HTML. This spec keeps it there
 ## Rules
 
 R1. Hydration keeps the page the HTML brought: no element of it is thrown away and built again. A component around the page (a provider, a layout) renders the same tree before and after the mount; what exists only in the browser goes next to the page, not around it. When this breaks, the browser counts the largest text from the moment the JavaScript finishes, not from the first paint.
+R2. Until a font of ours arrives, the text uses a system font sized like it (`size-adjust`, `ascent-override`, `descent-override`), so the lines break in the same place. "Figtree Fallback" and "Unbounded Fallback" use Arial or Liberation Sans, "Figtree Fallback Roboto" and "Unbounded Fallback Roboto" use Roboto (Android). All but the Arial ones of Unbounded cover only the characters of our Latin files: any other character keeps the system font it had. JetBrains Mono has none, because the system fonts for code have almost its width.
 
 ## Files
 
 - `apps/web/src/features/account/AccountProvider.tsx:77` — the account next to the page (R1)
+- `packages/brand/fonts/fonts.css:164` — the system fonts sized like ours (R2); `packages/brand/tokens.css:8` — `--display`; `:9` — `--body`, with them after our fonts
 
 ## Tests
 
 - `apps/web/test/hydration.test.tsx` — every element of the HTML is still there after the hydration, with and without the Google account (R1)
+- `apps/web/test/home.test.tsx` — the system fonts and their order (R2)
 
 ## Known failures
 
