@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
-import { psQuote, quoteWithVar, shq, winMcp } from '@/features/installer/common'
+import { psQuote, quoteWithVar, shownLines, shq, winMcp } from '@/features/installer/common'
 import { genMac, macLines } from '@/features/installer/mac'
 import { packageFiles, readme, batText } from '@/features/installer/package'
 import { genWin, winLines } from '@/features/installer/windows'
@@ -30,6 +30,15 @@ const hasBash = (() => {
 })()
 
 describe('installer scripts', () => {
+  it('the lines shown on an item are its commands: no bookkeeping of the script, and what it would print comes as a comment (R28)', () => {
+    for (const m of ITEMS) {
+      for (const lines of [shownLines(winLines(m, ctxPT)), shownLines(macLines(m, ctxPT))]) {
+        const text = lines.join('\n')
+        expect(text, m.id).not.toMatch(/$erro\b|ERRO=1|MANUAIS|PULADOS|$pulados|$manuais|^(?:Write-Host|echo) "|$links \+=|LINKS\+=/m)
+      }
+    }
+    expect(shownLines(['echo "Abra o app"', 'claude mcp add x || ERRO=1'])).toEqual(['# Abra o app', 'claude mcp add x'])
+  })
   const all = [...ITEMS]
   it('ASCII only, with the SpecialistAgent folder, in both languages', () => {
     for (const ctx of [ctxPT, ctxEN]) {

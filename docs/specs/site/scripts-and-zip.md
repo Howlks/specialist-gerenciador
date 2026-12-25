@@ -36,9 +36,11 @@ R24. The "Prefere scripts?" ("Prefer scripts?") box comes expanded when the user
 R25. With `incl` on, the installed items go back to the list and the README has no skipped items.
 R26. After the download, the `dl.done` toast names the README file.
 R27. A `repo` or `skilldir` item with an analyzed commit (`pinnedCommit`: `security.commit` in 40 hex and the install address equal to `https://github.com/<repo>`, as in `core/install-plan.md` R25) is cloned at that commit: `git clone --depth 1`, then `git fetch --quiet --depth 1 origin <commit>` and `git checkout --quiet --detach <commit>`, each only after the one before worked, and a failure counts as an error. A folder that already exists is left as it is, so the script never takes it to an unanalyzed HEAD; the manager updates it to the released commit (`manager/install-update-toggle-remove.md` R6). This closes `planned/security-phase-2.md` R18. Without an analyzed commit, the item is cloned and updated from the HEAD of its repository (R21). Homebrew, Claude Code and, on Windows without winget, uv are installed with their official remote scripts, without a pinned version.
+R28. The lines an item shows on its page and in the drawer (`shownLines`) are what the script runs for it, for a person to read: with no bookkeeping of the script (step, end, lists, failure marks), and what the script would print comes as a `#` comment. The downloaded script stays whole.
 
 ## Files
 
+- `apps/web/src/features/installer/common.ts` — `shownLines` (R28)
 - `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
 - `apps/web/src/features/setup/InstallPanel.tsx:99` — `incl`, skipped and `primary`
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, update of an existing folder at `:27` (R21), `cmd /c` at `:48`, pip at `:55`)
@@ -46,11 +48,11 @@ R27. A `repo` or `skilldir` item with an analyzed commit (`pinnedCommit`: `secur
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
 - `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
 - `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
-- `apps/web/src/features/drawer/ScriptItem.tsx:20` — `scriptSystem` (R1), system selector (`:30`) and item lines (`:65`)
+- `apps/web/src/features/drawer/ScriptItem.tsx:21` — `scriptSystem` (R1), system selector (`:30`) and item lines (`:65`)
 
 ## Tests
 
-- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), uv through winget or its official installer (R20), the item-name texts quoted with the variable kept (R16), the update of an existing `skilldir` or `repo` folder with both branches, on a branch and detached, with and without `--depth 1`, in both scripts (R21). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
+- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), uv through winget or its official installer (R20), the item-name texts quoted with the variable kept (R16), the update of an existing `skilldir` or `repo` folder with both branches, on a branch and detached, with and without `--depth 1`, in both scripts (R21); no bookkeeping in the shown lines of any item (R28). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
 - `apps/web/test/components.test.tsx` — download only after the disclaimer; on a Linux PC the box and the drawer show the note, the first visit picks no system, and Mac picked by hand gives the Mac script (R1)
 - `apps/web/test/texts.test.ts` — no `"`, `$`, backtick or `\` in the `sw.*` texts (R16)
 

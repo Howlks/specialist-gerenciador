@@ -6,6 +6,7 @@ import { ascii, shortDate } from '@/lib/format'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Segmented } from '@/components/Segmented'
 import { useHasApp } from '../app/useHasApp'
+import { shownLines } from '../installer/common'
 import { macLines } from '../installer/mac'
 import { winLines } from '../installer/windows'
 import { usePanelScope } from './panel-scope'
@@ -62,7 +63,7 @@ export function ScriptItem({ item }: { item: Item }) {
         <p className="note">{T.t(hasApp ? 'set.noLinuxApp' : 'set.noLinuxOnly')}</p>
       ) : (
         <>
-          <pre className={s.script}>{ascii((os === 'mac' ? macLines(item, ctx) : winLines(item, ctx)).join('\n'))}</pre>
+          <pre className={s.script}>{ascii(shownLines(os === 'mac' ? macLines(item, ctx) : winLines(item, ctx)).join('\n'))}</pre>
           <p className="note">{T.t('dr.scriptNote')}</p>
         </>
       )}

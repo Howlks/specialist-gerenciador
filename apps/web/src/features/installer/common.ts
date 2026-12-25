@@ -64,3 +64,16 @@ export const fileNames = (T: Translator): FileNames =>
   T.en
     ? { dir: 'specialist-agent-installer', zip: 'specialist-agent-installer.zip', bat: 'INSTALL-WINDOWS.bat', ps1: 'install-windows.ps1', sh: 'install-mac.sh', cmd: 'INSTALL-MAC.command', readme: 'README.txt', log: 'install.log' }
     : { dir: 'specialist-agent-instalador', zip: 'specialist-agent-instalador.zip', bat: 'INSTALAR-WINDOWS.bat', ps1: 'instalar-windows.ps1', sh: 'instalar-mac.sh', cmd: 'INSTALAR-MAC.command', readme: 'LEIA-ME.txt', log: 'instalacao.log' }
+
+/** What keeps the installer's own score (which item it is on, what worked): it says nothing about what runs. */
+const BOOKKEEPING = /^(?:passo|fim) "|^\$(?:manuais|pulados) \+= |^(?:MANUAIS|PULADOS)=/i
+const FAILED = / ; if \(\$LASTEXITCODE -ne 0\) \{ \$erro = \$true \}|; if \(\$LASTEXITCODE -ne 0\) \{ \$erro = \$true \}| \|\| ERRO=1/g
+
+/** The lines of an item as a person reads them: the commands, and what the script would say as a comment (site/scripts-and-zip.md R28). */
+export function shownLines(lines: readonly string[]): string[] {
+  return lines.flatMap((line) => {
+    if (BOOKKEEPING.test(line)) return []
+    const said = /^(?:Write-Host|echo) "([^"]*)"/.exec(line) ?? /^(?:\$links \+= |LINKS\+=\()"([^"]*)"/.exec(line)
+    return [said ? `# ${said[1]}` : line.replace(FAILED, '')]
+  })
+}
