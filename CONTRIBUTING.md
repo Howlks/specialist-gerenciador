@@ -12,7 +12,9 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Request a feature or a pack that does not exist yet | Discussions > Ideas (Ideias until the rename) |
 | Suggest a GitHub project for the catalog | [Issue "Suggest a project · Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
 | Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
-| Send my setup to the community showcase | On the site, with **Enviar meu pack** (Submit my pack), on the Community page or in your account (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
+| Send my setup to the community showcase | On the site, with **Enviar meu pack** (Submit my pack), in My setup > Share, on the Community page or in your account (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
+| Send a profile (what stays enabled and stashed for a task) | On the site, in [Profiles](https://specialistagent.com.br/profiles#make), **Make my own profile** (opens the [issue "Send a profile · Enviar um perfil"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=profile.yml) already filled in) |
+| Suggest a video about a project, mine or not | [Issue "Suggest a video · Sugerir um vídeo"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=creator-video.yml) |
 | Report a bug | [Issue "Report a bug · Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=bug.yml) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
 | Change code or documentation | Pull request (see below) |

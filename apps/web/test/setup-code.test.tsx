@@ -26,6 +26,7 @@ function stubClipboard(writeText: (text: string) => Promise<void>) {
 
 afterEach(() => {
   router.replace.mockReset()
+  router.push.mockReset()
   Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
   history.replaceState(null, '', '/')
 })
@@ -56,6 +57,18 @@ describe('share box (R5, R10 to R13)', () => {
     const field = screen.getByLabelText('Link do setup') as HTMLInputElement
     await waitFor(() => expect(toast()).toBe(PT.t('copy.sel')))
     expect(document.activeElement).toBe(field)
+  })
+
+  it('a name goes into the link and into what the networks receive; the box also sends the pack to the showcase (R18, R19)', () => {
+    stubClipboard(() => Promise.resolve())
+    act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
+    render(<Providers><MySetup /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+    fireEvent.change(screen.getByLabelText(PT.t('share.nameL')), { target: { value: 'Setup da Ana' } })
+    const link = (screen.getByLabelText('Link do setup') as HTMLInputElement).value
+    expect(new URL(link).searchParams.get('n')).toBe('Setup da Ana')
+    expect(decodeURIComponent(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')!)).toContain(link)
+    expect(screen.getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
   })
 
   it('"Limpar" closes the share box', () => {
@@ -105,19 +118,15 @@ describe('?setup= leads to the pack page (R14 to R16)', () => {
 })
 
 describe('paste field on the packs page (R8, R9, R17)', () => {
-  it('a valid code adds the items and clears the field; again, the items are already there', () => {
+  it('a valid code opens on the shared pack page and clears the field; nothing goes into the setup yet', () => {
     render(<Providers><ImportCode /></Providers>)
     const field = screen.getByLabelText('Recebeu um código de setup?') as HTMLInputElement
     const code = setupCode(['ollama', 'comfyui-mcp'])
     fireEvent.change(field, { target: { value: code } })
     fireEvent.click(screen.getByRole('button', { name: 'Carregar' }))
-    expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
+    expect(router.push).toHaveBeenCalledWith(`/pack?c=${code}`)
     expect(field.value).toBe('')
-    expect(toast()).toBe('Setup adicionado: 2 itens novos')
-    fireEvent.change(field, { target: { value: code } })
-    fireEvent.click(screen.getByRole('button', { name: 'Carregar' }))
-    expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
-    expect(toast()).toBe(PT.t('toast.already'))
+    expect(readState().setup).toEqual([])
   })
 
   it('an invalid code shows import.bad and stays in the field', () => {

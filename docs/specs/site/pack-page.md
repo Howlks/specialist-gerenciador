@@ -20,7 +20,7 @@ R9. The tabs are the site's `Tabs` (`tablist`): the arrow keys, `Home` and `End`
 R10. The pack card's main button, "Instalar" ("Install"), is a link to `/packs/<id>`, wherever the card shows; its accessible name adds the pack name ("Instalar o pack <nome>"), and it does not prefetch. `?pack=<id>` still scrolls to the card (`site/packs.md` R15).
 R11. Title `<pack name> · <marca>`, description from the tagline (the goal when there is none), each from the pack's `en` block and falling back to Portuguese (`site/language.md` R10), canonical `/packs/<id>` and the alternates of `site/seo.md` R6, through `packMetadata`. The HTML comes out in English (`site/language.md` R4); in the browser the tab title follows the language with the name from the pack's `en` block. The share image is the cover from [pack-cover.md](pack-cover.md) R4: the pack's own, otherwise its theme's; without a cover, `/og.png` (`routeMetadata` takes the image).
 R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alternates. Every new text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure".
-R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pack's theme ([../planned/profile-showcase.md](../planned/profile-showcase.md) R1), the first in `data/profiles.json` whose task is the theme's (`profileTaskOfTheme`: `design` is web, `media` is video, `games` is games). It says that, after installing, a profile keeps on only what the task needs and stashes the rest, so Claude Code loads less context, and shows the card of `/profiles` (name, note, counts, cost, preview and the command to copy, profile-showcase R12 to R14) and the "Ver os perfis de <tarefa>" ("See the <task> profiles") link to `/profiles?task=<task>`. A pack whose theme has no profile has no "Modo" tab. It is how the profiles become a mode of the pack, phase 2 of "Descobrir num lugar só".
+R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pack's theme ([profile-showcase.md](profile-showcase.md) R1), the first in `data/profiles.json` whose task is the theme's (`profileTaskOfTheme`: `design` is web, `media` is video, `games` is games). It says that, after installing, a profile keeps on only what the task needs and stashes the rest, so Claude Code loads less context, and shows the card of `/profiles` (name, note, counts, cost, preview and the command to copy, profile-showcase R12 to R14) and the "Ver os perfis de <tarefa>" ("See the <task> profiles") link to `/profiles?task=<task>`. A pack whose theme has no profile has no "Modo" tab. It is how the profiles become a mode of the pack, phase 2 of "Descobrir num lugar só".
 
 ## Files
 
@@ -31,15 +31,15 @@ R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pac
 - `apps/web/src/features/packs/PackCard.tsx:48` — `usePackState`; `:127` — `PackActions`: the card's pieces the page reuses (R2)
 - `apps/web/src/features/packs/PackCard.tsx:164` — `PackCard`, with the "Instalar" link (R10)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block in the header (R2)
-- `apps/web/src/features/community/Community.tsx:12` — `CommunityGrid`, the showcase's cards (R6)
-- `apps/web/src/features/profiles/data.ts:15` — `profileOfTheme`; `apps/web/src/features/profiles/ProfileCard.tsx:59` — `ProfileCard`, the card the "Modo" tab shows (R13)
+- `apps/web/src/features/community/Community.tsx:13` — `CommunityGrid`, the showcase's cards (R6)
+- `apps/web/src/features/profiles/data.ts:20` — `profileOfTheme`; `apps/web/src/features/profiles/ProfileCard.tsx:110` — `ProfileCard`, the card the "Modo" tab shows (R13)
 - `apps/web/src/features/security/security.ts:101` — `notRead`; `:104` — `findingCounts`; `:119` — `labelOf` (R3)
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:107` — `help` in the public config (R7)
-- `apps/web/src/lib/seo.ts:26` — `packRoute`; `:239` — `packMetadata`; `:194` — `routeMetadata`, with the image (R11)
+- `apps/web/src/lib/seo.ts:26` — `packRoute`; `:249` — `packMetadata`; `:204` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:24` — `sitemapXml` (R12)
-- `apps/web/src/features/layout/PageTitle.tsx:38` — `titleOf`, the tab title in the page language (R11)
+- `apps/web/src/features/layout/PageTitle.tsx:39` — `titleOf`, the tab title in the page language (R11)
 - `apps/web/scripts/post-build.mjs:17` — `packPages`: the `packs/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 

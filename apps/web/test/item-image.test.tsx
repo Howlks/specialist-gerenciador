@@ -2,9 +2,22 @@
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
-import { itemImage, itemMetadata } from '@/lib/seo'
+import { PAGE_IMAGES, itemImage, itemMetadata, routeMetadata } from '@/lib/seo'
+import { GET as PAGE, generateStaticParams as pageParams } from '@/app/og/pages/[file]/route'
 import { clip, itemImageText } from '@/features/share/item-image'
 import { GET, generateStaticParams } from '@/app/og/items/[file]/route'
+
+const page = (file: string) => PAGE(new Request(`https://example.org/og/pages/${file}`), { params: Promise.resolve({ file }) })
+describe('the pages people pass on (site/share.md R10)', () => {
+  it('one image per page, which its metadata points to; another name gives 404', async () => {
+    expect(pageParams()).toEqual(PAGE_IMAGES.map((p) => ({ file: `${p}.png` })))
+    const brand = buildPublicConfig({}).brand
+    for (const p of PAGE_IMAGES) expect(routeMetadata(brand, `/${p}`).openGraph?.images).toEqual([`/og/pages/${p}.png`])
+    expect(routeMetadata(brand, '/explore').openGraph?.images).toEqual(['/og.png'])
+    expect((await page('nao-existe.png')).status).toBe(404)
+  })
+
+})
 
 const at = (file: string) => GET(new Request(`https://example.org/og/items/${file}`), { params: Promise.resolve({ file }) })
 

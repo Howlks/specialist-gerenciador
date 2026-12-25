@@ -158,7 +158,7 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
     for (const c of lines) indexCommand(idx, c, m.id)
     add(idx.repo, String(m.repo).toLowerCase(), m.id)
     if (i.url) add(idx.repo, repoFromUrl(i.url), m.id)
-    if (i.t === 'repo' || i.t === 'pip') add(idx.dir, String(i.dir).toLowerCase(), m.id)
+    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile') add(idx.dir, String(i.dir).toLowerCase(), m.id)
     if (i.t === 'skilldir') add(idx.skill, i.dir, m.id)
     for (const s of m.detect?.skills || []) add(idx.skill, s, m.id)
     for (const x of m.detect?.cmd || []) add(idx.cmd, x, m.id)

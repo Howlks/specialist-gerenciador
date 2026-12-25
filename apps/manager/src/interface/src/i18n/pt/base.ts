@@ -70,6 +70,7 @@ export const base = {
   'k.folder': 'Pasta',
   'ty.plugin': 'Plugins',
   'ty.mod': 'Mods',
+  'ty.agent': 'Agentes',
   'ty.skill': 'Skills',
   'ty.mcp': 'Conectores',
   'ty.app': 'Programas',

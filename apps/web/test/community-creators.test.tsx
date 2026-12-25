@@ -1,5 +1,5 @@
 // The creators of the catalog videos on the community page (docs/specs/site/community-hub.md R15).
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { CreatorVideo } from '@specialist-agent/core/media'
 import { ITEMS } from '@/lib/catalog'
@@ -79,12 +79,10 @@ describe('the creators section (R15, R11, R12)', () => {
     expect(itemLinks.map((a) => a.getAttribute('href'))).toEqual(first.items.map((id) => `/items/${id}`))
   })
 
-  it('"Ver todos" shows every creator and goes away', () => {
+  it('"Ver todos" opens the creators page', () => {
     render(<Providers><CommunityHub /></Providers>)
     const total = creatorsOf(ITEMS).length
-    fireEvent.click(within(region()).getByRole('button', { name: `Ver todos os ${total} criadores` }))
-    expect(within(region()).getAllByRole('listitem').length).toBe(total)
-    expect(within(region()).queryByRole('button')).toBeNull()
+    expect(within(region()).getByRole('link', { name: `Ver todos os ${total} criadores` }).getAttribute('href')).toBe('/creators')
   })
 
   it('in English: the English creators first', () => {

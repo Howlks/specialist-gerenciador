@@ -1,6 +1,6 @@
 # Community
 
-Everything in the community happens for free, inside GitHub. The site only shows what happens there. Participants need a free GitHub account. Discord comes later, when GitHub can no longer handle the conversation.
+Everything in the community happens for free, inside GitHub. The site only shows what happens there. Participants need a free GitHub account. Discord is ready to be turned on ([below](#turn-on-discord)) and off until then.
 
 ## What is already in the repository
 
@@ -9,7 +9,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Contribution rules | [CONTRIBUTING.md](../CONTRIBUTING.md) | How to run it, how to suggest a project, how to send a pack, commits and curation rules |
 | Code of conduct | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1, with the contact hello@howlks.com |
 | Security | [SECURITY.md](../SECURITY.md) | How to report a flaw privately |
-| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project (`suggest-project.yml`), send a pack (`pack.yml`), claim an item (`claim.yml`), report a bug (`bug.yml`), English first. Blank issues turned off; questions go to Discussions |
+| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project (`suggest-project.yml`), send a pack (`pack.yml`) or a profile (`profile.yml`), suggest a video (`creator-video.yml`) or a creator's course (`creator-course.yml`), claim an item (`claim.yml`), report a bug (`bug.yml`), English first. Blank issues turned off; questions go to Discussions |
 | Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
 | Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Q&A, Ideas and Show and tell, English first, with ready-made fields (one file per category slug) |
 | Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus; the config has the four fields since 2026-12-03 (hidden if one is empty) |
@@ -64,6 +64,13 @@ giscus finds a package's conversation by the category **name** (`category`), and
 
 **After renaming a category, republish the site.** The giscus name is read only at build time: until the next publication the live site still sends the old name, so an item's existing comments do not load and a first comment can open a second conversation for the same item. Run **Actions > Publish site > Run workflow** as soon as the category is renamed, or change `categoria` in `data/config.json` in the same sitting and push it to `v3`, which publishes the site (`site/community-hub.md`, Known failures).
 
+## Turn on Discord
+
+Everything is in place; it waits for the server. Two independent switches, both the owner's:
+
+1. **The invite on the site.** Create the server, then an invite that does not expire, and put it in `community.discord` in `data/config.json` (only `https://discord.gg/<code>` or `https://discord.com/invite/<code>`). `/community` gets the Discord section on the next publication.
+2. **The notices.** In the Discord channel, **Edit channel > Integrations > Webhooks > New webhook > Copy URL**. In the repository, **Settings > Secrets and variables > Actions > New repository secret**, name `SA_DISCORD_WEBHOOK`, and paste the address there and nowhere else. From then on, an approved pack or profile, a new version and a new newsletter are told in the channel ([specs/operations/discord-notifications.md](specs/operations/discord-notifications.md)). Without the secret, nothing is sent and nothing fails. If the address leaks, delete the webhook in Discord and create another.
+
 ## Support: Pix and GitHub Sponsors
 
 Both live in `funding` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/support` page, with no link. Both are on since 2026-12-04.
@@ -72,11 +79,13 @@ Both live in `funding` in `data/config.json`. An empty channel shows as "em brev
 - **GitHub Sponsors:** `funding.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/support` page (`custom:`), where Pix is.
 - **Pro:** stays closed while `pro.enabled` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account. Access in exchange for a sponsorship is a sale, so the data build refuses `true` while `owner.cnpj` is empty (`site/legal-pages.md` R28).
 
-## Curation of community packs
+## Curation of community packs and profiles
+
+A profile (label `profile`, "Send a profile · Enviar um perfil" form) follows the same stages, the same edit rule and the same Action as a pack ([specs/site/profile-showcase.md](specs/site/profile-showcase.md) R3 to R9). Before approving one, open its link on the site: `/pack?c=<the SAP- code>` shows what it enables and stashes, each seal and the cost.
 
 | Stage | Label | Who |
 |---|---|---|
-| Arrived | `pack` (automatic) | "Send a pack · Enviar um pack" form |
+| Arrived | `pack` or `profile` (automatic) | "Send a pack · Enviar um pack" or "Send a profile · Enviar um perfil" form |
 | Approved | `approved` (`aprovado` before the rename; both count) | Curation. The **Community showcase** Action builds `data/community.json` and the site publishes |
 | Back in review | `in-review` (was `em-analise`) | The Action, when someone without write access edits an approved pack |
 | Rejected | close the issue, with a reply explaining why | Curation |

@@ -5,7 +5,16 @@ export type { ConnectorTool, ToolsSource }
 
 export type OS = 'win' | 'mac' | 'linux'
 
-export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir'
+export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir' | 'agentfile'
+
+/** An agent file of an `agentfile` item: its path in the repository and what its header asks for, shown before installing. */
+export interface AgentFile {
+  file: string
+  name: string
+  /** The header's `tools`; absent when the header has none, which gives the agent every tool of the conversation. */
+  tools?: string[]
+  model?: string
+}
 
 /** How to install an item. The fields used depend on `t` (the validation checks). */
 export interface InstallSpec {
@@ -19,14 +28,16 @@ export interface InstallSpec {
   msg?: string
   msgWin?: string
   msgMac?: string
-  /** pip/repo/skilldir: destination folder */
+  /** pip/repo/skilldir/agentfile: destination folder */
   dir?: string
   /** pip: packages */
   pkgs?: string
-  /** repo/skilldir: https repository */
+  /** repo/skilldir/agentfile: https repository */
   url?: string
   /** repo: commands after cloning */
   all?: string[]
+  /** agentfile: the agent files to copy (core/agents-in-catalog.md R1) */
+  agents?: AgentFile[]
   venv?: boolean
   pipLocal?: boolean
 }
@@ -196,6 +207,8 @@ export type Step =
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }
+  /** Copies the agent files of a cloned repository to `~/.claude/agents` (core/agents-in-catalog.md R2). */
+  | { type: 'agents'; home: string; item: string; from: string; agents: AgentFile[]; label: string }
   /** Registers an MCP server in the AI's user configuration (`~/.cursor/mcp.json` or the Codex `config.toml`); an existing key stays. */
   | { type: 'mcp'; ai: 'cursor' | 'codex'; name: string; config: { command: string; args: string[] } | { url: string }; label?: string }
 

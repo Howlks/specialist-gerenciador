@@ -1,10 +1,11 @@
 'use client'
 // The community page (docs/specs/site/community-hub.md): the showcase only with packs, otherwise the invitation to send
-// the first one; the creators from the catalog videos and their courses; the shared packs always; the discussions, Discord and the
-// contributors only when their config or data is there. Outside links only, no widget or script.
+// the first one; how to take part, always; the creators from the catalog videos and their courses; the shared packs always; the
+// discussions, Discord and the contributors only when their config or data is there. Outside links only, no widget or script.
 import Link from 'next/link'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
+import { CREATORS_ROUTE } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { Section, SectionHeader } from '@/components/Section'
 import { Community } from './Community'
@@ -16,6 +17,7 @@ import { COMMUNITY_PACKS, avatarSrc } from './data'
 import { DISCUSSION_LINKS, discussionsUrl, type Contributor } from './hub'
 import { creatorCourseFormUrl } from './submit'
 import { SubmitButton } from './SubmitButton'
+import { TakePart } from './TakePart'
 import s from './CommunityHub.module.css'
 
 /** Every outside link of the page: a new tab, no opener and no referrer (R11). */
@@ -34,7 +36,7 @@ function Contributors({ list }: { list: Contributor[] }) {
               {c.roles.map((r, i) => (
                 <span key={r}>
                   {i > 0 && <span className="sr">, </span>}
-                  {T.t(r === 'code' ? 'hub.role.code' : 'hub.role.pack')}
+                  {T.t(`hub.role.${r}`)}
                 </span>
               ))}
             </span>
@@ -63,6 +65,7 @@ export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly
           <Community />
         </Section>
       )}
+      <TakePart />
       {creators.length > 0 && (
         <Section id="hubCreators" title={T.t('hub.crH')} sub={T.t('hub.crSub')}>
           <Creators list={creators} courses={courses} />
@@ -100,7 +103,7 @@ export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly
           </Link>
         </div>
       </Section>
-      {/* The profile showcase links from here, never from a new header entry (planned/profile-showcase.md R10). */}
+      {/* The profile showcase links from here, never from a new header entry (site/profile-showcase.md R10). */}
       <Section id="hubProfiles" title={T.t('pf.linkH')} sub={T.t('pf.linkSub')}>
         <div className="row-btns">
           <Button href="/profiles" icon="list">
@@ -137,6 +140,11 @@ export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly
       {contributors && contributors.length > 0 && (
         <Section id="hubContributors" title={T.t('hub.contribH')} sub={T.t('hub.contribSub')}>
           <Contributors list={contributors} />
+          <p>
+            <Link className="link" href={CREATORS_ROUTE}>
+              {T.t('cr.see')}
+            </Link>
+          </p>
         </Section>
       )}
       {/* Later sections go here, in this order: tips (planned/community-tips.md), supporters (site/support.md) and numbers

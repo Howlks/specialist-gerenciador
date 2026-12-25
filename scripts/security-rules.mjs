@@ -100,7 +100,7 @@ export function checkInstallation(item) {
     if (DELETES_HOME.test(line)) findings.push({ id: "apaga-arquivos", level: "risk" });
   }
   if (i.t === "open") for (const url of [i.win, i.mac].filter(Boolean)) mark(checksOrigin(url, item.repo));
-  if (i.t === "repo" || i.t === "skilldir") mark(checksOrigin(i.url, item.repo));
+  if (i.t === "repo" || i.t === "skilldir" || i.t === "agentfile") mark(checksOrigin(i.url, item.repo));
   if (item.official && origem === null) origem = true;
   const unique = [];
   for (const a of findings) if (!unique.some((u) => u.id === a.id && u.level === a.level)) unique.push(a);
@@ -129,7 +129,7 @@ const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comuni
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const source = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "outside";
+  const source = ["repo", "skilldir", "agentfile"].includes(item?.i?.t) ? "repo" : "outside";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
   const none = (reason) => ({ ...zero, read: 0, coverage: "none", ...(reason ? { reason } : {}), source });
   if (conteudo && conteudo.skipped) return none(conteudo.skipped);
@@ -510,11 +510,12 @@ export const scanReads = (filePath, { cited = false } = {}) => isPackageJson(fil
 
 // Scans a file. Returns the list of findings (without repeating the same type in the same file).
 // repo ("owner/name") is optional: with it, a script downloaded from the project's own site becomes information.
-// `cited`: a file an install script runs (R22), read as code wherever it is.
-export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
+// `cited`: a file an install script runs (R22), read as code wherever it is. `instruction`: an agent file a catalog item
+// installs (core/agents-in-catalog.md R6), read as an instruction wherever it is.
+export function scanFile(filePath, text, repo = "", { cited = false, instruction = false } = {}) {
   if (isPackageJson(filePath)) return scanPackageJson(filePath, text, repo);
   const config = CONFIG.test(filePath);
-  const type = INSTRUCTIONS.test(filePath) ? "instrucoes" : config || cited || isCode(filePath) ? "codigo" : null;
+  const type = instruction || INSTRUCTIONS.test(filePath) ? "instrucoes" : config || cited || isCode(filePath) ? "codigo" : null;
   if (!type) return [];
   const lang = type === "codigo" ? langOf(filePath) : null;
   const findings = [];
@@ -780,12 +781,16 @@ export function heldCommits(record, { reviewed = [] } = {}) {
     .filter((h) => h.findings.length);
 }
 
+/** The agent files the catalog items of a repository install (core/agents-in-catalog.md R6), sorted. */
+export const agentFilesOf = (items, repo) => [...new Set(items.filter((m) => m.repo === repo && m.i?.t === "agentfile").flatMap((m) => (m.i.agents || []).map((a) => a.file)))].sort();
+
 /**
  * A repository is skipped only when ls-remote's HEAD is the stored full commit (a 12-hex record never matches) and the
- * record has the token estimate (a record read before it is read again once, catalog-security R28).
+ * record has the token estimate (a record read before it is read again once, catalog-security R28) and was read with the
+ * same agent files (`agentFiles`, core/agents-in-catalog.md R6).
  */
-export function shouldSkip(before, head, { rules, force = false }) {
-  return !force && !!head && !!before && !before.erro && !!before.tokens && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
+export function shouldSkip(before, head, { rules, force = false, agentFiles = [] }) {
+  return !force && (before?.agentFiles || []).join("\n") === agentFiles.join("\n") && !!head && !!before && !before.erro && !!before.tokens && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
 }
 
 /**

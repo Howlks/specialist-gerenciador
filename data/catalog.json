@@ -24,6 +24,7 @@
   "plugin": "Plugin",
   "mod": "Mod",
   "skill": "Skill",
+  "agent": "Agente",
   "mcp": "Conector MCP",
   "app": "Programa",
   "lib": "Modelo",
@@ -109,6 +110,7 @@
    "plugin": "Plugin",
    "mod": "Mod",
    "skill": "Skill",
+   "agent": "Agent",
    "mcp": "MCP connector",
    "app": "App",
    "lib": "Model",
@@ -417,6 +419,10 @@
    "skills": [
     "skills/emil-design-eng"
    ],
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça para animar uma tela ou revisar as animações dela.",
    "en": {
     "name": "Emil Kowalski's skills",
@@ -517,6 +523,10 @@
      "npx -y skills@1.9.1 add remotion-dev/skills -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
    "note": "O Remotion é grátis para pessoas e equipes pequenas; empresas maiores pagam licença.",
    "en": {
@@ -1002,7 +1012,7 @@
   {
    "id": "gpt-sovits",
    "name": "GPT-SoVITS",
-   "repo": "RVC-Boss/GPT-SoVITS",
+   "repo": "bilibili/GPT-SoVITS",
    "kind": "app",
    "cats": [
     "voice"
@@ -1028,8 +1038,8 @@
    "models": 1,
    "i": {
     "t": "open",
-    "win": "https://github.com/RVC-Boss/GPT-SoVITS#windows",
-    "mac": "https://github.com/RVC-Boss/GPT-SoVITS#readme",
+    "win": "https://github.com/bilibili/GPT-SoVITS#windows",
+    "mac": "https://github.com/bilibili/GPT-SoVITS#readme",
     "msg": "Baixe o pacote integrado, extraia e abra go-webui.bat."
    },
    "run": "No Windows, dois cliques em go-webui.bat na pasta do pacote.",
@@ -1770,7 +1780,7 @@
   {
    "id": "ace-step",
    "name": "ACE-Step 1.5",
-   "repo": "ace-step/ACE-Step-1.5",
+   "repo": "ACE-Music/ACE-Step-1.5",
    "kind": "app",
    "cats": [
     "music",
@@ -1801,7 +1811,7 @@
    ],
    "i": {
     "t": "repo",
-    "url": "https://github.com/ACE-Step/ACE-Step-1.5",
+    "url": "https://github.com/ACE-Music/ACE-Step-1.5",
     "dir": "ACE-Step-1.5",
     "all": [
      "uv sync"
@@ -1915,6 +1925,10 @@
     "skills/threejs-image-generator",
     "skills/threejs-qa-release"
    ],
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça ao Claude um jogo 3D.",
    "en": {
     "sub": "3D games in the browser",
@@ -1959,6 +1973,10 @@
     "url": "https://github.com/brockmartin/roblox-game-skill",
     "dir": "roblox-game"
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Com o Roblox Studio e o MCP dele ligados, peça o jogo ao Claude Code.",
    "en": {
     "sub": "Roblox games",
@@ -3709,7 +3727,7 @@
   },
   {
    "id": "magic-21st",
-   "name": "21st Magic",
+   "name": "21st MCP",
    "repo": "21st-dev/magic-mcp",
    "kind": "mcp",
    "cats": [
@@ -3719,40 +3737,41 @@
    "env": [
     "ccpc"
    ],
-   "sub": "Componentes bonitos sob medida",
-   "what": "Gera componentes de interface modernos a partir de uma descrição, com base na biblioteca da 21st.dev.",
+   "sub": "Componentes prontos da 21st.dev",
+   "what": "O conector da 21st.dev, que substituiu o antigo Magic MCP. A IA procura componentes de interface de verdade, com o código, mostra opções e confere a tela que ela mesma escreveu.",
    "powers": [
-    "Gera componentes de interface a partir de uma descrição do visual",
-    "Busca componentes, temas e modelos prontos no catálogo da 21st.dev",
-    "Procura logos de marcas e ideias de componentes para inspirar"
+    "Procura componentes de interface prontos, com o código",
+    "Mostra opções para você escolher antes de montar a tela",
+    "Confere a interface que a IA escreveu"
    ],
    "lvl": "medium",
    "req": {},
    "ctx": 1,
    "need": [
-    "claude",
-    "node"
+    "claude"
    ],
    "i": {
     "t": "cmd",
     "c": [
-     "claude plugin marketplace add 21st-dev/magic-mcp",
-     "claude plugin install 21st@21st-dev"
+     "claude mcp add --scope user --transport http 21st https://21st.dev/api/mcp"
     ]
    },
-   "run": "Peça o componente descrevendo o visual que quer.",
-   "note": "Precisa de uma chave da 21st.dev, configurada como API_KEY_21ST.",
-   "access": "key",
+   "run": "Dentro do Claude Code, use /mcp para entrar na conta da 21st.dev e peça o componente que quer.",
+   "note": "Pede uma conta da 21st.dev. As chaves do antigo Magic MCP não valem mais.",
+   "access": "account",
    "en": {
-    "sub": "Beautiful custom components",
-    "what": "Generates modern UI components from a description, based on the 21st.dev library.",
-    "run": "Ask for the component by describing the look you want.",
-    "note": "Requires a 21st.dev key, set as API_KEY_21ST.",
+    "sub": "Ready-made components from 21st.dev",
+    "what": "21st.dev's connector, which replaced the old Magic MCP. The AI finds real interface components with their code, shows options and checks the screen it wrote.",
+    "run": "Inside Claude Code, use /mcp to sign in to 21st.dev and ask for the component you want.",
+    "note": "Requires a 21st.dev account. Keys from the old Magic MCP no longer work.",
     "powers": [
-     "Generates UI components from a description of the look",
-     "Searches ready-made components, themes and templates in the 21st.dev catalog",
-     "Finds brand logos and component ideas for inspiration"
+     "Finds ready-made interface components with their code",
+     "Shows options for you to choose before building the screen",
+     "Checks the interface the AI wrote"
     ]
+   },
+   "mcp": {
+    "url": "https://21st.dev/api/mcp"
    }
   },
   {
@@ -3924,7 +3943,7 @@
     "ccpc"
    ],
    "sub": "Estúdio de games com 49 agentes",
-   "what": "Transforma o Claude Code num estúdio de games, com 49 agentes, como diretor, designer, programador e QA, e 72 skills de fluxo de trabalho.",
+   "what": "Transforma o Claude Code num estúdio de games, com 49 agentes, como diretor, designer, programador e QA, e 75 skills de fluxo de trabalho.",
    "powers": [
     "Monta um estúdio de games com 49 agentes, de diretor a QA",
     "Traz agentes prontos para Godot, Unity e Unreal",
@@ -3945,7 +3964,7 @@
    "run": "Abra a pasta SpecialistAgent/game-studio no Claude Code e diga que jogo quer fazer.",
    "en": {
     "sub": "A game studio with 49 agents",
-    "what": "Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 72 workflow skills.",
+    "what": "Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 75 workflow skills.",
     "run": "Open the SpecialistAgent/game-studio folder in Claude Code and say what game you want to make.",
     "powers": [
      "Sets up a game studio with 49 agents, from director to QA",
@@ -4013,10 +4032,10 @@
    "env": [
     "ccpc"
    ],
-   "sub": "77 skills de jogos",
-   "what": "77 skills de desenvolvimento de jogos para Godot, Unity, Unreal, Phaser, PixiJS, three.js e outros motores.",
+   "sub": "82 skills de jogos",
+   "what": "82 skills de desenvolvimento de jogos para Godot, Unity, Unreal, Phaser, PixiJS, three.js e outros motores.",
    "powers": [
-    "Traz skills de jogos para dez motores, como Godot, Unity, Unreal e Phaser",
+    "Traz skills de jogos para 12 motores, como Godot, Unity, Unreal e Phaser",
     "Detecta o motor do projeto e carrega só as skills que servem",
     "Tem modelos de gênero, como plataforma, RPG e tower defense"
    ],
@@ -4036,11 +4055,11 @@
    },
    "run": "Peça o jogo dizendo o motor. Para um motor específico, instale também godot, unity ou unreal do mesmo pacote.",
    "en": {
-    "sub": "77 game skills",
-    "what": "77 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.",
+    "sub": "82 game skills",
+    "what": "82 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.",
     "run": "Ask for the game and name the engine. For a specific engine, also install godot, unity or unreal from the same package.",
     "powers": [
-     "Brings game skills for ten engines like Godot, Unity, Unreal and Phaser",
+     "Brings game skills for 12 engines like Godot, Unity, Unreal and Phaser",
      "Detects your project's engine and loads only the skills that fit",
      "Includes genre templates like platformer, RPG and tower defense"
     ]
@@ -5842,7 +5861,7 @@
     "ccpc"
    ],
    "sub": "Skills de engenharia de produção",
-   "what": "25 skills de engenharia, como revisão de código em cinco eixos, TDD e entrevista de requisitos, feitas por Addy Osmani.",
+   "what": "26 skills de engenharia, como revisão de código em cinco eixos, TDD e entrevista de requisitos, feitas por Addy Osmani.",
    "powers": [
     "Entrevista você, uma pergunta por vez, até entender o que precisa",
     "Escreve a especificação e o plano antes de qualquer código",
@@ -5865,7 +5884,7 @@
    "en": {
     "name": "Addy Osmani's Agent Skills",
     "sub": "Production engineering skills",
-    "what": "25 engineering skills, like five-axis code review, TDD and requirements interviews, made by Addy Osmani.",
+    "what": "26 engineering skills, like five-axis code review, TDD and requirements interviews, made by Addy Osmani.",
     "run": "The skills kick in on their own when the task calls for them, like in a code review.",
     "powers": [
      "Interviews you, one question at a time, until it understands what you need",
@@ -5887,10 +5906,10 @@
     "ccpc"
    ],
    "sub": "Oficial da Unity: crie jogos com o Claude",
-   "what": "O plugin oficial da Unity, com mais de 30 skills para criar o projeto, montar telas, física, multiplayer, compras no app e anúncios. Usa o Unity CLI para controlar o editor.",
+   "what": "O plugin oficial da Unity, com uma skill que reúne 38 guias para criar o projeto, montar telas, física, multiplayer, compras no app e anúncios. Usa o Unity CLI para controlar o editor.",
    "powers": [
     "Cria o projeto na Unity e controla o editor pelo Unity CLI",
-    "Monta telas, física e multiplayer com skills oficiais da Unity",
+    "Monta telas, física e multiplayer com os guias oficiais da Unity",
     "Configura compras dentro do app e anúncios no jogo"
    ],
    "lvl": "medium",
@@ -5914,12 +5933,12 @@
    "access": "account",
    "en": {
     "sub": "Official from Unity: build games with Claude",
-    "what": "Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.",
+    "what": "Unity's official plugin, with one skill that gathers 38 guides to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.",
     "run": "Ask Claude Code: make a new Unity game. It installs the Unity CLI and the Editor when needed.",
     "note": "Requires a Unity account. Licensed under the Unity Companion License, made for projects built with Unity.",
     "powers": [
      "Creates the Unity project and drives the editor through the Unity CLI",
-     "Builds UI, physics and multiplayer with Unity's official skills",
+     "Builds UI, physics and multiplayer with Unity's official guides",
      "Sets up in-app purchases and ads in your game"
     ]
    }
@@ -6711,7 +6730,7 @@
     "ccpc"
    ],
    "sub": "Oficial do Phaser: jogos 2D no navegador",
-   "what": "28 skills oficiais do Phaser 4 que ensinam ao Claude cenas, física, animações, tilemaps, partículas e câmeras, para jogos 2D que rodam no navegador do PC e do celular.",
+   "what": "33 skills oficiais do Phaser 4 que ensinam ao Claude cenas, física, animações, tilemaps, partículas e câmeras, para jogos 2D que rodam no navegador do PC e do celular.",
    "powers": [
     "Ensina ao Claude cenas, física, animações, tilemaps e câmeras do Phaser 4",
     "Cria jogos 2D que rodam no navegador do PC e do celular",
@@ -6764,6 +6783,10 @@
     "skills/v4-new-features",
     "skills/world3d"
    ],
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça ao Claude um jogo 2D em Phaser.",
    "videos": [
     {
@@ -6776,7 +6799,7 @@
    ],
    "en": {
     "sub": "Official from Phaser: 2D browser games",
-    "what": "28 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.",
+    "what": "33 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.",
     "run": "Ask Claude for a 2D game in Phaser.",
     "powers": [
      "Teaches Claude Phaser 4 scenes, physics, animation, tilemaps and cameras",
@@ -8581,6 +8604,10 @@
      "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
    "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
    "advanced": 1,
@@ -8917,6 +8944,10 @@
      "npx -y skills@1.9.1 add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",
    "note": "Use só em desafios de CTF, laboratórios de treino ou sistemas com autorização, para estudo e segurança. Respeite as regras do evento, licenças, termos e a lei.",
    "advanced": 1,
@@ -8968,6 +8999,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill brand-in-ai-answers -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "Peça ao Claude para ver como a sua marca aparece nas respostas das IAs, dizendo a marca e a categoria.",
    "note": "Os resultados mudam conforme o modelo, o dia e a conta. É um retrato do momento, não um ranking, e nada garante que a marca vai aparecer.",
    "en": {
@@ -9069,6 +9104,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill video-cuts -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code, peça cortes de um vídeo do seu PC, com o caminho do arquivo e o formato: shorts, melhores momentos ou tirar os silêncios.",
    "note": "Precisa do ffmpeg e de um Whisper no PC; o Whisper e o Auto-Editor do pack servem. Sem placa NVIDIA, a transcrição usa o processador e demora bem mais: a skill mede um minuto antes e avisa o tempo. Nada garante visualizações. Corte só vídeos que você tem direito de usar.",
    "en": {
@@ -9168,6 +9207,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill ugc-video-ad -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code, peça um anúncio em vídeo do seu produto e tenha à mão as fotos ou vídeos dele no seu PC.",
    "note": "Precisa do Kokoro do pack e do Node.js; o projeto do Remotion e o modelo do Kokoro são baixados na primeira vez. O Remotion é grátis para pessoas, empresas com até 3 funcionários e organizações sem fins lucrativos; empresas maiores precisam da licença paga do Remotion. Rosto ou voz de uma pessoa real só com autorização por escrito dela. Nada garante vendas ou visualizações.",
    "en": {
@@ -9218,6 +9261,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill marketplace-listing -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code, peça um anúncio para a Shopee e o Mercado Livre e diga o produto, a marca e os fatos dele.",
    "note": "As regras da Shopee e do Mercado Livre foram lidas nas páginas oficiais em 12/12/2026 e mudam com o tempo: confira o painel do vendedor antes de publicar. A foto principal é sempre uma foto real do produto. O modelo padrão do rembg pede contrato pago para uso comercial, por isso a skill usa o u2net. Nada garante vendas.",
    "en": {
@@ -9267,6 +9314,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill customer-replies -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code, cole a mensagem do cliente, diga o canal e peça um rascunho de resposta.",
    "note": "Você envia cada resposta: a skill não usa robô nem automação do WhatsApp, que os termos do WhatsApp proíbem. O que você cola no chat vai para o modelo de IA que você usa, então cole só o que a resposta precisa. O aviso de privacidade que ela escreve é um resumo simples, não orientação jurídica. Nada garante vendas.",
    "en": {
@@ -9316,6 +9367,10 @@
      "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill quote-builder -a claude-code -g -y"
     ]
    },
+   "targets": [
+    "cursor",
+    "codex"
+   ],
    "run": "No Claude Code, cole o pedido do cliente e peça um orçamento com os preços do seu arquivo de fatos.",
    "note": "As contas são feitas pelo programa da skill, que só precisa do Node. Sem validade no arquivo de fatos, o orçamento vale 10 dias, o prazo do Código de Defesa do Consumidor para orçamento de serviço. A nota fiscal sai do sistema do seu negócio, não desta skill. Nada garante a venda.",
    "en": {
@@ -9329,6 +9384,1674 @@
      "Does the sums with a program, in cents, and checks each sum twice",
      "Shows the validity, the payment terms and the notice \"Orçamento, não é nota fiscal\"",
      "Writes a Markdown file and a page to save as PDF from the browser"
+    ]
+   }
+  },
+  {
+   "id": "codex-cli",
+   "name": "Codex",
+   "repo": "openai/codex",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "O agente de código da OpenAI",
+   "what": "O agente de código da OpenAI, que trabalha no seu computador pelo terminal: lê o projeto, edita arquivos e roda comandos. Entra com a sua conta do ChatGPT ou com uma chave de API.",
+   "powers": [
+    "Lê e edita os arquivos do projeto e roda comandos no terminal",
+    "Entra com a conta do ChatGPT, sem precisar de chave de API",
+    "Usa skills e conectores MCP, inclusive os que você instala por aqui"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 0,
+   "need": [],
+   "i": {
+    "t": "one",
+    "win": "irm https://chatgpt.com/codex/install.ps1 | iex",
+    "mac": "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
+   },
+   "targets": [
+    "codex",
+    "chatgpt"
+   ],
+   "access": "account",
+   "run": "No terminal, entre na pasta do projeto e digite codex.",
+   "detect": {
+    "cmd": [
+     "codex"
+    ]
+   },
+   "en": {
+    "sub": "OpenAI's coding agent",
+    "what": "OpenAI's coding agent, working on your computer from the terminal: it reads the project, edits files and runs commands. Sign in with your ChatGPT account or an API key.",
+    "run": "In the terminal, go to your project folder and type codex.",
+    "powers": [
+     "Reads and edits project files and runs terminal commands",
+     "Signs in with your ChatGPT account, with no API key needed",
+     "Uses skills and MCP connectors, including the ones you install from here"
+    ]
+   }
+  },
+  {
+   "id": "copilot-cli",
+   "name": "GitHub Copilot CLI",
+   "repo": "github/copilot-cli",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "O agente do GitHub no terminal",
+   "what": "O agente do GitHub Copilot no terminal. Entende o projeto, edita arquivos, roda comandos com a sua aprovação e conversa com issues e pull requests do GitHub.",
+   "powers": [
+    "Edita arquivos e roda comandos, pedindo a sua aprovação antes",
+    "Consulta issues, pull requests e repositórios da sua conta do GitHub",
+    "Aceita conectores MCP, skills e plugins"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 0,
+   "need": [],
+   "i": {
+    "t": "one",
+    "win": "winget install -e --id GitHub.Copilot --accept-source-agreements --accept-package-agreements",
+    "mac": "curl -fsSL https://gh.io/copilot-install | bash"
+   },
+   "targets": [
+    "other"
+   ],
+   "access": "account",
+   "run": "No terminal, entre na pasta do projeto e digite copilot.",
+   "note": "Precisa de um plano do GitHub Copilot na sua conta. No Windows, também pede o PowerShell 6 ou mais novo.",
+   "detect": {
+    "cmd": [
+     "copilot"
+    ]
+   },
+   "en": {
+    "sub": "GitHub's agent in the terminal",
+    "what": "The GitHub Copilot agent in your terminal. It understands the project, edits files, runs commands with your approval and works with GitHub issues and pull requests.",
+    "run": "In the terminal, go to your project folder and type copilot.",
+    "note": "Requires a GitHub Copilot plan on your account. On Windows it also needs PowerShell 6 or newer.",
+    "powers": [
+     "Edits files and runs commands, asking for your approval first",
+     "Looks up issues, pull requests and repositories in your GitHub account",
+     "Accepts MCP connectors, skills and plugins"
+    ]
+   }
+  },
+  {
+   "id": "antigravity-cli",
+   "name": "Antigravity CLI",
+   "repo": "google-antigravity/antigravity-cli",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "O agente do Google no terminal",
+   "what": "O agente do Google Antigravity direto no terminal. Para contas pessoais, é ele que ocupa o lugar do Gemini CLI, que hoje atende só os planos de empresa do Gemini Code Assist.",
+   "powers": [
+    "Trabalha no seu projeto pelo terminal, lendo e editando arquivos",
+    "Entra com a sua conta do Google",
+    "Ocupa o lugar do Gemini CLI para quem usa conta pessoal"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 0,
+   "need": [],
+   "i": {
+    "t": "one",
+    "win": "irm https://antigravity.google/cli/install.ps1 | iex",
+    "mac": "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+   },
+   "targets": [
+    "other"
+   ],
+   "access": "account",
+   "run": "No terminal, entre na pasta do projeto e digite agy.",
+   "note": "O Google coleta as suas interações por padrão; dá para desligar nas configurações. O repositório não informa uma licença aberta.",
+   "detect": {
+    "cmd": [
+     "agy"
+    ]
+   },
+   "en": {
+    "sub": "Google's agent in the terminal",
+    "what": "Google's Antigravity agent right in the terminal. For personal accounts it takes the place of Gemini CLI, which now serves only the business plans of Gemini Code Assist.",
+    "run": "In the terminal, go to your project folder and type agy.",
+    "note": "Google collects your interactions by default; you can turn that off in the settings. The repository does not state an open license.",
+    "powers": [
+     "Works on your project from the terminal, reading and editing files",
+     "Signs in with your Google account",
+     "Takes the place of Gemini CLI for personal accounts"
+    ]
+   }
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "repo": "anomalyco/opencode",
+   "kind": "cli",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Agente de código aberto, com a IA que você escolher",
+   "what": "Agente de código aberto para o terminal que não prende você a uma empresa: funciona com modelos de vários provedores e também com modelos locais.",
+   "powers": [
+    "Lê e edita o projeto e roda comandos pelo terminal",
+    "Deixa você escolher o provedor e o modelo de IA",
+    "Também usa modelos que rodam no seu próprio PC"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @opencode/cli@2.6.3"
+    ]
+   },
+   "targets": [
+    "other"
+   ],
+   "access": "key",
+   "run": "No terminal, entre na pasta do projeto e digite opencode.",
+   "note": "O programa é grátis; o modelo de IA é cobrado pelo provedor que você ligar, a não ser que ele rode no seu PC.",
+   "detect": {
+    "cmd": [
+     "opencode"
+    ]
+   },
+   "en": {
+    "sub": "Open source agent, with the AI you choose",
+    "what": "An open source terminal agent that doesn't lock you to one company: it works with models from many providers and with local models too.",
+    "run": "In the terminal, go to your project folder and type opencode.",
+    "note": "The program is free; the AI model is billed by the provider you connect, unless it runs on your PC.",
+    "powers": [
+     "Reads and edits the project and runs terminal commands",
+     "Lets you choose the AI provider and model",
+     "Also uses models running on your own PC"
+    ]
+   }
+  },
+  {
+   "id": "cline",
+   "name": "Cline",
+   "repo": "cline/cline",
+   "kind": "cli",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Agente aberto no terminal e no editor",
+   "what": "Agente de código aberto que funciona no terminal e como extensão do editor. Planeja a tarefa, edita os arquivos e roda comandos com a sua aprovação.",
+   "powers": [
+    "Separa o planejamento da execução, para você revisar antes",
+    "Edita arquivos e roda comandos com a sua aprovação",
+    "Funciona com vários provedores de IA e aceita conectores MCP"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g cline@3.0.77"
+    ]
+   },
+   "targets": [
+    "other"
+   ],
+   "access": "key",
+   "run": "No terminal, entre na pasta do projeto e digite cline.",
+   "note": "O programa é grátis; o uso do modelo de IA é cobrado pelo provedor que você ligar.",
+   "detect": {
+    "cmd": [
+     "cline"
+    ]
+   },
+   "en": {
+    "sub": "Open agent in the terminal and the editor",
+    "what": "An open source agent that works in the terminal and as an editor extension. It plans the task, edits files and runs commands with your approval.",
+    "run": "In the terminal, go to your project folder and type cline.",
+    "note": "The program is free; the AI model is billed by the provider you connect.",
+    "powers": [
+     "Splits planning from execution, so you can review first",
+     "Edits files and runs commands with your approval",
+     "Works with many AI providers and accepts MCP connectors"
+    ]
+   }
+  },
+  {
+   "id": "goose",
+   "name": "goose",
+   "repo": "aaif-goose/goose",
+   "kind": "app",
+   "cats": [
+    "auto",
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Agente aberto, com janela e terminal",
+   "what": "Agente de código aberto mantido numa fundação da Linux Foundation. Tem programa com janela e versão de terminal, e serve para código e também para outras tarefas do computador.",
+   "powers": [
+    "Faz tarefas no computador, de código a pesquisa e automação",
+    "Tem programa com janela e também versão de terminal",
+    "Usa vários provedores de IA e conectores MCP"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://goose-docs.ai/docs/getting-started/installation",
+    "mac": "https://goose-docs.ai/docs/getting-started/installation",
+    "msg": "Escolha o seu sistema na página, baixe o goose Desktop e abra. Na primeira vez, ele pede o provedor de IA."
+   },
+   "access": "key",
+   "run": "Abra o goose e escreva a tarefa.",
+   "note": "O programa é grátis; o modelo de IA é cobrado pelo provedor que você ligar, a não ser que ele rode no seu PC.",
+   "detect": {
+    "cmd": [
+     "goose"
+    ]
+   },
+   "en": {
+    "sub": "Open agent, with a window and a terminal",
+    "what": "An open source agent kept under a Linux Foundation foundation. It has a desktop app and a terminal version, and handles code as well as other tasks on your computer.",
+    "run": "Open goose and type the task.",
+    "note": "The program is free; the AI model is billed by the provider you connect, unless it runs on your PC.",
+    "msg": "Pick your system on the page, download goose Desktop and open it. The first time, it asks for the AI provider.",
+    "powers": [
+     "Does tasks on your computer, from code to research and automation",
+     "Has a desktop app and a terminal version",
+     "Uses many AI providers and MCP connectors"
+    ]
+   }
+  },
+  {
+   "id": "cherry-studio",
+   "name": "Cherry Studio",
+   "repo": "CherryHQ/cherry-studio",
+   "kind": "app",
+   "cats": [
+    "local",
+    "docs"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Várias IAs num programa só",
+   "what": "Programa de computador para conversar com modelos de vários provedores e com modelos locais no mesmo lugar, com assistentes prontos e conversa com os seus arquivos.",
+   "powers": [
+    "Conversa com modelos de vários provedores numa janela só",
+    "Usa também modelos locais, como os do Ollama",
+    "Conversa com os seus documentos e aceita conectores MCP"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://cherryai.com/download",
+    "mac": "https://cherryai.com/download",
+    "msg": "Baixe a versão do seu sistema, instale e, nas configurações, ligue a chave de um provedor ou o Ollama."
+   },
+   "access": "key",
+   "run": "Abra o Cherry Studio pelo menu de aplicativos.",
+   "note": "O programa é grátis e de código aberto (AGPL); os modelos na nuvem são cobrados por cada provedor.",
+   "en": {
+    "sub": "Many AIs in one program",
+    "what": "A desktop app to chat with models from many providers and with local models in the same place, with ready-made assistants and chat over your files.",
+    "run": "Open Cherry Studio from your apps menu.",
+    "note": "The program is free and open source (AGPL); cloud models are billed by each provider.",
+    "msg": "Download the version for your system, install it and, in the settings, connect a provider key or Ollama.",
+    "powers": [
+     "Chats with models from many providers in one window",
+     "Also uses local models, like the ones from Ollama",
+     "Chats with your documents and accepts MCP connectors"
+    ]
+   }
+  },
+  {
+   "id": "openspec",
+   "name": "OpenSpec",
+   "repo": "Fission-AI/OpenSpec",
+   "kind": "cli",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Combine o que fazer antes do código",
+   "what": "Cria na pasta do projeto um jeito simples de escrever a mudança antes de programar: proposta, especificação e tarefas. Você e a IA concordam no papel, e só depois vem o código.",
+   "powers": [
+    "Escreve proposta, especificação e tarefas de cada mudança",
+    "Guarda as especificações junto do código do projeto",
+    "Funciona com mais de 30 assistentes, como Codex, Cursor e Copilot"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @fission-ai/openspec@2.4.1"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Na pasta do projeto, rode openspec init e escolha a IA que você usa.",
+   "note": "Pede Node.js 22.20 ou mais novo. Envia estatísticas de uso por padrão; para desligar: openspec config set telemetry.enabled false",
+   "detect": {
+    "cmd": [
+     "openspec"
+    ]
+   },
+   "en": {
+    "sub": "Agree on the change before the code",
+    "what": "Adds to your project folder a simple way to write a change before coding it: proposal, spec and tasks. You and the AI agree on paper first, and only then comes the code.",
+    "run": "In the project folder, run openspec init and choose the AI you use.",
+    "note": "Requires Node.js 22.20 or newer. It sends usage statistics by default; to turn that off: openspec config set telemetry.enabled false",
+    "powers": [
+     "Writes the proposal, spec and tasks of each change",
+     "Keeps the specs next to the project's code",
+     "Works with 30+ assistants, like Codex, Cursor and Copilot"
+    ]
+   }
+  },
+  {
+   "id": "markitdown",
+   "name": "MarkItDown",
+   "repo": "microsoft/markitdown",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Da Microsoft: arquivos viram texto para a IA",
+   "what": "Converte PDF, Word, PowerPoint, Excel e outros arquivos em Markdown, o formato de texto que as IAs leem melhor. Roda no seu computador.",
+   "powers": [
+    "Converte PDF, Word, PowerPoint e Excel em texto Markdown",
+    "Mantém títulos, listas e tabelas do documento",
+    "Deixa o arquivo pronto para colar em qualquer IA"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install \"markitdown[all]==0.1.10\""
+    ]
+   },
+   "targets": [
+    "claude-app",
+    "chatgpt",
+    "other"
+   ],
+   "offline": 1,
+   "run": "No terminal: markitdown arquivo.pdf -o arquivo.md",
+   "note": "O foco é o texto para a IA ler, não uma cópia fiel do visual do documento.",
+   "detect": {
+    "cmd": [
+     "markitdown"
+    ]
+   },
+   "en": {
+    "sub": "From Microsoft: files become text for AI",
+    "what": "Converts PDF, Word, PowerPoint, Excel and other files into Markdown, the text format AIs read best. It runs on your computer.",
+    "run": "In the terminal: markitdown file.pdf -o file.md",
+    "note": "It aims at text for an AI to read, not a faithful copy of the document's look.",
+    "powers": [
+     "Converts PDF, Word, PowerPoint and Excel into Markdown text",
+     "Keeps the document's headings, lists and tables",
+     "Leaves the file ready to paste into any AI"
+    ]
+   }
+  },
+  {
+   "id": "agent-browser",
+   "name": "agent-browser",
+   "repo": "vercel-labs/agent-browser",
+   "kind": "skill",
+   "cats": [
+    "code",
+    "auto"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Um navegador para a sua IA, da Vercel Labs",
+   "what": "Dá ao agente um navegador controlado por comandos de terminal: abre páginas, clica, preenche formulários e tira prints, gastando pouco contexto.",
+   "powers": [
+    "Abre páginas, clica e preenche formulários por comandos",
+    "Lê a página num resumo curto, que gasta pouco contexto",
+    "Tira prints para você conferir o resultado"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g agent-browser@0.45.1",
+     "agent-browser install",
+     "npx -y skills@1.9.1 add vercel-labs/agent-browser --skill agent-browser -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Peça à IA para abrir e testar uma página com o agent-browser.",
+   "note": "A instalação baixa um Chrome próprio para os testes. Cuidado ao usar em sites onde você está com a conta aberta.",
+   "en": {
+    "sub": "A browser for your AI, from Vercel Labs",
+    "what": "Gives the agent a browser controlled by terminal commands: it opens pages, clicks, fills out forms and takes screenshots while using little context.",
+    "run": "Ask the AI to open and test a page with agent-browser.",
+    "note": "The install downloads its own Chrome for testing. Be careful on sites where you are signed in.",
+    "powers": [
+     "Opens pages, clicks and fills out forms through commands",
+     "Reads the page as a short summary that uses little context",
+     "Takes screenshots so you can check the result"
+    ]
+   }
+  },
+  {
+   "id": "codex-in-claude",
+   "name": "Codex no Claude Code",
+   "repo": "openai/codex-plugin-cc",
+   "kind": "plugin",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial da OpenAI: uma segunda opinião do Codex",
+   "what": "Plugin oficial da OpenAI que chama o Codex de dentro do Claude Code, para revisar o código ou assumir uma tarefa enquanto você continua a conversa.",
+   "powers": [
+    "Pede ao Codex uma revisão do código que o Claude escreveu",
+    "Passa uma tarefa ao Codex sem sair do Claude Code",
+    "Usa a sua conta do ChatGPT ou uma chave de API"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add openai/codex-plugin-cc",
+     "claude plugin install codex@openai-codex"
+    ]
+   },
+   "targets": [
+    "codex"
+   ],
+   "access": "account",
+   "run": "No Claude Code, rode /codex:setup e depois /codex:review.",
+   "note": "Conta no limite de uso do Codex da sua conta do ChatGPT.",
+   "en": {
+    "name": "Codex in Claude Code",
+    "sub": "Official, from OpenAI: a second opinion from Codex",
+    "what": "OpenAI's official plugin that calls Codex from inside Claude Code, to review code or take over a task while you carry on the conversation.",
+    "run": "In Claude Code, run /codex:setup and then /codex:review.",
+    "note": "It counts toward your ChatGPT account's Codex usage limits.",
+    "powers": [
+     "Asks Codex to review the code Claude wrote",
+     "Hands a task to Codex without leaving Claude Code",
+     "Uses your ChatGPT account or an API key"
+    ]
+   }
+  },
+  {
+   "id": "obsidian-skills",
+   "name": "Skills do Obsidian",
+   "repo": "obsidianmd/obsidian-skills",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Oficial: a IA escreve no formato do Obsidian",
+   "what": "Skills oficiais do Obsidian que ensinam a IA a criar notas com links e propriedades, bases e quadros do Canvas do jeito que o Obsidian entende.",
+   "powers": [
+    "Cria notas com links internos, propriedades e destaques",
+    "Monta bases com filtros e fórmulas",
+    "Desenha quadros do Canvas ligando ideias"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add obsidianmd/obsidian-skills --skill obsidian-markdown --skill obsidian-bases --skill json-canvas -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Abra a pasta do seu cofre na IA e peça uma nota, uma base ou um quadro.",
+   "note": "A IA edita os arquivos do cofre: faça uma cópia antes de pedir mudanças grandes.",
+   "en": {
+    "name": "Obsidian skills",
+    "sub": "Official: the AI writes in Obsidian's format",
+    "what": "Obsidian's official skills that teach the AI to create notes with links and properties, bases and Canvas boards the way Obsidian understands them.",
+    "run": "Open your vault folder in the AI and ask for a note, a base or a board.",
+    "note": "The AI edits the files in your vault: make a copy before asking for big changes.",
+    "powers": [
+     "Creates notes with internal links, properties and callouts",
+     "Builds bases with filters and formulas",
+     "Draws Canvas boards that connect ideas"
+    ]
+   }
+  },
+  {
+   "id": "hyperframes",
+   "name": "HyperFrames",
+   "repo": "heygen-com/hyperframes",
+   "kind": "skill",
+   "cats": [
+    "video",
+    "anim",
+    "youtube"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Vídeos escritos em HTML",
+   "what": "Da HeyGen: a IA escreve o vídeo como uma página HTML animada e transforma em MP4 no seu computador. Bom para vídeos curtos, aberturas e explicações.",
+   "powers": [
+    "Escreve o vídeo em HTML e gera o MP4 no seu PC",
+    "Traz blocos prontos de animação para montar mais rápido",
+    "Mostra a prévia antes de gerar o vídeo final"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add heygen-com/hyperframes --skill hyperframes --skill hyperframes-cli --skill hyperframes-registry --skill media-use -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Peça à IA um vídeo curto com o HyperFrames, dizendo o tema e a duração.",
+   "note": "Pede Node.js 22.19 ou mais novo e o FFmpeg. O programa envia estatísticas de uso; veja na documentação como desligar.",
+   "en": {
+    "sub": "Videos written in HTML",
+    "what": "From HeyGen: the AI writes the video as an animated HTML page and turns it into an MP4 on your computer. Good for short videos, intros and explainers.",
+    "run": "Ask the AI for a short HyperFrames video, giving the topic and the length.",
+    "note": "Requires Node.js 22.19 or newer and FFmpeg. The program sends usage statistics; the docs show how to turn that off.",
+    "powers": [
+     "Writes the video in HTML and renders the MP4 on your PC",
+     "Includes ready-made animation blocks to build faster",
+     "Shows a preview before rendering the final video"
+    ]
+   }
+  },
+  {
+   "id": "marketing-skills",
+   "name": "Marketing Skills",
+   "repo": "coreyhaines31/marketingskills",
+   "kind": "skill",
+   "cats": [
+    "docs",
+    "sites"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Textos, SEO e lançamento",
+   "what": "Skills de marketing de Corey Haines. A instalação traz sete delas: contexto do produto, textos de venda, conversão, revisão de SEO, redes sociais, e-mails e lançamento.",
+   "powers": [
+    "Guarda o contexto do seu produto para as outras skills usarem",
+    "Escreve e revisa textos de página, e-mail e redes sociais",
+    "Revisa o SEO e os pontos em que a página perde o visitante"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add coreyhaines31/marketingskills --skill product-marketing --skill copywriting --skill cro --skill seo-audit --skill social --skill emails --skill launch -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Comece pedindo para criar o contexto de marketing do seu produto.",
+   "note": "O pacote completo tem mais de 50 skills e a página do projeto divulga parceiros pagos. Confira os números e as promessas antes de publicar.",
+   "en": {
+    "sub": "Copy, SEO and launch",
+    "what": "Marketing skills by Corey Haines. This install brings seven of them: product context, sales copy, conversion, SEO audit, social media, emails and launch.",
+    "run": "Start by asking it to create your product's marketing context.",
+    "note": "The full package has 50+ skills and the project page promotes paid partners. Check numbers and claims before publishing.",
+    "powers": [
+     "Keeps your product's context for the other skills to use",
+     "Writes and reviews page, email and social media copy",
+     "Reviews SEO and the points where the page loses visitors"
+    ]
+   }
+  },
+  {
+   "id": "vercel-skills",
+   "name": "Skills da Vercel",
+   "repo": "vercel-labs/agent-skills",
+   "kind": "skill",
+   "cats": [
+    "sites",
+    "design",
+    "code"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "React rápido e interface bem feita",
+   "what": "Skills da Vercel com o que a equipe aprendeu sobre React e Next.js: desempenho, organização de componentes, revisão de interface e texto claro.",
+   "powers": [
+    "Aponta o que deixa um site em React ou Next.js lento",
+    "Revisa acessibilidade, formulários e detalhes da interface",
+    "Organiza componentes que cresceram demais"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add vercel-labs/agent-skills --skill vercel-react-best-practices --skill web-design-guidelines --skill vercel-composition-patterns --skill writing-guidelines -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Peça para revisar a interface ou o desempenho do seu projeto.",
+   "en": {
+    "name": "Vercel skills",
+    "sub": "Fast React and well-made interfaces",
+    "what": "Skills from Vercel with what the team learned about React and Next.js: performance, component structure, interface review and clear writing.",
+    "run": "Ask it to review your project's interface or performance.",
+    "powers": [
+     "Points out what makes a React or Next.js site slow",
+     "Reviews accessibility, forms and interface details",
+     "Reorganizes components that grew too much"
+    ]
+   }
+  },
+  {
+   "id": "supabase-skills",
+   "name": "Skills do Supabase",
+   "repo": "supabase/agent-skills",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "sites",
+    "code"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Oficial: banco de dados sem armadilhas",
+   "what": "Skills oficiais do Supabase que ensinam a IA a usar banco, login e arquivos do jeito certo, com atenção às regras de acesso, e a escrever consultas Postgres rápidas.",
+   "powers": [
+    "Usa banco, login e arquivos do Supabase do jeito recomendado",
+    "Cuida das regras de acesso de cada tabela",
+    "Escreve e revisa consultas e índices do Postgres"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add supabase/agent-skills --skill supabase --skill supabase-postgres-best-practices -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Peça a mudança no banco ou uma revisão das suas tabelas.",
+   "note": "São só instruções: para a IA mexer no seu projeto, instale também o Supabase MCP.",
+   "en": {
+    "name": "Supabase skills",
+    "sub": "Official: databases without the pitfalls",
+    "what": "Supabase's official skills that teach the AI to use the database, sign-in and files the right way, with care for access rules, and to write fast Postgres queries.",
+    "run": "Ask for the database change or a review of your tables.",
+    "note": "These are instructions only: for the AI to act on your project, also install Supabase MCP.",
+    "powers": [
+     "Uses Supabase's database, sign-in and files the recommended way",
+     "Takes care of the access rules of each table",
+     "Writes and reviews Postgres queries and indexes"
+    ]
+   }
+  },
+  {
+   "id": "gsap-skills",
+   "name": "Skills do GSAP",
+   "repo": "greensock/gsap-skills",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "anim",
+    "sites"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Oficial: animação para a web",
+   "what": "As 8 skills oficiais do GSAP, a biblioteca de animação para sites. Ensinam a IA a montar linhas do tempo, efeitos de rolagem e a usar os plugins sem travar a página.",
+   "powers": [
+    "Monta linhas do tempo e animações em sequência",
+    "Cria efeitos que acompanham a rolagem da página",
+    "Usa o GSAP em React e outros frameworks sem travar a tela"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add greensock/gsap-skills --skill '*' -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Peça uma animação com GSAP na sua página.",
+   "en": {
+    "name": "GSAP skills",
+    "sub": "Official: animation for the web",
+    "what": "The 8 official skills for GSAP, the animation library for websites. They teach the AI to build timelines and scroll effects and to use the plugins without slowing the page.",
+    "run": "Ask for a GSAP animation on your page.",
+    "powers": [
+     "Builds timelines and sequenced animations",
+     "Creates effects that follow the page scroll",
+     "Uses GSAP in React and other frameworks while staying smooth"
+    ]
+   }
+  },
+  {
+   "id": "humanizer",
+   "name": "Humanizer",
+   "repo": "blader/humanizer",
+   "kind": "skill",
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Tira a cara de IA do texto",
+   "what": "Reescreve um texto tirando os vícios comuns de IA, como exagero, listas de três e frases prontas, sem mudar o que ele diz.",
+   "powers": [
+    "Encontra os vícios de escrita comuns em textos de IA",
+    "Reescreve com frases mais diretas e naturais",
+    "Mantém o sentido e as informações do texto"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add blader/humanizer --skill humanizer -a claude-code -g -y"
+    ]
+   },
+   "skills": [
+    "skills/humanizer"
+   ],
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Cole o texto e peça para usar o humanizer.",
+   "note": "Foi feito para textos em inglês. Não serve para enganar detectores nem para esconder que houve IA quando isso precisa ser dito.",
+   "en": {
+    "sub": "Takes the AI feel out of text",
+    "what": "Rewrites a text without the common AI habits, like exaggeration, lists of three and stock phrases, and keeps what it says.",
+    "run": "Paste the text and ask it to use humanizer.",
+    "note": "Made for English texts. It is not for fooling detectors or hiding AI use where it must be disclosed.",
+    "powers": [
+     "Finds the writing habits common in AI text",
+     "Rewrites with plainer, more natural sentences",
+     "Keeps the text's meaning and facts"
+    ]
+   }
+  },
+  {
+   "id": "gemini-skills",
+   "name": "Skills da API do Gemini",
+   "repo": "google-gemini/gemini-skills",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Oficial do Google: apps com o Gemini",
+   "what": "Skills oficiais do Google para criar aplicativos com a API do Gemini, com os modelos e o código atuais, para a IA não sugerir algo que já mudou.",
+   "powers": [
+    "Usa os modelos e o SDK atuais da API do Gemini",
+    "Mostra como enviar texto, imagem e áudio ao modelo",
+    "Cria conversas ao vivo por voz com a Live API"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add google-gemini/gemini-skills --skill gemini-api-dev --skill gemini-live-api-dev -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "access": "key",
+   "run": "Peça um app que use a API do Gemini.",
+   "note": "O app criado precisa de uma chave da API do Gemini. Guarde a chave numa variável de ambiente, nunca no código.",
+   "en": {
+    "name": "Gemini API skills",
+    "sub": "Official, from Google: apps with Gemini",
+    "what": "Google's official skills for building apps with the Gemini API, with current models and code, so the AI doesn't suggest something that already changed.",
+    "run": "Ask for an app that uses the Gemini API.",
+    "note": "The app you build needs a Gemini API key. Keep the key in an environment variable, never in the code.",
+    "powers": [
+     "Uses the current models and SDK of the Gemini API",
+     "Shows how to send text, images and audio to the model",
+     "Builds live voice conversations with the Live API"
+    ]
+   }
+  },
+  {
+   "id": "android-skills",
+   "name": "Skills do Android",
+   "repo": "android/skills",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial do Google: apps Android",
+   "what": "Skills oficiais da equipe do Android com as práticas atuais para criar e atualizar aplicativos, como telas em Compose, navegação e migrações.",
+   "powers": [
+    "Segue as práticas atuais da equipe do Android",
+    "Ajuda a migrar telas e bibliotecas antigas",
+    "Cobre telas em Compose, navegação e desempenho"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 3,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add android/skills --skill '*' -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Abra o projeto Android na IA e peça a tela ou a migração.",
+   "note": "São dezenas de skills: se for usar só uma parte, desligue o resto no gerenciador. Para compilar o app, instale o Android Studio.",
+   "en": {
+    "name": "Android skills",
+    "sub": "Official, from Google: Android apps",
+    "what": "Official skills from the Android team with current practices for building and updating apps, like Compose screens, navigation and migrations.",
+    "run": "Open the Android project in the AI and ask for the screen or the migration.",
+    "note": "There are dozens of skills: if you only need some, turn the rest off in the manager. To build the app, install Android Studio.",
+    "powers": [
+     "Follows the Android team's current practices",
+     "Helps migrate old screens and libraries",
+     "Covers Compose screens, navigation and performance"
+    ]
+   }
+  },
+  {
+   "id": "flutter-skills",
+   "name": "Skills do Flutter",
+   "repo": "flutter/agent-plugins",
+   "kind": "skill",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial: um app para Android e iPhone",
+   "what": "Skills oficiais do Flutter e do Dart, para criar com um código só aplicativos para Android, iPhone, web e computador, com telas que se adaptam e testes.",
+   "powers": [
+    "Cria telas que se adaptam a celular, tablet e computador",
+    "Escreve testes de tela e de integração",
+    "Segue as práticas oficiais do Flutter e do Dart"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add flutter/agent-plugins --skill '*' -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "Abra o projeto Flutter na IA e peça a tela ou o teste.",
+   "note": "Precisa do Flutter instalado. Para gerar o app de iPhone, também precisa de um Mac.",
+   "en": {
+    "name": "Flutter skills",
+    "sub": "Official: one app for Android and iPhone",
+    "what": "Official Flutter and Dart skills for building Android, iPhone, web and desktop apps from one codebase, with adaptive screens and tests.",
+    "run": "Open the Flutter project in the AI and ask for the screen or the test.",
+    "note": "Requires Flutter to be installed. Building the iPhone app also requires a Mac.",
+    "powers": [
+     "Builds screens that adapt to phone, tablet and desktop",
+     "Writes widget and integration tests",
+     "Follows the official Flutter and Dart practices"
+    ]
+   }
+  },
+  {
+   "id": "matt-pocock-skills",
+   "name": "Skills do Matt Pocock",
+   "repo": "mattpocock/skills",
+   "kind": "skill",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Engenharia de verdade com IA",
+   "what": "As skills que Matt Pocock usa no dia a dia: perguntas antes de começar, teste antes do código, investigação de defeitos e revisão. Pequenas e fáceis de adaptar.",
+   "powers": [
+    "Faz perguntas até o plano ficar claro, antes do código",
+    "Trabalha com o teste primeiro, um passo por vez",
+    "Investiga a causa do defeito antes de corrigir"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add mattpocock/skills --skill setup-matt-pocock-skills --skill grilling --skill grill-me --skill to-spec --skill tdd --skill diagnosing-bugs --skill code-review -a claude-code -g -y"
+    ]
+   },
+   "targets": [
+    "cursor",
+    "codex",
+    "other"
+   ],
+   "run": "No projeto, rode /setup-matt-pocock-skills uma vez; depois use /grill-me para começar uma ideia.",
+   "en": {
+    "name": "Matt Pocock's skills",
+    "sub": "Real engineering with AI",
+    "what": "The skills Matt Pocock uses every day: questions before starting, test before code, bug investigation and review. Small and easy to adapt.",
+    "run": "In the project, run /setup-matt-pocock-skills once; then use /grill-me to start an idea.",
+    "powers": [
+     "Asks questions until the plan is clear, before any code",
+     "Works test-first, one step at a time",
+     "Looks for the cause of a bug before fixing it"
+    ]
+   }
+  },
+  {
+   "id": "awesome-copilot",
+   "name": "Awesome Copilot",
+   "repo": "github/awesome-copilot",
+   "kind": "plugin",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "A coleção do GitHub para o Copilot",
+   "what": "Coleção mantida pelo GitHub com agentes, instruções, skills e plugins da comunidade para o Copilot. Você escolhe e instala um de cada vez.",
+   "powers": [
+    "Reúne agentes, instruções e skills feitos para o Copilot",
+    "Instala um plugin por vez pelo Copilot CLI",
+    "Tem busca no site para achar pelo assunto"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [],
+   "i": {
+    "t": "info",
+    "msg": "Procure em awesome-copilot.github.com/plugins e, no terminal, rode copilot plugin install <nome>@awesome-copilot"
+   },
+   "targets": [
+    "other"
+   ],
+   "access": "account",
+   "run": "Depois de instalar, abra o copilot na pasta do projeto e peça a tarefa.",
+   "note": "É feito por muitas pessoas da comunidade: leia cada item antes de instalar.",
+   "en": {
+    "sub": "GitHub's collection for Copilot",
+    "what": "A collection kept by GitHub with community agents, instructions, skills and plugins for Copilot. You pick and install one at a time.",
+    "run": "After installing, open copilot in the project folder and ask for the task.",
+    "note": "Many people in the community contribute to it: read each item before installing.",
+    "msg": "Search at awesome-copilot.github.com/plugins and, in the terminal, run copilot plugin install <name>@awesome-copilot",
+    "powers": [
+     "Gathers agents, instructions and skills made for Copilot",
+     "Installs one plugin at a time through Copilot CLI",
+     "Has a website search to find things by topic"
+    ]
+   }
+  },
+  {
+   "id": "microsoft-learn",
+   "name": "Microsoft Learn MCP",
+   "repo": "MicrosoftDocs/mcp",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "code",
+    "docs"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial: a documentação da Microsoft",
+   "what": "Liga a IA à documentação oficial da Microsoft, para responder sobre Azure, .NET, Windows e Microsoft 365 com a página certa. É grátis e não pede conta.",
+   "powers": [
+    "Pesquisa na documentação oficial da Microsoft",
+    "Traz a página completa quando o resumo não basta",
+    "Encontra exemplos de código oficiais"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user --transport http microsoft-learn https://learn.microsoft.com/api/mcp"
+    ]
+   },
+   "mcp": {
+    "url": "https://learn.microsoft.com/api/mcp"
+   },
+   "access": "free",
+   "run": "Pergunte algo sobre um produto da Microsoft e peça para consultar o Microsoft Learn.",
+   "en": {
+    "sub": "Official: Microsoft's documentation",
+    "what": "Connects the AI to Microsoft's official documentation, to answer about Azure, .NET, Windows and Microsoft 365 with the right page. It is free and needs no account.",
+    "run": "Ask about a Microsoft product and tell it to check Microsoft Learn.",
+    "powers": [
+     "Searches Microsoft's official documentation",
+     "Fetches the full page when the summary is not enough",
+     "Finds official code samples"
+    ]
+   }
+  },
+  {
+   "id": "figma-mcp",
+   "name": "Figma MCP",
+   "repo": "figma/mcp-server-guide",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial: do Figma para o código",
+   "what": "Conector oficial do Figma. A IA lê o desenho que você indicar, com medidas, cores e componentes, e escreve a tela em código a partir dele.",
+   "powers": [
+    "Lê telas, medidas e cores do link que você mandar",
+    "Escreve a tela em código seguindo o desenho",
+    "Consulta variáveis e componentes do arquivo"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp"
+    ]
+   },
+   "mcp": {
+    "url": "https://mcp.figma.com/mcp"
+   },
+   "access": "account",
+   "run": "Dentro do Claude Code, use /mcp para entrar na conta do Figma e mande o link da tela.",
+   "note": "No plano Starter e nos acessos só de visualização, o Figma limita o uso a até 6 chamadas por mês.",
+   "en": {
+    "sub": "Official: from Figma to code",
+    "what": "Figma's official connector. The AI reads the design you point to, with measurements, colors and components, and writes the screen in code from it.",
+    "run": "Inside Claude Code, use /mcp to sign in to Figma and send the link to the screen.",
+    "note": "On the Starter plan and with View seats, Figma limits use to up to 6 calls per month.",
+    "powers": [
+     "Reads screens, measurements and colors from the link you send",
+     "Writes the screen in code following the design",
+     "Checks the file's variables and components"
+    ]
+   }
+  },
+  {
+   "id": "github-mcp",
+   "name": "GitHub MCP",
+   "repo": "github/github-mcp-server",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial: a IA no seu GitHub",
+   "what": "Conector oficial do GitHub. A IA lê repositórios, organiza issues, acompanha pull requests e vê por que uma verificação falhou.",
+   "powers": [
+    "Lê o código e o histórico dos seus repositórios",
+    "Cria e organiza issues e pull requests",
+    "Mostra por que uma verificação do Actions falhou"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 3,
+   "need": [],
+   "i": {
+    "t": "info",
+    "msg": "Abra github.com/github/github-mcp-server, entre em docs/installation-guides e siga o guia da sua IA. Prefira entrar com a conta; se usar um token, dê só as permissões necessárias."
+   },
+   "targets": [
+    "chatgpt",
+    "other"
+   ],
+   "access": "account",
+   "run": "Peça um resumo das issues abertas de um repositório.",
+   "note": "A IA pode criar e alterar coisas na sua conta. Issues de outras pessoas podem trazer instruções escondidas: revise antes de aprovar.",
+   "en": {
+    "sub": "Official: the AI in your GitHub",
+    "what": "GitHub's official connector. The AI reads repositories, organizes issues, follows pull requests and sees why a check failed.",
+    "run": "Ask for a summary of the open issues in a repository.",
+    "note": "The AI can create and change things in your account. Other people's issues can carry hidden instructions: review before approving.",
+    "msg": "Open github.com/github/github-mcp-server, go to docs/installation-guides and follow the guide for your AI. Prefer signing in with your account; if you use a token, give it only the permissions it needs.",
+    "powers": [
+     "Reads your repositories' code and history",
+     "Creates and organizes issues and pull requests",
+     "Shows why an Actions check failed"
+    ]
+   }
+  },
+  {
+   "id": "drawio-mcp",
+   "name": "Next AI Draw.io",
+   "repo": "DayuanJiang/next-ai-draw-io",
+   "kind": "mcp",
+   "cats": [
+    "docs",
+    "design"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Diagramas do draw.io por conversa",
+   "what": "Você descreve o fluxo, a arquitetura ou o organograma, e a IA desenha no draw.io, abrindo o diagrama no navegador enquanto monta.",
+   "powers": [
+    "Desenha fluxos, arquiteturas e organogramas a partir do pedido",
+    "Mostra o diagrama no navegador enquanto desenha",
+    "Exporta o arquivo para você continuar no draw.io"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user drawio -- npx @next-ai-drawio/mcp-server@0.4.15"
+    ]
+   },
+   "mcp": {
+    "command": "npx",
+    "args": [
+     "@next-ai-drawio/mcp-server@0.4.15"
+    ]
+   },
+   "run": "Peça um diagrama dizendo as partes e como elas se ligam.",
+   "en": {
+    "sub": "draw.io diagrams by chatting",
+    "what": "You describe the flow, the architecture or the org chart, and the AI draws it in draw.io, opening the diagram in the browser as it builds.",
+    "run": "Ask for a diagram, naming the parts and how they connect.",
+    "powers": [
+     "Draws flows, architectures and org charts from your request",
+     "Shows the diagram in the browser while drawing",
+     "Exports the file so you can carry on in draw.io"
+    ]
+   }
+  },
+  {
+   "id": "excel-mcp",
+   "name": "Excel MCP",
+   "repo": "haris-musa/excel-mcp-server",
+   "kind": "mcp",
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Planilhas sem precisar do Excel",
+   "what": "A IA cria e edita planilhas .xlsx no seu computador, com fórmulas, formatação, gráficos e tabelas dinâmicas, mesmo sem o Excel instalado.",
+   "powers": [
+    "Cria e edita planilhas com fórmulas e formatação",
+    "Faz gráficos e tabelas dinâmicas",
+    "Funciona sem ter o Excel instalado"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude",
+    "uv"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user excel -- uvx excel-mcp-server@2.5.4 stdio"
+    ]
+   },
+   "mcp": {
+    "command": "uvx",
+    "args": [
+     "excel-mcp-server@2.5.4",
+     "stdio"
+    ]
+   },
+   "run": "Peça uma planilha dizendo o caminho completo do arquivo.",
+   "note": "Neste modo ele alcança qualquer planilha do computador pelo caminho completo. Trabalhe numa cópia do arquivo original.",
+   "en": {
+    "sub": "Spreadsheets without Excel",
+    "what": "The AI creates and edits .xlsx spreadsheets on your computer, with formulas, formatting, charts and pivot tables, even without Excel installed.",
+    "run": "Ask for a spreadsheet and give the file's full path.",
+    "note": "In this mode it can reach any spreadsheet on the computer by its full path. Work on a copy of the original file.",
+    "powers": [
+     "Creates and edits spreadsheets with formulas and formatting",
+     "Makes charts and pivot tables",
+     "Works without Excel installed"
+    ]
+   }
+  },
+  {
+   "id": "sentry-mcp",
+   "name": "Sentry MCP",
+   "repo": "getsentry/toolkit",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial: os erros do seu app",
+   "what": "Conector oficial do Sentry. A IA lê os erros que os seus usuários encontraram, com o ponto do código em que aconteceram, e ajuda a achar a causa.",
+   "powers": [
+    "Lê os erros do seu projeto no Sentry",
+    "Liga o erro ao ponto do código em que ele aconteceu",
+    "Procura os erros mais recentes ou mais frequentes"
+   ],
+   "lvl": "medium",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user --transport http sentry https://mcp.sentry.dev/mcp"
+    ]
+   },
+   "mcp": {
+    "url": "https://mcp.sentry.dev/mcp"
+   },
+   "access": "account",
+   "run": "Dentro do Claude Code, use /mcp para entrar na conta do Sentry e peça os erros mais recentes.",
+   "note": "Os erros podem trazer dados dos seus usuários, que passam a ser lidos pela IA.",
+   "en": {
+    "sub": "Official: your app's errors",
+    "what": "Sentry's official connector. The AI reads the errors your users hit, with the place in the code where they happened, and helps find the cause.",
+    "run": "Inside Claude Code, use /mcp to sign in to Sentry and ask for the latest errors.",
+    "note": "Errors can carry your users' data, which the AI will then read.",
+    "powers": [
+     "Reads your project's errors in Sentry",
+     "Ties the error to the place in the code where it happened",
+     "Finds the most recent or most frequent errors"
+    ]
+   }
+  },
+  {
+   "id": "agency-code-agents",
+   "name": "Agentes de código da Agency",
+   "repo": "msitarzewski/agency-agents",
+   "kind": "agent",
+   "cats": [
+    "code"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Revisar, mudar só o necessário e entender o projeto",
+   "what": "Três agentes da coleção Agency Agents para o dia a dia de código: um revisa, um faz só a mudança pedida, sem mexer no resto, e um explica um projeto que você não conhece.",
+   "powers": [
+    "Revisa o código e separa o que é grave do que é detalhe",
+    "Faz a menor mudança que resolve o pedido",
+    "Explica um projeto novo citando os arquivos"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "agentfile",
+    "url": "https://github.com/msitarzewski/agency-agents",
+    "dir": "agency-code-agents",
+    "agents": [
+     {
+      "file": "engineering/engineering-code-reviewer.md",
+      "name": "Code Reviewer"
+     },
+     {
+      "file": "engineering/engineering-minimal-change-engineer.md",
+      "name": "Minimal Change Engineer"
+     },
+     {
+      "file": "engineering/engineering-codebase-onboarding-engineer.md",
+      "name": "Codebase Onboarding Engineer"
+     }
+    ]
+   },
+   "run": "Peça ao Claude Code para usar o agente Code Reviewer nas suas mudanças.",
+   "note": "Os três não limitam ferramentas: usam as mesmas da conversa, inclusive o terminal, com as permissões que você der.",
+   "en": {
+    "name": "Agency code agents",
+    "sub": "Review, change only what is needed and understand the project",
+    "what": "Three agents from the Agency Agents collection for everyday code: one reviews, one makes only the change you asked for, and one explains a project you don't know.",
+    "run": "Ask Claude Code to use the Code Reviewer agent on your changes.",
+    "note": "None of the three limits its tools: they use the same ones as the conversation, the terminal included, with the permissions you give.",
+    "powers": [
+     "Reviews code and separates what is serious from details",
+     "Makes the smallest change that solves the request",
+     "Explains a new project, citing its files"
+    ]
+   }
+  },
+  {
+   "id": "agency-design-agents",
+   "name": "Agentes de design da Agency",
+   "repo": "msitarzewski/agency-agents",
+   "kind": "agent",
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Interface, pesquisa e acessibilidade",
+   "what": "Três agentes da coleção Agency Agents para telas: um desenha a interface, um planeja a pesquisa com usuários e um confere a acessibilidade pelas regras da WCAG.",
+   "powers": [
+    "Define cores, tipografia e componentes da interface",
+    "Monta roteiros de entrevista e teste de uso",
+    "Aponta barreiras de acessibilidade e como corrigir"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "agentfile",
+    "url": "https://github.com/msitarzewski/agency-agents",
+    "dir": "agency-design-agents",
+    "agents": [
+     {
+      "file": "design/design-ui-designer.md",
+      "name": "UI Designer"
+     },
+     {
+      "file": "design/design-ux-researcher.md",
+      "name": "UX Researcher"
+     },
+     {
+      "file": "testing/testing-accessibility-auditor.md",
+      "name": "Accessibility Auditor"
+     }
+    ]
+   },
+   "run": "Peça ao Claude Code para usar o agente Accessibility Auditor numa página do seu projeto.",
+   "note": "Os três não limitam ferramentas: usam as mesmas da conversa, inclusive o terminal. Pesquisa com usuários precisa de pessoas de verdade.",
+   "en": {
+    "name": "Agency design agents",
+    "sub": "Interface, research and accessibility",
+    "what": "Three agents from the Agency Agents collection for screens: one designs the interface, one plans user research and one checks accessibility against the WCAG rules.",
+    "run": "Ask Claude Code to use the Accessibility Auditor agent on a page of your project.",
+    "note": "None of the three limits its tools: they use the same ones as the conversation, the terminal included. User research needs real people.",
+    "powers": [
+     "Defines the interface's colors, type and components",
+     "Prepares interview and usability test scripts",
+     "Points out accessibility barriers and how to fix them"
+    ]
+   }
+  },
+  {
+   "id": "agency-product-agents",
+   "name": "Agentes de produto da Agency",
+   "repo": "msitarzewski/agency-agents",
+   "kind": "agent",
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Planejar, resumir opiniões e registrar reuniões",
+   "what": "Três agentes da coleção Agency Agents para o trabalho em volta do código: um ajuda a planejar o produto, um resume o que os clientes disseram e um transforma a reunião em decisões e tarefas.",
+   "powers": [
+    "Escreve o plano e as prioridades do produto",
+    "Agrupa comentários de clientes por assunto",
+    "Separa decisões, tarefas e dúvidas de uma reunião"
+   ],
+   "lvl": "easy",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "agentfile",
+    "url": "https://github.com/msitarzewski/agency-agents",
+    "dir": "agency-product-agents",
+    "agents": [
+     {
+      "file": "product/product-manager.md",
+      "name": "Product Manager",
+      "tools": [
+       "WebFetch",
+       "WebSearch",
+       "Read",
+       "Write",
+       "Edit"
+      ]
+     },
+     {
+      "file": "product/product-feedback-synthesizer.md",
+      "name": "Feedback Synthesizer",
+      "tools": [
+       "WebFetch",
+       "WebSearch",
+       "Read",
+       "Write",
+       "Edit"
+      ]
+     },
+     {
+      "file": "project-management/project-management-meeting-notes-specialist.md",
+      "name": "Meeting Notes Specialist",
+      "tools": [
+       "Read",
+       "Write",
+       "Edit"
+      ]
+     }
+    ]
+   },
+   "run": "Entregue as anotações da reunião e peça o agente Meeting Notes Specialist.",
+   "note": "Nenhum deles pede o terminal. Tire dados pessoais dos comentários antes de entregar.",
+   "en": {
+    "name": "Agency product agents",
+    "sub": "Plan, sum up feedback and record meetings",
+    "what": "Three agents from the Agency Agents collection for the work around the code: one helps plan the product, one sums up what customers said and one turns a meeting into decisions and tasks.",
+    "run": "Hand over the meeting notes and ask for the Meeting Notes Specialist agent.",
+    "note": "None of them asks for the terminal. Remove personal data from the comments before handing them over.",
+    "powers": [
+     "Writes the product's plan and priorities",
+     "Groups customer comments by topic",
+     "Separates decisions, tasks and open questions from a meeting"
     ]
    }
   }
@@ -10080,6 +11803,78 @@
     "name": "Production engineering, according to Addy Osmani",
     "goal": "Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.",
     "summary": "Addy Osmani gathered in a public repository the engineering practices he wants an agent to follow: specify, plan, test, review and ship, each one as a skill. The browser testing skill reads the live page (DOM, console, network, performance) through Chrome DevTools MCP, which comes in the pack with the skills. Other skills name tools the catalog does not have."
+   }
+  },
+  {
+   "id": "codex-cursor-essentials",
+   "name": "Essenciais para Codex e Cursor",
+   "goal": "Um bom começo para quem não usa o Claude Code: planejar, testar, desenhar e revisar",
+   "theme": "dev",
+   "pitch": "Tudo aqui se instala no Cursor e no Codex.",
+   "mods": [
+    "matt-pocock-skills",
+    "vercel-skills",
+    "playwright-mcp",
+    "drawio-mcp",
+    "humanizer"
+   ],
+   "en": {
+    "name": "Essentials for Codex and Cursor",
+    "goal": "A good start if you don't use Claude Code: plan, test, draw and review",
+    "pitch": "Everything here installs in Cursor and Codex."
+   }
+  },
+  {
+   "id": "google-antigravity-start",
+   "name": "Começar com o Antigravity",
+   "goal": "O agente do Google no terminal, com as skills oficiais do Gemini e do Android",
+   "theme": "dev",
+   "pitch": "Três peças do próprio Google.",
+   "mods": [
+    "antigravity-cli",
+    "gemini-skills",
+    "android-skills"
+   ],
+   "en": {
+    "name": "Start with Antigravity",
+    "goal": "Google's agent in the terminal, with the official Gemini and Android skills",
+    "pitch": "Three pieces from Google itself."
+   }
+  },
+  {
+   "id": "mobile-apps",
+   "name": "Apps de celular",
+   "goal": "Criar um aplicativo para Android e iPhone e testar no aparelho",
+   "theme": "design",
+   "pitch": "Skills oficiais e um conector que mexe no celular de verdade.",
+   "mods": [
+    "flutter-skills",
+    "expo",
+    "android-skills",
+    "mobile-mcp"
+   ],
+   "en": {
+    "name": "Mobile apps",
+    "goal": "Build an app for Android and iPhone and test it on the device",
+    "pitch": "Official skills plus a connector that drives a real phone."
+   }
+  },
+  {
+   "id": "documents-and-notes",
+   "name": "Documentos e anotações",
+   "goal": "Ler PDF e Word, montar planilhas e diagramas e organizar notas",
+   "theme": "local",
+   "pitch": "Para o trabalho de escritório, sem escrever código.",
+   "mods": [
+    "markitdown",
+    "excel-mcp",
+    "drawio-mcp",
+    "obsidian-skills"
+   ],
+   "en": {
+    "name": "Documents and notes",
+    "goal": "Read PDF and Word, build spreadsheets and diagrams and organize notes",
+    "pitch": "For office work, with no code to write."
    }
   }
  ]

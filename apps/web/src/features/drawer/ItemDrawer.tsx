@@ -37,6 +37,7 @@ import { RelatedToItem } from '../recommended/Related'
 import { Comments } from './Comments'
 import { CommunityTips } from './CommunityTips'
 import { ConnectorTools } from './ConnectorTools'
+import { ItemGuide } from './ItemGuide'
 import { Trust } from './Trust'
 import { HowToUse, ItemFacts } from './ItemFacts'
 import { AlreadyHave } from './AlreadyHave'
@@ -178,6 +179,7 @@ function Overview({ item }: { item: Item }) {
         </ul>
       )}
       <AdvancedNotice item={item} />
+      <ItemGuide item={item} />
       <ConnectorTools item={item} />
       <dl className={s.fit}>
         <div>

@@ -15,6 +15,7 @@ export const scripts = {
   "sw.espeak": ["Falta o eSpeak NG, usado nas vozes em portugues. Baixe o arquivo .msi pelo link do resumo, no final.", "eSpeak NG is missing (some voices need it). Download the .msi file from the link in the summary at the end."],
   "sw.docker": ["Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o PC.", "Open Docker Desktop once before using it. It may ask you to restart the PC."],
   "sw.claude": ["Instalando o Claude Code...", "Installing Claude Code..."],
+  "sw.agentKept": ["Ja existe outro agente {x} em .claude/agents. Nao mexi nele.", "There is already another agent {x} in .claude/agents. It was left alone."],
   "sw.noOs": ["{x} nao tem versao para {os}. Pulado.", "{x} has no {os} version. Skipped."],
   "sw.blocked": ["{x} foi bloqueado pela curadoria. Pulado.", "{x} is blocked by curation. Skipped."],
   "sw.getLink": ["{x} se instala pela pagina oficial. O link esta no resumo, no final.", "{x} installs from its official page. The link is in the summary at the end."],

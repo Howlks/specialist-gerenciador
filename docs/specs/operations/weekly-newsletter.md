@@ -27,13 +27,13 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 
 - `scripts/newsletter.mjs:49` — `compare`, what changed between the two sides (R3 to R5); `:98` — `sections`, the template (R2 to R5); `:127` — `draft`, the header and the rewrite of the sections (R2, R7); `:154` — `load`, one side from its five data files (R1, R6); `:278` — `main`, the two commits and the exit code (R1, R6, R14)
 - `packages/core/src/newsletter.ts:91` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:79` — `newsletterWithCommit`, the `commit` line (R14); `:226` — `newsletterBlocks`, the blocks of the body (R10); `:280` — `newsletterIssues`, the published files and what stops the build (R9, R11)
-- `scripts/data.mjs:329` — `readNewsletterFiles`, the `.md` files of the folder; `:242` — `gonePage`, the pages the catalog no longer has (R11)
+- `scripts/data.mjs:334` — `readNewsletterFiles`, the `.md` files of the folder; `:247` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
 - `apps/web/src/lib/i18n/texts/security.ts:4` — the words of the seals on the site (R3)
 - `.github/workflows/newsletter.yml` — the Action (R8, R13); `.github/workflows/robot-watch.yml` — its name in the list of the watch
-- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:59` — `BOT_ISSUES`, its title
+- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:62` — `BOT_ISSUES`, its title
 - `data/newsletter/` — one file per week, written by the Action
 
 ## Tests
@@ -69,4 +69,4 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - A draft never published still ends its week: the next one starts after it, so its changes are in no issue (R14).
 - A Friday run that fails, or that GitHub drops, leaves the week with no draft: "Run workflow" writes it until Monday 00:00 UTC, and the next week's file from then on.
 - `fetch-depth: 0` brings every branch and tag, `gh-pages` included (115 MiB on 2026-12-10), and grows with every site publish.
-- Outside this spec: sending by email; Discord notification (`planned/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).
+- Outside this spec: sending by email; Discord notification (`operations/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).

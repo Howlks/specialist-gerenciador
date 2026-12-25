@@ -71,6 +71,7 @@ export const base = {
   'k.folder': 'Folder',
   'ty.plugin': 'Plugins',
   'ty.mod': 'Mods',
+  'ty.agent': 'Agents',
   'ty.skill': 'Skills',
   'ty.mcp': 'Connectors',
   'ty.app': 'Apps',

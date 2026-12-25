@@ -10,7 +10,8 @@
 //   node scripts/github.mjs weekly-list <review|candidates|newsletter> <body-file>
 //                                                             closes the earlier open lists and opens this week's
 //   node scripts/github.mjs standing-issue videos <body-file> prints the number of the open standing issue (opens it if missing)
-//   node scripts/github.mjs back-to-review <issue> [tip]      an approved pack (or tip) edited by someone else goes back to review
+//   node scripts/github.mjs back-to-review <issue> [tip|profile]
+//                                                             an approved pack (tip, profile) edited by someone else goes back to review
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +25,8 @@ const MAX_PAGES = 30;
 /** Every label a robot or a form uses: English name, color, "English · Português" description and the earlier names. */
 export const LABELS = {
   pack: { color: "1F6FEB", description: "Pack sent to the showcase · Pack enviado para a vitrine", old: [] },
+  // A context profile (profile-showcase R3): the showcase robot reads it once it is approved.
+  profile: { color: "0969DA", description: "Profile sent to the showcase · Perfil enviado para a vitrine", old: [] },
   approved: { color: "2DA44E", description: "Shows on the site: showcase or tips · Aparece no site: vitrine ou dicas", old: ["aprovado"] },
   "in-review": { color: "FBCA04", description: "Pack or tip under curation review · Pack ou dica em análise pela curadoria", old: ["em-analise"] },
   // A tip about a catalog item (community-tips R1): the tips robot reads it once it is approved.
@@ -85,6 +88,12 @@ export const BACK_TO_REVIEW =
 /** The same comment on an approved tip (community-tips R9). */
 export const BACK_TO_REVIEW_TIP =
   "This tip was edited after approval and is back in curation review.\n\n---\n\nA dica foi editada depois de aprovada e voltou para a análise da curadoria.";
+
+/** The same comment on an approved profile (profile-showcase R4). */
+export const BACK_TO_REVIEW_PROFILE =
+  "This profile was edited after approval and is back in curation review.\n\n---\n\nO perfil foi editado depois de aprovado e voltou para a análise da curadoria.";
+
+const BACK_TO_REVIEW_TEXT = { pack: BACK_TO_REVIEW, tip: BACK_TO_REVIEW_TIP, profile: BACK_TO_REVIEW_PROFILE };
 
 /** A small REST client for the repository. A 404 on a single read gives null; any other error throws. */
 export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.fetch } = {}) {
@@ -217,8 +226,8 @@ export async function standingIssue(gh, kind, body) {
 }
 
 /**
- * An approved pack (or a tip, with kind "tip") goes back to review: the approval label leaves under any name, in-review
- * comes in, and a comment says why.
+ * An approved pack (or a tip or a profile, by `kind`) goes back to review: the approval label leaves under any name,
+ * in-review comes in, and a comment says why.
  */
 export async function backToReview(gh, n, kind = "pack") {
   await ensureLabel(gh, "in-review");
@@ -228,7 +237,7 @@ export async function backToReview(gh, n, kind = "pack") {
     if (hasLabel([name], "approved")) await gh.removeLabel(n, name);
   }
   await gh.addLabels(n, ["in-review"]);
-  await gh.comment(n, kind === "tip" ? BACK_TO_REVIEW_TIP : BACK_TO_REVIEW);
+  await gh.comment(n, BACK_TO_REVIEW_TEXT[kind] ?? BACK_TO_REVIEW);
 }
 
 async function main([command, ...args]) {
@@ -247,8 +256,9 @@ async function main([command, ...args]) {
   } else if (command === "back-to-review") {
     const n = Number(args[0]);
     if (!Number.isInteger(n) || n < 1) throw new Error("issue number missing");
-    if (args[1] !== undefined && args[1] !== "tip") throw new Error(`unknown kind: ${args[1]}`);
-    await backToReview(gh, n, args[1] === "tip" ? "tip" : "pack");
+    const kind = args[1] ?? "pack";
+    if (!Object.hasOwn(BACK_TO_REVIEW_TEXT, kind)) throw new Error(`unknown kind: ${kind}`);
+    await backToReview(gh, n, kind);
   } else {
     throw new Error(`unknown command: ${command ?? ""}`);
   }

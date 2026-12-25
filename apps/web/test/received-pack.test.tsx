@@ -1,8 +1,9 @@
 // The shared pack page (docs/specs/site/shared-pack.md): /pack?c=<code> shows the pack and only adds it on the click.
+import { useInsertionEffect } from 'react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { encodeProfile } from '@specialist-agent/core/codes'
 import { advancedItem, itemById, type Item } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'
@@ -16,8 +17,16 @@ import { ReceivedPack, codeInUrl } from '@/features/packs/ReceivedPack'
 import { packVerdict, verdict } from '@/features/my-pc/verdict'
 import { securityLevel } from '@/features/security/security'
 import { resolveSetup } from '@/features/setup/resolve'
+import { LINK_NAME_MAX, cleanLinkName, packPath } from '@/features/share/pack-link'
 import { metadata } from '@/app/(site)/pack/page'
 import { EN, PT, Providers } from './support'
+
+const router = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: router.push, replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/pack',
+}))
+beforeEach(() => router.push.mockReset())
 
 const realConfig = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'data/config.json'), 'utf8'))
 const name = (id: string) => PT.name(itemById(id)!)
@@ -101,6 +110,18 @@ describe('shared pack: reading the code (R1, R2)', () => {
     expect(readState().setup).toEqual([])
   })
 
+  it('a link inside the site: the router writes the URL only after the first render, and the pack still opens', () => {
+    history.replaceState(null, '', '/packs')
+    const target = `/pack?c=${encodeURIComponent(setupCode(['ollama']))}&n=Setup%20da%20Ana`
+    function Router() {
+      useInsertionEffect(() => history.replaceState(null, '', target), [])
+      return <ReceivedPack />
+    }
+    render(<Providers><Router /></Providers>)
+    expect(screen.getByText('Este código traz 1 item.')).toBeTruthy()
+    expect(screen.getByText(PT.t('rp.named', { x: 'Setup da Ana' }))).toBeTruthy()
+  })
+
   it('from=pc with an invalid code keeps the shared header and the paste field; pasting drops from', () => {
     history.replaceState(null, '', '/pack?c=nada&from=pc')
     render(<Providers><ReceivedPack /></Providers>)
@@ -111,23 +132,96 @@ describe('shared pack: reading the code (R1, R2)', () => {
     expect(new URLSearchParams(location.search).get('from')).toBeNull()
   })
 
-  it('a profile code pasted here shows the profile preview and changes neither the URL nor the setup', () => {
+  it('a profile code pasted here shows the profile, becomes the c of the URL and never touches the setup', () => {
     openPage(null)
-    const before = location.pathname + location.search
     const profile = { version: 1 as const, id: 'meu-video', name: 'Meu vídeo', note: 'Vídeos com Remotion.', keywords: ['video'], categories: ['video'], enabled: ['remotion-skills'], stashed: [] }
     fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value: encodeProfile(profile) } })
     fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
     const received = screen.getByRole('region', { name: 'Meu vídeo' })
     expect(within(received).getByText('Perfil recebido')).toBeTruthy()
-    expect(location.pathname + location.search).toBe(before)
+    expect(new URLSearchParams(location.search).get('c')).toBe(encodeProfile(profile))
     expect(readState().setup).toEqual([])
   })
 
-  it('a profile code in ?c= is not read: it shows import.bad and the paste field (Known failures)', () => {
-    openPage(encodeProfile({ version: 1, id: 'meu-video', name: 'Meu vídeo', note: 'x', keywords: [], categories: [], enabled: ['remotion-skills'], stashed: [] }))
+  it('a profile code in ?c= opens the profile, with its command and its link to pass on', () => {
+    const code = encodeProfile({ version: 1, id: 'meu-video', name: 'Meu vídeo', note: 'x', keywords: ['video'], categories: [], enabled: ['remotion-skills'], stashed: [] })
+    openPage(code)
+    expect(screen.getByRole('heading', { level: 1, name: PT.t('pf.sharedTitle') })).toBeTruthy()
+    expect((screen.getByLabelText('Comando para importar o perfil Meu vídeo') as HTMLTextAreaElement).value).toBe(`npx specialist-agent profile import ${code}`)
+    expect(screen.getByLabelText(PT.t('share.link')).textContent).toBe(`${location.origin}/pack?c=${code}`)
+    expect(screen.queryByRole('button', { name: 'Pôr no meu setup' })).toBeNull()
+  })
+
+  it('a profile code with an item outside the catalog shows import.bad and the paste field', () => {
+    openPage(encodeProfile({ version: 1, id: 'meu-video', name: 'Meu vídeo', note: 'x', keywords: ['video'], categories: [], enabled: ['nao-existe'], stashed: [] }))
     expect(screen.getByText(PT.t('import.bad'))).toBeTruthy()
     expect(screen.getByLabelText('Recebeu um código de setup?')).toBeTruthy()
-    expect(readState().setup).toEqual([])
+  })
+
+  it('a whole link pasted counts as its code', () => {
+    openPage(null)
+    const code = setupCode(['ollama'])
+    fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value: `https://specialistagent.com.br/pack?c=${code}&n=Meu%20setup` } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
+    expect(screen.getByText('Este código traz 1 item.')).toBeTruthy()
+    expect(new URLSearchParams(location.search).get('c')).toBe(code)
+  })
+})
+
+describe('shared pack: the name, making it mine and passing it on (R12 to R14)', () => {
+  it('the name in the link shows as the sender\'s; a link, a control character or a long text does not get through', () => {
+    const code = setupCode(['ollama'])
+    history.replaceState(null, '', packPath(code, 'Meu setup de vídeo'))
+    const { unmount } = render(<Providers><ReceivedPack /></Providers>)
+    expect(screen.getByText(PT.t('rp.named', { x: 'Meu setup de vídeo' }))).toBeTruthy()
+    unmount()
+    expect(cleanLinkName('a'.repeat(200)).length).toBeLessThanOrEqual(LINK_NAME_MAX)
+    expect(cleanLinkName('  um \n  nome ')).toBe('um nome')
+  })
+
+  it('"Fazer o meu a partir deste": at once with an empty setup, only after a confirmation when there is one', () => {
+    const { unmount } = openPage(setupCode(['ollama', 'comfyui-mcp']))
+    fireEvent.click(screen.getByRole('button', { name: PT.t('rp.mine') }))
+    expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
+    expect(router.push).toHaveBeenCalledWith('/setup')
+    unmount()
+    router.push.mockReset()
+    act(() => changeState((e) => ({ ...e, setup: ['frida'] })))
+    openPage(setupCode(['ollama']))
+    fireEvent.click(screen.getByRole('button', { name: PT.t('rp.mine') }))
+    expect(readState().setup).toEqual(['frida'])
+    expect(router.push).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: PT.t('rp.mineYes') }))
+    expect(readState().setup).toEqual(['ollama'])
+    expect(router.push).toHaveBeenCalledWith('/setup')
+  })
+
+  it('an item at risco goes neither into "make it mine" nor into the install command', () => {
+    atRisk('ollama')
+    history.replaceState(null, '', packPath(setupCode(['ollama', 'frida'])))
+    render(<Providers config={buildPublicConfig(realConfig)}><ReceivedPack /></Providers>)
+    const command = screen.queryByLabelText(PT.t('rp.termAria'))
+    if (command) expect(command.textContent).toBe(`npx specialist-agent install ${setupCode(resolveSetup(['frida']).ids)}`)
+    fireEvent.click(screen.getByRole('button', { name: PT.t('rp.mine') }))
+    expect(readState().setup).toEqual(['frida'])
+  })
+
+  it('the link, the code and the networks to pass it on; not for the items of the person\'s own computer', () => {
+    const code = setupCode(['ollama'])
+    const { unmount } = openPage(code)
+    const share = within(screen.getByRole('region', { name: PT.t('rp.shareH') }))
+    expect(share.getByLabelText(PT.t('share.link')).textContent).toBe(`${location.origin}/pack?c=${code}`)
+    expect(share.getByLabelText(PT.t('rp.codeAria')).textContent).toBe(code)
+    const links = share.getAllByRole('link')
+    expect(links.length).toBeGreaterThanOrEqual(4)
+    for (const a of links) {
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+      expect(decodeURIComponent(a.getAttribute('href')!)).toContain(code)
+    }
+    unmount()
+    history.replaceState(null, '', `/pack?c=${code}&from=pc`)
+    render(<Providers><ReceivedPack /></Providers>)
+    expect(screen.queryByRole('region', { name: PT.t('rp.shareH') })).toBeNull()
   })
 })
 
@@ -272,11 +366,11 @@ describe('shared pack: texts and page (R9, R10)', () => {
     }
   })
 
-  it('fixed title, noindex, canonical without the code, default image and out of the sitemap', () => {
+  it('fixed title, noindex, canonical without the code, its own image and out of the sitemap', () => {
     expect(metadata.title).toBe('Shared pack')
     expect(metadata.robots).toMatchObject({ index: false })
     expect(metadata.alternates?.canonical).toBe('/pack')
-    expect(metadata.openGraph).toMatchObject({ images: ['/og.png'] })
+    expect(metadata.openGraph).toMatchObject({ images: ['/og/pages/pack.png'] })
     expect(metadata.openGraph).toEqual(routeMetadata(buildPublicConfig(realConfig).brand, '/pack', 'Shared pack').openGraph)
     expect(SITE_ROUTES).not.toContain('/pack')
     const sm = sitemapXml('https://example.org', '2026-12-05')

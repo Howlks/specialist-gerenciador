@@ -8,7 +8,7 @@ import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
-import { COMPARE_ROUTE, CREATE_SKILL_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE } from '@/lib/seo'
+import { COMPARE_ROUTE, CREATE_SKILL_ROUTE, CREATORS_ROUTE, NEWSLETTER_ROUTE, RECOMMENDED_ROUTE } from '@/lib/seo'
 import { creatorBySlug } from '../community/creator-pages'
 import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 
@@ -20,6 +20,7 @@ const TITLES: Record<string, Key> = {
   [COMPARE_ROUTE]: 'cmp.title',
   '/account': 'account.page',
   '/community': 'nav.community',
+  [CREATORS_ROUTE]: 'cr.title',
   '/profiles': 'title.profiles',
   '/setup': 'nav.setup',
   '/how-it-works': 'nav.how',

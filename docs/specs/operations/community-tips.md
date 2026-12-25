@@ -42,15 +42,15 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 ## Files
 
 - `.github/ISSUE_TEMPLATE/tip.yml` (new) — form (R1); `.github/workflows/tips.yml` (new) — Action, `:70` — rebase before the push (R9, R10)
-- `scripts/github.mjs:30` — the `tip` label; `:86` — `BACK_TO_REVIEW_TIP`; `:223` — `backToReview` (R9)
+- `scripts/github.mjs:30` — the `tip` label; `:89` — `BACK_TO_REVIEW_TIP`; `:232` — `backToReview` (R9)
 - `.github/workflows/publicar-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
-- `scripts/tips.mjs:20` — `bodySection`; `:38` — `buildTips` (R5 to R8); `scripts/community.mjs:121` — `searchIssues`; `:48` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
-- `scripts/data.mjs:152` — `publicTips`; `:384` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`
+- `scripts/tips.mjs:13` — `bodySection`; `:28` — `buildTips` (R5 to R8); `scripts/community.mjs:173` — `searchIssues`; `:78` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
+- `scripts/data.mjs:157` — `publicTips`; `:384` — the write of `catalog/tips.json` (R11); `data/config.json:33` — `community.tips`
 - `apps/web/scripts/prepare.mjs:18`, `apps/web/scripts/post-build.mjs:66`, `packages/cli/scripts/package.mjs:65`, `scripts/check.mjs:27` and `.gitignore:17` — the generated file (R13); `apps/web/src/app/tips.json/route.ts` (new)
 - `packages/core/src/community-tips.ts:52` — `cleanTipText`; `:61` — `parseAbout`; `:74` — `checkTips`; `:104` — `readTips`; `:113` — `tipsFor`; `:121` — `sendTipUrl` (R2, R5 to R7, R12)
 - `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`; `:14` — `TIPS`; `apps/web/src/features/drawer/ItemDrawer.tsx:277` — the Details tab (R15); `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R21)
 - `apps/web/src/features/legal/common.ts:107` — `tipsOn`; `apps/web/src/features/legal/privacy.ts:70` — the section; `apps/web/src/features/legal/app.ts:10` — `tips.json` (R20)
-- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:146` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:148` — `CatalogTips` (R16); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `apps/manager/src/interface/src/i18n/en/screens.ts` — texts (R21)
 - `apps/manager/src/agent/tips.ts:41` — `loadTips`; `:48` — `refreshTips`; `:20` — `bundledTipsText`; `apps/manager/src/agent/controller.ts:81` — `loadTips`; `:315` — `refreshTips`, in the round; `apps/manager/src/agent/env.ts:70` — `tipsCache`; `apps/manager/src/agent/rpc.ts:158` — boot; `apps/manager/src/interface/src/state/events.ts:56` — the `tips` event; `apps/manager/src/interface/src/state/store.ts:194` — `tips` (R17)
 - `docs/CURATION.md` — how to approve a tip
 
@@ -67,7 +67,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 
 - `SA_AUTOMACAO` is not set yet: the Action only runs through "Run workflow", so an approved tip only reaches the site after someone runs it by hand (and then "Publish site").
 - No test runs the Action itself: the labels, the `back-to-review` comment and the push are only seen in a real run.
-- Later phase: tips about a controller profile (`perfil:<id>` in the form, the ids of `perfisPadrao`) and the sixth part, "Dicas da comunidade", of `profile <id> --explain` in the terminal (`planned/guides-and-tips.md` R14, R15). Today a `perfil:` or `profile:` tip stays out (R5).
+- Later phase: tips about a controller profile (`perfil:<id>` in the form, the ids of `perfisPadrao`) and the sixth part, "Dicas da comunidade", of `profile <id> --explain` in the terminal (`core/item-guide.md` R19, R20). Today a `perfil:` or `profile:` tip stays out (R5).
 - `searchIssues` only brings the last 100 label and title events per issue (`scripts/community.mjs:82`), so an old approval is lost and the tip stays out until approved again (it fails closed, as the showcase).
 - An item leaves the catalog and its tip stays in `data/tips.json` until the next run; the build cuts it (R11), and the window shows only tips the agent kept.
 - The window shows the date in the window language; a tip is never translated, so a Portuguese tip shows as is in the English window.

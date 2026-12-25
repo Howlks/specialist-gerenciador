@@ -4,7 +4,7 @@
 
 ## What it does
 
-Shows how well-known people and teams set up their AI for web, video, data and other uses. Each setup is a catalog pack, built by curation from a public source: it carries the author, the link, the day the source was checked and a summary written by curation. It installs like any pack, with the usual plan and confirmation. Nothing is copied from the source, and nothing is collected from the reader. This is the owning spec of what `planned/guides-and-tips.md` left out.
+Shows how well-known people and teams set up their AI for web, video, data and other uses. Each setup is a catalog pack, built by curation from a public source: it carries the author, the link, the day the source was checked and a summary written by curation. It installs like any pack, with the usual plan and confirmation. Nothing is copied from the source, and nothing is collected from the reader. This is the owning spec of what `core/item-guide.md` left out.
 
 ## Rules
 
@@ -35,8 +35,8 @@ R14. The first batch, checked on 2026-12-12, each from a page curation read: `af
 ## Files
 
 - `packages/core/src/reference-setup.ts:91` — `referenceOfPack` (R6); `:71` — `sourceHost` (R2, R6); `:116` — `referenceProblems`; `:151` — `referenceThemeProblems` (R1 to R3); `:104` — `staleSources` (R4); `:12` — `REFERENCE_FORBIDDEN` (R11)
-- `packages/core/src/catalog.ts:244` — `source` in `validateCatalog` (R5); `packages/core/src/filters.ts:455` — pack search (R7)
-- `packages/core/src/types.ts:152` — `PackSource`; `apps/web/src/lib/catalog/types.ts:179`, `apps/manager/src/shared/catalog.ts:75` — the new `Pack` fields
+- `packages/core/src/catalog.ts:266` — `source` in `validateCatalog` (R5); `packages/core/src/filters.ts:455` — pack search (R7)
+- `packages/core/src/types.ts:163` — `PackSource`; `apps/web/src/lib/catalog/types.ts:179`, `apps/manager/src/shared/catalog.ts:75` — the new `Pack` fields
 - `scripts/validate.mjs:318` — the build check (R1 to R3); `:260` — `today`; `:336` — the list of stale sources (R4); `scripts/data.mjs:252` — passes `now`
 - `data/catalog.json` — `themes.reference`, `en.themes.reference` and the first batch (R3, R14); `apps/web/public/covers/theme-reference.png` and one cover per setup (R13)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the block (R9, R10); `apps/web/src/features/packs/PackCard.tsx:71` — the tag; `:171` — the block on the card; `apps/web/src/features/packs/PackPage.tsx:259` — in the page header; `apps/web/src/lib/i18n/texts/packs.ts:87` — texts

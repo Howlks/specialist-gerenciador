@@ -122,6 +122,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `pip` | `dir`, `pkgs` | Creates a Python environment with uv and installs the packages |
 | `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clones the repository and runs the steps |
 | `skilldir` | `url`, `dir` | Clones a skill into `~/.claude/skills` |
+| `agentfile` | `url`, `dir`, `agents` (`file`, `name`, `tools`, `model`) | Clones the repository and copies its agent files to `~/.claude/agents`; `tools` and `model` must repeat the file's header |
 | `open` | `win`, `mac`, `msg` | Opens the download page (manual step) |
 | `info` | `msg` | Only shows an instruction (manual step) |
 

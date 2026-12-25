@@ -1,0 +1,57 @@
+name: Suggest a video · Sugerir um vídeo
+description: "A video, yours or someone else's, that shows a project of the catalog. · Um vídeo, seu ou de outra pessoa, que mostra um projeto do catálogo."
+title: "Video · Vídeo: "
+labels: [videos]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Curation watches the video and, if it really shows the project working, adds it to the item's page. The channel then gets its own page at `/creators/<name>`, with every video the catalog links. Nothing is charged and nothing is read from the channel.
+
+        ---
+
+        A curadoria assiste ao vídeo e, se ele mostra mesmo o projeto funcionando, põe na página do item. O canal ganha então a sua própria página em `/creators/<nome>`, com todos os vídeos que o catálogo indica. Nada é cobrado e nada é lido do canal.
+  - type: input
+    id: video
+    attributes:
+      label: "Video address · Endereço do vídeo"
+      description: "YouTube or a public Instagram reel. · YouTube ou um reel público do Instagram."
+      placeholder: "https://www.youtube.com/watch?v=..."
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: "Project it shows · Projeto que ele mostra"
+      description: "The item's page on the site, or its name. · A página do item no site, ou o nome dele."
+      placeholder: "https://specialistagent.com.br/items/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Language of the video · Idioma do vídeo"
+      options:
+        - "Portuguese · Português"
+        - "English · Inglês"
+        - "Other · Outro"
+    validations:
+      required: true
+  - type: dropdown
+    id: owner
+    attributes:
+      label: "Whose video is it? · De quem é o vídeo?"
+      options:
+        - "Mine · Meu"
+        - "Someone else's · De outra pessoa"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: "Before sending · Antes de enviar"
+      options:
+        - label: "The video is public and shows the project itself. · O vídeo é público e mostra o próprio projeto."
+          required: true
+        - label: "I did not paste a key, password, token or personal data. · Não colei chave, senha, token nem dado pessoal."
+          required: true

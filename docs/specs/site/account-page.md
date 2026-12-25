@@ -43,11 +43,11 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 - `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, the avatar link and the expired pill (R3)
 - `apps/web/src/features/account/AccountProvider.tsx:290` — `signIn`, which asks for the toast of R13
 - `apps/web/src/components/Toast.tsx:7` — the toast with an optional link (R13)
-- `packages/core/src/catalog.ts:563` — `completePacks` (R11)
+- `packages/core/src/catalog.ts:585` — `completePacks` (R11)
 - `apps/web/src/features/account/AuthorSection.tsx:34` — `AuthorSection`, the username field, the lists, the numbers, the Traffic guide and the github.com links (R15 to R21)
 - `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R15)
 - `packages/core/src/author-projects.ts:8` — `readGitHubLogin` (R15); `:41` — `authorProjects` (R16 to R18); `:70` — `projectNumbers` (R19)
-- `apps/web/src/features/community/submit.ts:23` — `claimItemUrl`, the claim form with its `item` field filled (R17); `:29` — `claimFormUrl`, the empty claim form (R16)
+- `apps/web/src/features/community/submit.ts:41` — `claimItemUrl`, the claim form with its `item` field filled (R17); `:47` — `claimFormUrl`, the empty claim form (R16)
 - `apps/web/src/lib/i18n/texts/account.ts` — the `account.au.*` texts (R14 to R20)
 
 ## Tests

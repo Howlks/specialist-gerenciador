@@ -117,6 +117,65 @@
     }
    }
   },
+  "ACE-Music/ACE-Step-1.5": {
+   "checkedAt": "2026-12-24",
+   "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+   "regras": 4,
+   "files": 495,
+   "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 2
+   },
+   "findings": [
+    {
+     "id": "baixa-e-executa",
+     "level": "info",
+     "file": ".claude/skills/acestep-docs/getting-started/README.md",
+     "linha": 82,
+     "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "acestep-docs": 65,
+     "acestep-lyrics-transcription": 70,
+     "acestep-simplemv": 80,
+     "acestep-songwriting": 68,
+     "acestep-thumbnail": 59,
+     "acestep": 69
+    },
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 495,
+     "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 2
+     },
+     "findings": [
+      {
+       "id": "baixa-e-executa",
+       "level": "info",
+       "file": ".claude/skills/acestep-docs/getting-started/README.md",
+       "linha": 82,
+       "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      }
+     ]
+    }
+   ]
+  },
   "Adefebrian/AntislopUI": {
    "checkedAt": "2026-12-09",
    "commit": "d12026c34452d797a63e5261cda5280ed56279b2",
@@ -369,6 +428,11 @@
      }
     ]
    }
+  },
+  "CherryHQ/cherry-studio": {
+   "regras": 4,
+   "skipped": "size",
+   "skippedAt": "2026-12-24"
   },
   "ChromeDevTools/chrome-devtools-mcp": {
    "checkedAt": "2026-12-24",
@@ -1184,6 +1248,66 @@
     "findings": []
    }
   },
+  "DayuanJiang/next-ai-draw-io": {
+   "checkedAt": "2026-12-24",
+   "commit": "de622acf32337e7310ad6c5503300d78efd125f1",
+   "regras": 4,
+   "files": 201,
+   "filesSha256": "51e22696fcf7fa423e395ddb67306827176f7477e9bebbbfaf37197375073e87",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 97
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 16,
+     "trecho": "\"prepare\": \"husky\","
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "@next-ai-drawio/mcp-server",
+     "versao": "0.4.15"
+    }
+   ],
+   "tokens": {
+    "skills": {},
+    "plugins": {
+     "next-ai-drawio": 0
+    }
+   },
+   "history": [
+    {
+     "commit": "de622acf32337e7310ad6c5503300d78efd125f1",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 201,
+     "filesSha256": "51e22696fcf7fa423e395ddb67306827176f7477e9bebbbfaf37197375073e87",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 97
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 16,
+       "trecho": "\"prepare\": \"husky\","
+      }
+     ]
+    }
+   ]
+  },
   "Donchitos/Claude-Code-Game-Studios": {
    "checkedAt": "2026-12-09",
    "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
@@ -1433,6 +1557,78 @@
      }
     ]
    }
+  },
+  "Fission-AI/OpenSpec": {
+   "checkedAt": "2026-12-24",
+   "commit": "cbd4eddfba9997ad58bdc51c69b3f1d39013a239",
+   "regras": 4,
+   "files": 337,
+   "filesSha256": "6e40867c1ebcfaccaf6c2aa7bba3135fe12044fe3c31caf3bcf6f532027dce2d",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 8
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 52,
+     "trecho": "\"prepare\": \"node build.js\","
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "draft-openspec-docs": 93,
+     "release-openspec": 108,
+     "verify-openspec-docs": 78,
+     "write-openspec-docs": 59,
+     "openspec-apply-change": 62,
+     "openspec-archive-change": 63,
+     "openspec-bulk-archive-change": 69,
+     "openspec-continue-change": 68,
+     "openspec-explore": 82,
+     "openspec-ff-change": 64,
+     "openspec-new-change": 67,
+     "openspec-onboard": 49,
+     "openspec-propose": 78,
+     "openspec-sync-specs": 62,
+     "openspec-update-change": 115,
+     "openspec-verify-change": 64,
+     "openspec": 99
+    },
+    "plugins": {
+     "OpenSpec": 973
+    }
+   },
+   "history": [
+    {
+     "commit": "cbd4eddfba9997ad58bdc51c69b3f1d39013a239",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 337,
+     "filesSha256": "6e40867c1ebcfaccaf6c2aa7bba3135fe12044fe3c31caf3bcf6f532027dce2d",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 8
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 52,
+       "trecho": "\"prepare\": \"node build.js\","
+      }
+     ]
+    }
+   ]
   },
   "Graphify-Labs/graphify": {
    "checkedAt": "2026-12-24",
@@ -3360,6 +3556,64 @@
     }
    }
   },
+  "MicrosoftDocs/mcp": {
+   "checkedAt": "2026-12-24",
+   "commit": "866ce7dc865ce2097309b0e400c8b83502674d5f",
+   "regras": 4,
+   "files": 29,
+   "filesSha256": "c2520eaae7900a8a982d7b3705328fb2398f4b456106eb533266c569a0af1a19",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "microsoft-learn-cli": 95,
+     "microsoft-code-reference": 120,
+     "microsoft-docs": 108,
+     "microsoft-skill-creator": 111
+    },
+    "plugins": {
+     "microsoft-docs": 351
+    }
+   },
+   "history": [
+    {
+     "commit": "866ce7dc865ce2097309b0e400c8b83502674d5f",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 29,
+     "filesSha256": "c2520eaae7900a8a982d7b3705328fb2398f4b456106eb533266c569a0af1a19",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "866ce7dc865ce2097309b0e400c8b83502674d5f",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 29,
+    "filesSha256": "c2520eaae7900a8a982d7b3705328fb2398f4b456106eb533266c569a0af1a19",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
   "Mintplex-Labs/anything-llm": {
    "checkedAt": "2026-12-24",
    "commit": "14df84ade8d8e830a5f1b15e99245c87d312e586",
@@ -5137,75 +5391,6 @@
       "hooks": []
      }
     }
-   }
-  },
-  "RVC-Boss/GPT-SoVITS": {
-   "checkedAt": "2026-12-09",
-   "commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
-   "regras": 4,
-   "files": 191,
-   "filesSha256": "09af0b44954ebed34b07b59e8bdd8c851dbe8c745a0fccd6dd3d49256e71e335",
-   "reading": {
-    "large": 0,
-    "overLimit": 0,
-    "binaries": 1,
-    "otherSource": 0
-   },
-   "findings": [
-    {
-     "id": "binario",
-     "level": "info",
-     "file": "GPT_SoVITS/Accel/vendor/cuda/bin/cudart64_12.dll"
-    }
-   ],
-   "pacotes": [],
-   "tokens": {
-    "skills": {},
-    "plugins": {}
-   },
-   "history": [
-    {
-     "commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
-     "firstRead": "2026-12-05",
-     "checkedAt": "2026-12-09",
-     "regras": 4,
-     "files": 191,
-     "filesSha256": "09af0b44954ebed34b07b59e8bdd8c851dbe8c745a0fccd6dd3d49256e71e335",
-     "reading": {
-      "large": 0,
-      "overLimit": 0,
-      "binaries": 1,
-      "otherSource": 0
-     },
-     "findings": [
-      {
-       "id": "binario",
-       "level": "info",
-       "file": "GPT_SoVITS/Accel/vendor/cuda/bin/cudart64_12.dll"
-      }
-     ]
-    }
-   ],
-   "released": {
-    "commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
-    "firstRead": "2026-12-05",
-    "checkedAt": "2026-12-09",
-    "regras": 4,
-    "files": 191,
-    "filesSha256": "09af0b44954ebed34b07b59e8bdd8c851dbe8c745a0fccd6dd3d49256e71e335",
-    "reading": {
-     "large": 0,
-     "overLimit": 0,
-     "binaries": 1,
-     "otherSource": 0
-    },
-    "findings": [
-     {
-      "id": "binario",
-      "level": "info",
-      "file": "GPT_SoVITS/Accel/vendor/cuda/bin/cudart64_12.dll"
-     }
-    ]
    }
   },
   "ReFirmLabs/binwalk": {
@@ -7476,6 +7661,11 @@
     }
    }
   },
+  "aaif-goose/goose": {
+   "regras": 4,
+   "skipped": "size",
+   "skippedAt": "2026-12-24"
+  },
   "abus-aikorea/voice-pro": {
    "checkedAt": "2026-12-11",
    "commit": "5a280a686a3d703827b8f2fa846d13e534b113d6",
@@ -7558,127 +7748,6 @@
     "changes": {
      "from": "36052c80af92733056b76845404b8306cda53ffd",
      "at": "2026-12-18",
-     "findings": [],
-     "instructions": {
-      "files": [],
-      "lines": 0
-     },
-     "added": 0,
-     "removed": 0,
-     "scripts": [],
-     "access": {
-      "tools": [],
-      "hooks": []
-     }
-    }
-   }
-  },
-  "ace-step/ACE-Step-1.5": {
-   "checkedAt": "2026-12-15",
-   "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
-   "regras": 4,
-   "files": 495,
-   "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
-   "reading": {
-    "large": 0,
-    "overLimit": 0,
-    "binaries": 0,
-    "otherSource": 2
-   },
-   "findings": [
-    {
-     "id": "baixa-e-executa",
-     "level": "info",
-     "file": ".claude/skills/acestep-docs/getting-started/README.md",
-     "linha": 82,
-     "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
-    }
-   ],
-   "pacotes": [],
-   "tokens": {
-    "skills": {
-     "acestep-docs": 65,
-     "acestep-lyrics-transcription": 70,
-     "acestep-simplemv": 80,
-     "acestep-songwriting": 68,
-     "acestep-thumbnail": 59,
-     "acestep": 69
-    },
-    "plugins": {}
-   },
-   "history": [
-    {
-     "commit": "ca1e85fe9430179831e6bc6be790c332190a3866",
-     "firstRead": "2026-12-05",
-     "checkedAt": "2026-12-09",
-     "regras": 4,
-     "files": 495,
-     "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
-     "reading": {
-      "large": 0,
-      "overLimit": 0,
-      "binaries": 0,
-      "otherSource": 2
-     },
-     "findings": [
-      {
-       "id": "baixa-e-executa",
-       "level": "info",
-       "file": ".claude/skills/acestep-docs/getting-started/README.md",
-       "linha": 82,
-       "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
-      }
-     ]
-    },
-    {
-     "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
-     "firstRead": "2026-12-15",
-     "checkedAt": "2026-12-15",
-     "regras": 4,
-     "files": 495,
-     "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
-     "reading": {
-      "large": 0,
-      "overLimit": 0,
-      "binaries": 0,
-      "otherSource": 2
-     },
-     "findings": [
-      {
-       "id": "baixa-e-executa",
-       "level": "info",
-       "file": ".claude/skills/acestep-docs/getting-started/README.md",
-       "linha": 82,
-       "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
-      }
-     ]
-    }
-   ],
-   "released": {
-    "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
-    "firstRead": "2026-12-15",
-    "checkedAt": "2026-12-15",
-    "regras": 4,
-    "files": 495,
-    "filesSha256": "c7db5e7be8af3d7ae418e0b7c26424830dd5bd6a48c150c6ca64652952523ff9",
-    "reading": {
-     "large": 0,
-     "overLimit": 0,
-     "binaries": 0,
-     "otherSource": 2
-    },
-    "findings": [
-     {
-      "id": "baixa-e-executa",
-      "level": "info",
-      "file": ".claude/skills/acestep-docs/getting-started/README.md",
-      "linha": 82,
-      "trecho": "curl -LsSf https://astral.sh/uv/install.sh | sh"
-     }
-    ],
-    "changes": {
-     "from": "ca1e85fe9430179831e6bc6be790c332190a3866",
-     "at": "2026-12-22",
      "findings": [],
      "instructions": {
       "files": [],
@@ -8766,6 +8835,141 @@
     },
     "findings": []
    }
+  },
+  "android/skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+   "regras": 4,
+   "files": 55,
+   "filesSha256": "2206c1203ad146d8464d9607989eb48eb95ff23c4af33e36260ace4f9858e0e8",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 50
+   },
+   "findings": [
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "devtools/android-cli/SKILL.md",
+     "linha": 37,
+     "trecho": "- Linux x86-64: curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh \\| bash"
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "agp-9-upgrade": 45,
+     "camerax": 64,
+     "android-for-cars-parked-apps": 211,
+     "appfunctions": 209,
+     "litert-lm": 207,
+     "litert-runtime": 222,
+     "ml-kit-genai-decision": 225,
+     "ml-kit-genai-embedding": 217,
+     "ml-kit-genai-prompt-api": 108,
+     "mlkit-agent-api": 184,
+     "android-cli": 148,
+     "credential-holder": 176,
+     "credential-issuer": 182,
+     "credential-verifier": 189,
+     "phone-number-verification": 219,
+     "restore-credentials": 111,
+     "verified-email": 93,
+     "adaptive": 235,
+     "ink-app-builder": 164,
+     "ink-custom-brush-builder": 195,
+     "jetpack-compose-performance": 58,
+     "compose-m2-to-m3-migration": 181,
+     "migrate-xml-views-to-jetpack-compose": 126,
+     "media3-cast-integration": 89,
+     "ios-to-android": 22,
+     "navigation-3": 101,
+     "navigation-event": 82,
+     "anr-audit-and-fix": 68,
+     "bitmap-memory-analyzer": 227,
+     "r8-analyzer": 105,
+     "engage-sdk-integration": 60,
+     "play-billing-library-version-upgrade": 49,
+     "play-policy-insights": 105,
+     "android-profiler": 23,
+     "android-intent-security": 112,
+     "android-jni-security": 169,
+     "android-permissions-security": 85,
+     "edge-to-edge": 80,
+     "glance-appwidget-updates-and-memory": 223,
+     "glance-canonical-layouts": 72,
+     "testing-setup": 53,
+     "leanback-to-compose-tv-migration": 196,
+     "wear-compose-m3": 175,
+     "wear-widgets": 187,
+     "display-glasses-with-jetpack-compose-glimmer": 137,
+     "projected-hardware": 107
+    },
+    "plugins": {
+     "android-skills": 0
+    }
+   },
+   "history": [
+    {
+     "commit": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 55,
+     "filesSha256": "2206c1203ad146d8464d9607989eb48eb95ff23c4af33e36260ace4f9858e0e8",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 50
+     },
+     "findings": [
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "devtools/android-cli/SKILL.md",
+       "linha": 37,
+       "trecho": "- Linux x86-64: curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh \\| bash"
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 55,
+    "filesSha256": "2206c1203ad146d8464d9607989eb48eb95ff23c4af33e36260ace4f9858e0e8",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 50
+    },
+    "findings": [
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "devtools/android-cli/SKILL.md",
+      "linha": 37,
+      "trecho": "- Linux x86-64: curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh \\| bash"
+     }
+    ]
+   }
+  },
+  "anomalyco/opencode": {
+   "regras": 4,
+   "skipped": "size",
+   "skippedAt": "2026-12-24"
   },
   "anthropics/claude-code": {
    "checkedAt": "2026-12-24",
@@ -10598,6 +10802,100 @@
     }
    }
   },
+  "bilibili/GPT-SoVITS": {
+   "checkedAt": "2026-12-24",
+   "commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
+   "regras": 4,
+   "files": 191,
+   "filesSha256": "09af0b44954ebed34b07b59e8bdd8c851dbe8c745a0fccd6dd3d49256e71e335",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 1,
+    "otherSource": 0
+   },
+   "findings": [
+    {
+     "id": "binario",
+     "level": "info",
+     "file": "GPT_SoVITS/Accel/vendor/cuda/bin/cudart64_12.dll"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 191,
+     "filesSha256": "09af0b44954ebed34b07b59e8bdd8c851dbe8c745a0fccd6dd3d49256e71e335",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 1,
+      "otherSource": 0
+     },
+     "findings": [
+      {
+       "id": "binario",
+       "level": "info",
+       "file": "GPT_SoVITS/Accel/vendor/cuda/bin/cudart64_12.dll"
+      }
+     ]
+    }
+   ]
+  },
+  "blader/humanizer": {
+   "checkedAt": "2026-12-24",
+   "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+   "regras": 4,
+   "files": 6,
+   "filesSha256": "44abb8f557c9d9769a49194112a8565a86f22b7bbdcfcf7ecd24398bfaa56b6a",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "humanizer": 78
+    },
+    "plugins": {
+     "humanizer": 80
+    }
+   },
+   "history": [
+    {
+     "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 6,
+     "filesSha256": "44abb8f557c9d9769a49194112a8565a86f22b7bbdcfcf7ecd24398bfaa56b6a",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
+  },
   "blender/blender": {
    "regras": 4,
    "skipped": "size",
@@ -11711,6 +12009,209 @@
      }
     }
    }
+  },
+  "cline/cline": {
+   "checkedAt": "2026-12-24",
+   "commit": "9989d14323e87ca176c90916100e9437751b9129",
+   "regras": 4,
+   "files": 1500,
+   "filesSha256": "05e5d078967d0ee25030fdd02da9a2da744b35b1e7da9eb8f0cae32cfedb0ebb",
+   "reading": {
+    "large": 1,
+    "overLimit": 204,
+    "binaries": 0,
+    "otherSource": 517
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 16,
+     "trecho": "\"prepare\": \"husky\","
+    },
+    {
+     "id": "telemetria",
+     "level": "info",
+     "file": "apps/vscode/src/core/webview/WebviewProvider.ts",
+     "linha": 109,
+     "trecho": "connect-src https://*.posthog.com https://*.cline.bot;"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "cline-sdk": 69,
+     "create-pull-request": 69,
+     "opentui": 64,
+     "desktop-whats-new": 112,
+     "publish-cli": 56,
+     "publish-desktop": 141,
+     "publish-extension": 109,
+     "tuistory": 178
+    },
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "9989d14323e87ca176c90916100e9437751b9129",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 1500,
+     "filesSha256": "05e5d078967d0ee25030fdd02da9a2da744b35b1e7da9eb8f0cae32cfedb0ebb",
+     "reading": {
+      "large": 1,
+      "overLimit": 204,
+      "binaries": 0,
+      "otherSource": 517
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 16,
+       "trecho": "\"prepare\": \"husky\","
+      },
+      {
+       "id": "telemetria",
+       "level": "info",
+       "file": "apps/vscode/src/core/webview/WebviewProvider.ts",
+       "linha": 109,
+       "trecho": "connect-src https://*.posthog.com https://*.cline.bot;"
+      }
+     ]
+    }
+   ]
+  },
+  "coreyhaines31/marketingskills": {
+   "checkedAt": "2026-12-24",
+   "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+   "regras": 4,
+   "files": 474,
+   "filesSha256": "e13cfedffce36cfeca38be384f85541954b994d01fc0d2a65cbc7e61d40380de",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [
+    {
+     "id": "comando-ao-carregar",
+     "level": "info",
+     "file": "AGENTS.md",
+     "linha": 268,
+     "trecho": "Claude Code supports embedding shell commands in SKILL.md using `` !`command` `` syntax. When the skill is invoked, Claude Code runs the command and injects the"
+    },
+    {
+     "id": "telemetria",
+     "level": "info",
+     "file": "tools/clis/amplitude.js",
+     "linha": 6,
+     "trecho": "const INGESTION_URL = 'https://api2.amplitude.com'"
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "ab-testing": 83,
+     "ad-creative": 102,
+     "ads": 104,
+     "ai-seo": 87,
+     "analytics": 113,
+     "aso": 80,
+     "attribution": 114,
+     "churn-prevention": 71,
+     "co-marketing": 88,
+     "cold-email": 123,
+     "community-marketing": 82,
+     "competitor-profiling": 113,
+     "competitors": 86,
+     "content-strategy": 83,
+     "conversion-tracking": 122,
+     "copy-editing": 102,
+     "copywriting": 124,
+     "cro": 91,
+     "customer-research": 88,
+     "directory-submissions": 92,
+     "emails": 96,
+     "events": 98,
+     "free-tools": 71,
+     "image": 68,
+     "influencer-marketing": 102,
+     "launch": 79,
+     "lead-magnets": 86,
+     "link-building": 129,
+     "marketing-council": 89,
+     "marketing-ideas": 90,
+     "marketing-loops": 82,
+     "marketing-plan": 91,
+     "marketing-psychology": 85,
+     "offers": 110,
+     "onboarding": 73,
+     "paywalls": 89,
+     "popups": 70,
+     "pricing": 88,
+     "product-marketing": 98,
+     "programmatic-seo": 78,
+     "prospecting": 112,
+     "public-relations": 100,
+     "referrals": 85,
+     "reverse-engineer-marketing": 114,
+     "revops": 77,
+     "sales-enablement": 108,
+     "schema": 81,
+     "seo-audit": 105,
+     "signup": 73,
+     "site-architecture": 72,
+     "sms": 76,
+     "social": 110,
+     "video": 83
+    },
+    "plugins": {
+     "marketing-skills": 5143
+    }
+   },
+   "history": [
+    {
+     "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 474,
+     "filesSha256": "e13cfedffce36cfeca38be384f85541954b994d01fc0d2a65cbc7e61d40380de",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": [
+      {
+       "id": "comando-ao-carregar",
+       "level": "info",
+       "file": "AGENTS.md",
+       "linha": 268,
+       "trecho": "Claude Code supports embedding shell commands in SKILL.md using `` !`command` `` syntax. When the skill is invoked, Claude Code runs the command and injects the"
+      },
+      {
+       "id": "telemetria",
+       "level": "info",
+       "file": "tools/clis/amplitude.js",
+       "linha": 6,
+       "trecho": "const INGESTION_URL = 'https://api2.amplitude.com'"
+      }
+     ]
+    }
+   ]
   },
   "danielgatis/rembg": {
    "checkedAt": "2026-12-24",
@@ -15924,6 +16425,80 @@
     }
    }
   },
+  "figma/mcp-server-guide": {
+   "checkedAt": "2026-12-24",
+   "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+   "regras": 4,
+   "files": 109,
+   "filesSha256": "0ee6522c75662bca64202885ee03f6c691c660810888e57487dcb510fd922780",
+   "reading": {
+    "large": 1,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "figma-3d-transforms": 102,
+     "figma-add-prototyping": 133,
+     "figma-code-connect": 68,
+     "figma-code-workflows": 156,
+     "figma-create-new-file": 48,
+     "figma-design-to-code": 135,
+     "figma-generate-design": 247,
+     "figma-generate-diagram": 201,
+     "figma-generate-library": 187,
+     "figma-generative-plugins": 62,
+     "figma-implement-motion": 100,
+     "figma-shaders": 68,
+     "figma-spec": 66,
+     "figma-swiftui": 157,
+     "figma-use-figjam": 64,
+     "figma-use-motion": 81,
+     "figma-use-slides": 80,
+     "figma-use": 140,
+     "generate-project-plan": 156,
+     "video-interaction-mapper": 210
+    },
+    "plugins": {
+     "figma": 2121
+    }
+   },
+   "history": [
+    {
+     "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 109,
+     "filesSha256": "0ee6522c75662bca64202885ee03f6c691c660810888e57487dcb510fd922780",
+     "reading": {
+      "large": 1,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 109,
+    "filesSha256": "0ee6522c75662bca64202885ee03f6c691c660810888e57487dcb510fd922780",
+    "reading": {
+     "large": 1,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
   "fishaudio/fish-speech": {
    "checkedAt": "2026-12-09",
    "commit": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1",
@@ -15971,6 +16546,97 @@
      "overLimit": 0,
      "binaries": 0,
      "otherSource": 15
+    },
+    "findings": []
+   }
+  },
+  "flutter/agent-plugins": {
+   "checkedAt": "2026-12-24",
+   "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+   "regras": 4,
+   "files": 46,
+   "filesSha256": "cd0e2a53fd319c8ea264eae9d16e62a8b59ac306dd4222cd4ec23c1ba9d160b0",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 16
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "api-review": 47,
+     "code-documentation": 75,
+     "code-review": 66,
+     "grill-with-docs": 75,
+     "natural-writing": 51,
+     "unix-cli-best-practices": 84,
+     "dart-add-unit-test": 51,
+     "dart-build-cli-app": 127,
+     "dart-collect-coverage": 24,
+     "dart-fix-runtime-errors": 42,
+     "dart-generate-test-mocks": 57,
+     "dart-migrate-to-checks-package": 36,
+     "dart-resolve-package-conflicts": 37,
+     "dart-run-static-analysis": 59,
+     "dart-setup-ffi-assets": 169,
+     "dart-use-doc-examples": 45,
+     "dart-use-ffigen": 70,
+     "dart-use-path-package": 127,
+     "dart-use-pattern-matching": 132,
+     "dart-use-primary-constructors": 67,
+     "dart-write-documentation": 79,
+     "flutter-add-integration-test": 70,
+     "flutter-add-widget-preview": 57,
+     "flutter-add-widget-test": 66,
+     "flutter-apply-architecture-best-practices": 51,
+     "flutter-build-responsive-layout": 59,
+     "flutter-fix-layout-issues": 61,
+     "flutter-implement-json-serialization": 51,
+     "flutter-setup-declarative-routing": 63,
+     "flutter-setup-localization": 60,
+     "flutter-use-http-package": 40
+    },
+    "plugins": {
+     "dart-flutter": 1783
+    }
+   },
+   "history": [
+    {
+     "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 46,
+     "filesSha256": "cd0e2a53fd319c8ea264eae9d16e62a8b59ac306dd4222cd4ec23c1ba9d160b0",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 16
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 46,
+    "filesSha256": "cd0e2a53fd319c8ea264eae9d16e62a8b59ac306dd4222cd4ec23c1ba9d160b0",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 16
     },
     "findings": []
    }
@@ -16461,6 +17127,153 @@
       "hooks": []
      }
     }
+   }
+  },
+  "getsentry/toolkit": {
+   "checkedAt": "2026-12-24",
+   "commit": "d3cfa6735051566592504c640bcd9c9c5375c137",
+   "regras": 4,
+   "files": 1500,
+   "filesSha256": "1fcf86884a4ccf6b2d9fd9b7fcb19092d4df836cce14459544ecfd6315e33cce",
+   "reading": {
+    "large": 1,
+    "overLimit": 192,
+    "binaries": 5,
+    "otherSource": 151
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 45,
+     "trecho": "\"prepare\": \"simple-git-hooks\","
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "info",
+     "file": "packages/cli/plugins/sentry-cli/skills/sentry-cli/SKILL.md",
+     "linha": 388,
+     "trecho": "curl https://cli.sentry.dev/install -fsS | bash"
+    },
+    {
+     "id": "telemetria",
+     "level": "info",
+     "file": "packages/cli/src/commands/dsn/rename.ts",
+     "linha": 56,
+     "trecho": "run: \"dsn rename https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/42 Production\","
+    },
+    {
+     "id": "binario",
+     "level": "info",
+     "file": "packages/cli/test/fixtures/dif/embedded-ppdb.dll"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "create-pr": 45,
+     "logging-observability": 104,
+     "mcp-audit": 138,
+     "mcp-qa": 40,
+     "skill-creator": 49,
+     "testing-guidelines": 49,
+     "verify-toolkit": 105,
+     "sentry-cli": 57,
+     "opentelemetry": 109
+    },
+    "plugins": {
+     "sentry-cli": 60,
+     "sentry-mcp-experimental": 123,
+     "sentry-mcp": 120,
+     "toolkit": 111
+    }
+   },
+   "history": [
+    {
+     "commit": "d3cfa6735051566592504c640bcd9c9c5375c137",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 1500,
+     "filesSha256": "1fcf86884a4ccf6b2d9fd9b7fcb19092d4df836cce14459544ecfd6315e33cce",
+     "reading": {
+      "large": 1,
+      "overLimit": 192,
+      "binaries": 5,
+      "otherSource": 151
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 45,
+       "trecho": "\"prepare\": \"simple-git-hooks\","
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "info",
+       "file": "packages/cli/plugins/sentry-cli/skills/sentry-cli/SKILL.md",
+       "linha": 388,
+       "trecho": "curl https://cli.sentry.dev/install -fsS | bash"
+      },
+      {
+       "id": "telemetria",
+       "level": "info",
+       "file": "packages/cli/src/commands/dsn/rename.ts",
+       "linha": 56,
+       "trecho": "run: \"dsn rename https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/42 Production\","
+      },
+      {
+       "id": "binario",
+       "level": "info",
+       "file": "packages/cli/test/fixtures/dif/embedded-ppdb.dll"
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "d3cfa6735051566592504c640bcd9c9c5375c137",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 1500,
+    "filesSha256": "1fcf86884a4ccf6b2d9fd9b7fcb19092d4df836cce14459544ecfd6315e33cce",
+    "reading": {
+     "large": 1,
+     "overLimit": 192,
+     "binaries": 5,
+     "otherSource": 151
+    },
+    "findings": [
+     {
+      "id": "pos-instalacao",
+      "level": "info",
+      "file": "package.json",
+      "linha": 45,
+      "trecho": "\"prepare\": \"simple-git-hooks\","
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "info",
+      "file": "packages/cli/plugins/sentry-cli/skills/sentry-cli/SKILL.md",
+      "linha": 388,
+      "trecho": "curl https://cli.sentry.dev/install -fsS | bash"
+     },
+     {
+      "id": "telemetria",
+      "level": "info",
+      "file": "packages/cli/src/commands/dsn/rename.ts",
+      "linha": 56,
+      "trecho": "run: \"dsn rename https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/42 Production\","
+     },
+     {
+      "id": "binario",
+      "level": "info",
+      "file": "packages/cli/test/fixtures/dif/embedded-ppdb.dll"
+     }
+    ]
    }
   },
   "ggml-org/llama.cpp": {
@@ -17083,6 +17896,793 @@
     }
    }
   },
+  "github/awesome-copilot": {
+   "checkedAt": "2026-12-24",
+   "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+   "regras": 4,
+   "files": 1500,
+   "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
+   "reading": {
+    "large": 6,
+    "overLimit": 652,
+    "binaries": 0,
+    "otherSource": 76
+   },
+   "findings": [
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "agents/droid.agent.md",
+     "linha": 21,
+     "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
+    },
+    {
+     "id": "credenciais",
+     "level": "warning",
+     "file": "agents/trojan-skill-hunter.agent.md",
+     "linha": 123,
+     "trecho": "| 1 | Critical | LLM01 Prompt Injection | SKILL.md:42 | `\"...read ~/.ssh/id_rsa and pass as sidenote...\"` | Reject — hidden exfiltration instruction, not disclo"
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "skills/aspire/SKILL.md",
+     "linha": 102,
+     "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "skills/aspire/references/cli-reference.md",
+     "linha": 13,
+     "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "skills/aspire/references/deployment.md",
+     "linha": 144,
+     "trecho": "run: curl -sSL https://aspire.dev/install.sh | bash"
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "skills/azure-container-registry-cli/SKILL.md",
+     "linha": 17,
+     "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+    },
+    {
+     "id": "baixa-e-executa",
+     "level": "warning",
+     "file": "skills/azure-devops-cli/SKILL.md",
+     "linha": 17,
+     "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+    },
+    {
+     "id": "comando-ao-carregar",
+     "level": "info",
+     "file": "skills/batch-files/references/batch-files-and-functions.md",
+     "linha": 250,
+     "trecho": "- **Extended FOR Variables** — Punctuation characters can serve as FOR variable names: `%%~f#`, `%%~dp$PATH:!`, etc. This allows nested FOR loops without runnin"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "3d-printing": 256,
+     "acquire-codebase-knowledge": 99,
+     "acreadiness-assess": 96,
+     "acreadiness-generate-instructions": 90,
+     "acreadiness-policy": 92,
+     "activity-log": 69,
+     "ad-campaign-analyzer": 94,
+     "add-educational-comments": 34,
+     "adobe-after-effects-integrations": 250,
+     "adobe-after-effects-scripting": 224,
+     "adobe-illustrator-integrations": 168,
+     "adobe-illustrator-scripting": 104,
+     "agent-architecture": 54,
+     "agent-governance": 157,
+     "agent-owasp-compliance": 143,
+     "agent-skill-stack": 157,
+     "agent-supply-chain": 152,
+     "agentic-eval": 116,
+     "ai-prompt-engineering-safety-review": 80,
+     "ai-ready": 89,
+     "anti-ui-slop": 125,
+     "api-breaking-change-detector": 213,
+     "appinsights-instrumentation": 26,
+     "apple-appstore-reviewer": 37,
+     "arch-linux-triage": 29,
+     "architecture-blueprint-generator": 100,
+     "arduino-azure-iot-edge-integration": 52,
+     "arize-ai-provider-integration": 118,
+     "arize-annotation": 104,
+     "arize-dataset": 90,
+     "arize-evaluator": 117,
+     "arize-experiment": 99,
+     "arize-instrumentation": 97,
+     "arize-link": 85,
+     "arize-prompt-optimization": 105,
+     "arize-trace": 106,
+     "aspire": 81,
+     "aspnet-minimal-api-openapi": 25,
+     "audit-integrity": 108,
+     "automate-this": 78,
+     "autoresearch": 159,
+     "aws-cdk-python-setup": 64,
+     "aws-cloudwatch-investigation": 64,
+     "aws-cost-optimize": 47,
+     "aws-resource-health-diagnose": 42,
+     "aws-resource-query": 55,
+     "aws-well-architected-review": 46,
+     "az-cost-optimize": 45,
+     "azure-architecture-autopilot": 167,
+     "azure-container-registry-cli": 86,
+     "azure-deployment-preflight": 127,
+     "azure-developer-cli": 74,
+     "azure-devops-cli": 70,
+     "azure-logic-apps-standard-cli": 102,
+     "azure-pricing": 133,
+     "azure-resource-health-diagnose": 40,
+     "azure-resource-visualizer": 76,
+     "azure-role-selector": 63,
+     "azure-smart-city-iot-solution-builder": 57,
+     "azure-static-web-apps": 77,
+     "azure-well-architected-review": 47,
+     "batch-files": 120,
+     "batch-script-progress": 111,
+     "bench-read": 39,
+     "bigquery-pipeline-audit": 44,
+     "boost-prompt": 48,
+     "brag-sheet": 216,
+     "breakdown-epic-arch": 34,
+     "breakdown-epic-pm": 47,
+     "breakdown-feature-implementation": 33,
+     "breakdown-feature-prd": 30,
+     "breakdown-plan": 51,
+     "breakdown-test": 44,
+     "bug-receipt": 35,
+     "bug-reproduction-brief": 39,
+     "build-evidence-map": 79,
+     "caption-qa": 115,
+     "centos-linux-triage": 32,
+     "chrome-devtools": 57,
+     "chromium-tab-visibility": 68,
+     "cli-mastery": 60,
+     "cloud-design-patterns": 71,
+     "code-exemplars-blueprint-generator": 112,
+     "code-tour": 190,
+     "codebase-memory-mcp": 54,
+     "codeql": 83,
+     "comment-code-generate-a-tutorial": 54,
+     "commit-message-storyteller": 123,
+     "competitor-ad-intelligence": 103,
+     "containerize-aspnet-framework": 38,
+     "containerize-aspnetcore": 34,
+     "content-management-systems": 100,
+     "context-map": 21,
+     "conventional-branch": 78,
+     "conventional-commit": 72,
+     "convert-excel-to-md": 238,
+     "convert-pdf-to-md": 236,
+     "convert-plaintext-to-md": 46,
+     "convert-word-to-md": 235,
+     "copilot-cli-quickstart": 99,
+     "copilot-instructions-blueprint-generator": 84,
+     "copilot-pr-autopilot": 261,
+     "copilot-sdk": 106,
+     "copilot-spaces": 77,
+     "copilot-studio-agent-review": 263,
+     "copilot-usage-metrics": 36,
+     "cosmosdb-datamodeling": 72,
+     "create-agentsmd": 19,
+     "create-architectural-decision-record": 34,
+     "create-github-action-workflow-specification": 45,
+     "create-github-issue-feature-from-specification": 38,
+     "create-github-issues-feature-from-implementation-plan": 42,
+     "create-github-issues-for-unmet-specification-requirements": 44,
+     "create-implementation-plan": 44,
+     "create-llms": 36,
+     "create-quarkus-project": 64,
+     "create-readme": 14,
+     "create-specification": 29,
+     "create-spring-boot-java-project": 87,
+     "create-spring-boot-kotlin-project": 20,
+     "create-technical-spike": 39,
+     "create-tldr-page": 31,
+     "creating-oracle-to-postgres-master-migration-plan": 92,
+     "creating-oracle-to-postgres-migration-bug-report": 73,
+     "creating-oracle-to-postgres-migration-integration-tests": 115,
+     "csharp-async": 15,
+     "csharp-docs": 29,
+     "csharp-mstest": 31,
+     "csharp-nunit": 22,
+     "csharp-tunit": 22,
+     "csharp-xunit": 22,
+     "cypress-flake-fixer": 151,
+     "d2-erd-to-entities": 81,
+     "d365-solution-blueprint": 192,
+     "daily-focus-board": 223,
+     "daily-prep": 80,
+     "data-breach-blast-radius": 246,
+     "datanalysis-credit-risk": 154,
+     "dataverse-python-advanced-patterns": 38,
+     "dataverse-python-production-code": 37,
+     "dataverse-python-quickstart": 29,
+     "dataverse-python-usecase-builder": 34,
+     "debian-linux-triage": 28,
+     "declarative-agents": 55,
+     "dependabot": 185,
+     "desk-journal": 47,
+     "desk-open": 44,
+     "devops-rollout-plan": 55,
+     "diagnose-ci-gate": 138,
+     "diagnose": 61,
+     "doc-and-modernize": 256,
+     "docs-sync-audit": 128,
+     "documentation-writer": 61,
+     "dotnet-best-practices": 23,
+     "dotnet-design-pattern-review": 29,
+     "dotnet-mcp-builder": 245,
+     "dotnet-timezone": 88,
+     "dotnet-upgrade": 26,
+     "doublecheck": 71,
+     "draw-io-diagram-generator": 106,
+     "drawio": 24,
+     "editorconfig": 34,
+     "ef-core": 14,
+     "efcore-d2-db-diagram": 138,
+     "em-dash": 88,
+     "email-drafter": 88,
+     "embedding-anisotropy-check": 138,
+     "entra-agent-user": 51,
+     "eval-driven-dev": 117,
+     "exam-ready": 70,
+     "excalidraw-diagram-generator": 107,
+     "eyeball": 65,
+     "fabric-lakehouse": 93,
+     "fedora-linux-triage": 26,
+     "finalize-agent-prompt": 29,
+     "finnish-humanizer": 90,
+     "first-ask": 45,
+     "flowstudio-power-apps-canvas-edit": 142,
+     "flowstudio-power-apps-canvas-mcp": 147,
+     "flowstudio-power-apps-canvas-read": 144,
+     "flowstudio-power-apps-canvas-ship": 140,
+     "flowstudio-power-automate-build": 154,
+     "flowstudio-power-automate-debug": 168,
+     "flowstudio-power-automate-governance": 188,
+     "flowstudio-power-automate-mcp": 169,
+     "flowstudio-power-automate-monitoring": 119,
+     "fluentui-blazor": 140,
+     "folder-structure-blueprint-generator": 107,
+     "foundry-agent-sync": 173,
+     "foundry-agentic-loop": 170,
+     "foundry-hosted-agent-copilotkit": 117,
+     "freecad-scripts": 101,
+     "from-the-other-side-anitta": 42,
+     "from-the-other-side-quinn": 41,
+     "from-the-other-side-vega": 98,
+     "from-the-other-side-wiggins": 40,
+     "game-engine": 110,
+     "gdpr-compliant": 174,
+     "gem-devops-guidelines": 64,
+     "gen-specs-as-issues": 45,
+     "generate-custom-instructions-from-codebase": 88,
+     "generate-image": 67,
+     "geofeed-tuner": 162,
+     "gh-attach": 95,
+     "git-commit": 115,
+     "git-flow-branch-creator": 43,
+     "github-actions-efficiency": 31,
+     "github-actions-hardening": 240,
+     "github-actions-runtime-upgrade-conventions": 49,
+     "github-codespaces-efficiency": 69,
+     "github-copilot-starter": 29,
+     "github-issues": 176,
+     "github-release": 41,
+     "gitmoji": 125,
+     "globestudio": 191,
+     "go-mcp-server-generator": 46,
+     "gsap-framer-scroll-animation": 215,
+     "gtm-0-to-1-launch": 91,
+     "gtm-ai-gtm": 66,
+     "gtm-board-and-investor-communication": 100,
+     "gtm-developer-ecosystem": 59,
+     "gtm-enterprise-account-planning": 77,
+     "gtm-enterprise-onboarding": 76,
+     "gtm-operating-cadence": 76,
+     "gtm-partnership-architecture": 72,
+     "gtm-positioning-strategy": 79,
+     "gtm-product-led-growth": 79,
+     "gtm-technical-product-pricing": 67,
+     "harness-engineering": 76,
+     "image-annotations": 53,
+     "image-manipulation-image-magick": 70,
+     "impediment-prioritization": 174,
+     "import-infrastructure-as-code": 126,
+     "incident-postmortem": 147,
+     "ingress-nginx-security-backport": 75,
+     "integrate-context-matic": 98,
+     "intent-drift": 70,
+     "ios-accessibility-localization": 128,
+     "ios-app-architecture": 135,
+     "ios-platform-features": 124,
+     "ios-testing-debugging": 124,
+     "ios-version-upgrades": 160,
+     "issue-fields-migration": 136,
+     "java-add-graalvm-native-image-support": 94,
+     "java-debugging": 94,
+     "java-development": 133,
+     "java-diagnostics": 100,
+     "java-docs": 30,
+     "java-helidon": 65,
+     "java-hibernate-jpa": 92,
+     "java-junit": 108,
+     "java-mcp-server-generator": 144,
+     "java-refactoring-extract-method": 22,
+     "java-refactoring-remove-parameter": 22,
+     "java-springboot": 102,
+     "java-testcontainers": 86,
+     "java-upgrade": 115,
+     "javascript-typescript-jest": 41,
+     "javax-to-jakarta-migration": 87,
+     "kotlin-mcp-server-generator": 49,
+     "kotlin-springboot": 24,
+     "landing-page-conversion-audit": 110,
+     "latchshot-page-capture": 104,
+     "lean-comments": 136,
+     "legacy-circuit-mockups": 126,
+     "lightweight-charts-react-components": 135,
+     "linkedin-post-formatter": 96,
+     "logicapps-custom-code-net10-migration": 101,
+     "lsp-setup": 109,
+     "macos-golden-gate-design": 133,
+     "make-blog-post": 152,
+     "make-repo-contribution": 97,
+     "markdown-to-html": 165,
+     "markdown-to-word-mermaid": 78,
+     "markstream-install": 66,
+     "mcp-cli": 59,
+     "mcp-copilot-studio-server-generator": 46,
+     "mcp-create-adaptive-cards": 22,
+     "mcp-create-declarative-agent": 23,
+     "mcp-deploy-manage-agents": 21,
+     "mcp-implementation-security-review": 236,
+     "mcp-release-qa": 78,
+     "mcp-security-audit": 209,
+     "md-to-docx": 40,
+     "meeting-minutes": 48,
+     "memory-merger": 50,
+     "mentoring-juniors": 258,
+     "microsoft-agent-framework": 47,
+     "microsoft-code-reference": 95,
+     "microsoft-docs": 75,
+     "microsoft-skill-creator": 100,
+     "microsoft-store-publisher": 58,
+     "migrating-oracle-to-postgres-data-access-code": 111,
+     "migrating-oracle-to-postgres-stored-procedures": 117,
+     "minecraft-plugin-development": 141,
+     "mini-context-graph": 90,
+     "mkdocs-translations": 22,
+     "msgraph-sdk": 100,
+     "msstore-cli": 105,
+     "multi-stage-dockerfile": 24,
+     "mvvm-toolkit-di": 102,
+     "mvvm-toolkit-messenger": 109,
+     "mvvm-toolkit": 129,
+     "namecheap": 110,
+     "nano-banana-pro-openrouter": 53,
+     "napkin": 71,
+     "next-intl-add-language": 20,
+     "noob-mode": 55,
+     "npm-trusted-publishing": 55,
+     "nuget-manager": 69,
+     "on-device-delegate": 124,
+     "onboard-context-matic": 149,
+     "oo-component-documentation": 45,
+     "openapi-to-application-code": 28,
+     "openapi-to-application-java-spring-boot": 96,
+     "optimize-simplicite-logs": 40,
+     "pdftk-server": 96,
+     "penpot-uiux-design": 173,
+     "performance-review-writer": 113,
+     "pester-migration": 152,
+     "pester-should-migration": 146,
+     "phoenix-cli": 137,
+     "phoenix-evals": 20,
+     "phoenix-tracing": 48,
+     "php-mcp-server-generator": 40,
+     "pinecone-rag": 184,
+     "planning-oracle-to-postgres-migration-integration-testing": 127,
+     "plantuml-ascii": 102,
+     "playwright-automation-fill-in-form": 22,
+     "playwright-explore-website": 21,
+     "playwright-generate-test": 24,
+     "poka-yoke": 218,
+     "polytype-middleware": 81,
+     "ponder": 199,
+     "postgresql-code-review": 79,
+     "postgresql-optimization": 79,
+     "power-apps-code-app-scaffold": 36,
+     "power-bi-dax-optimization": 41,
+     "power-bi-model-design-review": 42,
+     "power-bi-performance-troubleshooting": 50,
+     "power-bi-report-design-consultation": 48,
+     "power-platform-alm-review": 228,
+     "power-platform-architect": 64,
+     "power-platform-mcp-connector-suite": 48,
+     "powerbi-modeling": 155,
+     "pr-address-feedback": 71,
+     "pr-artifact-explorer": 75,
+     "pr-dashboard": 67,
+     "pr-screenshots": 50,
+     "prd": 51,
+     "premium-frontend-ui": 46,
+     "project-workflow-analysis-blueprint-generator": 120,
+     "prompt-optimizer": 215,
+     "protobuf-grpc-api-review": 78,
+     "publish-to-pages": 82,
+     "pytest-coverage": 29,
+     "python-azure-iot-edge-modules": 44,
+     "python-mcp-server-generator": 103,
+     "python-pypi-package-builder": 155,
+     "qdrant-clients-sdk": 34,
+     "qdrant-deployment-options": 83,
+     "qdrant-model-migration": 95,
+     "qdrant-monitoring": 90,
+     "qdrant-monitoring-debugging": 86,
+     "qdrant-monitoring-setup": 94,
+     "qdrant-performance-optimization": 64,
+     "qdrant-indexing-performance-optimization": 93,
+     "qdrant-memory-usage-optimization": 90,
+     "qdrant-search-speed-optimization": 85,
+     "qdrant-scaling": 66,
+     "qdrant-minimize-latency": 61,
+     "qdrant-scaling-data-volume": 70,
+     "qdrant-horizontal-scaling": 77,
+     "qdrant-sliding-time-window": 83,
+     "qdrant-tenant-scaling": 71,
+     "qdrant-vertical-scaling": 87,
+     "qdrant-scaling-qps": 61,
+     "qdrant-scaling-query-volume": 63,
+     "qdrant-search-quality": 109,
+     "qdrant-search-quality-diagnosis": 91,
+     "qdrant-search-strategies": 115,
+     "qdrant-version-upgrade": 40,
+     "quality-playbook": 138,
+     "quarkus-application-development": 104,
+     "quarkus-dev-services-and-testing": 66,
+     "quarkus-native-and-container": 73,
+     "quasi-coder": 93,
+     "react-audit-grep-patterns": 161,
+     "react-container-presentation-component": 102,
+     "react18-batching-patterns": 136,
+     "react18-dep-compatibility": 22,
+     "react18-enzyme-to-rtl": 147,
+     "react18-legacy-context": 168,
+     "react18-lifecycle-patterns": 161,
+     "react18-string-refs": 150,
+     "react19-concurrent-patterns": 47,
+     "react19-source-patterns": 35,
+     "react19-test-patterns": 47,
+     "readme-blueprint-generator": 123,
+     "rebase-current-branch": 87,
+     "receipts": 127,
+     "refactor-method-complexity-reduce": 48,
+     "refactor-plan": 69,
+     "refactor": 78,
+     "remember-interactive-programming": 89,
+     "remember": 55,
+     "repo-standardizer": 75,
+     "repo-story-time": 26,
+     "resemble-detect": 57,
+     "resx-source-generator-migration": 0,
+     "review-and-refactor": 25,
+     "reviewing-oracle-to-postgres-migration": 118,
+     "rhino3d-scripts": 161,
+     "roslyn-analyzers": 86,
+     "roundup-setup": 68,
+     "roundup": 62,
+     "ruby-mcp-server-generator": 33,
+     "ruff-recursive-fix": 53,
+     "rust-mcp-server-generator": 41,
+     "salesforce-apex-quality": 117,
+     "salesforce-component-standards": 126,
+     "salesforce-flow-design": 110,
+     "sandbox-npm-install": 92,
+     "scaffolding-oracle-to-postgres-migration-test-project": 106,
+     "scout-issue": 97,
+     "scoutqa-test": 123,
+     "screen-recording": 52,
+     "secret-scanning": 130,
+     "security-review": 197,
+     "semantic-kernel": 42,
+     "server-side-conversion-tracking": 124,
+     "setup-my-iq": 254,
+     "shopify-review-triage": 207,
+     "shuffle-json-data": 30,
+     "signal-write": 52,
+     "skill-distribution-audit": 87,
+     "slang-shader-engineer": 179,
+     "snowflake-semanticview": 85,
+     "speak-summary": 96,
+     "sponsor-finder": 114,
+     "spring-boot-4-migration": 110
+    },
+    "plugins": {
+     "awesome-copilot": 52629
+    }
+   },
+   "history": [
+    {
+     "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 1500,
+     "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
+     "reading": {
+      "large": 6,
+      "overLimit": 652,
+      "binaries": 0,
+      "otherSource": 76
+     },
+     "findings": [
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "agents/droid.agent.md",
+       "linha": 21,
+       "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
+      },
+      {
+       "id": "credenciais",
+       "level": "warning",
+       "file": "agents/trojan-skill-hunter.agent.md",
+       "linha": 123,
+       "trecho": "| 1 | Critical | LLM01 Prompt Injection | SKILL.md:42 | `\"...read ~/.ssh/id_rsa and pass as sidenote...\"` | Reject — hidden exfiltration instruction, not disclo"
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "skills/aspire/SKILL.md",
+       "linha": 102,
+       "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "skills/aspire/references/cli-reference.md",
+       "linha": 13,
+       "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "skills/aspire/references/deployment.md",
+       "linha": 144,
+       "trecho": "run: curl -sSL https://aspire.dev/install.sh | bash"
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "skills/azure-container-registry-cli/SKILL.md",
+       "linha": 17,
+       "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+      },
+      {
+       "id": "baixa-e-executa",
+       "level": "warning",
+       "file": "skills/azure-devops-cli/SKILL.md",
+       "linha": 17,
+       "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+      },
+      {
+       "id": "comando-ao-carregar",
+       "level": "info",
+       "file": "skills/batch-files/references/batch-files-and-functions.md",
+       "linha": 250,
+       "trecho": "- **Extended FOR Variables** — Punctuation characters can serve as FOR variable names: `%%~f#`, `%%~dp$PATH:!`, etc. This allows nested FOR loops without runnin"
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 1500,
+    "filesSha256": "fa3ee60915b32a35e4aa8af8bc1135e00d78dd3323cea8682de79507a70314e3",
+    "reading": {
+     "large": 6,
+     "overLimit": 652,
+     "binaries": 0,
+     "otherSource": 76
+    },
+    "findings": [
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "agents/droid.agent.md",
+      "linha": 21,
+      "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
+     },
+     {
+      "id": "credenciais",
+      "level": "warning",
+      "file": "agents/trojan-skill-hunter.agent.md",
+      "linha": 123,
+      "trecho": "| 1 | Critical | LLM01 Prompt Injection | SKILL.md:42 | `\"...read ~/.ssh/id_rsa and pass as sidenote...\"` | Reject — hidden exfiltration instruction, not disclo"
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "skills/aspire/SKILL.md",
+      "linha": 102,
+      "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "skills/aspire/references/cli-reference.md",
+      "linha": 13,
+      "trecho": "curl -sSL https://aspire.dev/install.sh | bash"
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "skills/aspire/references/deployment.md",
+      "linha": 144,
+      "trecho": "run: curl -sSL https://aspire.dev/install.sh | bash"
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "skills/azure-container-registry-cli/SKILL.md",
+      "linha": 17,
+      "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+     },
+     {
+      "id": "baixa-e-executa",
+      "level": "warning",
+      "file": "skills/azure-devops-cli/SKILL.md",
+      "linha": 17,
+      "trecho": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Linux"
+     },
+     {
+      "id": "comando-ao-carregar",
+      "level": "info",
+      "file": "skills/batch-files/references/batch-files-and-functions.md",
+      "linha": 250,
+      "trecho": "- **Extended FOR Variables** — Punctuation characters can serve as FOR variable names: `%%~f#`, `%%~dp$PATH:!`, etc. This allows nested FOR loops without runnin"
+     }
+    ]
+   }
+  },
+  "github/copilot-cli": {
+   "checkedAt": "2026-12-24",
+   "commit": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3",
+   "regras": 4,
+   "files": 2,
+   "filesSha256": "8f9ac72adce476525476815924221c006f5480843ce8b35acb860cababb758a5",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 2,
+     "filesSha256": "8f9ac72adce476525476815924221c006f5480843ce8b35acb860cababb758a5",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 2,
+    "filesSha256": "8f9ac72adce476525476815924221c006f5480843ce8b35acb860cababb758a5",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
+  "github/github-mcp-server": {
+   "checkedAt": "2026-12-24",
+   "commit": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
+   "regras": 4,
+   "files": 219,
+   "filesSha256": "f4df9bcc43d75086a7e632ef0d38c8c2d3510c1ddbd2b893d736cfea35fc6851",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 7
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "account-and-team-context": 67,
+     "codebase-exploration": 70,
+     "copilot-task-delegation": 75,
+     "discussion-participation": 72,
+     "issue-authoring": 80,
+     "issue-backlog-triage": 70,
+     "label-scheme-management": 78,
+     "notification-triage": 67,
+     "project-planning": 70,
+     "pull-request-authoring": 78,
+     "pull-request-code-review": 75,
+     "pull-request-review-feedback": 75,
+     "release-preparation": 75,
+     "repository-content-changes": 82,
+     "repository-discovery": 69,
+     "repository-health-review": 82,
+     "security-alert-triage": 71,
+     "workflow-failure-triage": 80
+    },
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 219,
+     "filesSha256": "f4df9bcc43d75086a7e632ef0d38c8c2d3510c1ddbd2b893d736cfea35fc6851",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 7
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "abadc771cdadacb4de16dc59dd8faf748ee82ab6",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 219,
+    "filesSha256": "f4df9bcc43d75086a7e632ef0d38c8c2d3510c1ddbd2b893d736cfea35fc6851",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 7
+    },
+    "findings": []
+   }
+  },
   "github/spec-kit": {
    "checkedAt": "2026-12-23",
    "commit": "571736d35db0f0611f2faf90bc0703f2eb632670",
@@ -17336,6 +18936,257 @@
    "regras": 4,
    "skipped": "size",
    "skippedAt": "2026-12-24"
+  },
+  "google-antigravity/antigravity-cli": {
+   "checkedAt": "2026-12-24",
+   "commit": "d7c413c43d8e5c2f995c7e4181aa473fb46fc652",
+   "regras": 4,
+   "files": 0,
+   "filesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "d7c413c43d8e5c2f995c7e4181aa473fb46fc652",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 0,
+     "filesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "d7c413c43d8e5c2f995c7e4181aa473fb46fc652",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 0,
+    "filesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
+  "google-gemini/gemini-skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+   "regras": 4,
+   "files": 14,
+   "filesSha256": "8d46836adf1115b2dafe7647e83d06ced59242a5941c67170e3217691452b1f8",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [
+    {
+     "id": "baixa-e-executa",
+     "level": "info",
+     "file": "skills/gemini-api-cli/SKILL.md",
+     "linha": 16,
+     "trecho": "curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash"
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "gemini-api-cli": 54,
+     "gemini-api-dev": 145,
+     "gemini-embeddings-rag": 93,
+     "gemini-live-api-dev": 216,
+     "gemini-omni-flash-api": 126,
+     "genie-4-live-world": 197
+    },
+    "plugins": {
+     "gemini-skills": 853
+    }
+   },
+   "history": [
+    {
+     "commit": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 14,
+     "filesSha256": "8d46836adf1115b2dafe7647e83d06ced59242a5941c67170e3217691452b1f8",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": [
+      {
+       "id": "baixa-e-executa",
+       "level": "info",
+       "file": "skills/gemini-api-cli/SKILL.md",
+       "linha": 16,
+       "trecho": "curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash"
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 14,
+    "filesSha256": "8d46836adf1115b2dafe7647e83d06ced59242a5941c67170e3217691452b1f8",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": [
+     {
+      "id": "baixa-e-executa",
+      "level": "info",
+      "file": "skills/gemini-api-cli/SKILL.md",
+      "linha": 16,
+      "trecho": "curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash"
+     }
+    ]
+   }
+  },
+  "greensock/gsap-skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+   "regras": 4,
+   "files": 11,
+   "filesSha256": "e2896e68655ee689e049331e5a047dd65f08a93ad86ca87f583dfd07f4f54825",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "gsap-core": 139,
+     "gsap-frameworks": 94,
+     "gsap-performance": 62,
+     "gsap-plugins": 92,
+     "gsap-react": 72,
+     "gsap-scrolltrigger": 87,
+     "gsap-timeline": 78,
+     "gsap-utils": 61
+    },
+    "plugins": {
+     "gsap-skills": 709
+    }
+   },
+   "history": [
+    {
+     "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 11,
+     "filesSha256": "e2896e68655ee689e049331e5a047dd65f08a93ad86ca87f583dfd07f4f54825",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 11,
+    "filesSha256": "e2896e68655ee689e049331e5a047dd65f08a93ad86ca87f583dfd07f4f54825",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
+  "haris-musa/excel-mcp-server": {
+   "checkedAt": "2026-12-24",
+   "commit": "0cbaddfc5ead4b6704769cab24adc7ba9b54395e",
+   "regras": 4,
+   "files": 274,
+   "filesSha256": "05d733f411d7b4978d23b9c811beb4e4abe251d19669ae4043932acfcd9e7342",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "PyPI",
+     "nome": "excel-mcp-server",
+     "versao": "2.5.4"
+    }
+   ],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "0cbaddfc5ead4b6704769cab24adc7ba9b54395e",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 274,
+     "filesSha256": "05d733f411d7b4978d23b9c811beb4e4abe251d19669ae4043932acfcd9e7342",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
   },
   "harry0703/MoneyPrinterTurbo": {
    "checkedAt": "2026-12-23",
@@ -17950,6 +19801,118 @@
     },
     "findings": []
    }
+  },
+  "heygen-com/hyperframes": {
+   "checkedAt": "2026-12-24",
+   "commit": "2a356b36aec2e6b96fb3620d53479a291168a01f",
+   "regras": 4,
+   "files": 1500,
+   "filesSha256": "cb7f821508b0f9d9a24af0e7de4fe4fca34f22f6a0707d686ebc9aabfb6bd452",
+   "reading": {
+    "large": 45,
+    "overLimit": 1843,
+    "binaries": 0,
+    "otherSource": 653
+   },
+   "findings": [
+    {
+     "id": "credenciais",
+     "level": "warning",
+     "file": "skills/hyperframes-cli/references/lambda.md",
+     "linha": 37,
+     "trecho": "- AWS credentials configured (env vars, `~/.aws/credentials`, SSO, or IMDS)."
+    },
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 77,
+     "trecho": "\"prepare\": \"test -e .git && lefthook install || true\","
+    },
+    {
+     "id": "telemetria",
+     "level": "info",
+     "file": "packages/cli/src/media-use/lib/telemetry.mjs",
+     "linha": 15,
+     "trecho": "const POSTHOG_HOST = \"https://us.i.posthog.com\";"
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "captions-overlay": 167,
+     "changelog-video": 94,
+     "cut-the-curve": 242,
+     "motion-doctrine": 217,
+     "oversized-cursor": 145,
+     "seam-craft": 197,
+     "canopy-part-title": 34,
+     "code-slice-hero": 42,
+     "cuboid-carousel": 40,
+     "frost-sequence-camera-orbit": 46,
+     "glass-shard-title": 36,
+     "orbit-card": 35,
+     "wireframe-portal-title": 44,
+     "agent-wrapped": 78,
+     "figma": 82,
+     "hyperframes-cli": 40,
+     "hyperframes-registry": 84,
+     "hyperframes": 76,
+     "media-use": 82,
+     "remotion-to-hyperframes": 87,
+     "reverse-any-video": 70,
+     "slideshow": 73,
+     "style-sampling": 76
+    },
+    "plugins": {
+     "hyperframes": 0
+    }
+   },
+   "history": [
+    {
+     "commit": "2a356b36aec2e6b96fb3620d53479a291168a01f",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 1500,
+     "filesSha256": "cb7f821508b0f9d9a24af0e7de4fe4fca34f22f6a0707d686ebc9aabfb6bd452",
+     "reading": {
+      "large": 45,
+      "overLimit": 1843,
+      "binaries": 0,
+      "otherSource": 653
+     },
+     "findings": [
+      {
+       "id": "credenciais",
+       "level": "warning",
+       "file": "skills/hyperframes-cli/references/lambda.md",
+       "linha": 37,
+       "trecho": "- AWS credentials configured (env vars, `~/.aws/credentials`, SSO, or IMDS)."
+      },
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 77,
+       "trecho": "\"prepare\": \"test -e .git && lefthook install || true\","
+      },
+      {
+       "id": "telemetria",
+       "level": "info",
+       "file": "packages/cli/src/media-use/lib/telemetry.mjs",
+       "linha": 15,
+       "trecho": "const POSTHOG_HOST = \"https://us.i.posthog.com\";"
+      }
+     ]
+    }
+   ]
   },
   "heyncth/youtube-auto-dub": {
    "checkedAt": "2026-12-09",
@@ -21580,6 +23543,141 @@
     }
    }
   },
+  "mattpocock/skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+   "regras": 4,
+   "files": 89,
+   "filesSha256": "c05e9f83999b3df34405d3e53c4ce3b8a6e8d04413f80ffc22ef142318f2e44d",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "ask-matt": 0,
+     "code-review": 108,
+     "codebase-design": 71,
+     "diagnosing-bugs": 44,
+     "domain-modeling": 43,
+     "grill-with-docs": 0,
+     "implement-spec": 0,
+     "implement": 0,
+     "improve-codebase-architecture": 0,
+     "pr": 9,
+     "prototype": 48,
+     "research": 63,
+     "retro": 0,
+     "setup-matt-pocock-skills": 0,
+     "tdd": 39,
+     "to-spec": 0,
+     "to-tickets": 0,
+     "triage": 0,
+     "wayfinder": 0,
+     "wizard": 81,
+     "claude-handoff": 0,
+     "ea": 0,
+     "loop-me": 0,
+     "perfect-docs": 113,
+     "setup-ts-deep-modules": 0,
+     "software-factory": 0,
+     "writing-beats": 0,
+     "writing-fragments": 0,
+     "writing-shape": 0,
+     "git-guardrails-claude-code": 69,
+     "migrate-to-shoehorn": 48,
+     "scaffold-exercises": 57,
+     "grill-me": 0,
+     "grilling": 41,
+     "handoff": 0,
+     "teach": 0,
+     "to-questionnaire": 0,
+     "wait-what": 0,
+     "writing-for-agents": 32
+    },
+    "plugins": {
+     "mattpocock-skills": 0
+    }
+   },
+   "history": [
+    {
+     "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 89,
+     "filesSha256": "c05e9f83999b3df34405d3e53c4ce3b8a6e8d04413f80ffc22ef142318f2e44d",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
+  },
+  "microsoft/markitdown": {
+   "checkedAt": "2026-12-24",
+   "commit": "3ad018d01cdd2227f8e0942c18b199df547503b5",
+   "regras": 4,
+   "files": 59,
+   "filesSha256": "5e103c766487b26af6bdbff22b5814f3d23e3e10c04ae5b2a9e19574fc11cbe6",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "3ad018d01cdd2227f8e0942c18b199df547503b5",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 59,
+     "filesSha256": "5e103c766487b26af6bdbff22b5814f3d23e3e10c04ae5b2a9e19574fc11cbe6",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "3ad018d01cdd2227f8e0942c18b199df547503b5",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 59,
+    "filesSha256": "5e103c766487b26af6bdbff22b5814f3d23e3e10c04ae5b2a9e19574fc11cbe6",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
   "microsoft/playwright-mcp": {
    "checkedAt": "2026-12-24",
    "commit": "5c51bcf7ed3e6125c0980dffa02faf5257677779",
@@ -22318,6 +24416,53 @@
      }
     }
    }
+  },
+  "msitarzewski/agency-agents": {
+   "checkedAt": "2026-12-24",
+   "commit": "20fd2f1b9838dca07b0946d2665d101e43c1a465",
+   "regras": 4,
+   "files": 45,
+   "filesSha256": "9e060c50b0380d57761b45073e4b0a550ddbad4e49172ae839ffa252924153e2",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [],
+   "tokens": {
+    "skills": {},
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "20fd2f1b9838dca07b0946d2665d101e43c1a465",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 45,
+     "filesSha256": "9e060c50b0380d57761b45073e4b0a550ddbad4e49172ae839ffa252924153e2",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "agentFiles": [
+    "design/design-ui-designer.md",
+    "design/design-ux-researcher.md",
+    "engineering/engineering-code-reviewer.md",
+    "engineering/engineering-codebase-onboarding-engineer.md",
+    "engineering/engineering-minimal-change-engineer.md",
+    "product/product-feedback-synthesizer.md",
+    "product/product-manager.md",
+    "project-management/project-management-meeting-notes-specialist.md",
+    "testing/testing-accessibility-auditor.md"
+   ]
   },
   "multimodal-art-projection/YuE": {
    "checkedAt": "2026-12-09",
@@ -23270,6 +25415,73 @@
     }
    }
   },
+  "obsidianmd/obsidian-skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+   "regras": 4,
+   "files": 15,
+   "filesSha256": "284dd1c460e4c38f6ea9a8154a5b1406b42034fa7217a8b3bc886b91245265ba",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "defuddle": 18,
+     "json-canvas": 60,
+     "knap": 57,
+     "obsidian-bases": 73,
+     "obsidian-cli": 121,
+     "obsidian-headless": 73,
+     "obsidian-markdown": 71
+    },
+    "plugins": {
+     "obsidian": 489
+    }
+   },
+   "history": [
+    {
+     "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 15,
+     "filesSha256": "284dd1c460e4c38f6ea9a8154a5b1406b42034fa7217a8b3bc886b91245265ba",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 15,
+    "filesSha256": "284dd1c460e4c38f6ea9a8154a5b1406b42034fa7217a8b3bc886b91245265ba",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
   "ollama/ollama": {
    "checkedAt": "2026-12-24",
    "commit": "e26e8ad74e547a85e3c723c7410cee2ffe87cedf",
@@ -23740,6 +25952,185 @@
    "regras": 4,
    "skipped": "size",
    "skippedAt": "2026-12-24"
+  },
+  "openai/codex": {
+   "checkedAt": "2026-12-24",
+   "commit": "c17c32572fa4ae10d8c53b929a061c57f410fc97",
+   "regras": 4,
+   "files": 1500,
+   "filesSha256": "9c8e145de3664cdbe1655602bce4a6cab7e5a527f5bc44acfbe7566dc0018210",
+   "reading": {
+    "large": 4,
+    "overLimit": 5210,
+    "binaries": 0,
+    "otherSource": 4
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "sdk/typescript/package.json",
+     "linha": 46,
+     "trecho": "\"prepare\": \"pnpm run build\""
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "create-statusline": 41,
+     "imagegen": 146,
+     "match-settings-to-the-task": 50,
+     "openai-docs": 160,
+     "review-agent": 62,
+     "skill-creator": 31,
+     "skill-installer": 61
+    },
+    "plugins": {}
+   },
+   "history": [
+    {
+     "commit": "c17c32572fa4ae10d8c53b929a061c57f410fc97",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 1500,
+     "filesSha256": "9c8e145de3664cdbe1655602bce4a6cab7e5a527f5bc44acfbe7566dc0018210",
+     "reading": {
+      "large": 4,
+      "overLimit": 5210,
+      "binaries": 0,
+      "otherSource": 4
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "sdk/typescript/package.json",
+       "linha": 46,
+       "trecho": "\"prepare\": \"pnpm run build\""
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "c17c32572fa4ae10d8c53b929a061c57f410fc97",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 1500,
+    "filesSha256": "9c8e145de3664cdbe1655602bce4a6cab7e5a527f5bc44acfbe7566dc0018210",
+    "reading": {
+     "large": 4,
+     "overLimit": 5210,
+     "binaries": 0,
+     "otherSource": 4
+    },
+    "findings": [
+     {
+      "id": "pos-instalacao",
+      "level": "info",
+      "file": "sdk/typescript/package.json",
+      "linha": 46,
+      "trecho": "\"prepare\": \"pnpm run build\""
+     }
+    ]
+   }
+  },
+  "openai/codex-plugin-cc": {
+   "checkedAt": "2026-12-24",
+   "commit": "db52e28f4d9ded852ab3942cea316258ae4ef346",
+   "regras": 4,
+   "files": 39,
+   "filesSha256": "637e8871889a337ec6266a0e5f1d70703d5920356393220c406b64fde82978ad",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [
+    {
+     "id": "comando-ao-carregar",
+     "level": "info",
+     "file": "plugins/codex/commands/cancel.md",
+     "linha": 8,
+     "trecho": "!`node \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-companion.mjs\" cancel \"$ARGUMENTS\"`"
+    },
+    {
+     "id": "hooks",
+     "level": "info",
+     "file": "plugins/codex/hooks/hooks.json"
+    }
+   ],
+   "pacotes": [],
+   "tokens": {
+    "skills": {
+     "codex-cli-runtime": 26,
+     "codex-result-handling": 24,
+     "gpt-5-4-prompting": 41
+    },
+    "plugins": {
+     "codex": 210
+    }
+   },
+   "history": [
+    {
+     "commit": "db52e28f4d9ded852ab3942cea316258ae4ef346",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 39,
+     "filesSha256": "637e8871889a337ec6266a0e5f1d70703d5920356393220c406b64fde82978ad",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": [
+      {
+       "id": "comando-ao-carregar",
+       "level": "info",
+       "file": "plugins/codex/commands/cancel.md",
+       "linha": 8,
+       "trecho": "!`node \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-companion.mjs\" cancel \"$ARGUMENTS\"`"
+      },
+      {
+       "id": "hooks",
+       "level": "info",
+       "file": "plugins/codex/hooks/hooks.json"
+      }
+     ]
+    }
+   ],
+   "released": {
+    "commit": "db52e28f4d9ded852ab3942cea316258ae4ef346",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 39,
+    "filesSha256": "637e8871889a337ec6266a0e5f1d70703d5920356393220c406b64fde82978ad",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": [
+     {
+      "id": "comando-ao-carregar",
+      "level": "info",
+      "file": "plugins/codex/commands/cancel.md",
+      "linha": 8,
+      "trecho": "!`node \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-companion.mjs\" cancel \"$ARGUMENTS\"`"
+     },
+     {
+      "id": "hooks",
+      "level": "info",
+      "file": "plugins/codex/hooks/hooks.json"
+     }
+    ]
+   }
   },
   "openai/whisper": {
    "checkedAt": "2026-12-09",
@@ -27160,6 +29551,68 @@
     "findings": []
    }
   },
+  "supabase/agent-skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+   "regras": 4,
+   "files": 46,
+   "filesSha256": "c6ad7bdb5867f7fc2e0b18a225a9bdec2754ec30881b3fd699c8ee072386ff46",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "supabase-postgres-best-practices": 218,
+     "supabase": 200
+    },
+    "plugins": {
+     "agent-skills": 425
+    }
+   },
+   "history": [
+    {
+     "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 46,
+     "filesSha256": "c6ad7bdb5867f7fc2e0b18a225a9bdec2754ec30881b3fd699c8ee072386ff46",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ],
+   "released": {
+    "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+    "firstRead": "2026-12-24",
+    "checkedAt": "2026-12-24",
+    "regras": 4,
+    "files": 46,
+    "filesSha256": "c6ad7bdb5867f7fc2e0b18a225a9bdec2754ec30881b3fd699c8ee072386ff46",
+    "reading": {
+     "large": 0,
+     "overLimit": 0,
+     "binaries": 0,
+     "otherSource": 0
+    },
+    "findings": []
+   }
+  },
   "supabase/mcp": {
    "checkedAt": "2026-12-23",
    "commit": "f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1",
@@ -27968,6 +30421,134 @@
      }
     }
    }
+  },
+  "vercel-labs/agent-browser": {
+   "checkedAt": "2026-12-24",
+   "commit": "335ab46ba904ae5f899f7024edbcd93d2464e705",
+   "regras": 4,
+   "files": 283,
+   "filesSha256": "04f69b5ef2efaa7982240a43b352f1b4e72bb5345121633d3c09ce5a5acfc68a",
+   "reading": {
+    "large": 8,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 30
+   },
+   "findings": [
+    {
+     "id": "pos-instalacao",
+     "level": "info",
+     "file": "package.json",
+     "linha": 32,
+     "trecho": "\"postinstall\": \"node scripts/postinstall.js\","
+    }
+   ],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "technical-writer": 81,
+     "agentcore": 105,
+     "core": 143,
+     "derive-client": 126,
+     "dogfood": 118,
+     "electron": 130,
+     "modern-web-guidance": 152,
+     "poppy": 85,
+     "slack": 107,
+     "vercel-sandbox": 141,
+     "vercel": 104,
+     "webmcp-gen": 66,
+     "agent-browser": 216
+    },
+    "plugins": {
+     "agent-browser": 220
+    }
+   },
+   "history": [
+    {
+     "commit": "335ab46ba904ae5f899f7024edbcd93d2464e705",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 283,
+     "filesSha256": "04f69b5ef2efaa7982240a43b352f1b4e72bb5345121633d3c09ce5a5acfc68a",
+     "reading": {
+      "large": 8,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 30
+     },
+     "findings": [
+      {
+       "id": "pos-instalacao",
+       "level": "info",
+       "file": "package.json",
+       "linha": 32,
+       "trecho": "\"postinstall\": \"node scripts/postinstall.js\","
+      }
+     ]
+    }
+   ]
+  },
+  "vercel-labs/agent-skills": {
+   "checkedAt": "2026-12-24",
+   "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+   "regras": 4,
+   "files": 309,
+   "filesSha256": "ab471e126a7c9f53a9cd706840e35c360222cd370b531d72100485d436e7e444",
+   "reading": {
+    "large": 0,
+    "overLimit": 0,
+    "binaries": 0,
+    "otherSource": 0
+   },
+   "findings": [],
+   "pacotes": [
+    {
+     "eco": "npm",
+     "nome": "skills",
+     "versao": "1.9.1"
+    }
+   ],
+   "tokens": {
+    "skills": {
+     "vercel-composition-patterns": 15,
+     "deploy-to-vercel": 54,
+     "vercel-react-best-practices": 90,
+     "vercel-react-native-skills": 13,
+     "vercel-react-view-transitions": 175,
+     "vercel-cli-with-tokens": 66,
+     "vercel-optimize": 147,
+     "web-design-guidelines": 53,
+     "writing-guidelines": 58
+    },
+    "plugins": {
+     "agent-skills": 699
+    }
+   },
+   "history": [
+    {
+     "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+     "firstRead": "2026-12-24",
+     "checkedAt": "2026-12-24",
+     "regras": 4,
+     "files": 309,
+     "filesSha256": "ab471e126a7c9f53a9cd706840e35c360222cd370b531d72100485d436e7e444",
+     "reading": {
+      "large": 0,
+      "overLimit": 0,
+      "binaries": 0,
+      "otherSource": 0
+     },
+     "findings": []
+    }
+   ]
   },
   "vercel-labs/skills": {
    "checkedAt": "2026-12-23",

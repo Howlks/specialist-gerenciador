@@ -47,11 +47,11 @@ R33. An `mcp` step registers the server with the library's `register` (`planned/
 - `packages/cli/src/commands/install.ts:46` — `cmdInstall`
 - `packages/cli/src/commands/install.ts:22` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/install.ts:33` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:168` — `executePlan`
-- `packages/cli/src/install/execute.ts:90` — `runStep` (with `afterClone`, R31); `:106` — `runOne`; `:47` — `createFolder`
-- `packages/cli/src/install/execute.ts:17` and `:27` — `extendPath` and `refreshPath`
+- `packages/cli/src/install/execute.ts:178` — `executePlan`
+- `packages/cli/src/install/execute.ts:91` — `runStep` (with `afterClone`, R31); `:107` — `runOne`; `:48` — `createFolder`
+- `packages/cli/src/install/execute.ts:18` and `:28` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
-- `packages/cli/src/install/execute.ts:69` — `registerServer`, the `mcp` step (R33)
+- `packages/cli/src/install/execute.ts:70` — `registerServer`, the `mcp` step (R33)
 
 ## Tests
 

@@ -1,13 +1,13 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
-import { AI_KINDS, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
+import { AI_KINDS, AI_LABEL, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
 import { isNew, securityLevel } from './catalog.ts'
 import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
-import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
+import type { AgentFile, Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
 export const BASE_DIR_NAME = 'SpecialistAgent'
 const CLI = 'specialist-agent'
@@ -54,6 +54,9 @@ export const TXT = {
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
   opened: (name: string) => `Abri a página do ${name}. `,
   openHint: 'Baixe e instale por lá.',
+  /** The copy of the agents, each with what its header asks for (core/agents-in-catalog.md R3). */
+  agents: (list: readonly AgentFile[]) =>
+    `Copiar para ~/.claude/agents: ${list.map((a) => `${a.name} (${a.tools ? a.tools.join(', ') : 'todas as ferramentas, inclusive o terminal'}${a.model ? `; modelo ${a.model}` : ''})`).join('; ')}`,
   ...RECIPE_TXT,
 }
 export type PlanTexts = typeof TXT
@@ -91,7 +94,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const join = ctx.join || simpleJoin
   const i = m.i
   const steps: Step[] = []
-  const ai = AI_KINDS.includes(m.kind) ? ctx.ai || 'claude' : null
+  const ai = AI_KINDS.includes(m.kind) || m.kind === 'agent' ? ctx.ai || 'claude' : null
   // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
   if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
@@ -105,6 +108,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
   const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
   if (ai && ai !== 'claude') {
+    if (m.kind === 'agent') return { status: 'skip', reason: T.claudeOnly(AI_LABEL[ai]), steps, ai }
     const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
     return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
   }
@@ -161,6 +165,13 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       const dest = join(home, '.claude', 'skills', i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
       steps.push(...checkout(dest))
+      break
+    }
+    case 'agentfile': {
+      const from = join(base, i.dir!)
+      steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, from], cwd: base, unlessExists: from, cloneOf: i.url! })
+      steps.push(...checkout(from))
+      steps.push({ type: 'agents', home, item: m.id, from, agents: i.agents!, label: T.agents(i.agents!) })
       break
     }
   }

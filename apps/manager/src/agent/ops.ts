@@ -5,6 +5,7 @@ import { torchFor } from '@specialist-agent/core/hardware'
 import { isBlockedItem } from '@specialist-agent/core/filters'
 import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { checkoutSteps } from '@specialist-agent/core/pinning'
+import { AgentFileError, installAgents, removeAgents, setAgents } from '@specialist-agent/core/node/agent-files'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { SourceLeftError } from 'specialist-context'
@@ -23,6 +24,22 @@ import type { RegistryStore } from './store.ts'
 // Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
 const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
 
+/** Runs a change of the agent files; a refusal goes to the log in both languages and fails the step. */
+const agentStep = (label: string, change: (log: (text: string) => void) => void): RunStep => ({
+  k: 'fn',
+  label,
+  run: (log) => {
+    try {
+      change(log)
+      return { ok: true }
+    } catch (err) {
+      if (!(err instanceof AgentFileError)) throw err
+      log(`! ${err.message} / ${err.en}`)
+      return { ok: false }
+    }
+  },
+})
+
 export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
   switch (s.type) {
     case 'exec':
@@ -33,6 +50,8 @@ export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
       return { k: 'open', url: s.url, label: s.label, ...extra }
     case 'mkdir':
       return { k: 'mkdir', path: s.path, ...extra }
+    case 'agents':
+      return { ...agentStep(s.label, () => void installAgents(s)), ...extra }
     case 'mcp':
       // The window plans only for Claude Code (no `ai` yet), so its plans never have this step: the window's half of
       // planned/manage-cursor-and-codex.md (R13, R15) runs it.
@@ -139,6 +158,10 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'folder') {
       const steps = [header]
       if (e.remote) steps.push(...getCode(e.path || ''))
+      if (m && m.i.t === 'agentfile') {
+        const agents = m.i.agents || []
+        steps.push(agentStep(T.copyAgents, () => void installAgents({ home: ctx.home, item: m.id, from: e.path || '', agents, keepDisabled: true })))
+      }
       if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
         repoSteps(m, lang, torchFor(ctx.os, pc))
@@ -177,6 +200,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       ]
     }
     if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
+    if (e.source === 'folder' && e.kind === 'agent' && e.itemId) return [header, agentStep(label, () => void setAgents(ctx.home, e.itemId!, on))]
     return []
   }
 
@@ -197,7 +221,9 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
         if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
         return { ok: r !== false }
       })
-      return [header, move, forget]
+      // An agent item: its agents leave Claude Code first; one the user edited stays (core/agents-in-catalog.md R4).
+      const agents = e.source === 'folder' && e.kind === 'agent' && e.itemId ? [agentStep(T.remove(e.name), (log) => removeAgents(ctx.home, e.itemId!).kept.forEach((path) => log('! ' + T.agentKept(path))))] : []
+      return [header, ...agents, move, forget]
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
     if (e.source === 'program') {

@@ -23,7 +23,7 @@ R10. The manager gets only `affiliates.cloud` in the feed: the first cloud GPU p
 
 - `data/affiliates.json` — programs, needs and products (R1)
 - `packages/core/src/affiliates.ts:101` — `affiliateUrl`; `:167` — `affiliateProblems`; `:208` — `readRecommendations`; `:245` — `cloudOffer`; `:258` — `relatesTo` (R1 to R3, R5, R7, R10)
-- `scripts/data.mjs:231` — `citable`, the ids the build check accepts (R2)
+- `scripts/data.mjs:236` — `citable`, the ids the build check accepts (R2)
 - `scripts/feed-app.mjs:25` — `buildAppFeed` (R10)
 - `apps/web/src/features/recommended/products.ts:16` — `amazonOn`; `:19` — `inLanguage`; `:29` — `relatedToItem`; `:36` — `relatedToPack` (R6, R7, R9)
 - `apps/web/src/features/recommended/ProductLink.tsx:10` — `AFFILIATE_REL`; `:19` — `ProductLink` (R4)

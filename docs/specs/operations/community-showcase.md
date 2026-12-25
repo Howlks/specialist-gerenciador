@@ -1,6 +1,6 @@
 # Community showcase
 
-> Status: partial · Area: operations
+> Status: ready · Area: operations
 
 ## What it does
 
@@ -17,17 +17,18 @@ R6. Author: a valid GitHub login and an avatar only from `avatars.githubusercont
 R7. A pack edited (text or title) after the last approval (a label event of `approved` or `aprovado`), by someone who did not approve it, is left out until a new approval.
 R8. When it is not known when the pack was approved, it is also left out. An approval older than the last 100 label and title events is not seen, so the pack is left out until it is approved again (it fails safe).
 R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. With no token, with an HTTP error, with `errors` in the response or without the issue list, the script exits with 1 and does not write `data/community.json`.
-R10. Reads up to 5 pages of 50 issues. From each one: all its labels (the first 100, the most GitHub allows on an issue), the last 50 edits of the text and the last 100 label and title change events.
-R11. Output: `{ version: 1, packs: [{ number, title, author, url, createdAt, items }] }`, from the highest number to the lowest. `createdAt` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `number` becomes 0.
+R10. Reads, for each label name, up to 5 pages of 50 issues. From each one: all its labels (the first 100, the most GitHub allows on an issue), the last 50 edits of the text and the last 100 label and title change events.
+R11. Output: `{ version: 1, packs: [{ number, title, author, url, createdAt, items }], profiles }`, from the highest number to the lowest. `createdAt` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `number` becomes 0.
+R11a. An issue with the label `profile` (form "Send a profile · Enviar um perfil") is a profile, even with `pack`: R2 and R6 to R10 apply to it, and its own rules are in `site/profile-showcase.md` R3 to R9.
 **Action**
-R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
+R12. Triggers: an issue with the `pack` or `profile` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing that label also triggers it, so the entry leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
 R13. An edit to an approved issue by someone without write permission: `scripts/github.mjs back-to-review` removes the approval label under either name, adds `in-review` (was `em-analise`) and comments in English, then in Portuguese.
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
 R15. If `data/community.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
 R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
 R17. The repository it reads comes from `community.repository` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
-R19. On every run, the Action ensures the `pack`, `approved` and `in-review` labels, with a fixed color and an "English · Português" description, renaming an old Portuguese label in place (`scripts/github.mjs labels`, `github-surfaces.md` R2).
+R19. On every run, the Action ensures the `pack`, `profile`, `approved` and `in-review` labels, with a fixed color and an "English · Português" description, renaming an old Portuguese label in place (`scripts/github.mjs labels`, `github-surfaces.md` R2).
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
 **Public feed**
@@ -37,7 +38,7 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 ## Files
 
 - `scripts/github.mjs` — the labels and `back-to-review` (R13, R19)
-- `scripts/community.mjs:20` — `repository`; `:48` — `needsReview`; `:56` — `buildCommunity`; `:121` — `searchIssues` (its `labels` option, default `["pack"]`, also serves the tips: `community-tips.md` R4)
+- `scripts/community.mjs:29` — `repository`; `:78` — `needsReview`; `:94` — `buildCommunity`; `:173` — `searchIssues` (its `labels` option, default `["pack"]`, also serves the tips: `community-tips.md` R4)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the code
 - `packages/core/src/community.ts` — `GITHUB_LOGIN`, `readCommunityPacks` and `buildCommunityFeed` (R21, R22)
 - `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
@@ -57,4 +58,4 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 
 ## Known failures
 
-- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/community.json` through "Run workflow".
+- No pack and no profile was sent yet, so the whole path (issue, approval, commit, publication) was never seen running with a real submission.

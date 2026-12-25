@@ -1,4 +1,4 @@
-// The profile showcase (docs/specs/planned/profile-showcase.md): the curated profiles of data/profiles.json, the
+// The profile showcase (docs/specs/site/profile-showcase.md): the curated profiles of data/profiles.json, the
 // check the data build and the site both run on them, and the preview of a profile. The preview, the seal and the
 // token weight are the library's own (specialist-context/browser, pinned in package.json), so the site shows what
 // `profile import` shows. The library reads the catalog as it is. Pure: it runs in the browser and in Node.
@@ -14,6 +14,7 @@ import {
   type Seal,
 } from 'specialist-context/browser'
 import { AI_KINDS } from './ai-recipe.ts'
+import { GITHUB_LOGIN } from './community.ts'
 import { decodeProfile, encodeProfile, type SharedProfile } from './codes.ts'
 
 export type { PreviewItem, ProfilePreview, Seal }
@@ -106,6 +107,66 @@ export function refusedProfileItems(shared: Pick<SharedProfile, 'enabled' | 'sta
   const find = catalogLookup(asCatalog(catalog))
   return [...shared.enabled, ...shared.stashed].filter((id) => refusedItem(id, find) !== null)
 }
+
+/** The task of a community profile: one of the five, or `other` (R8). */
+export type CommunityTask = ProfileTask | 'other'
+
+/** A profile sent as an issue and approved by curation, as data/community.json stores it (R5). */
+export interface CommunityProfile {
+  number: number
+  author: { login: string; avatar: string }
+  url: string
+  /** YYYY-MM-DD, or empty when unknown. */
+  createdAt: string
+  task: CommunityTask
+  code: string
+  /** The 👍 and 👎 reactions on the issue (R9). */
+  worked: { yes: number; no: number }
+}
+
+/** A community profile ready for a card: the entry plus what its code says. */
+export interface SharedCommunityProfile extends CommunityProfile {
+  profile: SharedProfile
+}
+
+const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : 0)
+
+/**
+ * The community profiles that can be shown, in the order of the file (R11): a github.com address, a code that reads,
+ * no item outside the catalog, no program and no item with the seal `risk`. An unknown task becomes `other`; a login
+ * or an avatar that is not GitHub's becomes empty.
+ */
+export function readCommunityProfiles(raw: unknown, catalog: ShowcaseCatalog): SharedCommunityProfile[] {
+  const list = isObject(raw) && Array.isArray(raw.profiles) ? raw.profiles : []
+  const find = catalogLookup(asCatalog(catalog))
+  const atRisk = (id: string) => {
+    const m = find(id)
+    return !!m && itemSeal(m) === 'risk'
+  }
+  return list.flatMap((x): SharedCommunityProfile[] => {
+    if (!isObject(x) || typeof x.url !== 'string' || !/^https:\/\/github\.com\//.test(x.url)) return []
+    const profile = decodeProfile(x.code)
+    if ('error' in profile || refusedProfileItems(profile, catalog).length || [...profile.enabled, ...profile.stashed].some(atRisk)) return []
+    const author = isObject(x.author) ? x.author : {}
+    const worked = isObject(x.worked) ? x.worked : {}
+    return [{
+      number: count(x.number),
+      author: {
+        login: typeof author.login === 'string' && GITHUB_LOGIN.test(author.login) ? author.login : '',
+        avatar: typeof author.avatar === 'string' && /^https:\/\/avatars\.githubusercontent\.com\//.test(author.avatar) ? author.avatar : '',
+      },
+      url: x.url,
+      createdAt: typeof x.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.createdAt) ? x.createdAt : '',
+      task: isProfileTask(x.task) ? x.task : 'other',
+      code: encodeProfile(profile),
+      worked: { yes: count(worked.yes), no: count(worked.no) },
+      profile,
+    }]
+  })
+}
+
+/** How many votes the "did it work?" line needs before it says a proportion (R15). */
+export const MIN_VOTES = 3
 
 /** Every problem of data/profiles.json against the catalog; empty when it can be published (R2). */
 export function curatedProfileProblems(file: unknown, catalog: ShowcaseCatalog): string[] {

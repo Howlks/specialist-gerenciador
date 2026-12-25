@@ -16,6 +16,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
 import { ConnectorTools } from './ConnectorTools'
+import { ItemGuide } from './ItemGuide'
 import { Preview } from '../media/Media'
 import s from './Details.module.css'
 
@@ -60,7 +61,7 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
   )
 }
 
-/** "Instalar": how to use (R20) and the catalog actions (R11). */
+/** "Instalar": the item guide (core/item-guide.md R11), how to use (R20) and the catalog actions (R11). */
 export function CatalogInstall({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
   const { t, tx, lang } = useI18n()
   const a = useActions()
@@ -71,6 +72,7 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
   const blocked = blockedReason(m, t('security.label.blocked'), lang)
   return (
     <>
+      <ItemGuide item={m} installed={installed} />
       {run && (
         <div>
           <h3>{t('d.howto')}</h3>

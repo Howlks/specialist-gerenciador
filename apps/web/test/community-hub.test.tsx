@@ -8,7 +8,11 @@ import { changeState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
 import { sitemapXml } from '@/features/files/public-files'
 import { CommunityHub } from '@/features/community/CommunityHub'
+import { CreatorsIndex } from '@/features/community/CreatorsIndex'
+import { CREATORS } from '@/features/community/creator-pages'
 import { readContributors } from '@/features/community/hub'
+import { communityPeople } from '@/features/community/people'
+import { takePartLevels } from '@/features/community/TakePart'
 import { Header, ROUTES } from '@/features/layout/Header'
 import { titleOf } from '@/features/layout/PageTitle'
 import { metadata } from '@/app/(site)/community/page'
@@ -73,7 +77,7 @@ describe('header: the packs are a tab of Explore (site-header.md R4)', () => {
 })
 
 describe('community page: sections (R3 to R12)', () => {
-  it('with an empty config and no community pack: no showcase, the creators, the creator courses, the invitation with the submit button and the shared packs; no discussions, Discord or contributors', () => {
+  it('with an empty config and no community pack: no showcase, how to take part, the creators, the creator courses, the invitation with the submit button and the shared packs; no discussions, Discord or contributors', () => {
     render(<Providers><CommunityHub /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeTruthy()
     expect(section('Vitrine da comunidade')).toBeNull()
@@ -87,8 +91,8 @@ describe('community page: sections (R3 to R12)', () => {
     expect(section('Discord')).toBeNull()
     expect(section('Quem contribui')).toBeNull()
     const order = [...document.querySelectorAll('section h2')].map((h) => h.textContent)
-    expect(order).toEqual(['Criadores que mostram os itens', 'Cursos dos criadores', 'Mostre o seu setup', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
-    // The profile showcase links from here, not from the header (planned/profile-showcase.md R10).
+    expect(order).toEqual(['Como participar', 'Criadores que mostram os itens', 'Cursos dos criadores', 'Mostre o seu setup', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
+    // The profile showcase links from here, not from the header (site/profile-showcase.md R10).
     expect(within(section('Perfis por tarefa')!).getByRole('link', { name: /Ver os perfis/ }).getAttribute('href')).toBe('/profiles')
   })
 
@@ -152,7 +156,7 @@ describe('community page: sections (R3 to R12)', () => {
     render(<Providers config={buildPublicConfig({}, {}, { contributors: people })}><CommunityHub /></Providers>)
     const list = section('Quem contribui')!
     const links = within(list).getAllByRole('link')
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://github.com/HerbertJulio', 'https://github.com/maria-dev'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://github.com/HerbertJulio', 'https://github.com/maria-dev', '/creators'])
     expect(links[0]!.getAttribute('rel')).toBe('noopener noreferrer')
     expect(links[0]!.textContent).toMatch(/HerbertJulio\s*código, pack/)
     const img = links[0]!.querySelector('img')!
@@ -171,12 +175,14 @@ describe('community page: sections (R3 to R12)', () => {
       { login: '-starts-with-hyphen', avatar: AVATAR, roles: ['code'] },
       { login: 'a'.repeat(40), avatar: AVATAR, roles: ['code'] },
       { login: 'no-role', avatar: AVATAR, roles: ['admin'] },
+      { login: 'tipper', avatar: AVATAR, roles: ['tip', 'profile'] },
       { login: 'twice', avatar: AVATAR, roles: ['code', 'code', 'pack'] },
       'text',
       null,
     ])
     expect(list).toEqual([
       { login: 'ok-person', avatar: '', roles: ['code'] },
+      { login: 'tipper', avatar: AVATAR, roles: ['tip', 'profile'] },
       { login: 'twice', avatar: AVATAR, roles: ['code', 'pack'] },
     ])
     expect(readContributors(Array.from({ length: 150 }, (_, i) => ({ login: `p${i}`, avatar: '', roles: ['code'] })))).toHaveLength(100)
@@ -196,6 +202,59 @@ describe('community page: sections (R3 to R12)', () => {
     expect(within(section('Discussions on GitHub')!).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' '))).toContain('Q&A (opens in a new tab)')
     expect(within(section('Discord')!).getByRole('link', { name: /Join the Discord/ })).toBeTruthy()
     expect(within(section('Contributors')!).getAllByRole('link')[0]!.textContent).toMatch(/code, pack/)
+  })
+})
+
+describe('how to take part (R16)', () => {
+  const FORMS = join(ROOT, '.github/ISSUE_TEMPLATE')
+  it('three levels; each form a link names exists, each outside link opens apart and the tips step follows the tips', () => {
+    const args = { product: 'o/p', repository: 'o/r' }
+    const levels = takePartLevels({ ...args, tips: true })
+    expect(levels.map((l) => l.level)).toEqual(['quick', 'share', 'build'])
+    const steps = levels.flatMap((l) => l.steps)
+    const forms = steps.map((x) => (x.href.startsWith('https://') ? new URL(x.href).searchParams.get('template') : null)).filter((x) => x !== null)
+    expect(forms.length).toBeGreaterThanOrEqual(4)
+    for (const form of forms) expect(existsSync(join(FORMS, form)), form).toBe(true)
+    // A site step goes to a page of the site.
+    for (const x of steps.filter((y) => y.href.startsWith('/'))) expect(SITE_ROUTES as readonly string[], x.href).toContain(x.href.split('#')[0])
+    expect(takePartLevels({ ...args, tips: false }).flatMap((l) => l.steps).map((x) => x.id)).not.toContain('tip')
+    expect(takePartLevels({ ...args, tips: false }).flatMap((l) => l.steps)).toHaveLength(steps.length - 1)
+
+    render(<Providers><CommunityHub /></Providers>)
+    for (const a of within(section('Como participar')!).getAllByRole('link').filter((x) => x.getAttribute('href')!.startsWith('https://'))) {
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+    }
+  })
+})
+
+describe('the creators page (creator-page.md R8, R9)', () => {
+  const pack = { number: 1, title: 'Meu pack', author: { login: 'Maria-Dev', avatar: '' }, url: 'https://github.com/o/r/issues/1', createdAt: '', items: ['ollama'] }
+  const tip = { number: 2, about: { kind: 'item' as const, id: 'ollama' }, text: 'x', author: 'joao', url: 'https://github.com/o/r/issues/2', createdAt: '' }
+  it('joins what each person has by login, without case, and invents nobody', () => {
+    const list = communityPeople(readContributors(people), { packs: [pack], profiles: [], tips: [tip] })
+    expect(list.map((p) => [p.login, p.roles, p.packs.length, p.tips.length])).toEqual([
+      ['HerbertJulio', ['code', 'pack'], 0, 0],
+      ['maria-dev', ['pack'], 1, 0],
+      ['joao', ['tip'], 0, 1],
+    ])
+    expect(communityPeople(null, { packs: [], profiles: [], tips: [] })).toEqual([])
+  })
+  it('every creator, a language filter, the people with links to their work and a way in', () => {
+    render(<Providers><CreatorsIndex people={communityPeople(null, { packs: [pack], profiles: [], tips: [tip] })} /></Providers>)
+    const videos = within(section('Criadores que mostram os itens')!)
+    expect(videos.getAllByRole('listitem')).toHaveLength(CREATORS.length)
+    fireEvent.click(videos.getByRole('button', { name: /^Em inglês/ }))
+    expect(videos.getAllByRole('listitem')).toHaveLength(CREATORS.filter((c) => c.lang === 'en').length)
+    const contributors = within(section('Quem contribui')!)
+    const hrefs = contributors.getAllByRole('link').map((a) => a.getAttribute('href')!)
+    expect(hrefs).toEqual(expect.arrayContaining(['https://github.com/Maria-Dev', 'https://github.com/joao', '/items/ollama', '/community#hubTakePart']))
+    expect(hrefs.some((h) => h.startsWith('/pack?c=SA-'))).toBe(true)
+  })
+  it('with nobody yet there is only the invitation', () => {
+    render(<Providers><CreatorsIndex people={[]} /></Providers>)
+    expect(within(section('Quem contribui')!).queryAllByRole('listitem')).toHaveLength(0)
+    expect(screen.getByText(PT.t('cr.peopleInvite'))).toBeTruthy()
   })
 })
 

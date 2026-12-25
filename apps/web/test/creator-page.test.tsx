@@ -111,7 +111,8 @@ describe('the page (R2, R3, R5, R6)', () => {
     const page = creatorBySlug(SLUG)!
     render(<Providers><CreatorPage slug={SLUG} /></Providers>)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(page.creator.name)
-    expect(screen.getByRole('navigation', { name: 'Você está em' }).textContent).toContain('Comunidade')
+    const trail = within(screen.getByRole('navigation', { name: 'Você está em' }))
+    expect(trail.getByRole('link', { name: 'Criadores' }).getAttribute('href')).toBe('/creators')
     const channel = screen.getByRole('link', { name: 'Abrir o canal no YouTube (abre numa nova aba)' })
     expect(channel.getAttribute('href')).toBe(page.creator.channel)
     expect(channel.getAttribute('target')).toBe('_blank')
@@ -136,7 +137,9 @@ describe('the page (R2, R3, R5, R6)', () => {
     const url = new URL(fix.getAttribute('href')!)
     expect(url.origin + url.pathname).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/new$/)
     expect(url.searchParams.get('title')).toBe(`Creator page · Página do criador: ${page.creator.name}`)
-    expect(url.searchParams.get('body')).toContain('/creators/deborahfolloni')
+    // A form that exists: a blank issue is off in this repository, so a link without one is a dead end.
+    expect(url.searchParams.get('template')).toBe('report.yml')
+    expect([...url.searchParams.values()].join(' ')).toContain('/creators/deborahfolloni')
     expect(fix.getAttribute('rel')).toBe('noopener noreferrer')
   })
 

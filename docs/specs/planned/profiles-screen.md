@@ -4,7 +4,7 @@
 
 ## What it does
 
-A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window. It is switching from "vídeo" to "web" without opening the terminal. It is built after `advisor.md` (R9 to R11), `per-tool-profile.md` and `guides-and-tips.md` (R14 to R16). Today the manager does not use the core's context controller.
+A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window. It is switching from "vídeo" to "web" without opening the terminal. It is built after `advisor.md` (R9 to R11), `per-tool-profile.md` and `core/item-guide.md` (R19 to R21). Today the manager does not use the core's context controller.
 
 ## Rules
 
@@ -27,7 +27,7 @@ R13. A measured connector (`mcp-measurements.json`) shows the list of tools with
 R14. With `profiles.json` present and unreadable (does not read as an object), `perfilSalvar`, `perfilApagar`, `perfilFixar` and `tetoSalvar` reject with the path in the error and the file stays the same, byte for byte.
 
 **Apply and go back**
-R15. "Aplicar" opens a modal with the AI, the five parts of `profile <id> --explain` (`guides-and-tips.md` R15 and R16, from the same core function), `economia` and the `reiniciar` warning. "Confirmar" is only enabled after the plan loads; cancel changes nothing. The modal shows `nome` and `description` as text.
+R15. "Aplicar" opens a modal with the AI, the five parts of `profile <id> --explain` (`core/item-guide.md` R20, from the same core function), `economia` and the `reiniciar` warning. "Confirmar" is only enabled after the plan loads; cancel changes nothing. The modal shows `nome` and `description` as text.
 R16. `perfilAplicar(id, ia, plano)` (with the key; `plano` is `{ ligar, guardar }` with the ids the modal showed) creates a `profile` job in the queue, with one `fn` step, and returns the `Job`. The step recomputes `profilePlan`: if `ligar` or `guardar` differ from the confirmed ones (as sets), it ends in the error `plano mudou` and nothing changes. Otherwise it calls `applyProfile`, writes to the log what it enabled, what it stashed and the savings, and the job ends `error` if any item failed. The queue runs one job at a time.
 R17. "Voltar ao estado de antes" only applies with an active profile in the AI. The modal shows `restore(ai, { simulate: true })`. `perfilRestaurar(ia, plano)` follows R16 with the `restore` job and calls `restaurar`. With no active profile it returns `null`, with no job.
 R18. After the job the agent runs `rescan` and the screen reads `context()` and `profiles()` again.

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { toolDesc } from '@specialist-agent/core/connector-tools'
 import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { inEnglish, planTexts } from '@specialist-agent/core/guide'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
@@ -23,6 +24,8 @@ import { defaultBase } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { stepText } from '../install/print.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
+import { guideOfItem, guideOfPlan } from './guide.ts'
+import { RECOMMEND_TOOL, recommendTool } from './recommend-tool.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
@@ -109,12 +112,12 @@ export const TOOLS = [
     name: 'search_catalog',
     short: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
     description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs a pinned version (the analyzed commit or an exact package version), analyzed may install a newer version, not-analyzed means the code was not read, blocked means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'agent', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
     name: 'get_item',
-    short: 'Details of one catalog item, with its risk warning when advancedUse.',
-    description: "Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis, the packs it belongs to and, for an MCP connector, the tools its author lists.",
+    short: 'One catalog item, with a guide to explain it before installing and its risk warning when advancedUse.',
+    description: "Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis, the packs it belongs to for an MCP connector, the tools its author lists, and the guide in plain words. Before you offer to install it, explain with the guide: what the item is and how it works, what changes on the computer, one change at a time, and what the analysis read and did not read (say it when the code was not read).",
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
@@ -131,17 +134,18 @@ export const TOOLS = [
   },
   {
     name: 'install_plan',
-    short: 'Install commands for items, packs (pack:<id>) or an SA- code. Runs nothing; show advancedUse warnings and get a yes first.',
-    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
+    short: 'Install commands and guide for items, packs (pack:<id>) or an SA- code. Runs nothing; explain, show advancedUse warnings and get a yes first.',
+    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies, with the guide of each one. Nothing is executed. Before asking to install, explain with the guide in plain words: what each item is, what changes on the computer and what the analysis read and did not read. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
-    short: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after the user agreed.',
-    description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
+    short: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after explaining and the user agreed.',
+    description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after explaining the item with its guide (get_item or install_plan) and the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   ...CONTEXT_TOOLS,
+  RECOMMEND_TOOL,
 ]
 
 type Schema = Record<string, unknown>
@@ -259,6 +263,7 @@ export function createTools({
   const context: Tools = contextTools(getCtl, ai)
   return {
     ...context,
+    ...recommendTool(getCtl, ai, { catalog, os }),
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const matches = catalog.items.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
@@ -271,6 +276,7 @@ export function createTools({
       const v = verdict(m, getPC(), index.byId)
       return {
         ...itemCard(m, lang, catalog.packs),
+        guide: guideOfItem(m, index, os, lang),
         securityLabelNote: (() => {
           const label = securityLabel(m)
           return label ? SECURITY_LABEL_NOTES[label][lang] : null
@@ -304,7 +310,8 @@ export function createTools({
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, has, hasPrereq: prereqFound })
+      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, has, hasPrereq: prereqFound, tx: planTexts(lang), ...(lang === 'en' ? { localize: inEnglish } : {}) })
+      const { items: guides, ...guideForAll } = guideOfPlan(plan.items, os, lang)
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
       for (const p of advancedPacksFor(enabled, catalog.packs)) requests.add(p.id)
@@ -328,7 +335,8 @@ export function createTools({
         folder: plan.base,
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
-        items: plan.items.map((it) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map(stepText) })),
+        items: plan.items.map((it, n) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map((s) => stepText(s, lang)), guide: guides[n]! })),
+        ...guideForAll,
         howToInstall: installable.length
           ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${installable.join(' ')}`
           : 'Nothing to install: curation blocked every item asked for.',

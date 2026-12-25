@@ -6,13 +6,17 @@ import type { Plan } from '@specialist-agent/core/plan'
 import type { CatalogItem, Pack, Step } from '@specialist-agent/core/types'
 import { c, quoteArg, say, tilde, wrap } from '../ui.ts'
 
-export function stepText(s: Step): string {
+/** One step as text. Portuguese in the terminal; the connector passes its own language. */
+export function stepText(s: Step, lang: 'pt' | 'en' = 'pt'): string {
+  const en = lang === 'en'
   if (s.type === 'exec') return [s.file, ...s.args].map((a) => quoteArg(tilde(a))).join(' ')
   if (s.type === 'shell') return s.cmd
-  if (s.type === 'open') return 'página para baixar: ' + s.url
-  if (s.type === 'mkdir') return 'cria a pasta ' + tilde(s.path)
+  if (s.type === 'open') return (en ? 'download page: ' : 'página para baixar: ') + s.url
+  if (s.type === 'mkdir') return (en ? 'creates the folder ' : 'cria a pasta ') + tilde(s.path)
+  if (s.type === 'agents') return s.label
   if (s.type === 'mcp') {
     const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].map(quoteArg).join(' ')
+    if (en) return `registers the ${s.name} connector in ${AI_LABEL[s.ai]}: ${launch}`
     return `registra o conector ${s.name} no ${AI_LABEL[s.ai]}: ${launch}`
   }
   return s.text
@@ -28,6 +32,7 @@ function printStep(s: Step, indent: string) {
     say(`${indent}$ ${stepText(s)}${c.dim(extra)}`)
   } else if (s.type === 'mkdir') say(c.dim(indent + stepText(s)))
   else if (s.type === 'open') say(`${indent}→ ${stepText(s)}`)
+  else if (s.type === 'agents') say(wrap('+ ' + s.label, indent.length))
   else if (s.type === 'mcp') say(`${indent}+ ${stepText(s)}${c.dim(' (se ainda não existir)')}`)
   else say(c.yellow(wrap('i ' + s.text, indent.length)))
 }

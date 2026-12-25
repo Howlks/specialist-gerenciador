@@ -5,6 +5,9 @@ export const share = {
   "share.text": ["{x} no {brand}", "{x} on {brand}"],
   "share.copy": ["Copiar link", "Copy link"],
   "share.copied": ["Link copiado", "Link copied"],
+  "share.nameL": ["Nome para o link (opcional)", "Name for the link (optional)"],
+  "share.namePh": ["Ex.: Meu setup de vídeo", "E.g. My video setup"],
+  "share.mySetup": ["Meu setup de IA", "My AI setup"],
   "share.copyFail": ["Não consegui copiar o link", "Couldn't copy the link"],
   // "Reportar problema" at the end of the item and pack pages (docs/specs/site/report-problem.md).
   "report.item": ["Este item não instala, não funciona ou parece perigoso?", "Does this item fail to install, not work or look dangerous?"],

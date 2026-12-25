@@ -64,6 +64,16 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     const commit = commitOf(m)
     const dir = `"$HOME/.claude/skills/${i.dir}"`
     L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`)
+  } else if (i.t === 'agentfile') {
+    const commit = commitOf(m)
+    const dir = `"${i.dir}"`
+    L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`, 'mkdir -p "$HOME/.claude/agents"')
+    // An agent of the same name with another text is left alone (core/agents-in-catalog.md R2).
+    for (const a of i.agents ?? []) {
+      const name = a.file.split('/').pop()
+      const to = `"$HOME/.claude/agents/${name}"`
+      L.push(`if [ -e ${to} ] && ! cmp -s "${i.dir}/${a.file}" ${to}; then echo "${shq(c.T.t('sw.agentKept', { x: name ?? '' }))}"; ERRO=1; else cp "${i.dir}/${a.file}" ${to}${f}; fi`)
+    }
   } else if (i.t === 'repo') {
     const commit = commitOf(m)
     L.push(commit ? macPinnedClone(i.url ?? '', `"${i.dir}"`, commit) : `if [ -d "${i.dir}" ]; then ${macGitUpdate(`"${i.dir}"`)}; else git clone --depth 1 ${i.url} "${i.dir}"${f}; fi`, `cd "${i.dir}"${f}`)

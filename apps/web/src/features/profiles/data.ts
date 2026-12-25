@@ -1,12 +1,17 @@
-// The profiles of /profiles (docs/specs/planned/profile-showcase.md): the curated ones of data/profiles.json, checked
-// again against this site's catalog (R11), and the preview of any profile with the core's rule (R13, R14).
+// The profiles of /profiles (docs/specs/site/profile-showcase.md): the curated ones of data/profiles.json and the
+// community ones of data/community.json, checked again against this site's catalog (R11), and the preview of any profile
+// with the core's rule (R13, R14).
+import communityData from '../../../../../data/community.json'
 import profilesData from '../../../../../data/profiles.json'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
-import { PROFILE_TASKS, isProfileTask, profilePreview, profileTaskOfTheme, readCuratedProfiles, type PreviewItem, type ProfileTask, type ShowcaseProfile } from '@specialist-agent/core/profile-showcase'
+import { PROFILE_TASKS, isProfileTask, profilePreview, profileTaskOfTheme, readCommunityProfiles, readCuratedProfiles, type PreviewItem, type ProfileTask, type SharedCommunityProfile, type ShowcaseProfile } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
 import { CATALOG, itemById } from '@/lib/catalog'
 
-export { PROFILE_TASKS, type ProfileTask, type ShowcaseProfile }
+export { PROFILE_TASKS, type ProfileTask, type SharedCommunityProfile, type ShowcaseProfile }
+
+/** The community profiles that pass the check, from the newest issue to the oldest (R10, R11). */
+export const COMMUNITY_PROFILES: readonly SharedCommunityProfile[] = readCommunityProfiles(communityData, CATALOG)
 
 /** The curated profiles that pass the check against the loaded catalog, in the file's order. */
 export const CURATED_PROFILES: readonly ShowcaseProfile[] = readCuratedProfiles(profilesData, CATALOG)
