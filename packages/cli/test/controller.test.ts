@@ -582,7 +582,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
     const rollback = await confirmed(fakeHome, [], { restore: true })
-    expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
+    expect(rollback.out).toContain('O que os perfis guardaram voltou ao lugar')
     const { 'home/.claude/skills/specialist-router/SKILL.md': router, 'home/.claude.json': servers, ...rest } = photo()
     const { 'home/.claude.json': serversBefore, ...restBefore } = before
     expect(rest).toEqual(restBefore)

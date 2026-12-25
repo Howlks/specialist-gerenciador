@@ -649,8 +649,10 @@ async function profile(m, check, same) {
   check("the list says which one is active", /active.*video/.test((await p.sa("profile")).text));
   const back = await p.ask(["profile", "--restore"], /\[y\/N\]/, "y");
   check("the restore asks and goes back", back.answered && back.code === 0);
-  same("the files are what they were", before, p.files("claude"));
-  check("the connectors are what they were", claudeServers(p) === servers, `${servers} -> ${claudeServers(p)}`);
+  // The router and its connector stay after the last item returns (core/controller-router-and-suggestion.md).
+  const changed = differences(before, p.files("claude"));
+  check("the files are what they were, and the router stays", changed.join() === "+ .claude/skills/specialist-router/SKILL.md", changed.join(", "));
+  check("the connectors are what they were, and the router's stays", claudeServers(p) === `${servers},specialist-agent`, `${servers} -> ${claudeServers(p)}`);
 }
 
 async function backup(m, check, same) {

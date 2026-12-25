@@ -145,7 +145,7 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
     const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.restore(ai, { simulate }), (ai) => ({ restore: { ai } }))
     if (!done) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
-    else if (done.changed && !done.code) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
+    else if (done.changed && !done.code) say(c.green(tx('\n  ✓ O que os perfis guardaram voltou ao lugar.', '\n  ✓ What the profiles stored is back in place.')))
     say()
     return done?.code ?? 0
   }
