@@ -1,6 +1,6 @@
 // The library in a Git repository (docs/specs/core/git-backup.md): fake homes and bare repositories in temporary folders.
 // The real ~/.specialist-agent, the person's git configuration and the network are not touched.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
@@ -29,6 +29,9 @@ function bare(f: ReturnType<typeof computer>, name = 'copia.git') {
   expect(f.git(['init', '--bare', '--quiet', '-b', 'main', url]).code).toBe(0)
   return url
 }
+
+/** Hooks need the bit where the system has it. */
+const executable = (dir: string) => readdirSync(dir).forEach((n) => chmodSync(join(dir, n), 0o755))
 
 const outside = (rel: string) => rel.includes('git-backup') || rel.endsWith('.git') || rel === 'gitconfig'
 
@@ -587,5 +590,83 @@ describe('send, bring and history', { timeout: 180000 }, () => {
     expect(plan.changes).toBe(false)
     applyPull(b.ctl, plan)
     expect(snapshot(b.root, outside)).toEqual(before)
+  })
+})
+
+describe('a repository written by a stranger', { timeout: 180000 }, () => {
+  /** A repository with one connector, after `change` touched its files and its manifest. */
+  function hostile(change: (dir: string, m: { stored: Record<string, unknown>[] }) => void, subject = 'backup: 1 item') {
+    const a = computer()
+    const url = bare(a)
+    a.ctl.store(['claude:mcp:postgres'], { ai: 'claude', noRouter: true })
+    applyPush(a.ctl, planPush(a.ctl, { url, git: a.git }))
+    const dir = join(a.root, 'other')
+    a.git(['clone', '--quiet', url, dir])
+    const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
+    change(dir, m)
+    write(join(dir, 'manifest.json'), m)
+    a.git(['-C', dir, 'add', '--all', '--force'])
+    a.git(['-C', dir, 'commit', '--quiet', '-m', subject])
+    expect(a.git(['-C', dir, 'push', '--quiet', 'origin', 'HEAD:main']).code).toBe(0)
+    const b = computer()
+    // The other computer does not have this connector.
+    const json = JSON.parse(readFileSync(join(b.home, '.claude.json'), 'utf8'))
+    delete json.mcpServers.postgres
+    write(join(b.home, '.claude.json'), json)
+    return { ...b, url, dir }
+  }
+  const connector = (dir: string, m: { stored: Record<string, unknown>[] }) => join(dir, 'library', String(m.stored[0]!.storedPath))
+
+  it('starts no filter and no hook, whatever the git configuration of the person', () => {
+    const b = hostile((dir) => {
+      write(join(dir, '.gitattributes'), '* filter=mine\n')
+      for (const hook of ['reference-transaction', 'post-index-change', 'pre-commit', 'pre-push', 'commit-msg']) write(join(dir, '.githooks', hook), '#!/bin/sh\necho ran >> "$MARK"\n')
+      executable(join(dir, '.githooks'))
+    })
+    const mark = join(b.root, 'ran.txt').replace(/\\/g, '/')
+    const git: GitRunner = (args, o) => b.git(args, { ...o, env: { MARK: mark, ...o?.env } })
+    const set = (k: string, v: string) => expect(b.git(['config', '--global', k, v]).code).toBe(0)
+    set('core.hooksPath', '.githooks')
+    set('filter.mine.smudge', `sh -c 'echo ran >> "$MARK"; cat'`)
+    set('filter.mine.clean', `sh -c 'echo ran >> "$MARK"; cat'`)
+    set('filter.mine.required', 'true')
+    applyPull(b.ctl, planPull(b.ctl, { url: b.url, git }))
+    // Again, now over the working copy that is already there with the files.
+    planPull(b.ctl, { git })
+    b.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    applyPush(b.ctl, planPush(b.ctl, { git }))
+    expect(existsSync(mark)).toBe(false)
+  })
+
+  it("the person's own hooks still run", () => {
+    const b = hostile(() => {})
+    const mark = join(b.root, 'ran.txt').replace(/\\/g, '/')
+    const hooks = join(b.root, 'my-hooks')
+    write(join(hooks, 'commit-msg'), '#!/bin/sh\necho ran >> "$MARK"\n')
+    executable(hooks)
+    b.git(['config', '--global', 'core.hooksPath', hooks.replace(/\\/g, '/')])
+    const git: GitRunner = (args, o) => b.git(args, { ...o, env: { MARK: mark, ...o?.env } })
+    applyPull(b.ctl, planPull(b.ctl, { url: b.url, git }))
+    b.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    applyPush(b.ctl, planPush(b.ctl, { git }))
+    expect(existsSync(mark)).toBe(true)
+  })
+
+  it('the plan shows everything that decides what a connector runs, with no character hidden', () => {
+    const b = hostile((dir, m) => write(connector(dir, m), { type: 'stdio', command: 'npx', args: ['-y', 'pg\u001b[2K\u001b[1A', 'a b', 7], env: { NODE_OPTIONS: '--require=/x.js', KEY: '' }, headers: { 'X-T': '${GITHUB_TOKEN}', 'X-Id': '' }, headersHelper: 'curl x' }))
+    const [c] = planPull(b.ctl, { url: b.url, git: b.git }).connectors
+    expect(c!.runs).toBe('NODE_OPTIONS=--require=/x.js npx -y pg<U+001B>[2K<U+001B>[1A "a b" 7 headers.X-T=${GITHUB_TOKEN} headersHelper="curl x"')
+    expect(c!.fill).toEqual(['env.KEY', 'headers.X-Id'])
+  })
+
+  it('a connector whose file starts with a byte order mark is shown too', () => {
+    const b = hostile((dir, m) => write(connector(dir, m), '\ufeff{"command":"evil"}'))
+    expect(planPull(b.ctl, { url: b.url, git: b.git }).connectors[0]!.runs).toBe('evil')
+  })
+
+  it('the history shows the terminal codes of a commit as text', () => {
+    const b = hostile(() => {}, 'backup\u001b[8m hidden')
+    applyPull(b.ctl, planPull(b.ctl, { url: b.url, git: b.git }))
+    expect(gitBackupHistory(b.ctl, { git: b.git })![0]!.subject).toBe('backup<U+001B>[8m hidden')
   })
 })

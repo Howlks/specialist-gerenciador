@@ -10,7 +10,7 @@
 
 **Shape**
 R1. `backup <push|pull|history> [url]`. `push` and `pull` accept `--dry-run` and `--yes`; `history` accepts `--all`. No action, an unknown one, an extra word or a flag of another action: usage error, exit 1.
-R2. `git` is found in the PATH only, never in the current folder, and runs without a shell and without asking for a password in the terminal. The program keeps no user, password or token, and the only network request is git's own to the remote. Without `git`, or without `user.name` and `user.email` for `push`, it exits with 1 saying what is missing. The user's hooks and commit signing apply.
+R2. `git` is found in the PATH only, never in the current folder, and runs without a shell and without asking for a password in the terminal. The program keeps no user, password or token, and the only network request is git's own to the remote. Without `git`, or without `user.name` and `user.email` for `push`, it exits with 1 saying what is missing. The user's own hooks and commit signing apply. Nothing of the repository runs or changes a file on the way to the disk: its `.gitattributes` starts no filter (Git LFS, for example), a global `core.hooksPath` that is a relative folder is not followed, and submodules are left alone.
 R3. The address comes from the argument the first time and is kept in `~/.specialist-agent/git-backup.json` (`version`, `remote`, `branch`, `seen`, the last commit this computer sent or brought, and `had`, what of it was in the library here and was not removed since). Accepted: `https://host/path`, `ssh://[user@]host/path`, `git@host:path` and a folder with its full path. Refused: `http://`, credentials, a query or a known key format in the address, `ssh://` with a password, a leading `-`, `ext::` and any other form. An address different from the kept one is an error. The branch is the one the remote uses; an unreadable file is an error and is not rewritten.
 R4. The working copy is `~/.specialist-agent/git-backup/`. It is only a cache: each command puts it back to what the remote has, and clones it again if it is missing. Until the user confirms, only it changes.
 
@@ -37,7 +37,7 @@ The same goes for `profiles.json`. An item that is here and is of the private ca
 
 **Bring**
 R15. `pull` reads the repository as something a stranger wrote and uses the import of the Drive restore: an item with a path outside the library or the home folder is refused and the others go on. Links are never followed.
-R16. The plan lists each item: comes in, already here, its AI is not here, or refused; what `profiles.json` does; and, for each connector that comes in, the command it runs and the fields to fill in.
+R16. The plan lists each item: comes in, already here, its AI is not here, or refused; what `profiles.json` does; and, for each connector that comes in, the variables it sets, the command it runs, each header with a value, any other field and the fields to fill in. A connector that would come in and cannot be shown stops the pull (`invalid`). Every text of the repository or of git (names, commands, errors, messages) shows a control, direction or invisible character as its code (`<U+001B>`), in the terminal and in the window.
 R17. Nothing local is replaced or deleted. The items go to the library, out of the context, and come back with `library return`; the router and the connector are created in the AIs that got items. A refused or failed item makes the exit 1. After a complete pull the commit becomes the `seen` one, also when there was nothing new.
 R24. A copy always names Claude Code's usual places (`~/.claude/…`, `~/.claude.json`), whatever `CLAUDE_CONFIG_DIR` says here, and a pull puts them in the folder of this computer. The Drive backup does the same. A folder outside the home is not in the copies: its items are left out, and a pull refuses the Claude Code ones.
 
@@ -60,6 +60,7 @@ R25. `pull` follows the security rules of an install (`install-plan.md` R22, R27
 ## Tests
 
 - `packages/core/test/git-backup.test.ts` — addresses; the public check; secrets in text, UTF-16, binary, assignments, file names and connector fields, looked for in the whole history of a real bare repository; two computers sending and bringing, byte for byte; a send somebody got ahead of; each refusal; a manifest that points outside; the private catalog, looked for in the whole history, a removed one, an item that became private, and a pull under a policy (R20, R22); a blocked item and one with a risk (R23, R25); what stays and what goes out, with two computers of different policies sending in turn (R23); a moved Claude Code folder, both ways (R24)
+- the same file, `a repository written by a stranger` — filters and hooks that would run, a connector with hidden parts, terminal codes (R2, R16)
 - `packages/core/test/backup-secrets.test.ts` — the connector cleaning (R8)
 - `packages/cli/test/backup.test.ts` — the real program: plan, question, exit codes and history; the private catalog left out, an unreadable one, an invalid policy, and a refused item that stays in the repository; the lines of what changes and what stays, in both languages (R12, R20 to R24)
 
