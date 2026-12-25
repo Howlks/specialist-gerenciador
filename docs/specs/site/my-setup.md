@@ -9,7 +9,7 @@ The side panel leads to installation: the manager, the warnings and the scripts.
 ## Rules
 R1. Plugging an item in and out (`toggle`) writes to `setup` and shows a toast. When plugging in, the toast names the direct dependencies (`deps`) not yet in the setup.
 R2. Dependencies are resolved by the core package: each one comes before whatever needs it.
-R3. Groups: Claude Code on the PC (item without `app`), programs (`app`), Claude in the browser (`chat`) and Claude Code on the web (`ccweb`). An item can show in more than one.
+R3. Groups: Claude Code on the PC (item without `app`), programs (`app`), Claude in the browser (`chat`) and Claude Code on the web (`ccweb`). An item can show in more than one. In Claude in the browser, a skill the site has a `.zip` of ([install-with-ai.md](install-with-ai.md) R8, R15, R16) shows the download with its seal; without one, it says how to make the `.zip` from the repository.
 R4. The header shows the total with dependencies and how many are already installed.
 R5. "Limpar" ("Clear") empties the setup without confirmation and closes the share box. "Desfazer" ("Undo") appears on the empty screen and only works until the user leaves the page.
 R6. Context weight: sums the hand-written `ctx` field (0 to 4, an estimate, not tokens) of the items with `ccpc` and without `app`; a measured meter belongs to `core/catalog-format.md` R21. Up to 4 is light, up to 8 is medium, above that is heavy. The meter goes from 4 to 100%, on a scale of 12.

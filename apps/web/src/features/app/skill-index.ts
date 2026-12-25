@@ -1,6 +1,6 @@
 'use client'
 // `/skills/index.json` (site/install-with-ai.md R16): the skill `.zip` files the "Publish site" step wrote. The site
-// reads it at runtime, once per page load and only when the Claude chat is the chosen AI. Without it (a local build, a
+// reads it at runtime, once per page load and only for the Claude chat: the chosen AI, or a skill in "Claude in the browser" of My setup. Without it (a local build, a
 // step that wrote nothing, no network) no item has a `.zip`.
 import { useEffect, useState } from 'react'
 import { readSkillIndex, type SkillIndex } from '@specialist-agent/core/web-install'

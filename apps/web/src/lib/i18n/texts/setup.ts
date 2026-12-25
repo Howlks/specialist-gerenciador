@@ -27,6 +27,7 @@ export const setup = {
   "set.gChatSub": ["O Claude.ai não deixa outro app instalar na sua conta. Com o app, a tela Na web gera o arquivo de cada skill. Sem o app, faça assim (todos os planos, com a execução de código ligada):", "Claude.ai doesn't let other apps install into your account. With the app, the On the web screen builds the file for each skill. Without the app, do this (any plan, with code execution on):"],
   "set.chatBuiltin": ["Já vem pronta no Claude do navegador.", "Already built into Claude in the browser."],
   "set.chatZip": ["Baixe a pasta da skill em {link}, compacte em .zip com o SKILL.md dentro e envie.", "Download the skill folder from {link}, zip it with SKILL.md inside and upload it."],
+  "set.chatFile": ["Baixe o .zip pronto e envie: {files}.", "Download the ready .zip and upload it: {files}."],
   "set.chat1": ["No Claude.ai, abra Personalizar (Customize) e depois Skills.", "In Claude.ai, open Customize and then Skills."],
   "set.chat2": ["Clique em + e envie o .zip.", "Click + and upload the .zip."],
   "set.chat3": ["Ligue a skill. Ela também passa a valer no Claude Code na web.", "Turn the skill on. It also works in Claude Code on the web."],

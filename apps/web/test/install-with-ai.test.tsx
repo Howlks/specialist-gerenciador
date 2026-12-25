@@ -13,6 +13,7 @@ import { ItemPanel } from '@/features/drawer/ItemDrawer'
 import { PackPage } from '@/features/packs/PackPage'
 import { isBlocked, securityLevel } from '@/features/security/security'
 import { _resetSkillIndex } from '@/features/app/skill-index'
+import { SetupGroups } from '@/features/setup/SetupGroups'
 import { itemAttributes } from '@specialist-agent/core/filters'
 import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath, type WebAI } from '@specialist-agent/core/web-install'
 import { PT, Providers } from './support'
@@ -283,6 +284,24 @@ describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
       expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
       r.unmount()
     }
+  })
+
+  it('My setup offers the same files with the seal, and without the index says how to make the .zip (site/my-setup.md R3)', async () => {
+    vi.stubGlobal('fetch', serve(INDEX))
+    const r = render(<Providers><SetupGroups list={[ZIP_ITEM]} reason={{}} /></Providers>)
+    for (const e of INDEX.skills) {
+      const link = await screen.findByRole('link', { name: `Baixar ${e.file.slice(e.file.lastIndexOf('/') + 1)}` })
+      expect(link.getAttribute('href')).toBe(`/${e.file}`)
+      expect(link.parentElement!.textContent).toContain(PT.t(`security.b.${securityLevel(ZIP_ITEM)!}`))
+    }
+    expect(document.body.textContent).not.toContain('compacte em .zip')
+    r.unmount()
+    _resetSkillIndex()
+    vi.stubGlobal('fetch', serve(null, false))
+    render(<Providers><SetupGroups list={[ZIP_ITEM]} reason={{}} /></Providers>)
+    await act(async () => {})
+    expect(document.body.textContent).toContain('compacte em .zip')
+    expect(screen.queryByRole('link', { name: /^Baixar / })).toBeNull()
   })
 
   it('each whole file name before its download button, the seal next to it, and the upload steps once', async () => {
