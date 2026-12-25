@@ -36,7 +36,9 @@ export function scanReadFiles(files, repo = "", { cited = new Set(), agentFiles 
   for (const a of files) {
     for (const x of scanFile(a.caminho, a.texto, repo, { cited: cited.has(a.caminho), instruction: agentFiles.has(a.caminho) })) if (!repeated(findings, x)) findings.push(x);
   }
-  findings.push(...hookFindings(files), ...binaryFindings(paths), ...unread);
+  findings.push(...hookFindings(files), ...binaryFindings(paths));
+  // They take the room the others leave, and one place at least, which is enough for the level.
+  findings.push(...unread.slice(0, Math.max(1, max - findings.length)));
   const ofAgents = {};
   for (const a of files) {
     const list = agentFiles.has(a.caminho) ? agentPackages(a.texto) : [];

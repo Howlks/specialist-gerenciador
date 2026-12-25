@@ -171,6 +171,14 @@ test("large files and the cut: an instruction left out brings the finding; code 
     assert.deepEqual(found(await scan(files, { maxFiles: 3 }), UNREAD), [], "code past the cut");
   }));
 
+test("many unread instructions never push another finding off the list (scan-links R3)", () =>
+  withRepo(async ({ scan }) => {
+    const many = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`skills/s${i}/SKILL.md`, LFS]));
+    const hooks = JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ type: "command", command: "node x.js" }] }] } });
+    const r = await scan({ "AGENTS.md": GOOD, "hooks/hooks.json": hooks, ...many });
+    assert.deepEqual([found(r, "hooks"), found(r, UNREAD).length, r.findings.length, seal(r).level], [["hooks/hooks.json"], 11, 12, "warning"]);
+  }));
+
 test("changes: the summary follows links, so a new text behind one shows (scan-links R4)", () =>
   withRepo(async ({ commit, base }) => {
     const skill = (tools) => `---\nname: x\nallowed-tools: ${tools}\n---\nText\n`;

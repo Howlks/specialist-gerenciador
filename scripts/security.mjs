@@ -86,9 +86,9 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     // The package.json files come first: the files their install scripts run are read wherever they are (R22).
     const texts = new Map();
     const cited = new Set();
-    const own = tree.filter((a) => !a.link);
-    const paths = new Set([...own, ...linked.files].map((a) => a.caminho));
-    for (const a of [...own, ...linked.files]) {
+    const plain = tree.filter((a) => !a.link);
+    const paths = new Set([...plain, ...linked.files].map((a) => a.caminho));
+    for (const a of [...plain, ...linked.files]) {
       if (!isPackageJson(a.caminho) || !(a.size <= MAX_BLOB)) continue;
       const texto = await readBlob(a);
       if (texto == null) continue;
@@ -98,7 +98,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     }
     const files = [];
     const large = [];
-    for (const a of [...own, ...linkedToRead(linked.files, { cited, agents })]) {
+    for (const a of [...plain, ...linkedToRead(linked.files, { cited, agents })]) {
       if (!isRelevant(a.caminho) && !cited.has(a.caminho) && !agents.has(a.caminho)) continue;
       if (a.size <= MAX_BLOB) files.push(a);
       else reading.large = large.push(a.caminho);
@@ -118,7 +118,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     // The manifests say which folders are plugins; the marketplace may itself be behind a link.
     const places = [...submodules, ...linked.unread.map((a) => a.caminho)];
     const manifests = [];
-    for (const a of places.length ? [...own, ...linked.files] : []) {
+    for (const a of places.length ? [...plain, ...linked.files] : []) {
       if ((PLUGIN_JSON.test(a.caminho) || a.caminho === MARKETPLACE) && a.size <= MAX_BLOB) manifests.push({ caminho: a.caminho, texto: (await readBlob(a)) ?? "" });
     }
     const unread = unreadFindings({ files: [...pointers, ...failed, ...large, ...files.slice(maxFiles).map((a) => a.caminho)], places, cited, agents, named: namedPaths(manifests) });
@@ -134,7 +134,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     // and `plugin.json` files read, and the root marketplace, which the scan itself does not read. The daily record
     // (rescanRecord) does not keep them.
     const manifestos = readItems.filter((a) => MANIFEST.test(a.caminho)).map(({ caminho, texto }) => ({ caminho, texto }));
-    const market = [...own, ...linked.files].find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
+    const market = [...plain, ...linked.files].find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
     const marketText = market ? await readBlob(market) : null;
     if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
     return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, ...(agentPackages ? { agentPackages } : {}), tokens, caminhos: tree.map((a) => a.caminho), manifestos };
