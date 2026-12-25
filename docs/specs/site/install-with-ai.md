@@ -45,7 +45,7 @@ R17. The address row shows the whole address with the copy button and says to ad
 
 ## Files
 
-- `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:55` — `isOfferable` (R8); `:136` — `cursorLink`, `:140` — `vscodeLink` (R13); `:153` — `webPath` (R4); `:180` — `webPlan` (R5); `:227` — `buildMarketplace` (R9)
+- `packages/core/src/web-install.ts:13` — `WEB_AIS`; `:19` — `readAI` (R1); `:24` — `aiChoices`; `:29` — `effectiveAI` (R3); `:60` — `isOfferable` (R8); `:143` — `cursorLink`, `:147` — `vscodeLink` (R13); `:167` — `webPath` (R4); `:200` — `webPlan` (R5); `:247` — `buildMarketplace` (R9)
 - `packages/core/src/catalog.ts:102` — `pluginProblem`, `:113` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
 - `packages/core/src/catalog.ts:136` — `mcpProblem`, `:156` — `readMcpField`, `:163` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
 - `packages/core/src/catalog.ts:198` — `skillsProblems` (R14); `scripts/validate.mjs:304`
