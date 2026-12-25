@@ -89,7 +89,7 @@ function Card({ id, task, by, name, note, profile, code, children }: CardProps) 
         <span className={s.task}>{T.t(`pf.task.${task}`)}</span>
         {by}
       </div>
-      <h3 id={`profile-${id}`}>{name}</h3>
+      <h2 id={`profile-${id}`}>{name}</h2>
       <p className={s.note}>{note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />

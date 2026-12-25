@@ -6,20 +6,20 @@
 .name{font:700 22px/1.2 var(--display);letter-spacing:-.015em;margin:0;overflow-wrap:anywhere}
 .repo{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;min-height:24px;font:12.5px/1.3 var(--mono);color:var(--muted);text-decoration:none}
 .repo svg{width:14px;height:14px;flex:none;opacity:.8}
-.repo:hover{color:var(--copper)}
+.repo:hover{color:var(--copper-2)}
 .owner,.repoName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .owner{flex:0 1 auto}
 .repoName{flex:0 1 auto;color:var(--ink)}
 .repo:hover .repoName{color:inherit}
 .slash{color:var(--muted);flex:none}
-.pageLink{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;min-height:24px;font:600 var(--fs-sm)/1.3 var(--body);color:var(--copper);text-decoration:none}
+.pageLink{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;min-height:24px;font:600 var(--fs-sm)/1.3 var(--body);color:var(--copper-2);text-decoration:none}
 .pageLink svg{width:14px;height:14px;flex:none}
 .pageLink:hover{text-decoration:underline;text-underline-offset:3px}
 /* The author mark: a quiet line under the repository, never a seal. */
 .claim{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:24px;margin:0;font:600 var(--fs-sm)/1.3 var(--body);color:var(--muted)}
 .claim svg{width:14px;height:14px;flex:none;color:var(--copper)}
 .claim a{color:var(--ink);text-decoration:none}
-.claim a:hover{color:var(--copper);text-decoration:underline;text-underline-offset:3px}
+.claim a:hover{color:var(--copper-2);text-decoration:underline;text-underline-offset:3px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s4)}
 .tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px}
 @media (max-width:479px){.top{gap:var(--s3)}.icon{width:44px;height:44px}.name{font-size:20px}.plug{flex:1 1 100%}}
@@ -33,7 +33,7 @@
 .tabs button[aria-selected='true']{color:var(--ink);border-bottom-color:var(--copper)}
 .tabs button:focus-visible{outline:2px solid var(--copper);outline-offset:-6px;border-radius:var(--r-sm)}
 .count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:600 11px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
-.tabs button[aria-selected='true'] .count{background:var(--copper-soft);box-shadow:none;color:var(--copper)}
+.tabs button[aria-selected='true'] .count{background:var(--copper-soft);box-shadow:none;color:var(--copper-2)}
 
 /* The selected tab's panel. */
 .panel{display:flex;flex-direction:column;gap:var(--s8);outline:none;animation:panelIn var(--dur-3) var(--ease-out)}

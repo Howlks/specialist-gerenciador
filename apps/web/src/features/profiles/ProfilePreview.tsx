@@ -69,7 +69,7 @@ export function ProfilePreview({ view }: { view: ProfileView }) {
   return (
     <div className={s.preview}>
       <div>
-        <h4 className={s.previewH}>{T.t('pf.enabledH')}</h4>
+        <h3 className={s.previewH}>{T.t('pf.enabledH')}</h3>
         <Items list={view.enabled} />
         {view.dependencies.length > 0 && (
           <p className="note">{T.tn('pf.deps', view.dependencies.length, { x: view.dependencies.map((i) => i.name).join(', ') })}</p>
@@ -77,13 +77,13 @@ export function ProfilePreview({ view }: { view: ProfileView }) {
       </div>
       {view.stashed.length > 0 && (
         <div>
-          <h4 className={s.previewH}>{T.t('pf.stashedH')}</h4>
+          <h3 className={s.previewH}>{T.t('pf.stashedH')}</h3>
           <Items list={view.stashed} />
         </div>
       )}
       {view.programs.length > 0 && (
         <div>
-          <h4 className={s.previewH}>{T.t('pf.programsH')}</h4>
+          <h3 className={s.previewH}>{T.t('pf.programsH')}</h3>
           <Items list={view.programs} />
         </div>
       )}

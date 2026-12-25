@@ -6,16 +6,16 @@
 .row{display:flex;flex-direction:column;gap:2px;padding:var(--s4) 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .week{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .title{font:700 var(--fs-lg)/1.3 var(--display);letter-spacing:-.01em}
-.row:hover .title{color:var(--copper)}
+.row:hover .title{color:var(--copper-2)}
 /* The link to the feed, under the list. */
 .feed{font-size:var(--fs-sm);color:var(--muted)}
 .feed a{color:inherit;text-underline-offset:2px}
-.feed a:hover{color:var(--copper)}
+.feed a:hover{color:var(--copper-2)}
 
 /* One issue. The trail is the item page's. */
 .trail{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-sm);color:var(--muted)}
 .trail a{color:var(--muted);text-decoration:none;flex:none}
-.trail a:hover{color:var(--copper)}
+.trail a:hover{color:var(--copper-2)}
 .trail [aria-current]{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .head{display:flex;flex-direction:column;gap:var(--s2)}
 .head h1{font:700 clamp(24px,4vw,32px)/1.2 var(--display);letter-spacing:-.02em}

@@ -18,7 +18,7 @@
 .dots{display:flex;gap:6px;flex:none}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line2);display:block}
 .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.chip{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid color-mix(in srgb,var(--copper) 45%,var(--line));color:var(--copper);border-radius:var(--r-pill);padding:4px 9px;font:600 11px/1.2 var(--mono)}
+.chip{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid color-mix(in srgb,var(--copper) 45%,var(--line));color:var(--copper-2);border-radius:var(--r-pill);padding:4px 9px;font:600 11px/1.2 var(--mono)}
 .chip svg{width:12px;height:12px;flex:none}
 @media (max-width:420px){.chip{display:none}.title{text-align:left}}
 .body{flex:1;min-height:0;display:flex;min-width:0}
@@ -29,7 +29,7 @@
 .lines>li{animation:rise var(--dur-3) var(--ease-out) both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .req{display:flex;gap:10px;align-items:flex-start;min-width:0}
-.who{flex:none;font-weight:700;color:var(--copper)}
+.who{flex:none;font-weight:700;color:var(--copper-2)}
 .req p{margin:0;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .ghost{color:transparent}
 .caret,.caretIdle{display:inline-block;width:.5em;height:1.05em;margin-left:1px;vertical-align:text-bottom;background:var(--copper);animation:blink 1s steps(1) infinite}
@@ -40,7 +40,7 @@
 .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--copper);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tool{font:500 12.5px/1.7 var(--mono);color:var(--muted);overflow-wrap:anywhere;min-width:0}
-.server{color:var(--copper)}
+.server{color:var(--copper-2)}
 .res{min-width:0;color:var(--ink);overflow-wrap:anywhere}
 .call[data-state="run"] .res{visibility:hidden}
 @container (min-width:560px){
@@ -79,7 +79,7 @@
 .howWord{font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:3px;transition:text-decoration-color var(--dur-2)}
 .how:hover .howWord{text-decoration-color:currentColor}
 .howMeta{font:500 11.5px/1.4 var(--mono);color:var(--muted)}
-.open{display:inline-flex;align-items:center;gap:5px;flex:none;font-weight:600;color:var(--copper);text-decoration:none;min-height:24px}
+.open{display:inline-flex;align-items:center;gap:5px;flex:none;font-weight:600;color:var(--copper-2);text-decoration:none;min-height:24px}
 .open:hover{text-decoration:underline;text-underline-offset:3px}
 .open svg{width:13px;height:13px}
 /* The steps of the real work: the skill, MCP server or tool in plain ink (the connector keeps the copper). */
@@ -128,7 +128,7 @@
 .code{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
 .tabFile{align-self:flex-start;padding:7px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--surface);background:var(--surface);color:var(--ink)}
 .code pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 14px;font:12px/1.75 var(--mono);color:var(--muted);white-space:pre;overflow:hidden;max-height:none}
-.code pre b{font-weight:500;color:var(--copper)}
+.code pre b{font-weight:500;color:var(--copper-2)}
 .code pre i{font-style:normal;color:var(--e-ccweb,var(--ink))}
 .code pre u{text-decoration:none;color:var(--ok)}
 .paneHead{flex:none;padding:10px 18px 0;font:600 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
