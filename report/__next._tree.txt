@@ -1,0 +1,10 @@
+:HL["/_next/static/chunks/1yfsx468ez_f8.css","style"]
+:HL["/_next/static/chunks/290cx5asev7y8.css","style"]
+:HL["/_next/static/chunks/3ylukllhhbxy-.css","style"]
+:HL["/_next/static/chunks/34a1rz6_fqc4n.css","style"]
+:HC["/",""]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"quarter","t":"oc","k":"","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"report","h":262208,"c":"$Q3"}]]
+1:[["children",{"s":"(site)","h":262192,"c":"$Q2"}]]
+0:{"b":"QLFRvUpteHXuW1TzNHXXw","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

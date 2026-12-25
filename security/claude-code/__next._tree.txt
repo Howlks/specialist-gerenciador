@@ -1,9 +1,9 @@
 :HL["/_next/static/chunks/1yfsx468ez_f8.css","style"]
 :HC["/",""]
-:HL["/_next/static/chunks/1-6vx-1pzfn4i.css","style"]
-:HL["/_next/static/chunks/2cd19jfgr0fxd.css","style"]
+:HL["/_next/static/chunks/3ylukllhhbxy-.css","style"]
+:HL["/_next/static/chunks/290cx5asev7y8.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"id","t":"d","k":"claude-code","s":[]},"h":131168,"c":"$Q4"}]]
 2:[["children",{"s":"security","h":262240,"c":"$Q3"}]]
 1:[["children",{"s":"(legal-en)","h":262256,"c":"$Q2"}]]
-0:{"b":"t6V_0eIrHXgAU4DrBOd9_","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"QLFRvUpteHXuW1TzNHXXw","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
