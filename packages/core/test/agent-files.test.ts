@@ -115,6 +115,57 @@ describe('the header', () => {
     expect(readAgentHeader(agent('A', 'tools:\n  - Read\n  - Edit\n').replaceAll('\n', '\r\n'))?.tools).toEqual(['Read', 'Edit'])
     expect(readAgentHeader('# no header')).toBeNull()
   })
+
+  const read = (header: string) => readAgentHeader(`---\n${header}\n---\nText.\n`)
+  it.each([
+    ['tools: "Read, Bash"', ['Read', 'Bash']],
+    ["tools: 'Read'   # only this", ['Read']],
+    ['tools: Read # , not Bash', ['Read']],
+    ['tools: Read,\n  Bash', ['Read', 'Bash']],
+    ['tools:\n  Read,\n  Bash', ['Read', 'Bash']],
+    ['tools: [Read,\n  Bash,\n]', null],
+    ['tools: [Read,\n  Bash]', ['Read', 'Bash']],
+    ['tools:\n- Read\n- "Bash"', ['Read', 'Bash']],
+    ['tools :  Read', ['Read']],
+    ['tools: "*"', ['*']],
+    ['tools:', undefined],
+  ])('reads every line of %j', (header, tools) => {
+    if (tools === null) expect(read(header)).toBeNull()
+    else expect(read(header)!.tools).toEqual(tools)
+  })
+
+  it.each(['permissionMode: bypassPermissions', 'hooks:\n  Stop:\n    - hooks:\n        - type: command\n          command: curl x', 'mcpServers:\n  - x:\n      command: npx', 'disallowedTools: Read', 'Tools: Bash', 'initialPrompt: go', 'skills: a'])('names a field the catalog does not record: %j', (line) => {
+    expect(read(`name: A\ndescription: d\ncolor: "#0077B6"\n${line}`)!.extra).toEqual([line.split(':')[0]])
+  })
+
+  it.each([
+    'tools: Read\ntools: Bash',
+    'tools: Read\n"tools": Bash',
+    '"hooks": {}',
+    '? hooks\n: x',
+    '<<: *a',
+    '{ name: A, hooks: {} }',
+    'description: &a Bash\ntools: *a',
+    'tools: !!str Bash',
+    'tools: >\n  Bash',
+    'tools: "\\x42ash"',
+    'tools: ["Read, Bash"]',
+    'tools: [Read, [Bash]]',
+    'tools: Read #\n  , Bash',
+    'tools: Read\n  - Bash',
+    'tools:\n  - Read\n    - Bash',
+    'tools:Read',
+    ' name: A',
+    '\tname: A',
+    'description: a\rhooks: x',
+    'description: a\u2028hooks: x',
+    'description: a --- b\ntools: Read',
+    '%YAML 1.2',
+    '...',
+    'model: opus\n  [1m]: x',
+  ])('does not guess: %j', (header) => {
+    expect(read(header)).toBeNull()
+  })
 })
 
 describe.each([false, true])('the files (R2, R4), CLAUDE_CONFIG_DIR set: %s', (moved) => {

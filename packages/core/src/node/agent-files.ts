@@ -84,30 +84,81 @@ function writeMarks(home: string, files: Marks): void {
   renameSync(temp, file)
 }
 
-const unquote = (s: string) => s.trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+/** What an agent file asks for: `extra` has the fields of the header the catalog has no place for (hooks, permissionMode, mcpServers...). */
+export interface AgentHeader {
+  name?: string
+  tools?: string[]
+  model?: string
+  extra?: string[]
+}
 
-/** `name`, `tools` and `model` of an agent file's header; null when there is no header to read. */
-export function readAgentHeader(text: string): { name?: string; tools?: string[]; model?: string } | null {
+/** Header fields that only describe the agent: Claude Code does not act on them, except for the color it draws. */
+const DESCRIPTIVE = new Set(['description', 'color', 'emoji', 'vibe', 'author', 'services'])
+
+/** One value written on one line: plain, or whole between quotes. Undefined for the forms of YAML this does not read. */
+function scalar(raw: string): string | undefined {
+  const s = raw.trim()
+  const quoted = /^(?:"([^"\\]*)"|'([^']*)')(?:\s+#.*)?$/.exec(s)
+  if (quoted) return (quoted[1] ?? quoted[2])!.trim()
+  const plain = s.replace(/(^|\s)#.*$/, '').trim()
+  return /^[-?:,[\]{}&*!|>'"%@`]|:(\s|$)/.test(plain) ? undefined : plain
+}
+
+/** The value of a compared field as a list: a text, a list between brackets or one item per line. */
+function values(first: string, rest: string[]): string[] | undefined {
+  const lines = rest.filter((l) => l.trim())
+  // Comments between the lines of one value: no agent needs it, and it is where readers disagree.
+  if (lines.length && [first, ...lines].some((l) => l.includes('#'))) return undefined
+  const all = (list: string[]) => {
+    const out = list.map(scalar)
+    return out.every((x) => x !== undefined) ? (out as string[]) : undefined
+  }
+  if (!first.trim() && lines.length && lines.every((l) => /^\s*-\s/.test(l))) return new Set(lines.map((l) => l.search(/-/))).size === 1 ? all(lines.map((l) => l.replace(/^\s*-\s/, ''))) : undefined
+  if (lines.some((l) => /^\s*-(\s|$)/.test(l))) return undefined
+  const text = [first, ...lines].map((l) => l.trim()).join(' ').trim()
+  const flow = /^\[([^[\]{}]*)\](?:\s+#.*)?$/.exec(text)
+  if (flow) return flow[1]!.trim() ? all(flow[1]!.replace(/,\s*$/, '').split(',')) : []
+  const one = scalar(text)
+  return one === undefined ? undefined : [one]
+}
+
+/**
+ * The header of an agent file. It is YAML, and Claude Code reads all of it, so this accepts only the forms it reads with
+ * certainty and answers null for the rest: a repeated or quoted field, an alias, a value continued in a way of its own.
+ * A form refused by mistake stops an install with a message; one read wrong would hand over tools nobody was shown.
+ */
+export function readAgentHeader(text: string): AgentHeader | null {
   const block = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
-  if (!block) return null
-  const out: { name?: string; tools?: string[]; model?: string } = {}
-  const lines = block[1]!.split(/\r?\n/)
-  lines.forEach((line, n) => {
-    const m = /^(name|tools|model)\s*:\s*(.*)$/.exec(line)
-    if (!m) return
-    const value = unquote(m[2]!)
-    if (m[1] !== 'tools') {
-      if (value) out[m[1] as 'name' | 'model'] = value
-      return
+  // Line breaks only some readers know, and a dash line inside a value, which ends the header early for some.
+  if (!block || /\r(?!\n)|[\u0000\u0085\u2028\u2029]|---/.test(block[1]!)) return null
+  const fields = new Map<string, { first: string; rest: string[] }>()
+  let last: { first: string; rest: string[] } | undefined
+  for (const line of block[1]!.split(/\r?\n/)) {
+    if (/^\s*(#.*)?$/.test(line)) continue
+    if (/^( |- )/.test(line) && !/^\s*\t/.test(line)) {
+      if (!last) return null
+      last.rest.push(line)
+      continue
     }
-    let list = value.replace(/^\[|\]$/g, '').split(',')
-    if (!value) {
-      list = []
-      for (let k = n + 1; k < lines.length && /^\s*-\s+/.test(lines[k]!); k++) list.push(lines[k]!.replace(/^\s*-\s+/, ''))
+    const m = /^([A-Za-z][\w-]*) *:(?: +(.*))?$/.exec(line)
+    if (!m || fields.has(m[1]!)) return null
+    fields.set(m[1]!, (last = { first: m[2] ?? '', rest: [] }))
+  }
+  const out: AgentHeader = {}
+  for (const [key, { first, rest }] of fields) {
+    if (DESCRIPTIVE.has(key)) continue
+    if (key !== 'name' && key !== 'tools' && key !== 'model') {
+      ;(out.extra ??= []).push(key)
+      continue
     }
-    const tools = list.map(unquote).filter(Boolean)
-    if (tools.length) out.tools = tools
-  })
+    const list = values(first, rest)
+    if (!list || list.some((x) => x.includes('\t'))) return null
+    if (key === 'tools') {
+      const tools = list.flatMap((x) => x.split(',')).map((x) => x.trim()).filter(Boolean)
+      if (tools.length) out.tools = tools
+    } else if (list.length > 1) return null
+    else if (list[0]) out[key] = list[0]
+  }
   return out
 }
 
@@ -125,7 +176,7 @@ function sourceOf(from: string, file: string): string {
 
 /**
  * Copies the agents of an item, after checking every one: a header asking for other tools or another model than the plan
- * showed, a file of the user with the same name or a copy the user edited stops the step before anything is written.
+ * showed, or for something the catalog does not record, a file of the user with the same name or a copy the user edited stops the step before anything is written.
  * A disabled agent stays disabled with `keepDisabled` (the update); the install enables it. Returns the files written.
  */
 export function installAgents({ home, claudeDir, item, from, agents, keepDisabled = false }: AgentPlace & { item: string; from: string; agents: readonly AgentFile[]; keepDisabled?: boolean }): string[] {
@@ -136,8 +187,13 @@ export function installAgents({ home, claudeDir, item, from, agents, keepDisable
     const source = sourceOf(from, a.file)
     const name = basename(a.file)
     const header = readAgentHeader(readFileSync(source, 'utf8'))
-    if (!header || !sameTools(header.tools, a.tools) || header.model !== a.model) {
-      throw new AgentFileError(`O agente ${a.name} mudou o que pede (ferramentas ou modelo) desde que entrou no catálogo. Nada foi copiado.`, `The agent ${a.name} changed what it asks for (tools or model) since it entered the catalog. Nothing was copied.`)
+    if (!header) throw new AgentFileError(`Não consegui ler com certeza o que o agente ${a.name} pede no cabeçalho. Nada foi copiado.`, `Could not read for certain what the agent ${a.name} asks for in its header. Nothing was copied.`)
+    if (header.extra) {
+      const extra = header.extra.join(', ')
+      throw new AgentFileError(`O agente ${a.name} pede algo que o catálogo não mostrou (${extra}). Nada foi copiado.`, `The agent ${a.name} asks for something the catalog did not show (${extra}). Nothing was copied.`)
+    }
+    if (header.name !== a.name || !sameTools(header.tools, a.tools) || header.model !== a.model) {
+      throw new AgentFileError(`O agente ${a.name} mudou o que pede (nome, ferramentas ou modelo) desde que entrou no catálogo. Nada foi copiado.`, `The agent ${a.name} changed what it asks for (name, tools or model) since it entered the catalog. Nothing was copied.`)
     }
     const on = join(dirs.on, name)
     const off = join(dirs.off, name)
