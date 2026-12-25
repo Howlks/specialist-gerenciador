@@ -17,6 +17,6 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "specialist-context": "3.2.1"
+    "specialist-context": "3.2.2"
   }
 }

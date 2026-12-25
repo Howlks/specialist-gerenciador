@@ -129,7 +129,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
   }
 
   /** Downloads and checks a copy and gives its plan, or imports it when `mark` is still the one of the plan the person saw (R13 to R15). */
-  function restore(id: string, lang: Lang, mark: string | null): Promise<RestoreResult> {
+  function restore(id: string, lang: Lang, mark: string | null, different: boolean): Promise<RestoreResult> {
     return exclusive(async (store) => {
       const text = await store.download(id)
       if (text === null) return { ok: false as const, error: 'missing' as const }
@@ -142,7 +142,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
       // The import itself runs without a pause, so no job starts in the middle of it.
       if (mark !== null && d.jobsBusy?.()) return { ok: false as const, error: 'jobs' as const }
-      const where = d.tempRoot ? { tempRoot: d.tempRoot } : {}
+      const where = { different, ...(d.tempRoot ? { tempRoot: d.tempRoot } : {}) }
       let connectors: ReturnType<typeof shownConnector>[] = []
       const plan = inLanguage(lang, () => restoreBackup(controller(), backup, { ...where, simulate: true, check: (_, all) => void (connectors = all.map(shownConnector)) }))
       // What comes in and the security analysis found risk in, as in the plan of a Git pull (R13a).
@@ -160,6 +160,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
         done: go,
         ...(mark !== null && !go ? { changed: true } : {}),
         mark: now,
+        different,
         copy,
         items: [
           ...r.items.map((i) => ({ id: shown(i.id) || '?', ai: i.ai, status: i.status, ...(i.error ? { error: shown(i.error) } : {}), fields: fieldsOf(i.id, i.ai).map(shown) })),
@@ -177,8 +178,9 @@ export function createDriveBackup(d: DriveBackupDeps) {
   return {
     list,
     backupNow,
-    plan: (id: string, lang: Lang) => restore(id, lang, null),
-    restore: (id: string, mark: string, lang: Lang) => restore(id, lang, mark),
+    /** `different`: the person asked for the other version of what is here too (R14b). */
+    plan: (id: string, lang: Lang, different = false) => restore(id, lang, null, different),
+    restore: (id: string, mark: string, lang: Lang, different = false) => restore(id, lang, mark, different),
   }
 }
 

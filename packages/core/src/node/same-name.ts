@@ -1,6 +1,6 @@
 // Items of the library that share one name: the person stores `docs`, writes another `docs` and stores it too. Both have
 // the same id, so what tells them apart in a copy is the place of their file (`storedPath`), and what a person reads is
-// the id with a number, as the screens show it: `docs` and `docs#2` (manager/drive-backup-and-export.md R3a).
+// the id with a number, as the screens show it: `docs` and `docs#2` (core/same-name-in-copies.md R1).
 import { parseFrontmatter } from 'specialist-context'
 
 type Obj = Record<string, unknown>

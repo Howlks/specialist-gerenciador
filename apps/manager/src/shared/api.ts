@@ -136,10 +136,10 @@ export interface SaCalls {
   backupList(): Promise<BackupList>
   /** "Fazer cópia agora": sends the library and profiles to Drive; only with the window key (R1 to R11). */
   backupNow(): Promise<BackupResult>
-  /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
-  backupPlan(id: string): Promise<RestoreResult>
+  /** The plan of restoring that copy; changes nothing, only with the window key (R13). `different`: also the other version of what is here (R14b). */
+  backupPlan(id: string, different: boolean): Promise<RestoreResult>
   /** Restores that copy, only if the plan is still the one with this mark, never replacing anything here; only with the window key (R14). */
-  backupRestore(id: string, mark: string): Promise<RestoreResult>
+  backupRestore(id: string, mark: string, different: boolean): Promise<RestoreResult>
   /** The Claude Code hooks and permission rules, with where each comes from; reads only (hooks-and-permissions.md R2). */
   hooksAndPermissions(): Promise<HooksView>
   /** Switches a user, project or local hook or rule off, as a queue job; only with the window key (R6). null: not switchable now. */
@@ -178,8 +178,8 @@ export interface SaCalls {
   gitBackup(): Promise<GitBackupInfo>
   /** The plan of a send (`sent` null), or the send, only if the plan is still the one shown; only with the window key (R4, R5). `url` null: the repository kept. */
   gitPush(url: string | null, sent: GitSent | null): Promise<GitPushResult>
-  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). */
-  gitPull(url: string | null, mark: string | null): Promise<GitPullResult>
+  /** The plan of a pull (`mark` null), or the pull, only if the plan is still the one shown; only with the window key (R4, R7). `different`: also the other version of what is here. */
+  gitPull(url: string | null, mark: string | null, different: boolean): Promise<GitPullResult>
   /** The security analysis of an installed thing (`key`) or of a public GitHub repository (`url`); only with the window key, kept nowhere (manager/analyze-in-the-window.md R1). */
   analyze(target: { key: string } | { url: string }, network: boolean): Promise<AnalysisResult>
   /** Stops the analysis that is running, which then answers `stopped`; false: there was none. Only with the window key (R10). */

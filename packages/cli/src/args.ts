@@ -55,7 +55,7 @@ export type Flag =
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
   | 'tools' | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
-  | 'sandbox' | 'network' | 'env' | 'undo'
+  | 'sandbox' | 'network' | 'env' | 'undo' | 'different'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -102,6 +102,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   network: ['network'],
   env: ['env'],
   undo: ['undo'],
+  different: ['different'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', tools: 'playwright', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en', network: 'api.example.com', env: 'API_KEY' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
@@ -139,7 +140,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   private: ['yes', 'connector'],
   rules: ['ai', 'yes', 'dryRun', 'project', 'update', 'advanced'],
   overlap: ['ai', 'folder'],
-  backup: ['yes', 'dryRun', 'all'],
+  backup: ['yes', 'dryRun', 'all', 'different'],
   help: [],
   version: [],
 }

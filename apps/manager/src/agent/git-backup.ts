@@ -50,11 +50,11 @@ export function createGitBackup(d: GitBackupDeps) {
       }),
 
     /** The plan, or the pull when `mark` is still the plan's. */
-    pull: (url: string | null, mark: string | null, lang: Lang): Promise<GitPullResult> =>
+    pull: (url: string | null, mark: string | null, different: boolean, lang: Lang): Promise<GitPullResult> =>
       exclusive(async (policies): Promise<GitPullResult> => {
         d.privateUnread()
         const place = d.place()
-        const r = await d.tool({ tool: 'gitPull', place, lang, url, policies })
+        const r = await d.tool({ tool: 'gitPull', place, lang, url, policies, different })
         if (!r.ok) return r
         const { plan, view } = r
         if (plan.changes && mark !== view.mark) return { ok: true, state: 'plan', plan: view, ...(mark === null ? {} : { changed: true }) }

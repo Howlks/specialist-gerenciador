@@ -65,6 +65,28 @@ describe('backup', { timeout: 240000 }, () => {
     expect(snapshot(b.home)).toEqual(before)
   })
 
+  it('a pull says that another version is already here and brings it only with --different, exit 0 both times', () => {
+    const [a, b] = [computer(), computer()]
+    for (const f of [a, b]) f.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
+    const mine = join(b.ctl.library.read().stored[0]!.storedPath!, 'SKILL.md')
+    writeFileSync(mine, `${readFileSync(mine, 'utf8')}Mine.\n`)
+    const url = join(a.root, 'copia.git')
+    a.git('init', '--bare', '--quiet', '-b', 'main', url)
+    expect(a.run('push', url, '--yes').code).toBe(0)
+    const kept = b.run('pull', url, '--yes')
+    expect(kept.out).toContain('claude:skill:sql-helper: another version is already here')
+    expect(kept.out).toContain('--different')
+    expect(kept.code).toBe(0)
+    expect(b.ctl.library.read().stored).toHaveLength(1)
+    expect(b.main(['backup', 'pull', '--yes'], { SA_LANG: 'pt' }).out).toContain('já há outra versão aqui')
+    const both = b.run('pull', '--different', '--yes')
+    expect(both.code, both.all).toBe(0)
+    expect(b.ctl.library.read().stored).toHaveLength(2)
+    expect(readFileSync(mine, 'utf8')).toContain('Mine.')
+    expect(b.run('pull', '--different', '--yes').out).toContain('Nothing new to bring')
+    expect(b.ctl.library.read().stored).toHaveLength(2)
+  })
+
   it('a name or a message of the repository never writes to the terminal', () => {
     const a = computer()
     a.ctl.store(['claude:skill:sql-helper'], { ai: 'claude', noRouter: true })
@@ -90,7 +112,7 @@ describe('backup', { timeout: 240000 }, () => {
   it('refuses a missing or unknown action, an address with a password and flags of another action', () => {
     const f = computer()
     const before = snapshot(f.home)
-    for (const args of [[], ['send'], ['history', 'x'], ['push', '--all'], ['history', '--yes'], ['push', 'a', 'b'], ['push', 'https://ana:segredo@h/x'], ['push', 'http://h/x']]) expect(f.run(...args).code, args.join(' ')).toBe(1)
+    for (const args of [[], ['send'], ['history', 'x'], ['push', '--all'], ['push', '--different'], ['history', '--different'], ['history', '--yes'], ['push', 'a', 'b'], ['push', 'https://ana:segredo@h/x'], ['push', 'http://h/x']]) expect(f.run(...args).code, args.join(' ')).toBe(1)
     expect(f.run('push', 'https://ana:segredo@h/x').all).not.toContain('segredo')
     expect(snapshot(f.home)).toEqual(before)
   })

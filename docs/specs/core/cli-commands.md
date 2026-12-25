@@ -38,7 +38,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
 | `rules [list\|install\|remove\|unify]` | `--ai` (all but `unify`), `--project` (`install`, `remove`), `--yes`, `--dry-run` (all but `list`), `--update`, `--advanced` (`install <id>`) | the instruction files and rules each AI reads, with their cost; installs a rule of the user's or of the catalog (`rules-in-catalog.md`) and removes it; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
 | `overlap` | `--ai`, `--folder` | repeated and similar items across projects (`cross-project-overlap.md`) |
-| `backup <push\|pull\|history> [url]` | `--yes`, `--dry-run`, `--all` (`history`) | library and profiles in the user's own Git repository (`git-backup.md`) |
+| `backup <push\|pull\|history> [url]` | `--yes`, `--dry-run`, `--different` (`pull`), `--all` (`history`) | library and profiles in the user's own Git repository (`git-backup.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
@@ -68,7 +68,7 @@ R24. A line of the terminal (`say`, `fail`, a question, the error of `main.ts`) 
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:61` — `FLAGS`, the flag names; `:113` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:61` — `FLAGS`, the flag names; `:114` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader

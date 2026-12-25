@@ -193,6 +193,33 @@ describe('library backup in Drive (drive-backup-and-export.md)', () => {
     expect(file!.body).not.toMatch(/remotion-video|acme/i)
   })
 
+  test('another version of an item here comes in only when the window asks for it (R14b)', async () => {
+    const google = fakeGoogle()
+    await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')
+    const [[id]] = google.backups()
+    const f = sourceHome()
+    const SKILL = 'claude:skill:remotion-video'
+    const file = join(f.ctl.library.read().stored.find((x) => x.id === SKILL)!.storedPath!, 'SKILL.md')
+    writeFileSync(file, `${readFileSync(file, 'utf8')}Mine.\n`)
+    const count = () => f.ctl.library.read().stored.filter((x) => x.id === SKILL).length
+    const { call } = await agent(google, f.home, 'Desktop', 'pc-desktop-9')
+    const status = (r: RestoreResult) => r.ok && Object.fromEntries(r.items.map((i) => [i.id, i.status]))
+    const plan = await call<RestoreResult>('backupPlan', [id])
+    // The connector is the same one but for its secret, which no copy has: it is already here, never a second, empty one.
+    expect(status(plan)).toMatchObject({ [SKILL]: 'different', 'claude:mcp:github': 'exists' })
+    await call('backupRestore', [id, plan.ok && plan.mark])
+    expect(count()).toBe(1)
+    const asked = await call<RestoreResult>('backupPlan', [id, true])
+    expect(status(asked)).toMatchObject({ [SKILL]: 'imported', 'claude:mcp:github': 'exists' })
+    expect(await call<RestoreResult>('backupRestore', [id, asked.ok && asked.mark])).toMatchObject({ ok: true, done: false, changed: true })
+    expect(count()).toBe(1)
+    expect(await call<RestoreResult>('backupRestore', [id, asked.ok && asked.mark, true])).toMatchObject({ ok: true, done: true, different: true })
+    expect(count()).toBe(2)
+    expect(status(await call<RestoreResult>('backupPlan', [id, true]))).toMatchObject({ [SKILL]: 'exists' })
+    expect(f.ctl.library.read().stored.filter((x) => x.id === 'claude:mcp:github')).toHaveLength(1)
+    expect(readFileSync(file, 'utf8')).toContain('Mine.')
+  })
+
   test('what the team policy refuses does not come back, and an invalid policy stops the restore (R13a)', async () => {
     const google = fakeGoogle()
     await (await agent(google, sourceHome().home)).call<BackupResult>('backupNow')

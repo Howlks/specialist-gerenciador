@@ -21,8 +21,8 @@ async function setup(lang: Lang = 'pt', over: Partial<SaApi> = {}) {
   const api = {
     ...demo,
     backupList: async () => (calls.push('list'), demo.backupList()),
-    backupPlan: async (id: string) => (calls.push(`plan ${id}`), demo.backupPlan(id)),
-    backupRestore: async (id: string, mark: string) => (calls.push(`restore ${id} ${mark}`), demo.backupRestore(id, mark)),
+    backupPlan: async (id: string, different: boolean) => (calls.push(`plan ${id}${different ? ' different' : ''}`), demo.backupPlan(id, different)),
+    backupRestore: async (id: string, mark: string, different: boolean) => (calls.push(`restore ${id} ${mark}${different ? ' different' : ''}`), demo.backupRestore(id, mark, different)),
     ...over,
   } as SaApi
   render(
@@ -80,6 +80,21 @@ describe('library backup in the account card', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  test('another version of an item here stays out by name, and comes in only when the person asks (R14b)', async () => {
+    const { calls } = await setup('pt')
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Restaurar uma cópia do Drive' })
+    fireEvent.click((await within(dialog).findAllByRole('button', { name: 'Ver o plano' }))[0]!)
+    const plan = await screen.findByRole('dialog', { name: /^Cópia de Notebook/ })
+    expect(within(plan).getByText(/já há outra versão aqui, então a da cópia fica de fora/)).toBeTruthy()
+    fireEvent.click(within(plan).getByRole('button', { name: 'Trazer também a outra versão' }))
+    // Another plan first: nothing came in, and there is nothing else to ask for.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Trazer também a outra versão' })).toBeNull())
+    expect(calls).toEqual(['list', 'plan c2', 'plan c2 different'])
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar' }))
+    await waitFor(() => expect(calls[3]).toBe(`restore c2 ${'d'.repeat(64)} different`))
+  })
+
   test('after the restore: a failed item with its error, the profiles.json problem and the connectors to fill in again', async () => {
     const copy = { id: 'c2', computer: 'Notebook', at: '2026-12-01T10:00:00.000Z', size: 100, here: false }
     await setup('pt', {
@@ -87,6 +102,7 @@ describe('library backup in the account card', () => {
         ok: true,
         done: true,
         mark: 'x',
+        different: false,
         connectors: [],
         copy,
         items: [
@@ -117,7 +133,7 @@ describe('library backup in the account card', () => {
 
   test('a copy that is not the one of the plan any more restores nothing and shows the plan of now', async () => {
     const demo = createDemoApi()
-    await setup('pt', { backupRestore: async (id: string) => ({ ...(await demo.backupPlan(id)), changed: true }) as never })
+    await setup('pt', { backupRestore: async (id: string) => ({ ...(await demo.backupPlan(id, false)), changed: true }) as never })
     fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
     const dialog = await screen.findByRole('dialog', { name: 'Restaurar uma cópia do Drive' })
     fireEvent.click((await within(dialog).findAllByRole('button', { name: 'Ver o plano' }))[0]!)

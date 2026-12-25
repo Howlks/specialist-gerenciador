@@ -184,6 +184,7 @@ export function RestoreModal() {
   }
   if (plan) {
     const coming = plan.items.filter((i) => i.status === 'imported').length
+    const other = plan.items.filter((i) => i.status === 'different').length
     return (
       <Modal labelledBy="rs-h" width={620} onClose={a.closeModal}>
         <ModalHeader id="rs-h" title={t('bk.planTitle', plan.copy.computer, date(plan.copy.at))} sub={t('bk.planSub')} />
@@ -206,6 +207,14 @@ export function RestoreModal() {
               ))}
             </ul>
           ) : null}
+          {other > 0 && (
+            <>
+              <p>{t('bk.differentNote')}</p>
+              <Button disabled={busy} onClick={() => void a.restoreDifferent()}>
+                {t('bk.different', other)}
+              </Button>
+            </>
+          )}
           <ConnectorsIn list={plan.connectors} />
           {!coming && <p>{t('bk.nothing')}</p>}
           <p>{tl(`bk.prof.${plan.profiles}`)}</p>

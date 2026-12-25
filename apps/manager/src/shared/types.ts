@@ -973,6 +973,8 @@ export interface GitPullView {
   risk: string[]
   /** What each connector that comes in runs, the fields to fill in, and its name in the AI when the id says another one. */
   connectors: ConnectorIn[]
+  /** The person asked for the other version of what is here too. */
+  different: boolean
   /** Something new comes in. */
   changes: boolean
   mark: string
@@ -1023,11 +1025,11 @@ export interface AnalysisView {
 
 export type AnalysisResult = { ok: true; analysis: AnalysisView } | { ok: false; error: AnalysisErrorCode }
 
-/** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
+/** One item of a restore: goes in, already here, another version of what is here, AI missing, refused or failed; `fields` to fill in again. */
 export interface RestoreItem {
   id: string
   ai: string
-  status: 'imported' | 'exists' | 'aiMissing' | 'refused' | 'failed'
+  status: 'imported' | 'exists' | 'different' | 'aiMissing' | 'refused' | 'failed'
   error?: string
   fields: string[]
 }
@@ -1038,7 +1040,7 @@ export interface RestoreItem {
  * comes in and the security analysis found risk in.
  */
 export type RestoreResult =
-  | { ok: true; done: boolean; changed?: boolean; mark: string; copy: BackupCopy; items: RestoreItem[]; risk: string[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: true; done: boolean; changed?: boolean; mark: string; different: boolean; copy: BackupCopy; items: RestoreItem[]; risk: string[]; connectors: ConnectorIn[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {

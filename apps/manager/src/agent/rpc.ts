@@ -516,8 +516,8 @@ export function createRpc(d: RpcDeps) {
     // The library backup in Drive: listing reads only; sending, the plan and the restore only with the key (drive-backup-and-export.md R1).
     backupList: async () => backup.list(),
     backupNow: async () => (inWindow(null), backup.backupNow(lang())),
-    backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
-    backupRestore: async (id, mark) => (inWindow(null), backup.restore(text(id, 200), text(mark, 64), lang())),
+    backupPlan: async (id, different) => (inWindow(null), backup.plan(text(id, 200), lang(), different === true)),
+    backupRestore: async (id, mark, different) => (inWindow(null), backup.restore(text(id, 200), text(mark, 64), lang(), different === true)),
     // Hooks and permission rules: reading is free; switching one off or on only with the key, as a queue job (hooks-and-permissions.md R2, R6, R7).
     hooksAndPermissions: async () => hooks.read(lang()),
     settingOff: async (id) => {
@@ -632,10 +632,10 @@ export function createRpc(d: RpcDeps) {
       inWindow(null)
       return gitBackup.push(address, shown, lang())
     },
-    gitPull: async (url, mark) => {
+    gitPull: async (url, mark, different) => {
       const [address, shown] = [gitUrl(url), gitMark(mark)]
       inWindow(null)
-      return gitBackup.pull(address, shown, lang())
+      return gitBackup.pull(address, shown, different === true, lang())
     },
     // The analysis of something from outside the catalog (analyze-in-the-window.md R1): it reads the disk and may reach the
     // network, so it needs the key; nothing is kept.

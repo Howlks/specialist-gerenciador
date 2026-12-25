@@ -11,17 +11,19 @@ const COPIES: BackupCopy[] = [
   { id: 'c1', computer: 'Este PC', at: new Date(Date.now() - 3 * 86400e3).toISOString(), size: 41_900, here: true },
 ]
 
-const demoPlan = (id: string, done: boolean): RestoreResult => {
+const demoPlan = (id: string, done: boolean, different: boolean): RestoreResult => {
   const copy = COPIES.find((c) => c.id === id) ?? COPIES[0]!
   return {
     ok: true,
     done,
+    different,
     copy,
     items: [
       { id: 'claude:skill:remotion-video', ai: 'claude', status: 'imported', fields: [] },
       { id: 'claude:mcp:github', ai: 'claude', status: 'imported', fields: ['env.GITHUB_TOKEN'] },
       { id: 'claude:skill:video-cuts', ai: 'claude', status: 'imported', fields: [] },
       { id: 'claude:skill:frontend-ui', ai: 'claude', status: 'exists', fields: [] },
+      { id: 'claude:skill:review-notes', ai: 'claude', status: different ? 'imported' : 'different', fields: [] },
       { id: 'codex:skill:codex-data', ai: 'codex', status: 'aiMissing', fields: [] },
     ],
     risk: ['video-cuts'],
@@ -77,8 +79,8 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
     backupNow: async () => ({
       ok: true, copy: { ...COPIES[1]!, at: new Date().toISOString() }, items: 6, leftOut: [{ id: 'claude:skill:deploy-keys', ai: 'claude', reason: 'secretFile' }], stripped: [{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }], profilesPrivate: 0, pruned: 0,
     }),
-    backupPlan: async (id) => demoPlan(id, false),
-    backupRestore: async (id) => demoPlan(id, true),
+    backupPlan: async (id, different) => demoPlan(id, false, different),
+    backupRestore: async (id, _mark, different) => demoPlan(id, true, different),
   }
   return { get: () => state, refresh: () => set({}), calls }
 }

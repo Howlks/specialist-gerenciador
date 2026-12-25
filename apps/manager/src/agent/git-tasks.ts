@@ -22,7 +22,8 @@ export type GitTask =
   | { tool: 'gitInfo'; place: ToolPlace }
   /** `sent`: the plan the person confirmed; null: only the plan. */
   | ({ tool: 'gitPush'; sent: GitSent | null } & GitRequest)
-  | ({ tool: 'gitPull' } & GitRequest)
+  /** `different`: the person asked for the other version of what is here too (core/git-backup.md R28). */
+  | ({ tool: 'gitPull'; different: boolean } & GitRequest)
 
 export interface GitResults {
   gitInfo: GitBackupInfo
@@ -67,7 +68,7 @@ function pullView(p: PullPlan): GitPullView {
   const refused = shown(p.refused).map((r) => ({ id: r.id, ai: r.ai, ...('policy' in r ? { by: 'policy' as const, why: refusalText(r.policy) } : { by: 'curation' as const, why: { pt: blockedNote(r.blocked, 'pt'), en: blockedNote(r.blocked, 'en') } }) }))
   const items = shown(p.result.items).map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error, { exact: true }) } : {}) }))
   const risk = p.risk.map((m) => m.id)
-  return { remote: p.remote, branch: p.branch, items, profiles: p.result.profiles, refused, risk, connectors: shown(p.connectors), changes: p.changes, mark: digest([p.remote, p.branch, p.head, items.map((i) => [i.id, i.ai, i.status]), p.result.profiles, refused, risk, p.connectors]) }
+  return { remote: p.remote, branch: p.branch, items, profiles: p.result.profiles, refused, risk, connectors: shown(p.connectors), different: p.different, changes: p.changes, mark: digest([p.remote, p.branch, p.head, items.map((i) => [i.id, i.ai, i.status]), p.result.profiles, refused, risk, p.connectors]) }
 }
 
 export function gitInfo({ place }: Extract<GitTask, { tool: 'gitInfo' }>, git: GitRunner = systemGit()): GitBackupInfo {
@@ -109,10 +110,10 @@ export function gitPush({ place, lang, url, policies, sent }: Extract<GitTask, {
   }
 }
 
-export function gitPull({ place, lang, url, policies }: Extract<GitTask, { tool: 'gitPull' }>, git: GitRunner = systemGit()): GitResults['gitPull'] {
+export function gitPull({ place, lang, url, policies, different }: Extract<GitTask, { tool: 'gitPull' }>, git: GitRunner = systemGit()): GitResults['gitPull'] {
   try {
     return inLanguage(lang, () => {
-      const plan = planPull(gitController(place), { catalog: place.catalog, policies, git, ...(url === null ? {} : { url }) })
+      const plan = planPull(gitController(place), { catalog: place.catalog, policies, different, git, ...(url === null ? {} : { url }) })
       return { ok: true, plan, view: pullView(plan) }
     })
   } catch (e) {

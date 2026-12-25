@@ -148,7 +148,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (50)
+### core (51)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
@@ -180,6 +180,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Hosted connector](core/hosted-connector.md)
 - [Install plan](core/install-plan.md)
 - [Item guide in plain words](core/item-guide.md)
+- [Items of one name in the copies](core/same-name-in-copies.md)
 - [MCP connector](core/mcp-connector.md)
 - [Media: preview and creator videos](core/media.md)
 - [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
