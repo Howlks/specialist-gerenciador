@@ -39,7 +39,7 @@ R22. In a narrow window (760 px or less) a settings row keeps its text at a read
 - `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
-- `apps/manager/src/agent/start.ts:91` — `base` on start; `:99` system and per-call language; `:166` version switch without a window
+- `apps/manager/src/agent/start.ts:92` — `base` on start; `:99` system and per-call language; `:166` version switch without a window
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch

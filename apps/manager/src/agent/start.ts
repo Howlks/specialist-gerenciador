@@ -20,6 +20,7 @@ import { createEvents } from './events.ts'
 import { buildPath, loginShellPath } from './exec.ts'
 import { detectLang, inWindowLanguage, resolveLang } from './lang.ts'
 import { createLog, errorTextWithoutPath } from './log.ts'
+import { createProfiles, readProfileRequest } from './profiles.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
 import { PROGRAM_LIMIT, createSystem } from './system.ts'
@@ -186,7 +187,8 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     knownItem: (id) => !!c.index.byId[id],
     emit: (s) => events.emit('account', s),
   })
-  const rpc = createRpc({ c, ctx, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
+  const profiles = createProfiles({ ctx, catalog: () => c.catalog })
+  const rpc = createRpc({ c, ctx, profiles, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
   const uiDir = join(o.distDir, 'interface')
   const server = createLocalServer({
     port,
@@ -198,6 +200,10 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     events,
     log,
     onRequest: (ids) => c.handleRequest(ids, 'app'),
+    onProfileRequest: (body) => {
+      const r = readProfileRequest(body)
+      return r && profiles.canShow(r) ? { window: events.sendProfile(r) } : null
+    },
     onShutdown: () => void shutDown(0),
     windowsFile: join(ctx.data, 'windows.json'),
     onWindowRequest: () => void system.openWindow(enterUrl('/')),

@@ -35,6 +35,19 @@ function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
 
+/** `profile` with a yes to its question, which the spawned terminal cannot answer. */
+async function confirmed(fakeHome: ReturnType<typeof createFakeHome>, args: string[], flags: Record<string, string | true> = {}) {
+  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, catalog })
+  const lines: string[] = []
+  const log = vi.spyOn(console, 'log').mockImplementation((s = '') => void lines.push(String(s)))
+  try {
+    const code = await profile(ctl, args, flags, { policy: () => ({ sources: [] }) as never, asking: { confirm: async () => true, inWindow: async () => false } })
+    return { code, out: lines.join('\n') }
+  } finally {
+    log.mockRestore()
+  }
+}
+
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 
 describe('arguments', () => {
@@ -440,14 +453,17 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile enables and disables, and --restore leaves everything as before', () => {
+  it('profile enables and disables, and --restore leaves everything as before', async () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
     expect(photo()).toEqual(before)
-    const p = run(fakeHome, 'profile', 'video')
+    // Nobody to ask: the real terminal exits with 1 and changes nothing.
+    expect(run(fakeHome, 'profile', 'video')).toMatchObject({ code: 1, out: expect.stringContaining('Nada mudou') })
+    expect(photo()).toEqual(before)
+    const p = await confirmed(fakeHome, ['video'])
     expect(p.code).toBe(0)
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(p.out).toContain('roteador: specialist-agent (MCP)')
@@ -456,7 +472,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
-    const rollback = run(fakeHome, 'profile', '--restore')
+    const rollback = await confirmed(fakeHome, [], { restore: true })
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
     expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
@@ -535,7 +551,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(existsSync(join(fakeHome.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })
 
-  it('library stashes and restores by name, and pinning applies to the profiles', () => {
+  it('library stashes and restores by name, and pinning applies to the profiles', async () => {
     const fakeHome = createFakeHome()
     const toml = readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')
     expect(run(fakeHome, 'library', 'store', 'blender', '--ai', 'codex').code).toBe(0)
@@ -545,7 +561,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(run(fakeHome, 'library', 'store').code).toBe(1)
     expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
     expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
-    run(fakeHome, 'profile', 'dados')
+    await confirmed(fakeHome, ['data'])
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
   })
 })

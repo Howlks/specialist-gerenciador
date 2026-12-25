@@ -194,6 +194,22 @@ describe('applying and going back (R16, R17, R19)', () => {
     expect(snapshot(a.home)).toEqual(before)
   })
 
+  test('a request from the terminal is shown for a known profile, an AI of this computer and, to go back, an active one', async () => {
+    const a = agent()
+    const p = createProfiles({ ctx: createEnv({ home: a.home, os: 'linux', env: {} }), catalog: () => cat })
+    const before = snapshot(a.home)
+    expect(p.canShow({ profile: { id: 'video', ai: 'claude' } })).toBe(true)
+    expect(p.canShow({ profile: { id: 'nope', ai: 'claude' } })).toBe(false)
+    expect(p.canShow({ profile: { id: 'video', ai: 'codex' } })).toBe(false)
+    expect(p.canShow({ restore: { ai: 'claude' } })).toBe(false)
+    expect(snapshot(a.home)).toEqual(before)
+    const c = (await a.call<ProfileChange>('profilePreview', ['video', 'claude']))!
+    await a.call('profileApply', ['video', 'claude', shown(c)])
+    expect((await a.run()).ok).toBe(true)
+    expect(p.canShow({ restore: { ai: 'claude' } })).toBe(true)
+    expect(p.canShow({ restore: { ai: 'cursor' } })).toBe(false)
+  })
+
   test('without the window key nothing is written nor queued', async () => {
     const a = agent()
     const before = snapshot(a.home)

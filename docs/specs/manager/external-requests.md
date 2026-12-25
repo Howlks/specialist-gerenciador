@@ -8,7 +8,7 @@ The website, the terminal and the MCP connector install nothing. They hand a req
 
 ## Rules
 
-R1. `POST /api/request {ids}`: from 1 to 200 ids, each one a text with fewer than 120 characters; otherwise 400 `ids`. It does not remove repeats nor check the id format. The action is always install, with source `app`.
+R1. `POST /api/request {ids}`: from 1 to 200 ids, each one a text with fewer than 120 characters; otherwise 400 `ids`. It does not remove repeats nor check the id format. The action is always install, with source `app`. A profile request uses the same path and is another thing (`core/profile-requests.md`).
 R2. The agent drops what it does not know: in roll back, a key that is not in the last read of what is installed; in the other actions, an id outside the catalog. If nothing is left, nothing happens.
 R3. There is only one pending request. A new request replaces the previous one, which is not announced unless its modal is open (R18).
 R4. Accepted request: `request` event to the open windows. With no open window, the agent opens one.
@@ -32,8 +32,8 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:397` — `ROUTES.request` (the `/api/request` path)
-- `apps/manager/src/agent/start.ts:200` — `onRequest`: `/api/request` becomes a request with source `app`
+- `apps/manager/src/agent/server.ts:399` — `ROUTES.request` (the `/api/request` path)
+- `apps/manager/src/agent/start.ts:202` — `onRequest`: `/api/request` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:253` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:156` — `inWindow`; `:364` and `:368` — `decode` and `dismissRequest`; `:538` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:19` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes

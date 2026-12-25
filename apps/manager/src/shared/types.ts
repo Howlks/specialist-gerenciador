@@ -626,6 +626,9 @@ export interface PlanRequest {
   action?: RequestAction
 }
 
+/** The terminal asks the window to apply a profile or to go back (core/profile-requests.md): only the id and the AI, the plan comes from `profilePreview` or `restorePreview`. */
+export type ProfileRequest = { profile: { id: string; ai: Ai } } | { restore: { ai: Ai } }
+
 export interface Progress {
   kind: 'check' | 'usage'
   done: number

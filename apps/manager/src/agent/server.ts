@@ -16,7 +16,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 
 import { PLAYER_ORIGINS, THUMBNAIL_ORIGIN } from '@specialist-agent/core/media'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
-import { CLAIM_FRAGMENT, COOKIE, ROUTES, WINDOW_HEADER } from '../shared/routes.ts'
+import { CLAIM_FRAGMENT, COOKIE, PROFILE_REQUESTS, ROUTES, WINDOW_HEADER } from '../shared/routes.ts'
 import { SITE_ORIGIN } from '../shared/site.ts'
 import type { Events } from './events.ts'
 import { writeText } from './files.ts'
@@ -102,6 +102,8 @@ export interface ServerOptions {
   log: Log
   /** Install request coming from the terminal or the MCP connector. */
   onRequest?: (ids: string[]) => void
+  /** Profile request from the terminal: whether a window shows it, or null when the request is not valid (core/profile-requests.md R1). */
+  onProfileRequest?: (body: unknown) => { window: boolean } | null
   onShutdown?: () => void
   /** Where to keep the digest (sha256) of the window keys, so they stay valid after a restart. Without it, only in memory. */
   windowsFile?: string | null
@@ -333,11 +335,11 @@ export function createLocalServer(o: ServerOptions) {
   }
 
   /** The API. */
-  async function api(req: IncomingMessage, res: ServerResponse, route: string) {
+  async function api(req: IncomingMessage, res: ServerResponse, route: string, query: URLSearchParams) {
     const reply = (status: number, body: unknown) => json(res, status, body)
     if (!originOk(req)) return reply(403, { error: 'origin' })
     if (!authenticated(req)) return reply(401, { error: 'no-session' })
-    if (route === ROUTES.events && req.method === 'GET') return o.events.connect(res, o.version)
+    if (route === ROUTES.events && req.method === 'GET') return o.events.connect(res, o.version, { profiles: query.has(PROFILE_REQUESTS) })
     // The window checks whether the session is still valid (the 401 above already responds when it is not).
     if (route === ROUTES.session && req.method === 'GET') return reply(200, { ok: true })
     if (req.method !== 'POST') return reply(405, { error: 'method' })
@@ -395,6 +397,10 @@ export function createLocalServer(o: ServerOptions) {
       return reply(200, { ok: true })
     }
     if (route === ROUTES.request) {
+      if (body && typeof body === 'object' && ('profile' in body || 'restore' in body)) {
+        const r = o.onProfileRequest?.(body)
+        return r ? reply(200, { ok: true, window: r.window }) : reply(400, { error: 'profile' })
+      }
       const ids = (body as { ids?: unknown })?.ids
       if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every((i) => typeof i === 'string' && i.length < 120)) return reply(400, { error: 'ids' })
       o.onRequest?.(ids as string[])
@@ -435,7 +441,7 @@ export function createLocalServer(o: ServerOptions) {
       res.writeHead(302, { Location: `${destination}#${CLAIM_FRAGMENT}=${newClaim()}`, 'Cache-Control': 'no-store' })
       return res.end()
     }
-    if (route.startsWith('/api/')) return api(req, res, route)
+    if (route.startsWith('/api/')) return api(req, res, route, url.searchParams)
     if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, { error: 'method' })
     return serveFile(req, res, route)
   }

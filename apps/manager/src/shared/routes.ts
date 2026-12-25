@@ -16,7 +16,7 @@ export const ROUTES = {
   window: '/api/window',
   /** POST: a window without the key asks the agent to open one that can confirm. */
   newWindow: '/api/new-window',
-  /** POST `{ ids }`: an install request from the terminal or the MCP connector. */
+  /** POST `{ ids }`: an install request from the terminal or the MCP connector. `{ profile }` or `{ restore }`: a profile request, answered with `{ ok, window }`. */
   request: '/api/request',
   /** POST, terminal only: a new single-use entry code, `{ code }`. */
   entry: '/api/entry',
@@ -34,6 +34,9 @@ export const COOKIE = 'sa_session'
 
 /** The URL fragment that carries the window key claim after entering (`#sa-window=<claim>`). */
 export const CLAIM_FRAGMENT = 'sa-window'
+
+/** The parameter of the events address of a window that shows a profile request (core/profile-requests.md R2): only those receive one. */
+export const PROFILE_REQUESTS = 'profile-requests'
 
 /** The first event of every events connection, with the agent version: a window that dropped reloads on it. */
 export const READY_EVENT = 'ready'

@@ -1,13 +1,19 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
-// profile --restore goes back to the state before the first profile. The profiles are specialist-context's.
+// profile --restore goes back to the state before the first profile. The profiles are specialist-context's. Nothing changes
+// before the user confirms, in the open window or here (core/profile-requests.md R3).
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai, type ChangeResult } from 'specialist-context'
+import { currentOS } from '@specialist-agent/core/hardware'
 import type { Catalog } from '@specialist-agent/core/types'
+import type { ProfileRequest } from '@specialist-agent/manager/shared/types'
+import { askProfile } from '../agent/open.ts'
+import { agentPaths } from '../agent/paths.ts'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
+import { cacheCost, cacheText } from '../cache-cost.ts'
 import { getCatalog, loadCliCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
 import { contextPolicy, stopContextChange, type ContextPolicy } from '../policy.ts'
-import { CLI, c, say, tilde } from '../ui.ts'
+import { CLI, ask, c, isInteractive, isYes, say, tilde, wrap } from '../ui.ts'
 import { showChange } from './library.ts'
 import { showExplanation } from './profile-explain.ts'
 import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
@@ -54,7 +60,66 @@ function askedAis(ctl: ContextController, flags: Flags): Ai[] {
   return [present.includes('claude') ? 'claude' : present[0] || 'claude']
 }
 
-export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps; policy?: () => ContextPolicy } = {}): Promise<number> {
+/** How the user confirms a change of profile. */
+export interface ProfileConfirm {
+  /** Asks in the terminal; null without an interactive one, and then nothing changes. */
+  confirm: ((question: string) => Promise<boolean>) | null
+  /** Hands the request to an open window of the manager; false when there is none. */
+  inWindow: (request: ProfileRequest) => Promise<boolean>
+}
+
+/** Nobody to ask: nothing changes. */
+const NOBODY: ProfileConfirm = { confirm: null, inWindow: async () => false }
+
+const changeIds = (list: readonly ChangeResult[]) => JSON.stringify(list.map((r) => [r.ai, r.enable.map((i) => i.id).sort(), r.store.map((i) => i.id).sort()]))
+
+/** Shows the change, asks and applies it. `run` gives null for an AI with nothing to go back to; null: no AI had anything. */
+async function change(ctl: ContextController, ais: readonly Ai[], flags: Flags, o: ProfileConfirm, run: (ai: Ai, simulate: boolean) => ChangeResult | null, request: (ai: Ai) => ProfileRequest): Promise<{ code: number; changed: boolean } | null> {
+  const plan = () => ais.flatMap((ai) => run(ai, true) ?? [])
+  const shown = plan()
+  if (!shown.length) return null
+  // The window confirms one AI at a time; for more than one, the question stays here.
+  if (!flags.dryRun && shown.length === 1 && (await o.inWindow(request(shown[0]!.ai)))) {
+    say()
+    say(c.bold(tx('  Confirme na janela do Specialist Agent. Nada mudou ainda.', '  Confirm in the Specialist Agent window. Nothing has changed yet.')))
+    say()
+    return { code: 0, changed: false }
+  }
+  for (const r of shown) {
+    showChange(r)
+    const cost = cacheCost(ctl, r)
+    if (cost) say(c.yellow(wrap(cacheText(cost), 4)))
+  }
+  if (flags.dryRun) return { code: shown.some((r) => r.errors.length) ? 1 : 0, changed: false }
+  say()
+  if (!o.confirm) {
+    say(c.yellow(wrap(tx('Preciso de um terminal interativo para perguntar. Nada mudou.', 'An interactive terminal is needed to ask. Nothing changed.'), 2)))
+    say()
+    return { code: 1, changed: false }
+  }
+  if (!(await o.confirm(tx('  Aplicar agora? [s/N] ', '  Apply now? [y/N] ')))) {
+    say(c.dim(tx('  Cancelado. Nada mudou.', '  Cancelled. Nothing changed.')))
+    say()
+    return { code: 0, changed: false }
+  }
+  // What applies is what was shown: the computer may have changed while the question was open.
+  if (changeIds(plan()) !== changeIds(shown)) {
+    say(c.yellow(wrap(tx('Os itens instalados mudaram enquanto você decidia. Nada mudou: rode o comando de novo.', 'The installed items changed while you were deciding. Nothing changed: run the command again.'), 2)))
+    say()
+    return { code: 1, changed: false }
+  }
+  let failed = false
+  for (const { ai } of shown) {
+    const r = run(ai, false)
+    if (!r) continue
+    showChange(r)
+    failed ||= r.errors.length > 0
+  }
+  return { code: failed ? 1 : 0, changed: true }
+}
+
+export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps; policy?: () => ContextPolicy; asking?: ProfileConfirm } = {}): Promise<number> {
+  const { asking = NOBODY } = share
   const [name, ...others] = rest
   const action = name ? lookUp(PROFILE_ACTIONS, name) : undefined
   checkProfileFlags(action, flags)
@@ -78,17 +143,11 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     if (name) throw new UsageError(tx('--restore não recebe nome de perfil.', '--restore does not take a profile name.'))
     // Every AI is checked before the first one changes.
     if (stops((ai) => ctl.restore(ai, { simulate: true }))) return 1
-    let nothing = true
-    for (const ai of askedAis(ctl, flags)) {
-      const r = ctl.restore(ai, { simulate: !!flags.dryRun })
-      if (!r) continue
-      nothing = false
-      showChange(r)
-    }
-    if (nothing) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
-    else if (!flags.dryRun) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
+    const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.restore(ai, { simulate }), (ai) => ({ restore: { ai } }))
+    if (!done) say(c.dim(tx(`  Nenhum perfil ativo. Para devolver tudo da biblioteca: ${CLI} library return --all`, `  No active profile. To return everything from the library: ${CLI} library return --all`)))
+    else if (done.changed && !done.code) say(c.green(tx('\n  ✓ Voltou ao que era antes dos perfis.', '\n  ✓ Back to how it was before the profiles.')))
     say()
-    return 0
+    return done?.code ?? 0
   }
   if (!name) return list(ctl)
   if (action) {
@@ -100,22 +159,20 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   }
   if (others.length) throw new UsageError(tx(`Um perfil por vez. Sobrou: ${others.join(' ')}`, `One profile at a time. Left over: ${others.join(' ')}`))
   if (stops((ai) => ctl.applyProfile(name, ai, { simulate: true }))) return 1
-  let failed = false
-  for (const ai of askedAis(ctl, flags)) {
-    const r = ctl.applyProfile(name, ai, { simulate: !!flags.dryRun })
-    showChange(r)
-    failed ||= r.errors.length > 0
-  }
-  if (!flags.dryRun) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
+  const done = await change(ctl, askedAis(ctl, flags), flags, asking, (ai, simulate) => ctl.applyProfile(name, ai, { simulate }), (ai) => ({ profile: { id: name, ai } }))
+  if (done?.changed) say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))
   say()
-  return failed ? 1 : 0
+  return done?.code ?? 0
 }
 
 /** `profile import --update` downloads the catalog first, and the controller and the preview use that one. */
 export async function cmdProfile(rest: string[], flags: Flags): Promise<number> {
   const action = rest[0] ? lookUp(PROFILE_ACTIONS, rest[0]) : undefined
   checkProfileFlags(action, flags)
-  if (action !== 'export' && action !== 'import') return profile(openController(), rest, flags)
+  if (action !== 'export' && action !== 'import') {
+    const asking: ProfileConfirm = { confirm: isInteractive() ? async (q) => isYes(await ask(q)) : null, inWindow: (request) => askProfile(agentPaths(currentOS(process.platform)), request) }
+    return profile(openController(), rest, flags, { asking })
+  }
   let catalog: Catalog | null
   try {
     // An exported code is made to be shared: it only knows the public items (core/private-catalog.md).

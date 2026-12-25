@@ -18,14 +18,14 @@ R11. With `teto` set and `total` above it, `ver_contexto` returns `proposta`: th
 R12. The `tokens` of `recommend` and `ver_contexto` come from the inventory, which follows `core/controller-cost-measurement.md` R11: in Claude Code with tool search on, an MCP connector counts only the names. The advisor never writes `ENABLE_TOOL_SEARCH`. With search on, an MCP connector does not go into `guardar` or `proposta`. With it off, `ver_contexto` returns `dica` to turn it on (`core/controller-cost-measurement.md` R16).
 
 **Change**
-R13. Only `activate_profile` and `restaurar_contexto` lead to a change on disk, and neither changes anything in the call: each returns the plan (`enabled`, `stored`, `savings`) and the terminal `command`, as in `core/mcp-connector.md` R9. The request to the window (the user confirms there, the agent starts if it is stopped, and without a window the terminal asks) belongs to `manager/profiles-screen.md` R20 to R23: this spec creates no profile request. Changes `core/mcp-connector.md` R9 and the table, and `core/controller-profiles.md` R25.
-R14. `restaurar_contexto` (MCP), with no active profile, returns `restaurado: false`. With an active profile, it returns the simulation of `restaurar` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)): `enabled` (ids), `stashed` (count) and `economia`, with `comando` `specialist-agent profile --restore`, and changes nothing (R13).
+R13. Done: `activate_profile` and `restore_profile` return the plan and the terminal `command`, change nothing and send nothing (`core/profile-requests.md` R4). No other tool leads to a change on disk.
+R14. Done, with the English name `restore_profile` and `active: false` when no profile is active (`core/profile-requests.md` R4).
 R15. The `stash` of `recommend` and the `proposta` of R11 never include an item from `fixos` or a plugin with hooks (`isPinned`, [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)).
 
 **Outside the connector**
 R16. `recommend` and `ver_contexto` make no network request and do not write to disk: the order of `instalar` uses only the loaded catalog (R5).
 R18. The build writes `tok` into each item of the generated catalog: the estimate of the listing line with the description from `SKILL.md`, or with the plugin's parts, read from the shallow clone that `scripts/security.mjs:99` already makes, with the library's formula for an installed item (`listingCost` of specialist-context, built on `estimateTokens`). An item without a clone has no `tok`. Done for the build: the field is `core/catalog-format.md` R21 and the reading is `operations/catalog-security.md` R28 (`packages/core/src/node/catalog-tokens.ts`). Still planned, with `recommend`: `instalar` returns `tokens` equal to `tok` with `estimado: true` (the text shows `~`); without `tok`, `tokens` is `null`. `ctx` does not change: the site reads it.
-R19. `profile <nome>` and `profile --restore` in the terminal show what changes and ask `[s/N]` before writing, as in `core/cli-install.md` R10, but without `--yes`: the question always shows (`core/shared-profiles.md` R20). Any answer other than yes cancels with 0 and nothing changes. `--dry-run` does not ask. Without an interactive terminal, it exits with 1 and nothing changes. With the agent running and a window connected, the question moves to the window (`manager/profiles-screen.md` R22).
+R19. Done: `profile <name>` and `profile --restore` show what changes and ask before writing, in the window or in the terminal (`core/profile-requests.md` R3).
 
 ## Files
 
@@ -36,7 +36,6 @@ R19. `profile <nome>` and `profile --restore` in the terminal show what changes 
 - [specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts) — threshold in `suggestProfile` (R6); [specialist-context types.ts:162](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/types.ts#L162) — `ProfilesConfig` with `budget` and `router` (R2, R9)
 - `packages/core/src/node/context-controller.ts:38-49` — router description and body with `recommend` (R2); [specialist-context tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/tokens.ts) — item estimate (R18)
 - `scripts/security.mjs:107` — the clone's `tokens`, which `tok` comes from; `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok`; `scripts/public-catalog.mjs:53` — `tok` in the public catalog (R18)
-- `packages/cli/src/commands/profile.ts:42` — the question before writing (R19)
 
 ## Tests
 
@@ -48,7 +47,7 @@ R19. `profile <nome>` and `profile --restore` in the terminal show what changes 
 ## Known failures
 
 - The router cites only `find_skills`, `load_skill` and `activate_profile` (`packages/core/src/node/context-controller.ts:38-49`), and it goes away when the library empties with no active profile ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)).
-- `profile <nome>` writes without asking (`packages/cli/src/commands/profile.ts:69`). `activate_profile` already only simulates and returns the `command` (`packages/cli/src/mcp/context-tools.ts:78`), and an unknown MCP client no longer becomes Claude Code (`packages/cli/src/context-controller.ts:38`): R13 starts from `core/mcp-connector.md` R9 and R12.
+- An unknown MCP client no longer becomes Claude Code (`packages/cli/src/context-controller.ts:38`).
 - The catalog has no token cost yet: the build writes `tok` (R18), but the records in `data/security.json` were read before the estimate, so no item has it until the next run of the security scan reads every repository again (`operations/catalog-security.md` R5, R28). Until then only `ctx` (0 to 4), in 88 of the 152 items, which the site adds up in "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`).
 - Specialist Agent's own connector is never measured ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)): in the inventory it counts as the average of 10 tools ([specialist-context tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/tokens.ts)), not its own.
 - The controller's library and profiles do not sync with the synced account: it has no such fields (`packages/sync/src/profile.ts:57-68`).

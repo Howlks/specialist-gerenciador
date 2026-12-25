@@ -174,9 +174,14 @@ describe('the terminal in English', () => {
     inEnglish('profile web --explain')
     await profile(createContextController({ home: h, project: null, catalog: null }), ['web'], { explain: true })
     inEnglish('profile web --explain without a catalog')
+    const asking = (yes: boolean, window = false) => ({ asking: { confirm: async (q: string) => (console.log(q), yes), inWindow: async () => window } })
     await profile(ctl, ['web'], {})
+    await profile(ctl, ['web'], {}, asking(false))
+    await profile(ctl, ['web'], {}, asking(true, true))
+    inEnglish('profile web without a yes')
+    await profile(ctl, ['web'], {}, asking(true))
     inEnglish('profile web')
-    await profile(ctl, [], { restore: true })
+    await profile(ctl, [], { restore: true }, asking(true))
     inEnglish('profile --restore')
     await profile(ctl, ['pin', 'notes'], {})
     inEnglish('profile pin')
@@ -286,7 +291,7 @@ describe('the terminal in English', () => {
     const fromCatalog = (item: object, response: Response | Error = new Response(body), flags = {}) =>
       rules(() => ctl, ['install', 'rule-brief'], flags, {
         ...answer(true),
-        catalog: async () => ({ catalog: { ...catalog, items: [item as typeof rule & (typeof catalog.items)[number]] } }),
+        catalog: async () => ({ catalog: { ...localizeCatalog(catalog, 'en'), items: [item as typeof rule & (typeof catalog.items)[number]] } }),
         fetch: (async () => {
           if (response instanceof Error) throw response
           return response
@@ -411,7 +416,7 @@ describe('the terminal in English', () => {
     const calls: [string, Record<string, unknown>][] = [
       ['search_catalog', { query: 'video' }], ['get_item', { id: 'comfyui' }], ['get_item', { id: 'nope' }], ['list_packs', {}], ['check_pc', {}],
       ['install_plan', { ids: ['pack:canal'] }], ['install_plan', { ids: [] }], ['open_in_app', { ids: ['ollama'] }], ['find_skills', { task: 'notes' }],
-      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }],
+      ['load_skill', { id: 'nope' }], ['activate_profile', { name: 'web' }], ['activate_profile', { name: 'nope' }], ['restore_profile', {}],
       ['recommend', { task: 'edit a video with captions' }], ['recommend', { task: 'zzzz' }], ['recommend', {}],
     ]
     for (const [name, args] of calls) {

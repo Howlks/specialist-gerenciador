@@ -27,6 +27,7 @@ import type {
   PlanRequest,
   ProfileChange,
   ProfileDraft,
+  ProfileRequest,
   ProfileSaved,
   ProfilesView,
   Progress,
@@ -181,6 +182,8 @@ export interface SaEvents {
   usage: UsageByDays | null
   /** null: the pending request is gone (confirmed or discarded). */
   request: PlanRequest | null
+  /** Sent only to the windows that say they show it (`PROFILE_REQUESTS`); nothing is kept. */
+  profileRequest: ProfileRequest
   catalog: Catalog
   feed: Feed
   /** The community packs, when a newer file came from the site (community.md R2). */
@@ -220,5 +223,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'profileRequest', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
 
