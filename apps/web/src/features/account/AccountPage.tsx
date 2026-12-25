@@ -44,7 +44,7 @@ export function AccountPage() {
     body = <Sections account={account} />
   }
   return (
-    <div className={s.page}>
+    <div className={s.page} data-filling={mounted ? undefined : ''}>
       <div className={s.head}>
         <h1>{T.t('account.page')}</h1>
         {signedIn && <p className="note">{T.t('account.pageSub')}</p>}

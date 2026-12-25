@@ -257,7 +257,7 @@ export function ReceivedPack() {
   const name = pasted === null && search !== null ? nameInUrl(search) : ''
   const sub = own ? 'rp.pcSub' : profile ? 'pf.sharedSub' : read?.ids.length ? 'rp.sub' : 'rp.emptySub'
   return (
-    <div className="screen">
+    <div className="screen" data-filling={code === null ? '' : undefined}>
       <SectionHeader title={T.t(own ? 'rp.pcTitle' : profile ? 'pf.sharedTitle' : 'rp.title')} sub={code === null ? undefined : T.t(sub)} primary />
       {/* The name is the sender's text: plain, short and said to be theirs (R12). */}
       {name && !own && !!read?.ids.length && <p className={s.sentName}>{T.t('rp.named', { x: name })}</p>}
