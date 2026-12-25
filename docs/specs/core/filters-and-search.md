@@ -33,6 +33,7 @@ R21. Synonyms (`searchSynonyms`, with the tables of [find-your-pack.md](../site/
 R22. `bestPacks` gives the packs a search finds, best first (points, then summed stars), 3 at most by default, none without a search: "react" puts `agencia` first. Explore shows them above the items ([explore-and-filters.md](../site/explore-and-filters.md) R34).
 R23. `packages/core/src/ais.ts` is the one list of the AIs and their names (`INSTALL_AIS`, `AI_LABEL`, `OTHER_AIS`). The filter values and labels, the install box, the home page strip, the manager and every sentence of the site that names the AIs (`aiSentence`) come from it: a new AI is a line there. `AI_LIMITS` says what does not work in all of them. The files that cannot call it (READMEs, the npm description, the slogans) are kept equal by `packages/core/test/ai-texts.test.ts`. A test keeps it equal to the list of the `specialist-context` library.
 R24. A search that names an AI (its id, its name, with or without the part in parentheses) finds what works with it: each of those words gets 2 (a tag's weight) in an entry with that `target`.
+R25. With `chatgpt` chosen in the `target` group and the `relevance` order, a connector on an https address (`hosted`), which goes inside the chat, comes before the programs that only work next to it; search points still come first, and each part goes by stars.
 
 ## Files
 

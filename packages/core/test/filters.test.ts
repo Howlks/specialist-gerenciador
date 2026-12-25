@@ -264,6 +264,22 @@ describe('sort order', () => {
   })
 })
 
+describe('ChatGPT chosen (R25)', () => {
+  const order = (f: Partial<Filter>) => filterEntries(ITEMS, withChange(f), ctx).list
+  it('what goes inside the chat comes first, by stars, then the programs that work next to it', () => {
+    const list = order({ f: { target: ['chatgpt'] } })
+    const hosted = list.filter((e) => e.attrs.hosted)
+    expect(hosted.length).toBeGreaterThan(3)
+    expect(list.slice(0, hosted.length)).toEqual(hosted)
+    expect(ids(list).indexOf('figma-mcp')).toBeLessThan(ids(list).indexOf('codex-cli'))
+    for (const part of [hosted, list.slice(hosted.length)]) expect(part.every((e, i) => !i || part[i - 1]!.attrs.stars >= e.attrs.stars)).toBe(true)
+  })
+  it('another order, another AI and no AI stay as they were', () => {
+    const byStars = (l: Entry[]) => l.every((e, i) => !i || l[i - 1]!.attrs.stars >= e.attrs.stars)
+    for (const f of [{ order: 'stars', f: { target: ['chatgpt'] } }, { f: { target: ['cursor'] } }, {}] as Partial<Filter>[]) expect(byStars(order(f))).toBe(true)
+  })
+})
+
 describe('address', () => {
   it('round-trips through the URL, without losing the other parameters', () => {
     let f = withChange({ q: 'voz', minStars: 500, days: 30, fits: true, order: 'size' })

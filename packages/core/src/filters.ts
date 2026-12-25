@@ -147,6 +147,8 @@ export interface Attributes {
   /** Megabytes to download and install, or null if it cannot be known. */
   sizeMb: number | null
   funding: boolean
+  /** A connector on an https address: it goes inside the chat itself (R25). Always false for a pack. */
+  hosted: boolean
 }
 
 /** An item or pack ready to filter: attributes and the search words. */
@@ -233,12 +235,13 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   const hasModels = !!m.models
   const runsLocally = m.env.includes('app') && (hasModels || m.cats.includes('local'))
 
+  const hosted = m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))
   const target: string[] = []
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) target.push('claude-code')
   if (m.env.includes('chat')) target.push('claude-app')
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
   target.push(...worksInAis(m))
-  if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
+  if (hosted) target.push('chatgpt')
   if (m.env.includes('app')) target.push('other')
   target.push(...toList(m.targets).filter((a) => TARGETS.includes(a)))
 
@@ -288,6 +291,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
     created: toTime(gh.created),
     sizeMb,
     funding: !!gh.funding,
+    hosted,
   }
 }
 
@@ -336,6 +340,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
     created: Math.max(0, ...items.map((a) => a.created)),
     sizeMb,
     funding: items.some((a) => a.funding),
+    hosted: false,
   }
 }
 
@@ -619,7 +624,7 @@ export interface FilterResult {
   points: Map<string, number>
 }
 
-const comparator = (order: SortOrder, points: Map<string, number>, c: FilterContext) => {
+const comparator = (order: SortOrder, points: Map<string, number>, c: FilterContext, chosen: readonly string[] = []) => {
   const en = c.lang === 'en'
   const name = (e: Entry) => (en ? e.nameEn : e.name)
   const size = (e: Entry) => e.attrs.sizeMb ?? Infinity
@@ -627,8 +632,10 @@ const comparator = (order: SortOrder, points: Map<string, number>, c: FilterCont
   // Unknown weekly gain goes to the end, like an unknown size.
   const gain = (e: Entry) => e.attrs.trending ?? -Infinity
   const score = (e: Entry) => e.attrs.score ?? -Infinity
+  // With ChatGPT chosen, what goes inside it comes before the programs that only work next to it (R25).
+  const inside = (e: Entry) => (chosen.includes('chatgpt') && e.attrs.hosted ? 1 : 0)
   const table: Record<SortOrder, (a: Entry, b: Entry) => number> = {
-    relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
+    relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || inside(b) - inside(a) || byStars(a, b),
     stars: byStars,
     trending: (a, b) => (gain(a) === gain(b) ? 0 : gain(b) > gain(a) ? 1 : -1) || byStars(a, b),
     updated: (a, b) => b.attrs.push - a.attrs.push || byStars(a, b),
@@ -671,7 +678,7 @@ export function filterEntries(entries: readonly Entry[], f: Filter, c: FilterCon
     if (onlyFailure === undefined || onlyFailure === 'days') for (const d of DAY_STEPS) if (!d || (e.attrs.push && c.now - e.attrs.push <= d * 864e5)) counts.days[d]!++
     if (onlyFailure === undefined || onlyFailure === 'stars') for (const s of STAR_STEPS) if (e.attrs.stars >= s && (!f.maxStars || e.attrs.stars <= f.maxStars)) counts.stars[s]!++
   }
-  list.sort(comparator(f.order, points, c))
+  list.sort(comparator(f.order, points, c, f.f.target))
   return { list, counts, points }
 }
 
