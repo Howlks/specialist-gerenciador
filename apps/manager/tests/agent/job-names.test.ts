@@ -33,7 +33,7 @@ test.each([
   const e = entry('Skills do Emil', 'emil')
   const steps = (x: Entry) => [{ k: 'header', key: x.key, label: x.name }]
   const c = {
-    index: { byId },
+    index: { byId }, installedIndex: { byId },
     catalog: { items: [], packs: [] },
     hw: null,
     entryByKey: () => e,

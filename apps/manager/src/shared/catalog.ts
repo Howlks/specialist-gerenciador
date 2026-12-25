@@ -117,4 +117,5 @@ export interface Catalog extends CoreCatalog {
   en: Partial<CatalogLabels> & { levels?: Record<string, string> }
   items: CatalogItem[]
   packs: Pack[]
+  newer?: CatalogItem[]
 }

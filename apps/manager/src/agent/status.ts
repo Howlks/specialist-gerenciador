@@ -195,7 +195,8 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
       }
     }
 
-    const git = entries.filter((e) => (e.source === 'skill' || e.source === 'folder') && e.commit && httpsRemote(e.remote))
+    // An item of a newer app is not compared: its released commit is one this version does not install (R26 of catalog-validate-download.md).
+    const git = entries.filter((e) => !e.newer && (e.source === 'skill' || e.source === 'folder') && e.commit && httpsRemote(e.remote))
     // A folder of an item with a released commit compares with it, without the network (R23): even a newer HEAD goes back to it.
     const released = new Map(git.map((e) => [e, releasedCommit(e, byId[e.itemId || ''])] as const))
     for (const e of git) {
@@ -212,13 +213,13 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     })
 
     // A program the catalog installs in an exact version goes to that one, never past it (R24): nothing to ask npm.
-    const pins = new Map(entries.flatMap((e) => (e.npm ? [[e, pinnedNpm(byId[e.itemId || ''], e.npm)] as const] : [])))
+    const pins = new Map(entries.flatMap((e) => (e.npm && !e.newer ? [[e, pinnedNpm(byId[e.itemId || ''], e.npm)] as const] : [])))
     for (const [e, pin] of pins) {
       if (!pin) continue
       put(e, !e.version ? { status: S.UNKNOWN } : cmpVersion(pin, e.version) > 0 ? { status: S.UPDATE, latest: pin } : { status: S.OK })
       tick(e.name)
     }
-    const npm = entries.filter((e) => e.npm && !pins.get(e))
+    const npm = entries.filter((e) => e.npm && !e.newer && !pins.get(e))
     if (npm.length) {
       const r = await exec.tool('npm', ['outdated', '-g', '--json'], { timeout: 60000 })
       const data = npmOutdated(r)

@@ -8,6 +8,7 @@ import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, localizeCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
 import { currentOS } from '@specialist-agent/core/hardware'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan, type Plan } from '@specialist-agent/core/plan'
@@ -196,6 +197,8 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   const programsNew = toInstall.filter((x) => !inContext(index.byId[x]))
   const change = ctl.applyProfile(profile, ai, { simulate: true })
   const policy = deps.policy ?? cliPolicy()
+  /** The policy also judges what only a newer app installs (core/catalog-validate-download.md R26). */
+  const judgedBy = { sources: policy, byId: indexCatalog(withNewer(catalog)).byId }
   let plan: Plan | null = null
   if (toInstall.length) {
     const os = deps.os ?? currentOS(process.platform)
@@ -225,7 +228,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   }
   // What it turns on and stashes answers to the policy too: the items already here and the ones it would install and stash.
   const newlyStashed = stashedNew.map((x) => ({ id: x, name: index.byId[x]?.name ?? x, catalogId: x }))
-  if (stopContextChange({ enable: change.enable, leave: [...change.store, ...newlyStashed] }, { sources: policy, byId: index.byId }, { pinHint: true })) return 1
+  if (stopContextChange({ enable: change.enable, leave: [...change.store, ...newlyStashed] }, judgedBy, { pinHint: true })) return 1
   const active = plan ? plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id) : []
   const advItems = advancedItems(toInstall, index.byId)
   const advPacks = advancedPacksFor(toInstall, catalog.packs)
@@ -316,7 +319,7 @@ export async function importProfile(ctl: ContextController, given: Catalog | nul
   }
   // Judged again: installing took its time, and what comes back is what is on the disk now.
   const now = ctl.applyProfile(id, ai, { simulate: true })
-  if (stopContextChange({ enable: now.enable, leave: now.store }, { sources: policy, byId: index.byId }, { pinHint: true })) return 1
+  if (stopContextChange({ enable: now.enable, leave: now.store }, judgedBy, { pinHint: true })) return 1
   const r = ctl.applyProfile(id, ai)
   showChange(r)
   say(c.dim(tx(`\n  Para voltar: ${CLI} profile --restore`, `\n  To go back: ${CLI} profile --restore`)))

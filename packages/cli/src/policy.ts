@@ -4,6 +4,7 @@ import { requirePolicy, type PolicyError } from '@specialist-agent/core/node/pol
 import { UNREAD, checkChange } from '@specialist-agent/core/change-check'
 import { policyRefusal, refusalText, refusedItems, type PolicySource, type RefusedItem } from '@specialist-agent/core/policy'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { commandRuns } from '@specialist-agent/core/command-runs'
@@ -70,7 +71,7 @@ export interface ContextPolicy {
 /** The policies for a change of what is on, stashed or installed; the catalog is read only when there is one. */
 export function contextPolicy(sources: readonly PolicySource[] = cliPolicy()): ContextPolicy {
   const catalog = sources.length ? cliCatalogOrNull() : null
-  return { sources, byId: catalog ? indexCatalog(catalog).byId : {} }
+  return { sources, byId: catalog ? indexCatalog(withNewer(catalog)).byId : {} }
 }
 
 /**
@@ -83,8 +84,10 @@ export function commandRefusal(command: readonly string[], sources: readonly Pol
   const catalog = cliCatalogOrNull()
   if (!catalog) return tx('há uma política da equipe, e não consegui ler o catálogo para conferir este conector', 'there is a team policy, and the catalog to check this connector with could not be read')
   const runs = commandRuns(command)
-  const ids = connectorItems({ command: command[0], args: command.slice(1) }, catalog.items)
-  const items = catalog.items.filter((m) => ids.includes(m.id))
+  // What only a newer app installs is judged too (core/catalog-validate-download.md R26).
+  const known = withNewer(catalog).items
+  const ids = connectorItems({ command: command[0], args: command.slice(1) }, known)
+  const items = known.filter((m) => ids.includes(m.id))
   const outside = ids.filter((id) => !items.some((m) => m.id === id)).map((repo) => ({ id: repo, repo, i: { t: 'info' as const } }))
   const name = runs.packages[0]?.name ?? runs.programs[0]?.[0] ?? command[0]!
   const refused = (items.length || outside.length ? [...items, ...outside] : [{ id: name, repo: '', i: { t: 'info' as const } }]).map((m) => policyRefusal(m, sources))

@@ -29,22 +29,23 @@ const TAB_PREFIX = 'dr-tab-'
 /**
  * The tabs of what is open, in the site's order (R23). "Vídeos" only with a video R17 keeps, "Segurança" only with the
  * section R12 shows or, outside the catalog, with something to analyze here (analyze-in-the-window.md R3), "Instalar" only
- * with something to do (R26).
+ * with something to do (R26). `judged` has the analysis to show: the item, or the one only a newer app installs
+ * (core/catalog-validate-download.md R26).
  */
-export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; lang: Lang; scan: Pick<ScanState, 'previous' | 'statuses'> }): { id: DrawerTab; count?: number }[] {
-  const { entry: e, item: m } = o
+export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; judged?: CatalogItem | null; lang: Lang; scan: Pick<ScanState, 'previous' | 'statuses'> }): { id: DrawerTab; count?: number }[] {
+  const { entry: e, item: m, judged = m } = o
   const videos = m ? videosToShow(m.videos, o.lang).length : 0
   const tabs: { id: DrawerTab; count?: number }[] = [{ id: 'overview' }]
   if (m || (e && hasEntryInstallPart(e, o.scan))) tabs.push({ id: 'install' })
   if (videos) tabs.push({ id: 'videos', count: videos })
-  if (m ? m.security && securityLevel(m) : e && canAnalyze(e)) tabs.push({ id: 'security' })
+  if (judged ? judged.security && securityLevel(judged) : e && canAnalyze(e)) tabs.push({ id: 'security' })
   tabs.push({ id: 'details' })
   return tabs
 }
 
 const TAB_LABEL: Record<DrawerTab, TextKey> = { overview: 'dr.tab.overview', install: 'dr.tab.install', videos: 'dr.tab.videos', security: 'dr.tab.security', details: 'dr.tab.details' }
 
-function Panel({ tab, entry: e, item: m, name, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; name: string; installed: boolean; manageEntry: Entry | null }) {
+function Panel({ tab, entry: e, item: m, judged, name, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; judged: CatalogItem | null; name: string; installed: boolean; manageEntry: Entry | null }) {
   const manageKey = manageEntry?.key || null
   const { lang } = useI18n()
   if (tab === 'install')
@@ -55,7 +56,7 @@ function Panel({ tab, entry: e, item: m, name, installed, manageEntry }: { tab: 
       </>
     )
   if (tab === 'videos') return m ? <Videos videos={videosToShow(m.videos, lang)} /> : null
-  if (tab === 'security') return m ? <SecuritySection item={m} installed={e || manageEntry} /> : e && <EntryAnalysis entry={e} name={name} />
+  if (tab === 'security') return judged ? <SecuritySection item={judged} installed={e || manageEntry} /> : e && <EntryAnalysis entry={e} name={name} />
   if (tab === 'details')
     return (
       <>
@@ -96,6 +97,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
   const m = byId['id' in target ? target.id : e?.itemId || ''] || null
   if (!e && !m) return null
+  const judged = m ?? (e?.newer ? catalog.newer?.find((x) => x.id === e.itemId) : null) ?? null
   const name = e ? nameOf(e, entries, byId, i18n) : tx(m, 'name')
   const kind = e ? e.kind : m!.kind
   const installed = !!m && installedIds(entries, destination).has(m.id)
@@ -103,7 +105,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   // The one in the AI the window installs into comes first (manage-cursor-and-codex.md R17).
   const same = !e && m ? entries.filter((x) => x.itemId === m.id) : []
   const manageEntry = same.find((x) => isInAi(x, destination)) || same[0] || null
-  const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
+  const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, judged, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
   const tab = tabs.some((x) => x.id === picked) ? picked : 'overview'
   return (
     <Drawer
@@ -126,7 +128,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
       bodyProps={{ id: PANEL, role: 'tabpanel', 'aria-labelledby': TAB_PREFIX + tab, tabIndex: 0 }}
       scrollKey={tab}
     >
-      <Panel tab={tab} entry={e} item={m} name={name} installed={installed} manageEntry={manageEntry} />
+      <Panel tab={tab} entry={e} item={m} judged={judged} name={name} installed={installed} manageEntry={manageEntry} />
     </Drawer>
   )
 }

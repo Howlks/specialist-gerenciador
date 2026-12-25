@@ -50,7 +50,7 @@ function agent({ answers = {}, hold, hang }: { answers?: Record<string, unknown>
     }) as typeof fetch,
   }
   const item = { id: 'blocked-one', name: 'Blocked one', kind: 'skill', repo: 'owner/repo', i: { t: 'info' }, security: { level: 'risk', reviewed: { blocked: true, note: 'motivo', noteEn: 'reason' } } }
-  const c = { catalog: { items: [item], packs: [] }, entryByKey: (k: string) => entries.find((e) => e.key === k), index: { byId: {} }, jobs: { busy: () => false } }
+  const c = { catalog: { items: [item], packs: [] }, entryByKey: (k: string) => entries.find((e) => e.key === k), index: { byId: {} }, installedIndex: { byId: {} }, jobs: { busy: () => false } }
   const tool = async (task: Parameters<typeof runTool>[0], signal?: AbortSignal) => {
     await hold
     return structuredClone(await runTool(structuredClone(task), undefined, { ...net, ...(signal ? { signal } : {}) }))

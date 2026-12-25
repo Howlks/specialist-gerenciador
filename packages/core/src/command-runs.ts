@@ -26,7 +26,7 @@ export interface RunnerCall {
 /** The words of a command line; a quoted text is one word, without the quotes. */
 export const words = (line: string): string[] => [...line.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^(["'])(.*)\1$/, '$2'))
 
-const SEPARATORS = new Set(['&&', '||', ';', '|', '&'])
+export const SEPARATORS = new Set(['&&', '||', ';', '|', '&'])
 
 /** The words of a shell text: quotes may be in the middle of a word, and the signs between commands are words of their own. */
 export function shellWords(text: string): string[] {

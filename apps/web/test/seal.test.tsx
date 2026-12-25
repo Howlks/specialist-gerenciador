@@ -62,7 +62,10 @@ describe('security section of the drawer', () => {
     expect(shown(plugin).sr).toBe(shown(plugin).tip)
     expect(shown(pinned!)).toMatchObject({ label: 'pinned', text: 'Instala uma versão fixa' })
     // The site scripts clone the analyzed commit (security-phase-2 R18): the site's label is the core's, security.commit included.
-    for (const m of ITEMS) expect(labelOf({ ...m, security: security() })).toBe(securityLabel({ ...m, security: security() } as never))
+    const command = ITEMS.find((m) => m.i.t === 'cmd' && labelOf({ ...m, security: security() }) === 'pinned')!
+    expect(labelOf({ ...command, unpinnedNote: 1, security: security() } as Item)).toBe('analyzed')
+    expect(labelOf({ ...command, selfUpdate: 1, security: security() } as unknown as Item)).toBe('analyzed')
+    for (const m of ITEMS) expect(labelOf({ ...m, security: security() }), m.id).toBe(securityLabel({ ...m, security: security() } as never))
     expect(shown(plugin, { reviewed: { level: 'ok', blocked: true } })).toMatchObject({ label: 'blocked', text: 'Bloqueado pela curadoria' })
     expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'not-analyzed', text: 'Código não lido' })
     // The seal already says Risco: no second label.

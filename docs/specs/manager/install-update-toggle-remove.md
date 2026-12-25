@@ -33,7 +33,7 @@ R20. A plugin updates only to what the window showed. The check keeps a mark of 
 
 - `apps/manager/src/agent/ops.ts:57` — install plan
 - `apps/manager/src/agent/ops.ts:93` — update, enable, disable and remove steps
-- `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:435` — `~/.claude.json` without `claude`
+- `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:466` — `~/.claude.json` without `claude`
 - `apps/manager/src/agent/system.ts` — `moveToOwnTrash`, own folder and `.sa-trash`; `removed.ts` — `removedEntry`, the record of a removal (R16)
 - `packages/core/src/node/plugin-mark.ts` — `pluginMark` (R20)
 - `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls

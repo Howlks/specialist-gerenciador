@@ -37,8 +37,9 @@ export interface PrivateCheck {
  * `catalog` is the public one with the private one joined (`mergePrivateCatalog` marks its items). Without a catalog
  * nothing can be told public, so whatever is linked to a catalog id is unknown and stays here.
  */
-export function privateCheck(catalog: Pick<Catalog, 'items' | 'packs'> | null): PrivateCheck {
-  const items = catalog?.items ?? []
+export function privateCheck(catalog: Pick<Catalog, 'items' | 'packs' | 'newer'> | null): PrivateCheck {
+  // An item only a newer app installs is still public (catalog-validate-download.md R26).
+  const items = [...(catalog?.items ?? []), ...(catalog?.newer ?? [])]
   const known = new Set(items.filter((m) => !isPrivate(m)).map((m) => m.id))
   const ids = new Set([...items, ...(catalog?.packs ?? [])].filter(isPrivate).map((x) => x.id.toLowerCase()))
   // One linker per item: a single one answers nothing for a name two items share.

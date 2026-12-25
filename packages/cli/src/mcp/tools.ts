@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { planTexts } from '@specialist-agent/core/guide'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
@@ -201,7 +202,7 @@ export function createTools({
   has = (cmd) => commandExists(cmd, os),
   hasPrereq: prereqFound = (id) => hasPrereq(id, os),
   policy = cliPolicy,
-  policyItems = () => indexCatalog(cliCatalogOrNull() ?? catalog).byId,
+  policyItems = () => indexCatalog(withNewer(cliCatalogOrNull() ?? catalog)).byId,
   // The controller sees only what the connector shows: a hidden private item gives it no name, category or theme.
   controller = () => openController(catalog),
   ai = () => null,

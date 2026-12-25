@@ -5,6 +5,7 @@ import { realpathSync, statSync, type Stats } from 'node:fs'
 import { resolve } from 'node:path'
 import { cleanText, finishAnalysis, githubAddress, readAddress, readAgent, readFolder, type OutsideAnalysis, type OutsideFinding, type OutsideReading } from '@specialist-agent/core/node/analyze-outside'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { PolicyError } from '@specialist-agent/core/node/policy'
 import { itemsOfRepo, refusalText, repoRefusals, type PolicySource } from '@specialist-agent/core/policy'
@@ -173,8 +174,9 @@ export function printAnalysis(r: OutsideAnalysis, target: string, out: AnalyzeDe
 
 /** What `install` would answer here for this repository: refused by a policy or blocked by curation. Nothing when neither. */
 function printInstallAnswer(repo: string, catalog: Catalog | null, { policies, out }: AnalyzeDeps): void {
-  const items = catalog?.items ?? []
-  const { byId } = catalog ? indexCatalog(catalog) : { byId: {} }
+  const all = catalog && withNewer(catalog)
+  const items = all?.items ?? []
+  const { byId } = all ? indexCatalog(all) : { byId: {} }
   let refused: string[] = []
   try {
     refused = repoRefusals(repo, items, policies()).map((r) => {

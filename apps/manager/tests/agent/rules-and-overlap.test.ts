@@ -23,7 +23,7 @@ function agent(lang: 'pt' | 'en' = 'en', { catalog = null, fetch }: { catalog?: 
   put(join(project, '.claude', 'rules', 'shop.md'), 'Prices have two decimals.\n')
   const ctx = createEnv({ home: f.home, os: process.platform === 'win32' ? 'win' : 'linux', env: {} })
   const added: Added[] = []
-  const c = { catalog, entryByKey: () => null, index: { byId: {} }, jobs: { add: (j: Added) => (added.push(j), { id: String(added.length), ...j }) }, projectFolders: () => [project] }
+  const c = { catalog, entryByKey: () => null, index: { byId: {} }, installedIndex: { byId: {} }, jobs: { add: (j: Added) => (added.push(j), { id: String(added.length), ...j }) }, projectFolders: () => [project] }
   const rpc = createRpc({ c, ctx, fetch, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang, tool: async (task: Parameters<typeof runTool>[0]) => structuredClone(await runTool(structuredClone(task))) } as never)
   const call = <T>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
   async function run(job: Added) {

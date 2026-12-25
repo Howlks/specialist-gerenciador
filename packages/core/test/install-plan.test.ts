@@ -49,7 +49,7 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
   expect(plan.warnings).toContain('Projetos novos, com menos de 200 estrelas: MEIO-NOVO. Confira o código antes de instalar.')
   expect(plan.warnings).toContain('Programas com PyTorch vão usar a versão para placa NVIDIA (cuda).')
   // Without a PC, no verdict. With an unknown PC, the program that asks for a GPU goes to "não sei"; what is not a program stays out.
-  expect(planNotices(plan.items, cat, index, { pc: null, torch: 'cpu' }).map((n) => n.k)).toEqual(['risk', 'new', 'torch'])
+  expect(planNotices(plan.items, cat, index, { pc: null, torch: 'cpu' }).map((n) => n.k)).toEqual(['risk', 'new', 'torch', 'newest'])
   const unknownPc = planNotices(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })
   expect(unknownPc.find((n) => n.k === 'none')?.items.map((x) => x.m.id)).toEqual(['pesado'])
   expect(planWarnings(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })).toContain('Não sei se rodam no seu PC: PESADO. Veja com: specialist-agent pc')
@@ -69,6 +69,29 @@ it('a program that updates itself is told with its own note, one warning per ite
   expect(pinnedNpm(cat.items[0]!, 'sob')).toBeNull()
   expect(pinnedNpm({ i: { c: ['npm install -g sobe'] } }, 'sobe')).toBeNull()
   expect(pinnedNpm({ i: { c: ['npm install -g @a/b@2.0.0-rc.1'] } }, '@a/b')).toBe('2.0.0-rc.1')
+})
+it('the plan tells what installs the newest version there is: one line for all, and the own note of an item that has one (R15)', () => {
+  const commit = 'a'.repeat(40)
+  const clone = (id: string) => ({ t: 'repo', url: 'https://github.com/dono/' + id, dir: id, all: ['npm install'] })
+  const cat = fakeCatalog([
+    { id: 'solto', i: { t: 'cmd', c: ['claude plugin marketplace add dono/solto', 'claude plugin install solto@m'] } },
+    { id: 'fixo', i: { t: 'cmd', c: ['npm install -g fixo@1.0.0'] } },
+    { id: 'lido', security: { commit }, i: clone('lido') },
+    { id: 'naolido', i: clone('naolido') },
+    { id: 'conta', unpinnedNote: 1, note: 'Baixa o mais novo no primeiro uso.', en: { note: 'Downloads the newest on first use.' }, i: { t: 'cmd', c: ['npx -y conta@1.0.0'] } },
+    { id: 'pagina', i: { t: 'open', win: 'https://x.dev', mac: 'https://x.dev' } },
+  ])
+  const index = indexCatalog(cat)
+  const items = cat.items.map((m) => ({ m, status: 'install' as const }))
+  const by = (k: string) => planNotices(items, cat, index, { pc: null, torch: 'cpu' }).filter((n) => n.k === k).map((n) => n.items.map((x) => x.m.id))
+  expect(by('newest')).toEqual([['solto', 'naolido']])
+  expect(by('updates')).toEqual([['conta']])
+  const pt = planWarnings(items, cat, index, { pc: null, torch: 'cpu' })
+  expect(pt).toContain('Instalam a versão mais nova que houver na hora, que pode ser mais nova que a analisada: SOLTO, NAOLIDO.')
+  expect(pt).toContain('CONTA: Baixa o mais novo no primeiro uso.')
+  const en = planWarnings(items, cat, index, { pc: null, torch: 'cpu', lang: 'en' })
+  expect(en).toContain('Install the newest version there is at that moment, which can be newer than the one analyzed: SOLTO, NAOLIDO.')
+  expect(en).toContain('CONTA: Downloads the newest on first use.')
 })
 it('the repo and skilldir clone says which address the existing folder must have to be reused', () => {
   const cat = fakeCatalog([

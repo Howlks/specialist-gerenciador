@@ -8,7 +8,7 @@ import { Banner } from './Blocks'
 /** The reason of the first blocked item among `ids`, or an empty text. */
 function useBlocked(ids: readonly string[]): string {
   const { t, tx, lang } = useI18n()
-  const m = useUi((s) => ids.map((id) => s.byId[id]).find(isBlocked))
+  const m = useUi((s) => ids.map((id) => s.byId[id] ?? s.catalog.newer?.find((x) => x.id === id)).find(isBlocked))
   return m ? `${tx(m, 'name')}. ${blockedReason(m, t('security.label.blocked'), lang)}` : ''
 }
 

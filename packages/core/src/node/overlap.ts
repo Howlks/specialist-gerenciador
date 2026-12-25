@@ -8,6 +8,7 @@ import { AI_NAME, claudePaths, fingerprint, isProtected, maskSecrets, readJson, 
 import { itemsBehind } from '../connector-items.ts'
 import { findOverlap, type OverlapGroup, type OverlapItem, type OverlapKind } from '../overlap.ts'
 import { indexCatalog } from '../catalog.ts'
+import { withNewer } from '../newer-types.ts'
 import { heldItems, requiredItems } from '../policy.ts'
 import type { Catalog } from '../types.ts'
 import { configsOf } from './connector-configs.ts'
@@ -233,7 +234,7 @@ function requiredBy(home: string, projects: readonly string[], catalog: () => Ca
     return { project, sources, ids: requiredItems(sources).map((r) => r.id) }
   })
   const asked = read.some((r) => r.ids.length) ? catalog() : null
-  const byId = asked ? indexCatalog(asked).byId : {}
+  const byId = asked ? indexCatalog(withNewer(asked)).byId : {}
   const held = new Map(read.map((r) => [r.project, new Set(heldItems(r.ids, byId, r.sources).map((x) => x.id))]))
   return { catalog: asked, global: new Set([...held.values()].flatMap((s) => [...s])), of: (project: string) => held.get(project) ?? new Set<string>(), invalid: [...invalid] }
 }

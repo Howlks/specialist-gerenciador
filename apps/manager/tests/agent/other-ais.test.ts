@@ -284,7 +284,7 @@ describe('update and roll back a Cursor skill (R7)', () => {
     const versions = createVersions({ ctx: { data: tempFolder('sa-ias-') } })
     const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => '/trash/x', registry: { get: () => ({ version: 1, items: {} }), unmark() {} } })
     const c = {
-      index: { byId },
+      index: { byId }, installedIndex: { byId },
       catalog: {},
       hw: null,
       versions,

@@ -23,11 +23,12 @@ R12. Without `site` in the loaded catalog, neither the catalog nor the feed is f
 R13. The affiliate, support and courses links open in the system browser only if they are `http` or `https`.
 R14. When the website cannot be reached (an HTTP error, no network, a timeout), the agent keeps the catalog and the feed it has, without a warning and without a log line, and tries again the next day.
 R15. The catalog is trusted as the site serves it over HTTPS. The hash of R2 catches a copy that is not the one the site published with its feed, not a change by whoever controls the site, who writes both files: that one can change the install commands of every item (`core/catalog-validate-download.md` R20). The signature comes with `planned/signing-and-sbom.md` R14.
+R16. A cached or website catalog with items of an install type this version does not know is used without them (`core/catalog-validate-download.md` R24 to R27). Discover says how many need a newer app, and what is installed of one stays in Installed, with the tag "Precisa de app mais novo" ("Needs a newer app"), to be turned off and removed.
 
 ## Files
 
 - `apps/manager/src/agent/catalog.ts:29` — package or cached catalog
-- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:416` — `retryLater`, the round once more after a hash error (R2)
+- `apps/manager/src/agent/catalog.ts:70` — website catalog, checked against `<site>/app.json` (R2); `apps/manager/src/agent/controller.ts:420` — `retryLater`, the round once more after a hash error (R2)
 - `apps/manager/src/agent/catalog.ts:82` — item translation
 - `apps/manager/src/agent/catalog.ts:158` — cached and package feed; `:167` — website feed; `:117` — the filter of the fields the window uses
 - `apps/manager/src/agent/controller.ts:259` — fetch round and daily read

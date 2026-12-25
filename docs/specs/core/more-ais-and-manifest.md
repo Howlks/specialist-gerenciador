@@ -33,9 +33,9 @@ R24. `project --write` builds `items` from the Claude Code items that have a `ca
 ## Files
 
 - [specialist-context project-manifest.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/controller/project-manifest.ts) — the format, `parseProjectManifest` and `checkProjectManifest` (R7, R9, R18), `analyzedCommit` (R21), `diffProjectManifest` (R8), `projectEntriesFromItems` and `projectManifestText` (R24), `projectProfile` (R23); [specialist-context project.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/project.ts) — the folders and their `HEAD`; [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/claude.ts) — the plugin's `gitCommitSha` as the item's `commit`
-- `packages/cli/src/commands/project.ts:302` — `project`; `:79` — `check`; `:116` — `write`; `:244` — `compare`; `:187` — `showCommitNotes`; `:203` — `offerStash`; `:224` — `offerProfile`
+- `packages/cli/src/commands/project.ts:306` — `project`; `:81` — `check`; `:116` — `write`; `:245` — `compare`; `:188` — `showCommitNotes`; `:204` — `offerStash`; `:225` — `offerProfile`
 - `pinMatch` of the `specialist-context` library, the pin match of R22
-- `packages/cli/src/commands/install.ts:124` — `installPlan`; `:159` — `planAdvanced`; `:174` — `confirmAndRun`, shared with `install`
+- `packages/cli/src/commands/install.ts:130` — `installPlan`; `:165` — `planAdvanced`; `:180` — `confirmAndRun`, shared with `install`
 - `packages/core/src/node/git-info.ts:69` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
 - `packages/cli/src/context-controller.ts:51` — `readAi`; `:60` — `CLIENT_SUBSTRINGS`; `:69` — `aiOfClient`; `:45` — `aiValues`; `:48` — `aiNames` (R3, R16, R17)
 - `packages/cli/src/help.ts:318` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)

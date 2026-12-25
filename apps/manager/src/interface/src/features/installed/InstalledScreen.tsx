@@ -58,7 +58,7 @@ function Warnings() {
   const a = useActions()
   const scan = useUi((s) => s.scan)
   const byId = useUi((s) => s.byId)
-  const risky = useMemo(() => scan.entries.filter((e) => e.itemId && securityLevel(byId[e.itemId]) === 'risk'), [scan.entries, byId])
+  const risky = useMemo(() => scan.entries.filter((e) => e.newer?.level === 'risk' || (e.itemId && securityLevel(byId[e.itemId]) === 'risk')), [scan.entries, byId])
   return (
     <>
       {scan.claudeCli === false && (

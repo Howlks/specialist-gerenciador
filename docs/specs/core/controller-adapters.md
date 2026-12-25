@@ -35,9 +35,9 @@ R12. In OpenCode a new connector goes in `mcp.<name>`, by the library's rule: Op
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:266` — `createContextController`: the adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:143` — `ROUTERS`, the library's adapter and the manager's router per AI; `:87` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:168` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
+- `packages/core/src/node/context-controller.ts:269` — `createContextController`: the adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:144` — `ROUTERS`, the library's adapter and the manager's router per AI; `:88` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:169` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts`, and `setLibraryLanguage`, called by `startAgent` in `apps/manager/src/agent/start.ts` and by `inWindowLanguage` in `apps/manager/src/agent/lang.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)

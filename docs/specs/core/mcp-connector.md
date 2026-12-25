@@ -51,7 +51,7 @@ R23. The tool list goes into every conversation, so it has a ceiling: 1,375 toke
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:40` — `TOOLS`, list of tools; `:78` — `toolList`; `:130` — `askManager`, the `reason` of `open_in_app` (R8); `:195` — `createTools`
+- `packages/cli/src/mcp/tools.ts:41` — `TOOLS`, list of tools; `:79` — `toolList`; `:131` — `askManager`, the `reason` of `open_in_app` (R8); `:196` — `createTools`
 - `packages/core/src/mcp-catalog.ts:21` — `SECURITY_LABEL_NOTES` and `:29` — `itemCard`, the label (R20); `:117` — `catalogTools`, the three tools the hosted connector shares
 - `packages/cli/src/mcp/context-tools.ts:13` — `CONTEXT_TOOLS`, list of the controller tools; `:51` — `contextTools`; `:97` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:63` — `MCP_CLIENTS`, supported clients; `:69` — `aiOfClient` (R12)

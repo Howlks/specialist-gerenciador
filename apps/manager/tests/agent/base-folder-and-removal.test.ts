@@ -177,7 +177,7 @@ describe('base folder', () => {
     const queue: { targets: string[] }[] = []
     const requests: string[] = []
     const c = {
-      index: { byId: {} },
+      index: { byId: {} }, installedIndex: { byId: {} },
       hw: null,
       pendingRequest: null,
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,

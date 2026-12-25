@@ -86,7 +86,7 @@ export async function bringBackRemoved(r: Removed, engine: Engine, ctl: ContextC
   try {
     if (r.kind === 'files') {
       move(r.to, r.from)
-      const item = r.agents === undefined ? undefined : c.index.byId[r.catalogId ?? '']
+      const item = r.agents === undefined ? undefined : c.installedIndex.byId[r.catalogId ?? '']
       if (item) {
         installAgents({ home: ctx.home, claudeDir: ctx.claudeDir, item: item.id, from: r.from, agents: item.i.agents ?? [] })
         if (!r.agents) setAgents(ctx, item.id, false)

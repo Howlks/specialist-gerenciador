@@ -78,7 +78,7 @@ async function agent({ cursor = true, codex = true, others = [] }: { cursor?: bo
   const requests: unknown[][] = []
   const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async (p) => (trashed.push(p), '/trash/x'), registry: { get: () => ({ version: 1, items: {} }), unmark: (id: unknown) => void unmarked.push(id) } as never })
   const c = {
-    index,
+    index, installedIndex: index,
     catalog: cat,
     hw: null,
     ops,

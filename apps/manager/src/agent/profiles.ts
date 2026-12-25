@@ -9,6 +9,7 @@ import { itemsBehind } from '@specialist-agent/core/connector-items'
 import { type ContextController, type MeasuredTools, createContextController } from '@specialist-agent/core/node/context-controller'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
 import { type Ai, type ChangeResult, type ContextItem, DEFAULT_PROFILE_IDS, HOME_FOLDER, PROFILES_FILE, type Profile, RESERVED_PROFILE_IDS, enabledSecurity, filesThatChange, isProfileId, pinMatch } from 'specialist-context'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import type { Catalog } from '../shared/catalog.ts'
 import type { AiContextView, ChangeIds, ChangeItem, Lang, ProfileChange, ProfileDraft, ProfileRequest, ProfileSaved, ProfileView, ProfilesView } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -108,7 +109,7 @@ export interface ProfilesDeps {
 }
 
 export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
-  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries((catalog()?.items ?? []).map((m) => [m.id, m])) })
+  const policy = given ?? createPolicy({ ctx, byId: () => Object.fromEntries([...(catalog()?.items ?? []), ...(catalog()?.newer ?? [])].map((m) => [m.id, m])) })
   const linked = (items: readonly ContextItem[]) => items.flatMap(itemsBehind)
   /** A profile never turns on what the policy refuses nor stashes what it requires: the whole change stops. */
   const stopsOf = (r: ChangeResult) => (r.enable.length || r.store.length ? policy.stops({ enable: linked(r.enable), leave: linked(r.store) }) : [])
@@ -237,7 +238,7 @@ export function createProfiles({ ctx, catalog, policy: given }: ProfilesDeps) {
       budget: ctl.profilesConfig().budget?.[r.ai] ?? null,
       restart: r.restartNeeded,
       files: filesThatChange(r, ctl.library.folder).map(tilde),
-      security: cat ? enabledSecurity(r.enable, cat as unknown as Parameters<typeof enabledSecurity>[1]) : null,
+      security: cat ? enabledSecurity(r.enable, withNewer(cat) as unknown as Parameters<typeof enabledSecurity>[1]) : null,
       ...(stops.length ? { stops } : {}),
     }
   }

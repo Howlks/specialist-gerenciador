@@ -186,7 +186,7 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
 const placeOf = (r: Removed) => (r.kind === 'rule' ? and(new Set(r.ais)) : r.ai ? AI_NAME[r.ai] : tx('computador', 'computer'))
 /** The window records the catalog's name in one language: the terminal shows its own. */
 const nameIn = (engine: Engine | null, r: Removed) => {
-  const item = r.kind === 'connector' || r.kind === 'rule' ? undefined : engine?.c.index.byId[r.catalogId ?? '']
+  const item = r.kind === 'connector' || r.kind === 'rule' ? undefined : engine?.c.installedIndex.byId[r.catalogId ?? '']
   return item ? localize(item, langOf()).name : r.name
 }
 /** The window of older versions removed without a record: said, instead of leaving the person looking for it. */

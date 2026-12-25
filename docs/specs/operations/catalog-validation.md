@@ -27,13 +27,14 @@ R16. Exact versions (`validatePinning`, rule of the core's `unpinnedPackages`): 
 R17. `security.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rule as the core (`core/catalog-validate-download.md` R22).
 R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` (`core/connector-tools.md` R2, R3: a name `^[A-Za-z0-9_.-]{1,64}$` once per list, at most 100 tools, descriptions of 1 to 160 characters, `toolsCheckedAt` a real date not in the future, `toolsSource` `author`, the extra fields only with `tools`, `tools` only on an MCP connector), plus `descEn` on every tool.
 R19. `evaluation` in an item or a pack is an error: the score comes from `data/evaluations.json`, which the same run checks when it exists (`core/eval-score.md` R2 to R4).
+R20. An install that is not fixed says so (`unpinnedInstall`). `lineStates` reads each install line as `pinned` (an exact npm or PyPI version, `skills add <owner>/<repo>#<40 hex>`, `img2threejs install --ref <40 hex>`, a script whose every address names a version or a commit), `none` (a remote server, `npm install` or `uv sync` in the cloned folder, a program an earlier line installed fixed) or `unpinned`, which is also every command it does not know: a new way to install stops the build until it is declared or taught. The clone of a repository other than the item's counts too, and so does a kind of install (`i.t`) it does not know, unless that names its own full `commit`. An item with such a line needs `unpinned: 1` in `data/catalog.json`, which the build drops from the public catalog; `unpinned: 1` with nothing unpinned is an error, so it leaves when the line is fixed. `unpinnedNote: 1` says the item's `note` and `en.note`, both required, tell what comes without a fixed version and when: in a line, or later, when the program runs. The plan shows it (`core/install-plan.md` R15).
 
 ## Files
 
-- `scripts/validate.mjs:269` — `validateCatalog`
-- `scripts/validate.mjs:62` — `validateId`; `:71` — `validateAdvanced`; `:33` — `validateOneLines`; `:44` — `validatePinning` (R16, R17); `:248` — `validateTools` (R18)
-- `scripts/validate.mjs:116` — `validatePreview`; `:172` — `validateVideos`; `:199` — `validateVideoQuery`; `:209` — `validateFilters`
-- `packages/core/src/pinning.ts:47` — `unpinnedPackages`; `:53` — `installLines`; `:62` — `shownTexts`; `:14` — `COMMIT_RE`
+- `scripts/validate.mjs:276` — `validateCatalog`
+- `scripts/validate.mjs:69` — `validateId`; `:78` — `validateAdvanced`; `:34` — `validateOneLines`; `:45` — `validatePinning` (R16, R17, R20); `:255` — `validateTools` (R18)
+- `scripts/validate.mjs:123` — `validatePreview`; `:179` — `validateVideos`; `:206` — `validateVideoQuery`; `:216` — `validateFilters`
+- `packages/core/src/pinning.ts:47` — `unpinnedPackages`; `:54` — `installLines`; `:162` — `shownTexts`; `:14` — `COMMIT_RE`; `lineStates`, `unpinnedInstall` (R20)
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:211` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -43,7 +44,7 @@ R19. `evaluation` in an item or a pack is an error: the score comes from `data/e
 - `apps/web/test/data.test.ts` — inconsistent catalog stops the build, a public catalog the core refuses stops it too, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
 - `packages/core/test/core.test.ts:340` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
-- `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `security.commit` is refused
+- `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `security.commit` is refused. R19: each state, an unknown command, an undeclared line, a needless declaration, a note missing in a language, and the pins of the real catalog
 - `tests/test-video-suggestions.mjs` — `videoQuery` of R10: 3 to 80 characters, no line break or outer space, refused on a pack
 - `packages/core/test/connector-tools.test.ts` — R18: a bad name, a future date and a missing `descEn` refused by the build, the same rules in the core
 - `npm test` runs the script on the real catalog

@@ -59,11 +59,12 @@ export function buildMatchIndex(cat: Pick<Catalog, 'items'>): MatchIndex {
   const idx: MatchIndex = { plugin: new Map(), pluginName: new Map(), mcp: new Map(), skill: new Map(), repo: new Map(), dir: new Map(), cmd: new Map(), npm: new Map(), mkt: new Map() }
   for (const m of cat.items) {
     const i = m.i || {}
-    const lines = [...(i.t === 'cmd' ? i.c || [] : []), ...(i.t === 'repo' ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
+    // An item of a newer app that this one never knew has only what recognizes it (core/catalog-validate-download.md R26).
+    const lines = [...(i.t === 'cmd' || m.newer ? i.c || [] : []), ...(i.t === 'repo' || m.newer ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
     for (const c of lines) indexCommand(idx, c, m.id)
     add(idx.repo, String(m.repo).toLowerCase(), m.id)
     if (i.url) add(idx.repo, repoFromUrl(i.url), m.id)
-    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile') add(idx.dir, String(i.dir).toLowerCase(), m.id)
+    if (i.t === 'repo' || i.t === 'pip' || i.t === 'agentfile' || (m.newer && i.t === 'info' && i.dir)) add(idx.dir, String(i.dir).toLowerCase(), m.id)
     if (i.t === 'skilldir') add(idx.skill, i.dir, m.id)
     const detect = (m.detect ?? {}) as { skills?: string[]; cmd?: string[] }
     for (const s of detect.skills || []) add(idx.skill, s, m.id)

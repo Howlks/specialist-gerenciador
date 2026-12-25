@@ -4,11 +4,12 @@ import {
   facetValues, type FilterContext, type Facet, type Filter, type SortOrder,
 } from '@specialist-agent/core/filters'
 import { daysLabel, groupLabel, orderLabel, valueLabel, filterText, scoreLabel } from '@specialist-agent/core/filter-texts'
+import { newerNote } from '@specialist-agent/core/newer-types'
 import type { Catalog as CoreCatalog } from '@specialist-agent/core/types'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { Got, Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
 import { Button } from '../../components/Button'
-import { Empty } from '../../components/Blocks'
+import { Banner, Empty } from '../../components/Blocks'
 import { Chip, Chips } from '../../components/Chip'
 import { SearchField, Select, Toolbar } from '../../components/Field'
 import { Icon } from '../../components/Icon'
@@ -122,6 +123,7 @@ export function DiscoverBody() {
   const change = (next: Filter) => a.setFilter('discover', next)
   useUrlFilter(f)
   const entries = useMemo(() => itemEntries(catalog as unknown as CoreCatalog), [catalog])
+  const newer = newerNote(catalog as unknown as CoreCatalog)
   const byId = useUi((st) => st.byId)
   const ctx = useMemo<FilterContext>(() => {
     const attrs = new Map(entries.map((e) => [e.id, e.attrs]))
@@ -169,6 +171,11 @@ export function DiscoverBody() {
   return (
     <>
       <PrivateProblem />
+      {newer && (
+        <Banner tone="info" icon="up">
+          {newer[lang]} {t('newer.how')}
+        </Banner>
+      )}
       <DestinationNote />
       <Toolbar>
         <SearchField grow inputRef={search} label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />

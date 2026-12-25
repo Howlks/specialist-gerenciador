@@ -14,7 +14,8 @@ export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
 
 const time = (c: { updatedAt?: string } | null | undefined) => Date.parse(c?.updatedAt || '') || 0
-const parse = (text: string, origin: string, checkFuture = true) => parseCatalogText(text, origin, { checkFuture }) as Catalog
+/** `known`: the catalog the app has, null without one; it is what lets an item of a newer app be set aside (core/catalog-validate-download.md R24). */
+const parseCache = (text: string, origin: string, known: Catalog | null) => parseCatalogText(text, origin, { checkFuture: true, known }) as Catalog
 
 /** The bundled catalog: next to the package (dist/catalog.json) or, in source, at the repository root. */
 export function bundledCatalogText(): string {
@@ -32,13 +33,13 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
   let best: { cat: Catalog; origin: 'bundled' | 'cache' } | null = null
   let bundledError: unknown = null
   try {
-    best = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
+    best = { cat: parseCatalogText(bundled, 'catálogo do app') as Catalog, origin: 'bundled' }
   } catch (e) {
     bundledError = e
   }
   if (existsSync(ctx.catalogCache)) {
     try {
-      const cat = parse(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache)
+      const cat = parseCache(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache, best?.cat ?? null)
       if (!best || time(cat) > time(best.cat)) best = { cat, origin: 'cache' }
     } catch {
       // broken cache: the one that came with the app stays
@@ -71,7 +72,7 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
   const site = current?.site
   if (!site || !httpsOrigin(site)) return null
   try {
-    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site })
+    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site, known: current })
     const cat = catalog as Catalog
     if (time(cat) <= time(current)) return null
     // Only a catalog that would be kept is checked: an older one asks for nothing more.

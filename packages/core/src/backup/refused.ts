@@ -5,6 +5,7 @@ import { isBlockedItem } from '../filters.ts'
 import { refusedItems, type PolicySource, type RefusedItem } from '../policy.ts'
 import type { Catalog, CatalogItem } from '../types.ts'
 import { connectorItems } from '../connector-items.ts'
+import { withNewer } from '../newer-types.ts'
 import { linkerOf, namesInAi, namesOf } from './private.ts'
 
 /** Why an item of a copy does not come in: a policy refuses it, or curation blocked it. */
@@ -18,7 +19,8 @@ export type RefusedRecord = { id: string; ai: string } & Refusal
  * (core/team-policy.md R21): `configOf` gives its configuration, read from the copy's own file. `risk` is the item the security
  * analysis found risk in.
  */
-export function installJudge(catalog: Catalog | null, policies: readonly PolicySource[], configOf: (record: Record<string, unknown>) => unknown = () => null): (record: Record<string, unknown>) => { refusal: Refusal | null; risk: CatalogItem | null } {
+export function installJudge(asked: Catalog | null, policies: readonly PolicySource[], configOf: (record: Record<string, unknown>) => unknown = () => null): (record: Record<string, unknown>) => { refusal: Refusal | null; risk: CatalogItem | null } {
+  const catalog = asked && withNewer(asked)
   const byId = catalog ? indexCatalog(catalog).byId : {}
   const link = linkerOf(catalog)
   return (r) => {
@@ -41,7 +43,7 @@ export function withoutRefused(stored: readonly unknown[], { catalog, policies, 
   const refused: RefusedRecord[] = []
   const risky: RiskyRecord[] = []
   const judge = installJudge(catalog, policies, configOf)
-  const link = linkerOf(catalog)
+  const link = linkerOf(catalog && withNewer(catalog))
   const kept = stored.flatMap((r) => {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return [r]
     const record = r as Record<string, unknown>

@@ -98,6 +98,8 @@ export interface Entry {
   npm?: string
   command?: string
   marked?: boolean
+  /** Its catalog item needs a newer app: it stays here to be turned off and removed, never updated (core/catalog-validate-download.md R26). */
+  newer?: { nameEn?: string; level: string | null }
 }
 
 /**

@@ -80,7 +80,7 @@ export function policyInfo({ files, sources }: PolicyFiles, byId: ById, entries:
     refused: Object.fromEntries(audit.refused.map((r) => [r.id, refusalText(r)])),
     required: heldItems(required, byId, sources).map((r) => r.id),
     // Only what "Instalar" could bring: in the catalog and not refused by the same policy.
-    missing: audit.missing.filter((id) => byId[id] && !policyRefusal(byId[id], sources)),
+    missing: audit.missing.filter((id) => byId[id] && !byId[id].newer && !policyRefusal(byId[id], sources)),
     off: audit.disabled,
     onlyAllowed: sources.some((s) => !!s.policy.allowed),
   }

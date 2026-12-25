@@ -3,6 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
+import { withNewer } from '@specialist-agent/core/newer-types'
 import { privateCheck } from '@specialist-agent/core/backup/private'
 import { MARKETPLACE_ADD, watchMarketplaces } from '@specialist-agent/core/node/marketplaces'
 import { isPrivate } from '@specialist-agent/core/private-catalog'
@@ -96,6 +97,8 @@ export function createController(d: Deps) {
   /** The public catalog with the private one of this computer joined: what the window shows and installs. */
   let catalog = publicCatalog
   let index = publicIndex
+  /** With the items of a newer app too: for what is already installed and for the policy, never to install (core/catalog-validate-download.md R26). */
+  let installedIndex = index
   let privateCatalog: PrivateCatalogInfo | null = null
   let privateStamp = ''
   joinPrivate()
@@ -121,6 +124,7 @@ export function createController(d: Deps) {
     // The same object when there is nothing to join: nothing downstream has to compare two catalogs.
     catalog = own && !own.problems.length ? (own.catalog as Catalog) : publicCatalog
     index = catalog === publicCatalog ? publicIndex : indexOf(catalog)
+    installedIndex = catalog.newer?.length ? indexOf(withNewer(catalog)) : index
     privateCatalog = own
       ? { url: own.config.url, items: own.items, packs: own.packs, problems: own.problems.slice(0, 5) }
       : hasPrivateFolder(ctx.data)
@@ -150,7 +154,7 @@ export function createController(d: Deps) {
   function privateEntries(): (e: Pick<Entry, 'id' | 'name' | 'itemId'>) => boolean {
     if (!privateCatalog) return () => false
     const check = privateCheck(catalog)
-    return (e) => isPrivate(index.byId[e.itemId || '']) || check.entry(e.id) || check.entry(e.name)
+    return (e) => isPrivate(installedIndex.byId[e.itemId || '']) || check.entry(e.id) || check.entry(e.name)
   }
   const privateUnread = () => !!privateCatalog?.problems.length
 
@@ -166,7 +170,7 @@ export function createController(d: Deps) {
 
   const policyOf = (entries: readonly Entry[]) => {
     const files = readPolicy(ctx)
-    return { policy: policyInfo(files, index.byId, entries, (file) => homeTilde(file, ctx.home)), noUpdate: noUpdates(entries, statuses, index.byId, files) }
+    return { policy: policyInfo(files, installedIndex.byId, entries, (file) => homeTilde(file, ctx.home)), noUpdate: noUpdates(entries, statuses, installedIndex.byId, files) }
   }
   const stateForWindow = (): ScanState => ({
     entries: lastScan?.entries || [],
@@ -209,7 +213,7 @@ export function createController(d: Deps) {
     lastScan = await scanner.scan(catalog, registry.get())
     if (d.namesIn)
       for (const e of lastScan.entries) {
-        const m = index.byId[e.itemId || '']
+        const m = installedIndex.byId[e.itemId || '']
         if (m) e.name = e.name.replace(m.name, () => localize(m, d.namesIn!()).name)
       }
     // The Claude Code version for the banner: read once, again only when the claude on the PATH changed (claude-code-version.md R2).
@@ -363,7 +367,7 @@ export function createController(d: Deps) {
   function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install'): boolean {
     // Roll back is per installed thing (key); the rest, per catalog item.
     // An install request comes from outside this window: it never reaches a private item (core/private-catalog.md R16).
-    const items = action === 'install' ? publicIndex : index
+    const items = action === 'install' ? publicIndex : installedIndex
     const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => items.byId[id])
     if (!known.length) return false
     pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
@@ -396,7 +400,7 @@ export function createController(d: Deps) {
     },
   }
   const jobs = createJobs({ exec: jobExec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, items: () => index.byId, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
+  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false as const), registry, items: () => installedIndex.byId, onRemoved: d.onRemoved ?? ((_e, r) => recordRemoval(ctx.home, [r])) })
 
   /** An agent file the usage screen took out, which has no entry in the list. Without the record the copy is still there, and the window says where. */
   const recordRemoved = (r: Removed) => {
@@ -503,6 +507,9 @@ export function createController(d: Deps) {
     },
     get index() {
       return index
+    },
+    get installedIndex() {
+      return installedIndex
     },
     /** Without the private items: for the account, the report, the codes and the links. */
     get publicCatalog() {

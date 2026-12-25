@@ -46,6 +46,7 @@ import {
   type TableAi,
 } from 'specialist-context'
 import { textsIn } from '../lang.ts'
+import { withNewer } from '../newer-types.ts'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import { connectorItems, connectorSummary } from '../connector-items.ts'
 import { withInstructions } from './instructions.ts'
@@ -236,7 +237,9 @@ export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapt
  * The library links an item to the catalog by name, and an agent item's agents have their own names: they go in as names
  * to detect, so a profile takes them by the item's categories (core/agents-in-catalog.md R14).
  */
-function withAgentNames(catalog: Catalog | null | undefined): Catalog | null | undefined {
+function withAgentNames(asked: Catalog | null | undefined): Catalog | null | undefined {
+  // What is installed keeps its link even when only a newer app installs it (core/catalog-validate-download.md R26).
+  const catalog = asked && withNewer(asked)
   if (!catalog?.items?.some((m) => m.i?.t === 'agentfile')) return catalog
   return { ...catalog, items: catalog.items.map((m) => (m.i?.t === 'agentfile' ? { ...m, detect: { ...(m.detect as object | undefined), skills: (m.i.agents ?? []).map((a) => a.name) } } : m)) }
 }
@@ -265,8 +268,10 @@ function withRuns(base: Adapter, items: readonly ContextItem[], catalog: Catalog
  */
 export function createContextController(options: ContextControllerOptions = {}) {
   const bases: Partial<Record<Ai, Adapter>> = {}
+  // What is installed is recognized and judged even when only a newer app installs it (core/catalog-validate-download.md R26).
+  const installed = options.catalog && withNewer(options.catalog)
   /** An item with the catalog's id by the manager's link, when the library's, by the name, has none (team-policy.md R19). */
-  const link = createItemLinker({ catalog: options.catalog, home: options.home || homedir() })
+  const link = createItemLinker({ catalog: installed, home: options.home || homedir() })
   const linked = <T extends ContextItem>(i: T): T => {
     const id = i.catalogId ? null : link(i)
     return id ? { ...i, catalogId: id } : i
@@ -286,7 +291,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
   const withManagerLines = <T extends ChangeResult>(r: T): T => managerLines({ ...r, enable: r.enable.map(linked), store: r.store.map(linked), pinned: r.pinned.map(linked) })
   /** The same, with what each connector runs. */
   const behind = <T extends ChangeResult>(r: T): T => {
-    const mark = (list: ContextItem[]) => withRuns(bases[r.ai]!, list, options.catalog)
+    const mark = (list: ContextItem[]) => withRuns(bases[r.ai]!, list, installed)
     const done = withManagerLines(r)
     return { ...done, enable: mark(done.enable), store: mark(done.store) }
   }
@@ -339,13 +344,13 @@ export function createContextController(options: ContextControllerOptions = {}) 
     return r.signals.map((s) => ({ ...s, item: s.item.split(STAND_IN).join(MANAGER_SERVER_NAME) }))
   }
 
-  /** The manager's connector is created by the router and leaves with it: never registered or removed as the person's. */
-  const notManagerServer = (name: string) => {
-    if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(textsIn(language())(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`, `${MANAGER_SERVER_NAME} is Specialist Agent's own connector: the router creates and removes it. Nothing changed.`)), { userInput: true })
-  }
-
   const stop = (pt: string, en: string): never => {
     throw Object.assign(new Error(textsIn(language())(pt, en)), { userInput: true })
+  }
+
+  /** The manager's connector is created by the router and leaves with it: never registered or removed as the person's. */
+  const notManagerServer = (name: string) => {
+    if (String(name ?? '').trim() === MANAGER_SERVER_NAME) stop(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`, `${MANAGER_SERVER_NAME} is Specialist Agent's own connector: the router creates and removes it. Nothing changed.`)
   }
 
   /**
@@ -381,7 +386,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   return {
     ...ctl,
-    items: (ai: Ai) => withRuns(bases[ai]!, ctl.items(ai).map(linked), options.catalog),
+    items: (ai: Ai) => withRuns(bases[ai]!, ctl.items(ai).map(linked), installed),
     /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex...). */
     folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
     register: (...a: Parameters<typeof ctl.register>) => {
@@ -401,7 +406,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       if (!o.simulate) ctl.unstore(targets, { ...o, simulate: true }).forEach(onlyThese)
       return ctl.unstore(targets, o).map(behind)
     },
-    context: (...a: Parameters<typeof ctl.context>) => ctl.context(...a).map((s) => ({ ...s, items: withRuns(bases[s.ai]!, s.items, options.catalog) })),
+    context: (...a: Parameters<typeof ctl.context>) => ctl.context(...a).map((s) => ({ ...s, items: withRuns(bases[s.ai]!, s.items, installed) })),
     importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
       const r = ctl.importLibrary(...a)
       return { ...r, router: r.router.map(managerLine) }
@@ -410,7 +415,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
     hasClaudeConnector: (name: string) => bases.claude?.servers().some((s) => s.name === name) ?? false,
     profilePlan: (...a: Parameters<typeof ctl.profilePlan>) => {
       const p = ctl.profilePlan(...a)
-      const mark = (list: ContextItem[]) => withRuns(bases[a[1]]!, list.map(linked), options.catalog)
+      const mark = (list: ContextItem[]) => withRuns(bases[a[1]]!, list.map(linked), installed)
       return { ...p, enable: mark(p.enable), store: mark(p.store) }
     },
     applyProfile: (...[name, ai, o = {}]: Parameters<typeof ctl.applyProfile>) => {

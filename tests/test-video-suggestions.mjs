@@ -363,10 +363,11 @@ test("videoQuery: optional text of 3 to 80 characters on an item, never on a pac
 test("videoQuery stays out of the public catalog (catalog-format R4; video-suggestions R7)", () => {
   const catalog = read("data/catalog.json");
   const target = catalog.items[0];
-  catalog.items[0] = { ...target, videoQuery: "termo de busca" };
+  catalog.items[0] = { ...target, videoQuery: "termo de busca", unpinned: 1 };
   const pub = buildPublicCatalog({ catalog, stats: read("data/stats.json"), config: read("data/config.json"), security: { repos: {} }, review: {} });
   const item = pub.items.find((i) => i.id === target.id);
   assert.ok(item);
   assert.ok(!("videoQuery" in item));
+  assert.ok(!("unpinned" in item), "curation only too (catalog-validation R20)");
   assert.ok(pub.items.every((i) => !("videoQuery" in i)));
 });

@@ -270,6 +270,9 @@ export const base = {
   'side.githubSr': (stars, forks) =>
     (stars == null ? '' : `, ${stars.toLocaleString('en')} ${stars === 1 ? 'star' : 'stars'}`) + (forks == null ? '' : `, ${forks.toLocaleString('en')} ${forks === 1 ? 'fork' : 'forks'}`) + '. Opens in the browser.',
   'disc.empty': 'Nothing in the catalog right now.',
+  'newer.how': 'Update the app to see everything.',
+  'newer.tag': 'Needs a newer app',
+  'newer.entry': "Today's catalog only installs and updates this item in a newer version of the app. What is installed stays here: you can turn it off and remove it.",
   got: 'Installed',
   official: 'Official',
   new: 'New',

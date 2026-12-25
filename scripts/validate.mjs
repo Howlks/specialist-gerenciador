@@ -8,9 +8,10 @@ import { fileURLToPath } from "node:url";
 import { agentFilesProblem, CODE_PREFIX_RE, equivalentsProblems, ID_RE, mcpProblems, pluginProblems, ruleFileProblem, ruleKindProblem, skillsProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
+import { words } from "../packages/core/src/command-runs.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
-import { COMMIT_RE, installLines, npmPinned, words, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { COMMIT_RE, installLines, npmPinned, shownTexts, unpinnedInstall, unpinnedPackages } from "../packages/core/src/pinning.ts";
 import { referenceProblems, referenceThemeProblems, staleSources } from "../packages/core/src/reference-setup.ts";
 import { coverProblems, readCovers } from "./covers.mjs";
 import { evaluationProblems } from "./evaluations.mjs";
@@ -48,6 +49,12 @@ export function validatePinning(item, where) {
       errors.push(`${where}: ${runner} ${pkg ? `"${pkg}"` : "sem pacote"} sem versão exata em "${line}" (use pacote@1.2.3 no npm e no uvx, pacote==1.2.3 no --from e no uv tool install, ou @<commit de 40 hex> no endereço git)`);
     }
   }
+  // An install that brings the newest version of the day says so (R20): "unpinned" is curation's word that nobody can fix it here.
+  const loose = unpinnedInstall(item);
+  if (item.unpinned !== undefined && item.unpinned !== 1) errors.push(`${where}: "unpinned" só pode ser 1`);
+  else if (loose.length && !item.unpinned) errors.push(`${where}: instala sem versão fixa em ${loose.map((l) => `"${l}"`).join(", ")}. Fixe a versão (pacote@1.2.3, pacote==1.2.3, dono/repo#<commit>, um endereço com a versão) ou, se o instalador não aceita uma, declare "unpinned": 1`);
+  else if (!loose.length && item.unpinned) errors.push(`${where}: "unpinned" sem nenhum comando sem versão fixa (tire o campo)`);
+  if (item.unpinnedNote !== undefined && (item.unpinnedNote !== 1 || ![item.note, item.en?.note].every((x) => typeof x === "string" && x.trim()))) errors.push(`${where}: "unpinnedNote" só pode ser 1, com "note" e "en.note" dizendo o que vem sem versão fixa e quando`);
   if (item.security && typeof item.security === "object" && item.security.commit !== undefined && !(typeof item.security.commit === "string" && COMMIT_RE.test(item.security.commit))) {
     errors.push(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
   }

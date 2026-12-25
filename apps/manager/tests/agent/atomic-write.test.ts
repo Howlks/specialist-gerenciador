@@ -233,7 +233,7 @@ describe('previous-versions.json that cannot be written', () => {
     const jobs: { steps: { k: string; label?: string; lenient?: boolean; run?: (log: (t: string) => void) => unknown }[] }[] = []
     const setup = (lang: string) => {
       const c = {
-        index: { byId: {} },
+        index: { byId: {} }, installedIndex: { byId: {} },
         versions: createVersions({ ctx }),
         entryByKey: (k: string) => (k === skill.key ? skill : null),
         statusInfo: () => null, ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
@@ -262,7 +262,7 @@ describe('previous-versions.json that cannot be written', () => {
     const ctx = { data: tmp() }
     const jobs: { steps: { k: string }[] }[] = []
     const c = {
-      index: { byId: {} },
+      index: { byId: {} }, installedIndex: { byId: {} },
       versions: createVersions({ ctx }),
       entryByKey: (k: string) => (k === skill.key ? skill : null),
       statusInfo: () => null, ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },

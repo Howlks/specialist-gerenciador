@@ -4,6 +4,7 @@
 import type { Entry, ItemStatus, ScanState } from '../../../../shared/types'
 import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
 import { BlockedNote } from '../../components/Blocked'
+import { Tag } from '../../components/Badges'
 import { Button } from '../../components/Button'
 import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
@@ -40,6 +41,14 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
           {info?.checkedAt ? ' · ' + t('check.last', rel(info.checkedAt)) : ''}
         </span>
       </div>
+      {e.newer?.level === 'risk' && (
+        <p>
+          <Tag tone="risk" title={t('security.tip.risk')}>
+            {t('security.risk')}
+          </Tag>
+        </p>
+      )}
+      {e.newer && <p>{t('newer.entry')}</p>}
       {!hasItem && e.description && (
         <div>
           <h3>{t('d.about')}</h3>

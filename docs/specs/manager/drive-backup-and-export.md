@@ -34,10 +34,10 @@ R17. Every text exists in Portuguese and English.
 - `packages/core/src/backup/secrets.ts:20` — `isSecretFileName`; `:27` — `hasSecret`; `:55` — `toTilde`; `:76` — `fromTilde`; `:81` — `expandConnector`; `:122` — `cleanConnector`; `:204` — `cleanStrings` (R4 to R7, R14)
 - `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
 - `packages/core/src/node/drive-backup.ts:163` — `buildBackup`; `:304` — `parseBackup`; `:455` — `restoreBackup` (R2 to R9, R13 to R15)
-- `packages/core/src/backup/refused.ts:40` — `withoutRefused` (R13a)
+- `packages/core/src/backup/refused.ts:42` — `withoutRefused` (R13a)
 - `packages/sync/src/drive.ts:239` — `createBackupStore`, the copies in Drive (R2, R10, R12)
 - `apps/manager/src/agent/account/backup.ts:55` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R14a, R15)
-- `apps/manager/src/agent/rpc.ts:514-517` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
+- `apps/manager/src/agent/rpc.ts:515-518` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
 - `apps/manager/src/interface/src/features/account/LibraryBackup.tsx:67` — `LibraryBackup`, the card part; `:133` — `RestoreModal`, the list, the plan, the confirmation and the result (R11 to R14)
 
 ## Tests

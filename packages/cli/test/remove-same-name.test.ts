@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { remove } from '../src/commands/remove'
-import { MARKS, PLACES, type Mark } from '../../core/test/same-name-places.ts'
+import { MARKS, PLACES, type Mark } from '@specialist-agent/core/test/same-name-places'
 import { tempFolder } from './temp-folder'
 
 let shown: string[] = []

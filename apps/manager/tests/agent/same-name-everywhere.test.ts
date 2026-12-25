@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { type Mark, MARKS, PLACES } from '../../../../packages/core/test/same-name-places'
+import { type Mark, MARKS, PLACES } from '@specialist-agent/core/test/same-name-places'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
