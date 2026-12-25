@@ -16,30 +16,31 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `agent [status\|start\|stop\|setup\|uninstall]` | `--background`, `--all-data`, `--no-autostart`, `--no-desktop`, `--no-protocol` | manages the local agent |
 | `catalog [search\|id]` | `--all`, `--update`, `--type`, `--category`, `--where`, `--os` | lists or shows details |
 | `combos [id]` (`combo`, `packs`) | `--update` | lists packs or shows details |
-| `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced`, `--ai` | plan and execution |
+| `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced`, `--ai`, `--sandbox`, `--network`, `--folder`, `--env` | plan and execution; `--sandbox` limits the connectors (`sandboxed-connector.md`) |
 | `remove <targets>` | `--ai`, `--yes`, `--dry-run` | removes Cursor and Codex skills and connectors |
 | `link <url>` | none | receives the link from the site |
 | `rollback <id>` | none | opens the roll-back confirmation |
 | `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
 | `pro [install] [name]` | `--yes` | Pro (closed by default) |
 | `mcp` | `--compact` | MCP server over stdio |
-| `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
+| `context` | `--ai`, `--measure`, `--tools`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
 | `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--explain` (only with a profile name, `core/item-guide.md` R19), `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task, asking before it changes anything (`core/context-budget.md` R9); shares them as `SAP-` codes (`core/shared-profiles.md`) |
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write`, `--json` (only `--check`) | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
 | `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
-| `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
+| `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`core/analyze-outside-item.md`) |
+| `sandbox -- <command>` | `--network`, `--folder`, `--env` | starts a program with only those limits, on Linux (`sandboxed-connector.md`) |
 | `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
-| `rules [list\|unify]` | `--ai` (`list`), `--yes`, `--dry-run` (`unify`) | the instruction files and rules each AI reads, with their cost; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
+| `rules [list\|install\|remove\|unify]` | `--ai` (all but `unify`), `--project` (`install`, `remove`), `--yes`, `--dry-run` (all but `list`) | the instruction files and rules each AI reads, with their cost; installs and removes a rule of the user's; makes `CLAUDE.md` read `AGENTS.md` (`rules-and-instructions.md`) |
 | `overlap` | `--ai`, `--folder` | repeated and similar items across projects (`cross-project-overlap.md`) |
 | `backup <push\|pull\|history> [url]` | `--yes`, `--dry-run`, `--all` (`history`) | library and profiles in the user's own Git repository (`git-backup.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
-R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `--ram`, `--os`, `--ai`, `--format`, `--file`, `--from`, `--folder`, `--lang` (R22). They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--type -h`) is accepted.
+R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `--ram`, `--os`, `--ai`, `--format`, `--file`, `--from`, `--folder`, `--network`, `--env`, `--lang` (R22). They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--type -h`) is accepted.
 R4. `--ai` accepts the ids of the library's `AIS` (today `claude`, or `claude-code`, `cursor` and `codex`) and `all`, case-insensitive. Any other value, a chat AI (`chatgpt`, `claude-web`) or an id without an adapter included, gives `IA desconhecida: <nome>` with the accepted values taken from `AIS` (`more-ais-and-manifest.md` R3, R17). `install` refuses `all` (one AI at a time); `remove` refuses `claude` (Claude Code items leave through the window).
 R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
 R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
@@ -64,11 +65,11 @@ R23. A question shows `[s/N]` in Portuguese and `[y/N]` in English, and both lan
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:57` — `FLAGS`, the flag names; `:104` — `ALLOWED`, flags per command
+- `packages/cli/src/args.ts:14` — `COMMANDS`, every command name and alias; `:59` — `FLAGS`, the flag names; `:110` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
 - `packages/cli/src/lang.ts` — `langOf`, `say` and `takeLang` (R22), the same rule as the MCP connector and the agent's loader
-- `packages/cli/src/commands/library.ts:69` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:98` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests

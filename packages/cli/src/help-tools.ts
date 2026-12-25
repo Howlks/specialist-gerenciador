@@ -8,7 +8,7 @@ type Row = (cmd: string, desc: string, alias?: string) => void
 
 /** The lines of the general help. */
 export function newToolsRows(row: Row): void {
-  row('rules', tx('CLAUDE.md, AGENTS.md e regras: o que cada IA lê e quanto custa', 'CLAUDE.md, AGENTS.md and rules: what each AI reads and its cost'))
+  row('rules', tx('CLAUDE.md, AGENTS.md e regras: o que cada IA lê e quanto custa; instala regras', 'CLAUDE.md, AGENTS.md and rules: what each AI reads and its cost; installs rules'))
   row('overlap', tx('Itens repetidos ou parecidos entre os seus projetos', 'Repeated or similar items across your projects'))
   row(tx('backup <ação>', 'backup <action>'), tx('Cópia da biblioteca e dos perfis num repositório Git seu', 'Backup of the library and profiles to a Git repository of yours'))
 }
@@ -20,17 +20,20 @@ const title = (text: string) => {
 
 export const newToolsHelp = (row: Row): Partial<Record<Command, () => void>> => ({
   rules() {
-    say(`  ${c.bold(`${CLI} rules [list | unify] [--ai ${tx('<ia>', '<ai>')}] [--yes] [--dry-run]`)}`)
+    say(`  ${c.bold(`${CLI} rules [list | install ${tx('<arquivo.md>', '<file.md>')} | remove ${tx('<nome>', '<name>')} | unify] [--ai ${tx('<ia>', '<ai>')}] [--project] [--yes] [--dry-run]`)}`)
     say(tx('  Mostra os arquivos de instruções e as regras que cada IA lê (CLAUDE.md, AGENTS.md, .cursorrules, .claude/rules,', '  Shows the instruction files and rules each AI reads (CLAUDE.md, AGENTS.md, .cursorrules, .claude/rules,'))
-    say(tx('  .cursor/rules), com os arquivos que eles importam e o custo em tokens por conversa. Só lê.', '  .cursor/rules), with the files they import and their cost in tokens per conversation. It only reads.'))
+    say(tx('  .cursor/rules), com os arquivos que eles importam e o custo em tokens por conversa.', '  .cursor/rules), with the files they import and their cost in tokens per conversation.'))
     say(tx('  As suas regras em ~/.claude/rules podem sair do contexto com library store e voltar com library return.', '  Your rules in ~/.claude/rules can leave the context with library store and come back with library return.'))
     title(tx('Ações', 'Actions'))
-    row('list', tx('a lista (o mesmo que sem ação)', 'the list (the same as with no action)'))
+    row('list', tx('a lista (o mesmo que sem ação); só lê', 'the list (the same as with no action); it only reads'))
+    row('install', tx('põe um arquivo Markdown seu como regra da IA; o nome do arquivo é o nome da regra', 'puts a Markdown file of yours as a rule of the AI; the file name is the name of the rule'))
+    row('remove', tx('tira uma regra que o install pôs; o seu texto fica como está', 'takes out a rule that install put there; your text stays as it is'))
     row('unify', tx('cria um CLAUDE.md que lê o AGENTS.md do projeto; nunca muda um que já existe', "creates a CLAUDE.md that reads the project's AGENTS.md; never changes one that exists"))
     title(tx('Opções', 'Options'))
-    row(tx('--ai <ia>', '--ai <ai>'), `${aiValues()} ${tx('(só na lista)', '(list only)')}`)
-    row('--dry-run', tx('no unify, só mostra o que faria', 'with unify, only shows what it would do'))
-    row('--yes', tx('no unify, cria sem perguntar', 'with unify, creates without asking'), '-y')
+    row(tx('--ai <ia>', '--ai <ai>'), `${aiValues()} ${tx('(list, install e remove; sem ela, install e remove usam claude)', '(list, install and remove; without it, install and remove use claude)')}`)
+    row('--project', tx('install e remove: na pasta do projeto atual, não na sua', 'install and remove: in the current project folder, not in yours'))
+    row('--dry-run', tx('só mostra o que faria', 'only shows what it would do'))
+    row('--yes', tx('faz sem perguntar', 'does it without asking'), '-y')
   },
   overlap() {
     say(`  ${c.bold(`${CLI} overlap [--ai ${tx('<ia>', '<ai>')}] [--folder ${tx('<pasta>', '<folder>')}]`)}`)

@@ -7,6 +7,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeSetup } from '@specialist-agent/core/codes'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Changelog, Entry, Lang, PreviousVersion, StatusInfo } from '../shared/types.ts'
 import type { FetchLike } from './catalog.ts'
@@ -113,9 +114,9 @@ const pipText = (pip: Record<string, string> | undefined) => JSON.stringify(Obje
 export const sameVersion = (a: Pick<PreviousVersion, 'version' | 'commit' | 'pip'>, b: Pick<PreviousVersion, 'version' | 'commit' | 'pip'>) =>
   a.version === b.version && a.commit === b.commit && pipText(a.pip) === pipText(b.pip)
 
-/** SA- code of the update plan (the catalog items, in order). */
-export const planCode = (entries: Entry[]) => {
-  const ids = [...new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x))]
+/** SA- code of the update plan (the public catalog items, in order: a code is made to be shared, core/private-catalog.md R16). */
+export const planCode = (entries: Entry[], byId: Record<string, CatalogItem> = {}) => {
+  const ids = [...new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x && !isPrivate(byId[x])))]
   return ids.length ? encodeSetup(ids) : ''
 }
 
@@ -257,7 +258,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
   return {
     /** Before updating: stores the version in use of each thing and returns the plan's SA- code. */
     async beforeUpdate(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
-      const code = planCode(entries)
+      const code = planCode(entries, byId)
       for (const e of entries) preparing.add(e.key)
       try {
         for (const e of entries) {

@@ -41,6 +41,24 @@ Antes de instalar, o terminal mostra o plano com todos os comandos e pergunta. N
 
 O terminal usa o idioma do computador, português ou inglês. Use `--lang pt` ou `--lang en` em qualquer comando para trocar, ou defina a variável `SA_LANG`.
 
+### Conectores com limites (só no Linux)
+
+```bash
+npx specialist-agent install godot-mcp --sandbox --folder ~/jogos/meu-jogo   # registra o conector com limites
+```
+
+Com `--sandbox`, um conector MCP só recebe os endereços da internet (`--network`), as pastas (`--folder`) e as variáveis de ambiente (`--env`) que você listar. O plano mostra esses limites antes de você confirmar.
+
+**Isso só funciona no Linux**, no Claude Code, com o [bubblewrap](https://github.com/containers/bubblewrap) instalado. No Windows e no Mac, o `--sandbox` não instala o conector, e o terminal diz por quê. Se um limite não puder ser aplicado, o conector não abre. Veja `specialist-agent help sandbox`.
+
+### Suas regras em todas as IAs
+
+```bash
+npx specialist-agent rules                                  # mostra os arquivos de instruções que cada IA lê
+npx specialist-agent rules install minha-regra.md --dry-run # mostra para onde a regra vai, sem gravar
+npx specialist-agent rules remove minha-regra               # tira só essa regra
+```
+
 ## Conector MCP
 
 ```bash

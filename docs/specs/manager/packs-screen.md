@@ -31,7 +31,7 @@ R19. A missing item curation blocked (`core/install-plan.md` R27) stays out of R
 ## Files
 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
-- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:30` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:74` — `packCoverSrc` (R18)
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:30` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:76` — `packCoverSrc` (R18)
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:68` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)

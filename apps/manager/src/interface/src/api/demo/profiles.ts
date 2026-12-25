@@ -3,6 +3,7 @@
 import { DEFAULT_PROFILE_IDS, defaultProfiles, matches, mergeProfiles, type Ai, type Catalog as LibraryCatalog, type Profile, type ProfilesConfig } from 'specialist-context/browser'
 import type { SaCalls } from '../../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
+import { type PolicyFiles, policyStops } from '../../../../shared/policy'
 import type { ChangeIds, ChangeItem, Entry, Job, ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../../../shared/types'
 import { AI_LABEL, ENTRY_AIS, isAgentEntry } from '../../state/derived'
 
@@ -11,6 +12,7 @@ type ProfileCalls = Pick<SaCalls, 'profiles' | 'profilePreview' | 'restorePrevie
 interface Deps {
   cat: Catalog
   byId: Record<string, CatalogItem>
+  policy: PolicyFiles
   entries: () => Entry[]
   en: () => boolean
   run: (kind: Job['kind'], title: string, target: string, done: () => void) => Promise<Job>
@@ -18,7 +20,7 @@ interface Deps {
 
 const EXTRA: { ai: Ai; id: string; name: string; kind: string; tokens: number }[] = [{ ai: 'claude', id: 'claude:instructions:CLAUDE.md', name: 'CLAUDE.md', kind: 'instructions', tokens: 640 }]
 
-export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCalls {
+export function demoProfiles({ cat, byId, policy, entries, en, run }: Deps): ProfileCalls {
   const config: ProfilesConfig = { version: 1, pinned: [], profiles: {}, budget: { claude: 6000 } }
   const active: Partial<Record<Ai, { id: string; before: Set<string> }>> = {}
   const list = () => mergeProfiles(defaultProfiles(cat as unknown as LibraryCatalog), config)
@@ -37,6 +39,8 @@ export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCall
     const enable = all.filter((e) => e.enabled === false && on(e))
     const store = all.filter((e) => e.enabled !== false && !on(e))
     const savings = store.reduce((n, e) => n + cost(e), 0) - enable.reduce((n, e) => n + cost(e), 0)
+    const linked = (list: Entry[]) => list.flatMap((e) => (e.itemId ? [e.itemId] : []))
+    const stops = policyStops({ enable: linked(enable), leave: linked(store) }, byId, policy)
     const flagged = enable.flatMap((e) => {
       const level = e.itemId ? byId[e.itemId]?.security?.level : undefined
       return level === 'warning' || level === 'risk' ? [{ id: e.key, name: e.name, seal: level }] : []
@@ -51,6 +55,7 @@ export function demoProfiles({ cat, byId, entries, en, run }: Deps): ProfileCall
       restart: [...enable, ...store].some((e) => e.source !== 'skill'),
       files: [...new Set([...enable, ...store].map((e) => (isAgentEntry(e) ? '~/.claude/agents' : e.source === 'skill' ? `~/.${ai}/skills/${e.id}` : e.source === 'plugin' ? '~/.claude/settings.json' : ai === 'claude' ? '~/.claude.json' : ai === 'codex' ? '~/.codex/config.toml' : `~/.${ai}/mcp.json`))), '~/.specialist-agent/library'],
       security: { counts: { none: enable.filter((e) => !e.itemId).length }, flagged },
+      ...(stops.length ? { stops } : {}),
     }
   }
   const back = (ai: Ai) => (active[ai] ? change(ai, (e) => active[ai]!.before.has(e.key)) : null)

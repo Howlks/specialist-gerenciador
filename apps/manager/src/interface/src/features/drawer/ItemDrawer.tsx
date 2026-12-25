@@ -5,18 +5,20 @@
 import { useState } from 'react'
 import { videosToShow } from '@specialist-agent/core/media'
 import type { CatalogItem } from '../../../../shared/catalog'
-import type { Entry, Lang, ScanState } from '../../../../shared/types'
-import { Kind, Stars, Tag } from '../../components/Badges'
+import { type Entry, type Lang, type ScanState, canAnalyze } from '../../../../shared/types'
+import { Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
 import { Drawer } from '../../components/Drawer'
 import { Tabs, type TabItem } from '../../components/Tabs'
 import type { TextKey } from '../../i18n'
 import { isAdvancedItem, securityLevel } from '../../lib/catalog'
 import { installedIds, isInAi, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AddressDrawer, EntryAnalysis } from '../analysis/Analysis'
 import { Videos } from '../media/Media'
 import { CatalogFacts, CatalogInstall, CatalogOverview } from './CatalogDetails'
 import { EntryFacts, EntryInstall, EntryOverview, hasEntryInstallPart } from './EntryDetails'
 import { SecuritySection } from './SecuritySection'
+import { PolicyNote, PolicyTag } from '../team/Policy'
 
 export type DrawerTab = 'overview' | 'install' | 'videos' | 'security' | 'details'
 
@@ -25,8 +27,8 @@ const TAB_PREFIX = 'dr-tab-'
 
 /**
  * The tabs of what is open, in the site's order (R23). "Vídeos" only with a video R17 keeps, "Segurança" only with the
- * section R12 shows, "Instalar" only with something to do: an installed thing outside the catalog has no videos and no
- * security (R26).
+ * section R12 shows or, outside the catalog, with something to analyze here (analyze-in-the-window.md R3), "Instalar" only
+ * with something to do (R26).
  */
 export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; lang: Lang; scan: Pick<ScanState, 'previous' | 'statuses'> }): { id: DrawerTab; count?: number }[] {
   const { entry: e, item: m } = o
@@ -34,14 +36,14 @@ export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; l
   const tabs: { id: DrawerTab; count?: number }[] = [{ id: 'overview' }]
   if (m || (e && hasEntryInstallPart(e, o.scan))) tabs.push({ id: 'install' })
   if (videos) tabs.push({ id: 'videos', count: videos })
-  if (m?.security && securityLevel(m)) tabs.push({ id: 'security' })
+  if (m ? m.security && securityLevel(m) : e && canAnalyze(e)) tabs.push({ id: 'security' })
   tabs.push({ id: 'details' })
   return tabs
 }
 
 const TAB_LABEL: Record<DrawerTab, TextKey> = { overview: 'dr.tab.overview', install: 'dr.tab.install', videos: 'dr.tab.videos', security: 'dr.tab.security', details: 'dr.tab.details' }
 
-function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; installed: boolean; manageEntry: Entry | null }) {
+function Panel({ tab, entry: e, item: m, name, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; name: string; installed: boolean; manageEntry: Entry | null }) {
   const manageKey = manageEntry?.key || null
   const { lang } = useI18n()
   if (tab === 'install')
@@ -52,7 +54,7 @@ function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: Drawer
       </>
     )
   if (tab === 'videos') return m ? <Videos videos={videosToShow(m.videos, lang)} /> : null
-  if (tab === 'security') return m ? <SecuritySection item={m} /> : null
+  if (tab === 'security') return m ? <SecuritySection item={m} /> : e && <EntryAnalysis entry={e} name={name} />
   if (tab === 'details')
     return (
       <>
@@ -63,6 +65,7 @@ function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: Drawer
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
+      {m && <PolicyNote itemId={m.id} />}
       {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
     </>
   )
@@ -71,6 +74,7 @@ function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: Drawer
 export function ItemDrawer() {
   const target = useUi((s) => s.drawer)
   if (!target) return null
+  if ('analyze' in target) return <AddressDrawer />
   // The tab state lives in a child keyed by what is open: closing unmounts it, so every opening (the same thing again
   // or another key or id) starts on "Visão geral" (R24).
   const targetKey = 'key' in target ? 'key:' + target.key : 'id:' + target.id
@@ -108,6 +112,8 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
         <>
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
+          <PrivateTag of={m} />
+          <PolicyTag itemId={m?.id} />
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />}
@@ -117,7 +123,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
       bodyProps={{ id: PANEL, role: 'tabpanel', 'aria-labelledby': TAB_PREFIX + tab, tabIndex: 0 }}
       scrollKey={tab}
     >
-      <Panel tab={tab} entry={e} item={m} installed={installed} manageEntry={manageEntry} />
+      <Panel tab={tab} entry={e} item={m} name={name} installed={installed} manageEntry={manageEntry} />
     </Drawer>
   )
 }

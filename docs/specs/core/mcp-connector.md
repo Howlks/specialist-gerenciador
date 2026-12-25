@@ -24,7 +24,7 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 | `open_in_app` | `ids[]`* (at most 200 after expanding the packs; past that, `error` and nothing is sent) | `sent`, `reason`, `ids`, `unknown`, `message` |
 | `find_skills` | `task`*, `limit` (clamped between 1 and 10, default 5) | `items[]` (id, name, kind, summary), `profile`, `tip`; unknown client: `items: []`, `profile: null` and `notice` |
 | `load_skill` | `id`* | `id`, `name`, `kind`, `instructions` (above 60000 characters, cut with `\n[...]`); for a skill, `folder` and up to 40 `files`; for a subagent, `note`. For MCP or plugin: `enabled`, `parts` (only if there are any), `howToEnable` (`null` if it is not stashed) |
-| `activate_profile` | `name`* | `profile`, `enabled[]`, `stored` (number), `savings`, `restart`, `command`, `notice`; nothing changes on disk |
+| `activate_profile` | `name`* | `profile`, `enabled[]`, `stored` (number), `savings`, `filtered[]`, `unfiltered[]` (`core/per-tool-profile.md` R17), `restart`, `command`, `notice`; nothing changes on disk |
 | `recommend` | `task`* | `profile`, `tokensNow`, `turnOn`, `stash`, `install[]`, `notice` (`advisor.md`); nothing changes on disk |
 | `context_status` | none | what loads in every conversation, the ceiling and what to stash to fit (`context-budget.md` R2); nothing changes on disk |
 | `restore_context` | none | `profile`, `enabled[]`, `stored`, `savings`, `restart`, `command`, `notice` (`context-budget.md` R8); nothing changes on disk |

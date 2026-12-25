@@ -1,4 +1,4 @@
-// Analyze an item from outside the catalog (spec planned/analyze-outside-item.md): the part built is the folder reading
+// Analyze an item from outside the catalog (spec core/analyze-outside-item.md): the part built is the folder reading
 // without network (R2 to R4, R8 with `rede: false`), which `skill validate` uses (core/create-skill.md R14). The folder is
 // only read: nothing in it runs, links are not followed, and the files go through the catalog's own rules
 // (`scanReadFiles`), so the same files give the same findings as the catalog scan. Nothing is written, nothing leaves.

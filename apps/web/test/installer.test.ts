@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
 import { psQuote, quoteWithVar, shownLines, shq, winMcp } from '@/features/installer/common'
-import { genMac, macLines } from '@/features/installer/mac'
+import { genMac, macLines, MAC_CLAUDE_DIR } from '@/features/installer/mac'
 import { packageFiles, readme, batText } from '@/features/installer/package'
-import { genWin, winLines } from '@/features/installer/windows'
+import { genWin, winLines, WIN_CLAUDE_DIR } from '@/features/installer/windows'
 import { EN, PT } from './support'
 
 const ctxPT = { T: PT, brand: 'nvidia' as const, date: '02/11/2026' }
@@ -66,10 +66,34 @@ describe('installer scripts', () => {
     const win = winLines(m, ctxPT).join('\n')
     const mac = macLines(m, ctxPT).join('\n')
     expect(win).toContain(`"${m.i.dir}/${file}"`)
-    expect(win).toContain(`.claude\\agents\\${name}`)
+    expect(win).toContain(`"agents\\${name}"`)
     expect(win).toContain('Get-FileHash')
-    expect(mac).toContain(`! cmp -s "${m.i.dir}/${file}" "$HOME/.claude/agents/${name}"`)
-    expect(mac).toContain(`cp "${m.i.dir}/${file}" "$HOME/.claude/agents/${name}"`)
+    expect(mac).toContain(`! cmp -s "${m.i.dir}/${file}" "${MAC_CLAUDE_DIR}/agents/${name}"`)
+    expect(mac).toContain(`cp "${m.i.dir}/${file}" "${MAC_CLAUDE_DIR}/agents/${name}"`)
+  })
+  it('agents and skill folders go to CLAUDE_CONFIG_DIR when it is set, else to ~/.claude (core/agents-in-catalog R10)', () => {
+    expect(MAC_CLAUDE_DIR).toBe('${CLAUDE_CONFIG_DIR:-$HOME/.claude}')
+    expect(WIN_CLAUDE_DIR).toBe('$(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" })')
+    const agent = ITEMS.find((x) => x.i.t === 'agentfile')!
+    const name = agent.i.agents![0]!.file.split('/').pop()
+    const skill = { ...itemById('ollama')!, os: { win: 1, mac: 1, linux: 1 }, i: { t: 'skilldir' as const, url: 'https://github.com/acme/tool.git', dir: 'tool' } }
+    const mac = [...macLines(agent, ctxPT), ...macLines(skill, ctxPT)]
+    const win = [...winLines(agent, ctxPT), ...winLines(skill, ctxPT)]
+    expect(mac).toContain(`mkdir -p "${MAC_CLAUDE_DIR}/agents"`)
+    expect(win).toContain(`New-Item -ItemType Directory -Force -Path (Join-Path ${WIN_CLAUDE_DIR} "agents") | Out-Null`)
+    expect(win).toContain(`$destino = Join-Path ${WIN_CLAUDE_DIR} "agents\\${name}"`)
+    expect(win).toContain(`$destino = Join-Path ${WIN_CLAUDE_DIR} "skills\\tool"`)
+    // No path of either script skips the choice.
+    const all = (lines: string[], dir: string) => lines.join('\n').replaceAll(dir, '')
+    expect(all(mac, MAC_CLAUDE_DIR)).not.toContain('.claude')
+    expect(all(win, WIN_CLAUDE_DIR)).not.toContain('.claude')
+    // What the shell makes of the generated destination, with the variable set, empty and absent.
+    if (!hasBash) return
+    const to = /cp "[^"]+" ("[^"]+")/.exec(mac.join('\n'))![1]
+    const at = (set: string) => execFileSync('bash', ['-c', `HOME=/home/u; unset CLAUDE_CONFIG_DIR; ${set}printf %s ${to}`]).toString()
+    expect(at('CLAUDE_CONFIG_DIR="/data/my claude"; ')).toBe(`/data/my claude/agents/${name}`)
+    expect(at('CLAUDE_CONFIG_DIR=; ')).toBe(`/home/u/.claude/agents/${name}`)
+    expect(at('')).toBe(`/home/u/.claude/agents/${name}`)
   })
   it('an MCP connector with npx on Windows gets cmd /c, like the CLI', () => {
     expect(winMcp('claude mcp add --scope user playwright -- npx @playwright/mcp@latest')).toBe('claude mcp add --scope user playwright -- cmd /c npx @playwright/mcp@latest')
@@ -120,7 +144,7 @@ describe('installer scripts', () => {
     const skill = { ...base, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
     const repo = { ...base, os, i: { t: 'repo' as const, url, dir: 'tool' } }
     const cases = [
-      { m: skill, mac: '"$HOME/.claude/skills/tool"', win: '$destino' },
+      { m: skill, mac: `"${MAC_CLAUDE_DIR}/skills/tool"`, win: '$destino' },
       { m: repo, mac: '"tool"', win: '"tool"' },
     ]
     for (const { m, mac: md, win: wd } of cases) {
@@ -150,7 +174,7 @@ describe('installer scripts', () => {
     const skill = { ...base, repo: 'acme/tool', security, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
     const repo = { ...base, repo: 'acme/tool', security, os, i: { t: 'repo' as const, url, dir: 'tool' } }
     const cases = [
-      { m: skill, mac: '"$HOME/.claude/skills/tool"', win: '$destino' },
+      { m: skill, mac: `"${MAC_CLAUDE_DIR}/skills/tool"`, win: '$destino' },
       { m: repo, mac: '"tool"', win: '"tool"' },
     ]
     for (const { m, mac: md, win: wd } of cases) {

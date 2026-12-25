@@ -2,7 +2,7 @@
 
 *Em português: [TEAMS.pt-BR.md](TEAMS.pt-BR.md).*
 
-Two things for a team, both free and with no server of ours: a **private catalog**, with your own skills, plugins and connectors next to the public ones, and a **policy**, which says what may be installed. Both work in the terminal and in the MCP connector. The manager window does not read them yet.
+Two things for a team, both free and with no server of ours: a **private catalog**, with your own skills, plugins and connectors next to the public ones, and a **policy**, which says what may be installed. Both work in the terminal, in the MCP connector and in the manager window, which follows the policy of the computer and does not know the one of a project folder.
 
 ## Private catalog
 
@@ -81,7 +81,7 @@ Put a `specialist-policy.json` at the root of the project's repository. For a wh
 - `required`: what everyone must have. Nothing installs on its own: the check says what is missing.
 - `owners` are GitHub owners. An item listed under one owner and installed from another needs both. An item of the private catalog needs its id.
 
-With a refused item, the whole request stops and nothing is installed. Profiles and the library follow the policy too: they do not turn on a forbidden item or stash a required one, and `remove` does not take a required one out. The message says which file decided. A policy file with a mistake also stops every install until it is fixed. `specialist-agent analyze https://github.com/<owner>/<repository>` also says when the policy refuses that repository, before you try to install it.
+With a refused item, the whole request stops and nothing is installed. Profiles and the library follow the policy too: they do not turn on a forbidden item or stash a required one, and `remove` does not take a required one out. `rules install` and `rules remove` follow it by the name of the rule. The message says which file decided. A policy file with a mistake also stops every install until it is fixed. `specialist-agent analyze https://github.com/<owner>/<repository>` also says when the policy refuses that repository, before you try to install it.
 
 ### Check and audit
 

@@ -8,7 +8,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'rules' | 'overlap' | 'backup' | 'analyze' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'policy' | 'private' | 'rules' | 'overlap' | 'backup' | 'analyze' | 'sandbox' | 'help' | 'version'
 
 /** Every name the parser accepts: each command and the aliases the help shows. */
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -31,6 +31,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   geo: 'geo',
   skill: 'skill',
   analyze: 'analyze',
+  sandbox: 'sandbox',
   policy: 'policy',
   private: 'private',
   rules: 'rules',
@@ -51,7 +52,8 @@ export type Flag =
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
-  | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
+  | 'tools' | 'json' | 'file' | 'overwrite' | 'noFail' | 'from' | 'explain' | 'connector' | 'folder' | 'lang' | 'offline'
+  | 'sandbox' | 'network' | 'env'
 
 /** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -83,6 +85,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   format: ['format'],
   check: ['check'],
   write: ['write'],
+  tools: ['tools'],
   json: ['json'],
   file: ['file'],
   overwrite: ['overwrite'],
@@ -93,8 +96,11 @@ const FLAGS: Record<Flag, readonly string[]> = {
   folder: ['folder'],
   lang: ['lang'],
   offline: ['offline'],
+  sandbox: ['sandbox'],
+  network: ['network'],
+  env: ['env'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', tools: 'playwright', format: 'sa', file: 'security-report.md', from: 'answers.json', folder: './projects', lang: 'en', network: 'api.example.com', env: 'API_KEY' }
 const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
 
 /** The flag as messages show it: its first name (`--dry-run`), whatever name was typed. */
@@ -106,7 +112,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   agent: ['background', 'allData', 'noAutostart', 'noDesktop', 'noProtocol'],
   catalog: ['all', 'update', 'type', 'category', 'where', 'os'],
   combos: ['update'],
-  install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced', 'ai'],
+  install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced', 'ai', 'sandbox', 'network', 'folder', 'env'],
   remove: ['ai', 'yes', 'dryRun'],
   // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --help and --version first (-v: only the version).
   link: [],
@@ -114,7 +120,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   pc: ['gpu', 'vram', 'ram'],
   pro: ['yes'],
   mcp: ['compact'],
-  context: ['ai', 'measure', 'all'],
+  context: ['ai', 'measure', 'tools', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
   profile: ['ai', 'dryRun', 'restore', 'update', 'format', 'explain'],
   project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write', 'json'],
@@ -123,9 +129,10 @@ const ALLOWED: Record<Command, Flag[]> = {
   geo: [],
   skill: ['yes', 'dryRun', 'ai', 'project', 'from'],
   analyze: ['yes', 'offline'],
+  sandbox: ['network', 'folder', 'env'],
   policy: ['json', 'update'],
   private: ['yes', 'connector'],
-  rules: ['ai', 'yes', 'dryRun'],
+  rules: ['ai', 'yes', 'dryRun', 'project'],
   overlap: ['ai', 'folder'],
   backup: ['yes', 'dryRun', 'all'],
   help: [],

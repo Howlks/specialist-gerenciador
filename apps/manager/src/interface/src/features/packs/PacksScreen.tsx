@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Pack } from '../../../../shared/catalog'
-import { Got, Tag, VerdictTag } from '../../components/Badges'
+import { Got, PrivateTag, Tag, VerdictTag } from '../../components/Badges'
 import { Bar, Empty } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
@@ -82,6 +82,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       <PackCover p={p} />
       <div className={s.row}>
         <Tag>{p.source ? t('ref.tag') : lab('themes', p.theme)}</Tag>
+        <PrivateTag of={p} />
         {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h2>{ptx(p, 'name')}</h2>

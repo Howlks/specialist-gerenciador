@@ -268,9 +268,9 @@ export function createTools({
       const resolved = resolveDeps(list, index.byId)
       const refused = refusedItems(resolved.ids, index.byId, policies.sources, resolved.why)
       if (refused.length) return { sent: false, refused: refusedOutput(refused, lang), refusedMessage: REFUSED_MESSAGE, unknown }
-      // The manager does not read the private catalog yet: the terminal installs it.
+      // A request from outside never reaches a private item (core/private-catalog.md R16, R18): the person installs it.
       const own = resolved.ids.filter((id) => isPrivate(index.byId[id]))
-      if (own.length) return { sent: false, private: own, message: `The manager does not show private catalog items yet. Ask the user to run: specialist-agent install ${list.join(' ')}` }
+      if (own.length) return { sent: false, private: own, message: `A private catalog item does not go in a request to the manager. Ask the user to install it in Discover, in the manager window, or to run: specialist-agent install ${list.join(' ')}` }
       const answer = await request(list, os)
       const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
       const run = `npx specialist-agent open ${list.join(' ')}`

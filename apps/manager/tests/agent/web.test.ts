@@ -141,6 +141,7 @@ test('on the web: the upload stored in the profile carries the item key, not onl
   const records: Record<string, { key: string; itemId: string; files: { name: string }[] }> = {}
   const c = {
     entryByKey: (k: string) => (k === a.key ? a : k === b.key ? b : null),
+    isPrivateEntry: () => false,
     web: {
       exportSkills: (e: typeof a) => ((records[e.key] = { key: e.key, itemId: e.itemId, files: [{ name: 'review' }] }), { ok: true, files: [{ name: 'review', file: 'x', size: 1 }] }),
       get: (k: string) => records[k],
@@ -295,6 +296,7 @@ test('on the web: webList compares with the installed items, webMarkSent and web
   const p = { key: 'plugin:p@m', source: 'plugin', itemId: 'p', name: 'P' }
   const c = {
     entryByKey: (k: string) => (k === p.key ? p : null),
+    isPrivateEntry: () => false,
     web: {
       list: (entryOf: (k: string) => unknown) => (calls.push(['list', entryOf(p.key)]), []),
       markSent: (key: string, names: string[], on: boolean, entryOf: (k: string) => unknown) => (calls.push(['markSent', key, names, on, entryOf(p.key)]), []),

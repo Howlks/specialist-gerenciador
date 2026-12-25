@@ -44,9 +44,9 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](operations/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](operations/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](core/hosted-connector.md) (done, not published), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
-3. **Profiles and community:** [advisor](core/advisor.md) and [context budget](core/context-budget.md) (done), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](core/git-backup.md) (done) and [cache cost warning](manager/cache-cost-warning.md).
-4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](core/private-catalog.md) (terminal done), [team policy](core/team-policy.md) (terminal done), [rules and instructions](core/rules-and-instructions.md) (done, except [installing rules](planned/rules-install.md)), [cross-project overlap](core/cross-project-overlap.md) (done) and [eval score](core/eval-score.md) (done, except the paid runner).
-5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
+3. **Profiles and community:** [advisor](core/advisor.md) and [context budget](core/context-budget.md) (done), [per-tool profile](core/per-tool-profile.md) (done), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](core/analyze-outside-item.md), [Git backup](core/git-backup.md) (done) and [cache cost warning](manager/cache-cost-warning.md).
+4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](core/private-catalog.md) (done), [team policy](core/team-policy.md) (done), [rules and instructions](core/rules-and-instructions.md) (done, except [installing a rule from the catalog](planned/rules-install.md)), [cross-project overlap](core/cross-project-overlap.md) (done) and [eval score](core/eval-score.md) (done, except the paid runner).
+5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](core/sandboxed-connector.md) (done on Linux) and [submit by URL](operations/submit-by-url.md) (done).
 
 Alongside the stages: [English names](planned/english-names.md), one slice per PR, in its own order, with no compatibility (P1 to P3 and slice 1 are done).
 
@@ -105,9 +105,10 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (35)
+### manager (38)
 
 - [Agent self-update](manager/agent-self-update.md)
+- [Analyze in the window](manager/analyze-in-the-window.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
 - [Cache cost warning](manager/cache-cost-warning.md)
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
@@ -121,6 +122,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Drive backup and export](manager/drive-backup-and-export.md) — partial
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
+- [Git backup in Settings](manager/git-backup-screen.md)
 - [Google account](manager/google-account.md)
 - [Hooks and permissions](manager/hooks-and-permissions.md)
 - [Install plan and advanced use](manager/install-plan-and-advanced-use.md)
@@ -136,6 +138,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Packs screen](manager/packs-screen.md)
 - [Profiles and context screen](manager/profiles-screen.md)
 - [Roll back, skip version and what's new](manager/rollback-skip-whats-new.md)
+- [Rules and overlap screen](manager/rules-and-overlap.md)
 - [Scan what is installed](manager/scan-installed.md)
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
@@ -143,10 +146,11 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (44)
+### core (47)
 
 - [Advisor in the conversation](core/advisor.md)
 - [Agents in the catalog](core/agents-in-catalog.md)
+- [Analyze an item from outside the catalog](core/analyze-outside-item.md)
 - [Backup in a Git repository](core/git-backup.md)
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -178,17 +182,19 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
-- [Private catalog next to the public one](core/private-catalog.md) — partial
+- [Private catalog next to the public one](core/private-catalog.md)
+- [Profile that keeps on only some of a connector's tools](core/per-tool-profile.md)
 - [Quality score by evaluation](core/eval-score.md) — partial
 - [Reference setups](core/reference-setups.md)
 - [Rules and instruction files](core/rules-and-instructions.md)
+- [Sandboxed MCP connector](core/sandboxed-connector.md)
 - [Security report](core/security-report.md)
 - [Setup codes](core/setup-codes.md)
 - [Shared profiles](core/shared-profiles.md)
 - [specialist-agent:// links](core/specialist-agent-links.md)
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
-- [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md) — partial
+- [Team policy: allowed, forbidden and required items, with an audit](core/team-policy.md)
 
 ### operations (33)
 
@@ -226,15 +232,13 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (9)
+### planned (7)
 
-- [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
 - [English names](planned/english-names.md) — partial: Every code name becomes English: routes, API and protocol paths, MCP tools, JSON and storage keys, file names, identifiers, CLI and CI names.
-- [Install a rule from the catalog](planned/rules-install.md): `specialist-agent rules install` puts a catalog rule in place, showing the whole text before writing.
+- [Install a rule from the catalog](planned/rules-install.md): `specialist-agent rules install <id>` puts a catalog rule in place, showing the whole text before writing.
 - [Profile requests from the terminal and the connector](planned/profile-requests.md): The terminal and the MCP connector ask the open window to apply a profile or go back, and the user confirms there, in the same modal as the "Perfis" screen (`manager/profiles-screen.md` R15 and R17).
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole of it.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
-- [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md) — partial: What is still missing after the signed releases: requiring the signature, the SBOM as a file of its own in the Release and a signature of the catalog itself.
 

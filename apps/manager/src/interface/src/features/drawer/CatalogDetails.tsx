@@ -3,6 +3,7 @@
 // community tips in "Detalhes". The videos and the security have their own tabs.
 import { sendTipUrl, tipsFor } from '@specialist-agent/core/community-tips'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { VerdictTag } from '../../components/Badges'
 import { ActionsRow, Banner, Facts } from '../../components/Blocks'
@@ -36,6 +37,11 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
           <b>{tx(m, 'sub')}.</b> {tx(m, 'what')}
         </p>
       </div>
+      {isPrivate(m) && (
+        <Banner tone="warn" icon="alert">
+          {t('priv.note')}
+        </Banner>
+      )}
       <AdvancedItemNotice item={m} />
       {list.length > 0 && (
         <div>
@@ -92,10 +98,12 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
           </>
         )}
         {installed && manageKey && <Button onClick={() => a.openEntry(manageKey)}>{t('a.manage')}</Button>}
-        <ExternalLink href={'https://github.com/' + m.repo} className={linkButtonClass(undefined, false)}>
-          <Icon name="gh" />
-          GitHub
-        </ExternalLink>
+        {m.repo && (
+          <ExternalLink href={'https://github.com/' + m.repo} className={linkButtonClass(undefined, false)}>
+            <Icon name="gh" />
+            GitHub
+          </ExternalLink>
+        )}
       </ActionsRow>
       {!installed && blocked && (
         <p id={`blocked-${m.id}`} className={s.small} data-blocked="">
@@ -137,7 +145,8 @@ export function CatalogFacts({ item: m }: { item: CatalogItem }) {
           <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
         </div>
       )}
-      <CatalogTips item={m} />
+      {/* A tip goes to a public issue with the item's id: never for a private one (core/private-catalog.md R16). */}
+      {!isPrivate(m) && <CatalogTips item={m} />}
     </>
   )
 }
