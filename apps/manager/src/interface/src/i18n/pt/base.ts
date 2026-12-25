@@ -157,8 +157,6 @@ export const base = {
   'col.version': 'Versão',
   'col.status': 'Situação',
   'col.uses': 'Usos 30d',
-  'tip.idle': (n) => `${n} itens ligados não foram usados nos últimos 30 dias. Cada um ocupa espaço no contexto do Claude em toda sessão.`,
-  'tip.idleBtn': 'Ver o uso',
   toggle: (n) => `Ativar ou desativar ${n}`,
   noToggle: 'Este item não tem como ser desativado',
   off: 'desativado',

@@ -31,6 +31,8 @@ export interface Settings {
   contextWindow?: number | null
   /** The "sign in with Google" line on the Installed screen was closed (google-account.md R20). */
   accountHintClosed?: boolean
+  /** The tips the user dismissed, by id (system-tips.md R16). */
+  dismissedTips?: string[]
 }
 
 /** Brand (nvidia, amd, intel, apple or none) and GPU memory in GB; whatever is missing follows the detected one. */
@@ -74,7 +76,7 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
-  /** Another AI's connector that was not measured yet: `tokens` is the average (manage-cursor-and-codex.md R18). */
+  /** A connector (or a plugin's) that was not measured yet: `tokens` is, or counts, the average (manage-cursor-and-codex.md R18). */
   tokensEstimated?: boolean
   /** Off because it is stashed in the context controller's library: enabling brings it back (manage-cursor-and-codex.md R1). */
   stored?: boolean
@@ -461,6 +463,12 @@ export interface UsageTotals {
   perDay: Record<string, number>
   updatedAt: string | null
   files: number
+  /** How many project folders had some use in the period (system-tips.md R10). */
+  folders?: number
+  /** Uses of each key by project folder, the encoded name Claude Code gives it. */
+  perFolder?: Record<string, Record<string, number>>
+  /** The last part of the real path of a folder, when the history says it. */
+  folderNames?: Record<string, string>
 }
 
 /** Usage totals per window of days (7, 30 and 90). */

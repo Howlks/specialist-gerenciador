@@ -9,7 +9,7 @@ import type { Catalog } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { AI_LABEL, isInAi, isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
-import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
+import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoPluginTokens, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoProfiles } from './profiles'
@@ -200,7 +200,7 @@ export function createDemoApi(): SaApi {
     hw: async () => withGpu(),
     details: async (key) => {
       const e = find(key)
-      if (e?.source === 'plugin') return { tokens: 180 + (e.inventory?.skills.length || 0) * 95 }
+      if (e?.source === 'plugin') return { tokens: demoPluginTokens(e.inventory?.skills.length) || 180 }
       return e?.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
@@ -299,7 +299,7 @@ export function createDemoApi(): SaApi {
       const label = hooks.on(id)
       return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
     },
-    ...demoProfiles({ cat, byId, entries: () => entries, en, run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
+    ...demoProfiles({ cat, byId, entries: () => entries, en: () => lang() === 'en', run: async (kind, title, target, fn) => jobs.run(kind, title, [{ k: 'header', key: target, label: title }, { k: 'fn', label: title }], [target], done(fn)) }),
     ...account.calls,
     ...demoSkill,
     on(ev, fn) {

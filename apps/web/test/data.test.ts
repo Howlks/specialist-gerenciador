@@ -358,6 +358,21 @@ describe('catalog ids', () => {
   })
 })
 
+describe('equivalents (manager/system-tips.md R18)', () => {
+  const catalog = read('data/catalog.json')
+  const [first, second] = catalog.items as { id: string }[]
+  const withList = (equivalents: unknown) => ({ ...catalog, items: catalog.items.map((m: object, i: number) => (i ? m : { ...m, equivalents })) })
+  const errors = (equivalents: unknown) => validateCatalog({ catalog: withList(equivalents), stats: null }).filter((e: string) => e.includes('"equivalents"'))
+  it('refuses an empty list, a repeated id, the item itself and an id outside the catalog', () => {
+    for (const bad of [[], 'x', [1], [second!.id, second!.id], [first!.id], ['not-in-the-catalog']]) expect(errors(bad), JSON.stringify(bad)).toHaveLength(1)
+  })
+  it('accepts another item, and the list reaches the public catalog', () => {
+    expect(errors([second!.id])).toEqual([])
+    const pub = buildPublicCatalog({ catalog: withList([second!.id]), stats: read('data/stats.json'), config })
+    expect(pub.items.find((m: { id: string }) => m.id === first!.id)).toMatchObject({ equivalents: [second!.id] })
+  })
+})
+
 describe('catalog without its top-level lists (catalog-validation R15)', () => {
   it('lists what is missing instead of throwing', () => {
     expect(() => validateCatalog({ catalog: {}, stats: null })).not.toThrow()

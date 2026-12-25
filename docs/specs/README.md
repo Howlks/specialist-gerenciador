@@ -44,7 +44,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](operations/discord-notifications.md) (done, off until the secret exists).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](core/agents-in-catalog.md) (done), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
-3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](planned/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](manager/cache-cost-warning.md).
+3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [profiles screen](manager/profiles-screen.md), [profile showcase](site/profile-showcase.md) (done), [community tips](operations/community-tips.md) (first slice done), [system tips](manager/system-tips.md), [create a skill](core/create-skill.md) (first slice done), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](manager/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](manager/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install with your AI](site/install-with-ai.md) (done), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
 
@@ -103,7 +103,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (34)
+### manager (35)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
@@ -137,6 +137,7 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Scan what is installed](manager/scan-installed.md)
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
+- [System tips](manager/system-tips.md)
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
@@ -229,7 +230,6 @@ Alongside the stages: [English names](planned/english-names.md), one slice per P
 - [Security scan of every item](planned/full-catalog-scan.md): The daily code read starts covering every catalog item, not only `plugin`, `mod`, `skill` and `mcp`.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the released commit and exact versions.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md): The project package leaves the Release signed by the release run itself and with the SBOM inside it.
-- [System tips](planned/system-tips.md): The window looks at what is installed and says, with the reason, where the AI can be made lighter or less confused: an enabled item with no use, two items that do the same thing, a global plugin that only one project uses, a high-cost item and an item that does not run on this PC.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
 
 <!-- index:end -->

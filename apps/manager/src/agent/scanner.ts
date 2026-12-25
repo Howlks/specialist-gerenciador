@@ -40,7 +40,7 @@ export function readContextInfo(settingsJson: string): ContextInfo {
   return { model, ...contextWindowFor(model, { disable1m }) }
 }
 
-type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce'>>
+type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce' | 'costs'>>
 
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
@@ -56,6 +56,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   async function plugins(cat: Catalog, byId: Record<string, CatalogItem>) {
     const { plugins: list, cli } = await claude.listPlugins()
     const mkts = claude.marketplaces()
+    const costs = claude.costs?.('plugin')
     const out = list.map((p): Entry => {
       const [name = p.id, mkt = ''] = p.id.split('@')
       const itemId = pluginItem(index(cat), p.id)
@@ -81,6 +82,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         installedAt: p.installedAt || null,
         updatedAt: p.lastUpdated || null,
         description: inv?.description || null,
+        ...((p.scope || 'user') === 'user' ? costs?.get(p.id) : {}),
         inventory: inv ? { skills: inv.skills, commands: inv.commands, agents: inv.agents, mcp: inv.mcp } : NO_INV,
         can: { toggle: true, update: mkt !== 'builtin' && mkt !== 'skills-dir', remove: mkt !== 'builtin', open: !!p.installPath },
       }
@@ -118,6 +120,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   function mcps(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
     // What `context --measure` found, read only (connector-tools.md R7): the window never starts a connector to measure it.
     const measuredOf = connectorMeasurements(join(ctx.data, MEASUREMENTS_FILE))
+    const costs = claude.costs?.('mcp')
     return claude.listMcp().map((s) => {
       const itemId = one(index(cat).mcp.get(s.name))
       const measured = measuredOf(s.config || {})
@@ -132,6 +135,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         kind: 'mcp',
         enabled: s.enabled,
         ...connectorFields(s.config || {}),
+        // A connector kept aside is not in the library's read: it has no number until it is on.
+        ...costs?.get(s.name),
         can: { toggle: true, update: false, remove: true, open: false },
       }
     })

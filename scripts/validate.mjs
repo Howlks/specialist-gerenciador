@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentFilesProblem, CODE_PREFIX_RE, ID_RE, mcpProblems, pluginProblems, skillsProblems } from "../packages/core/src/catalog.ts";
+import { agentFilesProblem, CODE_PREFIX_RE, equivalentsProblems, ID_RE, mcpProblems, pluginProblems, skillsProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
@@ -303,6 +303,8 @@ export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo
   errors.push(...pluginProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The MCP server of the Cursor and VS Code links (site/install-with-ai.md R12): the core rule.
   errors.push(...mcpProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
+  // The items that do the same thing (manager/system-tips.md R18): the core rule.
+  errors.push(...equivalentsProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The skill folders of the .zip files (site/install-with-ai.md R14): the core rule.
   errors.push(...skillsProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   for (const item of catalog.items) {

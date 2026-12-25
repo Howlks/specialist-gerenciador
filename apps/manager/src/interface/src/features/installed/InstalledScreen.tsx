@@ -4,10 +4,11 @@ import { Banner, Empty, LoadingPanel, ProgressBar, loadingClass } from '../../co
 import { Spinner } from '../../components/Badges'
 import { ScanCube } from '../../components/Logo'
 import { securityLevel } from '../../lib/catalog'
-import { counts, idleEntries, isFirstCheck, nameOf } from '../../state/derived'
+import { counts, isFirstCheck, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AccountHint } from '../account/AccountHint'
 import { TopBar } from '../shell/TopBar'
+import { InstalledTips } from '../tips/InstalledTips'
 import { ContextShare } from '../usage/ContextShare'
 import { ChosenOnSite } from './ChosenOnSite'
 import { EntryTable } from './EntryTable'
@@ -97,8 +98,6 @@ export function InstalledBody() {
   const { t } = useI18n()
   const a = useActions()
   const scan = useUi((s) => s.scan)
-  const usage = useUi((s) => s.usage)
-  const idle = idleEntries(scan.entries, usage?.[30])
   const reading = !scan.entries.length && !scan.scannedAt
   const firstCheck = useUi((s) => isFirstCheck(s.scan) && !s.checkPanelHidden)
   if (reading || firstCheck)
@@ -131,19 +130,7 @@ export function InstalledBody() {
       <ChosenOnSite />
       <ContextShare />
       <EntryTable />
-      {idle.length >= 3 && usage && (
-        <Banner
-          tone="info"
-          icon="info"
-          action={
-            <Button small onClick={() => a.nav('usage')}>
-              {t('tip.idleBtn')}
-            </Button>
-          }
-        >
-          {t('tip.idle', idle.length)}
-        </Banner>
-      )}
+      <InstalledTips />
       <Suggestions />
     </>
   )

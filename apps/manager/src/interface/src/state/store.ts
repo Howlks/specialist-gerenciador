@@ -1,6 +1,7 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { EMPTY_TIPS } from '@specialist-agent/core/community-tips'
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
+import type { SystemTip } from '@specialist-agent/core/system-tips'
 import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
@@ -40,7 +41,7 @@ import type {
   WebRecord,
 } from '../../../shared/types'
 
-export type View = 'installed' | 'web' | 'discover' | 'packs' | 'profiles' | 'create' | 'usage' | 'activity' | 'pc' | 'settings'
+export type View = 'installed' | 'web' | 'discover' | 'packs' | 'profiles' | 'create' | 'usage' | 'tips' | 'activity' | 'pc' | 'settings'
 
 /** A profile to apply (id), or going back to the state before the profiles, in one AI (manager/profiles-screen.md R15, R17). */
 export type ProfileRequest = { mode: 'apply' | 'restore'; ai: Ai; id?: string }
@@ -53,6 +54,8 @@ type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; ai?: InstallAi; busy?: boolean; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
+  // A system tip to disable or remove its entry (system-tips.md R14).
+  | { type: 'tip'; tip: SystemTip }
   | { type: 'rollback'; key: string; request?: boolean; source?: UrlSource }
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }

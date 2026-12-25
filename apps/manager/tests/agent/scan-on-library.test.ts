@@ -3,7 +3,7 @@
 // ~/.claude or ~/.specialist-agent.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { MEASUREMENTS_FILE, claudePaths, createCatalogLinker, createClaudeAdapter, fullMcpCost, listingCost, measurementKey } from 'specialist-context'
+import { MEASUREMENTS_FILE, claudePaths, createCatalogLinker, createClaudeAdapter, fullMcpCost, listingCost, measurementKey, readMeasurements } from 'specialist-context'
 import { expect, test } from 'vitest'
 import { buildMatchIndex, loadCatalog, one } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
@@ -214,4 +214,22 @@ test('the inventory is shared only inside one scan: a skill added afterwards sho
   write(join(ctx.skillsDir, 'later', 'SKILL.md'), '---\nname: later\ndescription: Added after the scan.\n---\n')
   expect(claude.listSkills().map((s) => s.name)).toContain('later')
   expect(await claude.readOnce(async () => claude.listSkills().length)).toBe(claude.listSkills().length)
+})
+
+test('a plugin and a connector carry the library\'s cost; one not measured says it is an estimate (system-tips R9)', async () => {
+  const { ctx } = fakeHome()
+  const measured = { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }
+  const tools = [{ name: 'browser_click', description: 'Click', tokens: 40 }]
+  write(join(ctx.data, MEASUREMENTS_FILE), { [measurementKey(measured)]: { at: '2026-12-01T00:00:00Z', tokens: 40, tools } })
+  const before = files(ctx.home)
+  const by = await scanOf(ctx)
+  const items = createClaudeAdapter({ home: ctx.home, project: null, env: ctx.env, os: ctx.os }).inventory(readMeasurements(join(ctx.data, MEASUREMENTS_FILE)))
+  const cost = (kind: string, name: string) => items.find((i) => i.kind === kind && i.scope === 'user' && i.name === name)!.cost
+  expect(by['plugin:superpowers@claude-plugins-official']!.tokens).toBe(cost('plugin', 'superpowers@claude-plugins-official'))
+  expect(by['mcp:playwright']!.tokens).toBe(cost('mcp', 'playwright'))
+  expect(by['mcp:playwright']!.tokensEstimated).toBeUndefined()
+  expect(by['mcp:remote']).toMatchObject({ tokens: cost('mcp', 'remote'), tokensEstimated: true })
+  // Kept aside by the manager: not in the library's read, so no number.
+  expect(by['mcp:supabase']!.tokens).toBeUndefined()
+  expect(files(ctx.home)).toEqual(before)
 })

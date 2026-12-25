@@ -36,10 +36,10 @@ describe('the menu and "Copiar" (app-window-pwa-no-agent.md)', () => {
   test('in a narrow window the menu row scrolls to the current screen (R26)', async () => {
     await mount()
     const row = screen.getByRole('navigation')
-    // jsdom has no layout: a 400 px row with ten 90 px buttons, 100 px apart.
+    // jsdom has no layout: a 400 px row with eleven 90 px buttons, 100 px apart.
     let left = 0
     Object.defineProperties(row, {
-      scrollWidth: { configurable: true, get: () => 1000 },
+      scrollWidth: { configurable: true, get: () => 1100 },
       clientWidth: { configurable: true, get: () => 400 },
       offsetLeft: { configurable: true, get: () => 0 },
       scrollLeft: { configurable: true, get: () => left, set: (v: number) => void (left = v) },
@@ -49,12 +49,12 @@ describe('the menu and "Copiar" (app-window-pwa-no-agent.md)', () => {
       .forEach((b, i) => Object.defineProperties(b, { offsetLeft: { configurable: true, get: () => i * 100 }, offsetWidth: { configurable: true, get: () => 90 } }))
     nav(/Ajustes/)
     await screen.findByRole('heading', { level: 1, name: 'Ajustes' })
-    // "Ajustes" is the tenth (900 px): centered in the row.
-    expect(left).toBe(900 - (400 - 90) / 2)
+    // "Ajustes" is the eleventh (1000 px): centered in the row.
+    expect(left).toBe(1000 - (400 - 90) / 2)
     // A screen already in view does not move the row.
     nav(/Meu PC/)
     await screen.findByRole('heading', { level: 1, name: 'Meu PC' })
-    expect(left).toBe(745)
+    expect(left).toBe(845)
   })
 
   test('"Copiado" only when the copy went; otherwise it says to copy by hand, in both languages (R28)', async () => {

@@ -158,8 +158,6 @@ export const base = {
   'col.version': 'Version',
   'col.status': 'Status',
   'col.uses': 'Uses 30d',
-  'tip.idle': (n) => `${n} enabled items were not used in the last 30 days. Each one takes up room in Claude's context in every session.`,
-  'tip.idleBtn': 'See usage',
   toggle: (n) => `Enable or disable ${n}`,
   noToggle: "This item can't be disabled",
   off: 'disabled',

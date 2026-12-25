@@ -66,7 +66,7 @@ const hasInventory = (e: Entry) => {
 const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
 
 /** Usage of an installed thing (usage.md, R9 and R10). `installed` is the whole list, for the fallback of R9. */
-export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed: readonly Entry[] = []): { uses: number; last: string | null } | null {
+export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed: readonly Entry[] = []): { uses: number; last: string | null; folders?: Record<string, number> } | null {
   // No usage history is read for Cursor and Codex, and Claude Code's is never theirs by name (manager-across-ais.md R10).
   if (!tt || isOtherAi(e)) return null
   const keys = new Set<string>()
@@ -89,13 +89,16 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed:
   } else if (e.source === 'mcp') keys.add('mcp:' + e.id)
   else return null
   let uses = 0
+  // By project folder, when the agent sends it (system-tips.md R10).
+  const folders: Record<string, number> | undefined = tt.perFolder ? {} : undefined
   let last: string | null = null
   for (const k of keys) {
     uses += tt.count[k] || 0
+    if (folders) for (const [f, n] of Object.entries(tt.perFolder![k] ?? {})) folders[f] = (folders[f] || 0) + n
     const l = tt.last[k]
     if (l && (!last || l > last)) last = l
   }
-  return { uses, last }
+  return folders ? { uses, last, folders } : { uses, last }
 }
 
 /**
@@ -128,8 +131,7 @@ export function contextTokens(entries: readonly Entry[], details: Readonly<Recor
   const toLoad: string[] = []
   for (const e of entries) {
     if (!weighsOnContext(e)) continue
-    if (e.source === 'mcp') outside++
-    else if (e.source === 'skill') {
+    if (e.source !== 'plugin') {
       if (typeof e.tokens === 'number') tokens += e.tokens
       else outside++
     } else {

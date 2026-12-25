@@ -121,6 +121,22 @@ describe('usage index', () => {
     expect(t.last).toEqual({})
   })
 
+  test('the uses by project folder, with the last part of the real path when the history has it (system-tips.md R10)', () => {
+    const { ctx, dir } = usageHistory()
+    const other = join(ctx.projectsDir, '-home-ana-shop')
+    mkdirSync(join(other, 'sub'), { recursive: true })
+    const now = Date.now()
+    const call = (skill: string, at: number, cwd?: string) => JSON.stringify({ type: 'assistant', timestamp: new Date(at).toISOString(), ...(cwd ? { cwd } : {}), message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill } }] } }) + '\n'
+    writeFileSync(join(dir, 'a.jsonl'), call('a', now - DAY) + call('old', now - 60 * DAY))
+    writeFileSync(join(other, 'b.jsonl'), call('a', now - DAY, '/home/ana/shop'))
+    writeFileSync(join(other, 'sub', 'c.jsonl'), call('a', now - DAY, '/home/ana/shop'))
+    const u = usage.createUsage(ctx)
+    u.refresh({ now })
+    expect(u.totals(30, now)).toMatchObject({ folders: 2, perFolder: { 'skill:a': { '-proj': 1, '-home-ana-shop': 2 } }, folderNames: { '-home-ana-shop': 'shop' } })
+    expect(u.totals(30, now).perFolder).not.toHaveProperty('skill:old')
+    expect(u.totals(90, now).perFolder).toHaveProperty('skill:old')
+  })
+
   test('an index of another format starts empty: a transcript that still exists is read again from the start, a deleted one is not counted (R5)', () => {
     const { ctx, dir } = usageHistory()
     const now = Date.now()

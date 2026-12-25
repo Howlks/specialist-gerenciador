@@ -94,7 +94,7 @@
     "docs/specs/planejado/conselheiro.md": "docs/specs/planned/advisor.md",
     "docs/specs/planejado/criar-skill.md": "docs/specs/core/create-skill.md",
     "docs/specs/planejado/dicas-da-comunidade.md": "docs/specs/planned/community-tips.md",
-    "docs/specs/planejado/dicas-do-sistema.md": "docs/specs/planned/system-tips.md",
+    "docs/specs/planejado/dicas-do-sistema.md": "docs/specs/manager/system-tips.md",
     "docs/specs/planejado/envio-pela-url.md": "docs/specs/operations/submit-by-url.md",
     "docs/specs/planejado/gerenciador-em-todas-as-ias.md": "docs/specs/manager/manager-across-ais.md",
     "docs/specs/planejado/gerenciar-cursor-e-codex.md": "docs/specs/manager/manage-cursor-and-codex.md",

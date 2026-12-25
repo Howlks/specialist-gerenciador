@@ -9,6 +9,7 @@ import { PacksBody, PacksTop } from '../packs/PacksScreen'
 import { PcBody, PcTop } from '../pc/PcScreen'
 import { ProfilesBody, ProfilesTop } from '../profiles/ProfilesScreen'
 import { SettingsBody, SettingsTop } from '../settings/SettingsScreen'
+import { TipsBody, TipsTop } from '../tips/TipsScreen'
 import { UsageBody, UsageTop } from '../usage/UsageScreen'
 import { WebBody, WebTop } from '../web/WebScreen'
 
@@ -20,6 +21,7 @@ export const VIEWS: Record<View, { Top: FC; Body: FC }> = {
   profiles: { Top: ProfilesTop, Body: ProfilesBody },
   create: { Top: CreateTop, Body: CreateBody },
   usage: { Top: UsageTop, Body: UsageBody },
+  tips: { Top: TipsTop, Body: TipsBody },
   activity: { Top: ActivityTop, Body: ActivityBody },
   pc: { Top: PcTop, Body: PcBody },
   settings: { Top: SettingsTop, Body: SettingsBody },

@@ -2,6 +2,7 @@
 import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Ai, Hardware, HookView, HwError, InstallAi, OpenTarget, PermissionView, Plan, ProfileDraft, ProfileSaved, RequestOrigin, ScanState, Settings, StashedView } from '../../../shared/types'
 import { costsCache } from '@specialist-agent/core/cache-cost'
+import { DISMISSED_LIMIT, type SystemTip, projectScopeCommand } from '@specialist-agent/core/system-tips'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
 import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
@@ -169,6 +170,26 @@ export function createActions(store: Store, api: SaApi) {
     if (open?.count) toast(tr()('cache.warn', open.count, fmtNum(open.tokens, get().lang)))
   }
 
+  async function toggle(key: string) {
+    const s = get()
+    const e = s.scan.entries.find((x) => x.key === key)
+    if (!e || busyKeys(s.jobs, s.pending).has(key)) return
+    withNotify()
+    set((st) => ({ pending: toggled(st.pending, key, true) }))
+    const job = await orWarning(api.toggle(key, e.enabled === false))
+    // Without a job (or with an error), the item cannot stay busy waiting for an event that does not come.
+    if (!job) return set((st) => ({ pending: toggled(st.pending, key, false) }))
+    // How many open sessions read everything again (cache-cost-warning.md R10): only for a change that was accepted.
+    if (costsCache(e.ai || 'claude', [e.source === 'plugin' || e.source === 'mcp' ? e.source : 'skill'])) void warnCache()
+  }
+
+  async function remove(key: string) {
+    withNotify()
+    if (!(await orWarning(api.remove(key)))) return
+    set({ modal: null, drawer: null })
+    toast(tr()('toast.queued'))
+  }
+
   function applyScan(scan: ScanState | null | undefined) {
     if (!scan) return
     set((s) => ({
@@ -194,12 +215,12 @@ export function createActions(store: Store, api: SaApi) {
     nav(view: View) {
       set({ view, drawer: null })
       // The call ended: the progress the thread sent along the way cannot leave the button stuck on "Lendo".
-      if (view === 'usage' && !get().usage)
+      if ((view === 'usage' || view === 'tips') && !get().usage)
         api.usage(false).then(
           (usage) => set((s) => ({ usage: usage || s.usage, usageError: !usage, progress: { ...s.progress, usage: null } })),
           () => set((s) => ({ usageError: true, progress: { ...s.progress, usage: null } })),
         )
-      if (view === 'pc' && !get().hw) void readHw(false, null)
+      if ((view === 'pc' || view === 'tips') && !get().hw) void readHw(false, null)
       // An installed skill may have changed since its upload: the screen shows it with "Mudou desde o envio".
       if (view === 'web') api.webList().then((web) => web && set({ web }), () => undefined)
     },
@@ -249,18 +270,7 @@ export function createActions(store: Store, api: SaApi) {
       if (!job) return
       set({ view: 'activity', drawer: null })
     },
-    async toggle(key: string) {
-      const s = get()
-      const e = s.scan.entries.find((x) => x.key === key)
-      if (!e || busyKeys(s.jobs, s.pending).has(key)) return
-      withNotify()
-      set((st) => ({ pending: toggled(st.pending, key, true) }))
-      const job = await orWarning(api.toggle(key, e.enabled === false))
-      // Without a job (or with an error), the item cannot stay busy waiting for an event that does not come.
-      if (!job) return set((st) => ({ pending: toggled(st.pending, key, false) }))
-      // How many open sessions read everything again (cache-cost-warning.md R10): only for a change that was accepted.
-      if (costsCache(e.ai || 'claude', [e.source === 'plugin' || e.source === 'mcp' ? e.source : 'skill'])) void warnCache()
-    },
+    toggle,
     // The idle ones of the period the screen shows. Like the enable/disable of an item: skips the busy one and marks pending before
     // requesting, so a second click does not request the same item again.
     async disableIdle() {
@@ -332,13 +342,29 @@ export function createActions(store: Store, api: SaApi) {
       const r = saved(await orWarning(api.budgetSave(ai, tokens)))
       if (r) toast(r === true ? tr()('pf.limitSaved') : r)
     },
-    askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
-    async remove(key: string) {
-      withNotify()
-      if (!(await orWarning(api.remove(key)))) return
-      set({ modal: null, drawer: null })
-      toast(tr()('toast.queued'))
+    /** Disable and remove ask first, with the reason (system-tips.md R14); the command is only copied (R15). */
+    askTip: (tip: SystemTip) => set({ modal: { type: 'tip', tip } }),
+    async confirmTip() {
+      const m = get().modal
+      if (m?.type !== 'tip') return
+      const e = get().scan.entries.find((x) => x.key === m.tip.target)
+      set({ modal: null })
+      // Changed or busy since the tip: nothing to do.
+      if (!e || busyKeys(get().jobs, get().pending).has(e.key)) return
+      if (m.tip.action === 'remove') await remove(e.key)
+      else if (m.tip.action === 'disable' && e.enabled) await toggle(e.key)
     },
+    async copyTip(tip: SystemTip) {
+      const e = get().scan.entries.find((x) => x.key === tip.target)
+      if (!e) return
+      const ok = await api.copy(projectScopeCommand(e.id)).catch(() => false)
+      toast(tr()(ok === false ? 'toast.copyFail' : 'toast.copied'))
+    },
+    /** Only the newest ones stay when the list is full (R16). */
+    dismissTip: (id: string) => saveSettings({ dismissedTips: [...(get().settings.dismissedTips ?? []).filter((x) => x !== id), id].slice(-DISMISSED_LIMIT.items) }).catch(() => toast(tr()('err.action'))),
+    showDismissedTips: () => saveSettings({ dismissedTips: [] }).catch(() => toast(tr()('err.action'))),
+    askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
+    remove,
     /** warningsRead: the check of the "li os avisos" box of the plan (the agent requires it when there is advanced use). */
     async confirmPlan(warningsRead = false) {
       const m = get().modal

@@ -4,6 +4,7 @@ import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { SecurityReportModal } from '../installed/SecurityReport'
 import { SettingModal } from '../installed/HooksPanel'
+import { TipModal } from '../tips/TipModal'
 import { ProfileDeleteModal, ProfileModal } from '../profiles/ProfileModal'
 import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
@@ -16,6 +17,7 @@ export function ModalRoot() {
   if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} ai={modal.ai} busy={modal.busy} />
   if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
+  if (modal.type === 'tip') return <TipModal tip={modal.tip} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
   if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} id={modal.id} />

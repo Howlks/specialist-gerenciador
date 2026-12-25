@@ -205,6 +205,20 @@ export function skillsProblems(items: readonly unknown[], where: (m: Obj, n: num
   return e
 }
 
+/** Every `equivalents` problem of a list of items: other items of the catalog, each once (manager/system-tips.md R18). */
+export function equivalentsProblems(items: readonly unknown[], where: (m: Obj, n: number) => string): string[] {
+  const ids = new Set(items.map((m) => (isObj(m) ? m.id : undefined)))
+  const e: string[] = []
+  items.forEach((m, n) => {
+    if (!isObj(m) || m.equivalents === undefined) return
+    const f = m.equivalents
+    if (!Array.isArray(f) || !f.length || !f.every((x) => typeof x === 'string')) e.push(`${where(m, n)}: "equivalents" must be a non-empty list of item ids`)
+    else if (new Set(f).size !== f.length) e.push(`${where(m, n)}: "equivalents" repeats an id`)
+    else for (const x of f) if (x === m.id || !ids.has(x)) e.push(`${where(m, n)}: "equivalents" has "${x}", which is not another item of the catalog`)
+  })
+  return e
+}
+
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
 /** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
 export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt' }: { checkFuture?: boolean; lang?: CoreLang } = {}): string[] {
@@ -251,6 +265,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false, lang = 'pt'
   })
   e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   e.push(...mcpProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
+  e.push(...equivalentsProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   e.push(...skillsProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   for (const m of items) {
     if (!isObj(m)) continue

@@ -115,6 +115,8 @@ export interface CatalogItem {
   mcp?: McpServerConfig
   /** The repository folders that hold a `SKILL.md`, relative to the root: the skill `.zip` files (site/install-with-ai.md R14). */
   skills?: string[]
+  /** The ids of other items that do the same thing: with two of them on, a system tip offers to turn one off (manager/system-tips.md R18). */
+  equivalents?: string[]
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   advanced?: number | boolean
   risk?: string
