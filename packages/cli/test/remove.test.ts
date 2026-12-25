@@ -31,6 +31,12 @@ describe('remove', { timeout: 120000 }, () => {
     const no = run(f, 'n\n', 'remove', 'figma')
     expect(no.code).toBe(0)
     expect(no.out).toContain('Cancelado. Nada foi removido.')
+    // No terminal and nothing piped in: nobody said no, so it is an error and names --yes.
+    for (const args of [['remove', 'figma'], ['install', 'emil'], ['project', '--write']]) {
+      const nobody = run(f, '', ...args)
+      expect([args[0], nobody.code]).toEqual([args[0], 1])
+      expect(nobody.err).toContain('Sem terminal para perguntar: rode de novo com --yes.')
+    }
     expect(snapshot(f.home)).toEqual(before)
   })
 

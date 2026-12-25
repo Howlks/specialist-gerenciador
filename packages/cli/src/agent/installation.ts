@@ -238,7 +238,9 @@ function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
     if (existsSync(mime)) {
       const before = readFileSync(mime, 'utf8')
       const after = noProtocolMimeapps(before)
-      if (after !== before) writeFileSync(mime, after)
+      // xdg-mime creates the file when there is none: with nothing else in it, it goes away too.
+      if (after !== before && !/^[^[#\s]/m.test(after)) removePath(mime)
+      else if (after !== before) writeFileSync(mime, after)
     }
     run('update-desktop-database', [dirname(linkLinux(c))])
   }

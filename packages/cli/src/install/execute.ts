@@ -2,7 +2,7 @@
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
-import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
+import { AI_LABEL, readMcpAdd } from '@specialist-agent/core/ai-recipe'
 import { AgentFileError, installAgents } from '@specialist-agent/core/node/agent-files'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
@@ -63,6 +63,15 @@ type Done = 'rodou' | 'pulou' | 'falhou'
 
 /** Registers an MCP server in Cursor or Codex: the context controller's `register` (a fake one in the tests). */
 export type Register = (ai: 'cursor' | 'codex', name: string, config: { command: string; args: string[] } | { url: string }) => { status: 'created' | 'exists' | 'stored'; file: string }
+
+/** A configuration that cannot be read says nothing: `claude` gives its own error. */
+const claudeHas = (name: string) => {
+  try {
+    return openController().hasClaudeConnector(name)
+  } catch {
+    return false
+  }
+}
 
 const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
 
@@ -143,6 +152,12 @@ function runOne(s: Step, indent: string, register: Register): Done {
   if (s.cwd && !existsSync(s.cwd)) {
     say(c.red(tx(`${indent}A pasta ${tilde(s.cwd)} não existe.`, `${indent}The folder ${tilde(s.cwd)} does not exist.`)))
     return 'falhou'
+  }
+  // `claude mcp add` refuses a name that is there: installing again leaves the connector as it is, as in the other AIs.
+  const connector = s.type === 'shell' ? readMcpAdd(s.cmd)?.name : undefined
+  if (connector && claudeHas(connector)) {
+    say(c.dim(tx(`${indent}${connector} já está no Claude Code: não mexi.`, `${indent}${connector} is already in Claude Code: left as it is.`)))
+    return 'pulou'
   }
   say(c.dim(`${indent}$ ${stepText(s)}`))
   const lenient = s.type === 'shell' && !!s.lenient

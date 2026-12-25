@@ -471,6 +471,12 @@ export function createContextController(options: ContextControllerOptions = {}) 
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
     unstore: (...a: Parameters<typeof ctl.unstore>) => ctl.unstore(...a).map(withManagerLines),
+    importLibrary: (...a: Parameters<typeof ctl.importLibrary>) => {
+      const r = ctl.importLibrary(...a)
+      return { ...r, router: r.router.map(managerLine) }
+    },
+    /** Whether the person's Claude Code already has a connector with this name: `claude mcp add` would refuse it. */
+    hasClaudeConnector: (name: string) => bases.claude?.servers().some((s) => s.name === name) ?? false,
     profilePlan: (name: Parameters<typeof ctl.profilePlan>[0], ai: Ai) => ctl.profilePlan(target(name), ai),
     applyProfile,
     /** The explanation of a profile (item-guide.md R19): it only reads, and the router lines name the manager's connector. */

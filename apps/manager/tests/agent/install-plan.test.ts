@@ -58,6 +58,21 @@ test('updating a pip folder runs the same command as installing it, with the Win
   expect(installCmd.type === 'shell' && installCmd.cmd).toBe('uv pip install --torch-backend=auto "a>=1" b')
 })
 
+test('a connector that is already in Claude Code stays as it is, instead of a command that fails', async () => {
+  const { ctx, ops } = opsFor()
+  const index = indexCatalog(cat)
+  const steps = () => ops.installPlan(['playwright-mcp'], cat, index, { lang: 'en', pc: null }).steps.filter((s) => s.itemId === 'playwright-mcp' && s.k !== 'header')
+  expect(steps()).toMatchObject([{ k: 'shell', cmd: expect.stringMatching(/^claude mcp add /) }])
+  mkdirSync(join(ctx.home, '.claude'), { recursive: true })
+  writeFileSync(join(ctx.home, '.claude.json'), JSON.stringify({ mcpServers: { playwright: { command: 'npx', args: ['mine'] } } }))
+  const [step, ...more] = steps()
+  expect(more).toEqual([])
+  expect(step).toMatchObject({ k: 'fn', label: 'playwright already exists in Claude Code: left as it is.' })
+  const log: string[] = []
+  expect(await step!.run!((l) => void log.push(l), {} as never)).toEqual({ ok: true })
+  expect(log).toEqual(['playwright already exists in Claude Code: left as it is.'])
+})
+
 test('the plan delivered to the window carries the core warnings, with the ids of each', () => {
   const { ctx, ops } = opsFor()
   const index = indexCatalog(cat)
