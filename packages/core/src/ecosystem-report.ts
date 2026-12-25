@@ -40,8 +40,10 @@ export interface EcosystemReport {
   coverage: { full: number; partial: number; none: number }
   /** Items per effective level: curation's review over the automatic one. */
   levels: Record<ReportLevel, number>
-  /** Items whose level a person changed. */
+  /** Items whose level curation's review changed. */
   reviewed: number
+  /** Those of them that the automatic reading had put at `risk` and that ended up lower. */
+  loweredFromRisk: number
   /** How many items have each finding, most severe first. */
   findings: FindingCount[]
   /** Items that run an npm or PyPI package, and how many of them have a package finding. */
@@ -74,6 +76,7 @@ export function countReport(
   const packages = { items: 0, flagged: 0 }
   const seals: Record<string, ReportLevel> = {}
   let reviewed = 0
+  let loweredFromRisk = 0
   let dataDate = ''
   for (const m of items) {
     const s = (m.security ?? {}) as Security
@@ -87,7 +90,10 @@ export function countReport(
     if (level) {
       levels[level]++
       seals[m.id] = level
-      if (isLevel(s.reviewed?.level) && s.reviewed.level !== s.level) reviewed++
+      if (isLevel(s.reviewed?.level) && s.reviewed.level !== s.level) {
+        reviewed++
+        if (s.level === 'risk') loweredFromRisk++
+      }
     }
     const own = (s.findings ?? []).filter((f): f is { id: string; level: unknown } => typeof f?.id === 'string')
     // One count per item, id and level, however many files have it.
@@ -122,6 +128,7 @@ export function countReport(
     coverage,
     levels,
     reviewed,
+    loweredFromRisk,
     findings: [...findings.values()].sort(order),
     packages,
     changes,

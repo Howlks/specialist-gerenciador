@@ -1,5 +1,5 @@
 'use client'
-// The ecosystem report, /report and /report/<quarter> (operations/ecosystem-report.md R7 to R9): the person's summary, the
+// The ecosystem report, /report and /report/<quarter> (operations/ecosystem-report.md R7 to R9): the written summary, the
 // numbers, the fixed notice and the method with its limits. No project is named, here or in what the page receives.
 import Link from 'next/link'
 import type { EcosystemReport } from '@specialist-agent/core/ecosystem-report'
@@ -89,6 +89,7 @@ export function EcosystemReportPage({ report: r }: { report: EcosystemReport }) 
           </tbody>
         </table>
         {r.reviewed > 0 && <p>{T.tn('eco.reviewed', r.reviewed)}</p>}
+        {r.loweredFromRisk > 0 && <p>{T.tn('eco.lowered', r.loweredFromRisk)}</p>}
       </section>
 
       <section className={s.part}>

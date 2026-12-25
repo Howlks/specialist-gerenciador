@@ -17,7 +17,7 @@ const REPORT: EcosystemReport = {
   quarter: '2026-Q4', published: true, summary: 'Resumo escrito por uma pessoa.', summaryEn: 'Summary written by a person.',
   dataDate: '2026-12-20', rulesVersion: 4, items: 10,
   kinds: [{ kind: 'skill', items: 6, read: 6 }, { kind: 'app', items: 4, read: 2 }],
-  coverage: { full: 5, partial: 3, none: 2 }, levels: { ok: 7, warning: 2, risk: 1 }, reviewed: 1,
+  coverage: { full: 5, partial: 3, none: 2 }, levels: { ok: 7, warning: 2, risk: 1 }, reviewed: 1, loweredFromRisk: 1,
   findings: [{ id: 'ofuscado', level: 'risk', items: 1 }, { id: 'hooks', level: 'info', items: 3 }],
   packages: { items: 4, flagged: 1 },
   changes: { since: '2026-Q3', items: 9, better: 2, worse: 1, sameRules: false },
@@ -33,7 +33,7 @@ const textOf = (node: React.ReactNode) => render(<Providers>{node}</Providers>).
 describe('a report', () => {
   it('shows the summary, the coverage per kind, the levels, the patterns, the change and the limits', () => {
     const text = textOf(<EcosystemReportPage report={REPORT} />)
-    for (const part of ['4º trimestre de 2026', 'Resumo escrito por uma pessoa.', 'Um padrão não prova má intenção', '8 dos 10 projetos', '5 por inteiro e 3 em parte', 'mudou o resultado de 1 projeto.', 'Tem código escondido', '2 melhoraram e 1 pioraram', 'As regras da leitura mudaram', 'Ele não roda o código'])
+    for (const part of ['4º trimestre de 2026', 'Resumo escrito por uma pessoa.', 'Um padrão não prova má intenção', '8 dos 10 projetos', '5 por inteiro e 3 em parte', 'A revisão da curadoria mudou o resultado de 1 projeto.', '1 desses projetos tinha sido marcado com risco', 'Tem código escondido', '2 melhoraram e 1 pioraram', 'As regras da leitura mudaram', 'Ele não roda o código'])
       expect(text, part).toContain(part)
     expect(text).not.toContain('{')
   })

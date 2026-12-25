@@ -14,6 +14,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "ecosystem-reports.json");
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 
+/** The oldest rules version among the readings of the catalog's repositories: the numbers are only as new as it. */
+export const readWithRules = (catalog, security) => Math.min(...catalog.items.map((m) => security.repos?.[m.repo]?.regras).filter(Number.isInteger), RULES_VERSION);
+
 /** The file's reports with `quarter` counted again: newest first, each compared with the one before it. */
 export function withQuarter(data, items, quarter, rulesVersion = RULES_VERSION) {
   const others = data.reports.filter((r) => r.quarter !== quarter);
@@ -29,8 +32,12 @@ export function main(argv, { out = console.log } = {}) {
     out("Usage: node scripts/ecosystem-report.mjs --quarter 2026-Q4");
     return 2;
   }
-  const { items } = buildPublicCatalog({ catalog: read(join(ROOT, "data", "catalog.json")), stats: read(join(ROOT, "data", "stats.json")), config: read(join(ROOT, "data", "config.json")) });
-  const data = withQuarter(read(FILE), items, quarter);
+  const catalog = read(join(ROOT, "data", "catalog.json"));
+  const security = read(join(ROOT, "data", "security.json"));
+  const rules = readWithRules(catalog, security);
+  if (rules < RULES_VERSION) out(`warning: some repositories were last read with the rules ${rules}, and the current ones are ${RULES_VERSION}. Run node scripts/security.mjs first.`);
+  const { items } = buildPublicCatalog({ catalog, security, stats: read(join(ROOT, "data", "stats.json")), config: read(join(ROOT, "data", "config.json")) });
+  const data = withQuarter(read(FILE), items, quarter, rules);
   publishedReports(data);
   writeFileSync(FILE, JSON.stringify(data, null, 1) + "\n");
   const r = data.reports.find((x) => x.quarter === quarter);

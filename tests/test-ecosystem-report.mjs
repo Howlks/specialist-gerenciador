@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { countReport, publishedReports } from "../packages/core/src/ecosystem-report.ts";
-import { main, withQuarter } from "../scripts/ecosystem-report.mjs";
+import { main, readWithRules, withQuarter } from "../scripts/ecosystem-report.mjs";
+import { RULES_VERSION } from "../scripts/security-rules.mjs";
 
 const item = (id, kind, level, { findings = [], coverage = "full", reviewed, i = {} } = {}) => ({
   id, kind, i, security: { level, checkedAt: "2026-12-20", findings, reading: { coverage, read: 1 }, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
@@ -26,11 +27,21 @@ test("counts items per kind, coverage, level and finding, with the review over t
   assert.deepEqual(r.coverage, { full: 2, partial: 1, none: 1 });
   assert.deepEqual(r.levels, { ok: 1, warning: 2, risk: 1 });
   assert.equal(r.reviewed, 1);
+  assert.equal(r.loweredFromRisk, 1, "the item the robot had put at risk and the review lowered");
+  assert.equal(countReport([item("x", "app", "warning", { reviewed: "ok" })], { quarter: "2026-Q4", rulesVersion: 4 }).loweredFromRisk, 0);
   assert.deepEqual(r.findings, [{ id: "ofuscado", level: "risk", items: 1 }, { id: "pacote-malicioso", level: "risk", items: 1 }, { id: "injecao", level: "warning", items: 1 }, { id: "hooks", level: "info", items: 1 }], "two files of one item count once");
   assert.deepEqual(r.packages, { items: 1, flagged: 1 });
   assert.equal(r.changes, null);
   assert.deepEqual([r.published, r.summary, r.summaryEn], [false, "", ""]);
   assert.throws(() => countReport(ITEMS, { quarter: "2026-T4", rulesVersion: 4 }), /not a quarter/);
+});
+
+test("the rules version is the one the repositories were read with, and an item never read counts as not read (R2)", () => {
+  const catalog = { items: [{ repo: "a/a" }, { repo: "b/b" }, { repo: "c/never" }] };
+  assert.equal(readWithRules(catalog, { repos: { "a/a": { regras: RULES_VERSION }, "b/b": { regras: 4 } } }), 4);
+  assert.equal(readWithRules(catalog, { repos: { "a/a": { regras: RULES_VERSION } } }), RULES_VERSION);
+  const never = countReport([{ id: "n", kind: "agent" }], { quarter: "2026-Q4", rulesVersion: 5 });
+  assert.deepEqual([never.items, never.coverage, never.kinds[0].read], [1, { full: 0, partial: 0, none: 1 }, 0]);
 });
 
 test("the next quarter says how many items moved, and the same quarter keeps what a person wrote (R3, R6)", () => {
