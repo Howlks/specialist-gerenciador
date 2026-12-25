@@ -2,6 +2,7 @@
 import type { Catalog, CatalogItem, CatalogLabels, Pack, SecurityLevel } from '../../../shared/catalog'
 import { advancedPacksForPlan as coreAdvancedPacksForPlan, securityLevel as coreSecurityLevel } from '@specialist-agent/core/catalog'
 import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
+import { isPrivate } from '@specialist-agent/core/private-catalog'
 import { SITE_ORIGIN } from '../../../shared/site'
 import type { Lang } from '../../../shared/types'
 
@@ -62,7 +63,8 @@ export function blockedReason(m: CatalogItem | null | undefined, label: string, 
 
 export const SECURITY_TONE = { ok: 'ok', warning: 'stale', risk: 'dead' } as const
 
-export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.stars || 0) < (cat?.starThreshold ?? 500)
+/** "Novo" says a public project has few stars yet; a private item has none to count (core/private-catalog.md R14). */
+export const isNewItem = (m: CatalogItem, cat: Catalog | null) => !isPrivate(m) && (m.gh?.stars || 0) < (cat?.starThreshold ?? 500)
 
 export const siteUrl = (cat: Catalog | null) => cat?.site || SITE_ORIGIN
 

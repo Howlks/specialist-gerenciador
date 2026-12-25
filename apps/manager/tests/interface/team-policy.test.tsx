@@ -1,0 +1,110 @@
+/** @vitest-environment jsdom */
+// The team policy in the window (core/team-policy.md R14, R15): the marks, the plan that does not install, the settings
+// section and the reason in the toast. Demo data of the `team` scenario, which follows the same rules as the agent.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import type { Entry, PolicyInfo } from '../../src/shared/types'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { Toasts } from '../../src/interface/src/components/Toasts'
+import { ItemDrawer } from '../../src/interface/src/features/drawer/ItemDrawer'
+import { EntryRow } from '../../src/interface/src/features/installed/EntryRow'
+import { PlanModal } from '../../src/interface/src/features/plan/PlanModal'
+import { ProfileModal } from '../../src/interface/src/features/profiles/ProfileModal'
+import { TeamSection } from '../../src/interface/src/features/team/Policy'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { createStore, initialState } from '../../src/interface/src/state/store'
+
+beforeEach(() => history.replaceState(null, '', '/?scenario=team'))
+afterEach(cleanup)
+
+async function mount(lang: 'pt' | 'en', ui: React.ReactElement, policy?: PolicyInfo | null) {
+  const api = createDemoApi()
+  const boot = await api.boot()
+  if (policy !== undefined) boot.state.policy = policy
+  const store = createStore({ ...initialState(boot), lang })
+  render(
+    <AppProvider store={store} api={api}>
+      {ui}
+      <Toasts />
+    </AppProvider>,
+  )
+  return { api, boot, store }
+}
+
+const row = (entry: Entry) => <EntryRow entry={entry} name={entry.name} kindLabel="Skill" busy={false} />
+
+describe('team policy in the window', () => {
+  test('an installed item is marked, and a refused change says why in the toast, in both languages', async () => {
+    for (const [lang, tag, why] of [['pt', 'Proibido', /A política não deixa usar .*: o item é proibido/], ['en', 'Forbidden', /The policy does not allow .*: the item is forbidden/]] as const) {
+      const entry = (await createDemoApi().boot()).state.entries.find((e) => e.itemId === 'roblox')!
+      const { store } = await mount(lang, row({ ...entry, enabled: false }))
+      expect(screen.getByText(tag)).toBeTruthy()
+      store.set((s) => ({ scan: { ...s.scan, entries: s.scan.entries.map((e) => (e.key === entry.key ? { ...e, enabled: false } : e)) } }))
+      fireEvent.click(screen.getByRole('switch'))
+      expect(await screen.findByText(why)).toBeTruthy()
+      expect(store.get().jobs).toEqual([])
+      expect(store.get().pending.size).toBe(0)
+      cleanup()
+    }
+  })
+
+  test('a forbidden item with a new version does not send to "Atualizar"', async () => {
+    const { store, boot } = await mount('pt', <ItemDrawer />)
+    const entry = boot.state.entries.find((e) => e.itemId === 'roblox')!
+    expect(boot.state.statuses[entry.key]?.status).toBe('update')
+    store.set({ drawer: { key: entry.key } })
+    expect(await screen.findByText(/mas a política deste computador não deixa atualizar/)).toBeTruthy()
+    expect(screen.queryByText(/Clique em Atualizar/)).toBeNull()
+  })
+
+  test('the drawer of a required item says it cannot leave', async () => {
+    const { store } = await mount('pt', <ItemDrawer />)
+    store.set({ drawer: { id: 'superpowers' } })
+    expect(await screen.findByText(/ele não pode ser desligado nem removido/)).toBeTruthy()
+    expect(screen.getByText('Exigido')).toBeTruthy()
+  })
+
+  test('a refused plan lists the item and the reason, with "Instalar" disabled', async () => {
+    const api = createDemoApi()
+    const plan = await api.plan(['roblox', 'superpowers'])
+    expect(plan.items).toEqual([])
+    await mount('pt', <PlanModal plan={plan} from="app" />)
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toContain('recusa este pedido')
+    expect(alert.textContent).toContain('o item é proibido')
+    expect((screen.getByRole('button', { name: 'Instalar' }) as HTMLButtonElement).disabled).toBe(true)
+    cleanup()
+    const problem = { pt: 'campo desconhecido: "<b>x</b>"', en: 'unknown field: "<b>x</b>"' }
+    await mount('en', <PlanModal plan={{ ...plan, refused: [], policyProblem: { file: '~/.specialist-agent/policy.json', problems: [problem] } }} from="app" />)
+    expect(within(screen.getByRole('alert')).getByText(problem.en)).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Install' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  test('the settings show the catalog, the policy and what is missing, which opens the plan', async () => {
+    const { store } = await mount('pt', <TeamSection />)
+    expect(screen.getByText('1 item e 1 pacote, marcados como "Privado" nas telas.')).toBeTruthy()
+    expect(screen.getByText(/Falta instalar: Revisão do time/)).toBeTruthy()
+    expect(screen.getByText(/Instalado, mas proibido: /)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Instalar o que falta' }))
+    await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['time-revisao'] }))
+  })
+
+  test('without either, the section says how to start; an invalid policy says its problems', async () => {
+    history.replaceState(null, '', '/')
+    await mount('en', <TeamSection />)
+    expect(screen.getByText(/None on this computer: any catalog item can be installed/)).toBeTruthy()
+    cleanup()
+    await mount('en', <TeamSection />, { file: '~/p.json', problems: [{ pt: 'x', en: 'is not valid JSON' }], refused: {}, required: [], missing: [], off: [], onlyAllowed: false })
+    expect(screen.getByText('is not valid JSON')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Install what is missing' })).toBeNull()
+  })
+
+  test('a profile that would stash a required item cannot be applied, and the reason is there', async () => {
+    const api = createDemoApi()
+    const change = (await api.profilePreview('data', 'claude'))!
+    expect(change.stops?.length).toBeGreaterThan(0)
+    await mount('pt', <ProfileModal request={{ mode: 'apply', ai: 'claude', id: 'data' }} change={change} />)
+    expect(screen.getByRole('alert').textContent).toMatch(/não deixa fazer esta troca.*A política exige/)
+    expect((screen.getByRole('button', { name: /Aplicar/ }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})

@@ -2,18 +2,33 @@
 // Drive calls stay here, the window only asks. What a copy carries, the secret detector and the restore are the rules
 // of packages/core; the Drive requests are packages/sync's.
 import { byNewest, copiesToPrune } from '@specialist-agent/core/backup/copies'
+import { privateCheck } from '@specialist-agent/core/backup/private'
+import { withoutRefused, type RefusedRecord } from '@specialist-agent/core/backup/refused'
+import { blockedNote } from '@specialist-agent/core/filters'
+import { refusalText } from '@specialist-agent/core/policy'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import { BackupError, buildBackup, parseBackup, restoreBackup } from '@specialist-agent/core/node/drive-backup'
 import { inLanguage } from '@specialist-agent/core/node/security-report'
 import type { Catalog } from '@specialist-agent/core/types'
 import type { BackupEntry, BackupStore } from '@specialist-agent/sync/drive'
 import type { AccountErrorCode, BackupCopy, BackupErrorCode, BackupList, BackupResult, Lang, RestoreResult } from '../../shared/types.ts'
+import type { PolicyFiles } from '../../shared/policy.ts'
 import type { Ctx } from '../env.ts'
+
+/** Why an item of the copy does not come in (R13a). */
+function refusedWhy(x: RefusedRecord, lang: Lang): string {
+  if ('policy' in x) return (lang === 'en' ? 'team policy, ' : 'política da equipe, ') + refusalText(x.policy)[lang]
+  return [lang === 'en' ? 'blocked by curation' : 'bloqueado pela curadoria', blockedNote(x.blocked, lang)].filter(Boolean).join(': ')
+}
 
 export interface DriveBackupDeps {
   ctx: Pick<Ctx, 'home' | 'env' | 'os'>
-  /** The catalog the agent has now (null before the first load). */
+  /** The catalog the agent has now, with the private one of this computer joined (null before the first load). */
   catalog: () => Catalog | null
+  /** The private catalog is on this computer and cannot be used: what is private is not known. */
+  privateUnread: () => boolean
+  /** The team policy of this computer: what it refuses does not come back (R13a). */
+  policy?: () => PolicyFiles
   /** The signed-in account's copies in Drive; null when signed out. */
   store: () => BackupStore | null
   /** This computer: its fixed id and its name. */
@@ -75,14 +90,16 @@ export function createDriveBackup(d: DriveBackupDeps) {
 
   /**
    * "Fazer cópia agora" (R2 to R11): builds the copy (refused before any request when the library cannot be read or it
-   * is above 20 MB), sends it, then deletes only this computer's copies beyond the 5 newest. A deletion that fails
+   * is above 20 MB, and when what is private is not known), sends it, then deletes only this computer's copies beyond the 5 newest. A deletion that fails
    * leaves that copy for the next backup.
    */
   function backupNow(lang: Lang): Promise<BackupResult> {
     return exclusive(async (store) => {
+      // Asked first: it also takes a private catalog the terminal changed meanwhile, before the catalog below is read (R9a).
+      if (d.privateUnread()) return { ok: false as const, error: 'private' as const }
       const c = d.computer()
       const computer = { id: c.id, name: c.name.trim().slice(0, NAME_MAX) || (lang === 'en' ? 'Computer' : 'Computador') }
-      const built = inLanguage(lang, () => buildBackup(controller(), { computer, now: now() }))
+      const built = inLanguage(lang, () => buildBackup(controller(), { computer, check: privateCheck(d.catalog()), now: now() }))
       const at = built.backup.at
       const id = await store.upload(built.text, { device: computer.id, computer: computer.name, at })
       // The copy is saved from here on: a listing that fails only leaves the pruning for the next backup (R10).
@@ -105,7 +122,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
         }
       }
       const copy: BackupCopy = { id, computer: computer.name, at, size: built.bytes, here: true }
-      return { ok: true as const, copy, items: built.items, leftOut: built.backup.leftOut, stripped: built.backup.stripped, pruned }
+      return { ok: true as const, copy, items: built.items, leftOut: built.leftOut, profilesPrivate: built.profilesPrivate, stripped: built.backup.stripped, pruned }
     })
   }
 
@@ -115,6 +132,10 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const text = await store.download(id)
       if (text === null) return { ok: false as const, error: 'missing' as const }
       const backup = parseBackup(text)
+      const policy = d.policy?.() ?? { files: [], sources: [] }
+      if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
+      const { stored, refused } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
+      if (refused.length) backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
       // The import itself runs without a pause, so no job starts in the middle of it.
@@ -126,7 +147,10 @@ export function createDriveBackup(d: DriveBackupDeps) {
         ok: true as const,
         done: !simulate,
         copy,
-        items: r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
+        items: [
+          ...r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
+          ...refused.map((x) => ({ id: x.id, ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
+        ],
         profiles: r.profiles,
         router: r.router,
         ...(r.profilesError || r.routerError ? { problem: r.profilesError || r.routerError } : {}),

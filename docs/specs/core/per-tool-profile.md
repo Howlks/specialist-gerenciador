@@ -47,7 +47,7 @@ R18. `agent uninstall --all-data` refuses while `tool-filters.json` has a filter
 - `packages/core/src/node/tool-filters.ts:1` — the plan, the note, the write, the way back and the weight of what is on (R3 to R10, R13, R14)
 - `packages/core/src/node/context-controller.ts:304` — the profile change over the library's, with the filter around it (R2, R8, R11, R15, R16)
 - `packages/cli/src/commands/context.ts:36` — `--tools` (R15); `packages/cli/src/commands/library.ts:45` — `showChange` (R16); `packages/cli/src/mcp/context-tools.ts:64` — `activate_profile` (R17); `packages/cli/src/agent/installation.ts:446` — `storedItems` (R18)
-- `apps/manager/src/agent/profiles.ts:166` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
+- `apps/manager/src/agent/profiles.ts:175` — `change`; `apps/manager/src/interface/src/features/profiles/ProfileModal.tsx:1` — the confirmation (R16)
 
 ## Tests
 

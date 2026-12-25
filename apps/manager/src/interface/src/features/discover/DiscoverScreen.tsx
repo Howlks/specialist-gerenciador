@@ -6,7 +6,7 @@ import {
 import { daysLabel, groupLabel, orderLabel, valueLabel, filterText } from '@specialist-agent/core/filter-texts'
 import type { Catalog as CoreCatalog } from '@specialist-agent/core/types'
 import type { CatalogItem } from '../../../../shared/catalog'
-import { Got, Kind, Stars, Tag } from '../../components/Badges'
+import { Got, Kind, PrivateTag, Stars, Tag } from '../../components/Badges'
 import { Button } from '../../components/Button'
 import { Empty } from '../../components/Blocks'
 import { Chip, Chips } from '../../components/Chip'
@@ -22,6 +22,7 @@ import { DestinationNote } from '../plan/Destination'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { DISCOVER_HASH } from '../../state/store'
 import { TopBar } from '../shell/TopBar'
+import { PrivateProblem } from '../team/PrivateProblem'
 import { CommunityPacks, Trending } from './Community'
 import s from './Discover.module.css'
 
@@ -44,6 +45,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
       tags={
         <>
           {m.official ? <Tag tone="official">{t('official')}</Tag> : null}
+          <PrivateTag of={m} />
           {isNewItem(m, catalog) && <Tag>{t('new')}</Tag>}
           {isAdvancedItem(m, catalog.packs) && <Tag tone="risk">{t('adv.tag')}</Tag>}
         </>
@@ -166,6 +168,7 @@ export function DiscoverBody() {
   const toNumber = (v: number) => (v ? fmtNum(v) : filterText('any', lang))
   return (
     <>
+      <PrivateProblem />
       <DestinationNote />
       <Toolbar>
         <SearchField grow inputRef={search} label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />

@@ -38,7 +38,7 @@ R15. An item the team policy requires (`team-policy.md`) is never suggested to d
 ## Files
 
 - `packages/core/src/overlap.ts` — pure, runs in the browser: the comparison, the leftover and the suggestions (R7 to R10, R12, R14, R15)
-- `packages/core/src/node/overlap.ts` — `analyzeOverlap`: projects, items, hashes and usage (R3 to R6, R11, R13, R15); the manager's window can call it
+- `packages/core/src/node/overlap.ts` — `analyzeOverlap`: projects, items, hashes and usage (R3 to R6, R11, R13, R15); the manager's window shows it (`manager/rules-and-overlap.md`)
 - `packages/cli/src/commands/overlap.ts` — the command and its texts; `packages/cli/src/help-tools.ts` — its help
 
 ## Tests
@@ -53,4 +53,4 @@ R15. An item the team policy requires (`team-policy.md`) is never suggested to d
 - suspected: the date of a file changes when the folder is copied, so "newest" is a hint, not proof of version.
 - Each worktree folder of the same repository counts as a project.
 - Projects that only Cursor, Codex or another AI opened get in only through the current folder or `--folder`.
-- Outside this spec: applying the suggestion for the user, a tool in the MCP connector, copies across different AIs (each AI needs its own) and a plugin's skill against a standalone one.
+- Outside this spec: applying the suggestion for the user (the window only stores one item in the library), a tool in the MCP connector, copies across different AIs (each AI needs its own) and a plugin's skill against a standalone one.

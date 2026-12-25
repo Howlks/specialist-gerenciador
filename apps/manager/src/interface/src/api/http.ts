@@ -55,9 +55,12 @@ export async function claimWindow(base = ''): Promise<boolean> {
 
 export class AgentError extends Error {
   readonly code: ErrorCode
-  constructor(code: ErrorCode, message?: string) {
+  /** The team policy refused the change: why, in both languages (core/team-policy.md R14). */
+  readonly reasons: { pt: string; en: string }[] | undefined
+  constructor(code: ErrorCode, message?: string, reasons?: { pt: string; en: string }[]) {
     super(message || code)
     this.code = code
+    this.reasons = reasons
     this.name = 'AgentError'
   }
 }
@@ -156,13 +159,13 @@ export function createHttpApi(base = ''): SaApi {
       throw new AgentError('no-agent')
     }
     if (r.status === 401) throw new AgentError('no-session')
-    const j = (await r.json().catch(() => null)) as { ok?: boolean; value?: unknown; error?: string; stored?: boolean } | null
+    const j = (await r.json().catch(() => null)) as { ok?: boolean; value?: unknown; error?: string; stored?: boolean; reasons?: { pt: string; en: string }[] } | null
     // Without the window key, the change does not run: the window warns and offers to open a window that can confirm.
     if (r.status === 403 && j?.error === 'confirm') {
       window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { stored: j.stored === true } }))
       return null
     }
-    if (!r.ok || !j?.ok) throw new AgentError('error', j?.error)
+    if (!r.ok || !j?.ok) throw new AgentError('error', j?.error, j?.error === 'policy' ? j.reasons : undefined)
     return j.value
   }
 

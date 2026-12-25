@@ -1,0 +1,133 @@
+// The team policy in the agent (core/team-policy.md R14, R15): the real controller and calls over a fake home, with the
+// machine's file on the disk. Nothing is installed: a job that would start is caught by the fake queue.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createController } from '../../src/agent/controller'
+import { createEnv } from '../../src/agent/env'
+import { createEvents } from '../../src/agent/events'
+import { createLog } from '../../src/agent/log'
+import { createRpc } from '../../src/agent/rpc'
+import { createLocalServer } from '../../src/agent/server'
+import { createRegistry, createSettings } from '../../src/agent/store'
+import type { Plan, ProfileChange, ScanState } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
+
+beforeEach(() => vi.stubEnv('SA_NO_NET', '1'))
+afterEach(() => vi.unstubAllEnvs())
+
+/** Real catalog skills the scan finds by their folder. */
+const KEPT = { id: 'emil', dir: 'emil-design-eng' }
+const BAD = { id: 'roblox', dir: 'roblox-game' }
+
+function agent(policy?: object | string) {
+  const home = tempFolder('sa-policy-agent-')
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  mkdirSync(ctx.data, { recursive: true })
+  const file = join(ctx.data, 'policy.json')
+  const save = (p: object | string) => writeFileSync(file, typeof p === 'string' ? p : JSON.stringify(p))
+  if (policy) save(policy)
+  for (const { dir } of [KEPT, BAD]) {
+    mkdirSync(join(home, '.claude', 'skills', dir), { recursive: true })
+    writeFileSync(join(home, '.claude', 'skills', dir, 'SKILL.md'), `---\nname: ${dir}\ndescription: x\n---\nText\n`)
+  }
+  const settings = createSettings(ctx)
+  const registry = createRegistry(ctx)
+  const exec = { path: '', has: () => false, which: () => null, setPath: () => undefined, run: async () => ({ code: 1, out: '', err: '' }), tool: async () => ({ code: 1, out: '', err: '' }), killAll: () => undefined }
+  const c = createController({
+    ctx, here: home, settings, registry, lang: () => 'pt', version: '1.0.0', emit: () => undefined,
+    fetch: async () => Promise.reject(new Error('no network in this test')), openUrl: () => undefined, trash: async () => true, exec: exec as never,
+  })
+  const queued: string[] = []
+  c.jobs.add = ((j: { kind: string }) => (queued.push(j.kind), { id: '1', ...j })) as never
+  const rpc = createRpc({ c, ctx, settings, registry, selfUpdate: { get: () => ({}) }, account: { get: () => ({}), webSent: vi.fn() }, system: {}, autoLang: () => 'pt' } as never)
+  const call = <T>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
+  return { home, ctx, c, rpc, call, save, file, queued }
+}
+
+const forbid = (...items: string[]) => ({ version: 1, forbidden: { items } })
+
+describe('team policy in the agent', () => {
+  test('without a file nothing changes; with one, a refused plan is empty, says why and does not install (R14)', async () => {
+    const { call, save, queued } = agent()
+    expect(await call<Plan>('plan', [['frontend-design']])).not.toHaveProperty('refused')
+    save(forbid('frontend-design'))
+    const plan = await call<Plan>('plan', [['frontend-design', 'emil']])
+    expect(plan.items).toEqual([])
+    expect(plan.refused).toEqual([{ id: 'frontend-design', name: expect.any(String), why: { pt: 'o item é proibido', en: 'the item is forbidden' }, via: null }])
+    await expect(call('install', [['frontend-design', 'emil'], true, plan.fingerprint])).rejects.toMatchObject({ name: 'PolicyRefused', reasons: [{ pt: expect.stringContaining('o item é proibido') }] })
+    expect(queued).toEqual([])
+  })
+
+  test('an invalid file is never ignored: the plan has its problems, and no change is queued (R4)', async () => {
+    const { call, queued, file } = agent('{ "version": 1, "skip": true }')
+    await call('scan')
+    const before = readFileSync(file, 'utf8')
+    const plan = await call<Plan>('plan', [['emil']])
+    expect(plan).toMatchObject({ items: [], policyProblem: { file: expect.stringMatching(/^~.*policy\.json$/), problems: [{ en: 'unknown field: "skip"' }] } })
+    for (const [method, args] of [['install', [['emil'], true, plan.fingerprint]], ['toggle', [`skill:${KEPT.dir}`, false]], ['remove', [`skill:${KEPT.dir}`]]] as const) {
+      await expect(call(method, [...args])).rejects.toMatchObject({ name: 'PolicyRefused' })
+    }
+    expect(queued).toEqual([])
+    expect(readFileSync(file, 'utf8')).toBe(before)
+  })
+
+  test('a refused item may be turned off and removed, never turned on or updated; a required one stays (R14, R15)', async () => {
+    const { call, queued } = agent({ version: 1, forbidden: { items: [BAD.id] }, required: [KEPT.id] })
+    const state = await call<ScanState>('scan')
+    expect(state.entries.map((e) => e.itemId)).toEqual(expect.arrayContaining([KEPT.id, BAD.id]))
+    expect(state.policy).toMatchObject({ problems: [], refused: { [BAD.id]: { pt: 'o item é proibido' } }, required: [KEPT.id], missing: [], off: [], onlyAllowed: false })
+    for (const [method, args] of [['toggle', [`skill:${BAD.dir}`, true]], ['update', [[`skill:${BAD.dir}`]]], ['toggle', [`skill:${KEPT.dir}`, false]], ['remove', [`skill:${KEPT.dir}`]]] as const) {
+      await expect(call(method, [...args])).rejects.toMatchObject({ name: 'PolicyRefused' })
+    }
+    expect(queued).toEqual([])
+    await call('toggle', [`skill:${BAD.dir}`, false])
+    await call('remove', [`skill:${BAD.dir}`])
+    expect(queued).toEqual(['disable', 'remove'])
+  })
+
+  test('the state says what is missing, over the file as it is now', async () => {
+    const { call, save } = agent()
+    expect((await call<ScanState>('scan')).policy).toBeNull()
+    save({ version: 1, allowed: { items: [KEPT.id, 'frontend-design'] }, required: ['frontend-design'] })
+    expect((await call<ScanState>('scan')).policy).toMatchObject({ missing: ['frontend-design'], onlyAllowed: true, refused: { [BAD.id]: { en: 'it is not on the allowed list' } } })
+  })
+
+  test('a profile never stashes a required item: the preview says why and the job is refused (R15)', async () => {
+    const { call, queued } = agent({ version: 1, required: [KEPT.id] })
+    await call('scan')
+    const change = (await call<ProfileChange | null>('profilePreview', ['data', 'claude']))!
+    const names = change.store.map((i) => i.name)
+    expect(names).toContain(KEPT.dir)
+    expect(change.stops).toEqual([{ pt: expect.stringContaining('A política exige'), en: expect.stringContaining('The policy requires') }])
+    const shown = { enable: change.enable.map((i) => i.id), store: change.store.map((i) => i.id) }
+    await expect(call('profileApply', ['data', 'claude', shown])).rejects.toMatchObject({ name: 'PolicyRefused' })
+    expect(queued).toEqual([])
+  })
+
+  test('without the window key the answer is still "confirm": the policy does not tell what is installed', async () => {
+    const { call } = agent(forbid(BAD.id))
+    await call('scan')
+    await expect(call('toggle', [`skill:${BAD.dir}`, true], false)).rejects.toMatchObject({ name: 'NeedsConfirmation' })
+  })
+
+  test('over HTTP it is a 403 with the reasons in both languages and no path', async () => {
+    const { c, rpc, home } = agent(forbid('frontend-design'))
+    const token = 't'.repeat(43)
+    const server = createLocalServer({
+      port: 0, token, version: '1.0.0', uiDir: home, methods: rpc.methods, events: createEvents(), log: createLog({ dir: null }), windowsFile: join(home, 'windows.json'), onWindowRequest: () => undefined,
+      call: (method: string, args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }),
+    } as never)
+    const port = await server.start()
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/api/call/install`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify([['frontend-design'], true]) })
+      expect(r.status).toBe(403)
+      const body = await r.text()
+      expect(JSON.parse(body)).toEqual({ ok: false, error: 'policy', reasons: [{ pt: expect.any(String), en: expect.any(String) }] })
+      expect(body).not.toContain('policy.json')
+      expect(c.jobs.list()).toEqual([])
+    } finally {
+      await server.stop()
+    }
+  })
+})

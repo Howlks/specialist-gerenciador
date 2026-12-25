@@ -17,7 +17,7 @@ R6. The daily security read covers the type like any other: the instruction rule
 R7. Only Claude Code. In a plan for another AI the item is skipped, with the reason.
 R8. A pack can mix agents and other types. The "Tipo" ("Type") filter of the site and of the manager has "Agente", and the search finds the item by name. A shared profile (`core/shared-profiles.md`) does not list an agent item (`AI_KINDS`); a profile of this computer does take its agents (R14).
 R9. Nothing in a file is ever run: the install copies text, and only a regular file inside the clone, never one reached through a link that leaves it.
-R10. The scripts of the site clone and copy too, and skip a file with the same name and another text, with a warning. They do not write `agents.json`.
+R10. The scripts of the site clone and copy too, to the same folder (`$CLAUDE_CONFIG_DIR/agents` when the variable is set where the script runs, otherwise `~/.claude/agents`; a skill folder goes to `skills` beside it), and skip a file with the same name and another text, with a warning. They do not write `agents.json`.
 R11. Curation follows `docs/CURATION.md`: the same star threshold and the same checks as the other types.
 R12. An agent file of the user in Claude Code's agents folder (R2), or one whose item has no clone folder any more, is an entry of its own in the manager: key `agent:<path without .md>` (`:` for a subfolder), the name and description of its header, no catalog item. The switch takes the file to the context controller's library and back (`library store` and `return`), without the router. Removing moves only that file to the trash. It has no update. The agents of a project and of a plugin are not entries.
 R13. An agent weighs what the library says it costs, the number of `specialist-agent context`: the line with its name and description. Both kinds of entry go into the context share, the uses (`agent:<name>` in the history, the name in the header), the unused list and the system tips, where the action is `disable`. Turning one off or on does not cost the open sessions their cache (`manager/cache-cost-warning.md` R6).
@@ -48,7 +48,6 @@ R14. "Perfis" shows each agent file as an item. The controller links the agents 
 ## Known failures
 
 - An agent file of the user has no install date: the tips do not protect a new one (`manager/system-tips.md`, Known failures).
-- The scripts of the site (R10) always copy to `~/.claude/agents`, also with `CLAUDE_CONFIG_DIR` set (`apps/web/src/features/installer/mac.ts`, `windows.ts`).
 - Setting `CLAUDE_CONFIG_DIR` after an install leaves the copies in the previous folder: they are not moved, listed or removed.
 - An agent turned off by the item's switch is in `~/.specialist-agent/disabled/agents`, outside the library: "Perfis" does not list it while it is off, as with a skill.
 - Outside this spec: agents in Cursor and Codex; per-project agents (`.claude/agents`); editing an agent in the window.

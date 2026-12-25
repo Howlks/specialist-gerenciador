@@ -1,5 +1,5 @@
 import type { Entry } from '../../../../shared/types'
-import { Kind, Spinner, Tag } from '../../components/Badges'
+import { Kind, PrivateTag, Spinner, Tag } from '../../components/Badges'
 import { IconButton } from '../../components/Button'
 import { StatusPill } from '../../components/StatusPill'
 import { Switch } from '../../components/Switch'
@@ -8,6 +8,7 @@ import { securityLevel } from '../../lib/catalog'
 import { cx } from '../../lib/format'
 import { sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { PolicyTag } from '../team/Policy'
 
 interface Props {
   entry: Entry
@@ -45,6 +46,8 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
               {t('security.risk')}
             </Tag>
           )}
+          <PrivateTag of={item} />
+          <PolicyTag itemId={e.itemId} />
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (
             <span style={{ color: 'var(--info)', display: 'inline-flex' }}>

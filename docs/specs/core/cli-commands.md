@@ -30,7 +30,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
 | `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
-| `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`planned/analyze-outside-item.md`) |
+| `analyze <folder\|agent file\|address>` | `--yes`, `--offline` | the catalog's security checks on a folder, one agent file or a public GitHub repository, after saying what leaves the computer (`core/analyze-outside-item.md`) |
 | `sandbox -- <command>` | `--network`, `--folder`, `--env` | starts a program with only those limits, on Linux (`sandboxed-connector.md`) |
 | `private [add <url>\|update\|remove]` | `--yes` (`add`, `remove`), `--connector` (`add`) | the user's own catalog next to the public one (`private-catalog.md`) |
 | `policy` | `--json`, `--update` | this computer against the team policy (`team-policy.md`) |
