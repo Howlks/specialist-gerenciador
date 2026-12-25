@@ -76,6 +76,7 @@ export const rules = {
   'ri.license': 'Licença',
   'ri.noLicense': 'sem licença clara',
   'ri.where': 'Vale em',
+  'ri.everywhere': 'Todas as conversas',
   'ri.ais': 'Instalar em',
   'ri.fromAis': 'Remover de',
   'ri.needAi': 'Escolha ao menos uma IA.',

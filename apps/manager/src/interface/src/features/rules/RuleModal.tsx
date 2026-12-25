@@ -217,7 +217,7 @@ export function RuleModal({ task }: { task: RuleTask }) {
             {!remove && rules.projects.length > 0 && (
               <div className={s.pick}>
                 <span aria-hidden="true">{t('ri.where')}</span>
-                <Select label={t('ri.where')} value={project ?? ''} onChange={(v) => setProject(v || null)} options={[{ value: '', label: t('rl.everywhere') }, ...rules.projects.map((p) => ({ value: p.id, label: t('ov.project', p.path) }))]} />
+                <Select label={t('ri.where')} value={project ?? ''} onChange={(v) => setProject(v || null)} options={[{ value: '', label: t('ri.everywhere') }, ...rules.projects.map((p) => ({ value: p.id, label: t('ov.project', p.path) }))]} />
               </div>
             )}
             <fieldset className={s.ais}>

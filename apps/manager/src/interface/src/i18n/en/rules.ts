@@ -76,6 +76,7 @@ export const rules: Record<keyof typeof pt, Entry> = {
   'ri.license': 'License',
   'ri.noLicense': 'no clear license',
   'ri.where': 'Applies in',
+  'ri.everywhere': 'Every conversation',
   'ri.ais': 'Install in',
   'ri.fromAis': 'Remove from',
   'ri.needAi': 'Choose at least one AI.',
