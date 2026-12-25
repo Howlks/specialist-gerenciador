@@ -20,7 +20,8 @@ const number = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v
 
 /** The last 256 KiB of a file, without the first line when it was cut. */
 function tail(file: string): string {
-  const fd = openSync(file, 'r')
+  // Read only: it never creates the file. The mode is there for the code scan, which takes any open for a creation.
+  const fd = openSync(file, 'r', 0o600)
   try {
     const { size } = fstatSync(fd)
     const start = Math.max(0, size - TAIL)

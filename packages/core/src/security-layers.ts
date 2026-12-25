@@ -55,12 +55,12 @@ export function packagesOf(text: unknown): RegistryPackage[] {
 /** The plan runs a registry package the analysis queries (`itemPackages` in the scripts). */
 export const runsPackage = (i: unknown): boolean => packagesOf(installationLines(i).join('\n')).length > 0
 
-/** The layer of one finding: a package, a reputation finding, an instruction file, another file, or else the install commands. */
-export function findingLayer(a: { id?: unknown; file?: unknown; package?: unknown }): SecurityLayer {
+/** The layer of one finding: a package, a reputation finding, an instruction file, another file, or else the install commands. `agents` are files read as agents outside an `agents` folder. */
+export function findingLayer(a: { id?: unknown; file?: unknown; package?: unknown }, agents?: ReadonlySet<string>): SecurityLayer {
   const filled = (v: unknown) => typeof v === 'string' && v.trim() !== ''
   if (filled(a.package)) return 'pacotes'
   if ((REPUTATION_FINDINGS as readonly unknown[]).includes(a.id)) return 'reputacao'
-  if (filled(a.file)) return INSTRUCTION_FILE.test(String(a.file).trim()) ? 'instrucoes' : 'codigo'
+  if (filled(a.file)) return INSTRUCTION_FILE.test(String(a.file).trim()) || agents?.has(String(a.file)) ? 'instrucoes' : 'codigo'
   return 'instalacao'
 }
 
@@ -85,7 +85,7 @@ export interface LayerResult<F> {
  */
 export function securityLayers<F extends Finding = Finding>(
   m: { i?: unknown; security?: unknown } | null | undefined,
-  { packagesRead = true }: { packagesRead?: boolean } = {},
+  { packagesRead = true, agents }: { packagesRead?: boolean; agents?: ReadonlySet<string> } = {},
 ): LayerResult<F>[] | null {
   const security = m?.security as { checks?: unknown; findings?: unknown; packages?: unknown } | null | undefined
   if (!security || typeof security !== 'object') return null
@@ -100,7 +100,7 @@ export function securityLayers<F extends Finding = Finding>(
     pacotes: packagesRead,
     reputacao: ran(REPUTATION_CHECKS),
   }
-  const of = (id: SecurityLayer) => findings.filter((a) => findingLayer(a) === id)
+  const of = (id: SecurityLayer) => findings.filter((a) => findingLayer(a, agents) === id)
   const withPackages = runsPackage(m?.i) || of('pacotes').length > 0 || (Array.isArray(security.packages) && security.packages.length > 0)
   return SECURITY_LAYERS.filter((id) => id !== 'pacotes' || withPackages).map((id) => ({ id, read: read[id], findings: of(id) }))
 }

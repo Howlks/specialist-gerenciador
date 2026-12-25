@@ -58,7 +58,7 @@ describe('analisarPasta without network', () => {
       'dist/x.js': 'x\n',
     })
     const r = analisarPasta(root, { rede: false })
-    expect(r.leitura).toEqual({ lidos: [], maisLidos: 0, grandes: 1, limite: 0, binarios: 0, fonte: 0, ignorados: 1, links: 0, parcial: false })
+    expect(r.leitura).toEqual({ lidos: [], maisLidos: 0, grandes: 1, limite: 0, binarios: 0, fonte: 0, ignorados: 1, links: 0, parcial: false, agentes: [] })
     expect(r.achados).toEqual([])
   })
 
