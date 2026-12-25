@@ -47,7 +47,7 @@ const PT = {
   agentKept: (path: string) => `O agente ${path} foi editado por você e ficou no lugar.`,
   trash: 'Mover para a lixeira do app',
   keptInOwnTrash: (where: string) =>
-    `Ficou na lixeira do app, em ${where}. Para trazer de volta, rode no terminal: specialist-agent remove --undo. Para liberar o espaço, esvazie a lixeira do app em Configurações.`,
+    `Ficou na lixeira do app, em ${where}. Para trazer de volta, rode no terminal: specialist-agent remove --undo. Para liberar o espaço, esvazie a lixeira do app em Ajustes.`,
   removalNotRecorded: 'Não consegui anotar esta remoção: o specialist-agent remove --undo não vai trazer de volta. A cópia continua guardada.',
   unmark: 'Tirar a marca de instalado',
   uninstallApp: (x: string) => `Para desinstalar o ${x}, use a lista de programas do sistema. Abri a página para você.`,

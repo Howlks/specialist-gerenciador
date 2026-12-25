@@ -58,6 +58,7 @@ export function createDemoApi(): SaApi {
   const statuses = demoStatuses(entries, settings.lastCheck || '')
   const usage = demoUsage()
   const agentFiles = demoAgentFiles(paths)
+  let trash = { items: 3, bytes: 18_400_000 }
   const hw = demoHardware(os)
   // The GPU entered in My PC on top of the sample one, as the agent does.
   const withGpu = () => (settings.reportedGpu && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.reportedGpu) } : hw)
@@ -286,8 +287,8 @@ export function createDemoApi(): SaApi {
     updateDownload: async () => update,
     updateInstall: async () => true,
     revokeWindows: async () => 0,
-    trashInfo: async () => ({ items: 0, bytes: 0 }),
-    emptyTrash: async () => ({ items: 0, bytes: 0 }),
+    trashInfo: async () => trash,
+    emptyTrash: async () => (trash = { items: 0, bytes: 0 }),
     // The same order as the agent's (usage.md R19), over the sample: plugin prefix, files, inventory, Claude Code's own.
     agentSources: async (names) =>
       names.map((name): AgentSource => {

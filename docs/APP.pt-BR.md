@@ -71,7 +71,7 @@ Sem o agente rodando (computador recém-ligado, agente desligado), a janela inst
 | Conector MCP | a configuração fica guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
 | Pasta em `~/SpecialistAgent` | (nenhum) | (nenhum) | a pasta vai para a lixeira do app |
 
-O que a janela ou o terminal remove volta com `specialist-agent remove --undo`, até você esvaziar a lixeira do app nas Configurações.
+O que a janela ou o terminal remove volta com `specialist-agent remove --undo`, até você esvaziar a lixeira do app em Ajustes.
 
 ### Como ele sabe que tem atualização
 
