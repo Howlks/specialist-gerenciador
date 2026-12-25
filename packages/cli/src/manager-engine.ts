@@ -81,6 +81,7 @@ export async function openEngine({ changes = true, home = homedir() }: { changes
     settings,
     registry,
     lang: langOf,
+    namesIn: () => langOf(),
     version: packageVersion(),
     emit: () => undefined,
     log: createLog({ dir: ctx.logsDir }),

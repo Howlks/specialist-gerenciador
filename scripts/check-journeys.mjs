@@ -424,19 +424,22 @@ async function terminal(m, check, same) {
   check("update lists the agents and changes nothing", offered.code === 0 && offered.text.includes(newest.slice(0, 7)) && (await head()) === older);
   check("the list says it has an update", (await list()).find((i) => i.catalog === "agency-code-agents")?.status === "update");
   const plan = await p.sa("update", "agency-code-agents", "--dry-run", "--explain");
+  check("the plan names the item in English", plan.text.includes(readJson(join(REPO, "catalog", "catalog.json")).items.find((i) => i.id === "agency-code-agents").en.name), "");
   check("the plan shows the versions and changes nothing", plan.code === 0 && plan.text.includes(`${older.slice(0, 7)} → ${newest.slice(0, 7)}`) && (await head()) === older);
   const no = await p.ask(["update", "agency-code-agents"], /\[y\/N\]/, "n");
   check("the terminal asks, and no changes nothing", no.answered && no.code === 0 && (await head()) === older);
   const yes = await p.ask(["update", "agency-code-agents"], /\[y\/N\]/, "y");
-  check("yes updates to the reviewed commit", yes.answered && yes.code === 0 && (await head()) === newest);
+  check("yes updates to the newest commit", yes.answered && yes.code === 0 && (await head()) === newest);
   check("the rollback goes back to the commit before", (await p.sa("rollback", "agency-code-agents", "--yes")).code === 0 && (await head()) === older);
-  check("the update takes it to the reviewed commit again", (await p.sa("update", "agency-code-agents", "--yes")).code === 0 && (await head()) === newest);
+  check("the update takes it to the newest commit again", (await p.sa("update", "agency-code-agents", "--yes")).code === 0 && (await head()) === newest);
 
   // With the agent running, the window sees what the terminal did.
   check("the agent starts", (await p.sa("agent", "start", "--background")).code === 0);
   try {
     const w = await openWindow(p.path);
     const has = async (id) => (await w.call("boot")).state.entries.some((e) => e.ai === "claude" && e.itemId === id);
+    // The agent answers before its first read ends.
+    await w.call("scan");
     check("the window has the connector", await has("playwright-mcp"));
     check("the connector leaves by the terminal", (await p.sa("remove", idOf("playwright-mcp"), "--yes")).code === 0);
     check("the window does not have it any more", !(await has("playwright-mcp")));

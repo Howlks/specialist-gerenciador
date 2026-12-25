@@ -68,6 +68,7 @@ function withSkill() {
   catalog.updatedAt = new Date(Date.now() - 1000).toISOString()
   const item = catalog.items.find((i: { id: string }) => i.id === 'roblox')
   item.security.commit = commits[1]
+  item.en.name = 'Roblox in English'
   const save = () => write(join(s.home, '.specialist-agent', 'catalog.json'), catalog)
   save()
   return { ...s, folders, commits, item, save, at: (n: number) => s.git(folders[n]!, 'rev-parse', 'HEAD') }
@@ -106,6 +107,8 @@ describe('update and rollback', { timeout: 300_000 }, () => {
     expect(list.text).toContain('Têm versão nova')
     expect(list.text).toContain(`${s.commits[0]!.slice(0, 7)} → ${s.commits[1]!.slice(0, 7)}`)
     expect(list.text).toContain('cursor:skill:roblox-game')
+    // The catalog's name in the language of the terminal.
+    expect(s.run('update', '--lang', 'en').text).toContain('Roblox in English')
     // The check is kept: list shows it without checking again.
     expect(s.run('list').text).toContain(`atualização: ${s.commits[1]!.slice(0, 7)}`)
 

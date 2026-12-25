@@ -13,7 +13,7 @@ import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sour
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import { policyInfo } from '../shared/policy.ts'
 import type { Entry, Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, PrivateCatalogInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
-import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
+import { type FetchLike, indexCatalog, loadCatalog, localize, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
 import { loadTips, refreshTips } from './tips.ts'
 import { createClaude } from './claude.ts'
@@ -59,8 +59,10 @@ interface Deps {
   openUrl: (url: string) => unknown
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
   trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
-  /** The terminal's: 	rash always keeps in the app's own folder, and where each thing went is told here instead of in the log. */
+  /** The terminal's: `trash` always keeps in the app's own folder, and where each thing went is told here instead of in the log. */
   onKept?: (entry: Entry, path: string) => void
+  /** The terminal's: the language of the catalog names in the entries. The window translates them on its own. */
+  namesIn?: () => Lang
   /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
   /** After each job that changes what is installed (to sync the account). */
@@ -198,6 +200,11 @@ export function createController(d: Deps) {
     const since = versions.all()
     refreshPrivate()
     lastScan = await scanner.scan(catalog, registry.get())
+    if (d.namesIn)
+      for (const e of lastScan.entries) {
+        const m = index.byId[e.itemId || '']
+        if (m) e.name = e.name.replace(m.name, () => localize(m, d.namesIn!()).name)
+      }
     // The Claude Code version for the banner: read once, again only when the claude on the PATH changed (claude-code-version.md R2).
     await claude.version().catch(() => null)
     // A stored version that is already the one in use leaves the list: an update that changed nothing (failed, cancelled, lost on
