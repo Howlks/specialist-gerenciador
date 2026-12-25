@@ -1,0 +1,57 @@
+# README and site, exactly as written; then the help examples
+npx specialist-agent
+npx specialist-agent context
+npx specialist-agent help
+npx specialist-agent help install
+npx specialist-agent help mcp
+npx specialist-agent version
+npx specialist-agent catalog
+npx specialist-agent catalog voice
+npx specialist-agent catalog voz
+npx specialist-agent catalog superpowers
+npx specialist-agent combos
+npx specialist-agent combos canal
+npx specialist-agent pc
+npx specialist-agent pc --gpu nvidia --vram 8 --ram 16
+npx specialist-agent pro
+npx specialist-agent context --measure
+npx specialist-agent context --tools playwright
+npx specialist-agent list
+npx specialist-agent update
+npx specialist-agent update superpowers --dry-run --explain
+npx specialist-agent remove superpowers --dry-run
+npx specialist-agent remove --undo
+npx specialist-agent rollback superpowers
+npx specialist-agent library
+npx specialist-agent library list
+npx specialist-agent library store humanizer
+npx specialist-agent library return humanizer
+npx specialist-agent profile
+npx specialist-agent profile video --dry-run
+npx specialist-agent profile video
+npx specialist-agent profile --restore
+npx specialist-agent project
+npx specialist-agent project --dry-run
+npx specialist-agent project --write --yes
+npx specialist-agent project --check
+npx specialist-agent report
+npx specialist-agent report --file report.md
+npx specialist-agent report --json
+npx specialist-agent overlap
+npx specialist-agent rules
+npx specialist-agent rules install
+npx specialist-agent rules install rule-clean-output --yes
+npx specialist-agent policy
+npx specialist-agent private
+npx specialist-agent backup
+npx specialist-agent analyze https://github.com/blader/humanizer --yes
+npx specialist-agent skill create --help
+npx specialist-agent skill validate skill-name
+npx specialist-agent install combo:canal --dry-run
+npx specialist-agent install godot-mcp --sandbox --folder ~/games/my-game --dry-run
+npx specialist-agent install not-a-real-thing
+npx specialist-agent instal emil
+npx specialist-agent agent status
+npx specialist-agent open
+npx specialist-agent agent status
+specialist-agent agent status

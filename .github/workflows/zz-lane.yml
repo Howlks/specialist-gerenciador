@@ -1,0 +1,71 @@
+name: Lane check
+on: { push: { branches: ['ci-lane/**'] } }
+permissions: { contents: read }
+jobs:
+  journey:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest], ai: [claude, codex, antigravity, cursor, gemini-cli] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: 24 }
+      - run: npm i -g @anthropic-ai/claude-code @openai/codex @google/gemini-cli
+        shell: bash
+      - run: node r/r.mjs journey ${{ matrix.ai }}
+        shell: bash
+  commands:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: 24 }
+      - run: npm i -g @anthropic-ai/claude-code
+        shell: bash
+      - run: node r/hello.mjs "npx -y specialist-agent mcp"; node r/hello.mjs "npx -y specialist-agent mcp --compact"
+        shell: bash
+      - run: npx -y specialist-agent install humanizer --yes; npx -y specialist-agent install superpowers --yes; npx -y specialist-agent install playwright-mcp --yes; exit 0
+        shell: bash
+      - run: mkdir -p "$RUNNER_TEMP/my project/.git"; CMD_CWD="$RUNNER_TEMP/my project" node r/r.mjs commands r/commands.txt
+        shell: bash
+  windows:
+    strategy: { fail-fast: false, matrix: { case: [full, npx] } }
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: matrix.case == 'npx'
+        with: { node-version: 24 }
+      - if: matrix.case == 'npx'
+        run: npm i -g @anthropic-ai/claude-code
+        shell: bash
+      - run: ./r/win.ps1 -Case ${{ matrix.case }}
+        shell: pwsh
+  box:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - shell: bash
+        run: |
+          U='useradd -m -d "/home/José da Conceição" -s /bin/bash ana; chmod -R a+rX /r'
+          for img in ubuntu:24.04 debian:12; do
+            docker build -q -t "clean-${img%%:*}" - <<EOF
+          FROM $img
+          RUN apt-get update -qq && apt-get install -y -qq curl ca-certificates locales >/dev/null 2>&1
+          RUN useradd -m -d "/home/José da Conceição" -s /bin/bash ana
+          EOF
+            echo "######## full $img"; docker run --rm -v "$PWD/r:/r:ro" --user ana -e HOME="/home/José da Conceição" -e LANG=C.UTF-8 -w "/home/José da Conceição" "clean-${img%%:*}" bash /r/box.sh full
+          done
+          for v in 14 16 18 20 22; do echo "######## node $v"; docker run --rm -v "$PWD/r:/r:ro" --user node -e HOME=/home/node -w /home/node node:$v-slim bash /r/box.sh node; done
+          docker pull -q node:24-slim
+          echo "######## no network"; docker run --rm --network none -v "$PWD/r:/r:ro" --user node -e HOME=/home/node -w /home/node node:24-slim bash /r/box.sh nonet
+          docker run --rm --network none -v "$PWD/r:/r:ro" --user ana -e HOME="/home/José da Conceição" -w /tmp clean-ubuntu bash /r/box.sh nonet
+          for n in 3000 200000 20000000; do echo "######## proxy cuts after $n"; node r/proxy.mjs $n 8899 & P=$!; sleep 1; docker run --rm --network host -v "$PWD/r:/r:ro" --user ana -e HOME="/home/José da Conceição" -w /tmp clean-ubuntu bash /r/box.sh proxy; kill $P; done

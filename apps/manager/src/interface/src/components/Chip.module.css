@@ -1,9 +1,0 @@
-.chips { display: flex; flex-wrap: wrap; gap: 6px }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 500 }
-.chip:hover { border-color: var(--line2); color: var(--ink) }
-.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
-.static { cursor: default }
-/* The count keeps the chip color: no fade, so it reaches 4.5:1 like the label (installed-screen.md R34). */
-.n { font-size: 11px; font-weight: 700 }
-.chip:disabled { opacity: .45; cursor: default }
-.chip:disabled:hover { border-color: var(--line); color: var(--muted) }
