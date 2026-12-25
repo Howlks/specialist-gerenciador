@@ -44,7 +44,7 @@ O instalador põe um agente pequeno na sua pasta do usuário, cria o atalho e ab
 gh attestation verify specialist-agent-<versão>.tgz --repo Howlks/specialist-gerenciador
 ```
 
-Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: compare o sha256 com o `SHA256SUMS.txt` dela. Quando se atualiza, o agente faz as duas conferências sozinho. Os instaladores conferem só o sha256.
+Uma Release sem o arquivo `.tgz.sigstore.json` é de antes das assinaturas: compare o sha256 com o `SHA256SUMS.txt` dela. Quando se atualiza, o agente faz as duas conferências sozinho e recusa uma versão sem assinatura. Os instaladores conferem só o sha256.
 
 <p align="center"><img src="docs/screenshots/pt-1-installed.png" alt="A tela Instalados do gerenciador: plugins, mods, skills, conectores e programas com versão, estado e usos" width="760"></p>
 

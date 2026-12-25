@@ -109,6 +109,23 @@ export const prepareArgs = (dir: string, p: Pick<NpxCommand, 'name' | 'version'>
 
 export type ConnectorCommand = { kind: 'remote' } | { kind: 'other' } | { kind: 'npx'; add: string[]; command: string[]; npx: NpxCommand }
 
+/**
+ * The items that register this program: the same npm package at any version, or the very same command. A command in no
+ * item gives none.
+ */
+export function itemsOfCommand<T extends { i?: { c?: readonly string[]; all?: readonly string[] } }>(command: readonly string[], items: readonly T[]): T[] {
+  const name = npxCommand(command)?.name
+  return items.filter(({ i }) =>
+    [...(i?.c ?? []), ...(i?.all ?? [])].some((line) => {
+      const w = words(line)
+      const cut = w.indexOf('--')
+      if (cut < 0 || !connectorCommand(line)) return false
+      const own = w.slice(cut + 1)
+      return name ? npxCommand(own)?.name === name : own.length === command.length && own.every((x, n) => x === command[n])
+    }),
+  )
+}
+
 /** What a `claude mcp add` line registers; null when the line is another command. */
 export function connectorCommand(line: string): ConnectorCommand | null {
   const w = words(line)

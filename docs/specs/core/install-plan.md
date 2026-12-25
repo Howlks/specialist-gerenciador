@@ -41,7 +41,7 @@ R28. `planWeight` sums the `tok` (`core/catalog-format.md` R21) of the non-skipp
 
 - `packages/core/src/plan.ts:156` — `itemSteps`
 - `packages/core/src/filters.ts:77` — `isBlockedItem`; `:80` — `blockedNote` (R27)
-- `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
+- `packages/core/src/node/clone.ts:65` — `checkClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:279` — `planNotices`; `:301` — `planWarnings`
 - `packages/core/src/plan.ts:421` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:55` — `prereqSteps`

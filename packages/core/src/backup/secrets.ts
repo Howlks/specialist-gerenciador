@@ -189,10 +189,13 @@ export function emptyFields(config: Record<string, unknown>): string[] {
 export function connectorRuns(c: Record<string, unknown>): string {
   const word = (x: unknown): string => (typeof x === 'string' && x !== '' && !/\s/.test(x) ? x : JSON.stringify(x))
   const words = (x: unknown): string[] => (x === undefined ? [] : Array.isArray(x) ? x.map(word) : [word(x)])
-  const { command, args, url, httpUrl, serverUrl, env, environment, headers: _headers, type: _type, ...rest } = c
+  const { command, args, url, httpUrl, serverUrl, env, environment, headers, type: _type, ...rest } = c
   const vars = [env, environment].flatMap((e) => (isObj(e) ? Object.entries(e).filter(([, v]) => v !== '').map(([k, v]) => `${k}=${word(v)}`) : words(e)))
-  return [...vars, ...[command, args, url, httpUrl, serverUrl].flatMap(words), ...Object.entries(rest).map(([k, v]) => `${k}=${word(v)}`)].join(' ')
+  // A header can send a variable of this computer (`${GITHUB_TOKEN}`) to the address.
+  const sent = isObj(headers) ? Object.entries(headers).filter(([, v]) => v !== '').map(([k, v]) => `headers.${k}=${word(v)}`) : words(headers)
+  return [...vars, ...[command, args, url, httpUrl, serverUrl].flatMap(words), ...sent, ...Object.entries(rest).map(([k, v]) => `${k}=${word(v)}`)].join(' ')
 }
+
 /** Every text inside a value (a manifest, a record) with its secrets masked and the home folder as `~`. */
 export function cleanStrings<T>(value: T, home: string): T {
   const walk = (x: unknown): unknown => {

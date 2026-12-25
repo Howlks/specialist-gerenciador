@@ -2,6 +2,7 @@
 // policy and the private catalog of this computer. Git itself runs in the thread of tools.ts.
 import { applyPull } from '@specialist-agent/core/node/git-backup'
 import { homeTilde, inLanguage } from '@specialist-agent/core/node/security-report'
+import { showHidden } from '@specialist-agent/core/private-catalog'
 import type { GitBackupFailure, GitBackupInfo, GitPullResult, GitPushResult, GitSent, Lang } from '../shared/types.ts'
 import type { PolicyFiles } from '../shared/policy.ts'
 import { gitController, gitFailure } from './git-tasks.ts'
@@ -62,7 +63,7 @@ export function createGitBackup(d: GitBackupDeps) {
         try {
           const done = inLanguage(lang, () => applyPull(gitController(place), plan))
           if (!plan.changes) return { ok: true, state: 'nothing', plan: view }
-          const items = done.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}) }))
+          const items = done.items.map((i) => ({ id: showHidden(i.id, { line: true }), ai: i.ai, status: i.status, ...(i.error ? { error: showHidden(i.error) } : {}) }))
           const problem = done.profilesError || done.routerError
           return { ok: true, state: 'done', plan: { ...view, items, profiles: done.profiles }, ...(problem ? { problem } : {}) }
         } catch (e) {

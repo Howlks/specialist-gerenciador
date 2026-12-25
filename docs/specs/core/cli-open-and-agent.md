@@ -46,7 +46,7 @@ R28. Stopping the agent (`agent stop`, `agent uninstall`, the `agent stop` of th
 - `packages/cli/src/commands/rollback.ts` — `agentRpc`, the call with the fallback to the old path (R27)
 - `apps/manager/src/agent/state.ts` — `takeLock`, `releaseLock`, `lockOwner`; `:75` — `processAlive` (R23, R28)
 - `copyTree` of the `specialist-context` library ([copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/copy.ts#L89)), the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:79` — `copyPackage` (R3)
-- `packages/cli/src/agent/installation.ts:250` — `configure`; `:334` — `managerNode`; `:359` — `deleteLaterLine` (the separate `cmd` and its tries, R16); `:533` — `retryRemovalLine` (the line to repeat the removal, R24); `:545` — `proveFolderFree` (the folder proof, R24); `:585` — `remove`
+- `packages/cli/src/agent/installation.ts:266` — `configure`; `:350` — `managerNode`; `:375` — `deleteLaterLine` (the separate `cmd` and its tries, R16); `:549` — `retryRemovalLine` (the line to repeat the removal, R24); `:561` — `proveFolderFree` (the folder proof, R24); `:601` — `remove`
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:44` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:204` — `windowsHeader`, the start of both scripts; `:213` — `windowsSetupScript`; `:259` — `windowsRemoveScript`
 - `apps/manager/src/agent/system.ts:99` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:27` — `cmdAgent`
