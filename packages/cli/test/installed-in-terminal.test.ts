@@ -363,6 +363,25 @@ describe('remove from Claude Code, and --undo', { timeout: 300_000 }, () => {
     expect([empty.code, empty.text]).toEqual([1, expect.stringContaining('Não há nada para trazer de volta')])
   })
 
+  it('with no Claude Code on the computer, the connector leaves its file and comes back', () => {
+    const s = setup()
+    // The app also looks in the usual folders of the system, where a real `claude` may be, so to this terminal no file has that name. The stand-in stays behind: it would write a call down.
+    const hidden = `import fs from "node:fs";import{syncBuiltinESMExports}from"node:module";const real=fs.statSync;fs.statSync=(p,...a)=>{if(/[\\\\/]claude(\\.\\w+)?$/.test(String(p)))throw Object.assign(new Error("ENOENT"),{code:"ENOENT"});return real(p,...a)};syncBuiltinESMExports()`
+    s.env.NODE_OPTIONS = `--import=data:text/javascript,${encodeURIComponent(hidden)}`
+    s.env.SA_TEST_AI_CALLS = join(s.root, 'ai-calls.txt')
+    const servers = () => json(join(s.home, '.claude.json')).mcpServers
+    const before = servers()
+    const r = s.run('remove', 'postgres', 'claude:skill:sql-helper', '--yes')
+    expect(r.code, r.text).toBe(0)
+    expect(Object.keys(servers())).toEqual(['playwright'])
+    expect(existsSync(join(s.home, '.claude', 'skills', 'sql-helper'))).toBe(false)
+    const back = s.run('remove', '--undo', '--yes')
+    expect(back.code, back.text).toBe(0)
+    expect(servers()).toEqual(before)
+    expect(existsSync(join(s.home, '.claude', 'skills', 'sql-helper', 'SKILL.md'))).toBe(true)
+    expect(existsSync(s.env.SA_TEST_AI_CALLS)).toBe(false)
+  })
+
   it('a name in two AIs, a taken place and a required item change nothing', () => {
     const s = setup()
     write(join(s.home, '.cursor', 'mcp.json'), { mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' }, postgres: { command: 'npx' } } })
