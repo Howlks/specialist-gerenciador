@@ -21,7 +21,7 @@ export interface StepResult {
   missing?: boolean
   needsApproval?: { command: string; sha256: string }
   /** Why a connector or skill was left as it was: its place is taken (by the connector that is on, or by the folder in `out`), it is not there, it changed midway, or the command left it on. */
-  why?: 'taken' | 'absent' | 'changed' | 'notRemoved'
+  why?: 'taken' | 'absent' | 'changed' | 'notRemoved' | 'notAdded' | 'invalid'
   /** Where a removed connector's configuration was kept. */
   copy?: string
 }
@@ -410,7 +410,12 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   /** Whether ~/.claude.json still has this very configuration; one that cannot be read says no. */
-  const stillOn = (name: string, config: McpConfig) => isDeepStrictEqual((readJson<{ mcpServers?: Record<string, McpConfig> } | null>(ctx.claudeJson, null)?.mcpServers ?? {})[name], config)
+  function stillOn(name: string, config: McpConfig): boolean {
+    const on = readJson<{ mcpServers?: Record<string, McpConfig> } | null>(ctx.claudeJson, null)?.mcpServers ?? {}
+    return has(on, name) && isDeepStrictEqual(on[name], config)
+  }
+
+  const isConfig = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
 
   /** Takes the connector out of the file, only while it still has this configuration. */
   function takeOut(name: string, config: McpConfig): boolean {
@@ -431,6 +436,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       if (!on) {
         const found = liveOf(name, mark)
         if ('why' in found) return { ok: false, why: found.why }
+        if (!isConfig(found.config)) return { ok: false, why: 'invalid' }
         const added = stashed.add(name, found.config)
         let out = false
         try {
@@ -444,12 +450,16 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       if (has(mcpOnToChange(), name)) return { ok: false, why: 'taken' }
       const stored = stashed.find(name, mark)
       if (!stored) return { ok: false, why: 'absent' }
+      if (!isConfig(stored.config)) return { ok: false, why: 'invalid' }
       let taken = false
       editMcp((m) => {
         taken = has(m, name)
-        if (!taken) m[name] = stored.config
+        // Not a plain assignment: with the name "__proto__" it adds nothing to the file.
+        if (!taken) Object.defineProperty(m, name, { value: stored.config, enumerable: true, configurable: true, writable: true })
       })
       if (taken) return { ok: false, why: 'taken' }
+      // The stored one may be the only copy: it leaves only when the file really has the connector.
+      if (!stillOn(name, stored.config)) return { ok: false, why: 'notAdded' }
       stashed.drop(stored)
       return { ok: true, out: '' }
     })

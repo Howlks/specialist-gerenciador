@@ -112,3 +112,19 @@ test('an entry the agent no longer has: the window says so and reads the list ag
   await waitFor(() => expect(s.store.get().scan.entries.filter((e) => e.source === 'mcp').map((e) => e.description)).toEqual([A.url]))
   expect(s.store.get().pending.size).toBe(0)
 })
+
+test('the agent already read a third one under the same key: the click changes nothing, and the window shows the list of now', async () => {
+  const s = await open()
+  const before = s.store.get().scan
+  s.live({ docs: C })
+  await s.api.scan()
+  await waitFor(() => expect(s.store.get().drawer).toBeNull())
+  const b = before.entries.find((e) => e.description === B.url)!
+  s.store.set({ scan: before, drawer: { key: b.key, mark: b.mark! } })
+  await screen.findByRole('dialog')
+  fireEvent.click(screen.getByRole('tab', { name: 'Install' }))
+  fireEvent.click(await s.button('Disable'))
+  expect(await screen.findByText(/This item changed or is no longer here/)).toBeTruthy()
+  expect(s.live()).toEqual({ docs: C })
+  expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
+})

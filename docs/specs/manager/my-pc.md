@@ -33,7 +33,7 @@ R17. In "Corrigir a placa de vídeo" (R15) the empty memory field shows "GB". A 
 - `apps/manager/src/agent/controller.ts:268` — `detectHw`; `runWorker` (R16) on line 157; `withGpu` (R15) on line 176
 - `apps/manager/src/agent/store.ts:30` — `validGpu`, the check of the `reportedGpu` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:12` — fixing the GPU, with what each click says (R17); the field in `apps/manager/src/interface/src/components/Field.tsx:43`
-- `apps/manager/src/interface/src/state/actions.ts:519-524` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
+- `apps/manager/src/interface/src/state/actions.ts:520-525` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
 - `apps/manager/src/interface/src/features/pc/PcScreen.tsx:33` — the screen and the count (line 55); "informado por você" (R15) on line 65; the reason text (R16) on line 69
 - `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud offer
 - `apps/manager/src/interface/src/features/pc/PrereqCell.tsx:7` — each tool

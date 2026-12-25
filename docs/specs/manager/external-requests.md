@@ -35,10 +35,10 @@ R21. A modal opened by a click in the window itself stays open when another wind
 - `apps/manager/src/agent/server.ts:401` — `ROUTES.request` (the `/api/request` path)
 - `apps/manager/src/agent/start.ts:202` — `onRequest`: `/api/request` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:319` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
-- `apps/manager/src/agent/rpc.ts:194` — `inWindow`; `:412` and `:416` — `decode` and `dismissRequest`; `:622` — `handled` (R16)
+- `apps/manager/src/agent/rpc.ts:194` — `inWindow`; `:414` and `:418` — `decode` and `dismissRequest`; `:624` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:19` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
-- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:97` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:125` — `jobAdded`, the new job closes the modal of the replaced request; `:57` — `withoutHandled` (R20); `:171` — `confirmBulk`
-- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:398` — `confirmPlan` closes only its own plan (R20)
+- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:100` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:128` — `jobAdded`, the new job closes the modal of the replaced request; `:60` — `withoutHandled` (R20); `:174` — `confirmBulk`
+- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:399` — `confirmPlan` closes only its own plan (R20)
 - `apps/manager/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
 
 ## Tests

@@ -177,7 +177,7 @@ export function createOps({ ctx, claude, exec, trash, registry, controller = () 
 
   /** Says in the log, in the person's language, why a connector was left as it was. */
   function connectorDone(e: Entry, r: StepResult, log: Log, T: Texts): StepResult {
-    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id) }[r.why])
+    if (r.why) log('! ' + { taken: T.connectorTaken(e.id), absent: T.changedSinceRead(e.name, AI_LABEL.claude), changed: T.changedSinceRead(e.name, AI_LABEL.claude), notRemoved: T.connectorNotRemoved(e.id), notAdded: T.connectorNotAdded(e.id), invalid: T.connectorInvalid(e.id) }[r.why])
     if (r.copy) log(T.connectorKept(r.copy))
     return r
   }

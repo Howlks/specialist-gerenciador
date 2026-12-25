@@ -7,16 +7,17 @@ import { installedMap } from '../../src/agent/account/snapshot'
 import type { Entry } from '../../src/shared/types'
 import { type Config, claudeHome as setup, conn, json, put } from '../claude-home'
 
-// What happens between the write of the store and the write of ~/.claude.json: `edit` runs right before the second.
-const edit: { before?: () => void } = {}
+// What happens around the write of ~/.claude.json: `before` runs between the store and it, `after` right after it.
+const edit: { before?: () => void; after?: () => void } = {}
 vi.mock('../../src/agent/files', async (original) => {
   const files = await original<typeof import('../../src/agent/files')>()
-  return { ...files, editConfig: (...args: Parameters<typeof files.editConfig>) => (edit.before?.(), files.editConfig(...args)) }
+  return { ...files, editConfig: (...args: Parameters<typeof files.editConfig>) => (edit.before?.(), files.editConfig(...args), edit.after?.()) }
 })
 
 beforeEach(() => vi.stubEnv('SA_NO_NET', '1'))
 afterEach(() => {
   delete edit.before
+  delete edit.after
   vi.unstubAllEnvs()
 })
 
@@ -105,7 +106,7 @@ describe.each([true, false])('with the claude command: %s', (command) => {
       s.live({ docs: C })
       const list = await s.entries()
       const r = await s.act('remove', rowOf(list, B).key)
-      expect([r.ok, r.log.includes(text)]).toEqual([true, true])
+      expect([r.ok, r.log.includes(text), r.log.includes('~/.claude.json.sa-bak')]).toEqual([true, true, true])
       expect([A, B, C].map(s.kept)).toEqual([1, 0, 1])
       expect(s.calls).toEqual([])
       expect((await s.act('remove', 'mcp:docs')).ok).toBe(true)
@@ -128,6 +129,51 @@ describe.each([true, false])('with the claude command: %s', (command) => {
     }
     expect(s.live()).toEqual({ docs: C })
     expect(s.inTrash()).toEqual([])
+  })
+
+  test('a window older than the list of the agent: the row that was clicked goes with its mark, and the connector that has the key now stays', async () => {
+    const s = setup({ command })
+    put(s.ctx.disabledMcp, { docs: A })
+    s.live({ docs: B })
+    const shownB = (await s.entries())[0]!
+    s.live({ docs: C })
+    const now = (await s.entries())[0]!
+    expect([now.key, now.mark === shownB.mark]).toEqual([shownB.key, false])
+    expect(await s.call('remove', [shownB.key, null, shownB.mark])).toBeNull()
+    expect(await s.call('toggle', [shownB.key, false, null, shownB.mark])).toBeNull()
+    expect(s.live()).toEqual({ docs: C })
+    expect((await s.act('toggle', now.key, false, null, now.mark)).ok).toBe(true)
+    expect(Object.values(json(s.ctx.disabledMcp))).toEqual([A, C])
+  })
+
+  test('odd names come back whole and go off again, and the one beside them stays', async () => {
+    // JSON.parse makes `__proto__` a name like any other; an assignment does not.
+    const servers = (name: string, x: Config) => JSON.parse(`{${JSON.stringify(name)}:${JSON.stringify(x)}}`) as Record<string, Config>
+    for (const name of ['__proto__', 'constructor', 'a#b @c', 'á/é']) {
+      const s = setup({ command })
+      put(s.ctx.disabledMcp, servers(name, B))
+      s.live({ docs: A })
+      const off = rowOf(await s.entries(), B)
+      expect((await s.act('toggle', off.key, true)).ok).toBe(true)
+      expect(Object.entries(s.live())).toEqual([['docs', A], [name, B]])
+      expect(json(s.ctx.disabledMcp)).toEqual({})
+      expect((await s.direct.setMcp('docs', false)).ok).toBe(true)
+      expect(Object.entries(s.live())).toEqual([[name, B]])
+      expect((await s.direct.setMcp(name, false)).ok).toBe(true)
+      expect(Object.entries(json(s.ctx.disabledMcp))).toEqual([['docs', A], [name, B]])
+    }
+  })
+  test('a damaged configuration is not written to Claude Code, and nothing changes', async () => {
+    for (const [lang, text] of [['en', 'The configuration of docs is damaged'], ['pt', 'A configuração de docs está danificada']] as const) {
+      const s = setup({ command, lang })
+      put(s.ctx.disabledMcp, { docs: 'text' })
+      s.live({})
+      const [off] = await s.entries()
+      const r = await s.act('toggle', off!.key, true)
+      expect([r.ok, r.log.includes(text)]).toEqual([false, true])
+      expect(s.live()).toEqual({})
+      expect(json(s.ctx.disabledMcp)).toEqual({ docs: 'text' })
+    }
   })
 
   test('two changes at once: each waits for the other, and nothing is lost', async () => {
@@ -183,6 +229,20 @@ describe('a failure between the store and the file', () => {
     expect((await s.direct.setMcp('docs', true)).why).toBe('taken')
     expect(s.live()).toEqual({ docs: B })
     expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
+  })
+
+  test('turning on: the stored one stays when the write says it worked and the connector is not in the file', async () => {
+    for (const [lang, text] of [['en', 'did not stay in ~/.claude.json'], ['pt', 'não ficou no ~/.claude.json']] as const) {
+      const s = setup({ lang })
+      put(s.ctx.disabledMcp, { docs: A })
+      s.live({})
+      const [off] = await s.entries()
+      edit.after = () => void s.live({})
+      const r = await s.act('toggle', off!.key, true)
+      expect([r.ok, r.log.includes(text)]).toEqual([false, true])
+      expect(json(s.ctx.disabledMcp)).toEqual({ docs: A })
+      delete edit.after
+    }
   })
 
   test('removing: a command that fails, or that says it worked with the connector still on, is not "done"', async () => {
