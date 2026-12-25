@@ -43,7 +43,7 @@ R29. An item curation blocked (`core/install-plan.md` R27): "Instalar" (R11) is 
 - `apps/manager/src/interface/src/features/drawer/ItemDrawer.tsx:70` — the drawer; `:33` — `drawerTabs`, the tabs of what is open (R23, R26)
 - `apps/manager/src/interface/src/components/Tabs.tsx:25` — `Tabs`, roles and keyboard (R24)
 - `apps/manager/src/interface/src/components/Drawer.tsx:21` — fixed header and the body that scrolls (R22, R24)
-- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:24` — installed part: `EntryOverview`; `:59` — `EntryInstall`; `:112` — `EntryFacts`; `:54` — `hasEntryInstallPart`
+- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:24` — installed part: `EntryOverview`; `:60` — `EntryInstall`; `:118` — `EntryFacts`; `:55` — `hasEntryInstallPart`
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:19` — catalog part: `CatalogOverview`; `:71` — `CatalogInstall`; `:117` — `CatalogFacts`; `:148` — `CatalogTips`
 - `apps/manager/src/interface/src/features/drawer/ConnectorTools.tsx:23` — `ConnectorTools`, a connector's tools (R28)
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — security

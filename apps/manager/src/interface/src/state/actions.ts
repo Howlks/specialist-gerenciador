@@ -8,7 +8,7 @@ import { translator } from '../i18n'
 import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { fmtNum } from '../lib/format'
 import { withNotify as requestIfEnabled } from '../lib/notify'
-import { busyKeys, cacheKind, idleEntries, statusOf } from './derived'
+import { busyKeys, cacheKind, canUpdate, idleEntries, statusOf } from './derived'
 import { failureText, outsideList, withoutHandled } from './request-actions'
 import { type Filters, type ProfileRequest, type Store, type View, toggled } from './store'
 
@@ -267,10 +267,9 @@ export function createActions(store: Store, api: SaApi) {
     async updateAll() {
       withNotify()
       const s = get()
-      const list = s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && e.can.update)
-      // One refused item would stop all of them: they stay out, unless there is nothing else, and then the agent says why.
-      const allowed = list.filter((e) => !s.scan.policy?.refused[e.itemId ?? ''])
-      const job = await orWarning(api.update((allowed.length ? allowed : list).map((e) => e.key)))
+      // One refused item would stop all of them: canUpdate leaves them out.
+      const list = s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && canUpdate(s.scan, e))
+      const job = await orWarning(api.update(list.map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },

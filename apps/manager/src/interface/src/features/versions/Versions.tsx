@@ -1,12 +1,12 @@
 // Roll back, skip a version and the what's new of an update (in the drawer and in the Queue).
 import { useState } from 'react'
-import type { Changelog, ScanState } from '../../../../shared/types'
+import type { Changelog, Entry, ScanState } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { ActionsRow, Note } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
-import { nameOf } from '../../state/derived'
+import { isRefused, nameOf } from '../../state/derived'
 import { useActions, useApi, useI18n, useUi } from '../../state/context'
 import { ReleaseChanges } from './ReleaseChanges'
 import s from './Versions.module.css'
@@ -57,11 +57,12 @@ export function hasVersionActions(scan: Pick<ScanState, 'previous' | 'statuses'>
   return !!scan.previous?.[entryKey] || (info?.status === 'update' && !!info.latest) || !!info?.ignored
 }
 
-/** In the drawer: roll back and skip the new version (or warn again). */
-export function VersionActions({ entryKey }: { entryKey: string }) {
+/** In the drawer: roll back and skip the new version (or warn again). What the team policy refuses does not roll back. */
+export function VersionActions({ entry }: { entry: Entry }) {
   const { t } = useI18n()
   const a = useActions()
-  const prev = useUi((st) => st.scan.previous?.[entryKey])
+  const entryKey = entry.key
+  const prev = useUi((st) => (isRefused(st.scan, entry) ? undefined : st.scan.previous?.[entryKey]))
   const info = useUi((st) => st.scan.statuses[entryKey])
   const newVersion = info?.status === 'update' ? info.latest : undefined
   if (!prev && !newVersion && !info?.ignored) return null

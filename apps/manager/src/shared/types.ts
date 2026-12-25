@@ -940,9 +940,10 @@ export interface RestoreItem {
   fields: string[]
 }
 
-/** The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. */
+/** The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. `risk`: the
+ * catalog ids of what comes in and the security analysis found risk in. */
 export type RestoreResult =
-  | { ok: true; done: boolean; copy: BackupCopy; items: RestoreItem[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: true; done: boolean; copy: BackupCopy; items: RestoreItem[]; risk: string[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
   | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {

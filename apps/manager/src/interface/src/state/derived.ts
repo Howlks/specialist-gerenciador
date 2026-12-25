@@ -13,6 +13,9 @@ export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.s
 /** Whether the team policy does not let this item be used (core/team-policy.md R18). */
 export const isRefused = (scan: ScanState, e: Entry) => !!e.itemId && !!scan.policy?.refused[e.itemId]
 
+/** Whether "Atualizar" shows: the agent can update it from here, and the team policy does not refuse it. */
+export const canUpdate = (scan: ScanState, e: Entry) => e.can.update && !isRefused(scan, e)
+
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
 
@@ -44,12 +47,12 @@ export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
 export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
 
 export function counts(scan: ScanState, entries: readonly Entry[] = scan.entries) {
-  // upAllowed: the ones with an update that can be updated from here (can.update), the ones "Atualizar tudo" sends.
+  // upAllowed: the ones with an update that can be updated from here (canUpdate), the ones "Atualizar tudo" sends.
   const n = { all: entries.length, up: 0, upAllowed: 0, off: 0, dead: 0, stale: 0 }
   for (const e of entries) {
     const s = statusOf(scan, e)
     if (s === 'update') n.up++
-    if (s === 'update' && e.can.update) n.upAllowed++
+    if (s === 'update' && canUpdate(scan, e)) n.upAllowed++
     if (s === 'discontinued') n.dead++
     if (s === 'stale') n.stale++
     if (e.enabled === false) n.off++

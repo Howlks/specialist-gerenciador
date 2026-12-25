@@ -134,7 +134,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const backup = parseBackup(text)
       const policy = d.policy?.() ?? { files: [], sources: [] }
       if (policy.files.some((f) => !f.valid)) return { ok: false as const, error: 'policy' as const }
-      const { stored, refused } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
+      const { stored, refused, risk } = withoutRefused(Array.isArray(backup.manifest.stored) ? backup.manifest.stored : [], { catalog: d.catalog(), policies: policy.sources })
       if (refused.length) backup.manifest = { ...backup.manifest, stored }
       const device = d.computer().id
       // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
@@ -151,6 +151,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
           ...r.items.map((i) => ({ id: i.id, ai: i.ai, status: i.status, ...(i.error ? { error: i.error } : {}), fields: fieldsOf(i.id, i.ai) })),
           ...refused.map((x) => ({ id: x.id, ai: x.ai, status: 'refused' as const, error: refusedWhy(x, lang), fields: [] })),
         ],
+        risk: [...new Set(risk.filter((x) => r.items.some((i) => i.id === x.id && i.ai === x.ai && i.status === 'imported')).map((x) => x.item.id))],
         profiles: r.profiles,
         router: r.router,
         ...(r.profilesError || r.routerError ? { problem: r.profilesError || r.routerError } : {}),

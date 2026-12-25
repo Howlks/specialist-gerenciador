@@ -51,7 +51,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `apps/manager/src/agent/claude.ts:257` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:518` — `loadTokens` (R13); `:133` — `loadAgentSources`; `:582` — `removeAgent`, with the line id (R21)
+- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (R14); `:517` — `loadTokens` (R13); `:133` — `loadAgentSources`; `:582` — `removeAgent`, with the line id (R21)
 - `apps/manager/src/agent/agent-sources.ts:114` — `resolveAgents`, the order of R19; `:23` — `agentFiles`; `:54` — `projectFolders`; `:11` — `BUILTIN_AGENTS`; `:144` — `also` (R19)
 - `apps/manager/src/agent/usage.ts:75` — `headCwd` and `:235` — `agentFolders`, the folder of each transcript; `:248` — `projectFolders`, every folder once, for the hooks tab (R23)
 - `apps/manager/src/agent/controller.ts:445` — `agentSources`, with the folders of the last usage read
@@ -61,7 +61,7 @@ R29. The chart by day has the caption "Usos por dia · `<n>` dias" (Uses per day
 - `packages/core/src/context-window.ts:16` — the context window table (R25); `:50` — `parseModel`; `:72` — `contextWindowFor`; `:84` — `contextModelFrom` (R26); `:94` — `contextShare` (R24)
 - `apps/manager/src/agent/scanner.ts:35` — `readContextInfo`, the default model and its window, sent with the list (R26)
 - `apps/manager/src/agent/store.ts:23` — the `contextWindow` setting (R27)
-- `apps/manager/src/interface/src/state/derived.ts:139` — `contextTokens`, the sum and what stays out (R24); `:129` — `weighsOnContext`
+- `apps/manager/src/interface/src/state/derived.ts:142` — `contextTokens`, the sum and what stays out (R24); `:132` — `weighsOnContext`
 - `apps/manager/src/interface/src/features/usage/ContextShare.tsx:15` — the sentence, the reason and "Janela de contexto" (R24 to R27); on Usage at `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:84` and on Installed at `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124`
 
 ## Tests
