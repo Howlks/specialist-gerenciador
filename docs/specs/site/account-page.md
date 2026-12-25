@@ -47,7 +47,7 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 - `apps/web/src/features/account/AuthorSection.tsx:34` — `AuthorSection`, the username field, the lists, the numbers, the Traffic guide and the github.com links (R15 to R21)
 - `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R15)
 - `packages/core/src/author-projects.ts:8` — `readGitHubLogin` (R15); `:41` — `authorProjects` (R16 to R18); `:70` — `projectNumbers` (R19)
-- `apps/web/src/features/community/submit.ts:41` — `claimItemUrl`, the claim form with its `item` field filled (R17); `:47` — `claimFormUrl`, the empty claim form (R16)
+- `apps/web/src/features/community/submit.ts:44` — `claimItemUrl`, the claim form with its `item` field filled (R17); `:50` — `claimFormUrl`, the empty claim form (R16)
 - `apps/web/src/lib/i18n/texts/account.ts` — the `account.au.*` texts (R14 to R20)
 
 ## Tests

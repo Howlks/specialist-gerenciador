@@ -186,7 +186,7 @@ const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ?
 
 /** What the security analysis read, per layer; null without `security`. */
 export function guideRead(m: CatalogItem): GuideRead | null {
-  const layers = securityLayers(m)
+  const layers = securityLayers<{ id: string; level?: unknown }>(m)
   if (!layers) return null
   const s = m.security as { checkedAt?: unknown; commit?: unknown }
   const label = securityLabel(m)
@@ -195,7 +195,7 @@ export function guideRead(m: CatalogItem): GuideRead | null {
     security: m.security,
     level: securityLevel(m),
     label,
-    findings: layers.reduce((n, l) => n + l.findings.length, 0),
+    findings: layers.reduce((n, l) => n + l.findings.filter((f) => f.level !== 'info').length, 0),
     date: text(s.checkedAt),
     commit: text(s.commit),
     version: pinnedCommit(m) ? 'commit' : label === 'pinned' ? 'exact' : label === 'analyzed' ? 'latest' : null,

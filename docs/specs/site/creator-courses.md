@@ -27,7 +27,7 @@ R8. On the community page, after the creators and only when there is one, "Curso
 - `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage`: the courses section and the request (R4, R6)
 - `apps/web/src/features/community/CommunityHub.tsx:53` — `CommunityHub`: "Cursos dos criadores" (R8)
 - `apps/web/src/features/community/Creators.tsx:30` — `Creators`: "tem curso" (R5)
-- `apps/web/src/features/community/submit.ts:63` — `creatorCourseUrl` (R6); `:69` — `creatorCourseFormUrl` (R8)
+- `apps/web/src/features/community/submit.ts:66` — `creatorCourseUrl` (R6); `:72` — `creatorCourseFormUrl` (R8)
 - `.github/ISSUE_TEMPLATE/creator-course.yml` — the request form (R6)
 - `scripts/github.mjs:32` — the `course` label (R6)
 - `apps/web/src/lib/i18n/texts/community.ts:30` — the `cp.course*` texts, `hub.crCourse` and the `hub.course*` texts (R7, R8)

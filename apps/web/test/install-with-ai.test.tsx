@@ -13,7 +13,8 @@ import { ItemPanel } from '@/features/drawer/ItemDrawer'
 import { PackPage } from '@/features/packs/PackPage'
 import { isBlocked, securityLevel } from '@/features/security/security'
 import { _resetSkillIndex } from '@/features/app/skill-index'
-import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath } from '@specialist-agent/core/web-install'
+import { itemAttributes } from '@specialist-agent/core/filters'
+import { WEB_AIS, isOfferable, skillZipFile, webAiName, webPath, type WebAI } from '@specialist-agent/core/web-install'
 import { PT, Providers } from './support'
 
 /** The config with the agent published (site/one-click.md R1). */
@@ -141,7 +142,7 @@ describe('the path (R4, R6)', () => {
   })
 
   it('an item only Claude Code takes falls to "Sem caminho nesta IA" and says so under another AI', () => {
-    const noLink = WITH_COMMANDS.find((m) => webPath('cursor', m, { packs: PACKS }).kind === 'none')!
+    const noLink = WITH_COMMANDS.find((m) => ['cursor', 'vscode'].every((ia) => webPath(ia as WebAI, m, { packs: PACKS }).kind === 'none' && !itemAttributes(m, { packs: PACKS }).target.includes(ia)))!
     for (const ia of ['cursor', 'vscode'] as const) {
       act(() => changeState((e) => ({ ...e, ia })))
       const r = renderBox([noLink])
@@ -150,6 +151,16 @@ describe('the path (R4, R6)', () => {
       expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
       r.unmount()
     }
+  })
+
+  it('an item that works with the AI but has no path here says so and links to the author, never "only in Claude Code"', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'cursor' })))
+    const works = ITEMS.find((m) => m.id === 'github-mcp')!
+    renderBox([works])
+    expect(document.body.textContent).toContain('Funciona com o Cursor, mas o site ainda não tem o caminho pronto. Siga o guia do autor:')
+    expect(screen.getByRole('link', { name: new RegExp(`^${works.name}`) }).getAttribute('href')).toBe(`https://github.com/${works.repo}`)
+    expect(screen.queryByText(PT.t('iwa.claudeOnly'))).toBeNull()
+    expect(screen.queryByText(PT.t('iwa.today'))).toBeNull()
   })
 
   it('a list goes item by item, with the items with no path together at the end (R5)', () => {

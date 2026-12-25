@@ -82,6 +82,7 @@ describe('the calculator', () => {
     const section = screen.getByRole('region', { name: 'De onde vêm as taxas' })
     expect(section.textContent).toContain('24 de dezembro de 2026')
     expect(section.textContent).toContain('vale desde 1 de outubro de 2026')
+    expect(within(section).getByRole('link').textContent).toMatch(/\(abre numa nova aba\)$/)
     expect(within(section).getByRole('link').getAttribute('href')).toMatch(/^https:\/\/seller\.shopee\.com\.br\//)
     expect(screen.getByRole('link', { name: 'Ver o pack' }).getAttribute('href')).toBe('/packs/marketplace-product-listing')
   })

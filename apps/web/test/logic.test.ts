@@ -312,6 +312,11 @@ describe('community', () => {
     expect(u.searchParams.get('template')).toBe('pack.yml')
     expect(u.searchParams.get('codigo')).toBe('SA-abc')
     expect(u.searchParams.get('itens')).toBe('Ollama, Open WebUI')
+    // A title left as it came still names the pack: the robot drops an empty one.
+    expect(u.searchParams.get('title')).toBe('Pack: Ollama, Open WebUI')
+    const long = new URL(submitPackUrl('fulano/repo', 'SA-abc', ['Ollama', 'Open WebUI', 'n8n', 'Kokoro', 'ComfyUI'])).searchParams.get('title')
+    expect(long).toBe('Pack: Ollama, Open WebUI, n8n +2')
+    expect(new URL(submitPackUrl('fulano/repo', 'SA-abc', ['x'.repeat(200)])).searchParams.get('title')!.length).toBeLessThanOrEqual(86)
   })
   it('in the browser, only packs with catalog items and GitHub links', () => {
     const list = readCommunity({

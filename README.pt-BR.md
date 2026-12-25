@@ -153,7 +153,7 @@ Como publicar e o que configurar uma vez só: [docs/PUBLISHING.md](docs/PUBLISHI
 
 ## Como o projeto se mantém
 
-O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
+O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/pt/support)) e, quando houver, com links de afiliado identificados, que nunca mudam a ordem, as estrelas nem os filtros do catálogo. Está tudo na página de [transparência](https://specialistagent.com.br/transparency).
 
 O Specialist Agent é um projeto pessoal mantido por Herbert Vicente Cotta Julio, pessoa física. Howlks é o nome da organização dele no GitHub, não uma empresa: as doações são presentes para essa pessoa e não compram nada em troca. O código é fornecido como está, sob a [licença MIT](LICENSE), e os projetos do catálogo pertencem aos seus autores (veja os [termos](https://specialistagent.com.br/terms)).
 

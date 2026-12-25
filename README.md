@@ -126,7 +126,7 @@ Open http://localhost:4321. To stop, press Ctrl+C.
 | `npm run build` | builds the data and the exported site in `apps/web/out` |
 | `npm run serve` | serves `apps/web/out` as on GitHub Pages |
 | `npm run app` | opens the manager straight from the code, without installing |
-| `npm run cli -- catalog voz` | uses the terminal straight from the code |
+| `npm run cli -- catalog voice` | uses the terminal straight from the code |
 | `npm test` | validates the catalog and runs all the tests |
 | `npm run typecheck` | checks the types of all packages |
 | `npm run update-stats` | fetches stars and dates from GitHub (needs `GITHUB_TOKEN`) |
@@ -153,7 +153,7 @@ How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
 ## How the project sustains itself
 
-Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
+Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and, when there are any, by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
 
 Specialist Agent is a personal project kept by Herbert Vicente Cotta Julio, a private individual. Howlks is the name of its GitHub organization, not a company: donations are gifts to that person and buy nothing in return. The code is provided as is, under the [MIT license](LICENSE), and the catalog projects belong to their authors (see the [terms](https://specialistagent.com.br/terms)).
 

@@ -161,6 +161,12 @@ describe('what the analysis read', () => {
     expect(t.notRead).toEqual(expect.arrayContaining(readingText(m.security, 'pt')!.leftOut))
   })
 
+  it('an information note is not an alert, and the English date is written out', () => {
+    const m = item(cmd, security({ comandos: true, conteudo: true }, { findings: [{ id: 'rede', level: 'info' }] }))
+    expect(guideRead(m)).toMatchObject({ findings: 0, level: 'ok' })
+    expect(guideText(guide(m), 'en').security.summary).toMatch(/^Analyzed on December 5, 2026, with no alerts in what was read\./)
+  })
+
   it('the review of curation wins over the analysis', () => {
     expect(guideRead(item(cmd, security({}, { level: 'risk', reviewed: { level: 'ok' } })))!.level).toBe('ok')
   })

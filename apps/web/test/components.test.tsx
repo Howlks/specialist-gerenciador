@@ -7,6 +7,7 @@ import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { Rich } from '@/lib/i18n/Rich'
+import { TEXTS } from '@/lib/i18n/texts'
 import { Drawer } from '@/components/Drawer'
 import { ItemCard } from '@/features/catalog/ItemCard'
 import { Header } from '@/features/layout/Header'
@@ -32,6 +33,14 @@ describe('Rich', () => {
   it('replaces <b>, <em> and {markers} without innerHTML', () => {
     const { container } = render(<Rich text="<b>Oi</b> {x} e <em>tchau</em>" parts={{ x: <i>meio</i> }} />)
     expect(container.innerHTML).toBe('<b>Oi</b> <i>meio</i> e <em>tchau</em>')
+  })
+  it('a command in <code> shows as code, never as a raw tag', () => {
+    const { container } = render(<Rich text="Use <code>npx {x}</code>." parts={{ x: 'open' }} />)
+    expect(container.innerHTML).toBe('Use <code>npx open</code>.')
+  })
+  it('every tag of the texts is one Rich knows', () => {
+    const tags = Object.values(TEXTS).flatMap((pair) => pair.flatMap((t) => t.match(/<\/[a-z]+>/g) ?? []))
+    expect([...new Set(tags.map((t) => t.replace(/[</>]/g, '')))].filter((t) => !['b', 'em', 'code'].includes(t))).toEqual([])
   })
 })
 

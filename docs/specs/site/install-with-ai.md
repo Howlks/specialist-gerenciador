@@ -29,7 +29,7 @@ R4. With `ia` empty the box asks "Qual IA você usa?" ("Which AI do you use?") w
 | any other AI | a `skill` or `mcp` with a recipe for it (`recipeAis`) | `npx specialist-agent install <id> --ai <ia>` |
 | any | the rest | "Sem caminho nesta IA" and today's path (the manager or the install script) |
 
-An item curation blocked (`security.reviewed.blocked`) has no path in the box, whatever the AI. Under an AI other than Claude Code, when every item with no path is a skill, plugin, mod or connector, the box says it only installs in Claude Code. The drawer's script (Claude Code commands) hides for those kinds, and the scripts of My setup say they install in Claude Code.
+An item curation blocked (`security.reviewed.blocked`) has no path in the box, whatever the AI. For the rest, `noPathReasons`: an item the catalog lists for that AI (no risk, no advanced use) says so and links to its author; the others say "only in Claude Code" when every one has a path there, else today's path. The drawer's script (Claude Code commands) hides for those kinds, and the scripts of My setup say they install in Claude Code.
 R5. In a pack and in My setup the box applies the table item by item, in the list order (the pack's items; the My setup items still to install). The `marketplace add` shows once, at the top, when some item takes that row. The items with a path come first, each with its name; the items with no path go together at the end, under one "Sem caminho nesta IA". My setup with nothing to install shows the manager card with no box.
 R6. A command path (the `marketplace add`, the install line and `i.c`) shows the whole text before the copy button: every command, one per line, with no `…` and no CSS truncation (the box wraps the text). A `.zip` path shows each whole file name the same way, before its download button. The item's `SecuritySeal` sits next to the path, for commands, `.zip` files and "Já vem no Claude".
 R7. Optional item field `plugin`, `{ name, folder }`: `name` from the plugin's `.claude-plugin/plugin.json`, `folder` the plugin root relative to the `repo` root (`''` is the root). `scripts/validate.mjs` and `validateCatalog` use the core rule (`pluginProblems`): no other key, `name` in `^[a-z0-9][a-z0-9-]*$`, not `specialist-agent` and not repeated in the catalog, `folder` empty or segments joined by `/`, with no `.`, `..`, `\` or leading `/`. Curation fills it only when the item's own `i.c` and the repository at `security.commit` confirm both.
@@ -46,17 +46,17 @@ R17. The address row shows the whole address with the copy button and says to ad
 
 ## Files
 
-- `packages/core/src/web-install.ts:14` — `WEB_AIS`; `:20` — `readAI` (R1); `:25` — `aiChoices`; `:30` — `effectiveAI` (R3); `:61` — `isOfferable` (R8); `:144` — `cursorLink`, `:148` — `vscodeLink` (R13); `:168` — `webPath` (R4); `:202` — `webPlan` (R5); `:249` — `buildMarketplace` (R9)
+- `packages/core/src/web-install.ts:15` — `WEB_AIS`; `:21` — `readAI` (R1); `:26` — `aiChoices`; `:31` — `effectiveAI` (R3); `:62` — `isOfferable` (R8); `:145` — `cursorLink`, `:149` — `vscodeLink` (R13); `:169` — `webPath` (R4); `:203` — `webPlan` (R5); `:222` — `noPathReasons` (R4); `:267` — `buildMarketplace` (R9)
 - `packages/core/src/catalog.ts:120` — `pluginProblem`, `:131` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
 - `packages/core/src/catalog.ts:154` — `mcpProblem`, `:174` — `readMcpField`, `:181` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
 - `packages/core/src/catalog.ts:216` — `skillsProblems` (R14); `scripts/validate.mjs:304`
-- `packages/core/src/web-install.ts:124` — `readSkillIndex` (R16)
+- `packages/core/src/web-install.ts:125` — `readSkillIndex` (R16)
 - `scripts/zip-skills.mjs:168` — `zipSkills` (R15); `scripts/security-rules.mjs:534` — `scanReads`; `.github/workflows/publicar-site.yml:66`
 - `apps/web/src/features/app/skill-index.ts:27` — `useSkillIndex` (R16); `apps/web/scripts/post-build.mjs:83` — checks a `skills/` in `out/`
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
 - `data/config.json` and `apps/web/src/lib/config.ts:98` — `app.marketplaceOpen` (R11)
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
-- `apps/web/src/features/app/InstallWithAI.tsx:135` — `InstallWithAI`; `:37` — `Commands` (R6); `:65` — `LinkPath` (R13); `:89` — `ZipPath` (R6); `:180` — `Paths` (R5)
+- `apps/web/src/features/app/InstallWithAI.tsx:134` — `InstallWithAI`; `:36` — `Commands` (R6); `:64` — `LinkPath` (R13); `:88` — `ZipPath` (R6); `:179` — `Paths` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the box that wraps (R6)
 - `data/catalog.json` — the `mcp` of the connectors (R12) and the `skills` of the skill items (R14)
 - `apps/web/src/lib/i18n/texts/install-with-ai.ts` — the texts, in Portuguese and English
