@@ -35,6 +35,14 @@ describe('examples: registry (R1)', () => {
 })
 
 describe('examples: pages (R2 to R5)', () => {
+  it('no text under 11 px on the app and on the image studio (R8)', () => {
+    for (const slug of ['app-database', 'ai-images']) {
+      const css = readFileSync(join(PUBLIC, 'examples', slug, 'style.css'), 'utf8')
+      const sizes = [...css.matchAll(/font(?:-size)?:[^;{}]*?(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]))
+      expect(sizes.length, slug).toBeGreaterThan(20)
+      expect(sizes.filter((n) => n < 11), slug).toEqual([])
+    }
+  })
   it('each page has its canonical, the two languages and a share image that exists (R13)', () => {
     for (const x of EXAMPLES) {
       const html = page(x.slug)

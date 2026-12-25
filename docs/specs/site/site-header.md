@@ -27,7 +27,7 @@ R9. The first Tab stop of every page of the `(site)` group is "Pular para o cont
 
 ## Tests
 - `apps/web/test/site-header.test.tsx` — the row: the sections without "Início", the logo as the current page at home, the short sign-in, no support, language, PC or GitHub, and the button with its attributes and its name (R3 to R5); the menu: the sections, language, PC (named from its text), account, GitHub and support, and a section closes it (R6, R7); signed in, the account row is a link to `/account` (`apps/web/test/site-header.test.tsx:99`, R6); the setup count on the button and how it is read out (R5); the skip link moves the focus to the content (R9)
-- `apps/web/test/components.test.tsx:256` — support only with Pix or GitHub Sponsors (R8)
+- `apps/web/test/components.test.tsx:271` — support only with Pix or GitHub Sponsors (R8)
 - No test of the widths (R4) or of `--header-h` (R2). The row is checked in a browser at 900, 1024, 1100, 1280 and 1440 px, in Portuguese and English, with a two-digit setup count: one row, the sections never touching the logo or the right side, no horizontal scroll.
 
 ## Known failures
