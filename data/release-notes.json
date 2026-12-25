@@ -1,5 +1,21 @@
 {
   "notes": {
+    "3.69.0": {
+      "pt": [
+        "O que você remove pela janela também volta com `specialist-agent remove --undo`. Antes da pergunta, você vê o que cada item roda e em que versão um plugin volta.",
+        "Uma atualização é conferida pela versão que vai entrar, e não pela que já está no computador. A política da equipe também vale para o que volta.",
+        "Dois conectores com o mesmo nome agora aparecem separados, cada um com o seu comando. Na 3.65.2, a janela podia mostrar o texto errado do que estava desligado. Desde a 3.66.0, ela também podia mostrar o comando trocado quando o mesmo nome estava em dois arquivos da mesma IA.",
+        "Um programa do npm que o catálogo instala numa versão exata atualiza até essa versão, e não além dela.",
+        "O que sai pela janela vai para a lixeira do próprio app, e não para a do sistema. O espaço volta quando você esvazia essa lixeira nas configurações."
+      ],
+      "en": [
+        "What you remove in the window also comes back with `specialist-agent remove --undo`. Before the question, you see what each item runs and which version of a plugin comes back.",
+        "An update is checked by the version that will come in, not by the one already on the computer. The team policy also applies to what comes back.",
+        "Two connectors with the same name now show apart, each with its own command. In 3.65.2, the window could show the wrong text for the one that was off. Since 3.66.0, it could also show the wrong command when the same name was in two files of one AI.",
+        "An npm program the catalog installs in an exact version updates to that version, and not past it.",
+        "What leaves by the window goes to the app's own trash, not to the system's. The space returns when you empty that trash in the settings."
+      ]
+    },
     "3.67.0": {
       "pt": [
         "O site abre bem mais rápido, principalmente no celular com internet lenta, e as páginas não pulam mais enquanto carregam.",
