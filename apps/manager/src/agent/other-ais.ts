@@ -15,7 +15,7 @@ import type { Ai, ContextItem, Lever, McpConfig } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import { type Entry, isOtherAi } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
-import { realPath } from './files.ts'
+import { folderMark, realPath } from './files.ts'
 import type { Log } from './jobs.ts'
 import type { Texts } from './lang.ts'
 
@@ -63,6 +63,15 @@ const pathId = (p: string, ctx: Pick<Ctx, 'os'>) => {
 
 /** What tells an item from another of the same name, wherever it is now: an action on a row whose key is another one's by now is refused (scan-installed.md R8). */
 export type MarkOf = (i: ContextItem, config: McpConfig | null) => string | undefined
+
+/** A skill's mark is its folder; a connector's comes from `connector`, by its name and configuration. */
+export const markWith =
+  (connector?: (name: string, config: unknown) => string): MarkOf =>
+  (i, config) => (i.kind === 'skill' ? folderMark(i.path) : config ? connector?.(i.name, config) : undefined)
+
+/** Whether another item took the place of the one the person clicked, by the mark it has on the disk now. */
+const replaced = (ctl: ContextController, e: Entry, item: ContextItem, markOf?: MarkOf) =>
+  !!e.mark && !!markOf && (item.kind === 'mcp' || item.kind === 'skill') && markOf(item, item.kind === 'mcp' ? configsOf(ctl.adapters[e.ai!])(item) : null) !== e.mark
 
 /** The id of the entry: the library's id without the `#2` of a repeated name. */
 const baseId = (id: string) => id.replace(/#\d+$/, '')
@@ -240,9 +249,9 @@ function connectorEntry(ai: Ai, i: ContextItem, c: McpConfig | null, idx: MatchI
 /**
  * Turns one item off (into the library) or back on, without creating or removing the router and the connector (R3, R5).
  * The library's own message goes to the log when it refuses, and the step fails. `stops`: why the policy does not let what
- * is there now move.
+ * is there now move. `markOf`: an item that took the place of the clicked one stays as it is (scan-installed.md R8).
  */
-export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: Log, T: Texts, stops: (configs: readonly unknown[]) => string[] = () => []): { ok: boolean } {
+export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: Log, T: Texts, stops: (configs: readonly unknown[]) => string[] = () => [], markOf?: MarkOf): { ok: boolean } {
   const ai = e.ai!
   // Claude Code's entries have no AI in the key.
   const id = isOtherAi(e) ? e.key : `claude:${e.key}`
@@ -257,6 +266,10 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
     for (const x of why) log('! ' + x)
     return { ok: false }
   }
+  if (replaced(ctl, e, item, markOf)) {
+    log('! ' + T.changedSinceRead(e.name, AI_LABEL[ai]))
+    return { ok: false }
+  }
   const results = on ? ctl.unstore([item.storedRef!], { ai, noRouter: true, approved: [item.storedRef!] }) : ctl.store([item.id], { ai, noRouter: true })
   const errors = results.flatMap((r) => r.errors)
   for (const x of errors) log('! ' + x.error)
@@ -266,9 +279,9 @@ export function switchItem(ctl: ContextController, e: Entry, on: boolean, log: L
 }
 
 /** Takes a connector out of the AI's file, with the copy the library keeps first (R8). Returns what brings it back. */
-export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts): Removed | null {
+export function removeConnectorOf(ctl: ContextController, e: Entry, log: Log, T: Texts, markOf?: MarkOf): Removed | null {
   const item = ctl.items(e.ai!).find((i) => i.kind === 'mcp' && i.scope === 'user' && i.name === e.id && !i.inLibrary && placeOf(i, ctl.environment.home) === e.place)
-  if (!item) {
+  if (!item || replaced(ctl, e, item, markOf)) {
     log('! ' + T.changedSinceRead(e.name, AI_LABEL[e.ai!]))
     return null
   }

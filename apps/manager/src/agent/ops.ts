@@ -24,12 +24,12 @@ import { localize } from './catalog.ts'
 import type { Claude, StepResult } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { realPath } from './files.ts'
+import { folderMark, realPath } from './files.ts'
 import type { Log, RunStep } from './jobs.ts'
 import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, type Texts, texts } from './lang.ts'
 import { readPolicy } from './policy.ts'
-import { aiController, installDestinations, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
+import { aiController, installDestinations, markWith, registerIn, removeConnectorOf, switchItem } from './other-ais.ts'
 import { removedEntry } from './removed.ts'
 import type { RegistryStore } from './store.ts'
 
@@ -78,7 +78,7 @@ export interface InstallPlan extends Omit<Plan, 'steps'> {
 
 interface OpsDeps {
   ctx: Ctx
-  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'listMcp' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
+  claude: Pick<Claude, 'inventory' | 'updatePlugin' | 'setPlugin' | 'listMcp' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'> & Partial<Pick<Claude, 'markOf'>>
   exec: ExecLike
   /** Where it ended up in the app's own trash; false: it did not go. */
   trash: (path: string) => Promise<string | false>
@@ -179,6 +179,8 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
       ...(bad ? { policyProblem: { file: homeTilde(bad.file, ctx.home), problems: bad.problems.slice(0, 5) } } : {}),
     }
   }
+
+  const markOf = claude.markOf && markWith(claude.markOf)
 
   const fn = (label: string, run: RunStep['run'], extra: Partial<RunStep> = {}): RunStep => ({ k: 'fn', label, run, ...extra })
   const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
@@ -291,7 +293,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     // Another AI's item goes to the context controller's library and back: nothing of Claude Code's is touched (R3).
     // A Claude Code item kept there by a profile comes back the same way (scan-installed.md R18), and so does an agent of the user.
-    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T, (configs) => stopsNow(e, configs, on, lang)))]
+    if (isOtherAi(e) || e.stored || e.source === 'agent') return [header, fn(label, (log) => switchItem(controller(), e, on, log, T, (configs) => stopsNow(e, configs, on, lang), markOf))]
     if (e.source === 'plugin')
       return [
         header,
@@ -306,8 +308,9 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
         header,
         fn(label, async (log) => {
           try {
-            const r = claude.setSkill(e.id, on)
+            const r = claude.setSkill(e.id, on, e.mark)
             if (r.why === 'taken') log('! ' + T.skillTaken(e.id, r.out || ''))
+            if (r.why === 'changed') log('! ' + T.changedSinceRead(e.name, AI_LABEL.claude))
             return r
           } catch (err) {
             // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
@@ -345,7 +348,7 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
       }
     }
     const takeOut = (log: Log) => {
-      const removed = removeConnectorOf(controller(), e, log, T)
+      const removed = removeConnectorOf(controller(), e, log, T, markOf)
       keep(removed, log)
       return { ok: !!removed }
     }
@@ -358,6 +361,11 @@ export function createOps({ ctx, claude, exec, trash, registry, onRemoved, items
       })
     const forget = unmark()
     const toTrash = fn(T.trash, async (log) => {
+      // Another skill in the folder of the clicked one stays (scan-installed.md R8).
+      if (e.source === 'skill' && e.mark && folderMark(e.path || '') !== e.mark) {
+        log('! ' + T.changedSinceRead(e.name, AI_LABEL[e.ai ?? 'claude']))
+        return { ok: false }
+      }
       const record = removedEntry(ctx, registry, e)
       const where = await trash(e.path || '')
       if (where === false) return { ok: false }

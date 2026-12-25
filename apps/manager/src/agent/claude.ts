@@ -12,7 +12,7 @@ import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN, type StatusInfo } from '../shared/t
 import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, editConfig, folderMark, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
 import { createStashedMcp, has } from './stashed-mcp.ts'
 import { cmpVersion } from './status.ts'
 
@@ -437,10 +437,12 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   const refreshMarketplaces = (mkt?: string, onData?: OnData) => cli(['plugin', 'marketplace', 'update', ...(mkt ? [mkt] : [])], { timeout: mkt ? 180000 : 300000, onData })
 
   // Disabling a skill = taking the folder out of ~/.claude/skills and keeping it with the app. Enabling = putting it back.
-  function setSkill(name: string, on: boolean): StepResult {
+  /** With `mark`, only while the folder is still the one that was clicked. */
+  function setSkill(name: string, on: boolean, mark?: string): StepResult {
     const from = on ? join(ctx.disabledSkills, name) : join(ctx.skillsDir, name)
     const to = on ? join(ctx.skillsDir, name) : join(ctx.disabledSkills, name)
     if (!isDir(from)) return { ok: false, out: 'pasta não encontrada' }
+    if (mark && folderMark(from) !== mark) return { ok: false, why: 'changed' }
     if (existsSync(to)) return { ok: false, why: 'taken', out: to }
     moveDir(from, to)
     return { ok: true, out: to }

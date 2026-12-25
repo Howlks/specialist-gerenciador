@@ -1,5 +1,5 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
-import { existsSync, lstatSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { type MatchIndex, buildMatchIndex, connectorItem, one, pluginItem, repoFromUrl, skillItem } from '@specialist-agent/core/catalog-links'
 import { securityLevel } from '@specialist-agent/core/catalog'
@@ -15,8 +15,8 @@ import { itemAgents, looseAgentEntries } from './agent-entries.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { listDirs, readJson } from './files.ts'
-import { type MarkOf, claudeItems, connectorFields, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
+import { folderMark, listDirs, readJson } from './files.ts'
+import { claudeItems, connectorFields, markWith, otherAiEntries, runsOf, storedClaudeEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -42,15 +42,6 @@ export function readContextInfo(settingsJson: string): ContextInfo {
 
 type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce' | 'costs' | 'markOf'>>
 
-/** The folder itself, whatever its path: turning a skill off moves it, and its mark goes along. */
-const folderMark = (dir: string) => {
-  try {
-    const { dev, ino } = lstatSync(dir, { bigint: true })
-    return `${dev}:${ino}`
-  } catch {
-    return ''
-  }
-}
 
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
@@ -236,7 +227,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
-    const markOf: MarkOf = (i, config) => (i.kind === 'skill' ? folderMark(i.path) : config ? claude.markOf?.(i.name, config) : undefined)
+    const markOf = markWith(claude.markOf)
     const inClaude = claudeItems(ctx)
     fromClaude.push(...storedClaudeEntries(inClaude, index(cat), byId, new Set(fromClaude.map((e) => e.key)), ctx.home, markOf))
     const clones = folders(cat, byId, registry, inClaude)

@@ -16,7 +16,7 @@ R5. Before a connector moves, the policy judges the configuration of the one tha
 
 ## Files
 
-- `apps/manager/src/agent/claude.ts:486` — `setMcp`; `:533` — `removeMcp`; `:332` — `editMcp`, the change of `~/.claude.json` (R1 to R4)
+- `apps/manager/src/agent/claude.ts:488` — `setMcp`; `:535` — `removeMcp`; `:332` — `editMcp`, the change of `~/.claude.json` (R1 to R4)
 - `apps/manager/src/agent/stashed-mcp.ts` — the connectors that are off (R1, R2)
 - `apps/manager/src/agent/removed.ts` — `removedEntry`, the place each one goes back to (R4)
 - `apps/manager/src/agent/ops.ts` — `toggleSteps`, `removeSteps` (R5)
