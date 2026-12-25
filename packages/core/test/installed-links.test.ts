@@ -25,7 +25,7 @@ const catalog = {
   categories: [],
 } as unknown as Catalog
 
-function computer() {
+function computer(from: Catalog = catalog, servers: object = {}) {
   const root = mkdtempSync(join(tmpdir(), 'sa-links-'))
   homes.push(root)
   const home = join(root, 'home')
@@ -37,9 +37,9 @@ function computer() {
   for (const name of ['auto-captions', 'my-clone', 'twin', 'own']) put(`.claude/skills/${name}/SKILL.md`, `---\nname: ${name}\ndescription: A skill.\n---\n\nText.\n`)
   put('.claude/skills/my-clone/.git/config', '[remote "origin"]\n\turl = https://github.com/Two/Cloned.git\n')
   put('.claude/skills/my-clone/.git/HEAD', 'ref: refs/heads/main\n')
-  put('.claude.json', JSON.stringify({ mcpServers: { 'pg-tools': { command: 'npx', args: ['-y', 'pg-tools'] } } }))
+  put('.claude.json', JSON.stringify({ mcpServers: { 'pg-tools': { command: 'npx', args: ['-y', 'pg-tools'] }, ...servers } }))
   mkdirSync(join(root, 'project'), { recursive: true })
-  return createContextController({ home, project: join(root, 'project'), env: {}, os: 'linux', catalog })
+  return createContextController({ home, project: join(root, 'project'), env: {}, os: 'linux', catalog: from })
 }
 
 test('an item is linked by its --skill folder, its clone address or its connector name; two answers link to none', () => {
@@ -52,4 +52,14 @@ test('a stashed item keeps its link', () => {
   ctl.store(['auto-captions', 'my-clone', 'pg-tools'], { ai: 'claude' })
   const stored = ctl.items('claude').filter((i) => i.inLibrary)
   expect(Object.fromEntries(stored.map((i) => [i.name, i.catalogId]))).toEqual({ 'auto-captions': 'captions-pack', 'my-clone': 'cloned', 'pg-tools': 'database' })
+})
+test('what only a newer app installs keeps its link, and a connector that runs it under another name says so (catalog-validate-download.md R26)', () => {
+  // As `setNewerAside` leaves an item this version never knew: a type with no command to run, and the lines that recognize it.
+  const aside = (id: string) => ({ ...catalog.items.find((m) => m.id === id)!, newer: true as const })
+  const inert = (id: string) => ({ ...aside(id), i: { ...aside(id).i, t: 'info' as const, msg: '' } })
+  const newer = { ...catalog, items: catalog.items.filter((m) => m.id !== 'database' && m.id !== 'captions-pack'), newer: [inert('database'), inert('captions-pack')] } as Catalog
+  const ctl = computer(newer, { mine: { command: 'npx', args: ['-y', 'pg-tools'] } })
+  const items = Object.fromEntries(ctl.items('claude').map((i) => [i.name, i]))
+  expect([items['auto-captions']!.catalogId, items['pg-tools']!.catalogId]).toEqual(['captions-pack', 'database'])
+  expect([items.mine!.catalogId ?? null, (items.mine as { runs?: string[] }).runs]).toEqual([null, ['database']])
 })
