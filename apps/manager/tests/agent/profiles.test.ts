@@ -9,7 +9,7 @@ import type { RunStep } from '../../src/agent/jobs'
 import { measurementKey, measurementsToDisk } from 'specialist-context'
 import { createProfiles, readDraft } from '../../src/agent/profiles'
 import { createRpc } from '../../src/agent/rpc'
-import type { ProfileChange, ProfileDraft, ProfileSaved, ProfilesView } from '../../src/shared/types'
+import { type ProfileChange, type ProfileDraft, type ProfileSaved, type ProfilesView, toolMarks } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 function write(file: string, text: string | object) {
@@ -56,7 +56,7 @@ function agent() {
 }
 
 const MINE: ProfileDraft = { id: 'mine', name: 'Meu', description: 'Só vídeo.', keywords: ['video'], categories: [], include: [], exclude: [] }
-const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id) })
+const shown = (c: ProfileChange | null) => ({ enable: c!.enable.map((i) => i.id), store: c!.store.map((i) => i.id), tools: toolMarks(c!.tools) })
 
 describe('reading (R2, R6, R9)', () => {
   test('each AI with its items, and no path, command or secret; nothing is written', async () => {
@@ -69,7 +69,7 @@ describe('reading (R2, R6, R9)', () => {
     expect(claude.items.map((i) => i.name)).toEqual(expect.arrayContaining(['video-cut', 'sql-helper', 'weather']))
     expect(claude.total).toBe(claude.items.filter((i) => i.enabled).reduce((n, i) => n + i.tokens, 0))
     expect(claude.items.find((i) => i.name === 'weather')).toMatchObject({ kind: 'mcp', estimated: true, manageable: true })
-    const known = ['id', 'name', 'kind', 'tokens', 'enabled', 'manageable', 'estimated', 'stored', 'pinned', 'hooks', 'reason']
+    const known = ['id', 'name', 'kind', 'tokens', 'enabled', 'manageable', 'estimated', 'stored', 'pinned', 'hooks', 'reason', 'tools', 'namesOnly']
     for (const x of v.ais) for (const i of x.items) for (const k of Object.keys(i)) expect(known).toContain(k)
     const text = JSON.stringify(v)
     expect(text).not.toContain(SECRET)
@@ -153,9 +153,10 @@ describe('writing profiles.json (R5, R7, R10 to R14)', () => {
 
   test('a draft out of shape is refused', () => {
     expect(readDraft(MINE)).toEqual(MINE)
-    for (const bad of [{ id: 'Pin' }, { id: 'pin' }, { id: '../x' }, { name: '' }, { name: 'x'.repeat(41) }, { description: '' }, { keywords: ['two words'] }, { keywords: ['x'.repeat(25)] }, { keywords: Array(61).fill(0).map((_, i) => 'w' + i) }, { categories: 'video' }, { include: [''] }, { exclude: [3] }])
+    for (const bad of [{ id: 'Pin' }, { id: 'pin' }, { id: '../x' }, { name: '' }, { name: 'x'.repeat(41) }, { description: '' }, { keywords: ['two words'] }, { keywords: ['x'.repeat(25)] }, { keywords: Array(61).fill(0).map((_, i) => 'w' + i) }, { categories: 'video' }, { include: [''] }, { exclude: [3] }, { tools: [] }, { tools: { weather: [] } }, { tools: { weather: 'now' } }, { tools: { weather: [''] } }, { tools: { '': ['now'] } }])
       expect(readDraft({ ...MINE, ...bad })).toBeNull()
     expect(readDraft({ ...MINE, extra: 1 })).toEqual(MINE)
+    expect(readDraft({ ...MINE, tools: { weather: ['now'] } })).toEqual({ ...MINE, tools: { weather: ['now'] } })
   })
 })
 
@@ -204,6 +205,35 @@ describe('applying and going back (R16, R17, R19)', () => {
     await a.call('profileRestore', ['claude', shown(back)])
     expect((await a.run()).ok).toBe(true)
     expect(files()).toEqual(before)
+  })
+
+  test('the tools chosen in the editor: read with their weight, saved, kept when not sent, taken out when none is left', async () => {
+    const a = agent()
+    const config = { type: 'stdio', command: 'npx', args: ['weather-mcp', '--key', SECRET] }
+    const tools = ['now', 'week', 'alerts'].map((name) => ({ name, description: `Weather: ${name}` }))
+    write(join(a.home, '.specialist-agent', 'mcp-measurements.json'), measurementsToDisk({ [measurementKey(config)]: { at: '2026-12-25T00:00:00.000Z', tools } }) as object)
+    const v = await a.call<ProfilesView>('profiles')
+    expect(v.ais.map((x) => [x.ai, x.toolFilter])).toEqual([['claude', true], ['cursor', false]])
+    const weather = v.ais[0]!.items.find((i) => i.name === 'weather')!
+    expect(weather.tools!.map((x) => [x.name, x.on])).toEqual([['now', true], ['week', true], ['alerts', true]])
+    expect(weather.tools!.every((x) => x.tokens > 0)).toBe(true)
+    const mine = { ...MINE, tools: { weather: ['now', 'gone'] } }
+    const c = (await a.call<ProfileChange>('profilePreview', [mine, 'claude']))!
+    expect(c).toMatchObject({ tools: [{ connector: 'weather', on: 1, total: 3 }], unknown: [{ connector: 'weather', tools: ['gone'] }] })
+    expect(existsSync(a.file)).toBe(false)
+    const saved = () => (a.profiles().profiles as Record<string, { tools?: object }>).mine!.tools
+    await a.call('profileSave', [mine, true])
+    expect(saved()).toEqual(mine.tools)
+    await a.call('profileSave', [{ ...MINE, name: 'Outro' }, false])
+    expect(saved()).toEqual(mine.tools)
+    // The list changes between the confirmation and the job: nothing is applied.
+    const before = snapshot(join(a.home, '.claude'))
+    await a.call('profileApply', ['mine', 'claude', shown(c)])
+    await a.call('profileSave', [{ ...MINE, tools: { weather: ['week'] } }, false])
+    expect((await a.run()).log).toMatch(/^! .*Não mudei nada/)
+    expect(snapshot(join(a.home, '.claude'))).toEqual(before)
+    await a.call('profileSave', [{ ...MINE, tools: {} }, false])
+    expect(saved()).toBeUndefined()
   })
 
   test('something installed between the confirmation and the job: nothing changes, and the log says why', async () => {

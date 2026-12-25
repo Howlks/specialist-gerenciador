@@ -348,6 +348,10 @@ export interface ContextItemView {
   pinned?: boolean
   /** A plugin with hooks: every profile keeps it on. */
   hooks?: boolean
+  /** The tools of a measured connector, where the AI has a filter. `on`: the person's own files do not turn it off. */
+  tools?: { name: string; tokens: number; on: boolean }[]
+  /** The AI loads only the names of the tools, so each one weighs little. */
+  namesOnly?: boolean
 }
 
 export interface AiContextView {
@@ -361,6 +365,8 @@ export interface AiContextView {
   profile: string | null
   advice: { text: string; command?: string; savings: number }[]
   items: ContextItemView[]
+  /** A file of this AI can turn off one tool of a connector (core/per-tool-profile.md R7). */
+  toolFilter: boolean
 }
 
 /** What the editor writes of a profile. */
@@ -372,6 +378,8 @@ export interface ProfileDraft {
   categories: string[]
   include: string[]
   exclude: string[]
+  /** Connector name to the tools that stay on (core/per-tool-profile.md R1). Missing: what the profile has stays; empty: none. */
+  tools?: Record<string, string[]>
 }
 
 export interface ProfileView extends ProfileDraft {
@@ -396,6 +404,9 @@ export interface ChangeItem {
   tokens: number
 }
 
+/** Why a connector with chosen tools stays whole (core/per-tool-profile.md R3 to R7). */
+export type WholeReason = 'pinned' | 'not-manageable' | 'not-measured' | 'off' | 'no-known-tools' | 'no-filter-in-ai' | 'multiline-value' | 'ambiguous-name'
+
 /** What applying a profile, or going back, does; read before the confirmation. */
 export interface ProfileChange {
   enable: ChangeItem[]
@@ -403,6 +414,10 @@ export interface ProfileChange {
   pinned: ChangeItem[]
   /** Connectors that keep only some tools (`on` of `total`); a `total` of 0: the connector gets back the ones a profile turned off. */
   tools?: { connector: string; on: number; total: number; off: string[] }[]
+  /** Connectors with chosen tools that stay whole, and why. */
+  whole?: { connector: string; reason: WholeReason }[]
+  /** Chosen tools the connector does not have. */
+  unknown?: { connector: string; tools: string[] }[]
   savings: number
   /** Tokens in every conversation afterwards. */
   total: number
@@ -421,7 +436,12 @@ export interface ProfileChange {
 export interface ChangeIds {
   enable: string[]
   store: string[]
+  /** What it does to the tools of each connector (toolMarks); missing: nothing. */
+  tools?: string[]
 }
+
+/** One line per connector whose tools change, to tell whether the change is still the one that was shown. */
+export const toolMarks = (tools: ProfileChange['tools']): string[] => (tools ?? []).map((x) => `${x.connector}: ${x.off.join(', ')}`)
 
 /** An instruction or rule file an AI reads, for "Regras e sobreposição" (manager/rules-and-overlap.md R2). Paths come with `~`. */
 export interface RuleView {

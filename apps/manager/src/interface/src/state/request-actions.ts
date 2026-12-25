@@ -1,11 +1,11 @@
 // Remove and disable requests that arrive from the site (specialist-agent:// links), roll back and skip version:
 // the window shows what will change and only calls the agent after the click on confirm.
 import type { SaApi, UrlSource } from '../../../shared/api'
-import { type Entry, type Job, type Lang, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi } from '../../../shared/types'
+import { type Entry, type Job, type Lang, type PlanRequest, type RequestAction, type RequestOrigin, isOtherAi, type ProfileRequest as TerminalProfileRequest } from '../../../shared/types'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
 import { withNotify } from '../lib/notify'
-import type { Store, UiState } from './store'
+import type { ProfileRequest, Store, UiState } from './store'
 
 export type BulkAction = 'remove' | 'disable' | 'enable' | 'update'
 
@@ -37,6 +37,8 @@ export function failureText(e: unknown, lang: Lang): string {
   if (!reasons.length) return translator(lang).t('err.action')
   return reasons.slice(0, 2).map((r) => r[lang]).join(' ') + (reasons.length > 2 ? ` (+${reasons.length - 2})` : '')
 }
+
+const sameProfile = (x: ProfileRequest, y: ProfileRequest) => x.mode === y.mode && x.ai === y.ai && x.id === y.id
 
 type Target = { action: RequestAction; ids: readonly string[] }
 const requestTarget = (r: PlanRequest): Target => ({ action: r.action || 'install', ids: r.ids })
@@ -91,8 +93,25 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     // A pending request that opens nothing has already warned: it leaves the agent, otherwise it comes back on every new window.
     if (!opened && request) void api.dismissRequest().catch(() => undefined)
   }
+  /** "Perfis" with the confirmation of the request open over it (core/profile-requests.md R2). */
+  function openProfileRequest(r: ProfileRequest, ask: (r: ProfileRequest) => unknown) {
+    set({ view: 'profiles', drawer: null })
+    void ask(r)
+  }
   return {
     openRequest,
+    openProfileRequest,
+    /** `specialist-agent profile` asks this window to confirm. Nothing is kept in the agent: closing the confirmation ends it. */
+    receiveProfileRequest(r: TerminalProfileRequest, ask: (r: ProfileRequest) => unknown) {
+      if (get().needWindow) return
+      const wanted: ProfileRequest = 'profile' in r ? { mode: 'apply', ...r.profile } : { mode: 'restore', ai: r.restore.ai }
+      const m = get().modal
+      if (!m) return openProfileRequest(wanted, ask)
+      if (m.type === 'profile' && sameProfile(m.target, wanted)) return
+      // What the user is reading stays; the newest request waits for it to close.
+      set({ nextProfile: wanted })
+      toast(t()('req.waiting'))
+    },
     /** The pending request of the agent, at boot or in the event. null: it left (confirmed or discarded in another window). */
     receiveRequest(r: PlanRequest | null, openPlan: OpenPlan) {
       const m = get().modal
@@ -124,6 +143,11 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
      */
     jobAdded(j: Job) {
       const m = get().modal
+      // Another window confirmed a change of the same AI: the plan shown here is no longer the one that would run.
+      const profileOf = (r: ProfileRequest) => (r.mode === 'apply' || r.mode === 'restore') && j.targets.includes(`profile:${r.ai}`)
+      const waiting = get().nextProfile
+      if (waiting && profileOf(waiting)) set({ nextProfile: null })
+      if (m?.type === 'profile' && !m.busy && profileOf(m.target)) return void set({ modal: null })
       if (!m || !('request' in m) || m.request !== false) return
       const target = modalTarget(m)
       if (!target || target.action !== j.kind) return

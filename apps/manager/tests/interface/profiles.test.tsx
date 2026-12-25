@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
 // The "Perfis" screen in demo mode (manager/profiles-screen.md) and the cache warning (manager/cache-cost-warning.md).
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import type { SaApi } from '../../src/shared/api'
+import type { SaApi, SaEvents } from '../../src/shared/api'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { idFrom, wordsFrom } from '../../src/interface/src/features/profiles/ProfileEditor'
@@ -82,6 +82,34 @@ describe('"Perfis"', () => {
     await waitFor(() => expect(screen.queryByRole('heading', { level: 3, name: /Edição de vídeo/ })).toBeNull())
   })
 
+  test('the tools of a connector: unmarking one says so in the confirmation, none does not save, and storing it drops the choice', async () => {
+    const { store } = await mount()
+    fireEvent.click(button('Novo perfil'))
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Teste' } })
+    fireEvent.change(screen.getByLabelText('Para que serve'), { target: { value: 'Um teste.' } })
+    const list = screen.getByRole('list', { name: /^Ferramentas de Playwright/, hidden: true })
+    const row = list.closest('details')!
+    const boxes = within(list).getAllByRole('checkbox', { hidden: true }) as HTMLInputElement[]
+    expect(boxes.every((x) => x.checked)).toBe(true)
+    fireEvent.click(within(row).getByRole('button', { name: 'Desmarcar todas', hidden: true }))
+    expect(button('Salvar perfil').disabled).toBe(true)
+    expect(screen.getAllByText(/Marque ao menos uma ferramenta de Playwright/).length).toBeGreaterThan(0)
+    fireEvent.click(boxes[0]!)
+    expect(row.querySelector('summary')!.textContent).toMatch(new RegExp(`fica 1 de ${boxes.length}`))
+    fireEvent.click(button('Salvar perfil'))
+    const card = (await screen.findByRole('heading', { level: 3, name: /^Teste/ })).closest('li')!
+    expect(Object.values(store.get().profiles!.profiles.find((p) => p.id === 'teste')!.tools ?? {})).toEqual([[boxes[0]!.closest('label')!.querySelector('code')!.textContent]])
+    fireEvent.click(within(card).getByRole('button', { name: /^Aplicar: / }))
+    const dialog = await screen.findByRole('dialog', { name: /Aplicar o perfil Teste/ })
+    expect(await within(dialog).findByText(new RegExp(`1 de ${boxes.length}`))).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Editar: / }))
+    fireEvent.change(screen.getByRole('combobox', { name: /^O que o perfil faz com Playwright/ }), { target: { value: 'stored' } })
+    expect(screen.queryByRole('list', { name: /^Ferramentas de Playwright/, hidden: true })).toBeNull()
+    fireEvent.click(button('Salvar perfil'))
+    await waitFor(() => expect(store.get().profiles!.profiles.find((p) => p.id === 'teste')!.tools).toEqual({}))
+  })
+
   test('a taken or reserved name in the terminal is refused before saving', async () => {
     await mount()
     fireEvent.click(button('Novo perfil'))
@@ -129,6 +157,53 @@ describe('"Perfis"', () => {
     const dialog = await screen.findByRole('dialog', { name: /in Claude Code\?$/ })
     await waitFor(() => expect((within(dialog).getByRole('button', { name: 'Apply profile' }) as HTMLButtonElement).disabled).toBe(false))
     expect(within(dialog).queryByText(/open Claude Code session/)).toBeNull()
+  })
+})
+
+describe('a request of the terminal (core/profile-requests.md)', () => {
+  async function withRequests() {
+    let send: (r: SaEvents['profileRequest']) => void = () => undefined
+    const m = await mount((api) => {
+      const on = api.on.bind(api)
+      api.on = ((ev: keyof SaEvents, fn: (d: never) => void) => {
+        if (ev === 'profileRequest') send = fn as typeof send
+        return on(ev, fn as never)
+      }) as typeof api.on
+    })
+    return { ...m, send: (r: SaEvents['profileRequest']) => act(() => send(r)) }
+  }
+
+  test('goes to "Perfis" and opens the confirmation; the same one again changes nothing', async () => {
+    const { store, send } = await withRequests()
+    act(() => store.set({ view: 'usage' }))
+    send({ profile: { id: 'web', ai: 'claude' } })
+    const dialog = await screen.findByRole('dialog', { name: /no Claude Code\?$/ })
+    expect(store.get().view).toBe('profiles')
+    send({ profile: { id: 'web', ai: 'claude' } })
+    expect(store.get().nextProfile).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    send({ restore: { ai: 'claude' } })
+    expect(await screen.findByRole('dialog', { name: 'Voltar o Claude Code ao estado de antes?' })).toBeTruthy()
+  })
+
+  test('waits for the open confirmation to close, and leaves when another window changed that AI', async () => {
+    const { store, send, api } = await withRequests()
+    act(() => store.set({ modal: { type: 'erase' } }))
+    send({ profile: { id: 'web', ai: 'claude' } })
+    expect(store.get().modal).toEqual({ type: 'erase' })
+    act(() => store.set({ modal: null }))
+    await screen.findByRole('dialog', { name: /no Claude Code\?$/ })
+    // Another window applies: the plan here is an old one.
+    const c = (await api.profilePreview('web', 'claude'))!
+    await act(async () => void (await api.profileApply('web', 'claude', { enable: c.enable.map((i) => i.id), store: c.store.map((i) => i.id) })))
+    expect(store.get().modal).toBeNull()
+  })
+
+  test('a window that cannot confirm ignores it', async () => {
+    const { store, send } = await withRequests()
+    act(() => store.set({ needWindow: true }))
+    send({ profile: { id: 'web', ai: 'claude' } })
+    expect(store.get().modal).toBeNull()
   })
 })
 

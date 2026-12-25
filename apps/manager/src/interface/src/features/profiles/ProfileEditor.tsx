@@ -4,17 +4,19 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DEFAULT_PROFILE_IDS, RESERVED_PROFILE_IDS, isProfileId } from 'specialist-context/browser'
 import type { AiContextView, ContextItemView, ProfileChange, ProfileDraft, ProfilesView } from '../../../../shared/types'
 import { Kind } from '../../components/Badges'
-import { ActionsRow, Note, SectionHeader } from '../../components/Blocks'
+import { ActionsRow, Banner, Note, SectionHeader } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { Select, SearchField } from '../../components/Field'
 import { AI_LABEL } from '../../state/derived'
 import { useActions, useApi, useI18n, useUi } from '../../state/context'
-import { Loading, useKindLabel } from './parts'
+import { Loading, useKindLabel, WholeNotes } from './parts'
+import { ToolChoice } from './ToolChoice'
 import s from './Profiles.module.css'
 
 const MAX_WORDS = 60
 const MAX_CATEGORIES = 20
+const MEASURE = 'npx specialist-agent context --measure'
 
 /** "Edição de vídeo" becomes `edicao-de-video`. */
 export const idFrom = (name: string) =>
@@ -59,11 +61,14 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
   const long = draft.keywords.find((w) => w.length > 24)
   const wordError = long ? t('pf.ed.wordLong', long) : draft.keywords.length > MAX_WORDS ? t('pf.ed.wordMany', MAX_WORDS) : null
   const missing = !draft.name.trim() ? t('pf.ed.needName') : !draft.description.trim() ? t('pf.ed.needDescription') : !draft.id ? t('pf.ed.needId') : null
-  const ready = !missing && !idError && !wordError
+  // A connector with no tool marked: storing it is another choice, so the profile is not saved like this.
+  const empty = Object.keys(draft.tools ?? {}).find((k) => !draft.tools![k]!.length)
+  const toolError = empty === undefined ? null : t('pf.ed.toolsNone', empty)
+  const ready = !missing && !idError && !wordError && !toolError
 
   // The plan does not depend on the name, so the editor shows it before there is one.
   const asked = JSON.stringify({ ...draft, id: draft.id && !idError ? draft.id : 'draft', name: 'x', description: 'x' })
-  const usable = !wordError
+  const usable = !wordError && !toolError
   useEffect(() => {
     if (!usable) return
     let current = true
@@ -89,8 +94,20 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
   const choiceOf = (i: ContextItemView): Choice => (draft.exclude.some((x) => names(i, x)) ? 'stored' : draft.include.some((x) => names(i, x)) ? 'on' : 'profile')
   const choose = (i: ContextItemView, c: Choice) => {
     const without = (list: string[]) => list.filter((x) => !names(i, x))
-    set({ include: c === 'on' ? [...without(draft.include), i.name] : without(draft.include), exclude: c === 'stored' ? [...without(draft.exclude), i.name] : without(draft.exclude) })
+    set({
+      include: c === 'on' ? [...without(draft.include), i.name] : without(draft.include),
+      exclude: c === 'stored' ? [...without(draft.exclude), i.name] : without(draft.exclude),
+      // A stored connector has no tools to choose (R13).
+      ...(c === 'stored' ? { tools: Object.fromEntries(Object.entries(draft.tools ?? {}).filter(([k]) => !names(i, k))) } : {}),
+    })
   }
+  const toolKey = (i: ContextItemView) => Object.keys(draft.tools ?? {}).find((k) => names(i, k))
+  const chooseTools = (i: ContextItemView, list: string[] | null) => {
+    const { [toolKey(i) ?? '']: _old, ...rest } = draft.tools ?? {}
+    set({ tools: list ? { ...rest, [toolKey(i) ?? i.name]: list } : rest })
+  }
+  const connectors = context.items.filter((i) => i.kind === 'mcp' && i.manageable)
+  const unmeasured = context.toolFilter && connectors.some((i) => !i.tools)
   const items = context.items.filter((i) => i.manageable && (!query.trim() || i.name.toLowerCase().includes(query.trim().toLowerCase())))
   const toggleCategory = (c: string) => set({ categories: draft.categories.includes(c) ? draft.categories.filter((x) => x !== c) : [...draft.categories, c] })
   // A category of the profile that the catalog does not list (a theme) keeps its chip, so it can be taken out.
@@ -199,12 +216,26 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
                     ]}
                   />
                 )}
+                {i.tools && !i.pinned && choiceOf(i) !== 'stored' && <ToolChoice item={{ ...i, tools: i.tools }} chosen={draft.tools?.[toolKey(i) ?? ''] ?? null} onChange={(list) => chooseTools(i, list)} />}
               </li>
             ))}
           </ul>
         ) : (
           <Note>{t(query.trim() ? 'pf.ed.noMatch' : 'pf.ed.noItems')}</Note>
         )}
+        {unmeasured && (
+          <Banner
+            icon="info"
+            action={
+              <Button small icon="copy" onClick={() => void a.copy(MEASURE)}>
+                {t('pf.copy')}
+              </Button>
+            }
+          >
+            {t('pf.ed.toolsMeasure')} <code>{MEASURE}</code>
+          </Banner>
+        )}
+        {!context.toolFilter && connectors.length > 0 && <Note>{t('pf.ed.toolsNoFilter', AI_LABEL[context.ai])}</Note>}
       </form>
       <aside className={s.side} aria-label={t('pf.ed.effect')}>
         <h3>{t('pf.ed.effectIn', AI_LABEL[context.ai])}</h3>
@@ -222,6 +253,7 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
               <dt>{t('pf.ed.store')}</dt>
               <dd>{fmtNum(change.store.length)}</dd>
             </dl>
+            <WholeNotes change={change} />
             {change.budget !== null && change.total > change.budget && <p className={s.over}>{t('pf.over', fmtNum(change.total - change.budget))}</p>}
           </>
         ) : (
@@ -235,7 +267,7 @@ export function ProfileEditor({ context, view, draft: initial, isNew, onClose }:
           <Button onClick={onClose}>{t('a.cancel')}</Button>
         </ActionsRow>
         <p id={`${field}-why`} role="status" className={refused ? s.over : s.loading}>
-          {refused ?? (ready ? '' : (missing ?? idError ?? wordError))}
+          {refused ?? (ready ? '' : (missing ?? idError ?? wordError ?? toolError))}
         </p>
       </aside>
     </div>

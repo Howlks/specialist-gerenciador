@@ -35,6 +35,20 @@ describe('window events', () => {
     vi.unstubAllGlobals()
   })
 
+  test('only a window that can confirm says it shows profile requests (core/profile-requests.md R2)', async () => {
+    createHttpApi('').on('job', () => undefined)
+    expect(FakeSource.all[0]!.url).toBe('/api/events')
+    vi.resetModules()
+    const { createHttpApi: withKey } = await import('../../src/interface/src/api/http')
+    localStorage.setItem((await import('@specialist-agent/core/storage-keys')).STORAGE_KEYS.windowKey, 'k'.repeat(20))
+    const got: unknown[] = []
+    withKey('').on('profileRequest', (r) => got.push(r))
+    expect(FakeSource.all[1]!.url).toBe('/api/events?profile-requests=1')
+    FakeSource.all[1]!.emit('profileRequest', { data: '{"restore":{"ai":"claude"}}' })
+    expect(got).toEqual([{ restore: { ai: 'claude' } }])
+    localStorage.clear()
+  })
+
   test('the browser gave up and the session is still valid: notifies the drop and reopens; when "ready" arrives, reloads', async () => {
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload: reload })

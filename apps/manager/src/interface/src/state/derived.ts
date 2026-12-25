@@ -68,7 +68,7 @@ export function nameOf(e: Entry, entries: Entry[], byId: Record<string, CatalogI
   return twins ? `${c.tx(m, 'name')} · ${e.id.split('@')[0]}` : c.tx(m, 'name')
 }
 
-export const typeOf = (e: Entry) => (['plugin', 'mod', 'skill', 'agent', 'mcp'].includes(e.kind) ? e.kind : 'app')
+export const typeOf = (e: Entry) => (['plugin', 'mod', 'skill', 'agent', 'mcp', 'rule'].includes(e.kind) ? e.kind : 'app')
 
 const hasInventory = (e: Entry) => {
   const inv = e.inventory

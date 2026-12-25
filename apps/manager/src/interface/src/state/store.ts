@@ -205,6 +205,8 @@ export interface UiState {
   needSaved: boolean
   /** Pending request that arrived with a modal open: opens when the modal closes. */
   nextRequest: PlanRequest | null
+  /** The same, for a profile request of the terminal (core/profile-requests.md R2). */
+  nextProfile: ProfileRequest | null
 }
 
 type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -295,6 +297,7 @@ export function initialState(b: BootData): UiState {
     needWindow: false,
     needSaved: false,
     nextRequest: null,
+    nextProfile: null,
   }
 }
 
