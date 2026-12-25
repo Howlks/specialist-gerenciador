@@ -37,7 +37,7 @@ R19. The EN button under `/pt` saves the choice and opens the English address of
 - `apps/web/src/features/layout/SiteRoot.tsx:46` — the root of both groups: `<html lang>`, head and frame (R4, R17); `apps/web/src/app/(site)/layout.tsx` and `apps/web/src/app/(site-pt)/layout.tsx` pass the language
 - `apps/web/src/lib/site-path.ts` — the two addresses of a route; `apps/web/src/lib/i18n/site-path.ts` and `apps/web/src/components/SiteLink.tsx` — links and navigation in the language of the address (R18)
 - `apps/web/src/features/site-routes/` — what a page and its twin share: titles, descriptions and the pages with one address per item, pack, creator and issue (R17)
-- `apps/web/src/lib/seo.ts:73-79` — `sloganOf`, `pageTitle` and `textOf`, the texts of the metadata (R4, R10, R17)
+- `apps/web/src/lib/seo.ts:77-83` — `sloganOf`, `pageTitle` and `textOf`, the texts of the metadata (R4, R10, R17)
 - `apps/web/src/features/layout/LanguageSelector.tsx:11` — PT and EN buttons, click on the active language and toast
 - `apps/web/src/features/layout/PageTitle.tsx:22` — tab title
 - `apps/web/src/app/global-not-found.tsx` — fixed bilingual 404 page

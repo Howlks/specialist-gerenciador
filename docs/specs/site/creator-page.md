@@ -27,8 +27,8 @@ R9. Under them, "Quem contribui": the contributors of [community-hub.md](communi
 - `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage` (R2, R3, R5)
 - `apps/web/src/features/community/Creators.tsx:16` — `CreatorName`, the link from the community page (R6)
 - `apps/web/src/features/community/submit.ts:56` — `creatorFixUrl` (R5)
-- `apps/web/src/lib/seo.ts:32` — `creatorRoute`; `:269` — `creatorMetadata` (R4)
-- `apps/web/src/features/layout/PageTitle.tsx:40` — `titleOf`; `apps/web/src/features/files/public-files.ts:27` — `sitemapXml` (R4)
+- `apps/web/src/lib/seo.ts:41` — `creatorRoute`; `:300` — `creatorMetadata` (R4)
+- `apps/web/src/features/layout/PageTitle.tsx:41` — `titleOf`; `apps/web/src/features/files/public-files.ts:28` — `sitemapXml` (R4)
 - `apps/web/scripts/post-build.mjs:32` — the creator page folders (R1)
 - `apps/web/src/lib/i18n/texts/community.ts:18` — the `cp.*` texts (R7)
 
