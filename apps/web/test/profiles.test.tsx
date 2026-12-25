@@ -1,9 +1,10 @@
 // The profile showcase page and the SAP- paste (docs/specs/site/profile-showcase.md R10, R12 to R21).
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { decodeProfile, encodeProfile, encodeSetup, type SharedProfile } from '@specialist-agent/core/codes'
 import { TAKEN_PROFILE_IDS, type SharedCommunityProfile } from '@specialist-agent/core/profile-showcase'
 import { buildPublicConfig } from '@/lib/config'
+import { itemById } from '@/lib/catalog'
 import { changeState, readState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
 import { TEXTS } from '@/lib/i18n/texts'
@@ -153,6 +154,11 @@ describe('the card (R12 to R14)', () => {
     expect(readState().setup).toEqual([])
   })
   it('the preview says "Código não lido", never "Analisado", for an item nobody read', () => {
+    // The daily reading decides which items were read, so the test takes the reading away from one.
+    const item = itemById('impeccable')! as { security?: Record<string, unknown> }
+    const security = item.security!
+    item.security = { ...security, level: 'ok', reading: { read: 0, coverage: 'none', source: 'outside', large: 0, overLimit: 0, binaries: 0, otherSource: 0 } }
+    onTestFinished(() => void (item.security = security))
     const view = profileView({ enabled: ['impeccable', 'context7'], stashed: [] })
     expect(view.enabled.map(previewSeal)).toEqual(['not-analyzed', 'ok'])
     expect(view.seals).toMatchObject({ 'not-analyzed': 1 })
