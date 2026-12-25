@@ -9,11 +9,11 @@ import { MAX_ENTRIES, compareCatalogs, compareSnapshots, nextChanges, readStored
 
 const COMMIT_A = "a".repeat(40);
 const COMMIT_B = "b".repeat(40);
-const pub = (id, { name = id, level = "ok", reviewed, commit, archived = false, findings = [] } = {}) => ({
+const pub = (id, { name = id, level = "ok", reviewed, commit, archived = false, findings = [], read = true } = {}) => ({
   id,
   name,
   gh: { archived },
-  security: { level, findings, ...(reviewed ? { reviewed: { level: reviewed } } : {}), ...(commit ? { commit } : {}) },
+  security: { level, findings, reading: { coverage: read ? "full" : "none" }, ...(reviewed ? { reviewed: { level: reviewed } } : {}), ...(commit ? { commit } : {}) },
 });
 const catalog = (...items) => ({ items });
 const snap = (o = {}) => ({ name: "x", seal: "ok", version: null, archived: false, stale: false, ...o });
@@ -59,14 +59,14 @@ test("the version alone writes no entry: neither the first release nor a new com
   ]);
   // The snapshot still moves, so the file is rewritten without a new entry.
   const versionsOnly = { first: after.first, moved: after.moved };
-  const next = nextChanges({ version: 1, snapshot: { first: before.first, moved: before.moved }, entries: [] }, versionsOnly, DAY);
-  assert.deepEqual(next, { version: 1, snapshot: versionsOnly, entries: [] });
+  const next = nextChanges({ version: 2, snapshot: { first: before.first, moved: before.moved }, entries: [] }, versionsOnly, DAY);
+  assert.deepEqual(next, { version: 2, snapshot: versionsOnly, entries: [] });
 });
 
 test("items in another order are no change: the snapshot is sorted by id and the file is not rewritten (R5)", () => {
   const ordered = snapshotOf(catalog(pub("b"), pub("a"), pub("c")));
   assert.deepEqual(Object.keys(ordered), ["a", "b", "c"]);
-  const stored = { version: 1, snapshot: { c: snap({ name: "c" }), a: snap({ name: "a" }), b: snap({ name: "b" }) }, entries: [] };
+  const stored = { version: 2, snapshot: { c: snap({ name: "c" }), a: snap({ name: "a" }), b: snap({ name: "b" }) }, entries: [] };
   assert.equal(nextChanges(stored, { a: snap({ name: "a" }), b: snap({ name: "b" }), c: snap({ name: "c" }) }, DAY), null);
 });
 
@@ -85,16 +85,30 @@ test("compareCatalogs compares two public catalogs with their seals (R7)", () =>
   assert.deepEqual(entries[1].changes, { seal: { from: "ok", to: "risk" } });
 });
 
+test("the seal of the snapshot says when the code was not read, as the card does (R2)", () => {
+  const seals = snapshotOf(catalog(pub("a"), pub("b", { read: false }), pub("c", { level: "warning", read: false }), pub("d", { level: "risk", reviewed: "ok", read: false })));
+  assert.deepEqual(Object.values(seals).map((s) => s.seal), ["ok", "not-analyzed", "warning+not-analyzed", "not-analyzed"]);
+  const entries = compareCatalogs(catalog(pub("a")), catalog(pub("a", { read: false })), DAY);
+  assert.deepEqual(entries.map((e) => e.changes), [{ seal: { from: "ok", to: "not-analyzed" } }]);
+});
+
+test("a file of version 1, with the level alone, lists no item as changed on the first run, but a new level is (R6)", () => {
+  const now = { a: snap({ seal: "not-analyzed" }), b: snap({ seal: "warning+not-analyzed" }), c: snap({ seal: "risk" }) };
+  const next = nextChanges({ version: 1, snapshot: { a: snap(), b: snap({ seal: "warning" }), c: snap() }, entries: [] }, now, DAY);
+  assert.deepEqual(next, { version: 2, snapshot: now, entries: [{ date: DAY, kind: "updated", id: "c", name: "x", changes: { seal: { from: "ok", to: "risk" } } }] });
+  assert.equal(nextChanges(next, now, DAY), null);
+});
+
 test("the first run only stores the snapshot; a run with nothing new rewrites nothing (R5)", () => {
   const s = { a: snap() };
-  assert.deepEqual(nextChanges(null, s, DAY), { version: 1, snapshot: s, entries: [] });
-  assert.deepEqual(nextChanges({ version: 1 }, s, DAY), { version: 1, snapshot: s, entries: [] });
-  assert.equal(nextChanges({ version: 1, snapshot: s, entries: [] }, s, DAY), null);
+  assert.deepEqual(nextChanges(null, s, DAY), { version: 2, snapshot: s, entries: [] });
+  assert.deepEqual(nextChanges({ version: 2 }, s, DAY), { version: 2, snapshot: s, entries: [] });
+  assert.equal(nextChanges({ version: 2, snapshot: s, entries: [] }, s, DAY), null);
 });
 
 test("new entries go first and only the newest 200 stay (R4)", () => {
   const old = Array.from({ length: MAX_ENTRIES }, (_, n) => ({ date: "2026-11-01", kind: "added", id: `old-${n}`, name: "x" }));
-  const next = nextChanges({ version: 1, snapshot: { a: snap() }, entries: old }, { a: snap(), b: snap({ name: "B" }) }, DAY);
+  const next = nextChanges({ version: 2, snapshot: { a: snap() }, entries: old }, { a: snap(), b: snap({ name: "B" }) }, DAY);
   assert.equal(next.entries.length, MAX_ENTRIES);
   assert.deepEqual(next.entries[0], { date: DAY, kind: "added", id: "b", name: "B" });
   assert.equal(next.entries.at(-1).id, `old-${MAX_ENTRIES - 2}`);
@@ -117,7 +131,7 @@ test("run: builds the public catalog, stores the snapshot, then writes the entri
     assert.deepEqual(Object.keys(first), ["version", "snapshot", "entries"]);
     assert.deepEqual(first.entries, []);
     // The seal is the build's own: the fake repository lacks some of the stats the checks read.
-    assert.ok(["ok", "warning"].includes(first.snapshot.a.seal), first.snapshot.a.seal);
+    assert.ok(["not-analyzed", "warning+not-analyzed"].includes(first.snapshot.a.seal), first.snapshot.a.seal);
     assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")]) }), { written: false, added: 0, first: false });
     // An item that comes in already archived is only "added"; the one that left keeps its stored name.
     assert.deepEqual(run({ file, date: "2026-12-06", inputs: inputs([item("b", "o/b", "Bee")]) }), { written: true, added: 2, first: false });
@@ -126,7 +140,7 @@ test("run: builds the public catalog, stores the snapshot, then writes the entri
       { date: "2026-12-06", kind: "added", id: "b", name: "Bee" },
       { date: "2026-12-06", kind: "removed", id: "a", name: "a" },
     ]);
-    assert.deepEqual(stored.snapshot.b, { name: "Bee", seal: "risk", version: null, archived: true, stale: false });
+    assert.deepEqual(stored.snapshot.b, { name: "Bee", seal: "risk+not-analyzed", version: null, archived: true, stale: false });
   });
 });
 
@@ -138,6 +152,7 @@ test("a snapshot stored before the English seal keys reads the same seal and ver
     const reading = { commit: COMMIT_A, checkedAt: DAY, regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 } };
     const finding = { id: "ofuscado", level: "risk", file: "x.js" };
     const english = { repos: { "o/a": { ...reading, findings: [finding], released: { ...reading, findings: [finding] } } } };
+    assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], english) }), { written: true, added: 0, first: false });
     assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], english) }), { written: false, added: 0, first: false });
     // The same record in the old keys is no seal at all to the build: the feed would list a change for every item.
     const before = { commit: COMMIT_A, verificadoEm: DAY, regras: 4, arquivos: 2, achados: [{ id: "ofuscado", nivel: "risk", arquivo: "x.js" }] };

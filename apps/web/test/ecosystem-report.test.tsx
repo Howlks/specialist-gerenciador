@@ -38,6 +38,12 @@ describe('a report', () => {
     expect(mixed).not.toContain('regras versão')
   })
 
+  it('counts a good level with no code read under the seal the cards show (R8)', () => {
+    const { container } = render(<Providers><EcosystemReportPage report={REPORT} /></Providers>)
+    const count = (name: string) => [...container.querySelectorAll('tr')].find((r) => r.querySelector('th')?.textContent === name)?.querySelector('td')?.textContent
+    expect([count('Analisado'), count('Revise antes'), count('Risco'), count('Código não lido')]).toEqual(['6', '2', '1', '1'])
+  })
+
   it('names no project of the catalog', () => {
     const { container } = render(<Providers><EcosystemReportPage report={REPORT} /></Providers>)
     expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/pt/security'])

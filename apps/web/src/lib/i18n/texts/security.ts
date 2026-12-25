@@ -112,3 +112,13 @@ export const security = {
   "security.rep.empty": ["Nenhum aviso.", "No warnings."],
   "security.rep.back": ["Ver a página do item", "See the item page"],
 } as const
+
+/**
+ * The words of a seal as the cards show it (site/security-and-seals.md R3), Portuguese and then English. `seal` is what
+ * `sealMarks` of the core gives, joined with "+": a level, `not-analyzed`, or a level and `not-analyzed`. The one place the
+ * newsletter robot, /feed.xml and the news page take them from. Empty for a seal the site does not have.
+ */
+export function sealWords(seal: string | null | undefined, lang: 0 | 1): string[] {
+  const texts: Partial<Record<string, readonly [string, string]>> = security
+  return String(seal ?? '').split('+').flatMap((mark) => (texts[`security.b.${mark}`] ?? (mark === 'not-analyzed' ? texts['security.label.not-analyzed'] : undefined))?.[lang] ?? [])
+}

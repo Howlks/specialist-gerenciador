@@ -14,10 +14,11 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEWSLETTER_WEEK_RE, newsletterWithCommit, newsletterWithRobot, readNewsletter } from "../packages/core/src/newsletter.ts";
-import { compareCatalogs } from "./changes.mjs";
+import { sealWords } from "../apps/web/src/lib/i18n/texts/security.ts";
+import { compareCatalogs, sealOf } from "./changes.mjs";
 import { isMain } from "./is-main.mjs";
 import { isoWeek } from "./numbers.mjs";
-import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
+import { buildPublicCatalog } from "./public-catalog.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const FOLDER = "data/newsletter";
@@ -33,8 +34,6 @@ const HEADINGS = ["## Segurança", "## O que mudou", "## Em alta"];
 /** The findings that are news, the ones a visitor is warned about, and which one is worse. */
 const RANK = { warning: 1, risk: 2 };
 const LEVEL = { warning: "atenção", risk: "risco" };
-/** The seals in the words the site shows (`security.b.*` in apps/web/src/lib/i18n/texts/security.ts). */
-const SEAL = { ok: "Analisado", warning: "Revise antes", risk: "Risco" };
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /** The worst news level of each finding id of an item: 1 `warning`, 2 `risk`. A finding of level info is not there. */
@@ -57,7 +56,7 @@ export function compare(before, now) {
   const is = new Map((now.catalog.items ?? []).map((item) => [item.id, item]));
   for (const entry of compareCatalogs(before.catalog, now.catalog, "")) {
     const { id, name } = entry;
-    if (entry.kind === "added") diff.itemsIn.push({ id, name, seal: effectiveLevel(is.get(id).security) });
+    if (entry.kind === "added") diff.itemsIn.push({ id, name, seal: sealOf(is.get(id)) });
     else if (entry.kind === "removed") diff.itemsOut.push({ id, name });
     else if (entry.kind === "updated" && entry.changes.seal) diff.seals.push({ id, name, from: entry.changes.seal.from, to: entry.changes.seal.to });
     else if (entry.kind === "stalled" && entry.reason === "archived") diff.archived.push({ id, name });
@@ -92,7 +91,8 @@ const plain = (name) => String(name).replace(/\s+/g, " ").trim().replace(/[[\]\\
 const link = (name, address) => `[${plain(name)}](${address})`;
 /** A value from the data as one part of an address: a `)` would close the link. */
 const part = (value) => encodeURIComponent(value).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
-const seal = (level) => `"${SEAL[level] ?? level}"`;
+/** A seal in the words the site shows, each in quotes: "Revise antes" e "Código não lido". */
+const seal = (marks) => (sealWords(marks, 0).length ? sealWords(marks, 0) : [marks]).map((word) => `"${word}"`).join(" e ");
 /** `2026-12-09` as `09/12/2026`; anything else as it came. */
 const day = (date) => String(date).replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
 
