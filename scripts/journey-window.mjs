@@ -23,7 +23,7 @@ async function packedRegistry({ tgz }, pkg) {
       return void res.end(readFileSync(tgz));
     }
     if (/^\/specialist-agent(\?|$)/.test(req.url)) return void res.setHeader("content-type", "application/json").end(JSON.stringify({ name: pkg.name, "dist-tags": { latest: pkg.version }, versions: { [pkg.version]: { ...pkg, dist: { tarball: `${base}/packed.tgz` } } } }));
-    res.writeHead(302, { location: `https://registry.npmjs.org${req.url}` }).end();
+    res.writeHead(302, { location: `https://registry.npmjs.org/${req.url.replace(/^\/+/, "")}` }).end();
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   return { url: `http://127.0.0.1:${server.address().port}/`, served: () => served, close: () => server.close() };

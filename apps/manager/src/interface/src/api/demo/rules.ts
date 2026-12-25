@@ -37,7 +37,7 @@ export function demoRules({ en, run, textOf }: Deps) {
   const fileOf = (ai: Ai, name: string, project: string | null) => {
     const [user, inProject] = FILES[ai as InstallAi]
     const path = project === null ? user : `${project === SHOP ? '~/projetos/loja' : '~/projetos/site'}/${inProject}`
-    return path && path.replace('*', name)
+    return path && path.split('*').join(name)
   }
   function rulePlan(r: RuleRequest): RulePlanResult {
     const refuse = (error: Extract<RulePlanResult, { ok: false }>['error'], detail = ''): RulePlanResult => ({ ok: false, error, detail })

@@ -53,7 +53,7 @@ export const afterUpdate = (e: Pick<Entry, 'source' | 'itemId' | 'runs'>, status
 export function updateStops(after: Changed, byId: ById, files: PolicyFiles): Reason[] {
   const blocked = checkChange({ enable: [after] }, [], byId).blocked.map((id) => {
     const m = byId[id]!
-    const text = (label: string, name: string, note: string) => `${label.replace('{}', name)}${note ? `: ${note.replace(/\.$/, '')}` : ''}.`
+    const text = (label: string, name: string, note: string) => `${label.split('{}').join(name)}${note ? `: ${note.replace(/\.$/, '')}` : ''}.`
     return { pt: text('A curadoria bloqueou {}', m.name, blockedNote(m, 'pt')), en: text('Curation blocked {}', m.en?.name ?? m.name, blockedNote(m, 'en')) }
   })
   return [...blocked, ...policyStops({ enable: [after] }, byId, files)]

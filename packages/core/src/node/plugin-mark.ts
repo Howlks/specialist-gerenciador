@@ -2,8 +2,9 @@
 // the plugin's whole entry in marketplace.json and, when its source is a folder of the marketplace, that folder's files.
 // `claude plugin update` takes no version, so this is how the update knows it is still what the window showed.
 import { createHash } from 'node:crypto'
-import { lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
+import { lstatSync, readdirSync, readlinkSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
+import { readRegular } from './read-regular.ts'
 
 /** Past these, a file counts by its name and size only: a plugin is text, and the check reads every plugin. */
 const MAX_FILES = 5000
@@ -34,8 +35,12 @@ export function pluginMark(loc: string, entry: { source?: unknown }): string {
         if (info.isDirectory()) walk(path, here)
         else if (info.isSymbolicLink()) hash.update(`\0link ${here}\0${readlinkSync(path)}`)
         else if (info.isFile()) {
-          hash.update(`\0file ${here}\0${info.size}\0`)
-          if (++files <= MAX_FILES && (bytes += info.size) <= MAX_BYTES) hash.update(readFileSync(path))
+          const read = ++files <= MAX_FILES && bytes + info.size <= MAX_BYTES ? readRegular(path, MAX_BYTES - bytes) : 'big'
+          // Read once: the size that counts is the one of what was read.
+          const size = Buffer.isBuffer(read) ? read.length : info.size
+          bytes += size
+          hash.update(`\0file ${here}\0${size}\0`)
+          if (Buffer.isBuffer(read)) hash.update(read)
         }
       } catch {
         hash.update(`\0unreadable ${here}`)
