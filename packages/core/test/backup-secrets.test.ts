@@ -88,7 +88,19 @@ describe('cleanConnector', () => {
   it('masks a value only its name tells is secret: an option in its own argument, a header argument, a nested field', () => {
     const r = cleanConnector({ command: 'npx', args: ['x', '--token', 'abc', '--header', 'X-Api-Key: def', '--port', '8080', '--api-key', '${KEY}'], url: 'https://h/mcp', oauth: { clientId: 'id', clientSecret: 'ghi' } }, '/home/ana')
     expect(r.value).toEqual({ command: 'npx', args: ['x', '--token', '***', '--header', 'X-Api-Key: ***', '--port', '8080', '--api-key', '${KEY}'], url: 'https://h/mcp', oauth: { clientId: 'id', clientSecret: '' } })
-    expect(r.fields).toEqual(['args', 'oauth'])
+    expect(r.fields).toEqual(['args', 'oauth.clientSecret'])
+  })
+
+  it('masks an option and its value inside a command that is one list, as in the arguments', () => {
+    const r = cleanConnector({ type: 'local', command: ['npx', '-y', 'x', '--token', 'abc', '--key=def', '--port', '8080'] }, '/home/ana')
+    expect(r.value.command).toEqual(['npx', '-y', 'x', '--token', '***', '--key=***', '--port', '8080'])
+    expect(r.fields).toEqual(['command'])
+  })
+
+  it('empties a value of any object, whatever its key is called: a value no name or format tells is secret', () => {
+    const r = cleanConnector({ type: 'local', command: ['npx', 'x'], environment: { PIN: '48213', DB: 'postgres://u:pw@host/db', REF: '${DB}', N: 48213 }, requestInit: { headers: { 'X-Id': 'plain-value' } }, inputs: [{ id: 'q', default: 'plain-value' }], auth: { user: 'ana', pass: 'plain-value', scope: 'read' }, someNextKey: { list: ['plain-value'], on: true }, enabled: true, timeout: 5000 }, '/home/ana')
+    expect(r.value).toEqual({ type: 'local', command: ['npx', 'x'], environment: { PIN: '', DB: '', REF: '${DB}', N: '' }, requestInit: { headers: { 'X-Id': '' } }, inputs: [{ id: '', default: '' }], auth: { user: '', pass: '', scope: 'read' }, someNextKey: { list: [''], on: true }, enabled: true, timeout: 5000 })
+    expect(r.fields).toEqual(['environment.PIN', 'environment.DB', 'environment.N', 'requestInit.headers.X-Id', 'inputs.0.id', 'inputs.0.default', 'auth.user', 'auth.pass', 'someNextKey.list'])
   })
 
   it('a connector with nothing secret comes out the same, with no field', () => {

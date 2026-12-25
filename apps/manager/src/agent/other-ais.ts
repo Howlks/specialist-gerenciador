@@ -29,13 +29,16 @@ export function installDestinations(ctl: Pick<ContextController, 'present'>): In
   return INSTALL_AIS.filter((ai) => ai === 'claude' || here.includes(ai))
 }
 
+/** The names OpenCode and GitHub Copilot give in `type` to what the other AIs call stdio and http. */
+const TRANSPORT: Record<string, string> = { local: 'stdio', remote: 'http' }
+
 /** A connector's fields shown in Installed, the same for every AI (scan-installed.md R14). */
 export function connectorFields(c: { type?: string; url?: string; command?: string; args?: unknown }) {
   const words = [c.command, ...(Array.isArray(c.args) ? c.args.map(String) : [])].filter(Boolean).join(' ')
   const latest = /@latest\b/.test(words)
   return {
     version: latest ? 'latest' : null,
-    transport: c.type || (c.url ? 'http' : 'stdio'),
+    transport: (c.type && (TRANSPORT[c.type] ?? c.type)) || (c.url ? 'http' : 'stdio'),
     description: c.url || words,
     alwaysLatest: latest || !!c.url,
   }

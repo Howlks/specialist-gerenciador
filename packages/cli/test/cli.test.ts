@@ -358,10 +358,10 @@ describe('terminal', () => {
     const agent = catalog.items.find((m) => m.kind === 'agent')!.id
     const answers = async (ai: Ai | null) => {
       const tools = createTools({ catalog, os: 'linux', lang: 'en', ai: () => ai, detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), has: () => false, hasPrereq: () => false })
-      return { item: (await tools.get_item!({ id: 'supabase-mcp' })) as any, plan: (await tools.install_plan!({ ids: ['supabase-mcp', 'emil', agent] })) as any, alone: (await tools.install_plan!({ ids: [agent] })) as any }
+      return { item: (await tools.get_item!({ id: 'supabase-mcp' })) as any, plan: (await tools.install_plan!({ ids: ['supabase-mcp', 'emil', agent] })) as any, alone: (await tools.install_plan!({ ids: [agent] })) as any, rule: { plan: (await tools.install_plan!({ ids: ['emil', 'rule-clean-output'] })) as any, sent: await tools.open_in_app!({ ids: ['rule-clean-output'] }) } }
     }
     for (const ai of AIS.filter((x) => x !== 'claude')) {
-      const { item, plan, alone } = await answers(ai)
+      const { item, plan, alone, rule } = await answers(ai)
       expect(item.guide.onThisComputer.changes[0].text, ai).toContain(`in ${AI_NAME[ai]}.`)
       expect(plan.ai).toBe(ai)
       const [mcp, skill, crew] = ['supabase-mcp', 'emil', agent].map((id) => plan.items.find((it: any) => it.id === id))
@@ -370,6 +370,9 @@ describe('terminal', () => {
       expect(crew, ai).toMatchObject({ status: 'skip', steps: [], reason: expect.stringContaining('Claude Code only') })
       expect(plan.howToInstall, ai).toBe(`To install in ${AI_NAME[ai]}, ask the user to run in a terminal: npx specialist-agent install supabase-mcp emil --ai ${ai}`)
       expect(alone.howToInstall, ai).toMatch(/^Nothing to install in /)
+      const line = `npx specialist-agent rules install rule-clean-output --ai ${ai}${ai === 'cursor' ? ' --project' : ''}`
+      expect(rule.plan.howToInstall, ai).toMatch(new RegExp(`install emil --ai ${ai} A rule installs only from a terminal.*${line}$`))
+      expect(rule.sent, ai).toMatchObject({ sent: false, message: expect.stringContaining(line) })
     }
     const unknown = await answers(null)
     expect(unknown.plan).toMatchObject({ ai: 'claude', howToInstall: expect.stringContaining(`install supabase-mcp emil ${agent}`) })
