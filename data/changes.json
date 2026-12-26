@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "snapshot": {
   "ace-step": {
    "name": "ACE-Step 1.5",
@@ -87,7 +87,7 @@
   },
   "antigravity-cli": {
    "name": "Antigravity CLI",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": "d7c413c43d8e5c2f995c7e4181aa473fb46fc652",
    "archived": false,
    "stale": false
@@ -102,14 +102,14 @@
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": "f4634c2aa8dd71d0c7387972b73fdb24f6df8d78",
+   "version": "72c99d3bb500739e49d0801cd95c2a9bf7cab0d4",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "a289a90a7e74ebd3b2d01b01fa87c6df5f5c63c9",
+   "version": "9c8a30f22eef16b2ef377afaaaadfa463018e92b",
    "archived": false,
    "stale": false
   },
@@ -123,7 +123,7 @@
   "applio": {
    "name": "Applio",
    "seal": "ok",
-   "version": "a8e5ad43c4c47f6251b696740bb4c1e64410a65d",
+   "version": "f6d1a022940899db60174b05acac7970300cfdee",
    "archived": false,
    "stale": false
   },
@@ -158,7 +158,7 @@
   "auto-editor": {
    "name": "Auto-Editor",
    "seal": "ok",
-   "version": "e73eda6614e1e3883a197fd5d8bdc131f439f5f7",
+   "version": "0844058681b6459e37e1960682f7d141f248de9e",
    "archived": false,
    "stale": false
   },
@@ -185,7 +185,7 @@
   },
   "blender": {
    "name": "Blender",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": "5087d6fa7c838975ab2b2cad161d607fe94ca187",
    "archived": false,
    "stale": false
@@ -207,7 +207,7 @@
   "brand-in-ai-answers": {
    "name": "Marca nas respostas das IAs",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
@@ -228,7 +228,7 @@
   "buzz": {
    "name": "Buzz",
    "seal": "ok",
-   "version": "c4d3277bd98e5a9959090b849d32227483de878f",
+   "version": "49055c4b27a9cda834afb373a0ad9d2e6b815241",
    "archived": false,
    "stale": false
   },
@@ -263,14 +263,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "e2bb4567a5e14e0834b04baeee7ed02727cd7069",
+   "version": "7f8215ee70da0e0ccc7d75d0f19dfdd7b3c78575",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "aa4f43b2fb211ada74327b1e205e56deb3d52c37",
+   "version": "98fdb7011376923435410664bda4f85e8f7c3e6f",
    "archived": false,
    "stale": false
   },
@@ -291,7 +291,7 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "685468ded22bd53da38513919be1cadc31dd676f",
+   "version": "d5c342d7ea2d021d113cd1da82bd22c909f7cd2d",
    "archived": false,
    "stale": false
   },
@@ -304,7 +304,7 @@
   },
   "cherry-studio": {
    "name": "Cherry Studio",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": null,
    "archived": false,
    "stale": false
@@ -319,7 +319,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
+   "version": "12922d7e5f82e34763a16a680690f654dc9ac214",
    "archived": false,
    "stale": false
   },
@@ -332,7 +332,7 @@
   },
   "claude-mem": {
    "name": "claude-mem",
-   "seal": "warning",
+   "seal": "warning+not-analyzed",
    "version": "19472b6abfe79a308849ae102cc9cfa4d8c25eb5",
    "archived": false,
    "stale": false
@@ -382,14 +382,14 @@
   "cloudcli": {
    "name": "CloudCLI",
    "seal": "ok",
-   "version": "98dd04a020a5c8ea83cec8a12f0aa1d621161ac4",
+   "version": "c4a178f05ce1ea991c603cf500dac5c08ea14136",
    "archived": false,
    "stale": false
   },
   "codex-cli": {
    "name": "Codex",
    "seal": "warning",
-   "version": "f8cc658d4616a071489aa0d2d67a04b57cb20412",
+   "version": "2c3aa99b28a441c46d5ccff3deb0e794d7cef93b",
    "archived": false,
    "stale": false
   },
@@ -403,14 +403,14 @@
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "c4af008f71b4fc03ee2c9c168895dc0816355c55",
+   "version": "3345662d7ab15b79fad722a618152b8d3d4dc7a7",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": "648e4d50d5dd0de0f5c587267d44aa386a609c6d",
+   "version": "24817a060bee4fb9b00d8574864d742076a6ea7b",
    "archived": false,
    "stale": false
   },
@@ -438,21 +438,21 @@
   "customer-replies": {
    "name": "Respostas para clientes",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "8f4094d9e924808c0043aa42e15d0de588fdb86b",
+   "version": "96c04a371c81371f686fcd2f43dbabf8882da19d",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "0bb9f3ebdc199305d47dd3cc42088e3434479d58",
+   "version": "c2d00af96cb02c52387214e194f688740d916c35",
    "archived": false,
    "stale": false
   },
@@ -480,7 +480,7 @@
   "ecc": {
    "name": "ECC",
    "seal": "warning",
-   "version": "a106b7c15da53d9801be31f8c9a604d20b80e024",
+   "version": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
    "archived": false,
    "stale": false
   },
@@ -626,7 +626,7 @@
   },
   "godot": {
    "name": "Godot Engine",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": "1d0a6fe97e8e19781f4915dafa6f745f795ce73e",
    "archived": false,
    "stale": false
@@ -647,7 +647,7 @@
   },
   "goose": {
    "name": "goose",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": null,
    "archived": false,
    "stale": false
@@ -697,7 +697,7 @@
   "img2threejs": {
    "name": "img2threejs",
    "seal": "ok",
-   "version": "6717911d843785cbd9c7f5dadc2f1730c4fc4830",
+   "version": "959fb8ee7efb1d6a3fa29c670866517c60c0814f",
    "archived": false,
    "stale": false
   },
@@ -710,15 +710,15 @@
   },
   "impeccable": {
    "name": "Impeccable",
-   "seal": "ok",
-   "version": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca",
+   "seal": "not-analyzed",
+   "version": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "a7033ed5733cecfeecab18860c2e768980059cc6",
+   "version": "efebbd8e16f1eddaa8e20d4c9a3b43597965269c",
    "archived": false,
    "stale": false
   },
@@ -731,7 +731,7 @@
   },
   "jadx-ai-mcp": {
    "name": "JADX-AI-MCP",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": "e2275bfb47afbc9e6b7022a19e78456b1ff7f078",
    "archived": false,
    "stale": false
@@ -753,7 +753,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "630552ef9d2c990b88a8fd75d34595082f6970ea",
+   "version": "075e6c75d97b12089026c8cfa78256ae3ba183da",
    "archived": false,
    "stale": false
   },
@@ -788,7 +788,7 @@
   "marketplace-listing": {
    "name": "Anúncio para Shopee e Mercado Livre",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
@@ -816,7 +816,7 @@
   "mitmproxy": {
    "name": "mitmproxy",
    "seal": "ok",
-   "version": "b2d225a7327a50f5794cbfc63b6d982656b35913",
+   "version": "484d8a5b4f1354834435fcb6cb57e81d542a9e98",
    "archived": false,
    "stale": false
   },
@@ -844,7 +844,7 @@
   "moneyprinterturbo": {
    "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": "5b2e32d0079b566149be7f739900f2526d9436e8",
+   "version": "0cf43870f54b0b67e5e1b78c9e374ec0861bb641",
    "archived": false,
    "stale": false
   },
@@ -857,7 +857,7 @@
   },
   "n8n": {
    "name": "n8n",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": "1dd2835935b2a0488ad78ee2d4e2bfb34994774c",
    "archived": false,
    "stale": false
@@ -893,14 +893,14 @@
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": "f15458bf676886a48e2d8792f8cf6735fae19794",
+   "version": "8a71c43b48a2f3adc89651b62d0ee95060f08cea",
    "archived": false,
    "stale": false
   },
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": "45f7231e9efa18574c1b845759e3ce0a601a06b5",
+   "version": "62a04ac70bb263fa45524bbd15a53be68f967c26",
    "archived": false,
    "stale": false
   },
@@ -920,7 +920,7 @@
   },
   "open-design": {
    "name": "Open Design",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": null,
    "archived": false,
    "stale": false
@@ -934,14 +934,14 @@
   },
   "open-webui": {
    "name": "Open WebUI",
-   "seal": "ok",
-   "version": "e18db2e4badac10eb50c219483694b6cccf1faea",
+   "seal": "not-analyzed",
+   "version": "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4",
    "archived": false,
    "stale": false
   },
   "opencode": {
    "name": "OpenCode",
-   "seal": "ok",
+   "seal": "not-analyzed",
    "version": null,
    "archived": false,
    "stale": false
@@ -949,7 +949,7 @@
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "65242efb1f808a27c9c5021a972763a0b391ad79",
+   "version": "ef8cc0d4707a153ca2a7eb3a642c6682bac441ae",
    "archived": false,
    "stale": false
   },
@@ -977,28 +977,28 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "5c51bcf7ed3e6125c0980dffa02faf5257677779",
+   "version": "1c98b42f8df6dfc2bcc58932e1232087b3a2f995",
    "archived": false,
    "stale": false
   },
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "af20a766f526e000751f4f22370fddcef59c69bd",
+   "version": "d08a7a23137c5e59e92fe06a279950cfad3912b3",
    "archived": false,
    "stale": false
   },
   "quote-builder": {
    "name": "Orçamento detalhado",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "caefeef9a1344056932d8e386457819422aa9c4b",
+   "version": "150dcc57d91caf0faae3d9d1e00d2250034e7f1c",
    "archived": false,
    "stale": false
   },
@@ -1019,7 +1019,7 @@
   "rembg": {
    "name": "rembg",
    "seal": "ok",
-   "version": "7909db1d21ee9e4955f7607eade3f9ee7578b1b6",
+   "version": "cf67529c55045e4ba46667b3d679df81fd900366",
    "archived": false,
    "stale": false
   },
@@ -1054,14 +1054,14 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "83b1fed70ebf486acd960b165257a8c8c3a22c4a",
+   "version": "c8bbcdb645a1c1530019f35c33c5dcc8d6668d81",
    "archived": false,
    "stale": false
   },
   "rojo": {
    "name": "Rojo",
    "seal": "ok",
-   "version": "a488a9e55bfe563163a91d4c37cad65002095310",
+   "version": "f486090545b4d6168d1ee7b91d474e5a6e9616fd",
    "archived": false,
    "stale": false
   },
@@ -1124,7 +1124,7 @@
   "sentry-mcp": {
    "name": "Sentry MCP",
    "seal": "ok",
-   "version": "647b18120051229432536cd5d1e063ed3a1f5cc6",
+   "version": "a7a5552367640d6c5e10a0fb61ab9b7b0e2b4e5a",
    "archived": false,
    "stale": false
   },
@@ -1173,7 +1173,7 @@
   "superclaude": {
    "name": "SuperClaude",
    "seal": "ok",
-   "version": "ad307ed7640ea8a70a973a97343a766afe711154",
+   "version": "7fa81ae2d3f2166dd3235882de6fb92f15297c65",
    "archived": false,
    "stale": false
   },
@@ -1194,7 +1194,7 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "6b7835f8d1cb203fc2e16bd4aa2677dda3d9a346",
+   "version": "47fa297efb53699b9d59c6bc9bca64b237014000",
    "archived": false,
    "stale": false
   },
@@ -1208,14 +1208,14 @@
   "ugc-video-ad": {
    "name": "Anúncio UGC feito com IA",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "0c17f2c5cf3bb1fc5fc21eb5f30dbd47ef8653a5",
+   "version": "0e3b53b6ee21e4c5e7c2b8a0a2daf55238f98eb2",
    "archived": false,
    "stale": false
   },
@@ -1271,7 +1271,7 @@
   "video-cuts": {
    "name": "Cortes de vídeo",
    "seal": "warning",
-   "version": "404a871302fd2e0a581eed9df49776344113a7d6",
+   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
    "archived": false,
    "stale": false
   },
@@ -1299,7 +1299,7 @@
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": "07019e86eaafb1e237281638906345c0bb77765b",
+   "version": "24370011211af4dd5b58e3844cb4da656849c999",
    "archived": false,
    "stale": false
   },
@@ -1348,7 +1348,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "9ec81ab821ef357344c499f9bdaa9d5b55e0950d",
+   "version": "12922d7e5f82e34763a16a680690f654dc9ac214",
    "archived": false,
    "stale": false
   },
@@ -1362,7 +1362,7 @@
   "yt-dlp": {
    "name": "yt-dlp",
    "seal": "ok",
-   "version": "c5fa3f291456b4ee6a4c04f002787515bd657630",
+   "version": "5069ada7332af7fa0f9ac3c770f402489621cbd7",
    "archived": false,
    "stale": false
   },
