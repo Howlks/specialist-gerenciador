@@ -11,7 +11,7 @@
   "addy-skills": {
    "name": "Agent Skills do Addy Osmani",
    "seal": "ok",
-   "version": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+   "version": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
    "archived": false,
    "stale": false
   },
@@ -102,14 +102,14 @@
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": "72c99d3bb500739e49d0801cd95c2a9bf7cab0d4",
+   "version": "1fc082c0ef9cdcf89b57316f4db02e689c5a2998",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "9c8a30f22eef16b2ef377afaaaadfa463018e92b",
+   "version": "89c36665fcbaad340a53d5b49efcb1aefd5acdb5",
    "archived": false,
    "stale": false
   },
@@ -123,7 +123,7 @@
   "applio": {
    "name": "Applio",
    "seal": "ok",
-   "version": "f6d1a022940899db60174b05acac7970300cfdee",
+   "version": "23af57b680ed0eefff02a1ca106386cb4a142b98",
    "archived": false,
    "stale": false
   },
@@ -158,7 +158,7 @@
   "auto-editor": {
    "name": "Auto-Editor",
    "seal": "ok",
-   "version": "0844058681b6459e37e1960682f7d141f248de9e",
+   "version": "c2a1c6216f7b5863e14334d9d8e21ce7410e501a",
    "archived": false,
    "stale": false
   },
@@ -207,7 +207,7 @@
   "brand-in-ai-answers": {
    "name": "Marca nas respostas das IAs",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
@@ -228,7 +228,7 @@
   "buzz": {
    "name": "Buzz",
    "seal": "ok",
-   "version": "49055c4b27a9cda834afb373a0ad9d2e6b815241",
+   "version": "73f8567b3b3f5b71d707525a62655372a3d45319",
    "archived": false,
    "stale": false
   },
@@ -263,14 +263,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "7f8215ee70da0e0ccc7d75d0f19dfdd7b3c78575",
+   "version": "a7ef6eedb0a278c91e025da6a3ffd4d2b2d8a8dc",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "98fdb7011376923435410664bda4f85e8f7c3e6f",
+   "version": "1700a93c87f85bd3a2902ef1d6e27a63bd8ac8d1",
    "archived": false,
    "stale": false
   },
@@ -291,7 +291,7 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "d5c342d7ea2d021d113cd1da82bd22c909f7cd2d",
+   "version": "5c050742ef6c6dd6bc3f93252809fcb4adf40a3e",
    "archived": false,
    "stale": false
   },
@@ -319,7 +319,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "12922d7e5f82e34763a16a680690f654dc9ac214",
+   "version": "31efb8eb37ffc7b2539f508ff5acb7f89f4ae754",
    "archived": false,
    "stale": false
   },
@@ -389,7 +389,7 @@
   "codex-cli": {
    "name": "Codex",
    "seal": "warning",
-   "version": "2c3aa99b28a441c46d5ccff3deb0e794d7cef93b",
+   "version": "b78f3a1653d39a37b975a8a8c1a0b9e7a6ff1b4e",
    "archived": false,
    "stale": false
   },
@@ -403,14 +403,14 @@
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "3345662d7ab15b79fad722a618152b8d3d4dc7a7",
+   "version": "3c786618c44d24ee483cc5a5ca9f943e10a8ee3a",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": "24817a060bee4fb9b00d8574864d742076a6ea7b",
+   "version": "1e480352910b9c6628bf405ccdefd3683dc18142",
    "archived": false,
    "stale": false
   },
@@ -438,21 +438,21 @@
   "customer-replies": {
    "name": "Respostas para clientes",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "96c04a371c81371f686fcd2f43dbabf8882da19d",
+   "version": "5fc081bf6470c15b2ebd790c4b7c31482381610d",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "c2d00af96cb02c52387214e194f688740d916c35",
+   "version": "6cd74d9c92ace25b3c5cb6d2be3f24f4b7f03f93",
    "archived": false,
    "stale": false
   },
@@ -480,7 +480,7 @@
   "ecc": {
    "name": "ECC",
    "seal": "warning",
-   "version": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
+   "version": "555c441111f6f208982c5f46f8e2c6805e9f91fa",
    "archived": false,
    "stale": false
   },
@@ -522,7 +522,7 @@
   "filetree": {
    "name": "File Tree",
    "seal": "ok",
-   "version": "a952fb21c30c0a14e0355f984a9fa2004910a72f",
+   "version": "f31ca337b2495c65b58cc87df0a370908aa14843",
    "archived": false,
    "stale": false
   },
@@ -585,7 +585,7 @@
   "gamedev-skills": {
    "name": "Gamedev Agent Skills",
    "seal": "ok",
-   "version": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+   "version": "4a1a306d4edd3b7668012d3f5a2849246ed5be10",
    "archived": false,
    "stale": false
   },
@@ -634,7 +634,7 @@
   "godot-ai": {
    "name": "Godot AI",
    "seal": "ok",
-   "version": "1c6ebae2d8ac9c4b775002c944ab873349419a69",
+   "version": "2e4e5605e6d300d8b9ba4fdef4e965e299128f25",
    "archived": false,
    "stale": false
   },
@@ -711,14 +711,14 @@
   "impeccable": {
    "name": "Impeccable",
    "seal": "not-analyzed",
-   "version": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
+   "version": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "efebbd8e16f1eddaa8e20d4c9a3b43597965269c",
+   "version": "8adf6f21b26d5a4ef9f2eb53fcafe9e02bded5b3",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "075e6c75d97b12089026c8cfa78256ae3ba183da",
+   "version": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
    "archived": false,
    "stale": false
   },
@@ -788,7 +788,7 @@
   "marketplace-listing": {
    "name": "Anúncio para Shopee e Mercado Livre",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
@@ -844,7 +844,7 @@
   "moneyprinterturbo": {
    "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": "0cf43870f54b0b67e5e1b78c9e374ec0861bb641",
+   "version": "fb58a91d99e9c83aca274d632f8ffbd95c318d53",
    "archived": false,
    "stale": false
   },
@@ -900,7 +900,7 @@
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": "62a04ac70bb263fa45524bbd15a53be68f967c26",
+   "version": "ae4e9e9886706334ba01f7602ce2fc56bbd62db7",
    "archived": false,
    "stale": false
   },
@@ -949,7 +949,7 @@
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "ef8cc0d4707a153ca2a7eb3a642c6682bac441ae",
+   "version": "d7067329bae6315f348279ade363e9a1a4d3d25d",
    "archived": false,
    "stale": false
   },
@@ -984,21 +984,21 @@
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "d08a7a23137c5e59e92fe06a279950cfad3912b3",
+   "version": "b8a58525c7df8a309cfbd5f4ed0cdf7968ab0559",
    "archived": false,
    "stale": false
   },
   "quote-builder": {
    "name": "Orçamento detalhado",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "150dcc57d91caf0faae3d9d1e00d2250034e7f1c",
+   "version": "554ccac146c8acace5763e86e623e3b2a011c595",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "reverse-api": {
    "name": "Reverse API Engineer",
    "seal": "ok",
-   "version": "3e14ceb7f92e4dba2af129f7380fbd29c05ab904",
+   "version": "575468a3aa3d6372d3f297973ac62a3056a53945",
    "archived": false,
    "stale": false
   },
@@ -1061,7 +1061,7 @@
   "rojo": {
    "name": "Rojo",
    "seal": "ok",
-   "version": "f486090545b4d6168d1ee7b91d474e5a6e9616fd",
+   "version": "8c3278c45d8f7e96062fcd5fd69d686ab258a739",
    "archived": false,
    "stale": false
   },
@@ -1194,7 +1194,7 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "47fa297efb53699b9d59c6bc9bca64b237014000",
+   "version": "4da91305d2b418722d7169121271d52ac5c34b4d",
    "archived": false,
    "stale": false
   },
@@ -1208,14 +1208,14 @@
   "ugc-video-ad": {
    "name": "Anúncio UGC feito com IA",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "0e3b53b6ee21e4c5e7c2b8a0a2daf55238f98eb2",
+   "version": "c0bde09e2d215e6572682ee278f78f8676465a54",
    "archived": false,
    "stale": false
   },
@@ -1271,7 +1271,7 @@
   "video-cuts": {
    "name": "Cortes de vídeo",
    "seal": "warning",
-   "version": "12ee81bac04e17cf5dc86823cc9b3e18a298cf9f",
+   "version": "6b275b81695be1cd960c9a5eb2255e9db2b81805",
    "archived": false,
    "stale": false
   },
@@ -1299,7 +1299,7 @@
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": "24370011211af4dd5b58e3844cb4da656849c999",
+   "version": "9a4bdeb85c02bdc60c7f1378c03da728a2177d3e",
    "archived": false,
    "stale": false
   },
@@ -1348,7 +1348,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "12922d7e5f82e34763a16a680690f654dc9ac214",
+   "version": "31efb8eb37ffc7b2539f508ff5acb7f89f4ae754",
    "archived": false,
    "stale": false
   },
