@@ -319,7 +319,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "12dbc9f800729ae3a7abff9066b2093f37cad645",
+   "version": "eef0ea50ba15195df025f50daacd2101719483bf",
    "archived": false,
    "stale": false
   },
@@ -977,7 +977,7 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "1c98b42f8df6dfc2bcc58932e1232087b3a2f995",
+   "version": "d7cfcf42503dc806f9b55816bc46caa9cd7f1092",
    "archived": false,
    "stale": false
   },
@@ -998,7 +998,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "1aec59e1e53134373eefd6898cbad33f2a107a77",
+   "version": "0bb2c94dc4d621c3270c6696ba716f7674c44a38",
    "archived": false,
    "stale": false
   },
@@ -1348,7 +1348,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "12dbc9f800729ae3a7abff9066b2093f37cad645",
+   "version": "eef0ea50ba15195df025f50daacd2101719483bf",
    "archived": false,
    "stale": false
   },
