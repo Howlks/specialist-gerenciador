@@ -6,7 +6,7 @@ Specialist Agent is a free, open source package manager for AI coding agents (Cl
 
 Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA nos agentes Claude Code, Cursor, Codex, Antigravity, VS Code, Gemini CLI, Windsurf e OpenCode, com um plano para você confirmar antes. Plugins, mods e agentes instalam só no Claude Code. No Antigravity, as skills vão para a pasta que a documentação dele indica, mas o próprio programa ainda não confirmou que as lê.
 
-Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-21.
+Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-28.
 
 ## Packs
 
