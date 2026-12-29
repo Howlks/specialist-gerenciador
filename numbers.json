@@ -42,6 +42,20 @@
    "packsApproved": 0,
    "items": 152,
    "packs": 39
+  },
+  {
+   "week": "2026-W53",
+   "at": "2026-12-28",
+   "npm": 3966,
+   "releases": 1490,
+   "releasesThisWeek": 627,
+   "stars": 1,
+   "forks": 0,
+   "openIssues": 6,
+   "packsSubmitted": 2,
+   "packsApproved": 0,
+   "items": 196,
+   "packs": 43
   }
  ]
 }
