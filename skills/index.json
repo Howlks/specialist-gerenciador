@@ -4,14 +4,14 @@
     {
       "id": "ui-ux-pro-max",
       "skill": "banner-design",
-      "file": "skills/ui-ux-pro-max/banner-design-8b5fb8cac306.zip",
+      "file": "skills/ui-ux-pro-max/banner-design-813772fca403.zip",
       "bytes": 7217,
       "license": "MIT"
     },
     {
       "id": "ui-ux-pro-max",
       "skill": "slides",
-      "file": "skills/ui-ux-pro-max/slides-8b5fb8cac306.zip",
+      "file": "skills/ui-ux-pro-max/slides-813772fca403.zip",
       "bytes": 9802,
       "license": "MIT"
     },
@@ -258,6 +258,13 @@
       "skill": "world3d",
       "file": "skills/phaser/world3d-f23171b8caf4.zip",
       "bytes": 9963,
+      "license": "MIT"
+    },
+    {
+      "id": "humanizer",
+      "skill": "humanizer",
+      "file": "skills/humanizer/humanizer-772ddef05eac.zip",
+      "bytes": 10198,
       "license": "MIT"
     }
   ]
