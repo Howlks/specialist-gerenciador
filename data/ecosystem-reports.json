@@ -4,8 +4,8 @@
   {
    "quarter": "2026-Q4",
    "published": false,
-   "closed": false,
-   "dataDate": "2026-12-25",
+   "closed": true,
+   "dataDate": "2026-12-31",
    "rules": [
     {
      "version": 6,
@@ -17,12 +17,12 @@
     {
      "kind": "app",
      "items": 52,
-     "read": 52
+     "read": 45
     },
     {
      "kind": "cli",
      "items": 33,
-     "read": 32
+     "read": 31
     },
     {
      "kind": "skill",
@@ -37,7 +37,7 @@
     {
      "kind": "plugin",
      "items": 24,
-     "read": 24
+     "read": 22
     },
     {
      "kind": "lib",
@@ -61,12 +61,12 @@
     }
    ],
    "coverage": {
-    "full": 76,
-    "partial": 118,
-    "none": 2
+    "full": 75,
+    "partial": 109,
+    "none": 12
    },
    "unread": {
-    "size": 0,
+    "size": 10,
     "clone": 0,
     "files": 2,
     "never": 0
@@ -76,7 +76,7 @@
     "warning": 27,
     "risk": 0
    },
-   "okUnread": 2,
+   "okUnread": 11,
    "reviewed": 9,
    "loweredFromRisk": 7,
    "loweredOwn": 6,
@@ -162,14 +162,14 @@
      "items": 9
     },
     {
-     "id": "sem-licenca",
-     "level": "info",
-     "items": 8
-    },
-    {
      "id": "script-internet",
      "level": "info",
      "items": 7
+    },
+    {
+     "id": "sem-licenca",
+     "level": "info",
+     "items": 6
     },
     {
      "id": "pacote-recente",
@@ -187,8 +187,8 @@
     "flagged": 3
    },
    "changes": null,
-   "summary": "Este é o primeiro relatório. O catálogo tem 196 projetos, e a leitura automática leu o código de 194: 76 por inteiro e 118 em parte. 2 contam como não lidos: por não ter nenhum arquivo que a análise leia.\n\nA leitura marcou com risco 7 projetos que a revisão da curadoria passou para um nível menor. 6 deles são skills deste mesmo projeto: o alerta vem de outros arquivos do repositório, que a instalação não copia. O motivo de cada revisão está na página do projeto.\n\nCom a revisão, 169 projetos ficaram sem alerta, 27 com pontos de atenção e nenhum no nível de risco. Sem alerta não quer dizer que o código foi lido: 2 deles estão entre os não lidos.\n\nA leitura também achou 44 projetos com um script que o npm roda sozinho ao instalar um pacote do repositório, 27 projetos com programas já compilados (que ela não consegue ler) e 12 projetos novos com poucas estrelas. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
-   "summaryEn": "This is the first report. The catalog has 196 projects, and the automatic reading read the code of 194: 76 in full and 118 in part. 2 count as not read: with no file that the analysis reads.\n\nThe reading put 7 projects at the risk level that the curation's review moved to a lower one. 6 of them are skills of this same project: the alert comes from other files of the repository, which the install does not copy. The reason for each review is on the page of the project.\n\nWith the review, 169 projects had no alert, 27 had points to check and none stayed at the risk level. No alert does not mean the code was read: 2 of them are among those not read.\n\nThe reading also found 44 projects with a script that npm runs on its own when it installs a package of the repository, 27 projects with compiled programs (which it cannot read) and 12 new projects with few stars. That does not mean they are dangerous: it is what to look at before installing.",
+   "summary": "Este é o primeiro relatório. O catálogo tem 196 projetos, e a leitura automática leu o código de 184: 75 por inteiro e 109 em parte. 12 contam como não lidos: 10 por passar do tamanho que a análise baixa e 2 por não ter nenhum arquivo que a análise leia.\n\nA leitura marcou com risco 7 projetos que a revisão da curadoria passou para um nível menor. 6 deles são skills deste mesmo projeto: o alerta vem de outros arquivos do repositório, que a instalação não copia. O motivo de cada revisão está na página do projeto.\n\nCom a revisão, 169 projetos ficaram sem alerta, 27 com pontos de atenção e nenhum no nível de risco. Sem alerta não quer dizer que o código foi lido: 11 deles estão entre os não lidos.\n\nA leitura também achou 44 projetos com um script que o npm roda sozinho ao instalar um pacote do repositório, 27 projetos com programas já compilados (que ela não consegue ler) e 12 projetos novos com poucas estrelas. Isso não quer dizer que sejam perigosos: é o que vale olhar antes de instalar.",
+   "summaryEn": "This is the first report. The catalog has 196 projects, and the automatic reading read the code of 184: 75 in full and 109 in part. 12 count as not read: 10 over the size the analysis downloads and 2 with no file that the analysis reads.\n\nThe reading put 7 projects at the risk level that the curation's review moved to a lower one. 6 of them are skills of this same project: the alert comes from other files of the repository, which the install does not copy. The reason for each review is on the page of the project.\n\nWith the review, 169 projects had no alert, 27 had points to check and none stayed at the risk level. No alert does not mean the code was read: 11 of them are among those not read.\n\nThe reading also found 44 projects with a script that npm runs on its own when it installs a package of the repository, 27 projects with compiled programs (which it cannot read) and 12 new projects with few stars. That does not mean they are dangerous: it is what to look at before installing.",
    "seals": {
     "ace-step": "ok",
     "addy-skills": "ok",
