@@ -18,28 +18,28 @@
   "agency-code-agents": {
    "name": "Agentes de código da Agency",
    "seal": "ok",
-   "version": "20fd2f1b9838dca07b0946d2665d101e43c1a465",
+   "version": "b8426d6313d39f733f139feae19600b8082eff61",
    "archived": false,
    "stale": false
   },
   "agency-design-agents": {
    "name": "Agentes de design da Agency",
    "seal": "ok",
-   "version": "20fd2f1b9838dca07b0946d2665d101e43c1a465",
+   "version": "b8426d6313d39f733f139feae19600b8082eff61",
    "archived": false,
    "stale": false
   },
   "agency-product-agents": {
    "name": "Agentes de produto da Agency",
    "seal": "ok",
-   "version": "20fd2f1b9838dca07b0946d2665d101e43c1a465",
+   "version": "b8426d6313d39f733f139feae19600b8082eff61",
    "archived": false,
    "stale": false
   },
   "agent-browser": {
    "name": "agent-browser",
    "seal": "ok",
-   "version": "335ab46ba904ae5f899f7024edbcd93d2464e705",
+   "version": "e461e8e92fc8b90d1952259f52b0351045ee6594",
    "archived": false,
    "stale": false
   },
@@ -53,7 +53,7 @@
   "agents": {
    "name": "Agents",
    "seal": "ok",
-   "version": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
+   "version": "6bd882757248cbe78282d8625b61fec169bf3045",
    "archived": false,
    "stale": false
   },
@@ -109,7 +109,7 @@
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "92550d2809156451e39c737b3b2c5aaa448ae3e7",
+   "version": "157f415598946ce48a69e72c0b5f837739dd552b",
    "archived": false,
    "stale": false
   },
@@ -123,7 +123,7 @@
   "applio": {
    "name": "Applio",
    "seal": "ok",
-   "version": "9a99dcadb0c397fe0e83086d588e46052d942fb2",
+   "version": "54e6a52916d16ded03f454cc18283ff5a050397e",
    "archived": false,
    "stale": false
   },
@@ -158,7 +158,7 @@
   "auto-editor": {
    "name": "Auto-Editor",
    "seal": "ok",
-   "version": "7583341dc7d3947d613eb41f9544fe3bb7755c47",
+   "version": "5473abee04c3531df751cb6b9c37820baf803171",
    "archived": false,
    "stale": false
   },
@@ -249,7 +249,7 @@
   "career-ops": {
    "name": "career-ops",
    "seal": "ok",
-   "version": "9f657a7a14e95df7462d3cc645533befdd6a2f8d",
+   "version": "30fd6560c080a8d8c75336dd0eb6a017811852fd",
    "archived": false,
    "stale": false
   },
@@ -263,14 +263,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "22b5befb94173f54a9e4c50a80aed29a2e1f5006",
+   "version": "edb2bfd337e46e90c3636c712ecf266c700dae9c",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "1c7e268428bedd77ebac16662747a78780ea95f3",
+   "version": "cb08c023d4c199525594e5953866ed242fe9a165",
    "archived": false,
    "stale": false
   },
@@ -291,14 +291,14 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "decec4b21e72da34cd8b2deed523963b34ceb857",
+   "version": "3072ee1f9725af0306ad9e010633dd15c0fb70c8",
    "archived": false,
    "stale": false
   },
   "chatterbox": {
    "name": "Chatterbox",
    "seal": "ok",
-   "version": "ab55923c27757c90cfcc407baa57dc25a7d25217",
+   "version": "cc812d31d4a9b05452a1b906b086f5417a4cbd4a",
    "archived": false,
    "stale": false
   },
@@ -319,7 +319,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "7fcd2e10cd586aede1a7ac1920927d3bb52e178c",
+   "version": "d4c2149e65a3f91d8e270bdc7981359f825899bb",
    "archived": false,
    "stale": false
   },
@@ -368,7 +368,7 @@
   "clawd-on-desk": {
    "name": "Clawd on Desk",
    "seal": "warning",
-   "version": "0b2cbec56261f09fc0b1e6a29077055123ebecd6",
+   "version": "54aac3f54de0fc419d5db147e86e5746ae521e6e",
    "archived": false,
    "stale": false
   },
@@ -403,14 +403,14 @@
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "9d14e3326bcb3e7ada2afbd12ec6d19cd92c9935",
+   "version": "42fcf290e59d10fc02f0ffeda9a2be8232402b88",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": "da98cfc5e5e3cd9495f8e8018f21e766572643c3",
+   "version": "83482c2f8ea96d0a48503e4cf0c0c2d3725d255f",
    "archived": false,
    "stale": false
   },
@@ -445,14 +445,14 @@
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "94276b50850632a7550e7d0fde1316d3722cbdd9",
+   "version": "99b6c747517489e8842cdc4befeccc64f3a0351e",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "5867973fe431efb2620306197925811d051d0fc8",
+   "version": "85d663b363fb1197e08261872549cd51fdb52b78",
    "archived": false,
    "stale": false
   },
@@ -494,7 +494,7 @@
   "excel-mcp": {
    "name": "Excel MCP",
    "seal": "ok",
-   "version": "0cbaddfc5ead4b6704769cab24adc7ba9b54395e",
+   "version": "ea68129385eeca1a0db199c363f11dbf2a076a83",
    "archived": false,
    "stale": false
   },
@@ -508,7 +508,7 @@
   "f5-tts": {
    "name": "F5-TTS",
    "seal": "ok",
-   "version": "229a5b709a5f296382b339785a6b0b1b7362ee91",
+   "version": "70e2880564abec27f0407512bfcc60dd4e45642a",
    "archived": false,
    "stale": false
   },
@@ -634,7 +634,7 @@
   "godot-ai": {
    "name": "Godot AI",
    "seal": "ok",
-   "version": "2e4e5605e6d300d8b9ba4fdef4e965e299128f25",
+   "version": "396ea994832eefcc363488bfcde2de28449704ab",
    "archived": false,
    "stale": false
   },
@@ -683,14 +683,14 @@
   "hyperframes": {
    "name": "HyperFrames",
    "seal": "warning",
-   "version": "c2ba85df19ff84b7581aa8d787fb58ca1100131c",
+   "version": "22faf1786fe28d981f6a47ac572f7fbe893b51ca",
    "archived": false,
    "stale": false
   },
   "ida-mcp": {
    "name": "Hex-Rays IDA MCP",
    "seal": "ok",
-   "version": "646f9198c91d7f169944cf19b017470834e2e922",
+   "version": "5464a3ba76a962aea8925687db4bd01766e1fd71",
    "archived": false,
    "stale": false
   },
@@ -718,7 +718,7 @@
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "80e74278898a7b70c8fcf91b2b331c16587a03fe",
+   "version": "d709ad6ba65c84221cdb57edfa60a75e7a6cf896",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "54fa06524ec8853ea2cc82958872346e0e01a293",
+   "version": "9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe",
    "archived": false,
    "stale": false
   },
@@ -774,7 +774,7 @@
   "magic-21st": {
    "name": "21st MCP",
    "seal": "ok",
-   "version": "1d2f4f380841dc1fa5a1d4661665f0aa3be56117",
+   "version": "d64bbc3047ffab8e35991da70fbccb271f5d9b34",
    "archived": false,
    "stale": false
   },
@@ -844,7 +844,7 @@
   "moneyprinterturbo": {
    "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": "1e44d3ca3a2708ec7c8470c64b3bcb97a14b67ce",
+   "version": "7baedf9fac2ef2a693dd4a5d0d8a047878dac58b",
    "archived": false,
    "stale": false
   },
@@ -893,14 +893,14 @@
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": "74d2531df97827c4dad9e3fd1d4954eadd41d9c4",
+   "version": "09eb4b80afb0ea8b8cb321362421c0c16d0451f9",
    "archived": false,
    "stale": false
   },
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": "6c8b573ac5ce7a338b16363cd9d90245138b3f27",
+   "version": "b26ef5853a8d74bf3e89be77502d3b5ef6680bdb",
    "archived": false,
    "stale": false
   },
@@ -914,7 +914,7 @@
   "open-code-review": {
    "name": "Open Code Review",
    "seal": "ok",
-   "version": "34ec8f6de71538073f11cd65c97cc8081ec9ccf7",
+   "version": "428089487c36fb6a6212076958ef53b389d25ff9",
    "archived": false,
    "stale": false
   },
@@ -949,7 +949,7 @@
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "14d2b52a126625ca2c11dda0b296820d2cf5b231",
+   "version": "5d0ac00dcaa5ec45b885cc9bbf63faa7e1ee6673",
    "archived": false,
    "stale": false
   },
@@ -977,14 +977,14 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "75f4181ec2bb2517c8483f28540f4d7805a589e8",
+   "version": "9e479f69ec6e5f3e1a7a99fcb620edef1e715ffe",
    "archived": false,
    "stale": false
   },
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "ef86b90ff2cb3f69c9b69e939200961094e67302",
+   "version": "8696e63eee06edf316e53c118763a6a2620891eb",
    "archived": false,
    "stale": false
   },
@@ -998,7 +998,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "d370a3896b24b105d67b8017bc8ad9891b14e14b",
+   "version": "0fa492ffe7640fa7aca8047eae055b587745e0e8",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "reverse-api": {
    "name": "Reverse API Engineer",
    "seal": "ok",
-   "version": "3a4443a404ac90fe197e6cfadc04840a462d7c4c",
+   "version": "8bbf63a4d7fa24bae0ed2ef6c4643ab63e93b98d",
    "archived": false,
    "stale": false
   },
@@ -1152,7 +1152,7 @@
   "stability-matrix": {
    "name": "Stability Matrix",
    "seal": "ok",
-   "version": "79dd8c682c0b38a004cc7629d1be97c19ffc9021",
+   "version": "ced7a4f0b99d784e613a1c5bfcc27fb5250df57c",
    "archived": false,
    "stale": false
   },
@@ -1194,7 +1194,7 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "19ebbe5de374b9fd4ff09dd9fae6efbe09c2222c",
+   "version": "56ec3e8ceaa0fa7ef640cfb724dc1f0b87289829",
    "archived": false,
    "stale": false
   },
@@ -1215,7 +1215,7 @@
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "5d580c32798bb449a667760551e4aeec8c257093",
+   "version": "990fab94e83bd0d1d1e7815bbfd1a0599dca398b",
    "archived": false,
    "stale": false
   },
@@ -1278,7 +1278,7 @@
   "videolingo": {
    "name": "VideoLingo",
    "seal": "ok",
-   "version": "7c658ff8ba17542325b0d63bfb99e1e24dc9f798",
+   "version": "5ccc630bdbc2b18ab5dd86c59c8f71cbb682e1c6",
    "archived": false,
    "stale": false
   },
@@ -1299,7 +1299,7 @@
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": "e63b8f36d7ba6dba5712cdd5f1e01278af55e390",
+   "version": "666334a6bb566c16cbc6a040197ddf46a59d8806",
    "archived": false,
    "stale": false
   },
@@ -1348,7 +1348,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "7fcd2e10cd586aede1a7ac1920927d3bb52e178c",
+   "version": "d4c2149e65a3f91d8e270bdc7981359f825899bb",
    "archived": false,
    "stale": false
   },
